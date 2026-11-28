@@ -85,6 +85,8 @@ export interface ToolcribLocaleStrings {
     nextItem: string;
     zoomIn: string;
     zoomOut: string;
+    /** Announced via a visually-hidden polite `aria-live` region whenever the active item changes -- `itemNumber` is 1-based, `label` is the item's alt text when it has one. */
+    itemPosition: (itemNumber: number, total: number, label?: string) => string;
   };
   calendar: {
     previousMonth: string;
@@ -235,6 +237,7 @@ export const defaultLocaleStrings: ToolcribLocaleStrings = {
     nextItem: 'Next item',
     zoomIn: 'Zoom in',
     zoomOut: 'Zoom out',
+    itemPosition: (itemNumber, total, label) => `Item ${itemNumber} of ${total}${label ? `: ${label}` : ''}`,
   },
   calendar: {
     previousMonth: 'Previous month',

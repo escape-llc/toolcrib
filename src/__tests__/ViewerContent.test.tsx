@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import { ViewerContent } from '../components/Viewer/ViewerContent';
 import { aiBus } from '../eventBus/eventBus';
 import { axe } from './testUtils/axe';
@@ -21,16 +21,47 @@ describe('ViewerContent', () => {
     expect(await axe(document.body)).toHaveNoViolations();
   });
 
-  it('hides the prev button at the first item', () => {
-    render(<ViewerContent items={items} defaultActiveIndex={0} />);
-    expect(screen.queryByLabelText('Previous item')).not.toBeInTheDocument();
-    expect(screen.getByLabelText('Next item')).toBeInTheDocument();
+  it('keeps prev mounted but aria-disabled at the first item, and ignores clicks on it', () => {
+    const onIndexChange = vi.fn();
+    render(<ViewerContent items={items} defaultActiveIndex={0} onIndexChange={onIndexChange} />);
+    expect(screen.getByLabelText('Previous item')).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByLabelText('Next item')).toHaveAttribute('aria-disabled', 'false');
+    fireEvent.click(screen.getByLabelText('Previous item'));
+    expect(onIndexChange).not.toHaveBeenCalled();
   });
 
-  it('hides the next button at the last item', () => {
+  it('keeps next mounted but aria-disabled at the last item', () => {
     render(<ViewerContent items={items} defaultActiveIndex={items.length - 1} />);
-    expect(screen.getByLabelText('Previous item')).toBeInTheDocument();
-    expect(screen.queryByLabelText('Next item')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Previous item')).toHaveAttribute('aria-disabled', 'false');
+    expect(screen.getByLabelText('Next item')).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('regression: focus stays on Next after navigating onto the last item, and on Prev back at the first', () => {
+    render(<ViewerContent items={items} defaultActiveIndex={1} />);
+    const next = screen.getByLabelText('Next item');
+    act(() => { next.focus(); });
+    fireEvent.click(next);
+    expect(screen.getByAltText('Photo C')).toBeInTheDocument();
+    expect(screen.getByLabelText('Next item')).toBe(next);
+    expect(next).toHaveFocus();
+    expect(next).toHaveAttribute('aria-disabled', 'true');
+
+    const prev = screen.getByLabelText('Previous item');
+    act(() => { prev.focus(); });
+    fireEvent.click(prev);
+    fireEvent.click(prev);
+    expect(screen.getByAltText('Photo A')).toBeInTheDocument();
+    expect(prev).toHaveFocus();
+    expect(prev).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('announces the item position and label in a polite live region when the item changes', () => {
+    render(<ViewerContent items={items} defaultActiveIndex={0} />);
+    const region = screen.getByText('Item 1 of 3: Photo A').parentElement!;
+    expect(region).toHaveAttribute('aria-live', 'polite');
+    expect(region).toHaveAttribute('aria-atomic', 'true');
+    fireEvent.click(screen.getByLabelText('Next item'));
+    expect(region).toHaveTextContent('Item 2 of 3: Photo B');
   });
 
   it('navigates via the next/prev buttons, calling onIndexChange and emitting viewer:item_changed', () => {
