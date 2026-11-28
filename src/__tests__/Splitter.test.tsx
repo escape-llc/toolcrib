@@ -4,6 +4,49 @@ import { renderToString } from 'react-dom/server';
 import { Splitter } from '../components/Splitter/Splitter';
 import { aiBus } from '../eventBus/eventBus';
 import { axe } from './testUtils/axe';
+import { LocaleProvider } from '../components/Locale/LocaleContext';
+
+describe('Splitter separator semantics (#1035)', () => {
+  it('top/bottom panels (orientation="vertical") give a horizontal separator that controls the first pane', () => {
+    render(
+      <Splitter orientation="vertical">
+        <div>Top</div>
+        <div>Bottom</div>
+      </Splitter>
+    );
+    const handle = screen.getByRole('separator');
+    expect(handle).toHaveAttribute('aria-orientation', 'horizontal');
+    expect(handle).toHaveAccessibleName('Resize panels vertically');
+    const firstPane = screen.getByText('Top').parentElement!;
+    expect(firstPane.id).not.toBe('');
+    expect(handle).toHaveAttribute('aria-controls', firstPane.id);
+  });
+
+  it('left/right panels (orientation="horizontal") give a vertical separator', () => {
+    render(
+      <Splitter orientation="horizontal">
+        <div>Left</div>
+        <div>Right</div>
+      </Splitter>
+    );
+    const handle = screen.getByRole('separator');
+    expect(handle).toHaveAttribute('aria-orientation', 'vertical');
+    expect(handle).toHaveAccessibleName('Resize panels horizontally');
+    expect(handle).toHaveAttribute('aria-controls', screen.getByText('Left').parentElement!.id);
+  });
+
+  it('takes the separator label from the Locale strings', () => {
+    render(
+      <LocaleProvider strings={{ splitter: { resizeVertically: 'Panels verticalement', resizeHorizontally: 'Panels horizontalement' } }}>
+        <Splitter orientation="horizontal">
+          <div>Left</div>
+          <div>Right</div>
+        </Splitter>
+      </LocaleProvider>
+    );
+    expect(screen.getByRole('separator')).toHaveAccessibleName('Panels horizontalement');
+  });
+});
 
 describe('Splitter Component & Corner Squaring', () => {
   it('renders split panes and separator handle', async () => {
