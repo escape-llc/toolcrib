@@ -119,8 +119,7 @@ jobs:
       # local toolcrib-internal plugin (scripts/eslint-rules/theme-tokens.js)
       # catching the three self-inflicted anti-pattern shapes a real audit
       # of Toolcrib's own components against ai-docs/CORE.md's Anti-Patterns
-      # section found live
-      # — see .plans/toolcrib-gap-closure-plan.md §6b for the full account.
+      # section found live.
       # RuleTester unit tests for the vendored rules that carry real,
       # non-trivial detection logic (no-missing-use-client: 4 independent
       # detection categories plus scope-resolution logic, a false negative
@@ -139,6 +138,11 @@ jobs:
 
       - name: Lint (React hooks correctness + theme token usage)
         run: npm run lint
+
+      # Tracked files are public (and vendored ones ship to consumers), so
+      # none may reference the private, gitignored plans folder.
+      - name: Check for private-folder references
+        run: npm run lint-private-refs
 
       - name: Install CLI dependencies
         run: npm ci

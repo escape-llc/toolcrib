@@ -82,8 +82,7 @@ export default tseslint.config(
     // file, so this inherits languageOptions.parser from the block above
     // without needing to redeclare it. Replaces scripts/check-theme-tokens.js,
     // which duplicated this exact logic as a standalone script -- see
-    // scripts/eslint-rules/theme-tokens.js's own header comment and
-    // .plans/toolcrib-gap-closure-plan.md §6b for the full account.
+    // scripts/eslint-rules/theme-tokens.js's own header comment.
     files: ['src/components/**/*.tsx'],
     ignores: ['src/components/**/*.test.tsx'],
     plugins: {

@@ -7,8 +7,7 @@ name: OpenSSF Scorecard supply-chain analysis
 # pinned to a commit, not a mutable tag; does CI actually run on PRs; is
 # branch protection on; does this repo have a security policy; etc. It
 # finds posture gaps, not code vulnerabilities -- CodeQL still owns that.
-# Base UI runs the same workflow (see .plans/toolcrib-gap-closure-plan.md
-# §6a for the competitor-survey source of this item).
+# Base UI runs the same workflow.
 #
 # Triggers: weekly on schedule (Scorecard grades ambient repo state, not a
 # single commit, so re-running only on push would miss drift from
