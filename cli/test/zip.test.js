@@ -19,11 +19,12 @@ vi.mock('node:child_process', () => ({
 import { powerShellQuote, listFilesRecursive, extractZip, listZipEntryNames, assertSafeZipEntries } from '../src/lib/zip.js';
 
 /** A minimal, structurally valid zip whose entries are empty files with the given names. */
-function makeZip(names) {
+function makeZip(names, symlinkNames = []) {
   const locals = [];
   const centrals = [];
   let offset = 0;
   for (const name of names) {
+    const isLink = symlinkNames.includes(name);
     const nameBuf = Buffer.from(name, 'utf8');
     const local = Buffer.alloc(30 + nameBuf.length);
     local.writeUInt32LE(0x04034b50, 0);
@@ -32,9 +33,12 @@ function makeZip(names) {
     nameBuf.copy(local, 30);
     const central = Buffer.alloc(46 + nameBuf.length);
     central.writeUInt32LE(0x02014b50, 0);
-    central.writeUInt16LE(20, 4);
+    // version made by: host (high byte) 3 = Unix for a symlink, else 0 (FAT)
+    central.writeUInt16LE(isLink ? (3 << 8) | 20 : 20, 4);
     central.writeUInt16LE(20, 6);
     central.writeUInt16LE(nameBuf.length, 28);
+    // external attributes: Unix mode in the high 16 bits (0o120777 = symlink)
+    if (isLink) central.writeUInt32LE((0o120777 << 16) >>> 0, 38);
     central.writeUInt32LE(offset, 42);
     nameBuf.copy(central, 46);
     locals.push(local);
@@ -69,6 +73,19 @@ describe('zip entry safety (#831: zip-slip)', () => {
     ['C:/evil.txt'],
   ])('refuses an archive containing %s', (name) => {
     expect(() => assertSafeZipEntries(makeZip(['ok.txt', name]))).toThrow(/unsafe entry path/);
+  });
+
+  it('refuses an archive containing a symlink entry (#1031)', () => {
+    const zip = makeZip(['ok.txt', 'ai-docs/CORE.md'], ['ai-docs/CORE.md']);
+    expect(() => assertSafeZipEntries(zip)).toThrow(/symlink entry: ai-docs\/CORE\.md/);
+  });
+
+  it('extractZip rejects a symlink entry before invoking any extraction tool (#1031)', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-zipsym-test-'));
+    execFileMock.mockClear();
+    await expect(extractZip(makeZip(['link'], ['link']), path.join(dir, 'out'))).rejects.toThrow(/symlink entry/);
+    expect(execFileMock).not.toHaveBeenCalled();
+    fs.rmSync(dir, { recursive: true, force: true });
   });
 
   it('refuses something that is not a zip', () => {
@@ -148,6 +165,17 @@ describe('listFilesRecursive', () => {
     const files = listFilesRecursive(tmpDir).sort();
 
     expect(files).toEqual(['a/b/deep.txt', 'a/mid.txt', 'top.txt']);
+  });
+
+  it('skips a real symlink (#1031)', (ctx) => {
+    fs.writeFileSync(path.join(tmpDir, 'real.txt'), 'x');
+    try {
+      fs.symlinkSync(path.join(tmpDir, 'real.txt'), path.join(tmpDir, 'link.txt'));
+    } catch {
+      ctx.skip(); // symlink creation needs privileges on Windows
+      return;
+    }
+    expect(listFilesRecursive(tmpDir)).toEqual(['real.txt']);
   });
 });
 

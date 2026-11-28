@@ -36,6 +36,15 @@ export function powerShellQuote(value) {
  * release is a few hundred small files.
  */
 export function listZipEntryNames(zipBuffer) {
+  return readZipCentralDirectory(zipBuffer).map((e) => e.name);
+}
+
+/**
+ * Read every central-directory entry: its name, and whether its Unix mode
+ * (external attributes' high 16 bits, meaningful only when the entry's
+ * "version made by" host is 3/Unix) says it is a symlink.
+ */
+function readZipCentralDirectory(zipBuffer) {
   const EOCD_SIG = 0x06054b50;
   const CEN_SIG = 0x02014b50;
   // The end-of-central-directory record is 22 bytes plus an optional comment
@@ -56,7 +65,7 @@ export function listZipEntryNames(zipBuffer) {
     throw new Error('Zip64 archives are not supported.');
   }
 
-  const names = [];
+  const entries = [];
   let pos = centralOffset;
   for (let n = 0; n < entryCount; n++) {
     if (pos + 46 > zipBuffer.length || zipBuffer.readUInt32LE(pos) !== CEN_SIG) {
@@ -65,10 +74,15 @@ export function listZipEntryNames(zipBuffer) {
     const nameLen = zipBuffer.readUInt16LE(pos + 28);
     const extraLen = zipBuffer.readUInt16LE(pos + 30);
     const commentLen = zipBuffer.readUInt16LE(pos + 32);
-    names.push(zipBuffer.toString('utf8', pos + 46, pos + 46 + nameLen));
+    const hostOs = zipBuffer.readUInt16LE(pos + 4) >>> 8;
+    const externalAttrs = zipBuffer.readUInt32LE(pos + 38);
+    entries.push({
+      name: zipBuffer.toString('utf8', pos + 46, pos + 46 + nameLen),
+      isSymlink: hostOs === 3 && ((externalAttrs >>> 16) & 0o170000) === 0o120000,
+    });
     pos += 46 + nameLen + extraLen + commentLen;
   }
-  return names;
+  return entries;
 }
 
 /**
@@ -81,7 +95,12 @@ export function listZipEntryNames(zipBuffer) {
  * than modern unzip (#831).
  */
 export function assertSafeZipEntries(zipBuffer) {
-  for (const name of listZipEntryNames(zipBuffer)) {
+  for (const { name, isSymlink } of readZipCentralDirectory(zipBuffer)) {
+    // A symlink entry is recreated by unzip on Linux/macOS and then followed
+    // by every later read; a toolcrib release never contains one (#1031).
+    if (isSymlink) {
+      throw new Error(`Refusing to extract an archive with a symlink entry: ${name}`);
+    }
     const segments = name.split(/[\\/]/);
     if (name.startsWith('/') || name.startsWith('\\') || /^[A-Za-z]:/.test(name) || name.includes('\0') || segments.includes('..')) {
       throw new Error(`Refusing to extract an archive with an unsafe entry path: ${name}`);
@@ -157,7 +176,9 @@ export function listFilesRecursive(dir, base = dir) {
   let results = [];
   for (const entry of entries) {
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
+    if (entry.isSymbolicLink()) {
+      continue; // defence in depth: never follow or list a link (#1031)
+    } else if (entry.isDirectory()) {
       results = results.concat(listFilesRecursive(full, base));
     } else {
       results.push(path.relative(base, full).split(path.sep).join('/'));
