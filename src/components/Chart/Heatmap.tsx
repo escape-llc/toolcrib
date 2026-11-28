@@ -7,6 +7,7 @@ import { AxisBottom, AxisLeft } from '@visx/axis';
 import { useTooltip } from '@visx/tooltip';
 import { ChartTooltip } from './ChartTooltip';
 import { ChartEmptyState } from './ChartEmptyState';
+import { useRovingFocus } from './useRovingFocus';
 import { ScaleLegend } from './ScaleLegend';
 import { sequentialColor } from './sequentialColor';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
@@ -60,6 +61,8 @@ export const Heatmap: React.FC<HeatmapProps> = ({
 }) => {
   const { tooltipData, tooltipLeft, tooltipTop, tooltipOpen, showTooltip, hideTooltip } = useTooltip<HoverDatum>();
 
+  const { getItemProps } = useRovingFocus(rows.length * columns.length, columns.length);
+
   const innerWidth = Math.max(0, width - MARGIN.left - MARGIN.right);
   const innerHeight = Math.max(0, height - MARGIN.top - MARGIN.bottom);
 
@@ -102,6 +105,7 @@ export const Heatmap: React.FC<HeatmapProps> = ({
               const cellW = columnScale.bandwidth();
               const cellH = rowScale.bandwidth();
               const isHovered = tooltipOpen && tooltipData?.row === row && tooltipData?.col === col;
+              const roving = getItemProps(ri * columns.length + ci);
               return (
                 <rect
                   key={`${row}-${col}`}
@@ -123,10 +127,15 @@ export const Heatmap: React.FC<HeatmapProps> = ({
                   role="graphics-symbol"
                   aria-roledescription="cell"
                   aria-label={`${row}, ${col}: ${formatValue(value)}`}
-                  tabIndex={0}
+                  ref={roving.ref}
+                  tabIndex={roving.tabIndex}
+                  onKeyDown={roving.onKeyDown}
                   onPointerMove={() => handleHover(row, col, value, x + cellW / 2, y + cellH / 2)}
                   onPointerLeave={hideTooltip}
-                  onFocus={() => handleHover(row, col, value, x + cellW / 2, y + cellH / 2)}
+                  onFocus={() => {
+                    roving.onFocus();
+                    handleHover(row, col, value, x + cellW / 2, y + cellH / 2);
+                  }}
                   onBlur={hideTooltip}
                 />
               );

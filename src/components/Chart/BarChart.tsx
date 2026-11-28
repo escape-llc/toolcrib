@@ -10,6 +10,7 @@ import { localPoint } from '@visx/event';
 import { getSparseVariables } from '../../theme/slice';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { ChartThemeSlice, type ChartSliceState } from './ChartSlice';
+import { useRovingFocus } from './useRovingFocus';
 import { ChartLegend } from './ChartLegend';
 import { ChartTooltip } from './ChartTooltip';
 import { ChartEmptyState } from './ChartEmptyState';
@@ -60,6 +61,8 @@ export const BarChart: React.FC<BarChartProps> = ({
   const isSide = legendPosition === 'side';
   const chartVars = getSparseVariables(ChartThemeSlice, overrides ?? {});
   const { tooltipData, tooltipLeft, tooltipTop, tooltipOpen, showTooltip, hideTooltip } = useTooltip<HoverDatum>();
+
+  const { getItemProps } = useRovingFocus(categories.length * series.length);
 
   const innerWidth = Math.max(0, width - MARGIN.left - MARGIN.right);
   const innerHeight = Math.max(0, height - MARGIN.top - MARGIN.bottom);
@@ -125,6 +128,7 @@ export const BarChart: React.FC<BarChartProps> = ({
                   const color = getSeriesColor(si);
                   const isHovered =
                     tooltipOpen && tooltipData?.category === category && tooltipData?.seriesLabel === s.label;
+                  const roving = getItemProps(ci * series.length + si);
                   return (
                     <BarRounded
                       key={s.label}
@@ -151,9 +155,11 @@ export const BarChart: React.FC<BarChartProps> = ({
                         handleHover(e, { category, seriesLabel: s.label, value, color }, bandX + centeredX + barWidth / 2, barY)
                       }
                       onPointerLeave={hideTooltip}
-                      onFocus={() => showTooltip({ tooltipData: { category, seriesLabel: s.label, value, color }, tooltipLeft: MARGIN.left + bandX + centeredX + barWidth / 2, tooltipTop: MARGIN.top + barY })}
+                      innerRef={roving.ref}
+                      onKeyDown={roving.onKeyDown}
+                      onFocus={() => { roving.onFocus(); showTooltip({ tooltipData: { category, seriesLabel: s.label, value, color }, tooltipLeft: MARGIN.left + bandX + centeredX + barWidth / 2, tooltipTop: MARGIN.top + barY }); }}
                       onBlur={hideTooltip}
-                      tabIndex={0}
+                      tabIndex={roving.tabIndex}
                     />
                   );
                 })}

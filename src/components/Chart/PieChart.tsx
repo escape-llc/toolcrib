@@ -5,6 +5,7 @@ import { Group } from '@visx/group';
 import { Pie } from '@visx/shape';
 import { useTooltip } from '@visx/tooltip';
 import { ChartLegend } from './ChartLegend';
+import { useRovingFocus } from './useRovingFocus';
 import { ChartTooltip } from './ChartTooltip';
 import { ChartEmptyState } from './ChartEmptyState';
 import { getSeriesColor } from './chartColors';
@@ -70,6 +71,8 @@ export const PieChart: React.FC<PieChartProps> = ({
   const folded = useMemo(() => foldToOther(data), [data]);
   const total = useMemo(() => folded.reduce((sum, d) => sum + d.value, 0), [folded]);
 
+  const { getItemProps } = useRovingFocus(folded.length);
+
   const size = Math.min(width, height);
   const outerRadius = size / 2 - 8;
   const innerRadiusPx = outerRadius * Math.min(Math.max(innerRadius, 0), 0.95);
@@ -106,6 +109,7 @@ export const PieChart: React.FC<PieChartProps> = ({
             {pie =>
               pie.arcs.map((arc, i) => {
                 const color = getSeriesColor(i);
+                const roving = getItemProps(i);
                 const isHovered = tooltipOpen && tooltipData?.label === arc.data.label;
                 const centroid = pie.path.centroid(arc);
                 const percent = total > 0 ? (arc.data.value / total) * 100 : 0;
@@ -128,9 +132,14 @@ export const PieChart: React.FC<PieChartProps> = ({
                     aria-label={`${arc.data.label}: ${arc.data.value} (${percent.toFixed(1)}%)`}
                     onPointerMove={() => handleHover(arc.data, color, centroid)}
                     onPointerLeave={hideTooltip}
-                    onFocus={() => handleHover(arc.data, color, centroid)}
+                    ref={roving.ref}
+                    onKeyDown={roving.onKeyDown}
+                    onFocus={() => {
+                      roving.onFocus();
+                      handleHover(arc.data, color, centroid);
+                    }}
                     onBlur={hideTooltip}
-                    tabIndex={0}
+                    tabIndex={roving.tabIndex}
                   />
                 );
               })

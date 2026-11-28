@@ -54,12 +54,39 @@ describe('Heatmap', () => {
   it('is keyboard-focusable per cell, with the same tooltip on focus', () => {
     const { container } = render(<Heatmap columns={columns} rows={rows} values={values} />);
     const cell = container.querySelector('[aria-label="PM, Wed: 2"]')!;
-    expect(cell).toHaveAttribute('tabindex', '0');
 
     fireEvent.focus(cell);
     expect(screen.getByRole('tooltip')).toHaveTextContent('PM, Wed');
     fireEvent.blur(cell);
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+  });
+
+  it('is one Tab stop, navigated two-dimensionally with arrows, Home and End', () => {
+    const { container } = render(<Heatmap columns={columns} rows={rows} values={values} />);
+    const cells = Array.from(container.querySelectorAll('[aria-roledescription="cell"]'));
+    const at = (label: string) => container.querySelector(`[aria-label="${label}"]`)!;
+    expect(cells.filter(c => c.getAttribute('tabindex') === '0')).toEqual([at('AM, Mon: 1')]);
+
+    fireEvent.keyDown(at('AM, Mon: 1'), { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(at('AM, Tue: 5'));
+    expect(screen.getByRole('tooltip')).toHaveTextContent('AM, Tue');
+    fireEvent.keyDown(at('AM, Tue: 5'), { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(at('PM, Tue: 7'));
+    fireEvent.keyDown(at('PM, Tue: 7'), { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(at('PM, Tue: 7'));
+    fireEvent.keyDown(at('PM, Tue: 7'), { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(at('AM, Tue: 5'));
+
+    // Right stops at the row's end instead of wrapping to the next row.
+    fireEvent.keyDown(at('AM, Tue: 5'), { key: 'ArrowRight' });
+    fireEvent.keyDown(at('AM, Wed: 9'), { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(at('AM, Wed: 9'));
+    expect(cells.filter(c => c.getAttribute('tabindex') === '0')).toEqual([at('AM, Wed: 9')]);
+
+    fireEvent.keyDown(at('AM, Wed: 9'), { key: 'End' });
+    expect(document.activeElement).toBe(at('PM, Wed: 2'));
+    fireEvent.keyDown(at('PM, Wed: 2'), { key: 'Home' });
+    expect(document.activeElement).toBe(at('AM, Mon: 1'));
   });
 
   it('renders a ScaleLegend covering the data\'s own min/max, formatted the same way as the tooltip', () => {
