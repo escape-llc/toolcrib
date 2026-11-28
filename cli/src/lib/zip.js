@@ -41,8 +41,11 @@ export function listZipEntryNames(zipBuffer) {
 
 /**
  * Read every central-directory entry: its name, and whether its Unix mode
- * (external attributes' high 16 bits, meaningful only when the entry's
- * "version made by" host is 3/Unix) says it is a symlink.
+ * (the external attributes' high 16 bits) says it is a symlink. The "version
+ * made by" host isn't consulted: Info-ZIP's unzip applies those mode bits for
+ * several hosts besides 3/Unix, so a host check would let an attacker pick
+ * another one. DOS/Windows-made zips leave the bits at 0, so nothing real
+ * is rejected.
  */
 function readZipCentralDirectory(zipBuffer) {
   const EOCD_SIG = 0x06054b50;
@@ -74,11 +77,10 @@ function readZipCentralDirectory(zipBuffer) {
     const nameLen = zipBuffer.readUInt16LE(pos + 28);
     const extraLen = zipBuffer.readUInt16LE(pos + 30);
     const commentLen = zipBuffer.readUInt16LE(pos + 32);
-    const hostOs = zipBuffer.readUInt16LE(pos + 4) >>> 8;
     const externalAttrs = zipBuffer.readUInt32LE(pos + 38);
     entries.push({
       name: zipBuffer.toString('utf8', pos + 46, pos + 46 + nameLen),
-      isSymlink: hostOs === 3 && ((externalAttrs >>> 16) & 0o170000) === 0o120000,
+      isSymlink: ((externalAttrs >>> 16) & 0o170000) === 0o120000,
     });
     pos += 46 + nameLen + extraLen + commentLen;
   }
