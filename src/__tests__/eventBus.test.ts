@@ -91,9 +91,8 @@ describe('Strongly-Typed EventBus', () => {
   // emits correctly), not that aiBus's own convenience wrappers still emit
   // what they claim to. This is the exact "a hand-rolled substitute for the
   // event bus drifted out of sync with itself, with nothing enforcing it"
-  // failure mode every competitor's own reinvented version hit (see
-  // .plans/head2head/*.md) -- applied here to Toolcrib's own real bus,
-  // not a hypothetical.
+  // failure mode every competitor's own reinvented version hit,
+  // applied here to Toolcrib's own real bus, not a hypothetical.
 
   it('provides openModal/closeModal helpers, matching the openPopup/closePopup pattern', () => {
     const shown = vi.fn();

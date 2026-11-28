@@ -90,10 +90,8 @@ export interface ThemeEditorProps extends DataAttributes {
 //  - padding/margin/radius/shadow: structurally different from every other
 //    registered slice (defaultState is a bare string like 'normal', not an
 //    object) and wired to ThemeParameters/setPaddingMode etc., never
-//    migrated to sliceStates/setSliceState — see
-//    .plans/toolcrib-theme-slice-consolidation-handoff.md's own Phase 1
-//    carve-out for why these were never part of the 29-slice problem this
-//    whole effort addresses.
+//    migrated to sliceStates/setSliceState, so they were never part of
+//    the generic slice-consolidation effort.
 //  - animation/typography: real sliceStates slices (and each has a real
 //    control in SLICE_EDITOR_CONTROLS, same as everything else), kept in
 //    their current curated position inside "Global" for UX rather than

@@ -15,8 +15,8 @@ const dataTable = (page: Page) => page.locator('#cat-DataTable');
 // The one thing genuinely worth re-confirming here is that clicking a real
 // toggle button actually changes the real, rendered row height in a live
 // browser -- jsdom has no layout engine, so a getBoundingClientRect-based
-// assertion is the kind of check AGENTS.md's own defect-pindown plan notes
-// jsdom structurally cannot make.
+// assertion is the kind of check AGENTS.md's "jsdom's environment gaps"
+// and flex-shrink entries note jsdom structurally cannot make.
 
 test.describe('DataTable density selector (issue #339)', () => {
   test('clicking a density option visibly changes the real rendered row height', async ({ page }) => {

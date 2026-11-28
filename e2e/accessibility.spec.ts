@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { gotoTab, loadDemoTableData, demoPages } from './nav';
 
 // Automated backstop for the "WCAG AA verified across all components" 1.0
-// gate (.plans/toolcrib-roadmap.md) -- turns Discussion #41's one-time
+// gate -- turns Discussion #41's one-time
 // manual accessibility pass into a standing check re-run on every push.
 // This is not a replacement for that manual work: axe-core's ruleset only
 // catches the automatable slice of real WCAG issues (contrast, missing

@@ -107,7 +107,7 @@ const LLMS_TXT_PATH = path.join(ROOT, 'llms.txt');
 const LLMS_FULL_TXT_PATH = path.join(ROOT, 'llms-full.txt');
 
 // Size budgets, added following Ark UI's "check llms.txt response sizes"
-// CI step (see .plans/toolcrib-competitive-analysis.md) -- the entire
+// CI step -- the entire
 // point of these two files (see this file's header comment above) is
 // being fetched under an agent's context-budget constraint, and nothing
 // before this caught silent growth past a sane size as more components/

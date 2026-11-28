@@ -9,9 +9,7 @@ name: Screen Reader
 #
 # Modeled directly on mui/base-ui's own real, working "Screen Reader
 # (Windows / NVDA)" CI job (confirmed by reading their source, not guessed
-# at) -- see .plans/toolcrib-competitive-analysis.md §9 and
-# .plans/toolcrib-gap-closure-plan.md §6a for the full context this came
-# from. Verifies real screen-reader behavior directly -- something no
+# at). Verifies real screen-reader behavior directly -- something no
 # DOM-level check (axe-core's automated scan in e2e/accessibility.spec.ts
 # included) can confirm one way or the other -- see e2e/screen-reader/modal.spec.ts.
 #
@@ -70,9 +68,8 @@ jobs:
 
       # Downloads and extracts a portable NVDA build compatible with
       # Guidepup -- confirmed for real against this exact command during
-      # development (see the gap-closure plan's §6a status line for what was
-      # and wasn't verified on a shared interactive dev machine vs. what
-      # only a clean CI runner can confirm).
+      # development (what was verified on a shared interactive dev machine
+      # vs. what only a clean CI runner can confirm was noted at the time).
       - name: Install NVDA (via guidepup)
         run: npx guidepup install
 

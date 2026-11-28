@@ -8,8 +8,7 @@ on:
 # Explicit deny-by-default at the workflow level -- the one job below
 # grants back only what it actually needs. Scorecard's Token-Permissions
 # check flags a workflow with no top-level permissions block at all as
-# ambiguous even when every job scopes its own (see
-# .plans/toolcrib-gap-closure-plan.md §6a); this is the standard
+# ambiguous even when every job scopes its own; this is the standard
 # "deny-by-default, grant per-job" pattern GitHub itself recommends.
 permissions: {}
 
@@ -18,8 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     # Scoped to this one job, not the whole workflow -- there's only a
     # single job here today, so this is a no-behavior-change, defense-in-depth
-    # move (per OpenSSF Scorecard's Token-Permissions finding, see
-    # .plans/toolcrib-gap-closure-plan.md §6a): a future second job added to
+    # move (per OpenSSF Scorecard's Token-Permissions finding): a future second job added to
     # this workflow won't silently inherit write access it doesn't need.
     permissions:
       contents: write      # required for softprops/action-gh-release to create the release

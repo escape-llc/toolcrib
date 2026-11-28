@@ -3,8 +3,7 @@ name: Gemini Review
 # Best-effort, reactive second-model review -- NOT a required status check,
 # and nothing downstream waits for it. See issue #176 for the full design
 # reasoning: a code review is a judgment call, not a checkable pass/fail
-# floor (the same "guardrail vs. floor" distinction
-# .plans/toolcrib-competitive-analysis.md draws), so gating merge on it is
+# floor (a "guardrail" vs. a "floor" distinction), so gating merge on it is
 # the wrong shape regardless of latency -- this repo already waits on real
 # CI (e2e's ~6min is the long pole) before every merge, and a review almost
 # always finishes inside that window anyway, but nothing here depends on

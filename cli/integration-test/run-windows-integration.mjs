@@ -1,5 +1,4 @@
-// The real end-to-end Windows integration test .plans/toolcrib-defect-
-// pindown-plan.md's P0.4 item was waiting on: every historical Windows
+// The real end-to-end Windows integration test: every historical Windows
 // bug in this CLI (CRLF-vs-LF breaking git apply, backslash path
 // separators, a UTF-8 BOM breaking JSON.parse -- see AGENTS.md's
 // PowerShell-gotchas section) was found by someone running the real
