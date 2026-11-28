@@ -6,3 +6,11 @@
  */
 export const focusRingClassName = ({ defaultClassName }: { defaultClassName?: string }): string =>
   defaultClassName ? `${defaultClassName} ai-focus-ring` : 'ai-focus-ring';
+
+/**
+ * className for a date/time segment: keeps React Aria's default class and adds
+ * `ai-date-segment`, whose `[data-focused]` rule (interactionStyles.ts) rings
+ * the focused segment. It has to be a class: DateSegment ignores `style`.
+ */
+export const dateSegmentClassName = ({ defaultClassName }: { defaultClassName?: string }): string =>
+  defaultClassName ? `${defaultClassName} ai-date-segment` : 'ai-date-segment';

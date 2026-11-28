@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { gotoTab } from './nav';
 
 // Covers interactionStyles.ts's `.ai-btn`/`.ai-tab-trigger` rules — none of
 // this is expressible in jsdom (see e2e/README.md).
@@ -76,6 +77,64 @@ test('a mouse click does NOT leave a :focus-visible ring behind (matches native 
   // outline-color staying transparent, not outline-style being 'none'.
   const outlineColor = await anyButton.evaluate(el => getComputedStyle(el).outlineColor);
   expect(outlineColor).toBe('rgba(0, 0, 0, 0)');
+});
+
+// Issue #1034 (WCAG 2.4.7): controls that reset their outline need a visible
+// keyboard focus indicator of their own. A key press first puts the page in
+// keyboard modality so a programmatic focus() matches :focus-visible.
+const TRANSPARENT = 'rgba(0, 0, 0, 0)';
+
+test('an Accordion trigger shows a focus ring on keyboard focus', async ({ page }) => {
+  await page.goto('/');
+  await gotoTab(page, 'Catalog', 'Accordion');
+
+  const trigger = page.locator('.ai-accordion-trigger').first();
+  await expect(trigger).toBeVisible();
+  await expect(trigger).toHaveCSS('outline-color', TRANSPARENT);
+  await page.keyboard.press('Shift');
+  await trigger.focus();
+  await expect(trigger).toBeFocused();
+  await expect(trigger).not.toHaveCSS('outline-color', TRANSPARENT);
+  await expect(trigger).toHaveCSS('outline-style', 'solid');
+});
+
+test('the collapsed Breadcrumb ellipsis shows a focus ring on keyboard focus', async ({ page }) => {
+  await page.goto('/');
+  await gotoTab(page, 'Catalog', 'Breadcrumb');
+  // Middle crumbs collapse into the ellipsis menu only once the trail
+  // overflows; the web-first assertion below polls until the resize lands.
+  await page.setViewportSize({ width: 360, height: 800 });
+
+  const ellipsis = page.getByRole('button', { name: 'Show hidden breadcrumb items' }).first();
+  await expect(ellipsis).toBeVisible();
+  await page.keyboard.press('Shift');
+  await ellipsis.focus();
+  await expect(ellipsis).toBeFocused();
+  // `all: unset` leaves outline-color at currentcolor, so the style is the
+  // real signal that a ring is declared at all.
+  await expect(ellipsis).toHaveCSS('outline-style', 'solid');
+  await expect(ellipsis).not.toHaveCSS('outline-color', TRANSPARENT);
+});
+
+test('the focused date segment shows its own focus indicator', async ({ page }) => {
+  await page.goto('/');
+  await gotoTab(page, 'Catalog', 'DatePicker');
+
+  const segments = page.getByRole('spinbutton');
+  const month = segments.first();
+  const day = segments.nth(1);
+  await expect(month).toBeVisible();
+  await expect(month).toHaveCSS('outline-style', 'none');
+  await page.keyboard.press('Shift');
+  await month.focus();
+  await expect(month).toBeFocused();
+  await expect(month).toHaveCSS('outline-style', 'solid');
+  await expect(month).not.toHaveCSS('outline-color', TRANSPARENT);
+  // Moving to the next segment moves the indicator with it.
+  await page.keyboard.press('Tab');
+  await expect(day).toBeFocused();
+  await expect(day).toHaveCSS('outline-style', 'solid');
+  await expect(month).toHaveCSS('outline-style', 'none');
 });
 
 test(':active applies the animation slice\'s --ai-active-transform press feedback', async ({ page }) => {

@@ -111,7 +111,7 @@ export const Breadcrumb: React.FC<BreadcrumbProps> & {
         content: (
           <DropdownMenu
             trigger={
-              <button type="button" aria-label="Show hidden breadcrumb items" style={{ all: 'unset', cursor: 'pointer', color: 'var(--ai-text-secondary, #6b7280)' }}>
+              <button type="button" aria-label="Show hidden breadcrumb items" className="ai-focus-ring" style={{ all: 'unset', cursor: 'pointer', color: 'var(--ai-text-secondary, #6b7280)' }}>
                 …
               </button>
             }

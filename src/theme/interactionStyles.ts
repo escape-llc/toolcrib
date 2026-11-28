@@ -169,6 +169,16 @@ export function injectInteractionStyles(targetDocument?: Document, nonce?: strin
       outline-color: var(--ai-focus-ring, #3b82f6) !important;
     }
 
+    /* .ai-date-segment — React Aria's DateSegment drops any \`style\` prop (it
+       renders its own), so the focused segment (\`data-focused\`) can only be
+       styled from a class. Without this a keyboard user sees the group ring
+       but not WHICH of month/day/year has focus (WCAG 2.4.7). */
+    .ai-date-segment[data-focused] {
+      outline: var(--ai-focus-ring-width, 0.125rem) solid var(--ai-focus-ring, #3b82f6);
+      outline-offset: 0.0625rem;
+      border-radius: var(--ai-radius-sm, 0.125rem);
+    }
+
     /* :active — neither element sets an inline \`transform\`, so no
        !important needed for either rule to set the VALUE here; the base
        rule above already guarantees \`transform\` is in the winning

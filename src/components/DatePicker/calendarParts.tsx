@@ -15,7 +15,7 @@ import { DateInput, DateSegment } from 'react-aria-components/DatePicker';
 import { CONTROL_FONT_SIZE_VAR, resolveControlPadding, type ControlSize } from '../../theme/controlSize';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 import { Popup } from '../Overlay/Popup';
-import { focusRingClassName } from './focusRing';
+import { dateSegmentClassName, focusRingClassName } from './focusRing';
 
 // The field pieces shared by <DatePicker> and <DateRangePicker>: the
 // bordered group's style, a date's editable segments, and the button that
@@ -45,6 +45,7 @@ export const DateSegments: React.FC<{ size: ControlSize; slot?: 'start' | 'end' 
     {segment => (
       <DateSegment
         segment={segment}
+        className={dateSegmentClassName}
         style={{
           padding: '0 0.0625rem',
           textAlign: 'end',
