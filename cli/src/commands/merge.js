@@ -9,6 +9,7 @@ import { listFilesRecursive } from '../lib/zip.js';
 import { isBinaryBuffer, detectEol, toEol, mergeThreeWay } from '../lib/lineMerge.js';
 import { PendingChanges, normalize, joinPatchPath, hasStagedWork, STAGED_WORK_MESSAGE } from '../lib/patches.js';
 import { resolveDependencyDecisions, buildProposedPackageJson, mergeImportsField } from '../lib/deps.js';
+import { planLintWiring } from '../lib/lintConfig.js';
 import { fileExists, readJsonIfExists, readLock, readTextIfExists, proposeLockUpdate } from '../lib/project.js';
 import { MANAGED_DOCS, KNOWN_TARGET_FILES, listManagedBlocks, upsertManagedBlock } from '../lib/managedDocs.js';
 
@@ -486,6 +487,7 @@ export async function mergeCommand(options) {
   const userPkg = readJsonIfExists(pkgPath);
   let depConflicts = [];
   let removedPeers = [];
+  let lintPlan = null;
   if (userPkg) {
     const depDecisions = resolveDependencyDecisions(userPkg, newRelease.config?.peerDependencies ?? {});
     const pkgWithDeps = depDecisions.toAdd.length > 0
@@ -505,8 +507,17 @@ export async function mergeCommand(options) {
     removedPeers = Object.keys(oldRelease.config?.peerDependencies ?? {}).filter(
       (name) => !(name in newPeers) && (userPkg.dependencies?.[name] || userPkg.devDependencies?.[name])
     );
-    const importsResult = mergeImportsField(pkgWithAllDeps, TOOLKIT_IMPORTS_ENTRY);
-    if (depDecisions.toAdd.length > 0 || testsDepDecisions?.toAdd.length > 0 || importsResult.changed) {
+    // Lint wiring, same behaviour as init. Only reached when merge stages
+    // changes (the "already on this version" exit above is untouched), so
+    // an install that predates the wiring gets it on its next version bump.
+    lintPlan = planLintWiring(projectRoot, pkgWithAllDeps);
+    if (lintPlan.configChange) {
+      const { relPath, current, proposed } = lintPlan.configChange;
+      changes.propose(relPath, current, proposed, relPath);
+    }
+    depConflicts.push(...lintPlan.conflicts);
+    const importsResult = mergeImportsField(lintPlan.pkg, TOOLKIT_IMPORTS_ENTRY);
+    if (depDecisions.toAdd.length > 0 || testsDepDecisions?.toAdd.length > 0 || lintPlan.pkgChanged || importsResult.changed) {
       changes.propose(
         'package.json',
         readTextIfExists(pkgPath),
@@ -590,6 +601,7 @@ export async function mergeCommand(options) {
           .join('\n')
     );
   }
+  for (const note of lintPlan?.notes ?? []) p.log.info(note);
   if (removedPeers.length > 0) {
     p.log.info(
       `No longer required by toolcrib (left in package.json; remove them if your own code doesn't use them): ${removedPeers.join(', ')}`

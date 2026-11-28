@@ -24,6 +24,7 @@ import { resolveVersion } from '../src/lib/github.js';
 import { initCommand } from '../src/commands/init.js';
 import { proposeLockUpdate, proposeGitignore } from '../src/lib/project.js';
 import { buildManagedBlock } from '../src/lib/managedDocs.js';
+import { newOxlintConfig } from '../src/lib/lintConfig.js';
 
 /** Matches the real shape returned by lib/release.js's fetchRelease. */
 function fakeRelease(version, files, peerDependencies = {}) {
@@ -248,8 +249,14 @@ describe('initCommand — other early-exit and no-op paths', () => {
 
     fs.writeFileSync(
       path.join(tmpDir, 'package.json'),
-      JSON.stringify({ name: 'x', dependencies: {}, imports: { '#toolcrib': './toolcrib/index.ts' } }, null, 2) + '\n'
+      JSON.stringify(
+        { name: 'x', dependencies: {}, imports: { '#toolcrib': './toolcrib/index.ts' }, devDependencies: { oxlint: '^1.95.0' }, scripts: { lint: 'oxlint' } },
+        null,
+        2
+      ) + '\n'
     );
+    // The lint wiring init stages when there is no lint config, already applied.
+    fs.writeFileSync(path.join(tmpDir, '.oxlintrc.json'), newOxlintConfig());
     // allFiles() includes ai-docs/CORE.md too (a real release's vendored
     // payload does ship ai-docs/ as part of it -- see AGENTS.md's own "ships
     // as-is" note), so it needs a matching on-disk copy same as index.ts.
@@ -440,5 +447,84 @@ describe('initCommand — staging safety', () => {
 
     expect(process.exitCode).toBeUndefined();
     expect(fs.readdirSync(path.join(tmpDir, 'toolcrib-patches')).length).toBeGreaterThan(0);
+  });
+});
+
+describe('initCommand — lint wiring', () => {
+  let tmpDir;
+  let originalCwd;
+  let originalExitCode;
+
+  const readPatch = (relPath) => {
+    const patchDir = path.join(tmpDir, 'toolcrib-patches');
+    const safeName = relPath.replace(/[/\\]/g, '-');
+    const file = fs.readdirSync(patchDir).find((f) => f.endsWith(`${safeName}.patch`));
+    return file ? fs.readFileSync(path.join(patchDir, file), 'utf-8') : undefined;
+  };
+  const setPkg = (pkg) => fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify(pkg, null, 2) + '\n');
+
+  beforeEach(() => {
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-init-lint-test-'));
+    originalCwd = process.cwd();
+    process.chdir(tmpDir);
+    originalExitCode = process.exitCode;
+    vi.resetAllMocks();
+    resolveVersion.mockImplementation((v) => Promise.resolve(v === 'latest' ? '1.0.0' : v));
+    fetchRelease.mockImplementation((v) => Promise.resolve(fakeRelease(v === 'latest' ? '1.0.0' : v, baseFiles())));
+  });
+
+  afterEach(() => {
+    process.chdir(originalCwd);
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+    process.exitCode = originalExitCode;
+  });
+
+  it('with no lint config: stages a new .oxlintrc.json and folds oxlint + the lint script into the one package.json patch', async () => {
+    setPkg({ name: 'x', dependencies: {} });
+    await initCommand({ version: 'latest', situation: 'new' });
+
+    const oxlintPatch = readPatch('.oxlintrc.json');
+    expect(oxlintPatch).toContain('toolcrib/eslint-rules/index.js');
+    expect(oxlintPatch).toContain('toolcrib/no-unexplained-zindex');
+
+    const pkgPatch = readPatch('package.json');
+    expect(pkgPatch).toContain('"oxlint": "^1.95.0"');
+    expect(pkgPatch).toContain('"lint": "oxlint"');
+    const patchDir = path.join(tmpDir, 'toolcrib-patches');
+    expect(fs.readdirSync(patchDir).filter((f) => f.endsWith('package.json.patch'))).toHaveLength(1);
+  });
+
+  it('with an existing .oxlintrc.json: stages an edit, keeping the consumer\'s own rules', async () => {
+    setPkg({ name: 'x', dependencies: {} });
+    fs.writeFileSync(path.join(tmpDir, '.oxlintrc.json'), '{\n  "rules": { "react/rules-of-hooks": "error" }\n}\n');
+    await initCommand({ version: 'latest', situation: 'new' });
+
+    const oxlintPatch = readPatch('.oxlintrc.json');
+    expect(oxlintPatch).toContain('react/rules-of-hooks');
+    expect(oxlintPatch).toContain('+    "toolcrib/no-missing-use-client": "error"');
+    expect(readPatch('package.json')).not.toContain('oxlint');
+  });
+
+  it('with an existing .oxlintrc.json carrying a BOM: the patch still names the file (before-side kept raw)', async () => {
+    setPkg({ name: 'x', dependencies: {} });
+    fs.writeFileSync(path.join(tmpDir, '.oxlintrc.json'), '﻿{}\n');
+    await initCommand({ version: 'latest', situation: 'new' });
+    expect(readPatch('.oxlintrc.json')).toBeDefined();
+  });
+
+  it('with an ESLint flat config: changes nothing lint-related', async () => {
+    setPkg({ name: 'x', dependencies: {} });
+    fs.writeFileSync(path.join(tmpDir, 'eslint.config.js'), 'export default [];');
+    await initCommand({ version: 'latest', situation: 'new' });
+
+    expect(readPatch('.oxlintrc.json')).toBeUndefined();
+    expect(readPatch('package.json')).not.toContain('oxlint');
+  });
+
+  it('reports an incompatible existing oxlint as a dependency conflict', async () => {
+    setPkg({ name: 'x', devDependencies: { oxlint: '^0.9.0' } });
+    process.exitCode = 0;
+    await initCommand({ version: 'latest', situation: 'new' });
+    expect(process.exitCode).toBe(1);
   });
 });

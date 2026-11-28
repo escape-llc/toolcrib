@@ -1,6 +1,8 @@
-# Vendored ESLint rules
+# Toolcrib lint rules
 
-This directory ships six independent, standalone rules. Each is vendored here — not installed automatically, not wired into your config for you — because your ESLint setup (flat config vs. legacy `.eslintrc`, which parser, which other plugins) is yours to own; auto-editing it would be more likely to break something than help.
+This directory ships six independent, standalone rules plus `index.js`, a plugin entry point that loads all six under the name `toolcrib`. `toolcrib init` and `toolcrib merge` wire them into your project's **oxlint** config (`.oxlintrc.json`) for you, creating it if you have no lint config at all; `toolcrib doctor` reports whether they're wired. Run them with `npm run lint` before calling a change done.
+
+The rules are plain ESM with no dependency on anything outside this directory, so they also load as an ESLint flat-config plugin (see "ESLint flat config" below). `package.json` here (`"type": "module"`) makes the rule files load as ESM even when your own `package.json` has no `"type": "module"`.
 
 ## `no-unexplained-zindex.js`
 
@@ -88,7 +90,7 @@ This rule flags a raw HTML element where a Toolcrib component does the same job,
 `{ elements: { ... } }` is merged over the defaults above. A value is the replacement to name, or `false` to switch that entry off. A key is an element name, or `input[type=<type>]` for one input type (which wins over plain `input`):
 
 ```js
-'toolcrib-consumer/prefer-toolcrib-component': ['error', { elements: { table: 'DataTable', progress: 'Progress', a: false } }],
+'toolcrib/prefer-toolcrib-component': ['error', { elements: { table: 'DataTable', progress: 'Progress', a: false } }],
 ```
 
 `<table>` is off by default: a static table is legitimate markup, and `DataTable` is for data grids. Opt in as above if your app should route every table through it.
@@ -98,7 +100,7 @@ This rule flags a raw HTML element where a Toolcrib component does the same job,
 - **Catches:** every element in the table above, anywhere in your own code.
 - **Leaves alone:** `<input type="hidden">`; an `<input type={dynamic}>` (it can't be mapped to one component); an `<a>` with no `href` (a named anchor); Toolcrib components themselves (capitalized names).
 - **When a raw element is genuinely right** (a native control a demo deliberately shows, a whole card-sized link target that `Link` doesn't style as a surface), disable the one line with a comment saying why. That comment is the point: it records a deliberate step off the board rather than a missed replacement.
-- **Scope it to your app code, not Toolcrib's vendored source** — those files *are* the components, so their raw elements are the implementation. Add the vendored directory to this config object's `ignores` (e.g. `ignores: ['toolcrib/**']`).
+- **Scoped to your app code, not Toolcrib's vendored source** — those files *are* the components, so their raw elements are the implementation. The oxlint config `toolcrib init` writes and `configs.recommended` both exclude `toolcrib/**`.
 
 ## `no-literal-style-values.js`
 
@@ -115,54 +117,59 @@ This rule flags a literal color (hex, `rgb()`/`hsl()`/`oklch()`/..., or a named 
 - **Doesn't catch:** a style object built elsewhere and passed by name (`style={boxStyle}`) or computed values; that needs data flow, not a syntactic check. Toolcrib components take no `style` at all, so they're never this rule's concern.
 - **A deliberate literal** (a mock terminal that should stay dark in any theme, stand-in photo colors) gets a one-line disable with a comment saying why.
 
-## Wiring all six in (flat config, `eslint.config.js`)
+## oxlint (what `toolcrib init` writes)
+
+Vite's `react-ts` template ships oxlint, and `toolcrib init` adds the rules to its `.oxlintrc.json`. With no lint config at all it creates one and also stages an `oxlint` devDependency and a `"lint": "oxlint"` script. An existing config is edited in place; if it isn't plain JSON (comments, say), init prints what to add by hand instead.
+
+```json
+{
+  "jsPlugins": ["./toolcrib/eslint-rules/index.js"],
+  "rules": {
+    "toolcrib/no-unexplained-zindex": "error",
+    "toolcrib/no-computed-prop-before-spread": "error",
+    "toolcrib/no-missing-use-client": "error",
+    "toolcrib/no-frozen-controlled-prop": "error",
+    "toolcrib/prefer-toolcrib-component": "error",
+    "toolcrib/no-literal-style-values": "error"
+  },
+  "overrides": [
+    {
+      "files": ["toolcrib/**"],
+      "rules": {
+        "toolcrib/no-unexplained-zindex": "off",
+        "toolcrib/no-computed-prop-before-spread": "off",
+        "toolcrib/no-missing-use-client": "off",
+        "toolcrib/no-frozen-controlled-prop": "off",
+        "toolcrib/prefer-toolcrib-component": "off",
+        "toolcrib/no-literal-style-values": "off"
+      }
+    }
+  ]
+}
+```
+
+- **The rule prefix is `toolcrib/`**, taken from the plugin's own name. The `plugins` array (oxlint's built-in plugins) is yours; the CLI doesn't touch it.
+- **To opt out of a rule, set it to `"off"` (or `"warn"`) in your own config.** `toolcrib merge` only adds a rule that's absent, so your severity is kept.
+- **Why `toolcrib/**` is excluded:** the vendored source is the toolkit itself. Its raw elements are the implementation, it carries disable comments under toolcrib's own repo prefix, and it's already linted in toolcrib's CI. The rules check your app code.
+- The rules run unchanged as oxlint JS plugins, including on TypeScript 7 projects.
+
+## ESLint flat config
+
+Two lines, using the plugin's `configs.recommended` (all six rules at `error`, `toolcrib/**` ignored):
 
 ```js
-import { noUnexplainedZindex } from './toolcrib/eslint-rules/no-unexplained-zindex.js';
-import { noComputedPropBeforeSpread } from './toolcrib/eslint-rules/no-computed-prop-before-spread.js';
-import { noMissingUseClient } from './toolcrib/eslint-rules/no-missing-use-client.js';
-import { noFrozenControlledProp } from './toolcrib/eslint-rules/no-frozen-controlled-prop.js';
-import { preferToolcribComponent } from './toolcrib/eslint-rules/prefer-toolcrib-component.js';
-import { noLiteralStyleValues } from './toolcrib/eslint-rules/no-literal-style-values.js';
+import toolcrib from './toolcrib/eslint-rules/index.js';
 
 export default [
   // ...your existing config objects...
-  {
-    files: ['**/*.{js,jsx,ts,tsx}'],
-    plugins: {
-      'toolcrib-consumer': {
-        rules: {
-          'no-unexplained-zindex': noUnexplainedZindex,
-          'no-computed-prop-before-spread': noComputedPropBeforeSpread,
-          'no-missing-use-client': noMissingUseClient,
-          'no-frozen-controlled-prop': noFrozenControlledProp,
-          'prefer-toolcrib-component': preferToolcribComponent,
-          'no-literal-style-values': noLiteralStyleValues,
-        },
-      },
-    },
-    rules: {
-      'toolcrib-consumer/no-unexplained-zindex': 'error',
-      'toolcrib-consumer/no-computed-prop-before-spread': 'error',
-      'toolcrib-consumer/no-missing-use-client': 'error',
-      'toolcrib-consumer/no-frozen-controlled-prop': 'error',
-    },
-  },
-  {
-    // The two "stay in theme" rules check your app code, not Toolcrib's own
-    // vendored source (those files ARE the components).
-    files: ['**/*.{jsx,tsx}'],
-    ignores: ['toolcrib/**'],
-    rules: {
-      'toolcrib-consumer/prefer-toolcrib-component': 'error',
-      'toolcrib-consumer/no-literal-style-values': 'error',
-    },
-  },
+  ...toolcrib.configs.recommended,
 ];
 ```
 
-`toolcrib init`/`merge` vendor everything (including this directory) under `./toolcrib/` by default — adjust the import path if your project customized that location. If your project isn't ESM (`"type": "module"` in `package.json`), either add that or rename the rule files to `.mjs` — ESLint flat config itself is always loaded as an ES module regardless of your project's own module format.
+The rules need a parser that understands your files, for TypeScript/TSX typically `typescript-eslint`, which your own config already supplies; the toolcrib config sets none. Note that `typescript-eslint` currently requires TypeScript below 6.1, so a project on TypeScript 7 (what Vite's `react-ts` template ships) should use oxlint above instead.
+
+`toolcrib init`/`merge` vendor everything (including this directory) under `./toolcrib/` by default; adjust the import path if your project customized that location. To pick rules individually, import them from `index.js`'s `rules` (`toolcrib.rules['no-unexplained-zindex']`) and register your own plugin object.
 
 ## Legacy config (`.eslintrc.*`)
 
-Custom rules in legacy config need to be published as a real plugin package (`eslint-plugin-*`) rather than referenced by a bare file path — none of these rules were built to be published that way. If your project is still on legacy config, either migrate to flat config (ESLint's own current direction) or adapt the rule logic into a local plugin package of your own; each rule's own `create(context)` body copies over unchanged either way.
+Legacy config can't load local rule files; it needs a published plugin package (`eslint-plugin-*`), which these rules aren't. If your project is still on legacy config, either migrate to flat config (above) or use oxlint.

@@ -4,6 +4,7 @@ import { fetchRelease, fetchTestsRelease } from '../lib/release.js';
 import { resolveVersion } from '../lib/github.js';
 import { PendingChanges, joinPatchPath, hasStagedWork, STAGED_WORK_MESSAGE } from '../lib/patches.js';
 import { resolveDependencyDecisions, buildProposedPackageJson, mergeImportsField } from '../lib/deps.js';
+import { planLintWiring } from '../lib/lintConfig.js';
 import { readJsonIfExists, readTextIfExists, fileExists, proposeGitignore, proposeLockUpdate } from '../lib/project.js';
 import { MANAGED_DOCS, DEFAULT_TARGET_FILE, KNOWN_TARGET_FILES, upsertManagedBlock } from '../lib/managedDocs.js';
 
@@ -137,8 +138,17 @@ export async function initCommand(options) {
   // Combined into one patch against package.json — a second propose() call
   // for the same relPath would produce two independent diffs both based on
   // the original file, which can't both apply cleanly (see PendingChanges).
-  const importsResult = mergeImportsField(pkgWithAllDeps, TOOLKIT_IMPORTS_ENTRY);
-  if (depDecisions.toAdd.length > 0 || testsDepDecisions?.toAdd.length > 0 || importsResult.changed) {
+  // Lint wiring: toolcrib's rules go into .oxlintrc.json (created when the
+  // project has no lint config). Its devDependency + lint script fold into
+  // this same package.json patch; an ESLint project only gets printed hints.
+  const lintPlan = planLintWiring(projectRoot, pkgWithAllDeps);
+  if (lintPlan.configChange) {
+    const { relPath, current, proposed } = lintPlan.configChange;
+    changes.propose(relPath, current, proposed, relPath);
+  }
+
+  const importsResult = mergeImportsField(lintPlan.pkg, TOOLKIT_IMPORTS_ENTRY);
+  if (depDecisions.toAdd.length > 0 || testsDepDecisions?.toAdd.length > 0 || lintPlan.pkgChanged || importsResult.changed) {
     changes.propose(
       'package.json',
       readTextIfExists(pkgPath),
@@ -238,7 +248,8 @@ export async function initCommand(options) {
   const written = await changes.writeAll(projectRoot);
   p.log.success(`Staged ${changes.count()} change(s):\n${changes.summarize()}`);
 
-  reportConflicts([...depDecisions.conflicts, ...(testsDepDecisions?.conflicts ?? [])]);
+  reportConflicts([...depDecisions.conflicts, ...(testsDepDecisions?.conflicts ?? []), ...lintPlan.conflicts]);
+  for (const note of lintPlan.notes) p.log.info(note);
 
   const missingSituation = !situationDocId
     ? `\n\nThis staged a "core" block in ${targetFile}, but not a situational one — re-run with ` +

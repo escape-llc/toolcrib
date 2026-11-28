@@ -149,6 +149,20 @@ try {
   const doctorOutput = run(['doctor'], tmpDir);
   assert.match(doctorOutput, /SHA-256 only/, 'doctor should report how the installed version was verified.');
 
+  // 5. The fixture has no lint config, so init wired toolcrib's rules into a
+  // new .oxlintrc.json and added oxlint + a lint script to package.json,
+  // all through a real git apply; doctor then sees them as wired.
+  const oxlintPath = path.join(tmpDir, '.oxlintrc.json');
+  assertNoBOM(oxlintPath);
+  assertValidJSON(oxlintPath);
+  assert.ok(
+    fs.readFileSync(oxlintPath, 'utf-8').includes('toolcrib/eslint-rules/index.js'),
+    '.oxlintrc.json should reference toolcrib/eslint-rules/index.js after a real apply.'
+  );
+  assert.ok(pkg.devDependencies && pkg.devDependencies.oxlint, 'package.json should have the oxlint devDependency init stages.');
+  assert.equal(pkg.scripts && pkg.scripts.lint, 'oxlint', 'package.json should have the lint script init stages.');
+  assert.match(doctorOutput, /toolcrib lint rules are wired/, 'doctor should report the lint rules as wired.');
+
   console.log('\nWindows integration checks passed: real init/apply/doctor succeeded, no BOM corruption, fence blocks intact.');
 } finally {
   try {

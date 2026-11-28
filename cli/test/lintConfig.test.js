@@ -1,0 +1,256 @@
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import {
+  RULE_NAMES,
+  PLUGIN_SPECIFIER,
+  OXLINT_RANGE,
+  detectLintSetup,
+  proposeOxlintConfig,
+  newOxlintConfig,
+  proposePackageJsonLint,
+  checkOxlintDependency,
+  eslintSnippet,
+  eslintLegacyNote,
+  planLintWiring,
+  isLintWired,
+} from '../src/lib/lintConfig.js';
+
+const REPO_ESLINT_RULES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'eslint-rules');
+
+describe('RULE_NAMES', () => {
+  it('matches the rule files in the repo-root eslint-rules/ directory and the plugin entry point', async () => {
+    const files = fs
+      .readdirSync(REPO_ESLINT_RULES)
+      .filter((f) => f.endsWith('.js') && f !== 'index.js')
+      .map((f) => f.replace(/\.js$/, ''))
+      .sort();
+    expect([...RULE_NAMES].sort()).toEqual(files);
+
+    const plugin = (await import(pathToFileURL(path.join(REPO_ESLINT_RULES, 'index.js')).href)).default;
+    expect(Object.keys(plugin.rules).sort()).toEqual([...RULE_NAMES].sort());
+  });
+});
+
+describe('lintConfig', () => {
+  let tmpDir;
+
+  const write = (name, content = '{}') => fs.writeFileSync(path.join(tmpDir, name), content);
+
+  beforeEach(() => {
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-lint-test-'));
+  });
+
+  afterEach(() => {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  describe('detectLintSetup', () => {
+    it('reports none when there is no lint config', () => {
+      expect(detectLintSetup(tmpDir, {})).toEqual({ kind: 'none' });
+    });
+
+    it('detects .oxlintrc.json, and it wins over an ESLint config', () => {
+      write('eslint.config.js', 'export default [];');
+      write('.oxlintrc.json');
+      expect(detectLintSetup(tmpDir, {})).toEqual({ kind: 'oxlint', file: '.oxlintrc.json' });
+    });
+
+    it('detects a flat ESLint config', () => {
+      write('eslint.config.mjs', 'export default [];');
+      expect(detectLintSetup(tmpDir, {})).toEqual({ kind: 'eslint', file: 'eslint.config.mjs' });
+    });
+
+    it('detects legacy .eslintrc files and package.json eslintConfig', () => {
+      write('.eslintrc.json');
+      expect(detectLintSetup(tmpDir, {})).toEqual({ kind: 'eslint-legacy', file: '.eslintrc.json' });
+      fs.rmSync(path.join(tmpDir, '.eslintrc.json'));
+      expect(detectLintSetup(tmpDir, { eslintConfig: { extends: 'x' } })).toEqual({ kind: 'eslint-legacy', file: 'package.json' });
+    });
+
+    it('prefers flat config over a legacy file', () => {
+      write('.eslintrc.json');
+      write('eslint.config.js', 'export default [];');
+      expect(detectLintSetup(tmpDir, {}).kind).toBe('eslint');
+    });
+  });
+
+  describe('proposeOxlintConfig', () => {
+    const ruleKeys = RULE_NAMES.map((n) => `toolcrib/${n}`);
+
+    it('adds the plugin, every rule and the toolcrib/** override', () => {
+      const result = proposeOxlintConfig('{ "plugins": ["react"] }\n');
+      expect(result.changed).toBe(true);
+      const obj = JSON.parse(result.proposed);
+      expect(obj.plugins).toEqual(['react']);
+      expect(obj.jsPlugins).toEqual([PLUGIN_SPECIFIER]);
+      for (const key of ruleKeys) expect(obj.rules[key]).toBe('error');
+      const override = obj.overrides.find((o) => o.files.includes('toolcrib/**'));
+      for (const key of ruleKeys) expect(override.rules[key]).toBe('off');
+      expect(result.proposed.endsWith('\n')).toBe(true);
+    });
+
+    it('is idempotent: a second run changes nothing', () => {
+      const first = proposeOxlintConfig('{}');
+      const second = proposeOxlintConfig(first.proposed);
+      expect(second.changed).toBe(false);
+    });
+
+    it('keeps a consumer\'s own severity, including "off"', () => {
+      const result = proposeOxlintConfig(
+        JSON.stringify({ rules: { 'toolcrib/no-literal-style-values': 'off', 'toolcrib/no-unexplained-zindex': 'warn' } })
+      );
+      const obj = JSON.parse(result.proposed);
+      expect(obj.rules['toolcrib/no-literal-style-values']).toBe('off');
+      expect(obj.rules['toolcrib/no-unexplained-zindex']).toBe('warn');
+      expect(obj.rules['toolcrib/no-missing-use-client']).toBe('error');
+    });
+
+    it('keeps an existing { name, specifier } plugin entry instead of adding a second one', () => {
+      const result = proposeOxlintConfig(
+        JSON.stringify({ jsPlugins: [{ name: 'tc', specifier: './toolcrib/eslint-rules/index.js' }, 'other-plugin'] })
+      );
+      const obj = JSON.parse(result.proposed);
+      expect(obj.jsPlugins).toEqual([{ name: 'tc', specifier: './toolcrib/eslint-rules/index.js' }, 'other-plugin']);
+    });
+
+    it('adds any missing rule to an existing toolcrib/** override as off', () => {
+      const result = proposeOxlintConfig(
+        JSON.stringify({ overrides: [{ files: ['toolcrib/**'], rules: { 'toolcrib/no-unexplained-zindex': 'off' } }] })
+      );
+      const obj = JSON.parse(result.proposed);
+      expect(obj.overrides).toHaveLength(1);
+      for (const key of ruleKeys) expect(obj.overrides[0].rules[key]).toBe('off');
+    });
+
+    it('reports JSONC (comments) as unparseable', () => {
+      expect(proposeOxlintConfig('{\n // comment\n "rules": {}\n}')).toEqual({ unparseable: true });
+    });
+
+    it('parses text with a UTF-8 BOM', () => {
+      const result = proposeOxlintConfig('﻿{ "rules": {} }');
+      expect(result.unparseable).toBeUndefined();
+      expect(result.changed).toBe(true);
+    });
+  });
+
+  describe('newOxlintConfig', () => {
+    it('has the schema, plugin, six error rules and the off override', () => {
+      const obj = JSON.parse(newOxlintConfig());
+      expect(obj.$schema).toBe('./node_modules/oxlint/configuration_schema.json');
+      expect(obj.jsPlugins).toEqual([PLUGIN_SPECIFIER]);
+      expect(obj.plugins).toBeUndefined();
+      expect(Object.keys(obj.rules)).toHaveLength(6);
+      expect(Object.values(obj.rules).every((v) => v === 'error')).toBe(true);
+      expect(obj.overrides).toEqual([
+        { files: ['toolcrib/**'], rules: Object.fromEntries(RULE_NAMES.map((n) => [`toolcrib/${n}`, 'off'])) },
+      ]);
+    });
+
+    it('is already complete: proposing against it changes nothing', () => {
+      expect(proposeOxlintConfig(newOxlintConfig()).changed).toBe(false);
+    });
+  });
+
+  describe('proposePackageJsonLint', () => {
+    it('adds the oxlint devDependency and a lint script', () => {
+      const result = proposePackageJsonLint({ name: 'x', scripts: { dev: 'vite' } });
+      expect(result.changed).toBe(true);
+      expect(result.pkg.devDependencies.oxlint).toBe(OXLINT_RANGE);
+      expect(result.pkg.scripts).toEqual({ dev: 'vite', lint: 'oxlint' });
+      expect(result.conflicts).toEqual([]);
+    });
+
+    it('keeps an existing lint script', () => {
+      const result = proposePackageJsonLint({ name: 'x', scripts: { lint: 'custom' } });
+      expect(result.pkg.scripts.lint).toBe('custom');
+      expect(result.pkg.devDependencies.oxlint).toBe(OXLINT_RANGE);
+    });
+
+    it('reports an incompatible existing oxlint as a conflict and does not overwrite it', () => {
+      const result = proposePackageJsonLint({ name: 'x', devDependencies: { oxlint: '^0.9.0' } });
+      expect(result.conflicts).toHaveLength(1);
+      expect(result.conflicts[0]).toMatchObject({ name: 'oxlint', userRange: '^0.9.0', requiredRange: OXLINT_RANGE });
+      expect(result.pkg.devDependencies.oxlint).toBe('^0.9.0');
+    });
+
+    it('checkOxlintDependency reports a conflict only for an incompatible range', () => {
+      expect(checkOxlintDependency({})).toEqual([]);
+      expect(checkOxlintDependency({ devDependencies: { oxlint: '^1.96.0' } })).toEqual([]);
+      expect(checkOxlintDependency({ devDependencies: { oxlint: '^0.9.0' } })).toHaveLength(1);
+    });
+  });
+
+  describe('messages', () => {
+    it('the ESLint snippet names the two lines and the TypeScript caveat', () => {
+      const text = eslintSnippet();
+      expect(text).toContain("import toolcrib from './toolcrib/eslint-rules/index.js';");
+      expect(text).toContain('...toolcrib.configs.recommended');
+      expect(text).toContain('below 6.1');
+      expect(eslintLegacyNote()).toContain('legacy');
+    });
+  });
+
+  describe('planLintWiring', () => {
+    it('kind none: stages a new .oxlintrc.json and the package.json additions', () => {
+      const plan = planLintWiring(tmpDir, { name: 'x' });
+      expect(plan.setup.kind).toBe('none');
+      expect(plan.configChange.relPath).toBe('.oxlintrc.json');
+      expect(plan.configChange.current).toBe('');
+      expect(plan.pkgChanged).toBe(true);
+      expect(plan.pkg.scripts.lint).toBe('oxlint');
+    });
+
+    it('kind oxlint: edits the file, leaves package.json alone, and does not add the dependency', () => {
+      write('.oxlintrc.json', '{}');
+      const plan = planLintWiring(tmpDir, { name: 'x' });
+      expect(plan.configChange.current).toBe('{}');
+      expect(plan.pkgChanged).toBe(false);
+      expect(plan.pkg.devDependencies).toBeUndefined();
+    });
+
+    it('kind oxlint, unparseable: no change, a hand-edit note', () => {
+      write('.oxlintrc.json', '{ // hi\n}');
+      const plan = planLintWiring(tmpDir, { name: 'x' });
+      expect(plan.configChange).toBeNull();
+      expect(plan.notes).toHaveLength(1);
+    });
+
+    it('kind eslint: prints the snippet, changes nothing; none once wired', () => {
+      write('eslint.config.js', 'export default [];');
+      const plan = planLintWiring(tmpDir, { name: 'x' });
+      expect(plan.configChange).toBeNull();
+      expect(plan.pkgChanged).toBe(false);
+      expect(plan.notes[0]).toContain('configs.recommended');
+      write('eslint.config.js', "import t from './toolcrib/eslint-rules/index.js';");
+      expect(planLintWiring(tmpDir, { name: 'x' }).notes).toEqual([]);
+    });
+
+    it('kind eslint-legacy: prints the legacy note', () => {
+      write('.eslintrc.json');
+      expect(planLintWiring(tmpDir, { name: 'x' }).notes[0]).toContain('legacy');
+    });
+  });
+
+  describe('isLintWired', () => {
+    it('is not wired with no config', () => {
+      write('package.json', '{}');
+      expect(isLintWired(tmpDir)).toEqual({ kind: 'none', wired: false });
+    });
+
+    it('is wired when the config references the plugin, and not when it does not', () => {
+      write('package.json', '{}');
+      write('.oxlintrc.json', '{}');
+      expect(isLintWired(tmpDir)).toEqual({ kind: 'oxlint', file: '.oxlintrc.json', wired: false });
+      write('.oxlintrc.json', newOxlintConfig());
+      expect(isLintWired(tmpDir)).toEqual({ kind: 'oxlint', file: '.oxlintrc.json', wired: true });
+    });
+
+    it('reads package.json eslintConfig for the legacy case', () => {
+      write('package.json', JSON.stringify({ eslintConfig: { extends: 'x' } }));
+      expect(isLintWired(tmpDir)).toEqual({ kind: 'eslint-legacy', file: 'package.json', wired: false });
+    });
+  });
+});

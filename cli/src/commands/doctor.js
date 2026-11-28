@@ -9,6 +9,7 @@ import { MANAGED_DOCS, KNOWN_TARGET_FILES, listManagedBlocks } from '../lib/mana
 import { detectBundler } from '../lib/bundler.js';
 import { checkRootProviderWired } from '../lib/rootProvider.js';
 import { SIGNED_SINCE } from '../lib/provenance.js';
+import { isLintWired, eslintSnippet, eslintLegacyNote } from '../lib/lintConfig.js';
 
 const TOOLKIT_DIR = './toolcrib';
 
@@ -399,6 +400,20 @@ export async function doctorCommand(options = {}) {
         'composition anywhere under src/. Every toolcrib component throws or silently no-ops without one of these ' +
         "wrapping your app root — see CORE.md's Root Setup section. (Heuristic text scan — a false warning is possible if your root " +
         'setup uses an unusual file layout or a re-exported alias; verify directly if you believe it\'s already wired.)'
+    );
+  }
+
+  const lint = isLintWired(projectRoot);
+  if (lint.wired) {
+    p.log.success(`toolcrib lint rules are wired (${lint.file}).`);
+  } else if (lint.kind === 'eslint') {
+    p.log.warn(`toolcrib's lint rules aren't wired into ${lint.file}.\n${eslintSnippet()}`);
+  } else if (lint.kind === 'eslint-legacy') {
+    p.log.warn(`toolcrib's lint rules aren't wired into ${lint.file}.\n${eslintLegacyNote()}`);
+  } else {
+    p.log.warn(
+      `toolcrib's lint rules aren't wired into ${lint.file ?? 'any lint config'}. ` +
+        `The next 'toolcrib merge' to a newer version stages that; see toolcrib/eslint-rules/README.md to wire them now.`
     );
   }
 

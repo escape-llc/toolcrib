@@ -27,6 +27,8 @@ import {
   doctorCommand,
 } from '../src/commands/doctor.js';
 import { buildManagedBlock } from '../src/lib/managedDocs.js';
+import { newOxlintConfig } from '../src/lib/lintConfig.js';
+import * as p from '@clack/prompts';
 
 /**
  * A minimal fake matching the shape doctor.js actually uses from a real
@@ -467,6 +469,55 @@ describe('doctorCommand', () => {
       // failure tests above -- a rejection here must not prevent the
       // local-only checks after it (bundler/root-provider) from running.
       expect(fetchSecurityAdvisories).toHaveBeenCalled();
+    });
+  });
+
+  describe('lint wiring check', () => {
+    let successSpy;
+    let warnSpy;
+
+    beforeEach(() => {
+      successSpy = vi.spyOn(p.log, 'success').mockImplementation(() => {});
+      warnSpy = vi.spyOn(p.log, 'warn').mockImplementation(() => {});
+      writeLock('1.0.0');
+      fs.writeFileSync(path.join(tmpDir, 'toolcrib', 'index.ts'), 'export {};\n');
+      fs.writeFileSync(path.join(tmpDir, 'package.json'), '{}');
+      fetchRelease.mockResolvedValue(fakeDoctorRelease('1.0.0', { 'index.ts': 'export {};\n' }));
+      fetchLatestVersion.mockResolvedValue('1.0.0');
+      fetchSecurityAdvisories.mockResolvedValue([]);
+    });
+
+    const messages = (spy) => spy.mock.calls.map((c) => String(c[0]));
+
+    it('reports success when .oxlintrc.json references the plugin', async () => {
+      fs.writeFileSync(path.join(tmpDir, '.oxlintrc.json'), newOxlintConfig());
+      await doctorCommand();
+      expect(messages(successSpy)).toContain('toolcrib lint rules are wired (.oxlintrc.json).');
+      expect(process.exitCode).toBeUndefined();
+    });
+
+    it('warns (without failing) when there is no lint config at all', async () => {
+      await doctorCommand();
+      expect(messages(warnSpy).some((m) => m.includes("aren't wired into any lint config") && m.includes('next \'toolcrib merge\''))).toBe(true);
+      expect(process.exitCode).toBeUndefined();
+    });
+
+    it('warns when .oxlintrc.json exists without the plugin', async () => {
+      fs.writeFileSync(path.join(tmpDir, '.oxlintrc.json'), '{}');
+      await doctorCommand();
+      expect(messages(warnSpy).some((m) => m.includes("aren't wired into .oxlintrc.json"))).toBe(true);
+    });
+
+    it('warns with the two-line hint for a flat ESLint config', async () => {
+      fs.writeFileSync(path.join(tmpDir, 'eslint.config.js'), 'export default [];');
+      await doctorCommand();
+      expect(messages(warnSpy).some((m) => m.includes('eslint.config.js') && m.includes('configs.recommended'))).toBe(true);
+    });
+
+    it('warns with the legacy note for .eslintrc.json', async () => {
+      fs.writeFileSync(path.join(tmpDir, '.eslintrc.json'), '{}');
+      await doctorCommand();
+      expect(messages(warnSpy).some((m) => m.includes('.eslintrc.json') && m.includes('legacy'))).toBe(true);
     });
   });
 
