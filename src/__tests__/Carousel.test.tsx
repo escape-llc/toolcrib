@@ -167,6 +167,48 @@ describe('Carousel', () => {
     expect(container.querySelector('[aria-live]')).toHaveAttribute('aria-live', 'off');
   });
 
+  describe('rotation control (WCAG 2.2.2)', () => {
+    it('is absent without autoplay, and is the first Tab stop when autoplay is set', async () => {
+      const { unmount } = render(<Carousel slides={slides} />);
+      await waitFor(() => expect(screen.getAllByRole('tab')).toHaveLength(3));
+      expect(screen.queryByLabelText('Stop slide rotation')).toBeNull();
+      unmount();
+
+      const { container } = render(<Carousel slides={slides} autoplay={{ delayMs: 1000 }} />);
+      await waitFor(() => expect(screen.getAllByRole('tab')).toHaveLength(3));
+      expect(container.querySelector('button')).toBe(screen.getByLabelText('Stop slide rotation'));
+      expect(await axe(document.body)).toHaveNoViolations();
+    });
+
+    it('stops rotation for good: hover and focus changes do not restart it, and a second press starts it', async () => {
+      vi.useFakeTimers();
+      try {
+        const { container } = render(<Carousel slides={slides} autoplay={{ delayMs: 1000 }} />);
+        await vi.waitFor(() => expect(screen.getAllByRole('tab')).toHaveLength(3));
+        const root = container.firstElementChild as HTMLElement;
+        const control = screen.getByLabelText('Stop slide rotation');
+
+        fireEvent.click(control);
+        expect(screen.getByLabelText('Start slide rotation')).toBeInTheDocument();
+        // Pointer leaves and focus leaves: the old pause-on-hover logic would resume here.
+        fireEvent.mouseLeave(root);
+        fireEvent.blur(control, { relatedTarget: document.body });
+        act(() => { vi.advanceTimersByTime(5000); });
+        expect(mocks.scrollNext).not.toHaveBeenCalled();
+        expect(container.querySelector('[aria-live]')).toHaveAttribute('aria-live', 'polite');
+
+        fireEvent.click(screen.getByLabelText('Start slide rotation'));
+        fireEvent.mouseLeave(root);
+        fireEvent.blur(screen.getByLabelText('Stop slide rotation'), { relatedTarget: document.body });
+        act(() => { vi.advanceTimersByTime(1000); });
+        expect(mocks.scrollNext).toHaveBeenCalledTimes(1);
+        expect(container.querySelector('[aria-live]')).toHaveAttribute('aria-live', 'off');
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  });
+
   it('clicking the next arrow calls embla\'s scrollNext', async () => {
     render(<Carousel slides={slides} />);
     await waitFor(() => expect(screen.getAllByRole('tab')).toHaveLength(3));
