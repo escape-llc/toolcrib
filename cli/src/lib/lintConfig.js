@@ -45,6 +45,10 @@ function pluginEntrySpecifier(entry) {
   return undefined;
 }
 
+function isPlainObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
 function ruleKey(name) {
   return `toolcrib/${name}`;
 }
@@ -77,6 +81,13 @@ export function proposeOxlintConfig(currentText) {
   }
   obj.jsPlugins = jsPlugins;
 
+  // Any shape we can't safely edit goes back to the caller as a hand-edit note.
+  if (obj.rules !== undefined && !isPlainObject(obj.rules)) return { unparseable: true };
+  if (obj.overrides !== undefined && !Array.isArray(obj.overrides)) return { unparseable: true };
+  const match = (o) => Array.isArray(o?.files) && o.files.includes(OVERRIDE_GLOB);
+  const matching = obj.overrides?.find(match);
+  if (matching && matching.rules !== undefined && !isPlainObject(matching.rules)) return { unparseable: true };
+
   obj.rules ??= {};
   for (const name of RULE_NAMES) {
     if (!(ruleKey(name) in obj.rules)) {
@@ -86,7 +97,7 @@ export function proposeOxlintConfig(currentText) {
   }
 
   obj.overrides ??= [];
-  const existing = obj.overrides.find((o) => Array.isArray(o?.files) && o.files.includes(OVERRIDE_GLOB));
+  const existing = obj.overrides.find(match);
   if (existing) {
     existing.rules ??= {};
     for (const name of RULE_NAMES) {
