@@ -318,7 +318,6 @@ Router/auth/analytics above (§1) work through a library-agnostic adapter, so to
 |---|---|---|
 | App-level shared state (not cross-component UI signaling — that's `aiBus`, see §11) | [Zustand](https://github.com/pmndrs/zustand) | Small, hooks-based, no provider ceremony — the closest thing to a consensus pick in this space, and what an AI agent already reaches for by training-data prior more often than not. |
 | Unit tests | [Vitest](https://vitest.dev/) | What toolcrib's own component suite runs on (Vite-native, fast) — pairs naturally with a Vite-based project, and is the framework toolcrib's own separately-shipped, opt-in test files are written against. |
-| Linting | [ESLint](https://eslint.org/) (flat config) | Required to actually run the vendored rules in `eslint-rules/` (`no-unexplained-zindex`, `no-computed-prop-before-spread`, `no-missing-use-client`, `no-frozen-controlled-prop`, and the two "stay in theme" rules for principle 7: `prefer-toolcrib-component`, `no-literal-style-values`) — see that directory's own `README.md` for wiring instructions. |
 
 ---
 
@@ -351,6 +350,7 @@ Router/auth/analytics above (§1) work through a library-agnostic adapter, so to
    ```
    This is a single, theme-wide setting — every component reading that mode responds to the same breakpoint config at once, unlike Tailwind's per-element `md:p-6`. It only covers density (padding/margin/radius) reflowing at a breakpoint, not structural responsiveness (a layout that needs a fundamentally different arrangement, not just denser/looser spacing) — reach for `<Grid columns="auto-fit">`'s own intrinsic `minmax()` reflow, or plain CSS media queries in your own app code, for that.
 9. **`data-*` attributes pass through; `data-testid` is yours.** Put `data-*` on any toolcrib component or slot (`<Modal data-track="checkout">`, `<Select data-testid="country">`) and it lands on the one element carrying that component's role (the dialog, the checkbox, the input, the select trigger; the outermost element when there is no role). Use `data-testid` freely for `getByTestId`: toolcrib never sets it itself. Its own internal test hooks are named `data-ai-testid`; never use `data-ai-*` names yourself. If you pass an attribute the component also sets itself (a primitive's `data-open`, say), the component's value wins. `id` and `aria-*` are not passed through: the component owns them.
+10. **Run toolcrib's lint rules before calling a change done.** `npm run lint` (oxlint); `toolcrib init` wires six rules into `.oxlintrc.json` (and `toolcrib doctor` checks they're still wired). They catch hand-rolled controls where a toolcrib component exists, literal colours and px values, unexplained z-index, spread-order bugs, frozen controlled props, and a missing `'use client'`. A reported finding is fixed, or disabled on that one line with a comment saying why. ESLint projects: see `toolcrib/eslint-rules/README.md`.
 
 > **Content-Security-Policy note.** toolcrib works under a strict `style-src` (no `'unsafe-inline'`), confirmed by a real Playwright run enforcing an actual CSP header — not just reasoned about. Inline `style` objects — the vast majority of every component's styling — need nothing extra: React applies the `style` prop via direct CSSOM property assignment (`element.style.setProperty(...)`/`element.style[prop] = value`), never by writing a literal `style="..."` attribute string, and CSP's `style-src-attr` enforcement specifically hooks attribute mutation, not CSSOM property calls. The other half — the handful of dynamically-injected `<style>` *tags* (the typography base rule, responsive `@media` blocks, shared animation `@keyframes`, a few hover rules, all via `injectGlobalStyle`/`upsertGlobalStyle`) — is genuinely subject to `style-src-elem`, so it needs a nonce: pass it via `ToolcribProvider`'s `theme.nonce` option (or `ThemeProvider`'s own `nonce` prop directly) with the same value your server put in the `style-src` directive, and every `<style>` tag toolcrib creates carries it. Everything else about toolcrib is PWA/offline-friendly: zero runtime `fetch`/network calls anywhere in the vendored source, and `localStorage` usage (saved Theme Editor presets) is guarded to degrade safely rather than throw when storage is unavailable.
 
@@ -930,7 +930,16 @@ This vendors the toolkit into `./toolcrib/` and wires the `#toolcrib` import (se
 
 **Never specify a version number** — not for `npx toolcrib` itself, not for any `--version` flag on `init`/`merge`. The CLI (published as `toolcrib` on npm) and the toolkit content it downloads (a separate GitHub Release) are two independent version numbers with no relationship to each other — the CLI's own version has nothing to do with which toolkit release you get, and there is no reason to align them. Run the commands exactly as shown, with no version pin at all; the defaults already resolve to the latest of each. If you need to confirm which toolkit content version actually landed, check `./toolcrib/toolcrib.config.json`'s own `"version"` field after `apply` — not any npm package version.
 
-## 2. Wire the root providers — do this before writing any other component
+## 2. Run the lint rules
+
+```bash
+npm install
+npm run lint
+```
+
+`toolcrib init` wired toolcrib's lint rules into `.oxlintrc.json` (and added `oxlint` and the `lint` script if you had none). Run `npm run lint` before calling any change done: it flags hand-rolled controls, literal colours and px values, unexplained z-index, spread-order bugs, frozen controlled props, and a missing `'use client'`. Fix a finding, or disable that one line with a comment saying why. See `./toolcrib/eslint-rules/README.md` for ESLint projects.
+
+## 3. Wire the root providers — do this before writing any other component
 
 ```tsx
 // main.tsx / index.tsx
@@ -948,7 +957,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
 
 Nothing themed will render correctly, and `useToast()` / `aiBus.showToast()` will either throw or silently do nothing, until this is in place. See `CORE.md`'s Root Setup section for what `ToolcribProvider` composes and why.
 
-## 3. Build every screen from toolcrib components — there's nothing to preserve
+## 4. Build every screen from toolcrib components — there's nothing to preserve
 
 Because this is a new project, there is no legacy CSS or duplicated overlay code to work around. Default to the strictest reading of `CORE.md`'s anti-pattern table from the first component you write:
 
@@ -959,11 +968,11 @@ Because this is a new project, there is no legacy CSS or duplicated overlay code
 
 There is no cost to strict adherence here — you aren't fighting existing patterns, so there's no reason to reach for a one-off `style` prop "just this once."
 
-## 4. Tune the palette with the Theme Editor, don't hand-pick colours
+## 5. Tune the palette with the Theme Editor, don't hand-pick colours
 
 Drop `<ThemeEditor trigger={...}>` somewhere reachable early in development (a debug toolbar, a temporary route) and use it to pick the base colour, harmony mode, and spacing scale interactively. Once you're happy, read the resulting `parameters` off `useTheme()` and pass them as `<ThemeProvider initialParameters={...}>` so the app starts pre-themed instead of flashing the default palette on load. Don't hardcode individual `--ai-*` CSS variable overrides by hand — that's the same ad-hoc-CSS anti-pattern `CORE.md` warns against, just aimed at the theme layer instead of component styles. That interactive path is for a human driving the app in a browser — if you're generating the theme yourself from a plain-English design brief, it's usually faster to compute `initialParameters` directly instead: see `ai-docs/examples/theme-parameters-from-brief.md` for the field-by-field meaning of every `ThemeParameters` value and a worked brief-to-parameters translation.
 
-## 5. Common first-run mistakes
+## 6. Common first-run mistakes
 
 - **Toasts silently do nothing.** `aiBus.showToast()` and `addToast()` both update state and emit bus events regardless of whether `<ToastContainer>` is mounted — so this fails silently, not loudly. If a toast call "does nothing," check for `<ToastContainer>` first.
 - **Components render unthemed (system-default colours/spacing).** Means `<ThemeProvider>` isn't mounted above them, or the component tree is rendering before `ThemeProvider`'s first effect run — check that `ThemeProvider` wraps the actual render root, not a sub-tree.
@@ -985,6 +994,8 @@ npx toolcrib merge      # already installed: stage an upgrade to a newer version
 ```
 
 `doctor` and `merge` only ever compare files under `./toolcrib/` — they have no visibility into anything you've hand-written elsewhere, including whatever you've pasted from `ai-docs/` into your own `AGENTS.md`/`CLAUDE.md`. Re-check those manually against `./toolcrib/ai-docs/CORE.md` after every `merge`.
+
+Right after install, run `npm run lint` (or `npx oxlint`). `init` wired toolcrib's lint rules into `.oxlintrc.json`, and on an existing app their findings are your refactor's worklist: hand-rolled controls to replace, literal colours and px values to move onto the theme, unexplained z-index values. An ESLint-only project isn't edited: `init` prints the two lines to add to its flat config (see `./toolcrib/eslint-rules/README.md`).
 
 ## 2. Wire the root providers exactly once
 

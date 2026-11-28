@@ -90,6 +90,26 @@ patches for `package.json` (adding the toolkit's dependencies and the
 `#toolcrib` import alias), `.gitignore`, and an `AGENTS.md`/`CLAUDE.md`
 block your AI assistant should read.
 
+It also wires toolcrib's six lint rules (vendored under
+`./toolcrib/eslint-rules/`) into your lint config:
+
+- **No lint config** — stages a new `.oxlintrc.json` and adds an `oxlint`
+  devDependency and a `lint` script (only if you have none) to the same
+  `package.json` patch.
+- **An existing `.oxlintrc.json`** — stages an edit adding the plugin, the
+  rules and a `toolcrib/**` override that turns them off for the vendored
+  source. A rule you already set (even to `"off"`) keeps your severity. A
+  file that isn't plain JSON (comments) isn't edited: `init` prints what to
+  add instead.
+- **An ESLint flat config** — nothing is changed; `init` prints the two lines
+  to add (`import toolcrib from './toolcrib/eslint-rules/index.js'` and
+  `...toolcrib.configs.recommended`). Legacy `.eslintrc` can't load local
+  rule files, so it gets a note to migrate or use oxlint.
+
+`merge` does the same when it stages an upgrade, so an install that predates
+the wiring picks it up on its next version bump. See
+`./toolcrib/eslint-rules/README.md` for the rules themselves.
+
 `--situation` controls whether a **New Project** or **Refactor** guide gets
 added to that instruction-file block, on top of the core rules that are
 always included. Skip it and you'll get the core rules only, with a note
@@ -183,6 +203,9 @@ anything. It reports:
   block in your `AGENTS.md`/`CLAUDE.md` was hand-edited instead of
   regenerated, or is out of date with your installed version.
 - **Whether a newer release is available** — and, when a known, fixed vulnerability affects your installed version specifically, its severity and a link to the fix (generated from real, fixed toolcrib CodeQL findings — see the project's own `AGENTS.md` for how).
+- **Whether the lint rules are wired** — a success line when your lint
+  config references toolcrib's plugin; otherwise a warning (never a failing
+  exit code) that says how to wire them for your setup.
 - **A `tsconfig.json` compatibility check** — if `moduleResolution` isn't
   set to `"bundler"`, `"node16"`, or `"nodenext"`, `import { ... } from
   '#toolcrib'` will run fine but your editor/`tsc` may falsely report

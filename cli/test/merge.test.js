@@ -20,6 +20,7 @@ vi.mock('../src/lib/release.js', () => ({
 import { fetchRelease, fetchTestsRelease } from '../src/lib/release.js';
 import { mergeCommand } from '../src/commands/merge.js';
 import { buildManagedBlock } from '../src/lib/managedDocs.js';
+import { newOxlintConfig } from '../src/lib/lintConfig.js';
 
 /**
  * Matches the real shape returned by lib/release.js's fetchRelease — see
@@ -674,6 +675,8 @@ describe('mergeCommand — peerDependencies (#835)', () => {
     fs.mkdirSync(path.join(tmpDir, 'toolcrib'), { recursive: true });
     fs.writeFileSync(path.join(tmpDir, 'toolcrib', 'index.ts'), 'export {};\n');
     fs.writeFileSync(path.join(tmpDir, 'toolcrib', '.toolcrib-lock.json'), JSON.stringify({ version: '1.0.0' }, null, 2) + '\n');
+    // Lint rules already wired, so these tests stay about peer dependencies.
+    fs.writeFileSync(path.join(tmpDir, '.oxlintrc.json'), newOxlintConfig());
     vi.resetAllMocks();
     process.exitCode = undefined;
   });
@@ -708,5 +711,76 @@ describe('mergeCommand — peerDependencies (#835)', () => {
     setup({ name: 'x', dependencies: { 'radix-ui': '^1.0.0' }, imports: { '#toolcrib': './toolcrib/index.ts' } });
     const patch = await run({ 'radix-ui': '^1.0.0' }, {});
     expect(patch).toBeUndefined();
+  });
+});
+
+describe('mergeCommand — lint wiring', () => {
+  let tmpDir;
+  let originalCwd;
+
+  const readPatch = (relPath) => {
+    const patchDir = path.join(tmpDir, 'toolcrib-patches');
+    const file = findPatchFor(patchDir, relPath);
+    return file ? fs.readFileSync(path.join(patchDir, file), 'utf-8') : undefined;
+  };
+  const run = async () => {
+    const oldRelease = fakeRelease('1.0.0', { 'index.ts': 'export {};\n' });
+    const newRelease = fakeRelease('2.0.0', { 'index.ts': 'export {};\n' });
+    fetchRelease.mockImplementation((v) => Promise.resolve(v === '1.0.0' ? oldRelease : newRelease));
+    await mergeCommand({ version: '2.0.0' });
+  };
+  const setPkg = (pkg) =>
+    fs.writeFileSync(
+      path.join(tmpDir, 'package.json'),
+      JSON.stringify({ imports: { '#toolcrib': './toolcrib/index.ts' }, ...pkg }, null, 2) + '\n'
+    );
+
+  beforeEach(() => {
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-merge-lint-test-'));
+    originalCwd = process.cwd();
+    process.chdir(tmpDir);
+    fs.mkdirSync(path.join(tmpDir, 'toolcrib'), { recursive: true });
+    fs.writeFileSync(path.join(tmpDir, 'toolcrib', 'index.ts'), 'export {};\n');
+    fs.writeFileSync(path.join(tmpDir, 'toolcrib', '.toolcrib-lock.json'), JSON.stringify({ version: '1.0.0' }, null, 2) + '\n');
+    vi.resetAllMocks();
+    process.exitCode = undefined;
+  });
+
+  afterEach(() => {
+    process.chdir(originalCwd);
+    process.exitCode = undefined;
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  it('with no lint config: stages .oxlintrc.json and the oxlint devDependency + lint script in one package.json patch', async () => {
+    setPkg({ name: 'x' });
+    await run();
+    expect(readPatch('.oxlintrc.json')).toContain('toolcrib/eslint-rules/index.js');
+    const pkgPatch = readPatch('package.json');
+    expect(pkgPatch).toContain('"oxlint": "^1.95.0"');
+    expect(pkgPatch).toContain('"lint": "oxlint"');
+  });
+
+  it('with an existing .oxlintrc.json: edits it and leaves package.json alone', async () => {
+    setPkg({ name: 'x' });
+    fs.writeFileSync(path.join(tmpDir, '.oxlintrc.json'), '{}\n');
+    await run();
+    expect(readPatch('.oxlintrc.json')).toContain('toolcrib/no-literal-style-values');
+    expect(readPatch('package.json')).toBeUndefined();
+  });
+
+  it('with an ESLint flat config: stages nothing lint-related', async () => {
+    setPkg({ name: 'x' });
+    fs.writeFileSync(path.join(tmpDir, 'eslint.config.js'), 'export default [];');
+    await run();
+    expect(readPatch('.oxlintrc.json')).toBeUndefined();
+    expect(readPatch('package.json')).toBeUndefined();
+  });
+
+  it('with the rules already wired: stages nothing for lint', async () => {
+    setPkg({ name: 'x' });
+    fs.writeFileSync(path.join(tmpDir, '.oxlintrc.json'), newOxlintConfig());
+    await run();
+    expect(readPatch('.oxlintrc.json')).toBeUndefined();
   });
 });
