@@ -129,6 +129,15 @@ describe('lintConfig', () => {
       expect(proposeOxlintConfig('{\n // comment\n "rules": {}\n}')).toEqual({ unparseable: true });
     });
 
+    it.each([
+      ['a string rules', '{"rules":"x"}'],
+      ['an array rules', '{"rules":[]}'],
+      ['an object overrides', '{"overrides":{}}'],
+      ['a matching override with string rules', '{"overrides":[{"files":["toolcrib/**"],"rules":"x"}]}'],
+    ])('reports %s as unparseable instead of throwing', (_name, text) => {
+      expect(proposeOxlintConfig(text)).toEqual({ unparseable: true });
+    });
+
     it('parses text with a UTF-8 BOM', () => {
       const result = proposeOxlintConfig('﻿{ "rules": {} }');
       expect(result.unparseable).toBeUndefined();
