@@ -18,6 +18,7 @@ import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { useAIEvent } from '../../eventBus/useAIEvent';
 import { LayoutDomainProvider, useCornerSquaring } from './LayoutDomainContext';
 import { useStableId } from '../shared/useStableId';
+import { useLocaleStrings } from '../Locale/LocaleContext';
 import { injectGlobalStyle } from '../../theme/injectGlobalStyle';
 import { useTargetDocument } from '../../theme/targetDocumentContext';
 import { useNonce } from '../../theme/nonceContext';
@@ -223,6 +224,8 @@ export const Splitter: React.FC<SplitterProps> & {
   // pattern that actually renders its id, which is what made this a live
   // bug rather than a theoretical one.
   const domainId = useStableId(propId, 'splitter-domain');
+  const firstPaneId = useStableId(undefined, 'splitter-pane');
+  const strings = useLocaleStrings().splitter;
 
   // Validation: Splitter requires exactly 2 children
   const childCount = React.Children.count(children);
@@ -452,6 +455,7 @@ export const Splitter: React.FC<SplitterProps> & {
       {/* First / Top / Left Panel Container */}
       <LayoutDomainProvider domainId={domainId} slot="first" orientation={orientation}>
         <div
+          id={firstPaneId}
           data-ai-layout-domain={domainId}
           data-ai-layout-slot="first"
           data-ai-layout-orientation={orientation}
@@ -482,11 +486,15 @@ export const Splitter: React.FC<SplitterProps> & {
       {/* Resizable Gutter / Handle */}
       <div
         role="separator"
-        aria-orientation={orientation}
+        // `orientation` names how the PANELS are stacked ('vertical' = top/bottom),
+        // while aria-orientation describes the separator itself: a divider between
+        // stacked panels is a horizontal bar, and the reverse.
+        aria-orientation={isVertical ? 'horizontal' : 'vertical'}
+        aria-controls={firstPaneId}
         aria-valuenow={Math.round(split)}
         aria-valuemin={minSize}
         aria-valuemax={100 - minSize}
-        aria-label={isVertical ? 'Resize panels vertically' : 'Resize panels horizontally'}
+        aria-label={isVertical ? strings.resizeVertically : strings.resizeHorizontally}
         tabIndex={0}
         onMouseDown={onHandleDown}
         onPointerDown={onHandleDown}

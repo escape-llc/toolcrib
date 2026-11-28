@@ -89,6 +89,12 @@ export interface ToolcribLocaleStrings {
   spinner: {
     loading: string;
   };
+  splitter: {
+    /** Accessible name of the divider between top/bottom panels. */
+    resizeVertically: string;
+    /** Accessible name of the divider between left/right panels. */
+    resizeHorizontally: string;
+  };
   tree: {
     treeLabel: string;
   };
@@ -230,6 +236,10 @@ export const defaultLocaleStrings: ToolcribLocaleStrings = {
   },
   spinner: {
     loading: 'Loading',
+  },
+  splitter: {
+    resizeVertically: 'Resize panels vertically',
+    resizeHorizontally: 'Resize panels horizontally',
   },
   tree: {
     treeLabel: 'Tree',
