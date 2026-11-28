@@ -58,6 +58,27 @@ describe('PieChart', () => {
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
   });
 
+  it('is one Tab stop, with arrow keys, Home and End moving between slices', () => {
+    const { container } = render(
+      <PieChart data={[{ label: 'A', value: 10 }, { label: 'B', value: 20 }, { label: 'C', value: 30 }]} />
+    );
+    const slices = Array.from(container.querySelectorAll('[aria-roledescription="slice"]'));
+    const stops = () => slices.filter(s => s.getAttribute('tabindex') === '0');
+    expect(stops()).toEqual([slices[0]]);
+
+    fireEvent.keyDown(slices[0], { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(slices[1]);
+    expect(stops()).toEqual([slices[1]]);
+    expect(screen.getByRole('tooltip')).toHaveTextContent('B');
+
+    fireEvent.keyDown(slices[1], { key: 'End' });
+    expect(document.activeElement).toBe(slices[2]);
+    fireEvent.keyDown(slices[2], { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(slices[2]);
+    fireEvent.keyDown(slices[2], { key: 'Home' });
+    expect(document.activeElement).toBe(slices[0]);
+  });
+
   it('renders an empty state instead of a broken chart when there is no data', () => {
     const { container } = render(<PieChart data={[]} />);
     expect(container.querySelector('svg')).not.toBeInTheDocument();

@@ -60,11 +60,26 @@ describe('BarChart', () => {
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
   });
 
-  it('is keyboard-focusable per bar', () => {
-    const { container } = render(<BarChart categories={categories} series={oneSeries} />);
-    container.querySelectorAll('[aria-roledescription="bar"]').forEach(bar => {
-      expect(bar).toHaveAttribute('tabindex', '0');
-    });
+  it('is one Tab stop, with arrow keys, Home and End moving between bars', () => {
+    const { container } = render(<BarChart categories={categories} series={twoSeries} />);
+    const bars = Array.from(container.querySelectorAll('[aria-roledescription="bar"]'));
+    const stops = () => bars.filter(b => b.getAttribute('tabindex') === '0');
+    expect(stops()).toEqual([bars[0]]);
+
+    fireEvent.keyDown(bars[0], { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(bars[1]);
+    expect(stops()).toEqual([bars[1]]);
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Cost');
+
+    fireEvent.keyDown(bars[1], { key: 'End' });
+    expect(document.activeElement).toBe(bars[3]);
+    fireEvent.keyDown(bars[3], { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(bars[3]);
+    fireEvent.keyDown(bars[3], { key: 'ArrowLeft' });
+    expect(document.activeElement).toBe(bars[2]);
+    fireEvent.keyDown(bars[2], { key: 'Home' });
+    expect(document.activeElement).toBe(bars[0]);
+    expect(stops()).toEqual([bars[0]]);
   });
 
   it('renders an empty state instead of a broken chart when there is no data', () => {
