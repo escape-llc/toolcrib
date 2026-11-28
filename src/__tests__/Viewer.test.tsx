@@ -5,6 +5,7 @@ import { Viewer } from '../components/Viewer/Viewer';
 import { Modal } from '../components/Overlay/Modal';
 import { aiBus } from '../eventBus/eventBus';
 import { axe } from './testUtils/axe';
+import { settleOverlay, actAndSettle } from './testUtils/overlay';
 
 const items = [
   { id: 'a', src: '/a.jpg', alt: 'Photo A' },
@@ -37,6 +38,21 @@ describe('Viewer', () => {
 
     unsubShown();
     unsubHidden();
+  });
+
+  it('regression: focus stays on the Next button at the last item inside the Modal', async () => {
+    render(<Viewer id="v-focus" items={items} isOpen={true} onOpenChange={() => {}} />);
+    await settleOverlay();
+    const next = screen.getByLabelText('Next item');
+    act(() => { next.focus(); });
+    await actAndSettle(() => { fireEvent.click(next); });
+    expect(screen.getByAltText('Photo B')).toBeInTheDocument();
+    expect(screen.getByLabelText('Next item')).toBe(next);
+    expect(next).toHaveFocus();
+    const prev = screen.getByLabelText('Previous item');
+    act(() => { prev.focus(); });
+    await actAndSettle(() => { fireEvent.click(prev); });
+    expect(prev).toHaveFocus();
   });
 
   it('closing (via its own close button) calls onOpenChange(false)', () => {

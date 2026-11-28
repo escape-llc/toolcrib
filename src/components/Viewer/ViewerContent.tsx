@@ -8,6 +8,7 @@ import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { type SubthemeName } from '../../theme/subtheme';
 import { ViewerThemeSlice, type ViewerSliceState } from './ViewerSlice';
 import { useLocaleStrings } from '../Locale/LocaleContext';
+import { VisuallyHidden } from '../Layout/VisuallyHidden';
 
 /** Data shape for each media item in a `<ViewerContent>`/`<Viewer>`. */
 export interface ViewerItem {
@@ -161,6 +162,11 @@ export const ViewerContent: React.FC<ViewerContentProps> = ({
         ...vars,
       }}
     >
+      {/* Arrow keys and the nav buttons swap the item with no focus move, so
+          this is the only signal a screen-reader user gets that it changed. */}
+      <div aria-live="polite" aria-atomic="true">
+        <VisuallyHidden>{strings.itemPosition(activeIndex + 1, items.length, activeItem.alt)}</VisuallyHidden>
+      </div>
       {onClose && (
         <button
           type="button"
@@ -197,13 +203,19 @@ export const ViewerContent: React.FC<ViewerContentProps> = ({
           overflow: 'hidden',
         }}
       >
-        {canGoPrev && (
-          <button
+        {/* Prev/Next stay mounted at the ends and use aria-disabled, not
+            `disabled`: an unmounted or natively disabled button drops
+            keyboard focus, so arriving at the last item would lose the
+            user's place. goTo() already ignores out-of-range indexes. */}
+        <button
             type="button"
             onClick={() => goTo(activeIndex - 1)}
             aria-label={strings.previousItem}
+            aria-disabled={!canGoPrev}
             className="ai-btn"
             style={{
+              opacity: canGoPrev ? 1 : 0.4,
+              cursor: canGoPrev ? 'pointer' : 'default',
               position: 'absolute',
               left: '0.75rem',
               // Vertically centred: fixed height + top/bottom 0 + auto margin
@@ -221,14 +233,12 @@ export const ViewerContent: React.FC<ViewerContentProps> = ({
               background: 'var(--ai-bg-surface, #ffffff)',
               border: '0.0625rem solid var(--ai-border, #d1d5db)',
               color: 'var(--ai-text-primary, #111827)',
-              cursor: 'pointer',
               boxShadow: 'var(--ai-shadow-sm, 0 0.0625rem 0.25rem rgba(0,0,0,0.15))',
               ['--ai-btn-bg' as string]: 'var(--ai-bg-surface, #ffffff)',
             }}
           >
             ◀
           </button>
-        )}
 
         {/* The scroll layer sits under the nav buttons, so they stay put
             while a zoomed image scrolls. `margin: auto` centres the image
@@ -274,13 +284,15 @@ export const ViewerContent: React.FC<ViewerContentProps> = ({
           </button>
         </div>
 
-        {canGoNext && (
-          <button
+        <button
             type="button"
             onClick={() => goTo(activeIndex + 1)}
             aria-label={strings.nextItem}
+            aria-disabled={!canGoNext}
             className="ai-btn"
             style={{
+              opacity: canGoNext ? 1 : 0.4,
+              cursor: canGoNext ? 'pointer' : 'default',
               position: 'absolute',
               right: '0.75rem',
               top: 0,
@@ -296,14 +308,12 @@ export const ViewerContent: React.FC<ViewerContentProps> = ({
               background: 'var(--ai-bg-surface, #ffffff)',
               border: '0.0625rem solid var(--ai-border, #d1d5db)',
               color: 'var(--ai-text-primary, #111827)',
-              cursor: 'pointer',
               boxShadow: 'var(--ai-shadow-sm, 0 0.0625rem 0.25rem rgba(0,0,0,0.15))',
               ['--ai-btn-bg' as string]: 'var(--ai-bg-surface, #ffffff)',
             }}
           >
             ▶
           </button>
-        )}
       </div>
 
       {activeItem.caption && (
