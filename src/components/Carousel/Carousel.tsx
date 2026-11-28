@@ -127,7 +127,10 @@ export const Carousel: React.FC<CarouselProps> = ({
     query.addEventListener?.('change', update);
     return () => query.removeEventListener?.('change', update);
   }, []);
-  const autoplayRunning = !!autoplay && !autoplayPaused && !reducedMotion;
+  // The rotation control (APG) is an explicit user choice that hover and focus
+  // never override: once stopped, rotation stays stopped until started again.
+  const [userStopped, setUserStopped] = useState(false);
+  const autoplayRunning = !!autoplay && !userStopped && !autoplayPaused && !reducedMotion;
 
   useEffect(() => {
     if (!emblaApi || !autoplay || !autoplayRunning) return;
@@ -185,6 +188,36 @@ export const Carousel: React.FC<CarouselProps> = ({
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setAutoplayPaused(false);
       }}
     >
+      {/* APG rotation control: first in reading and Tab order. Nothing rotates
+          under reduced motion, so there is nothing to stop and it is omitted. */}
+      {autoplay && !reducedMotion && (
+        <button
+          type="button"
+          onClick={() => setUserStopped(stopped => !stopped)}
+          aria-label={userStopped ? strings.startRotation : strings.stopRotation}
+          className="ai-btn ai-focus-ring"
+          style={{
+            position: 'absolute',
+            top: '0.75rem',
+            left: '0.75rem',
+            zIndex: 1,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: 'var(--ai-carousel-arrow-size, 2.75rem)',
+            height: 'var(--ai-carousel-arrow-size, 2.75rem)',
+            borderRadius: '50%',
+            background: 'var(--ai-bg-surface, #ffffff)',
+            border: '0.0625rem solid var(--ai-border, #d1d5db)',
+            color: 'var(--ai-text-primary, #111827)',
+            cursor: 'pointer',
+            boxShadow: 'var(--ai-shadow-sm, 0 0.0625rem 0.25rem rgba(0,0,0,0.15))',
+            ['--ai-btn-bg' as string]: 'var(--ai-bg-surface, #ffffff)',
+          }}
+        >
+          <span aria-hidden="true">{userStopped ? '▶' : '⏸'}</span>
+        </button>
+      )}
       {/* Autoplay/drag/dot-click all change the visible slide with no
           corresponding focus move -- this is the only announcement a
           screen-reader user gets that anything changed at all. While

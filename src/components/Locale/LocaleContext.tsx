@@ -74,6 +74,10 @@ export interface ToolcribLocaleStrings {
     goToSlide: (slideNumber: number) => string;
     /** Announced via a visually-hidden `aria-live` region on every slide change (drag, arrow, dot click, or autoplay) — `slideNumber` is 1-based. */
     currentSlide: (slideNumber: number, total: number) => string;
+    /** Label of the rotation control while slides are rotating (activating it stops rotation). */
+    stopRotation: string;
+    /** Label of the rotation control while rotation is stopped (activating it starts rotation). */
+    startRotation: string;
   };
   viewer: {
     closeViewer: string;
@@ -222,6 +226,8 @@ export const defaultLocaleStrings: ToolcribLocaleStrings = {
     slidesTablist: 'Slides',
     goToSlide: (slideNumber) => `Go to slide ${slideNumber}`,
     currentSlide: (slideNumber, total) => `Slide ${slideNumber} of ${total}`,
+    stopRotation: 'Stop slide rotation',
+    startRotation: 'Start slide rotation',
   },
   viewer: {
     closeViewer: 'Close viewer',
