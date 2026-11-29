@@ -424,6 +424,85 @@ test('overlay content unreachable by the tab sweep has zero automatable WCAG 2.1
   expect(failures, `WCAG AA violations (overlay content):\n${failures.join('\n')}`).toEqual([]);
 });
 
+test('every Theme Designer section has zero automatable WCAG 2.1 AA violations (#1040)', async ({ page }) => {
+  // The drawer opens with only Global > Appearance expanded, and Base UI does
+  // not keep closed Accordion panels mounted, so every other section (and
+  // every per-slice section in sliceEditorControls.tsx) was never in the DOM
+  // for any scan. Walk both accordion levels, waiting on aria-expanded, and
+  // scan each section while it is open. ~50 full-page scans, each slow with
+  // the drawer open, so a generous cumulative budget.
+  test.setTimeout(900_000);
+  await page.goto('/');
+  const failures: string[] = [];
+  // Scoped to the drawer: a whole-page scan with the drawer open took ~20s
+  // each, and nothing outside the drawer changes between sections.
+  const scanNamed = async (label: string) => {
+    await settleAnimations(page);
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+      .include('[role="dialog"]')
+      .exclude(BASE_UI_FOCUS_GUARD)
+      .analyze();
+    for (const violation of results.violations) {
+      const targets = violation.nodes.map(n => `${n.target.join(' ')} [${n.any.map(c => c.message).join('; ')}]`).join(', ');
+      failures.push(`[${label}] ${violation.id} (${violation.impact}): ${violation.help} -- ${targets}`);
+    }
+  };
+
+  await page.getByRole('button', { name: 'Open Theme Designer' }).click();
+  const drawer = page.getByRole('dialog');
+  await expect(drawer).toBeVisible();
+
+  const topTriggers = drawer.locator('.ai-accordion-trigger:not(.ai-accordion-content .ai-accordion-trigger)');
+  const topCount = await topTriggers.count();
+  expect(topCount, 'Theme Designer top-level groups').toBeGreaterThanOrEqual(6);
+  let sections = 0;
+  for (let i = 0; i < topCount; i++) {
+    const top = topTriggers.nth(i);
+    const topName = ((await top.textContent()) ?? `group ${i}`).trim();
+    if ((await top.getAttribute('aria-expanded')) !== 'true') await top.click();
+    await expect(top).toHaveAttribute('aria-expanded', 'true');
+    // Scope to this group's own panel: the previously open group's panel is
+    // still mounted while it animates closed.
+    const panelId = await top.getAttribute('aria-controls');
+    expect(panelId, `aria-controls of ${topName}`).toBeTruthy();
+    const innerTriggers = page.locator(`[id="${panelId}"] .ai-accordion-trigger`);
+    const innerCount = await innerTriggers.count();
+    expect(innerCount, `sections under ${topName}`).toBeGreaterThan(0);
+    for (let j = 0; j < innerCount; j++) {
+      const inner = innerTriggers.nth(j);
+      const innerName = ((await inner.textContent()) ?? `section ${j}`).trim();
+      if ((await inner.getAttribute('aria-expanded')) !== 'true') await inner.click();
+      await expect(inner).toHaveAttribute('aria-expanded', 'true');
+      await page.mouse.move(0, 0);
+      await scanNamed(`Theme Designer > ${topName} > ${innerName}`);
+      sections++;
+    }
+  }
+  expect(sections, 'Theme Designer sections scanned').toBeGreaterThan(20);
+
+  expect(failures, `WCAG AA violations (Theme Designer sections):\n${failures.join('\n')}`).toEqual([]);
+});
+
+test('Breadcrumb\'s collapsed menu has zero automatable WCAG 2.1 AA violations (#1040)', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('/');
+  await gotoTab(page, 'Catalog', 'Breadcrumb');
+  // The trail collapses its middle items into a menu once it overflows its
+  // container; the hidden-items button appearing is the real signal.
+  await page.setViewportSize({ width: 320, height: 800 });
+  const more = page.getByRole('button', { name: 'Show hidden breadcrumb items' }).first();
+  // Opened from the keyboard: at this width another pane overlaps the trail
+  // and intercepts a pointer click.
+  await more.focus();
+  await page.keyboard.press('Enter');
+  await expect(more).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('menu')).toBeVisible();
+  const results = await runAxe(page);
+  const failures = results.violations.map(v => `[Breadcrumb collapsed menu (open)] ${v.id} (${v.impact}): ${v.help} -- ${v.nodes.map(n => `${n.target.join(' ')} [${n.any.map(c => c.message).join('; ')}]`).join(', ')}`);
+  expect(failures, `WCAG AA violations (Breadcrumb menu):\n${failures.join('\n')}`).toEqual([]);
+});
+
 test('every tab has zero automatable WCAG 2.1 AA violations in dark mode', async ({ page, browserName }) => {
   // See the light-mode test's identical skip above for why.
   test.skip(browserName === 'webkit', 'axe-core repeatedly crashes WebKit across a 12-tab scan -- see comment');

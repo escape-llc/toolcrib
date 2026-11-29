@@ -106,31 +106,33 @@ before reporting it as new.
 ## 5. `:focus-visible` vs `:focus-within` scope errors
 
 A documented, previously-real bug class (`AGENTS.md`, commit `508e935`):
-`.ai-focus-ring` is a `:focus-visible` rule — it only ever matches the exact
-element it's applied to. Applying it to a non-focusable wrapper `<div>`
-around a real focusable descendant (a `Combobox`'s own `<input>`, e.g.)
-draws **no ring at all, ever** — not a subtle rendering issue, a complete
-silent failure. `grep -rn "ai-focus-ring" src/` (currently 24 files) and
-confirm each usage sits on the actual element that receives real DOM focus,
-not a wrapper around one — a wrapper needs a `:focus-within` rule instead
-(a distinct, sibling CSS rule for that shape, not a change to the shared
-class — see `AGENTS.md`'s own note on why the two must stay separate).
+a plain `:focus-visible` rule only ever matches the exact element it's
+applied to, so putting it on a non-focusable wrapper `<div>` around a real
+focusable descendant (a `Combobox`'s own `<input>`, e.g.) drew **no ring at
+all, ever** — a complete silent failure. The shared rule now covers both
+shapes: `.ai-focus-ring` matches `:focus-visible` and
+`.ai-focus-ring:has(:focus-visible)` (`interactionStyles.ts`), deliberately
+not the broader `:focus-within`, which matches on any focus including
+mouse clicks. There is no separate `:focus-within` class any more. Run
+`grep -rn "ai-focus-ring" src/` and confirm each usage is either on the
+element that receives real DOM focus or on a wrapper whose focusable
+descendant is the intended ring owner, and that no component re-introduces
+a hand-rolled `:focus-within` ring.
 
 ## 6. axe false-positive triage discipline — don't rubber-stamp the existing disable
 
-`e2e/accessibility.spec.ts` disables `color-contrast` with a documented,
-hand-verified reason (axe-core 4.13.0 misreads a `color-mix()`/relative-color
-CSS value serialized as `oklab(...)`/`color(srgb ...)` in this Chromium
-build). Confirm this carve-out is still no broader than that specific,
-verified false-positive shape — if a *real* contrast regression ever gets
-introduced, it would currently be silently waved through by this same
-disable unless someone re-verifies by hand (the WCAG relative-luminance
-formula against the actual computed color) rather than assuming every
-future contrast complaint in this environment is the same known false
-positive. Re-run that hand calculation for any element newly relying on
-this disable, don't just cite the existing comment as blanket cover.
+`color-contrast` is **on** in `e2e/accessibility.spec.ts`. It was once
+disabled rule-wide because axe-core 4.13 could not parse the
+`color-mix()`/relative-color values Chromium serializes as `oklab(...)`/
+`color(srgb ...)`; axe-core 4.14 reads them, and re-enabling it found real
+defects. Don't treat a contrast complaint as that old false positive:
+hand-check the WCAG ratio on the computed colors before dismissing one. Each
+scan first waits for finite animations to finish (`settleAnimations`),
+because contrast reads current pixels.
 
-The only other scan exclusion is `BASE_UI_FOCUS_GUARD`: every scan
+The scan exclusions are `.exclude('iframe')` on the full-tab sweeps
+(Wireframe Gallery frames; an axe/Playwright hang) and
+`BASE_UI_FOCUS_GUARD`: every scan
 excludes `[data-base-ui-focus-guard]`, the invisible `aria-hidden`,
 `tabindex="0"` sentinels Base UI puts at the edges of a focus trap (upstream
 closed this as not a bug, citing W3C ACT rule 6cfa84). It excludes those
