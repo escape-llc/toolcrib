@@ -142,6 +142,7 @@ describe('Breadcrumb', () => {
       // prop, no wrapper), so it carries the menu-button ARIA directly.
       const trigger = screen.getByLabelText('Show hidden breadcrumb items');
       expect(trigger).toHaveAttribute('aria-haspopup', 'menu');
+      expect(trigger).toHaveAccessibleName('Show hidden breadcrumb items');
       // Closed-state scan: the collapsed trigger is present, but the
       // DropdownMenu's own portal content is absent until opened.
       expect(await axe(document.body)).toHaveNoViolations();

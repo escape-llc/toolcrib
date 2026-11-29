@@ -4,6 +4,7 @@ import React, { type ReactNode, type ReactElement, useRef, useState, useEffect }
 import { Breadcrumbs as AriaBreadcrumbs, Breadcrumb as AriaBreadcrumb, Link as AriaLink } from 'react-aria-components/Breadcrumbs';
 import { useAdaptiveSize } from '../../observer/useAdaptiveSize';
 import { DropdownMenu } from '../DropdownMenu/DropdownMenu';
+import { useLocaleStrings } from '../Locale/LocaleContext';
 import { aiBus } from '../../eventBus/eventBus';
 import { getSparseVariables } from '../../theme/slice';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
@@ -67,6 +68,7 @@ export const Breadcrumb: React.FC<BreadcrumbProps> & {
   Item: React.FC<BreadcrumbItemProps>;
   Separator: React.FC<BreadcrumbSeparatorProps>;
 } = ({ children, separator, overrides, ...rest }) => {
+  const strings = useLocaleStrings().breadcrumb;
   const vars = getSparseVariables(BreadcrumbThemeSlice, overrides ?? {});
   const containerRef = useRef<HTMLDivElement>(null);
   const { width } = useAdaptiveSize(containerRef, { id: 'breadcrumb' });
@@ -111,7 +113,7 @@ export const Breadcrumb: React.FC<BreadcrumbProps> & {
         content: (
           <DropdownMenu
             trigger={
-              <button type="button" aria-label="Show hidden breadcrumb items" className="ai-focus-ring" style={{ all: 'unset', cursor: 'pointer', color: 'var(--ai-text-secondary, #6b7280)' }}>
+              <button type="button" aria-label={strings.showHiddenItems} className="ai-focus-ring" style={{ all: 'unset', cursor: 'pointer', color: 'var(--ai-text-secondary, #6b7280)' }}>
                 …
               </button>
             }

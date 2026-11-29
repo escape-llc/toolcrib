@@ -3,6 +3,7 @@
 import { useId } from 'react';
 import { Select } from '../Form/Select';
 import { Tooltip } from '../Tooltip/Tooltip';
+import { VisuallyHidden } from '../Layout/VisuallyHidden';
 
 /**
  * A `label` + `Select` pairing, optionally with an info tooltip — the
@@ -31,18 +32,22 @@ export function FieldRow({
   disabled?: boolean;
 }) {
   const id = useId();
+  const helpId = `${id}-help`;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <label htmlFor={id} style={{ fontWeight: 'var(--ai-font-weight-semibold, 600)', fontSize: '0.875rem' }}>{label}</label>
         {tooltip && (
           <Tooltip content={tooltip}>
-            {/* Focusable so the tooltip (hover or keyboard focus) is reachable without a mouse. */}
-            <span tabIndex={0} role="img" aria-label="More information" className="ai-focus-ring" style={{ fontSize: '0.75rem', cursor: 'pointer' }}>ℹ️</span>
+            {/* Focusable so a sighted keyboard user can open the tooltip; named after its
+                field so the ~40 icons in the Theme Designer aren't all "More information".
+                Screen-reader users also get the same text from the Select's aria-describedby. */}
+            <span tabIndex={0} role="img" aria-label={`About ${label}`} className="ai-focus-ring" style={{ fontSize: '0.75rem', cursor: 'pointer' }}>ℹ️</span>
           </Tooltip>
         )}
       </div>
-      <Select id={id} value={value} onChange={val => onChange(val)} options={options} disabled={disabled} />
+      {tooltip && <VisuallyHidden><span id={helpId}>{tooltip}</span></VisuallyHidden>}
+      <Select id={id} value={value} onChange={val => onChange(val)} options={options} disabled={disabled} aria-describedby={tooltip ? helpId : undefined} />
     </div>
   );
 }

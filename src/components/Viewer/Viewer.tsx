@@ -7,6 +7,7 @@ import { pickDataAttributes } from '../../theme/safeProps';
 import { useAIEvent } from '../../eventBus/useAIEvent';
 import { useOwnEmit } from '../../eventBus/useOwnEmit';
 import { Modal } from '../Overlay/Modal';
+import { useLocaleStrings } from '../Locale/LocaleContext';
 import { ViewerContent, type ViewerContentProps } from './ViewerContent';
 
 /**
@@ -39,6 +40,7 @@ export const Viewer: React.FC<ViewerProps> = ({
   ...contentProps
 }) => {
   const id = useStableId(propId, 'viewer');
+  const strings = useLocaleStrings().viewer;
   // `data-*` land on the dialog (the Modal), not on the content inside it.
   const dataProps = pickDataAttributes(contentProps);
   const innerProps = Object.fromEntries(Object.entries(contentProps).filter(([key]) => !key.startsWith('data-'))) as typeof contentProps;
@@ -73,7 +75,7 @@ export const Viewer: React.FC<ViewerProps> = ({
       onOpenChange={open => handleOpenChange(open)}
       width="90vw"
       height="80vh"
-      aria-label="Media viewer"
+      aria-label={strings.mediaViewer}
     >
       <ViewerContent id={id} {...innerProps} onClose={() => handleOpenChange(false)} />
     </Modal>

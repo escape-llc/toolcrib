@@ -106,6 +106,26 @@ describe('ThemeEditor', () => {
     expect(associatedControl).toHaveAttribute('role', 'combobox');
   });
 
+  it('describes a field with its help text via aria-describedby, and names each info icon after its field (#1039)', () => {
+    renderEditor();
+    fireEvent.click(screen.getByText(/Containers/));
+    fireEvent.click(screen.getByText(/🃏 Card/));
+
+    // No generic "More information" names; each focusable icon (kept so a
+    // sighted keyboard user can open the tooltip) names its own field.
+    expect(screen.queryAllByRole('img', { name: 'More information' })).toHaveLength(0);
+    const icons = screen.getAllByRole('img', { name: /^About / });
+    expect(icons.length).toBeGreaterThan(0);
+    for (const icon of icons) expect(icon).toHaveAttribute('tabindex', '0');
+    expect(new Set(icons.map(i => i.getAttribute('aria-label'))).size).toBe(icons.length);
+    const described = Array.from(document.querySelectorAll('[role="combobox"][aria-describedby]'));
+    expect(described.length).toBeGreaterThan(0);
+    for (const control of described) {
+      const help = document.getElementById(control.getAttribute('aria-describedby')!.split(' ').pop()!);
+      expect(help?.textContent?.length).toBeGreaterThan(0);
+    }
+  });
+
   describe('regression: registered slices with no hand-written section were invisible in the Theme Editor', () => {
     // Theme-slice-consolidation Phase 3: ThemeEditor used to only render a
     // section for whichever ~26 slices someone had hand-added JSX for here.

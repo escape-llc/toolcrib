@@ -7,6 +7,7 @@ import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { useInjectInteractionStyles } from '../../theme/interactionStyles';
 import { useScrollOverflow } from '../shared/useScrollOverflow';
 import { useStableId } from '../shared/useStableId';
+import { useLocaleStrings } from '../Locale/LocaleContext';
 import { TabThemeSlice, type TabSliceState } from '../TabStrip/TabSlice';
 
 /** Data shape for each thumbnail in a `<Filmstrip>`. */
@@ -45,6 +46,10 @@ export interface FilmstripProps extends DataAttributes {
    * @default '4rem'
    */
   thumbnailSize?: string;
+  /** Accessible name of the thumbnail listbox. Give each filmstrip on a page its own. @default the locale's `filmstrip.label` ("Filmstrip") */
+  'aria-label'?: string;
+  /** Id of an element that names the thumbnail listbox; wins over `aria-label`. */
+  'aria-labelledby'?: string;
   /**
    * Per-instance overrides for the active-item indicator. Reuses
    * `<TabStrip>`'s own registered `ThemeSlice` (its active-indicator
@@ -68,10 +73,13 @@ export const Filmstrip: React.FC<FilmstripProps> = ({
   defaultActiveId,
   onChange,
   thumbnailSize = '4rem',
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
   overrides,
   ...rest
 }) => {
   const id = useStableId(propId, 'filmstrip');
+  const strings = useLocaleStrings().filmstrip;
   const { vars } = useSliceOverrides(TabThemeSlice, overrides);
   useInjectInteractionStyles();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -154,7 +162,7 @@ export const Filmstrip: React.FC<FilmstripProps> = ({
         <button
           type="button"
           onClick={() => scrollBy(-180)}
-          aria-label="Scroll filmstrip left"
+          aria-label={strings.scrollLeft}
           className="ai-btn"
           style={{
             display: 'flex',
@@ -183,7 +191,8 @@ export const Filmstrip: React.FC<FilmstripProps> = ({
         ref={scrollContainerRef}
         role="listbox"
         aria-orientation="horizontal"
-        aria-label="Filmstrip"
+        aria-label={ariaLabelledBy ? undefined : (ariaLabel ?? strings.label)}
+        aria-labelledby={ariaLabelledBy}
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -246,7 +255,7 @@ export const Filmstrip: React.FC<FilmstripProps> = ({
         <button
           type="button"
           onClick={() => scrollBy(180)}
-          aria-label="Scroll filmstrip right"
+          aria-label={strings.scrollRight}
           className="ai-btn"
           style={{
             display: 'flex',

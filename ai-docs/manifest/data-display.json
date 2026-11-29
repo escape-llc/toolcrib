@@ -528,6 +528,15 @@
           "default": "'4rem'",
           "description": "Width/height of each thumbnail slot."
         },
+        "aria-label": {
+          "type": "string",
+          "default": "the locale's `filmstrip.label` (\"Filmstrip\")",
+          "description": "Accessible name of the thumbnail listbox. Give each filmstrip on a page its own."
+        },
+        "aria-labelledby": {
+          "type": "string",
+          "description": "Id of an element that names the thumbnail listbox; wins over `aria-label`."
+        },
         "overrides": {
           "type": "Partial<TabSliceState>",
           "description": "Per-instance overrides for the active-item indicator. Reuses\n`<TabStrip>`'s own registered `ThemeSlice` (its active-indicator\ntokens — `variant`/`size` are ignored here) rather than a second,\nparallel slice, so a filmstrip's active-thumbnail ring always matches\nthe app's tab styling."
@@ -1149,6 +1158,15 @@
         "overrides": {
           "type": "Partial<TreeSliceState>",
           "description": "Per-instance overrides for indent and row spacing."
+        },
+        "aria-label": {
+          "type": "string",
+          "default": "the locale's `tree.treeLabel` (\"Tree\")",
+          "description": "Accessible name of the tree. Give each tree on a page its own."
+        },
+        "aria-labelledby": {
+          "type": "string",
+          "description": "Id of an element that names the tree; wins over `aria-label`."
         }
       },
       "constraints": "Rendered as a flat, single-level DOM list with `aria-level`/`aria-setsize`/`aria-posinset` conveying hierarchy (not nested `role=\"group\"` elements) — a WAI-ARIA-APG-accepted alternative that keeps each visible row independently wrappable in `<DeferredContent>` for large trees",

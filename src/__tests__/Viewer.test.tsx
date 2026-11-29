@@ -4,6 +4,7 @@ import { render, screen, fireEvent, act } from '@testing-library/react';
 import { Viewer } from '../components/Viewer/Viewer';
 import { Modal } from '../components/Overlay/Modal';
 import { aiBus } from '../eventBus/eventBus';
+import { LocaleProvider } from '../components/Locale/LocaleContext';
 import { axe } from './testUtils/axe';
 import { settleOverlay, actAndSettle } from './testUtils/overlay';
 
@@ -13,6 +14,18 @@ const items = [
 ];
 
 describe('Viewer', () => {
+  it('names the dialog from the Locale strings (#1039)', () => {
+    const { unmount } = render(<Viewer id="v-name" items={items} isOpen={true} onOpenChange={() => {}} />);
+    expect(screen.getByRole('dialog', { name: 'Media viewer' })).toBeInTheDocument();
+    unmount();
+    render(
+      <LocaleProvider strings={{ viewer: { mediaViewer: 'Visionneuse' } }}>
+        <Viewer id="v-name-2" items={items} isOpen={true} onOpenChange={() => {}} />
+      </LocaleProvider>
+    );
+    expect(screen.getByRole('dialog', { name: 'Visionneuse' })).toBeInTheDocument();
+  });
+
   it('renders nothing when closed, and its ViewerContent when open (controlled)', async () => {
     const { rerender } = render(<Viewer id="v1" items={items} isOpen={false} onOpenChange={() => {}} />);
     expect(screen.queryByAltText('Photo A')).not.toBeInTheDocument();
