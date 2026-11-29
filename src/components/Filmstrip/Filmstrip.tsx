@@ -47,7 +47,9 @@ export interface FilmstripProps extends DataAttributes {
    */
   thumbnailSize?: string;
   /** Accessible name of the thumbnail listbox. Give each filmstrip on a page its own. @default the locale's `filmstrip.label` ("Filmstrip") */
-  label?: string;
+  'aria-label'?: string;
+  /** Id of an element that names the thumbnail listbox; wins over `aria-label`. */
+  'aria-labelledby'?: string;
   /**
    * Per-instance overrides for the active-item indicator. Reuses
    * `<TabStrip>`'s own registered `ThemeSlice` (its active-indicator
@@ -71,7 +73,8 @@ export const Filmstrip: React.FC<FilmstripProps> = ({
   defaultActiveId,
   onChange,
   thumbnailSize = '4rem',
-  label,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
   overrides,
   ...rest
 }) => {
@@ -188,7 +191,8 @@ export const Filmstrip: React.FC<FilmstripProps> = ({
         ref={scrollContainerRef}
         role="listbox"
         aria-orientation="horizontal"
-        aria-label={label ?? strings.label}
+        aria-label={ariaLabelledBy ? undefined : (ariaLabel ?? strings.label)}
+        aria-labelledby={ariaLabelledBy}
         style={{
           display: 'flex',
           alignItems: 'center',

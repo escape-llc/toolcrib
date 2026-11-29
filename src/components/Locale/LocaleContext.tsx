@@ -91,7 +91,7 @@ export interface ToolcribLocaleStrings {
     itemPosition: (itemNumber: number, total: number, label?: string) => string;
   };
   filmstrip: {
-    /** Accessible name of the thumbnail listbox when no `label` prop is given. */
+    /** Accessible name of the thumbnail listbox when no `aria-label`/`aria-labelledby` is given. */
     label: string;
     scrollLeft: string;
     scrollRight: string;

@@ -2647,10 +2647,14 @@
           "default": "'4rem'",
           "description": "Width/height of each thumbnail slot."
         },
-        "label": {
+        "aria-label": {
           "type": "string",
           "default": "the locale's `filmstrip.label` (\"Filmstrip\")",
           "description": "Accessible name of the thumbnail listbox. Give each filmstrip on a page its own."
+        },
+        "aria-labelledby": {
+          "type": "string",
+          "description": "Id of an element that names the thumbnail listbox; wins over `aria-label`."
         },
         "overrides": {
           "type": "Partial<TabSliceState>",

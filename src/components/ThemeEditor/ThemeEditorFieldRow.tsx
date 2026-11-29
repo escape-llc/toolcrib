@@ -39,9 +39,10 @@ export function FieldRow({
         <label htmlFor={id} style={{ fontWeight: 'var(--ai-font-weight-semibold, 600)', fontSize: '0.875rem' }}>{label}</label>
         {tooltip && (
           <Tooltip content={tooltip}>
-            {/* Mouse-only affordance: the same text reaches keyboard and screen-reader users
-                through the Select's aria-describedby, so the icon is not a second focus stop. */}
-            <span aria-hidden="true" style={{ fontSize: '0.75rem', cursor: 'pointer' }}>ℹ️</span>
+            {/* Focusable so a sighted keyboard user can open the tooltip; named after its
+                field so the ~40 icons in the Theme Designer aren't all "More information".
+                Screen-reader users also get the same text from the Select's aria-describedby. */}
+            <span tabIndex={0} role="img" aria-label={`About ${label}`} className="ai-focus-ring" style={{ fontSize: '0.75rem', cursor: 'pointer' }}>ℹ️</span>
           </Tooltip>
         )}
       </div>

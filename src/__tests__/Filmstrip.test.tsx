@@ -40,7 +40,7 @@ describe('Filmstrip', () => {
   it('names the listbox per instance, falling back to the Locale string (#1039)', () => {
     render(
       <>
-        <Filmstrip id="named" items={items} label="Trip photos" />
+        <Filmstrip id="named" items={items} aria-label="Trip photos" />
         <LocaleProvider strings={{ filmstrip: { label: 'Bande' } }}>
           <Filmstrip id="localized" items={items} />
         </LocaleProvider>
@@ -50,6 +50,39 @@ describe('Filmstrip', () => {
     expect(screen.getByRole('listbox', { name: 'Trip photos' })).toBeInTheDocument();
     expect(screen.getByRole('listbox', { name: 'Bande' })).toBeInTheDocument();
     expect(screen.getByRole('listbox', { name: 'Filmstrip' })).toBeInTheDocument();
+  });
+
+  it('aria-labelledby names the listbox and wins over aria-label (#1039)', () => {
+    render(
+      <>
+        <h2 id="strip-heading">Holiday</h2>
+        <Filmstrip id="labelled" items={items} aria-label="ignored" aria-labelledby="strip-heading" />
+      </>
+    );
+    expect(screen.getByRole('listbox', { name: 'Holiday' })).toBeInTheDocument();
+  });
+
+  // The scroll buttons render only when the strip overflows, and jsdom
+  // reports 0 for every layout size, so overflow is faked on the prototype
+  // before render (the first measurement runs in an effect on mount), the
+  // same way Breadcrumb.test.tsx does.
+  it('names the scroll buttons from the Locale strings (#1039)', () => {
+    const scrollWidth = vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(1000);
+    const clientWidth = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(100);
+    const scrollLeft = vi.spyOn(Element.prototype, 'scrollLeft', 'get').mockReturnValue(50);
+    try {
+      render(
+        <LocaleProvider strings={{ filmstrip: { scrollLeft: 'Vers la gauche', scrollRight: 'Vers la droite' } }}>
+          <Filmstrip id="scrolling" items={items} />
+        </LocaleProvider>
+      );
+      expect(screen.getByRole('button', { name: 'Vers la gauche' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Vers la droite' })).toBeInTheDocument();
+    } finally {
+      scrollWidth.mockRestore();
+      clientWidth.mockRestore();
+      scrollLeft.mockRestore();
+    }
   });
 
   it('manages its own active item when uncontrolled', () => {
