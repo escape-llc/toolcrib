@@ -9,7 +9,7 @@ import {
   Label,
 } from 'react-aria-components/TimeField';
 import { I18nProvider } from 'react-aria-components/I18nProvider';
-import { focusRingClassName } from './focusRing';
+import { dateSegmentClassName, focusRingClassName } from './focusRing';
 import { Time } from '@internationalized/date';
 import { useOptionalFormContext } from '../Form/FormContext';
 import { FieldContext } from '../Form/FieldContext';
@@ -190,6 +190,7 @@ export const TimeField: React.FC<TimeFieldProps> = ({
           {segment => (
             <DateSegment
               segment={segment}
+              className={dateSegmentClassName}
               style={{
                 padding: '0 0.0625rem',
                 textAlign: 'end',

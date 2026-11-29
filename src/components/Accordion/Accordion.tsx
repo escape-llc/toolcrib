@@ -172,7 +172,7 @@ export const Accordion: React.FC<AccordionProps> = ({
         >
           <BaseAccordion.Header style={{ margin: 0 }}>
             <BaseAccordion.Trigger
-              className="ai-accordion-trigger"
+              className="ai-accordion-trigger ai-focus-ring"
               style={{
                 all: 'unset',
                 width: '100%',
