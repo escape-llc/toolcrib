@@ -173,6 +173,15 @@ export function injectInteractionStyles(targetDocument?: Document, nonce?: strin
        renders its own), so the focused segment (\`data-focused\`) can only be
        styled from a class. Without this a keyboard user sees the group ring
        but not WHICH of month/day/year has focus (WCAG 2.4.7). */
+    .ai-date-segment {
+      padding: 0 0.0625rem;
+      text-align: end;
+      color: var(--ai-text-primary, #111827);
+      outline: none;
+    }
+    .ai-date-segment[data-placeholder] {
+      color: var(--ai-text-secondary, #6b7280);
+    }
     .ai-date-segment[data-focused] {
       outline: var(--ai-focus-ring-width, 0.125rem) solid var(--ai-focus-ring, #3b82f6);
       outline-offset: 0.0625rem;

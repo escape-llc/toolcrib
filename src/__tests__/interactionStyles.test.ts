@@ -22,6 +22,19 @@ describe('interactionStyles — shared .ai-btn/.ai-tab-trigger/.ai-focus-ring tr
   // actually resolves it a particular way in a real browser. See
   // e2e/interaction-transitions.spec.ts for the real-browser half of this
   // regression coverage.
+  // Issue #1047: DateSegment discards inline `style`, so the segment's
+  // padding, alignment and text colours live in this class, themed only.
+  it('styles .ai-date-segment padding, alignment and placeholder colour from theme variables', () => {
+    injectInteractionStyles(document);
+    const css = document.getElementById(STYLE_ID)!.textContent!;
+    const base = css.match(/\.ai-date-segment\s*\{([^}]+)\}/)![1];
+    expect(base).toContain('padding: 0 0.0625rem');
+    expect(base).toContain('text-align: end');
+    expect(base).toContain('color: var(--ai-text-primary');
+    const placeholder = css.match(/\.ai-date-segment\[data-placeholder\]\s*\{([^}]+)\}/)![1];
+    expect(placeholder).toContain('color: var(--ai-text-secondary');
+  });
+
   it('extends transition-property beyond outline-color to the real visual properties components need', () => {
     injectInteractionStyles(document);
     const css = document.getElementById(STYLE_ID)!.textContent!;
