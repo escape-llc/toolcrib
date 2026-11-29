@@ -80,9 +80,21 @@ test('a mouse click does NOT leave a :focus-visible ring behind (matches native 
 });
 
 // Issue #1034 (WCAG 2.4.7): controls that reset their outline need a visible
-// keyboard focus indicator of their own. A key press first puts the page in
-// keyboard modality so a programmatic focus() matches :focus-visible.
+// keyboard focus indicator of their own.
 const TRANSPARENT = 'rgba(0, 0, 0, 0)';
+
+// Puts focus on `target` by real keyboard navigation. A script focus() after a
+// key press matches :focus-visible in Chromium but not in Linux WebKit (see
+// AGENTS.md's Base UI testing notes), so focus the target, step back with
+// Shift+Tab, then Tab onto it: Tab navigation matches :focus-visible in every
+// engine. Text-editable elements (date segments) always match, so they don't
+// need this.
+async function tabOnto(page: import('@playwright/test').Page, target: import('@playwright/test').Locator) {
+  await target.focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(target).toBeFocused();
+}
 
 test('an Accordion trigger shows a focus ring on keyboard focus', async ({ page }) => {
   await page.goto('/');
@@ -91,9 +103,7 @@ test('an Accordion trigger shows a focus ring on keyboard focus', async ({ page 
   const trigger = page.locator('.ai-accordion-trigger').first();
   await expect(trigger).toBeVisible();
   await expect(trigger).toHaveCSS('outline-color', TRANSPARENT);
-  await page.keyboard.press('Shift');
-  await trigger.focus();
-  await expect(trigger).toBeFocused();
+  await tabOnto(page, trigger);
   await expect(trigger).not.toHaveCSS('outline-color', TRANSPARENT);
   await expect(trigger).toHaveCSS('outline-style', 'solid');
 });
@@ -107,9 +117,7 @@ test('the collapsed Breadcrumb ellipsis shows a focus ring on keyboard focus', a
 
   const ellipsis = page.getByRole('button', { name: 'Show hidden breadcrumb items' }).first();
   await expect(ellipsis).toBeVisible();
-  await page.keyboard.press('Shift');
-  await ellipsis.focus();
-  await expect(ellipsis).toBeFocused();
+  await tabOnto(page, ellipsis);
   // `all: unset` leaves outline-color at currentcolor, so the style is the
   // real signal that a ring is declared at all.
   await expect(ellipsis).toHaveCSS('outline-style', 'solid');
