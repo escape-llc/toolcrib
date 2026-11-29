@@ -182,6 +182,11 @@ export function injectInteractionStyles(targetDocument?: Document, nonce?: strin
     .ai-date-segment[data-placeholder] {
       color: var(--ai-text-secondary, #6b7280);
     }
+    /* Separators ("/", ":") stay tight; the padding is room for an editable
+       segment's focus ring. */
+    .ai-date-segment[data-type="literal"] {
+      padding: 0;
+    }
     .ai-date-segment[data-focused] {
       outline: var(--ai-focus-ring-width, 0.125rem) solid var(--ai-focus-ring, #3b82f6);
       outline-offset: 0.0625rem;
