@@ -436,11 +436,10 @@ test('every Theme Designer section has zero automatable WCAG 2.1 AA violations (
   const failures: string[] = [];
   // Scoped to the drawer: a whole-page scan with the drawer open took ~20s
   // each, and nothing outside the drawer changes between sections.
-  const scanNamed = async (label: string, disabledRules: string[] = []) => {
+  const scanNamed = async (label: string) => {
     await settleAnimations(page);
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
-      .disableRules(disabledRules)
       .include('[role="dialog"]')
       .exclude(BASE_UI_FOCUS_GUARD)
       .analyze();
@@ -476,14 +475,7 @@ test('every Theme Designer section has zero automatable WCAG 2.1 AA violations (
       if ((await inner.getAttribute('aria-expanded')) !== 'true') await inner.click();
       await expect(inner).toHaveAttribute('aria-expanded', 'true');
       await page.mouse.move(0, 0);
-      // KNOWN REAL VIOLATIONS found by this scan (#1040), deliberately not
-      // fixed in the PR that added it: the <Slider>s with no accessible name
-      // at sliceEditorControls.tsx's `animation` speed slider (Motion
-      // section) and `livingColor` "Breathe Duration" slider (axe `label`,
-      // critical). Scoped to those two sections, rule
-      // `label` only; remove this carve-out when the follow-up issue lands.
-      const knownLabelGap = /Motion, Transitions|Living Color/.test(innerName);
-      await scanNamed(`Theme Designer > ${topName} > ${innerName}`, knownLabelGap ? ['label'] : []);
+      await scanNamed(`Theme Designer > ${topName} > ${innerName}`);
       sections++;
     }
   }

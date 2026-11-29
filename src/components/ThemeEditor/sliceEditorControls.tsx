@@ -1121,6 +1121,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
               <span>{state.speed}x</span>
             </div>
             <Slider
+              aria-label="Motion Duration Factor"
               getAriaValueText={v => `${v / 100}x`}
               value={Math.round(state.speed * 100)}
               min={50}
@@ -1149,6 +1150,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
               <span>{state.duration}s</span>
             </div>
             <Slider
+              aria-label="Breathe Duration"
               value={state.duration}
               getAriaValueText={v => `${v}s`}
               min={2}
