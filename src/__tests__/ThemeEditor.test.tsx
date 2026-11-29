@@ -106,6 +106,20 @@ describe('ThemeEditor', () => {
     expect(associatedControl).toHaveAttribute('role', 'combobox');
   });
 
+  it('describes a field with its help text via aria-describedby, with no extra "More information" focus stop (#1039)', () => {
+    renderEditor();
+    fireEvent.click(screen.getByText(/Containers/));
+    fireEvent.click(screen.getByText(/🃏 Card/));
+
+    expect(screen.queryAllByRole('img', { name: 'More information' })).toHaveLength(0);
+    const described = Array.from(document.querySelectorAll('[role="combobox"][aria-describedby]'));
+    expect(described.length).toBeGreaterThan(0);
+    for (const control of described) {
+      const help = document.getElementById(control.getAttribute('aria-describedby')!.split(' ').pop()!);
+      expect(help?.textContent?.length).toBeGreaterThan(0);
+    }
+  });
+
   describe('regression: registered slices with no hand-written section were invisible in the Theme Editor', () => {
     // Theme-slice-consolidation Phase 3: ThemeEditor used to only render a
     // section for whichever ~26 slices someone had hand-added JSX for here.

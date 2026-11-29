@@ -189,6 +189,20 @@ describe('Tree', () => {
     expect(screen.getByRole('tree', { name: 'Boom' })).toBeInTheDocument();
   });
 
+  it('names each tree per instance via aria-label or aria-labelledby, falling back to the Locale string (#1039)', () => {
+    render(
+      <>
+        <span id="tree-heading">Project files</span>
+        <Tree items={items} aria-label="Fruit tree" />
+        <Tree items={items} aria-labelledby="tree-heading" />
+        <Tree items={items} />
+      </>
+    );
+    expect(screen.getByRole('tree', { name: 'Fruit tree' })).toBeInTheDocument();
+    expect(screen.getByRole('tree', { name: 'Project files' })).toBeInTheDocument();
+    expect(screen.getByRole('tree', { name: 'Tree' })).toBeInTheDocument();
+  });
+
   it('keeps exactly one Tab stop when the focused row is hidden by collapsing its parent (#830)', () => {
     render(<Tree items={items} defaultExpandedIds={['fruits']} />);
     fireEvent.click(screen.getByText('Apple')); // focus + select a child row

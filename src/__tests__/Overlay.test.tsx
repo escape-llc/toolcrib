@@ -51,6 +51,20 @@ describe('Overlay Components (Popup, Drawer, Modal) Extensive Test Suite', () =>
     await waitFor(() => expect(document.activeElement).toBe(trigger));
   });
 
+  // #1039: the popup is role="presentation", so the trigger must not announce a dialog.
+  it('does not announce a dialog on its trigger, since the popup is not one (#1039)', () => {
+    render(
+      <Popup trigger={<Button>Open Popup</Button>}>
+        <div>Popup Content</div>
+      </Popup>
+    );
+    const trigger = screen.getByText('Open Popup');
+    expect(trigger).toHaveAttribute('aria-haspopup', 'false');
+    fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute('aria-haspopup', 'false');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('preserves trigger button border-radius when Popup is closed', () => {
     render(
       <Popup trigger={<Button>Trigger Button</Button>}>

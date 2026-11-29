@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { Gallery } from '../components/Gallery/Gallery';
+import { LocaleProvider } from '../components/Locale/LocaleContext';
 import { axe } from './testUtils/axe';
 
 const items = [
@@ -10,6 +11,15 @@ const items = [
 ];
 
 describe('Gallery', () => {
+  it('names an item without alt text from the Locale strings (#1039)', () => {
+    render(
+      <LocaleProvider strings={{ gallery: { openItem: (n: number) => `Ouvrir ${n}` } }}>
+        <Gallery items={[{ id: 'x', thumbnailSrc: '/x.jpg', fullSrc: '/x-full.jpg' }]} />
+      </LocaleProvider>
+    );
+    expect(screen.getByRole('button', { name: 'Ouvrir 1' })).toBeInTheDocument();
+  });
+
   it('renders every thumbnail, deferred, and no Viewer content until a thumbnail is clicked', async () => {
     render(<Gallery items={items} />);
     expect(screen.getByAltText('Photo A')).toHaveAttribute('src', '/a-thumb.jpg');

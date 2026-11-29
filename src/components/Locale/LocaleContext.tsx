@@ -81,12 +81,28 @@ export interface ToolcribLocaleStrings {
   };
   viewer: {
     closeViewer: string;
+    /** Accessible name of the `<Viewer>` dialog. */
+    mediaViewer: string;
     previousItem: string;
     nextItem: string;
     zoomIn: string;
     zoomOut: string;
     /** Announced via a visually-hidden polite `aria-live` region whenever the active item changes -- `itemNumber` is 1-based, `label` is the item's alt text when it has one. */
     itemPosition: (itemNumber: number, total: number, label?: string) => string;
+  };
+  filmstrip: {
+    /** Accessible name of the thumbnail listbox when no `label` prop is given. */
+    label: string;
+    scrollLeft: string;
+    scrollRight: string;
+  };
+  gallery: {
+    /** Accessible name of a thumbnail button whose item has no `alt`; `itemNumber` is 1-based. */
+    openItem: (itemNumber: number) => string;
+  };
+  breadcrumb: {
+    /** Accessible name of the button that opens the collapsed middle crumbs. */
+    showHiddenItems: string;
   };
   calendar: {
     previousMonth: string;
@@ -233,11 +249,23 @@ export const defaultLocaleStrings: ToolcribLocaleStrings = {
   },
   viewer: {
     closeViewer: 'Close viewer',
+    mediaViewer: 'Media viewer',
     previousItem: 'Previous item',
     nextItem: 'Next item',
     zoomIn: 'Zoom in',
     zoomOut: 'Zoom out',
     itemPosition: (itemNumber, total, label) => `Item ${itemNumber} of ${total}${label ? `: ${label}` : ''}`,
+  },
+  filmstrip: {
+    label: 'Filmstrip',
+    scrollLeft: 'Scroll filmstrip left',
+    scrollRight: 'Scroll filmstrip right',
+  },
+  gallery: {
+    openItem: (itemNumber) => `Open item ${itemNumber}`,
+  },
+  breadcrumb: {
+    showHiddenItems: 'Show hidden breadcrumb items',
   },
   calendar: {
     previousMonth: 'Previous month',

@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { Filmstrip } from '../components/Filmstrip/Filmstrip';
 import { aiBus } from '../eventBus/eventBus';
+import { LocaleProvider } from '../components/Locale/LocaleContext';
 import { axe } from './testUtils/axe';
 
 if (typeof window !== 'undefined' && !window.ResizeObserver) {
@@ -34,6 +35,21 @@ describe('Filmstrip', () => {
 
     fireEvent.click(screen.getByLabelText('Photo 2'));
     expect(handleChange).toHaveBeenCalledWith('p2');
+  });
+
+  it('names the listbox per instance, falling back to the Locale string (#1039)', () => {
+    render(
+      <>
+        <Filmstrip id="named" items={items} label="Trip photos" />
+        <LocaleProvider strings={{ filmstrip: { label: 'Bande' } }}>
+          <Filmstrip id="localized" items={items} />
+        </LocaleProvider>
+        <Filmstrip id="default" items={items} />
+      </>
+    );
+    expect(screen.getByRole('listbox', { name: 'Trip photos' })).toBeInTheDocument();
+    expect(screen.getByRole('listbox', { name: 'Bande' })).toBeInTheDocument();
+    expect(screen.getByRole('listbox', { name: 'Filmstrip' })).toBeInTheDocument();
   });
 
   it('manages its own active item when uncontrolled', () => {

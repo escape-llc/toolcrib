@@ -23,6 +23,12 @@ import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
 import { PopupThemeSlice, type PopupSliceState } from './PopupSlice';
 import { ANCHORED_POP, OverlayCSP, triggerRenderProps, useAnchoredBoundary, useOverlayAnimations, useOverlayLayer } from './baseui/overlayLayer';
 
+// The popup renders as role="presentation" (a generic container, not a dialog),
+// so the trigger must not keep Base UI's own aria-haspopup="dialog". Base UI
+// merges the consumer's props after its own, so passing a value overrides it.
+// (Never pass undefined to a Base UI part: it would erase the part's value.)
+const POPUP_HASPOPUP = 'false';
+
 /** Determines which corner the popup content attaches to relative to the trigger. */
 export type PopupPlacement = 'bottom-start' | 'bottom-end' | 'top-start' | 'top-end';
 
@@ -148,7 +154,7 @@ export const Popup: React.FC<PopupProps> & { Trigger: React.FC<PopupTriggerProps
   return (
     <OverlayCSP>
       <BasePopover.Root open={isOpen} onOpenChange={open => handleOpenChange(open)}>
-        {anchor ? renderedAnchor : renderedTrigger && <BasePopover.Trigger {...triggerRenderProps(renderedTrigger as ReactElement)} />}
+        {anchor ? renderedAnchor : renderedTrigger && <BasePopover.Trigger aria-haspopup={POPUP_HASPOPUP} {...triggerRenderProps(renderedTrigger as ReactElement)} />}
         <BasePopover.Portal container={container}>
           <BasePopover.Positioner {...boundary} side={side} align={align} sideOffset={squaring.sideOffset} anchor={anchor ? anchorRef : undefined} style={{ zIndex }}>
             {/* role="presentation": Popup is a generic non-modal container
@@ -187,6 +193,6 @@ export const Popup: React.FC<PopupProps> & { Trigger: React.FC<PopupTriggerProps
  * children. Base UI's Trigger reads the Popover context wherever it sits, and
  * render puts its props on the consumer's element directly.
  */
-const PopupTrigger: React.FC<PopupTriggerProps> = ({ children, ...rest }) => <BasePopover.Trigger {...pickDataAttributes(rest)} {...triggerRenderProps(children)} />;
+const PopupTrigger: React.FC<PopupTriggerProps> = ({ children, ...rest }) => <BasePopover.Trigger {...pickDataAttributes(rest)} aria-haspopup={POPUP_HASPOPUP} {...triggerRenderProps(children)} />;
 PopupTrigger.displayName = 'Popup.Trigger';
 Popup.Trigger = PopupTrigger;

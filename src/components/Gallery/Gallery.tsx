@@ -8,6 +8,7 @@ import { type SubthemeName } from '../../theme/subtheme';
 import { Grid } from '../Layout/Grid';
 import { DeferredContent } from '../Layout/DeferredContent';
 import { Viewer } from '../Viewer/Viewer';
+import { useLocaleStrings } from '../Locale/LocaleContext';
 import { GalleryThemeSlice, type GallerySliceState } from './GallerySlice';
 
 /** Data shape for each item in a `<Gallery>`. */
@@ -69,6 +70,7 @@ export const Gallery: React.FC<GalleryProps> = ({
   ...rest
 }) => {
   const id = useStableId(propId, 'gallery');
+  const strings = useLocaleStrings().gallery;
   const { vars } = useSliceOverrides(GalleryThemeSlice, overrides);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
 
@@ -90,7 +92,7 @@ export const Gallery: React.FC<GalleryProps> = ({
             <button
               type="button"
               onClick={() => handleItemClick(item, index)}
-              aria-label={item.alt ?? `Open item ${index + 1}`}
+              aria-label={item.alt ?? strings.openItem(index + 1)}
               className="ai-btn"
               style={{
                 display: 'block',

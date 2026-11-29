@@ -69,6 +69,10 @@ export interface TreeProps extends DataAttributes {
   onSelectChange?: (id: string | undefined) => void;
   /** Per-instance overrides for indent and row spacing. */
   overrides?: Partial<TreeSliceState>;
+  /** Accessible name of the tree. Give each tree on a page its own. @default the locale's `tree.treeLabel` ("Tree") */
+  'aria-label'?: string;
+  /** Id of an element that names the tree; wins over `aria-label`. */
+  'aria-labelledby'?: string;
 }
 
 /**
@@ -88,6 +92,8 @@ export const Tree: React.FC<TreeProps> = ({
   defaultSelectedId,
   onSelectChange,
   overrides,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
   ...rest
 }) => {
   const id = useStableId(propId, 'tree');
@@ -218,7 +224,7 @@ export const Tree: React.FC<TreeProps> = ({
   const rovingId = flatVisible.some(n => n.item.id === focusedId) ? focusedId : flatVisible[0]?.item.id;
 
   return (
-    <div {...pickDataAttributes(rest)} role="tree" aria-label={strings.treeLabel} style={{ display: 'flex', flexDirection: 'column', ...vars }}>
+    <div {...pickDataAttributes(rest)} role="tree" aria-label={ariaLabelledBy ? undefined : (ariaLabel ?? strings.treeLabel)} aria-labelledby={ariaLabelledBy} style={{ display: 'flex', flexDirection: 'column', ...vars }}>
       {flatVisible.map((node, index) => {
         const hasChildren = !!node.item.children?.length;
         const isExpanded = expandedSet.has(node.item.id);
