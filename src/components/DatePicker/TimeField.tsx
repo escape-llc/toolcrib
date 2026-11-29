@@ -191,12 +191,6 @@ export const TimeField: React.FC<TimeFieldProps> = ({
             <DateSegment
               segment={segment}
               className={dateSegmentClassName}
-              style={{
-                padding: '0 0.0625rem',
-                textAlign: 'end',
-                color: segment.isPlaceholder ? 'var(--ai-text-secondary, #9ca3af)' : 'var(--ai-text-primary, #111827)',
-                outline: 'none',
-              }}
             />
           )}
         </DateInput>

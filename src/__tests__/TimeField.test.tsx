@@ -13,6 +13,23 @@ describe('TimeField', () => {
     expect(screen.getAllByRole('spinbutton').length).toBeGreaterThanOrEqual(2);
   });
 
+  it('styles segments through the ai-date-segment class, not an inline style (#1047)', async () => {
+    // DateSegment discards any `style` prop, so an inline object would be
+    // dead code; the class carries the padding/colour rules instead.
+    render(<TimeField name="startTime" aria-label="Start time" value={new Time(14, 30)} />);
+    const segments = screen.getAllByRole('spinbutton');
+    expect(segments.length).toBeGreaterThanOrEqual(2);
+    for (const segment of segments) {
+      expect(segment).toHaveClass('ai-date-segment');
+      // React Aria sets its own inline style (caret colour etc.); none of
+      // toolcrib's former padding/alignment/colour/outline may be there.
+      for (const prop of ['padding', 'text-align', 'color', 'outline']) {
+        expect(segment.style.getPropertyValue(prop), prop).toBe('');
+      }
+    }
+    await act(async () => {});
+  });
+
   it('renders a controlled value into its segments', async () => {
     render(<TimeField name="startTime" aria-label="Start time" value={new Time(14, 30)} />);
     const hour = screen.getAllByRole('spinbutton')[0];
