@@ -42,10 +42,12 @@ const ROOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 // nothing used 376 857, Button only 376 873. After the slot rewrite: 184 306
 // and 184 322. After lazy observerManager/theme slice registration and pure
 // annotations on the honest singletons and module-scope calls: 144 851 and
-// 144 867. Budgets sit ~10% above those sizes.
+// 144 867. After annotating the inner `React.forwardRef` of the eight
+// `Object.assign(forwardRef(...))` components (#1058): 9 503 and 21 026
+// (React itself is most of the former). Budgets sit ~10% above those sizes.
 export const BUDGETS = {
-  'nothing used': 160000,
-  'Button only': 160000,
+  'nothing used': 10500,
+  'Button only': 23100,
 };
 
 const ENTRIES = {
