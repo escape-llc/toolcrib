@@ -364,7 +364,7 @@ export interface ButtonProps extends StyleFree<ButtonHTMLAttributes<HTMLButtonEl
 // function component is a silent no-op with a dev-mode console warning
 // ("Function components cannot be given refs"). Every other Form control is
 // a forwardRef too (#759), so a consumer can focus it.
-export const Button = /* @__PURE__ */ Object.assign(React.forwardRef<HTMLButtonElement, ButtonProps>(({
+export const Button = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwardRef<HTMLButtonElement, ButtonProps>(({
   children,
   variant = 'primary',
   size = 'md',
@@ -502,7 +502,7 @@ export const Button = /* @__PURE__ */ Object.assign(React.forwardRef<HTMLButtonE
  * @manifest `<Button type="submit">` that stays disabled while the enclosing Form is submitting; takes every Button prop, `ref` included
  * @manifestCategory Form Controls
  */
-export const SubmitButton = /* @__PURE__ */ Object.assign(React.forwardRef<HTMLButtonElement, ButtonProps>((props, ref) => {
+export const SubmitButton = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwardRef<HTMLButtonElement, ButtonProps>((props, ref) => {
   const formContext = useOptionalFormContext();
   const isSubmitting = formContext ? formContext.isSubmitting : false;
   // `disabled` must be applied AFTER `{...props}`, not before — see the
@@ -586,7 +586,7 @@ const INTERACTIVE_SELECTOR = 'button, a, input, select, textarea, [role="button"
 // forwardRef (#759), like every Form control: a consumer needs the element to
 // focus it, e.g. the first invalid field after a failed submit. React 18 is
 // still in the peer range, so `ref` can't just be a prop.
-export const Input = /* @__PURE__ */ Object.assign(React.forwardRef<HTMLInputElement, InputProps>(({ id, name: propName, type = 'text', cornerRadiusMode, onBlur, onChange, value: externalValue, defaultValue, overrides, squareCorners, size = 'md', clearable = false, onClear, leadingSection, trailingSection, revealable = true, font = 'sans', 'aria-describedby': ariaDescribedBy, ...props }, ref) => {
+export const Input = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwardRef<HTMLInputElement, InputProps>(({ id, name: propName, type = 'text', cornerRadiusMode, onBlur, onChange, value: externalValue, defaultValue, overrides, squareCorners, size = 'md', clearable = false, onClear, leadingSection, trailingSection, revealable = true, font = 'sans', 'aria-describedby': ariaDescribedBy, ...props }, ref) => {
   const fieldCtx = useContext(FieldContext);
   const name = propName || fieldCtx.name || '';
   const formContext = useOptionalFormContext();
@@ -933,7 +933,7 @@ export interface CheckboxProps extends DataAttributes {
  * @manifestStates default, focused, disabled, invalid
  * @manifestGuarantees form-contract
  */
-export const Checkbox = /* @__PURE__ */ Object.assign(React.forwardRef<HTMLElement, CheckboxProps>(({ name: propName, label, checked: externalChecked, defaultChecked = false, onChange, overrides, squareCorners, disabled: disabledProp, 'aria-invalid': ariaInvalid, 'aria-describedby': ariaDescribedBy, ...rest }, ref) => {
+export const Checkbox = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwardRef<HTMLElement, CheckboxProps>(({ name: propName, label, checked: externalChecked, defaultChecked = false, onChange, overrides, squareCorners, disabled: disabledProp, 'aria-invalid': ariaInvalid, 'aria-describedby': ariaDescribedBy, ...rest }, ref) => {
   const disabled = useFieldsetDisabled(disabledProp);
   const fieldCtx = useContext(FieldContext);
   const name = propName || fieldCtx.name || '';
@@ -1054,7 +1054,7 @@ export interface SwitchProps extends DataAttributes {
  * @manifestStates default, focused, disabled, invalid
  * @manifestGuarantees form-contract
  */
-export const Switch = /* @__PURE__ */ Object.assign(React.forwardRef<HTMLElement, SwitchProps>(({ name: propName, label, checked: externalChecked, defaultChecked = false, onChange, overrides, squareCorners, disabled: disabledProp, 'aria-invalid': ariaInvalid, 'aria-describedby': ariaDescribedBy, ...rest }, ref) => {
+export const Switch = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwardRef<HTMLElement, SwitchProps>(({ name: propName, label, checked: externalChecked, defaultChecked = false, onChange, overrides, squareCorners, disabled: disabledProp, 'aria-invalid': ariaInvalid, 'aria-describedby': ariaDescribedBy, ...rest }, ref) => {
   const disabled = useFieldsetDisabled(disabledProp);
   const fieldCtx = useContext(FieldContext);
   const name = propName || fieldCtx.name || '';
@@ -1185,7 +1185,7 @@ export interface TextareaProps extends StyleFree<Omit<TextareaHTMLAttributes<HTM
  * @manifestStates default, focused, disabled, invalid, read-only
  * @manifestGuarantees form-contract
  */
-export const Textarea = /* @__PURE__ */ Object.assign(React.forwardRef<HTMLTextAreaElement, TextareaProps>(({ id, name: propName, rows = 3, cornerRadiusMode, onChange, onBlur, value: externalValue, defaultValue, overrides, size = 'md', font = 'sans', 'aria-describedby': ariaDescribedBy, ...props }, ref) => {
+export const Textarea = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwardRef<HTMLTextAreaElement, TextareaProps>(({ id, name: propName, rows = 3, cornerRadiusMode, onChange, onBlur, value: externalValue, defaultValue, overrides, size = 'md', font = 'sans', 'aria-describedby': ariaDescribedBy, ...props }, ref) => {
   const fieldCtx = useContext(FieldContext);
   const name = propName || fieldCtx.name || '';
   const formContext = useOptionalFormContext();

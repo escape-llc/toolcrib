@@ -59,6 +59,22 @@ export function isObjectAssignCall(node) {
   );
 }
 
+const WRAPPER_CALLS = new Set(['forwardRef', 'memo']);
+
+function wrapperCallName(node) {
+  const callee = node.expression;
+  if (ts.isIdentifier(callee)) return callee.text;
+  if (ts.isPropertyAccessExpression(callee) && ts.isIdentifier(callee.expression) && callee.expression.text === 'React') {
+    return callee.name.text;
+  }
+  return null;
+}
+
+/** `forwardRef(...)`, `memo(...)`, `React.forwardRef(...)` or `React.memo(...)`. */
+export function isWrapperCall(node) {
+  return !!node && ts.isCallExpression(node) && WRAPPER_CALLS.has(wrapperCallName(node));
+}
+
 function hasPureAnnotation(sourceFile, node) {
   // A comment on the same line as the preceding token (`= /* @__PURE__ */ Object.assign(`)
   // counts as that token's trailing comment, not this node's leading one;
@@ -135,6 +151,22 @@ export function checkSlotContract(sourceFile, decl) {
           `${where}: \`${node.getText().slice(0, 60).replace(/\s+/g, ' ')}...\` is an Object.assign without a leading ` +
             `/* @__PURE__ */. Without it a bundler must keep the call, and the component, even when unused (#1033). ` +
             `Nested slot Object.assign calls need their own.`
+        );
+      }
+      ts.forEachChild(node, visit);
+    })(initializer);
+
+    // (c2) every module-scope forwardRef/memo call in the initializer is annotated
+    // pure too: the outer Object.assign being pure drops the whole expression only
+    // when nothing else keeps the inner call alive, and the bundler can't prove
+    // forwardRef/memo side-effect free (#1058). Function bodies are skipped: a call
+    // there runs at render time, not at import.
+    (function visit(node) {
+      if (ts.isFunctionLike(node)) return;
+      if (isWrapperCall(node) && !hasPureAnnotation(sourceFile, node)) {
+        throw new Error(
+          `${where}: \`${node.getText().slice(0, 60).replace(/\s+/g, ' ')}...\` is a ${wrapperCallName(node)} call without a ` +
+            `leading /* @__PURE__ */. Without it a bundler must keep the call, and the component, even when unused (#1058).`
         );
       }
       ts.forEachChild(node, visit);

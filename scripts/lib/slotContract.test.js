@@ -72,6 +72,26 @@ describe('slot contract (#1033)', () => {
     expect(() => check(src)).toThrow(/without a leading \/\* @__PURE__ \*\//);
   });
 
+  it('fails on a forwardRef/memo inside the initializer without its own @__PURE__ (#1058)', () => {
+    const wrapped = (inner) => `
+export const Card: React.FC<CardProps> & { Header: React.FC<HProps> } =
+  /* @__PURE__ */ Object.assign(${inner}, {
+    Header: /* @__PURE__ */ Object.assign(CardHeader, { displayName: 'Card.Header' }),
+    displayName: 'Card',
+  });
+`;
+    expect(() => check(wrapped('React.forwardRef<HTMLDivElement, P>((p, ref) => null)'))).toThrow(/forwardRef call without a leading/);
+    expect(() => check(wrapped('forwardRef((p, ref) => null)'))).toThrow(/forwardRef call without a leading/);
+    expect(() => check(wrapped('React.memo(CardRoot)'))).toThrow(/memo call without a leading/);
+    expect(() => check(wrapped('/* @__PURE__ */ React.forwardRef<HTMLDivElement, P>((p, ref) => null)'))).not.toThrow();
+    expect(() => check(wrapped('/* @__PURE__ */ React.memo(CardRoot)'))).not.toThrow();
+  });
+
+  it('ignores a forwardRef call inside a function body (render time, not import time)', () => {
+    const src = `export const Card: React.FC<P> = /* @__PURE__ */ Object.assign(() => { const X = React.forwardRef(() => null); return X; }, {});`;
+    expect(() => check(src)).not.toThrow();
+  });
+
   it('accepts a plain component with no slots and no Object.assign', () => {
     expect(() => check('export const Card: React.FC<CardProps> = () => null;')).not.toThrow();
   });

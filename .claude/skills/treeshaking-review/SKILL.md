@@ -42,8 +42,13 @@ a new observer, a refactor of the registration mechanism).
   `generate-manifest.js` (#1033) fail generation on a top-level
   `Component.Slot = ...` or `Component.displayName = ...` statement, an
   `Object.assign` slot object whose keys differ from the type annotation, or
-  an `Object.assign` without `/* @__PURE__ */`. Slots attach through
-  `/* @__PURE__ */ Object.assign(Root, { ... })`, never by assignment.
+  an `Object.assign` without `/* @__PURE__ */`, or a module-scope
+  `forwardRef`/`memo` call inside the initializer without its own
+  `/* @__PURE__ */` (#1058: the outer annotation does not cover the inner
+  call; eight unannotated `Object.assign(React.forwardRef(...))` components
+  held the bare barrel at 144 KB instead of 9.5 KB). Slots attach through
+  `/* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwardRef(...), { ... })`,
+  never by assignment.
 - `src/__tests__/observer.test.ts` ("import is side-effect free") and
   `src/__tests__/lazyThemeSliceRegistration.test.tsx` pin the two singletons
   below.
