@@ -11,7 +11,7 @@ import type { ThemeSliceContext } from './slice';
  * `useSliceOverrides` doesn't pull the whole provider and every registered
  * slice into its bundle. `undefined` outside a `<ThemeProvider>`.
  */
-export const ThemeSliceContextContext = createContext<ThemeSliceContext | undefined>(undefined);
+export const ThemeSliceContextContext = /* @__PURE__ */ createContext<ThemeSliceContext | undefined>(undefined);
 
 /** The nearest `<ThemeProvider>`'s `ThemeSliceContext`, or `undefined` when there is none (never throws). */
 export function useThemeSliceContext(): ThemeSliceContext | undefined {

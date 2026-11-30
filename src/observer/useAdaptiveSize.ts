@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, type RefObject } from 'react';
-import { observerManager, type ObservedElementConfig } from './observerManager';
+import { getObserverManager, type ObservedElementConfig } from './observerManager';
 import { useAIEvent } from '../eventBus/useAIEvent';
 
 /** @barrelExport */
@@ -90,7 +90,7 @@ export function useAdaptiveSize(
         contentHeight: el.scrollHeight,
       }));
 
-      stopObserving = observerManager.observe(el, config);
+      stopObserving = getObserverManager().observe(el, config);
     };
 
     trySetup();

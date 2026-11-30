@@ -62,7 +62,13 @@ export interface ThemeSlice<
 export class ThemeSliceRegistry {
   private slices: Map<string, ThemeSlice> = new Map();
 
+  /**
+   * Registers `slice`, replacing any slice with the same id. The latest
+   * registration also moves to the end of the order, so its CSS variables win
+   * a collision in `computeAllVariables`.
+   */
   register<TState, TVars extends Record<string, string>>(slice: ThemeSlice<TState, TVars>) {
+    this.slices.delete(slice.id);
     this.slices.set(slice.id, slice);
   }
 
@@ -85,7 +91,7 @@ export class ThemeSliceRegistry {
   }
 }
 
-export const globalThemeSliceRegistry = new ThemeSliceRegistry();
+export const globalThemeSliceRegistry = /* @__PURE__ */ new ThemeSliceRegistry();
 
 /**
  * Computes only the CSS variables a partial state override actually

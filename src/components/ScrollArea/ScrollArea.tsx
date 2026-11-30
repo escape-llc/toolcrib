@@ -41,8 +41,8 @@ const fadeGradient = (direction: 'bottom' | 'right', axis: 'x' | 'y') => {
   const fade = (edge: 'start' | 'end') => `min(var(--ai-scrollarea-fade-size, 1.5rem), var(--scroll-area-overflow-${axis}-${edge}, 0px))`;
   return `linear-gradient(to ${direction}, transparent, #000 ${fade('start')}, #000 calc(100% - ${fade('end')}), transparent)`;
 };
-const FADE_Y = fadeGradient('bottom', 'y');
-const FADE_X = fadeGradient('right', 'x');
+const FADE_Y = /* @__PURE__ */ fadeGradient('bottom', 'y');
+const FADE_X = /* @__PURE__ */ fadeGradient('right', 'x');
 
 // The `type` prop, on Base UI's scrollbar attributes (#702). Base UI keeps a
 // scrollbar mounted whenever its axis overflows and marks it data-hovering

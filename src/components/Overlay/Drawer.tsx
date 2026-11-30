@@ -24,7 +24,7 @@ const DRAWER_TIMING = 'var(--ai-drawer-duration, 250ms) var(--ai-drawer-easing, 
 // edges share it instead of overwriting each other's.
 const DRAWER_ANIMATIONS = [
   { className: 'ai-drawer-backdrop', enter: 'ai-fade-in', exit: 'ai-fade-out', timing: DRAWER_TIMING },
-  ...POSITIONS.map(p => ({ className: `ai-drawer-panel-${p}`, enter: `ai-slide-in-${p}`, exit: `ai-slide-out-${p}`, timing: DRAWER_TIMING })),
+  .../* @__PURE__ */ POSITIONS.map(p => ({ className: `ai-drawer-panel-${p}`, enter: `ai-slide-in-${p}`, exit: `ai-slide-out-${p}`, timing: DRAWER_TIMING })),
 ];
 
 /**

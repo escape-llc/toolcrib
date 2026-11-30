@@ -97,7 +97,7 @@ export interface ToastContextType {
   anchor: ToastAnchor;
 }
 
-const ToastContext = createContext<ToastContextType | undefined>(undefined);
+const ToastContext = /* @__PURE__ */ createContext<ToastContextType | undefined>(undefined);
 
 /**
  * The stable half of `ToastContextType`: just the actions, no toast list.
@@ -110,7 +110,7 @@ export type ToastActions = Pick<ToastContextType, 'addToast' | 'updateToast' | '
 // changes; the rest never). ToastContext's value carries the live toasts
 // array, so every useToast() consumer re-rendered whenever ANY toast was
 // added or expired -- including components that only ever called addToast.
-const ToastActionsContext = createContext<ToastActions | undefined>(undefined);
+const ToastActionsContext = /* @__PURE__ */ createContext<ToastActions | undefined>(undefined);
 
 export interface ToastProviderProps {
   children: ReactNode;

@@ -17,7 +17,7 @@ export interface LayoutDomainInfo {
   orientation: 'horizontal' | 'vertical';
 }
 
-export const LayoutDomainContext = createContext<LayoutDomainInfo | null>(null);
+export const LayoutDomainContext = /* @__PURE__ */ createContext<LayoutDomainInfo | null>(null);
 
 export interface LayoutDomainProviderProps {
   domainId: string;

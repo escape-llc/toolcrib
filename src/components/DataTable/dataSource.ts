@@ -108,7 +108,7 @@ export function createArrayDataSource<T extends Record<string, any>>(
   return source;
 }
 
-const ARRAY_SOURCE = Symbol.for('toolcrib.dataTable.arraySource');
+const ARRAY_SOURCE = /* @__PURE__ */ Symbol.for('toolcrib.dataTable.arraySource');
 
 /**
  * Whether `source` is a built-in array source (made by

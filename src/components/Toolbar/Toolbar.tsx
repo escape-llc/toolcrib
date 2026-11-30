@@ -19,7 +19,7 @@ import { TooltipGroup } from '../Tooltip/Tooltip';
  * shape `StyleDomainContext`/`LayoutDomainContext` already use elsewhere in
  * the toolkit for this exact kind of parent-configures-descendants need.
  */
-const ToolbarOrientationContext = createContext<'horizontal' | 'vertical'>('horizontal');
+const ToolbarOrientationContext = /* @__PURE__ */ createContext<'horizontal' | 'vertical'>('horizontal');
 
 /**
  * Props for the `<Toolbar>` horizontal container.
@@ -170,7 +170,7 @@ const ToolbarRight: React.FC<ToolbarSlotProps> = ({ children, ...props }) => {
  * ref with its own internal one, so both the outer Tooltip and the
  * roving-focus group get a working ref to the same real `<button>` node.
  */
-const ToolbarButton = React.forwardRef<HTMLButtonElement, ButtonProps>(({ children, ...buttonProps }, ref) => (
+const ToolbarButton = /* @__PURE__ */ React.forwardRef<HTMLButtonElement, ButtonProps>(({ children, ...buttonProps }, ref) => (
   <BaseToolbar.Button render={<Button {...buttonProps}>{children}</Button>} ref={ref} />
 ));
 

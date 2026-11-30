@@ -9,7 +9,7 @@ import { createContext, useContext } from 'react';
  * role=...>` with a hidden input (Checkbox, Switch, Radio) or a React Aria
  * field, so a control resolves its own `disabled` through this too.
  */
-export const FieldsetContext = createContext<{ disabled: boolean }>({ disabled: false });
+export const FieldsetContext = /* @__PURE__ */ createContext<{ disabled: boolean }>({ disabled: false });
 
 /**
  * A control's effective `disabled`: its own prop, or the enclosing
