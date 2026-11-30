@@ -1,6 +1,7 @@
 'use client';
 
 import React, { type CSSProperties, type ReactNode } from 'react';
+import { Check, CircleAlert, Copy } from 'lucide-react';
 import { aiBus } from '../../eventBus/eventBus';
 import { Button, type ButtonProps } from '../Form/FormComponents';
 import { useLocaleStrings } from '../Locale/LocaleContext';
@@ -68,36 +69,6 @@ const SR_ONLY: CSSProperties = {
   whiteSpace: 'nowrap',
 };
 
-const ICON_PROPS = {
-  width: '1em',
-  height: '1em',
-  viewBox: '0 0 24 24',
-  fill: 'none',
-  stroke: 'currentColor',
-  strokeWidth: 2,
-  strokeLinecap: 'round',
-  strokeLinejoin: 'round',
-  'aria-hidden': true,
-  focusable: false,
-} as const;
-
-const CopyIcon = () => (
-  <svg {...ICON_PROPS}>
-    <rect x="9" y="9" width="13" height="13" rx="2" />
-    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-  </svg>
-);
-const CheckIcon = () => (
-  <svg {...ICON_PROPS}>
-    <path d="M20 6 9 17l-5-5" />
-  </svg>
-);
-const FailIcon = () => (
-  <svg {...ICON_PROPS}>
-    <circle cx="12" cy="12" r="10" />
-    <path d="M12 8v5M12 16h.01" />
-  </svg>
-);
 
 /**
  * @manifest Button that copies a string to the clipboard, with a themed "Copied" state that resets, a polite announcement, an error state, and an optional toast
@@ -147,7 +118,8 @@ export const CopyButton = /* @__PURE__ */ Object.assign(React.forwardRef<HTMLBut
   // success). There, the icon and the label carry the state instead.
   const filled = variant === 'primary';
   const label = children ?? strings.copy;
-  const icon = error ? <FailIcon /> : copied ? <CheckIcon /> : <CopyIcon />;
+  const Icon = error ? CircleAlert : copied ? Check : Copy;
+  const icon = <Icon size="1em" aria-hidden="true" focusable="false" />;
   const announcement = error ? strings.failed : copied ? strings.copied : '';
   const text = error ? strings.failed : copied ? strings.copied : label;
 
