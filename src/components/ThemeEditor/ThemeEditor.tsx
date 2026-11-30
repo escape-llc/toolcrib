@@ -11,6 +11,7 @@ import { type CornerRadiusMode } from '../../theme/radius';
 import { type ShadowMode } from '../../theme/shadow';
 import { isResponsiveConfig, resolveBaseMode } from '../../theme/responsive';
 import { globalThemeSliceRegistry, type ThemeSlice, type ThemeSliceCategory } from '../../theme/slice';
+import { ensureThemeSlicesRegistered } from '../../theme/registerThemeSlices';
 import { type ToolcribSliceStateMap } from '../../theme/sliceStateMap';
 import { captureThemeSnapshot, applyThemeSnapshot } from '../../theme/themePersistence';
 import { presetThemes, type PresetTheme } from '../../theme/presetThemes';
@@ -163,6 +164,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
       'Data Display': [],
       'Form Controls': [],
     };
+    ensureThemeSlicesRegistered();
     for (const slice of globalThemeSliceRegistry.getAll()) {
       if (GLOBAL_ONLY_SLICE_IDS.has(slice.id) || !controls[slice.id]) continue;
       grouped[slice.category].push(slice);

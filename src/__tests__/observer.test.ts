@@ -1,9 +1,44 @@
 import { describe, it, expect, vi, beforeAll, afterAll, beforeEach, afterEach } from 'vitest';
-import { observerManager, mergeMutationOptions } from '../observer/observerManager';
+import { getObserverManager, mergeMutationOptions } from '../observer/observerManager';
 import { aiBus } from '../eventBus/eventBus';
+
+describe('observerManager import is side-effect free (#1033)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('importing the module constructs no observer and adds no window listener; the first getObserverManager() does', async () => {
+    const ctor = () => vi.fn(function (this: unknown) { return { observe() {}, unobserve() {}, disconnect() {} }; });
+    const RO = ctor();
+    const IO = ctor();
+    const MO = ctor();
+    vi.stubGlobal('ResizeObserver', RO);
+    vi.stubGlobal('IntersectionObserver', IO);
+    vi.stubGlobal('MutationObserver', MO);
+    const addListener = vi.spyOn(window, 'addEventListener');
+
+    vi.resetModules();
+    const fresh = await import('../observer/observerManager');
+
+    expect(RO).not.toHaveBeenCalled();
+    expect(IO).not.toHaveBeenCalled();
+    expect(MO).not.toHaveBeenCalled();
+    expect(addListener.mock.calls.filter(([type]) => type === 'resize')).toHaveLength(0);
+
+    const manager = fresh.getObserverManager();
+    expect(fresh.getObserverManager()).toBe(manager);
+    expect(RO).toHaveBeenCalledTimes(1);
+    expect(IO).toHaveBeenCalledTimes(1);
+    expect(MO).toHaveBeenCalledTimes(1);
+    expect(addListener.mock.calls.filter(([type]) => type === 'resize')).toHaveLength(1);
+    manager.destroy();
+  });
+});
 
 describe('GlobalObserverManager & Adaptive Sizing Engine', () => {
   it('registers elements with observerManager without crashing', () => {
+    const observerManager = getObserverManager();
     const div = document.createElement('div');
     document.body.appendChild(div);
 
@@ -76,7 +111,7 @@ describe('GlobalObserverManager & Adaptive Sizing Engine', () => {
 describe('GlobalObserverManager real callback wiring (mocked observers)', () => {
   let capturedResize: { callback: (entries: any[]) => void } | null = null;
   let capturedIntersection: { callback: (entries: any[]) => void } | null = null;
-  let freshObserverManager: typeof observerManager;
+  let freshObserverManager: ReturnType<typeof getObserverManager>;
   let freshAiBus: typeof aiBus;
 
   beforeAll(async () => {
@@ -105,7 +140,8 @@ describe('GlobalObserverManager real callback wiring (mocked observers)', () => 
     (globalThis as any).IntersectionObserver = MockIntersectionObserver;
 
     vi.resetModules();
-    ({ observerManager: freshObserverManager } = await import('../observer/observerManager'));
+    // Constructed here, after the mocks are installed.
+    freshObserverManager = (await import('../observer/observerManager')).getObserverManager();
     ({ aiBus: freshAiBus } = await import('../eventBus/eventBus'));
   });
 
@@ -252,6 +288,7 @@ describe('GlobalObserverManager real callback wiring (mocked observers)', () => 
  */
 describe('GlobalObserverManager MutationObserver wiring (real jsdom MutationObserver)', () => {
   const flushMicrotasks = () => new Promise(resolve => queueMicrotask(() => resolve(undefined)));
+  const observerManager = getObserverManager();
 
   it('emits element:mutated for an attribute change on an observed element', async () => {
     const el = document.createElement('div');

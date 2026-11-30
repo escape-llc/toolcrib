@@ -261,6 +261,15 @@ export function generateThemeSlices() {
     }
   });
 
+  // The built-in list is the body of `registerBuiltInSlices()`. Other
+  // `register(...)` calls in the file (re-registering app slices after the
+  // built-ins, #1033) aren't built-in slices.
+  const builtInFn = sourceFile.statements.find(
+    (n) => ts.isFunctionDeclaration(n) && n.name?.text === 'registerBuiltInSlices'
+  );
+  if (!builtInFn) {
+    throw new Error('generateThemeSlices: registerThemeSlices.ts has no registerBuiltInSlices() function');
+  }
   const registeredIdentifiers = [];
   (function visit(node) {
     if (
@@ -275,7 +284,7 @@ export function generateThemeSlices() {
       return;
     }
     ts.forEachChild(node, visit);
-  })(sourceFile);
+  })(builtInFn);
 
   return registeredIdentifiers.map((identifier) => {
     const resolvedBase = importedFrom.get(identifier);

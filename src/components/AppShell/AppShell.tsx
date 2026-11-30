@@ -16,7 +16,7 @@ import { AppShellThemeSlice, type AppShellSliceState } from './AppShellSlice';
 // where the Sidebar also places itself with flex `order`, so Sidebar and
 // Main can be written in either order (#860: row-reverse on the children
 // as written put the sidebar on the wrong side when Main came first).
-const SidebarPositionContext = createContext<{ side: 'left' | 'right'; inRow: boolean }>({ side: 'left', inRow: false });
+const SidebarPositionContext = /* @__PURE__ */ createContext<{ side: 'left' | 'right'; inRow: boolean }>({ side: 'left', inRow: false });
 const SIDEBAR_LEFT = { side: 'left', inRow: true } as const;
 const SIDEBAR_RIGHT = { side: 'right', inRow: true } as const;
 
@@ -31,7 +31,7 @@ const SIDEBAR_RIGHT = { side: 'right', inRow: true } as const;
 // wants to) tell its own ancestor <AppShell.Sidebar> to resize alongside
 // it; harmless no-op for a consumer that puts something else entirely
 // inside AppShell.Sidebar, or renders <Sidebar> outside of it.
-const SidebarCollapseContext = createContext<{ reportCollapsed: (collapsed: boolean) => void } | undefined>(undefined);
+const SidebarCollapseContext = /* @__PURE__ */ createContext<{ reportCollapsed: (collapsed: boolean) => void } | undefined>(undefined);
 
 /**
  * For a component (typically `<Sidebar>`) that wants its own collapsed/

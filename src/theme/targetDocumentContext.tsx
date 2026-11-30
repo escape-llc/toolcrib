@@ -3,7 +3,7 @@
 import { createContext, useContext } from 'react';
 
 /** @barrelExport */
-export const TargetDocumentContext = createContext<Document | undefined>(undefined);
+export const TargetDocumentContext = /* @__PURE__ */ createContext<Document | undefined>(undefined);
 
 /**
  * Reads the `Document` this component's self-injected CSS

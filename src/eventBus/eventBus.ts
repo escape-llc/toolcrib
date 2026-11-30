@@ -418,4 +418,4 @@ class AIEventBus {
   }
 }
 
-export const aiBus = new AIEventBus();
+export const aiBus = /* @__PURE__ */ new AIEventBus();

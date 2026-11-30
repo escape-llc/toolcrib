@@ -296,4 +296,17 @@ class GlobalObserverManager {
   }
 }
 
-export const observerManager = new GlobalObserverManager();
+let instance: GlobalObserverManager | null = null;
+
+/**
+ * The shared observer manager, constructed on first call. Constructing it
+ * creates the browser observers and a window `resize` listener, so doing that
+ * at import time would run for every consumer of the barrel whether or not
+ * anything observes (#1033); a bundler can't drop a `new` it can't prove pure.
+ * The `viewport:resized` event therefore starts flowing once the first element
+ * is observed (or this is first called), not at import.
+ */
+export function getObserverManager(): GlobalObserverManager {
+  if (!instance) instance = new GlobalObserverManager();
+  return instance;
+}

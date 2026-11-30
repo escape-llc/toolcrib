@@ -37,7 +37,7 @@ class ZIndexStackManager {
 }
 
 /** @barrelExport */
-export const zIndexStackManager = new ZIndexStackManager();
+export const zIndexStackManager = /* @__PURE__ */ new ZIndexStackManager();
 
 /**
  * A z-index for this component instance within `tier`, guaranteed strictly

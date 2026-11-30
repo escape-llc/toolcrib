@@ -15,10 +15,10 @@ import {
 } from './responsive';
 import { TOOLCRIB_SHARED_KEYFRAMES_CSS } from './animationKeyframes';
 import { TOOLCRIB_LIVING_COLOR_CSS } from './livingColorStyles';
-// Side-effect only -- populates globalThemeSliceRegistry. themeContext.tsx
-// (a 'use client' file) imports the same module for the same reason; see
+// Populates globalThemeSliceRegistry on first call. themeContext.tsx (a 'use
+// client' file) calls the same function for the same reason; see
 // registerThemeSlices.ts's own header comment for why this is split out.
-import './registerThemeSlices';
+import { ensureThemeSlicesRegistered } from './registerThemeSlices';
 
 /**
  * `computeServerThemeCSS`'s return shape — separate strings rather
@@ -244,7 +244,7 @@ function isSafeRootDeclaration(key: string, value: unknown): boolean {
  * makes it impossible to call from a Server Component at all ("attempted
  * to call a client function from the server") — confirmed for real
  * building `cli/integration-test/run-nextjs-fixture.mjs`. This module (and
- * its own `./registerThemeSlices` side-effect import) has to stay reachable
+ * its own `./registerThemeSlices` import) has to stay reachable
  * without ever importing `./themeContext`.
  *
  * Pass the exact same `initialParameters`/`initialSliceStates` you give
@@ -261,6 +261,7 @@ export function computeServerThemeCSS(
   initialParameters?: Partial<ThemeParameters & { shadowMode?: ShadowMode }>,
   initialSliceStates?: Partial<ToolcribSliceStateMap>
 ): ServerThemeCSS {
+  ensureThemeSlicesRegistered();
   const parameters = { ...defaultParameters, ...initialParameters };
 
   const sliceStates = {} as Record<string, unknown>;
