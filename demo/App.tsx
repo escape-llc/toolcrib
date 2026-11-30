@@ -2411,6 +2411,16 @@ export const App: React.FC = () => {
             <Button size="md" variant="outline">Medium</Button>
             <Button size="lg" variant="outline">Large</Button>
           </HStack>
+          {/* Every subtheme on the two text-on-neutral variants (#1057): the
+              axe test scans this matrix in light and dark mode. */}
+          <HStack gap="sm" wrap align="center" data-ai-testid="button-subtheme-matrix">
+            {(['error', 'success', 'warning', 'info'] as const).map(name => (
+              <React.Fragment key={name}>
+                <Button variant="outline" subtheme={name}>Outline {name}</Button>
+                <Button variant="ghost" subtheme={name}>Ghost {name}</Button>
+              </React.Fragment>
+            ))}
+          </HStack>
         </VStack>
       </>
     ),

@@ -112,11 +112,9 @@ export const CopyButton = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.fo
     }
   };
 
-  // The success/error colour is only applied to the filled variant: Button
-  // paints an outline or ghost button's text with the subtheme's `main`, which
-  // is not guaranteed readable on a neutral surface (axe measured 2.74:1 for
-  // success). There, the icon and the label carry the state instead.
-  const filled = variant === 'primary';
+  // The success/error colour applies to every variant: Button paints an
+  // outline or ghost button's text with the subtheme's `-text` role, which is
+  // contrast-checked on neutral surfaces (#1057).
   const label = children ?? strings.copy;
   const Icon = error ? CircleAlert : copied ? Check : Copy;
   const icon = <Icon size="1em" aria-hidden="true" focusable="false" />;
@@ -130,7 +128,7 @@ export const CopyButton = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.fo
         ref={ref}
         type="button"
         variant={variant}
-        subtheme={filled ? (error ? 'error' : copied ? 'success' : subtheme) : subtheme}
+        subtheme={error ? 'error' : copied ? 'success' : subtheme}
         icon={icon}
         onClick={handleClick}
       >

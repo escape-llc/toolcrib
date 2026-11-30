@@ -93,3 +93,30 @@ describe('generated palette: text roles clear 4.5:1 as rendered, on the darkest 
     );
   });
 });
+
+// Button's outline and ghost variants paint their text with the subtheme's
+// `-text` role (#1057), so it has to be readable on every surface such a
+// button sits on and under its hover tint (`.ai-btn:hover` mixes currentColor
+// at 12% over the transparent background, i.e. over the surface).
+describe('generated palette: every subtheme text role is readable under outline/ghost buttons', () => {
+  const modes: HarmonyMode[] = ['monochromatic', 'analogous', 'split-complementary', 'triadic', 'tetradic'];
+  const base: fc.Arbitrary<HSVColor> = fc.record({ h: finiteDouble(0, 360), s: finiteDouble(20, 100), v: finiteDouble(30, 100) });
+  const names = ['error', 'success', 'warning', 'info'] as const;
+
+  it.each([false, true])('isDarkMode=%s', (isDarkMode) => {
+    fc.assert(
+      fc.property(base, fc.constantFrom(...modes), (baseColor, harmonyMode) => {
+        const p = generateHarmonyPalette({ ...defaultParameters, baseColor, harmonyMode, isDarkMode });
+        for (const name of names) {
+          const sub = p.subThemes[name];
+          const surfaces = [p.bgSurface, p.bgContainer, sub.bg];
+          for (const surface of surfaces) {
+            expect(getRenderedContrastRatio(sub.text, surface), `${name} text on surface`).toBeGreaterThanOrEqual(4.5);
+            expect(getRenderedContrastRatio(sub.text, mixHSVInSRGB(sub.text, surface, 12)), `${name} text on hover tint`).toBeGreaterThanOrEqual(4.5);
+          }
+        }
+      }),
+      { numRuns: 400 }
+    );
+  });
+});

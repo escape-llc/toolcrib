@@ -927,6 +927,16 @@ describe('Form & Zod Validation Engine', () => {
       render(<Button size="lg">Large</Button>);
       expect(screen.getByText('Large').style.fontSize).toBe('var(--ai-control-font-size-lg, 1rem)');
     });
+
+    // #1057: `main` is tuned as a fill (3:1), so text on a neutral surface uses
+    // the contrast-checked `-text` role; the border keeps `main`.
+    it.each(['error', 'success', 'warning', 'info'] as const)('paints outline and ghost text with the %s subtheme text role', (name) => {
+      render(<><Button variant="outline" subtheme={name}>Outline</Button><Button variant="ghost" subtheme={name}>Ghost</Button></>);
+      const outline = screen.getByText('Outline');
+      expect(outline.style.color).toBe(`var(--ai-subtheme-${name}-text)`);
+      expect(outline.style.border).toContain(`var(--ai-subtheme-${name})`);
+      expect(screen.getByText('Ghost').style.color).toBe(`var(--ai-subtheme-${name}-text)`);
+    });
   });
 
   // Issue #428.

@@ -545,8 +545,47 @@ test('CopyButton\'s copied and failed states have zero automatable WCAG 2.1 AA v
   await expect(page.getByRole('status').filter({ hasText: 'Copy failed' })).toHaveCount(1);
   await settleAnimations(page);
   await scanNamed('CopyButton primary (failed)');
+  await page.mouse.move(0, 0);
+  // The default outline button now carries the success/error subtheme too (#1057).
+  await expect(page.getByRole('status').filter({ hasText: 'Copy failed' })).toHaveCount(0, { timeout: 10_000 });
+  await page.getByRole('button', { name: 'Copy', exact: true }).first().click();
+  await expect(page.getByRole('status').filter({ hasText: 'Copy failed' })).toHaveCount(1);
+  await settleAnimations(page);
+  await scanNamed('CopyButton outline (failed)');
 
   expect(failures, `WCAG AA violations (CopyButton states):\n${failures.join('\n')}`).toEqual([]);
+});
+
+test('Button outline and ghost text passes color-contrast for every subtheme, light and dark (#1057)', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('/');
+  await gotoTab(page, 'Catalog', 'Button');
+  const matrix = page.locator('[data-ai-testid="button-subtheme-matrix"]');
+  await expect(matrix.getByRole('button')).toHaveCount(8);
+  const failures: string[] = [];
+  const scanMatrix = async (label: string) => {
+    await page.mouse.move(0, 0);
+    await settleAnimations(page);
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+      .include('[data-ai-testid="button-subtheme-matrix"]')
+      .analyze();
+    for (const violation of results.violations) {
+      const targets = violation.nodes.map(n => `${n.target.join(' ')} [${n.any.map(c => c.message).join('; ')}]`).join(', ');
+      failures.push(`[${label}] ${violation.id} (${violation.impact}): ${violation.help} -- ${targets}`);
+    }
+  };
+
+  await scanMatrix('light');
+
+  await page.getByRole('button', { name: 'Open Theme Designer' }).click();
+  await page.getByRole('button', { name: /Light Mode|Dark Mode/ }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(matrix.getByRole('button')).toHaveCount(8);
+  await scanMatrix('dark');
+
+  expect(failures, `WCAG AA violations (Button subtheme matrix):\n${failures.join('\n')}`).toEqual([]);
 });
 
 test('every tab has zero automatable WCAG 2.1 AA violations in dark mode', async ({ page, browserName }) => {

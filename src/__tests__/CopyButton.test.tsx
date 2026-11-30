@@ -162,6 +162,18 @@ describe('<CopyButton>', () => {
     expect(status()).toHaveTextContent('');
   });
 
+  it.each(['outline', 'ghost'] as const)('colours the copied and failed %s states with the success/error subtheme text role (#1057)', async (variant) => {
+    render(<CopyButton value="abc" variant={variant} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
+    await flush();
+    expect(screen.getByRole('button', { name: 'Copied' }).style.color).toBe('var(--ai-subtheme-success-text)');
+    act(() => { vi.advanceTimersByTime(2000); });
+    writeText.mockRejectedValue(new Error('denied'));
+    fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
+    await flush();
+    expect(screen.getByRole('button', { name: 'Copy failed' }).style.color).toBe('var(--ai-subtheme-error-text)');
+  });
+
   it('honours the timeout prop, onCopy, and custom children', async () => {
     const onCopy = vi.fn();
     render(<CopyButton value="abc" timeout={500} onCopy={onCopy}>Copy key</CopyButton>);
