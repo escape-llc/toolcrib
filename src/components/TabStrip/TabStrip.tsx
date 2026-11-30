@@ -77,14 +77,7 @@ export interface TabStripTabProps extends DataAttributes {
   disabled?: boolean;
 }
 
-/**
- * @manifest Scrollable tab header with filmstrip overflow. Use TabStrip.Panel for content
- * @manifestCategory Data Display
- */
-export const TabStrip: React.FC<TabStripProps> & {
-  Tab: React.FC<TabStripTabProps>;
-  Panel: React.FC<TabPanelProps>;
-} = ({ id: groupId, items, activeId: controlledActiveId, defaultActiveId, onChange, overrides, ...rest }) => {
+const TabStripRoot: React.FC<TabStripProps> = ({ id: groupId, items, activeId: controlledActiveId, defaultActiveId, onChange, overrides, ...rest }) => {
   const { vars } = useSliceOverrides(TabThemeSlice, overrides);
   useInjectInteractionStyles();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -341,7 +334,7 @@ export const TabStrip: React.FC<TabStripProps> & {
   );
 };
 
-TabStrip.Tab = ({ active, onClick, children, disabled, ...rest }) => (
+const TabStripTab: React.FC<TabStripTabProps> = ({ active, onClick, children, disabled, ...rest }) => (
   <button
     {...pickDataAttributes(rest)}
     onClick={onClick}
@@ -479,7 +472,15 @@ export const TabPanel: React.FC<TabPanelProps> = ({ groupId, value, fill = false
   );
 };
 
-TabStrip.Panel = TabPanel;
-
-TabStrip.Tab.displayName = 'TabStrip.Tab';
-TabStrip.Panel.displayName = 'TabStrip.Panel';
+/**
+ * @manifest Scrollable tab header with filmstrip overflow. Use TabStrip.Panel for content
+ * @manifestCategory Data Display
+ */
+export const TabStrip: React.FC<TabStripProps> & {
+  Tab: React.FC<TabStripTabProps>;
+  Panel: React.FC<TabPanelProps>;
+} = /* @__PURE__ */ Object.assign(TabStripRoot, {
+  Tab: /* @__PURE__ */ Object.assign(TabStripTab, { displayName: 'TabStrip.Tab' }),
+  Panel: /* @__PURE__ */ Object.assign(TabPanel, { displayName: 'TabStrip.Panel' }),
+  displayName: 'TabStrip',
+});

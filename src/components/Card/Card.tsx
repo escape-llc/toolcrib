@@ -126,17 +126,7 @@ export interface CardActionsProps extends StyleFreeAttributes<HTMLDivElement> {
   children: ReactNode;
 }
 
-/**
- * @manifest Slot-based container with automatic layout domain corner squaring
- * @manifestConstraints For a long list/grid of many Cards (default, non-`auto` layout — content-sized, not flex-fill), wrap each Card in `<DeferredContent estimatedHeight={...}>` to defer off-screen ones
- * @manifestCategory Containers
- */
-export const Card: React.FC<CardProps> & {
-  Header: React.FC<CardHeaderProps>;
-  Content: React.FC<CardContentProps>;
-  Footer: React.FC<CardFooterProps>;
-  Actions: React.FC<CardActionsProps>;
-} = ({ children, layout = 'default', squareCorners, overrides, ...props }) => {
+const CardRoot: React.FC<CardProps> = ({ children, layout = 'default', squareCorners, overrides, ...props }) => {
   const isAuto = layout === 'auto' || squareCorners === 'auto';
   const domainInfo = useLayoutDomain();
   const { style: domainCornerStyle } = useCornerSquaring(isAuto);
@@ -193,7 +183,7 @@ export const Card: React.FC<CardProps> & {
   );
 };
 
-Card.Header = ({ children, paddingMode, ...props }) => {
+const CardHeader: React.FC<CardHeaderProps> = ({ children, paddingMode, ...props }) => {
   return (
     <div
       {...props}
@@ -214,7 +204,7 @@ Card.Header = ({ children, paddingMode, ...props }) => {
   );
 };
 
-Card.Content = ({ children, paddingMode, layout = 'default', ...props }) => {
+const CardContent: React.FC<CardContentProps> = ({ children, paddingMode, layout = 'default', ...props }) => {
   const isAuto = layout === 'auto';
   return (
     <div
@@ -238,7 +228,7 @@ Card.Content = ({ children, paddingMode, layout = 'default', ...props }) => {
   );
 };
 
-Card.Footer = ({ children, paddingMode, ...props }) => {
+const CardFooter: React.FC<CardFooterProps> = ({ children, paddingMode, ...props }) => {
   return (
     <div
       {...props}
@@ -257,7 +247,7 @@ Card.Footer = ({ children, paddingMode, ...props }) => {
   );
 };
 
-Card.Actions = ({ children, ...props }) => {
+const CardActions: React.FC<CardActionsProps> = ({ children, ...props }) => {
   return (
     <div
       {...props}
@@ -273,7 +263,20 @@ Card.Actions = ({ children, ...props }) => {
   );
 };
 
-Card.Header.displayName = 'Card.Header';
-Card.Content.displayName = 'Card.Content';
-Card.Footer.displayName = 'Card.Footer';
-Card.Actions.displayName = 'Card.Actions';
+/**
+ * @manifest Slot-based container with automatic layout domain corner squaring
+ * @manifestConstraints For a long list/grid of many Cards (default, non-`auto` layout — content-sized, not flex-fill), wrap each Card in `<DeferredContent estimatedHeight={...}>` to defer off-screen ones
+ * @manifestCategory Containers
+ */
+export const Card: React.FC<CardProps> & {
+  Header: React.FC<CardHeaderProps>;
+  Content: React.FC<CardContentProps>;
+  Footer: React.FC<CardFooterProps>;
+  Actions: React.FC<CardActionsProps>;
+} = /* @__PURE__ */ Object.assign(CardRoot, {
+  Header: /* @__PURE__ */ Object.assign(CardHeader, { displayName: 'Card.Header' }),
+  Content: /* @__PURE__ */ Object.assign(CardContent, { displayName: 'Card.Content' }),
+  Footer: /* @__PURE__ */ Object.assign(CardFooter, { displayName: 'Card.Footer' }),
+  Actions: /* @__PURE__ */ Object.assign(CardActions, { displayName: 'Card.Actions' }),
+  displayName: 'Card',
+});

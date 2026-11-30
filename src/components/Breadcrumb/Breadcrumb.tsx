@@ -58,16 +58,7 @@ export function computeVisibleCrumbs(crumbs: CrumbInfo[], isOverflowing: boolean
   return { visible: [first, last], collapsed };
 }
 
-/**
- * @manifest Breadcrumb trail built on React Aria Components, collapsing middle items into a `<DropdownMenu>` on overflow
- * @manifestCategory Data Display
- * @manifestAntiPatternAvoid Hand-roll a breadcrumb trail with manual truncation/overflow logic
- * @manifestAntiPatternInstead Use `<Breadcrumb>` — collapses middle items into a `<DropdownMenu>` automatically once the trail overflows its container
- */
-export const Breadcrumb: React.FC<BreadcrumbProps> & {
-  Item: React.FC<BreadcrumbItemProps>;
-  Separator: React.FC<BreadcrumbSeparatorProps>;
-} = ({ children, separator, overrides, ...rest }) => {
+const BreadcrumbRoot: React.FC<BreadcrumbProps> = ({ children, separator, overrides, ...rest }) => {
   const strings = useLocaleStrings().breadcrumb;
   const vars = getSparseVariables(BreadcrumbThemeSlice, overrides ?? {});
   const containerRef = useRef<HTMLDivElement>(null);
@@ -185,13 +176,25 @@ export const Breadcrumb: React.FC<BreadcrumbProps> & {
   );
 };
 
-Breadcrumb.Item = () => null; // marker only -- Breadcrumb reads props directly off the element, never actually renders this
+const BreadcrumbItem: React.FC<BreadcrumbItemProps> = () => null; // marker only -- Breadcrumb reads props directly off the element, never actually renders this
 
-Breadcrumb.Separator = ({ children, ...rest }) => (
+const BreadcrumbSeparator: React.FC<BreadcrumbSeparatorProps> = ({ children, ...rest }) => (
   <span {...pickDataAttributes(rest)} aria-hidden="true" style={{ color: 'var(--ai-text-secondary, #9ca3af)', fontSize: '0.75rem' }}>
     {children ?? '›'}
   </span>
 );
 
-Breadcrumb.Item.displayName = 'Breadcrumb.Item';
-Breadcrumb.Separator.displayName = 'Breadcrumb.Separator';
+/**
+ * @manifest Breadcrumb trail built on React Aria Components, collapsing middle items into a `<DropdownMenu>` on overflow
+ * @manifestCategory Data Display
+ * @manifestAntiPatternAvoid Hand-roll a breadcrumb trail with manual truncation/overflow logic
+ * @manifestAntiPatternInstead Use `<Breadcrumb>` — collapses middle items into a `<DropdownMenu>` automatically once the trail overflows its container
+ */
+export const Breadcrumb: React.FC<BreadcrumbProps> & {
+  Item: React.FC<BreadcrumbItemProps>;
+  Separator: React.FC<BreadcrumbSeparatorProps>;
+} = /* @__PURE__ */ Object.assign(BreadcrumbRoot, {
+  Item: /* @__PURE__ */ Object.assign(BreadcrumbItem, { displayName: 'Breadcrumb.Item' }),
+  Separator: /* @__PURE__ */ Object.assign(BreadcrumbSeparator, { displayName: 'Breadcrumb.Separator' }),
+  displayName: 'Breadcrumb',
+});

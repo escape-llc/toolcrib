@@ -96,11 +96,7 @@ export interface PopupTriggerProps extends DataAttributes {
   children: ReactElement;
 }
 
-/**
- * @manifest Anchored popover with light dismiss and corner-squaring to trigger
- * @manifestCategory Overlays
- */
-export const Popup: React.FC<PopupProps> & { Trigger: React.FC<PopupTriggerProps> } = ({
+const PopupRoot: React.FC<PopupProps> = ({
   id: propId,
   trigger,
   anchor,
@@ -194,5 +190,12 @@ export const Popup: React.FC<PopupProps> & { Trigger: React.FC<PopupTriggerProps
  * render puts its props on the consumer's element directly.
  */
 const PopupTrigger: React.FC<PopupTriggerProps> = ({ children, ...rest }) => <BasePopover.Trigger {...pickDataAttributes(rest)} aria-haspopup={POPUP_HASPOPUP} {...triggerRenderProps(children)} />;
-PopupTrigger.displayName = 'Popup.Trigger';
-Popup.Trigger = PopupTrigger;
+
+/**
+ * @manifest Anchored popover with light dismiss and corner-squaring to trigger
+ * @manifestCategory Overlays
+ */
+export const Popup: React.FC<PopupProps> & { Trigger: React.FC<PopupTriggerProps> } = /* @__PURE__ */ Object.assign(PopupRoot, {
+  Trigger: /* @__PURE__ */ Object.assign(PopupTrigger, { displayName: 'Popup.Trigger' }),
+  displayName: 'Popup',
+});

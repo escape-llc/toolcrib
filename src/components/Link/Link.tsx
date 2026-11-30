@@ -44,7 +44,7 @@ const VARIANT_LINK_VARS: Record<ColorVariant, CSSProperties> = {
  * @manifestAntiPatternAvoid Hardcode a link's color (or leave it unthemed), or write `<a target="_blank">` without also setting `rel="noopener noreferrer"` (reverse-tabnabbing — the opened page gets `window.opener` and can navigate your tab)
  * @manifestAntiPatternInstead Use `<Link>` — colors itself from `--ai-color-primary-readable`/`-secondary-readable` (hue preserved, contrast-checked) for link/visited state, and supplies the safe `rel` default automatically
  */
-export const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(
+export const Link = /* @__PURE__ */ Object.assign(React.forwardRef<HTMLAnchorElement, LinkProps>(
   ({ variant = 'primary', subtheme: instanceSubtheme, target, rel, children, ...props }, ref) => {
     const subtheme = useResolvedSubtheme(instanceSubtheme);
     useInjectInteractionStyles();
@@ -67,5 +67,4 @@ export const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(
       </a>
     );
   }
-);
-Link.displayName = 'Link';
+), { displayName: 'Link' });

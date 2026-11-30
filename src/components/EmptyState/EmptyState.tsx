@@ -26,17 +26,7 @@ export interface EmptyStateActionProps extends StyleFreeAttributes<HTMLDivElemen
   children: ReactNode;
 }
 
-/**
- * @manifest Slot-based placeholder for an empty list/search/error state — same compositional pattern as `<Card>`
- * @manifestConstraints Only `<EmptyState.Title>` is expected — Icon/Description/Action are all optional
- * @manifestCategory Data Display
- */
-export const EmptyState: React.FC<EmptyStateProps> & {
-  Icon: React.FC<EmptyStateIconProps>;
-  Title: React.FC<EmptyStateTitleProps>;
-  Description: React.FC<EmptyStateDescriptionProps>;
-  Action: React.FC<EmptyStateActionProps>;
-} = ({ children, ...props }) => {
+const EmptyStateRoot: React.FC<EmptyStateProps> = ({ children, ...props }) => {
   return (
     <div
       {...props}
@@ -55,7 +45,7 @@ export const EmptyState: React.FC<EmptyStateProps> & {
   );
 };
 
-EmptyState.Icon = ({ children, ...props }) => {
+const EmptyStateIcon: React.FC<EmptyStateIconProps> = ({ children, ...props }) => {
   return (
     <div
       {...props}
@@ -71,7 +61,7 @@ EmptyState.Icon = ({ children, ...props }) => {
   );
 };
 
-EmptyState.Title = ({ children, ...props }) => {
+const EmptyStateTitle: React.FC<EmptyStateTitleProps> = ({ children, ...props }) => {
   return (
     <div
       {...props}
@@ -86,7 +76,7 @@ EmptyState.Title = ({ children, ...props }) => {
   );
 };
 
-EmptyState.Description = ({ children, ...props }) => {
+const EmptyStateDescription: React.FC<EmptyStateDescriptionProps> = ({ children, ...props }) => {
   return (
     <div
       {...props}
@@ -101,7 +91,7 @@ EmptyState.Description = ({ children, ...props }) => {
   );
 };
 
-EmptyState.Action = ({ children, ...props }) => {
+const EmptyStateAction: React.FC<EmptyStateActionProps> = ({ children, ...props }) => {
   return (
     <div
       {...props}
@@ -118,7 +108,20 @@ EmptyState.Action = ({ children, ...props }) => {
   );
 };
 
-EmptyState.Icon.displayName = 'EmptyState.Icon';
-EmptyState.Title.displayName = 'EmptyState.Title';
-EmptyState.Description.displayName = 'EmptyState.Description';
-EmptyState.Action.displayName = 'EmptyState.Action';
+/**
+ * @manifest Slot-based placeholder for an empty list/search/error state — same compositional pattern as `<Card>`
+ * @manifestConstraints Only `<EmptyState.Title>` is expected — Icon/Description/Action are all optional
+ * @manifestCategory Data Display
+ */
+export const EmptyState: React.FC<EmptyStateProps> & {
+  Icon: React.FC<EmptyStateIconProps>;
+  Title: React.FC<EmptyStateTitleProps>;
+  Description: React.FC<EmptyStateDescriptionProps>;
+  Action: React.FC<EmptyStateActionProps>;
+} = /* @__PURE__ */ Object.assign(EmptyStateRoot, {
+  Icon: /* @__PURE__ */ Object.assign(EmptyStateIcon, { displayName: 'EmptyState.Icon' }),
+  Title: /* @__PURE__ */ Object.assign(EmptyStateTitle, { displayName: 'EmptyState.Title' }),
+  Description: /* @__PURE__ */ Object.assign(EmptyStateDescription, { displayName: 'EmptyState.Description' }),
+  Action: /* @__PURE__ */ Object.assign(EmptyStateAction, { displayName: 'EmptyState.Action' }),
+  displayName: 'EmptyState',
+});

@@ -70,7 +70,7 @@ const TONE_VAR: Record<TextTone, string> = {
  * @manifestAntiPatternAvoid A raw `<p style={{ fontSize: '0.8125rem', color: 'var(--ai-text-secondary)' }}>` or a styled `<span>` for secondary text
  * @manifestAntiPatternInstead `<Text size="sm" tone="secondary">`, or `<Text as="span" ...>` inline
  */
-export const Text: React.FC<TextProps> = ({
+export const Text: React.FC<TextProps> = /* @__PURE__ */ Object.assign(({
   as: Element = 'p',
   size,
   tone,
@@ -81,7 +81,7 @@ export const Text: React.FC<TextProps> = ({
   overrides,
   children,
   ...props
-}) => {
+}: TextProps) => {
   const { vars, subtheme } = useSliceOverrides(TextThemeSlice, { ...overrides, subtheme: instanceSubtheme });
   // 'outline' is the appearance whose text color reads on the page's own
   // surface: the contrast-checked `--ai-subtheme-*-text` / `-readable` tokens.
@@ -103,6 +103,4 @@ export const Text: React.FC<TextProps> = ({
       {children}
     </Element>
   );
-};
-
-Text.displayName = 'Text';
+}, { displayName: 'Text' });
