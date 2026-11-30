@@ -196,4 +196,5 @@ export const Breadcrumb: React.FC<BreadcrumbProps> & {
 } = /* @__PURE__ */ Object.assign(BreadcrumbRoot, {
   Item: /* @__PURE__ */ Object.assign(BreadcrumbItem, { displayName: 'Breadcrumb.Item' }),
   Separator: /* @__PURE__ */ Object.assign(BreadcrumbSeparator, { displayName: 'Breadcrumb.Separator' }),
+  displayName: 'Breadcrumb',
 });

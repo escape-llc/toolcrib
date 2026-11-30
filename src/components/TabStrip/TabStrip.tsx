@@ -482,4 +482,5 @@ export const TabStrip: React.FC<TabStripProps> & {
 } = /* @__PURE__ */ Object.assign(TabStripRoot, {
   Tab: /* @__PURE__ */ Object.assign(TabStripTab, { displayName: 'TabStrip.Tab' }),
   Panel: /* @__PURE__ */ Object.assign(TabPanel, { displayName: 'TabStrip.Panel' }),
+  displayName: 'TabStrip',
 });

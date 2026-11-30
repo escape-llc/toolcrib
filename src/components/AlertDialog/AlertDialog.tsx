@@ -286,4 +286,5 @@ export const AlertDialog: React.FC<AlertDialogProps> & {
   Actions: /* @__PURE__ */ Object.assign(AlertDialogActions, { displayName: 'AlertDialog.Actions' }),
   Cancel: /* @__PURE__ */ Object.assign(AlertDialogCancel, { displayName: 'AlertDialog.Cancel' }),
   Action: /* @__PURE__ */ Object.assign(AlertDialogAction, { displayName: 'AlertDialog.Action' }),
+  displayName: 'AlertDialog',
 });

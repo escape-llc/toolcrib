@@ -645,4 +645,5 @@ export const Splitter: React.FC<SplitterProps> & {
   Panel: React.FC<SplitterPanelProps>;
 } = /* @__PURE__ */ Object.assign(SplitterRoot, {
   Panel: /* @__PURE__ */ Object.assign(SplitterPanel, { displayName: 'Splitter.Panel' }),
+  displayName: 'Splitter',
 });

@@ -217,4 +217,5 @@ export const Toolbar: React.FC<ToolbarProps> & {
   Right: /* @__PURE__ */ Object.assign(ToolbarRight, { displayName: 'Toolbar.Right' }),
   Button: /* @__PURE__ */ Object.assign(ToolbarButton, { displayName: 'Toolbar.Button' }),
   Separator: /* @__PURE__ */ Object.assign(ToolbarSeparator, { displayName: 'Toolbar.Separator' }),
+  displayName: 'Toolbar',
 });

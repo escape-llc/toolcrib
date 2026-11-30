@@ -323,4 +323,5 @@ export const RadioGroup: React.FC<RadioGroupProps> & {
   Option: React.FC<RadioGroupOptionProps>;
 } = /* @__PURE__ */ Object.assign(RadioGroupRoot, {
   Option: RadioGroupOption,
+  displayName: 'RadioGroup',
 });

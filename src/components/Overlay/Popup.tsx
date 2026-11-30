@@ -197,4 +197,5 @@ const PopupTrigger: React.FC<PopupTriggerProps> = ({ children, ...rest }) => <Ba
  */
 export const Popup: React.FC<PopupProps> & { Trigger: React.FC<PopupTriggerProps> } = /* @__PURE__ */ Object.assign(PopupRoot, {
   Trigger: /* @__PURE__ */ Object.assign(PopupTrigger, { displayName: 'Popup.Trigger' }),
+  displayName: 'Popup',
 });

@@ -249,4 +249,5 @@ export const AppShell: React.FC<AppShellProps> & {
   Header: /* @__PURE__ */ Object.assign(AppShellHeader, { displayName: 'AppShell.Header' }),
   Main: /* @__PURE__ */ Object.assign(AppShellMain, { displayName: 'AppShell.Main' }),
   Sidebar: /* @__PURE__ */ Object.assign(AppShellSidebar, { displayName: 'AppShell.Sidebar' }),
+  displayName: 'AppShell',
 });

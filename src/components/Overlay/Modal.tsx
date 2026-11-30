@@ -306,4 +306,5 @@ export const Modal: React.FC<ModalProps> & {
   Footer: /* @__PURE__ */ Object.assign(ModalFooter, { displayName: 'Modal.Footer' }),
   Actions: /* @__PURE__ */ Object.assign(ModalActions, { displayName: 'Modal.Actions' }),
   CloseButton: /* @__PURE__ */ Object.assign(ModalCloseButton, { displayName: 'Modal.CloseButton' }),
+  displayName: 'Modal',
 });

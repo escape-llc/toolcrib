@@ -123,4 +123,5 @@ export const EmptyState: React.FC<EmptyStateProps> & {
   Title: /* @__PURE__ */ Object.assign(EmptyStateTitle, { displayName: 'EmptyState.Title' }),
   Description: /* @__PURE__ */ Object.assign(EmptyStateDescription, { displayName: 'EmptyState.Description' }),
   Action: /* @__PURE__ */ Object.assign(EmptyStateAction, { displayName: 'EmptyState.Action' }),
+  displayName: 'EmptyState',
 });

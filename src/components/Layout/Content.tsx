@@ -140,4 +140,5 @@ export const Content: React.FC<ContentProps> & {
   Grow: React.FC<ContentGrowProps>;
 } = /* @__PURE__ */ Object.assign(ContentRoot, {
   Grow: /* @__PURE__ */ Object.assign(ContentGrow, { displayName: 'Content.Grow' }),
+  displayName: 'Content',
 });

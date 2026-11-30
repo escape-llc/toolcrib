@@ -278,4 +278,5 @@ export const Card: React.FC<CardProps> & {
   Content: /* @__PURE__ */ Object.assign(CardContent, { displayName: 'Card.Content' }),
   Footer: /* @__PURE__ */ Object.assign(CardFooter, { displayName: 'Card.Footer' }),
   Actions: /* @__PURE__ */ Object.assign(CardActions, { displayName: 'Card.Actions' }),
+  displayName: 'Card',
 });
