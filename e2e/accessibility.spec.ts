@@ -503,6 +503,52 @@ test('Breadcrumb\'s collapsed menu has zero automatable WCAG 2.1 AA violations (
   expect(failures, `WCAG AA violations (Breadcrumb menu):\n${failures.join('\n')}`).toEqual([]);
 });
 
+test('CopyButton\'s copied and failed states have zero automatable WCAG 2.1 AA violations (#1019)', async ({ page }) => {
+  // The idle state is covered by the every-page sweep; the copied and failed
+  // states only exist after a click, so the sweep never sees them. The
+  // clipboard is stubbed so both outcomes are deterministic in any browser.
+  await page.addInitScript(() => {
+    (window as unknown as { __copyFails: boolean }).__copyFails = false;
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: () => ((window as unknown as { __copyFails: boolean }).__copyFails ? Promise.reject(new Error('denied')) : Promise.resolve()),
+      },
+    });
+  });
+  await page.goto('/');
+  await gotoTab(page, 'Catalog', 'CopyButton');
+  const failures: string[] = [];
+  const scanNamed = async (label: string) => {
+    const results = await runAxe(page);
+    for (const violation of results.violations) {
+      const targets = violation.nodes.map(n => `${n.target.join(' ')} [${n.any.map(c => c.message).join('; ')}]`).join(', ');
+      failures.push(`[${label}] ${violation.id} (${violation.impact}): ${violation.help} -- ${targets}`);
+    }
+  };
+
+  const status = page.getByRole('status').filter({ hasText: /Copied|Copy failed/ });
+  // Variant by variant: the filled primary one and the icon-only one, as well as the default outline.
+  for (const [name, variant] of [['Copy key', 'primary'], ['Copy API key', 'icon-only'], ['Copy', 'outline']] as const) {
+    const button = page.getByRole('button', { name, exact: true }).first();
+    await button.click();
+    await expect(status).toHaveCount(1);
+    await settleAnimations(page);
+    await scanNamed(`CopyButton ${variant} (copied)`);
+    await page.mouse.move(0, 0);
+    // The state resets on its own after the timeout.
+    await expect(status).toHaveCount(0, { timeout: 10_000 });
+  }
+
+  await page.evaluate(() => { (window as unknown as { __copyFails: boolean }).__copyFails = true; });
+  await page.getByRole('button', { name: 'Copy key', exact: true }).first().click();
+  await expect(page.getByRole('status').filter({ hasText: 'Copy failed' })).toHaveCount(1);
+  await settleAnimations(page);
+  await scanNamed('CopyButton primary (failed)');
+
+  expect(failures, `WCAG AA violations (CopyButton states):\n${failures.join('\n')}`).toEqual([]);
+});
+
 test('every tab has zero automatable WCAG 2.1 AA violations in dark mode', async ({ page, browserName }) => {
   // See the light-mode test's identical skip above for why.
   test.skip(browserName === 'webkit', 'axe-core repeatedly crashes WebKit across a 12-tab scan -- see comment');

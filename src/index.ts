@@ -76,6 +76,8 @@ export * from './components/CommandPalette/CommandPalette';
 export * from './components/CommandPalette/CommandPaletteSlice';
 export * from './components/ContextMenu/ContextMenu';
 export * from './components/ContextMenu/ContextMenuSlice';
+export * from './components/CopyButton/CopyButton';
+export * from './components/CopyButton/useClipboard';
 export * from './components/DataTable/DataTable';
 export * from './components/DataTable/DataTableSlice';
 export * from './components/DataTable/createPermissiveTableSchema';

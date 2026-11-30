@@ -54,6 +54,7 @@ import { FileUpload } from '../components/Form/FileUpload';
 import { Gallery } from '../components/Gallery/Gallery';
 import { HoverCard } from '../components/HoverCard/HoverCard';
 import { Kbd } from '../components/Kbd/Kbd';
+import { CopyButton } from '../components/CopyButton/CopyButton';
 import { Link } from '../components/Link/Link';
 import { Listbox } from '../components/Listbox/Listbox';
 import { Meter } from '../components/Meter/Meter';
@@ -142,6 +143,7 @@ const CASES: Record<string, () => Case> = {
   Text: () => ({ ui: <Text {...P}>x</Text> }),
   Link: () => ({ ui: <Link href="/a" {...P}>x</Link>, target: byRole('link') }),
   Kbd: () => ({ ui: <Kbd {...P}>K</Kbd> }),
+  CopyButton: () => ({ ui: <CopyButton value="x" {...P} />, target: byRole('button') }),
   Badge: () => ({ ui: <Badge {...P}>x</Badge> }),
   Skeleton: () => ({ ui: <Skeleton {...P} /> }),
   Spinner: () => ({ ui: <Spinner {...P} /> }),
