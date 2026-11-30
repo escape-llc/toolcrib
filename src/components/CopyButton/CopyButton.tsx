@@ -82,7 +82,7 @@ const SR_ONLY: CSSProperties = {
 // motion; the label/icon swap is instantaneous.
 // The cast gives the component its discriminated public type; the loose
 // `CopyButtonProps` above is what the implementation (and the manifest) reads.
-export const CopyButton = /* @__PURE__ */ Object.assign(React.forwardRef<HTMLButtonElement, CopyButtonProps>((props, ref) => {
+export const CopyButton = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwardRef<HTMLButtonElement, CopyButtonProps>((props, ref) => {
   const {
     value,
     timeout,
