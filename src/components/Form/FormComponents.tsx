@@ -411,16 +411,21 @@ export const Button = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwar
       baseBg = 'var(--ai-color-secondary, #64748b)';
       textColor = 'var(--ai-color-secondary-text, #ffffff)';
     } else if (variant === 'outline') {
+      // Text uses the subtheme's text-on-neutral role (`-text`, guaranteed
+      // 4.5:1 as rendered), not `main`, which is tuned as a fill (3:1) and
+      // measured 2.74:1 as text for success (#1057). The border keeps `main`:
+      // it is guaranteed 3:1 against the surface, which is all WCAG 1.4.11
+      // asks of a control boundary.
       return {
         background: 'transparent',
         border: `0.0625rem solid ${subthemeColors ? subthemeColors.main : 'var(--ai-border, #d1d5db)'}`,
-        color: subthemeColors ? subthemeColors.main : 'var(--ai-text-primary, #111827)',
+        color: subthemeColors ? subthemeColors.color : 'var(--ai-text-primary, #111827)',
       };
     } else if (variant === 'ghost') {
       return {
         background: 'transparent',
         border: 'none',
-        color: 'var(--ai-text-primary, #111827)',
+        color: subthemeColors ? subthemeColors.color : 'var(--ai-text-primary, #111827)',
       };
     } else if (variant === 'danger') {
       baseBg = 'var(--ai-subtheme-error, #ef4444)';
