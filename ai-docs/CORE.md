@@ -19,6 +19,8 @@ If the codebase (or the person driving the session) already thinks in Tailwind's
 > import { Card, aiBus } from '#toolcrib';
 > ```
 
+> **Import from `#toolcrib` freely; the barrel tree-shakes.** A bundler drops every component, hook and utility you don't use, so there is no need to deep-import individual files to keep bundles small. That holds because toolcrib's own source has no module-scope side effects (nothing runs at import time: no observers, listeners, registrations or DOM writes). If you add files under `./toolcrib/`, keep it that way: do work inside a function or hook (construct shared singletons lazily, on first use), and mark a pure module-scope call such as `createContext(...)` or `new Foo()` with `/* @__PURE__ */`.
+
 > **All units are `rem`** (derived from `--ai-master-font-size` in `px`). Never hardcode `px` values.
 
 > **React version.** toolcrib supports **React 18.3+ and React 19.x** — whichever major this project is already scaffolded with (or gets scaffolded with) is fine as-is. Don't add a step to pin, downgrade, or upgrade React to some assumed "correct" version for toolcrib's sake; there isn't one. `toolcrib init`/`apply` only ever flags a real mismatch (e.g. React 16 or 17) as a dependency conflict requiring a decision — React 18 and 19 both resolve as compatible automatically. (Kept in sync with `PEER_DEPENDENCY_RANGE_OVERRIDES` in `scripts/build-release.js` — see that file if this ever needs to widen further, e.g. for a future React 20.)

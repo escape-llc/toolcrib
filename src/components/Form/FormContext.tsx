@@ -42,7 +42,7 @@ export interface FormContextType {
   resetForm: () => void;
 }
 
-const FormContext = createContext<FormContextType | undefined>(undefined);
+const FormContext = /* @__PURE__ */ createContext<FormContextType | undefined>(undefined);
 
 /**
  * The `errors` key of a whole-form error: an issue from a schema-level

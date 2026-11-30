@@ -24,7 +24,7 @@ import { type SquareCornerOption } from '../Card/Card';
  * vs `StyleDomainContext` for the precedent.
  */
 /** @barrelExport */
-export const UIGroupContext = createContext<SquareCornerOption | undefined>(undefined);
+export const UIGroupContext = /* @__PURE__ */ createContext<SquareCornerOption | undefined>(undefined);
 
 /**
  * Returns the corner-squaring this component should apply as a `<UIGroup>`

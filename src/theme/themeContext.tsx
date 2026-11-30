@@ -34,8 +34,8 @@ import { ThemeSliceContextContext } from './SliceContextContext';
 // so the two can never drift out of sync -- see that module's own header
 // comment for why computeServerThemeCSS had to move out of this ('use
 // client') file instead of just living here alongside ThemeProvider. The
-// side-effect import of ./registerThemeSlices (which ./serverThemeCSS also
-// imports independently) replaces this file's own former
+// ensureThemeSlicesRegistered() (./registerThemeSlices, which
+// ./serverThemeCSS also calls independently) replaces this file's own former
 // `globalThemeSliceRegistry.register(...)` calls.
 import {
   defaultParameters,
@@ -45,7 +45,7 @@ import {
   TOOLCRIB_THEME_TRANSITIONS_CSS,
   TOOLCRIB_SCROLLBAR_CSS,
 } from './serverThemeCSS';
-import './registerThemeSlices';
+import { ensureThemeSlicesRegistered } from './registerThemeSlices';
 
 // useLayoutEffect where a DOM exists, useEffect under server rendering
 // (where neither runs, but useLayoutEffect warns) -- for the csp-nonce meta
@@ -114,7 +114,7 @@ export const TOOLCRIB_THEME_TRANSITIONS_STYLE_ID = 'toolcrib-theme-transitions';
 /** @barrelExport */
 export const TOOLCRIB_SCROLLBAR_STYLE_ID = 'toolcrib-scrollbar';
 
-const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
+const ThemeContext = /* @__PURE__ */ createContext<ThemeContextType | undefined>(undefined);
 
 export interface ThemeProviderProps {
   children: ReactNode;
@@ -186,6 +186,8 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
   // once, on mount, same cost as the 28 individual useState calls it
   // replaces.
   const [sliceStates, setSliceStatesInternal] = useState<ToolcribSliceStates>(() => {
+    // Registration is lazy (#1033); this is the first registry read.
+    ensureThemeSlicesRegistered();
     const initial = {} as Record<string, unknown>;
     for (const slice of globalThemeSliceRegistry.getAll()) {
       if (PARAMETER_DRIVEN_SLICE_IDS.has(slice.id)) continue;

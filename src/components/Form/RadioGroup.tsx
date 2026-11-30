@@ -72,7 +72,7 @@ interface RadioGroupContextValue {
   invalid?: boolean;
 }
 
-const RadioGroupContext = createContext<RadioGroupContextValue | null>(null);
+const RadioGroupContext = /* @__PURE__ */ createContext<RadioGroupContextValue | null>(null);
 
 /** Props for the `<RadioGroup.Option>` slot. */
 export interface RadioGroupOptionProps extends DataAttributes {

@@ -62,57 +62,73 @@ import { VuMeterThemeSlice } from '../components/VuMeter/VuMeterSlice';
 // client function from the server"). Both themeContext.tsx and
 // serverThemeCSS.ts import this module purely for its side effect
 // (`import './registerThemeSlices'`) -- whichever loads first populates
-// the registry for both, so nothing here needs its own export.
-globalThemeSliceRegistry.register(PaddingThemeSlice);
-globalThemeSliceRegistry.register(MarginThemeSlice);
-globalThemeSliceRegistry.register(RadiusThemeSlice);
-globalThemeSliceRegistry.register(ShadowThemeSlice);
-globalThemeSliceRegistry.register(DataTableThemeSlice);
-globalThemeSliceRegistry.register(AnimationThemeSlice);
-globalThemeSliceRegistry.register(TabThemeSlice);
-globalThemeSliceRegistry.register(DrawerThemeSlice);
-globalThemeSliceRegistry.register(AccordionThemeSlice);
-globalThemeSliceRegistry.register(CardThemeSlice);
-globalThemeSliceRegistry.register(TooltipThemeSlice);
-globalThemeSliceRegistry.register(ButtonThemeSlice);
-globalThemeSliceRegistry.register(InputThemeSlice);
-globalThemeSliceRegistry.register(ToggleControlThemeSlice);
-globalThemeSliceRegistry.register(SelectThemeSlice);
-globalThemeSliceRegistry.register(RadioGroupThemeSlice);
-globalThemeSliceRegistry.register(SliderThemeSlice);
-globalThemeSliceRegistry.register(ModalThemeSlice);
-globalThemeSliceRegistry.register(AlertDialogThemeSlice);
-globalThemeSliceRegistry.register(PopupThemeSlice);
-globalThemeSliceRegistry.register(ToastThemeSlice);
-globalThemeSliceRegistry.register(DropdownMenuThemeSlice);
-globalThemeSliceRegistry.register(ContextMenuThemeSlice);
-globalThemeSliceRegistry.register(ProgressThemeSlice);
-globalThemeSliceRegistry.register(SeparatorThemeSlice);
-globalThemeSliceRegistry.register(AvatarThemeSlice);
-globalThemeSliceRegistry.register(ToggleThemeSlice);
-globalThemeSliceRegistry.register(CollapsibleThemeSlice);
-globalThemeSliceRegistry.register(UIGroupThemeSlice);
-globalThemeSliceRegistry.register(ToolbarThemeSlice);
-globalThemeSliceRegistry.register(AppShellThemeSlice);
-globalThemeSliceRegistry.register(TypographyThemeSlice);
-globalThemeSliceRegistry.register(ViewportThemeSlice);
-globalThemeSliceRegistry.register(TreeThemeSlice);
-globalThemeSliceRegistry.register(RatingThemeSlice);
-globalThemeSliceRegistry.register(SidebarThemeSlice);
-globalThemeSliceRegistry.register(StepperThemeSlice);
-globalThemeSliceRegistry.register(DatePickerThemeSlice);
-globalThemeSliceRegistry.register(BreadcrumbThemeSlice);
-globalThemeSliceRegistry.register(CarouselThemeSlice);
-globalThemeSliceRegistry.register(ComboboxThemeSlice);
-globalThemeSliceRegistry.register(CommandPaletteThemeSlice);
-globalThemeSliceRegistry.register(FileUploadThemeSlice);
-globalThemeSliceRegistry.register(GalleryThemeSlice);
-globalThemeSliceRegistry.register(HoverCardThemeSlice);
-globalThemeSliceRegistry.register(LabelThemeSlice);
-globalThemeSliceRegistry.register(ScrollAreaThemeSlice);
-globalThemeSliceRegistry.register(ViewerThemeSlice);
-globalThemeSliceRegistry.register(ChartThemeSlice);
-globalThemeSliceRegistry.register(LivingColorThemeSlice);
-globalThemeSliceRegistry.register(TextThemeSlice);
-globalThemeSliceRegistry.register(KbdThemeSlice);
-globalThemeSliceRegistry.register(VuMeterThemeSlice);
+// the registry for both.
+//
+// Registration is a function call, not a module-scope statement (#1033): a
+// module-scope `register(...)` runs for every consumer that merely imports the
+// `#toolcrib` barrel, so a bundler can't drop this file or the ~50 slices it
+// imports even when no ThemeProvider is ever rendered. Every reader of the
+// registry calls `ensureThemeSlicesRegistered()` first -- ThemeProvider's
+// initialisation, computeServerThemeCSS, ThemeEditor -- and it is idempotent.
+// Built-in slices therefore register before any app-owned slice a consumer
+// registers afterwards, same as when this ran at import time, as long as the
+// first reader runs before the app's own `register()` call.
+let registered = false;
+
+export function ensureThemeSlicesRegistered(): void {
+  if (registered) return;
+  registered = true;
+  globalThemeSliceRegistry.register(PaddingThemeSlice);
+  globalThemeSliceRegistry.register(MarginThemeSlice);
+  globalThemeSliceRegistry.register(RadiusThemeSlice);
+  globalThemeSliceRegistry.register(ShadowThemeSlice);
+  globalThemeSliceRegistry.register(DataTableThemeSlice);
+  globalThemeSliceRegistry.register(AnimationThemeSlice);
+  globalThemeSliceRegistry.register(TabThemeSlice);
+  globalThemeSliceRegistry.register(DrawerThemeSlice);
+  globalThemeSliceRegistry.register(AccordionThemeSlice);
+  globalThemeSliceRegistry.register(CardThemeSlice);
+  globalThemeSliceRegistry.register(TooltipThemeSlice);
+  globalThemeSliceRegistry.register(ButtonThemeSlice);
+  globalThemeSliceRegistry.register(InputThemeSlice);
+  globalThemeSliceRegistry.register(ToggleControlThemeSlice);
+  globalThemeSliceRegistry.register(SelectThemeSlice);
+  globalThemeSliceRegistry.register(RadioGroupThemeSlice);
+  globalThemeSliceRegistry.register(SliderThemeSlice);
+  globalThemeSliceRegistry.register(ModalThemeSlice);
+  globalThemeSliceRegistry.register(AlertDialogThemeSlice);
+  globalThemeSliceRegistry.register(PopupThemeSlice);
+  globalThemeSliceRegistry.register(ToastThemeSlice);
+  globalThemeSliceRegistry.register(DropdownMenuThemeSlice);
+  globalThemeSliceRegistry.register(ContextMenuThemeSlice);
+  globalThemeSliceRegistry.register(ProgressThemeSlice);
+  globalThemeSliceRegistry.register(SeparatorThemeSlice);
+  globalThemeSliceRegistry.register(AvatarThemeSlice);
+  globalThemeSliceRegistry.register(ToggleThemeSlice);
+  globalThemeSliceRegistry.register(CollapsibleThemeSlice);
+  globalThemeSliceRegistry.register(UIGroupThemeSlice);
+  globalThemeSliceRegistry.register(ToolbarThemeSlice);
+  globalThemeSliceRegistry.register(AppShellThemeSlice);
+  globalThemeSliceRegistry.register(TypographyThemeSlice);
+  globalThemeSliceRegistry.register(ViewportThemeSlice);
+  globalThemeSliceRegistry.register(TreeThemeSlice);
+  globalThemeSliceRegistry.register(RatingThemeSlice);
+  globalThemeSliceRegistry.register(SidebarThemeSlice);
+  globalThemeSliceRegistry.register(StepperThemeSlice);
+  globalThemeSliceRegistry.register(DatePickerThemeSlice);
+  globalThemeSliceRegistry.register(BreadcrumbThemeSlice);
+  globalThemeSliceRegistry.register(CarouselThemeSlice);
+  globalThemeSliceRegistry.register(ComboboxThemeSlice);
+  globalThemeSliceRegistry.register(CommandPaletteThemeSlice);
+  globalThemeSliceRegistry.register(FileUploadThemeSlice);
+  globalThemeSliceRegistry.register(GalleryThemeSlice);
+  globalThemeSliceRegistry.register(HoverCardThemeSlice);
+  globalThemeSliceRegistry.register(LabelThemeSlice);
+  globalThemeSliceRegistry.register(ScrollAreaThemeSlice);
+  globalThemeSliceRegistry.register(ViewerThemeSlice);
+  globalThemeSliceRegistry.register(ChartThemeSlice);
+  globalThemeSliceRegistry.register(LivingColorThemeSlice);
+  globalThemeSliceRegistry.register(TextThemeSlice);
+  globalThemeSliceRegistry.register(KbdThemeSlice);
+  globalThemeSliceRegistry.register(VuMeterThemeSlice);
+}

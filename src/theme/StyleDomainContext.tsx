@@ -9,7 +9,7 @@ export interface StyleDomainInfo {
   subtheme?: SubthemeName;
 }
 
-export const StyleDomainContext = createContext<StyleDomainInfo | null>(null);
+export const StyleDomainContext = /* @__PURE__ */ createContext<StyleDomainInfo | null>(null);
 
 export interface StyleDomainProviderProps extends StyleDomainInfo {
   children: ReactNode;

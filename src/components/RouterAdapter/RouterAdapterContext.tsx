@@ -16,7 +16,7 @@ export interface RouterAdapter {
   navigate: (to: string) => void;
 }
 
-const RouterAdapterContext = createContext<RouterAdapter | undefined>(undefined);
+const RouterAdapterContext = /* @__PURE__ */ createContext<RouterAdapter | undefined>(undefined);
 
 export interface RouterAdapterProviderProps {
   adapter: RouterAdapter;
