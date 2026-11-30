@@ -1,6 +1,6 @@
 'use client';
 
-import React, { type ReactNode, type InputHTMLAttributes, type TextareaHTMLAttributes, type ButtonHTMLAttributes, useContext, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import React, { type ReactNode, type InputHTMLAttributes, type TextareaHTMLAttributes, type ButtonHTMLAttributes, useContext, useEffect, useImperativeHandle, useLayoutEffect, useId, useRef, useState } from 'react';
 import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox';
 import { Switch as BaseSwitch } from '@base-ui/react/switch';
 import { Eye, EyeOff } from 'lucide-react';
@@ -30,6 +30,8 @@ import { ToggleControlThemeSlice, type ToggleControlSliceState } from './ToggleC
 import { Label } from './Label';
 import { useDeferredCollapseContent } from './useDeferredCollapseContent';
 import { useFieldsetDisabled } from '../Fieldset/FieldsetContext';
+import { VisuallyHidden } from '../Layout/VisuallyHidden';
+import { mergeDescribedBy } from '../shared/mergeDescribedBy';
 export * from './RadioGroup';
 export * from './Select';
 export * from './Slider';
@@ -1177,16 +1179,90 @@ export interface TextareaProps extends StyleFree<Omit<TextareaHTMLAttributes<HTM
   size?: ControlSize;
   /** Typeface. `'mono'` uses the theme's monospace token (`--ai-font-family-mono`), for JSON, code and similar; `'sans'` leaves the control's usual font. @default 'sans' */
   font?: 'sans' | 'mono';
+  /** Grow with the content between `minRows` and `maxRows`, then scroll. Uses CSS `field-sizing: content` where the browser supports it, else sets the height once per value change. Turns off the manual resize handle. @default false */
+  autosize?: boolean;
+  /** Smallest height in rows when `autosize` is on. @default the `rows` value */
+  minRows?: number;
+  /** Tallest height in rows when `autosize` is on; the field scrolls beyond it. Unbounded when omitted. */
+  maxRows?: number;
+  /** With `maxLength`, shows a "12 / 280" counter under the field. It is part of the field's `aria-describedby`, and turns the error color at the limit. A polite live region announces once when the length reaches `countWarningAt` and once at the limit, never per keystroke. Has no effect without `maxLength`. @default false */
+  showCount?: boolean;
+  /** Fraction of `maxLength` (0 to 1) at which the "approaching the limit" announcement fires. @default 0.9 */
+  countWarningAt?: number;
+}
+
+const useIsomorphicLayoutEffect = typeof document !== 'undefined' ? useLayoutEffect : useEffect;
+
+const px = (v: string) => parseFloat(v) || 0;
+
+// A form control's `line-height: normal` (the browser default for textareas)
+// computes to a keyword, and its real pixel value differs per engine and
+// font. Measured once per font by letting the control size itself from its
+// own `rows` attribute, then cached.
+const normalLineHeightCache = new Map<string, number>();
+function measureNormalLineHeight(el: HTMLTextAreaElement, cs: CSSStyleDeclaration): number {
+  const key = `${cs.fontFamily}|${cs.fontSize}`;
+  const cached = normalLineHeightCache.get(key);
+  if (cached) return cached;
+  const fs = parseFloat(cs.fontSize);
+  const fallback = (Number.isNaN(fs) ? 16 : fs) * 1.2;
+  const saved = { h: el.style.height, min: el.style.minHeight, max: el.style.maxHeight, fit: el.style.getPropertyValue('field-sizing') };
+  el.style.height = 'auto';
+  el.style.minHeight = '';
+  el.style.maxHeight = '';
+  el.style.setProperty('field-sizing', 'fixed');
+  const measured = (el.clientHeight - px(cs.paddingTop) - px(cs.paddingBottom)) / Math.max(1, el.rows);
+  el.style.height = saved.h;
+  el.style.minHeight = saved.min;
+  el.style.maxHeight = saved.max;
+  if (saved.fit) el.style.setProperty('field-sizing', saved.fit); else el.style.removeProperty('field-sizing');
+  const result = measured > 0 ? measured : fallback;
+  if (measured > 0) normalLineHeightCache.set(key, result);
+  return result;
 }
 
 /**
- * @manifest Multi-line text input bound to Form context, sized and themed like Input
+ * Sizes an autosizing textarea. Bounds come from the computed line-height,
+ * padding and border, so they follow the theme's font and control size. With
+ * CSS `field-sizing: content` the browser tracks the content and only the
+ * bounds are set; otherwise the height is measured once from `scrollHeight`.
+ * Runs on value change only (no observer), so it cannot loop.
+ */
+function applyAutosize(el: HTMLTextAreaElement, minRows: number, maxRows: number | undefined) {
+  const cs = getComputedStyle(el);
+  const lineHeight = parseFloat(cs.lineHeight) || measureNormalLineHeight(el, cs);
+  const border = px(cs.borderTopWidth) + px(cs.borderBottomWidth);
+  const extra = px(cs.paddingTop) + px(cs.paddingBottom) + border;
+  const min = minRows * lineHeight + extra;
+  const max = maxRows === undefined ? Infinity : Math.max(min, maxRows * lineHeight + extra);
+  el.style.minHeight = `${min}px`;
+  el.style.maxHeight = max === Infinity ? '' : `${max}px`;
+  const native = typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('field-sizing', 'content');
+  if (native) {
+    el.style.setProperty('field-sizing', 'content');
+    el.style.height = '';
+    el.style.overflowY = '';
+    return;
+  }
+  el.style.removeProperty('field-sizing');
+  el.style.height = 'auto';
+  const wanted = el.scrollHeight + border;
+  el.style.height = `${Math.min(Math.max(wanted, min), max)}px`;
+  el.style.overflowY = wanted > max ? 'auto' : 'hidden';
+}
+
+/**
+ * @manifest Multi-line text input bound to Form context, sized and themed like Input, with optional autosize and character count
  * @manifestCategory Form Controls
  * @manifestStates default, focused, disabled, invalid, read-only
  * @manifestGuarantees form-contract
  */
-export const Textarea = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwardRef<HTMLTextAreaElement, TextareaProps>(({ id, name: propName, rows = 3, cornerRadiusMode, onChange, onBlur, value: externalValue, defaultValue, overrides, size = 'md', font = 'sans', 'aria-describedby': ariaDescribedBy, ...props }, ref) => {
+export const Textarea = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwardRef<HTMLTextAreaElement, TextareaProps>(({ id, name: propName, rows = 3, cornerRadiusMode, onChange, onBlur, value: externalValue, defaultValue, overrides, size = 'md', font = 'sans', 'aria-describedby': ariaDescribedBy, autosize = false, minRows, maxRows, showCount = false, countWarningAt = 0.9, maxLength, ...props }, ref) => {
   const fieldCtx = useContext(FieldContext);
+  const innerRef = useRef<HTMLTextAreaElement>(null);
+  useImperativeHandle(ref, () => innerRef.current as HTMLTextAreaElement);
+  const generatedId = useId();
+  const strings = useLocaleStrings().textarea;
   const name = propName || fieldCtx.name || '';
   const formContext = useOptionalFormContext();
   const registerField = formContext?.registerField;
@@ -1207,18 +1283,46 @@ export const Textarea = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forw
   const [localValue, setLocalValue] = useState(defaultValue ?? '');
   const value = externalValue !== undefined ? externalValue : (isFormBound ? formContext!.values[name] ?? '' : localValue);
   const isError = useFieldInvalid(name, props['aria-invalid']);
-  const describedBy = useFieldDescribedBy(ariaDescribedBy, isError, name ? `${name}-error` : undefined);
+  const fieldDescribedBy = useFieldDescribedBy(ariaDescribedBy, isError, name ? `${name}-error` : undefined);
 
   const disabled = useFieldsetDisabled(props.disabled);
 
-  return (
+  const effectiveMinRows = Math.max(1, minRows ?? rows);
+  useIsomorphicLayoutEffect(() => {
+    const el = innerRef.current;
+    if (!el) return;
+    if (!autosize) {
+      el.style.removeProperty('field-sizing');
+      el.style.minHeight = '';
+      el.style.maxHeight = '';
+      el.style.height = '';
+      el.style.overflowY = '';
+      return;
+    }
+    applyAutosize(el, effectiveMinRows, maxRows);
+  }, [autosize, value, effectiveMinRows, maxRows, size, font]);
+
+  // Character count. `counting` needs a positive maxLength to mean anything.
+  const counting = showCount && typeof maxLength === 'number' && maxLength > 0;
+  const length = String(value ?? '').length;
+  const countState: 'ok' | 'near' | 'limit' = !counting ? 'ok'
+    : length >= maxLength! ? 'limit'
+    : length >= Math.ceil(maxLength! * countWarningAt) ? 'near' : 'ok';
+  // Text only changes when the state does, so the polite live region speaks
+  // on a threshold crossing, never on each keystroke.
+  const announcement = countState === 'limit' ? strings.limitReached : countState === 'near' ? strings.nearLimit : '';
+  const countId = `${id ?? (name || generatedId)}-count`;
+  const describedBy = mergeDescribedBy(fieldDescribedBy, counting ? countId : undefined);
+
+  const control = (
     <textarea
       {...props}
       disabled={disabled}
-      ref={ref}
+      ref={innerRef}
       id={id ?? (name || undefined)}
       name={name || undefined}
       rows={rows}
+      maxLength={maxLength}
       value={value}
       aria-invalid={isError || undefined}
       aria-describedby={describedBy}
@@ -1243,9 +1347,30 @@ export const Textarea = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forw
         outline: 'none',
         boxSizing: 'border-box',
         fontFamily: font === 'mono' ? MONO_FONT_FAMILY : 'inherit',
-        resize: 'vertical',
+        resize: autosize ? 'none' : 'vertical',
         ...textareaVars,
       }}
     />
+  );
+
+  if (!counting) return control;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', width: '100%' }}>
+      {control}
+      <span
+        id={countId}
+        style={{
+          fontSize: '0.75rem',
+          alignSelf: 'flex-end',
+          fontVariantNumeric: 'tabular-nums',
+          color: countState === 'limit' ? INVALID_COLOR : 'var(--ai-text-secondary, #6b7280)',
+        }}
+      >
+        {strings.count(length, maxLength!)}
+      </span>
+      <span role="status" aria-live="polite" aria-atomic="true">
+        <VisuallyHidden>{announcement}</VisuallyHidden>
+      </span>
+    </div>
   );
 }), { displayName: 'Textarea' });
