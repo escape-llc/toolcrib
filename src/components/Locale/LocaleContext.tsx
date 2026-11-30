@@ -158,6 +158,15 @@ export interface ToolcribLocaleStrings {
     /** Accessible name of the password reveal toggle. Stays fixed while toggled — the on/off state is carried by `aria-pressed`, per the WAI-ARIA toggle button pattern, not by swapping the label. */
     showPassword: string;
   };
+  /** `<Textarea showCount>`'s character counter. */
+  textarea: {
+    /** The visible counter, e.g. "12 / 280". Also the text the field's `aria-describedby` points at. */
+    count: (length: number, max: number) => string;
+    /** Announced once (polite live region) when the length first reaches the `countWarningAt` threshold. */
+    nearLimit: string;
+    /** Announced once when the length reaches `maxLength`. */
+    limitReached: string;
+  };
   rangeSlider: {
     /** Suffix naming a `RangeSlider`'s lower thumb, combined with the field's own label (e.g. "Price, Minimum"). */
     minimum: string;
@@ -307,6 +316,11 @@ export const defaultLocaleStrings: ToolcribLocaleStrings = {
   input: {
     clear: 'Clear',
     showPassword: 'Show password',
+  },
+  textarea: {
+    count: (length, max) => `${length} / ${max}`,
+    nearLimit: 'Approaching the character limit',
+    limitReached: 'Character limit reached',
   },
   rangeSlider: {
     minimum: 'Minimum',

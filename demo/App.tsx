@@ -2839,6 +2839,11 @@ export const App: React.FC = () => {
           <Textarea aria-label="Small note" size="sm" placeholder={'size="sm"'} />
           <Textarea aria-label="Large note" size="lg" placeholder={'size="lg"'} />
         </Grid>
+        <Text size="sm" tone="secondary">
+          <code>autosize</code> grows the field between <code>minRows</code> and <code>maxRows</code>; <code>showCount</code> with <code>maxLength</code> adds a "12 / 280" counter.
+        </Text>
+        <Textarea aria-label="Comment" autosize minRows={2} maxRows={6} placeholder="Grows as you type, then scrolls" />
+        <Textarea aria-label="Bio" showCount maxLength={280} defaultValue="Hello" />
       </VStack>
     ),
     FormField: { seeAlso: 'Form', note: <>Every field in the profile form: each wraps one control with its label, helper text and error.</> },
