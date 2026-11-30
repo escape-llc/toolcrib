@@ -196,6 +196,14 @@ export interface ToolcribLocaleStrings {
     /** `<VuMeter>`'s spoken value while its alarm LED is lit; `valueText` is the readout (or `''` when there is none). */
     alarmOn: (valueText: string) => string;
   };
+  copyButton: {
+    /** Visible label of `<CopyButton>` before a copy. */
+    copy: string;
+    /** Visible label after a successful copy; also the polite announcement and the opt-in toast's message. */
+    copied: string;
+    /** Visible label after a failed copy; also the polite announcement and the opt-in toast's message. */
+    failed: string;
+  };
 }
 
 /**
@@ -332,6 +340,11 @@ export const defaultLocaleStrings: ToolcribLocaleStrings = {
   },
   vuMeter: {
     alarmOn: (valueText) => (valueText ? `${valueText}, alarm on` : 'Alarm on'),
+  },
+  copyButton: {
+    copy: 'Copy',
+    copied: 'Copied',
+    failed: 'Copy failed',
   },
 };
 

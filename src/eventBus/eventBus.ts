@@ -43,6 +43,10 @@ export interface AIEventMap {
   'toast:expired': { id: string; message?: string; type?: string };
   'toast:dismissed': { id: string; message?: string; type?: string; reason?: 'user' | 'expired' | 'action' };
   'toast:action_clicked': { id: string; actionLabel: string; message?: string };
+  /** A clipboard write succeeded (`useClipboard`, `<CopyButton>`). Carries the copied text's length, never the text: copied values are often secrets (API keys, tokens). `id` is the trigger's id when it has one. */
+  'clipboard:copied': { id?: string; length: number };
+  /** A clipboard write failed (no Clipboard API, insecure context, permission denied). `reason` is the error message. */
+  'clipboard:failed': { id?: string; reason: string };
   'error:boundary': { componentName: string; error: string; stack?: string };
   'tooltip:shown': { id?: string; content: string };
   'tooltip:hidden': { id?: string };

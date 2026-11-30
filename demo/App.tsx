@@ -116,6 +116,7 @@ import {
   type RouterAdapter,
   Text,
   Kbd,
+  CopyButton,
   NumberField,
   CheckboxGroup,
   OTPField,
@@ -1305,6 +1306,20 @@ export const App: React.FC = () => {
         <Text size="sm" tone="secondary">
           Press <Kbd size="sm">?</Kbd> for help. The Theme Editor&apos;s <em>Keyboard Key Appearance</em> switches every key between raised and flat.
         </Text>
+      </VStack>
+    ),
+    CopyButton: (
+      <VStack gap="md">
+        <Text>
+          Copies a string, shows a themed &quot;Copied&quot; state that resets, announces it politely, and shows an error state when the clipboard write fails. <code>useClipboard()</code> gives the same state to a custom trigger.
+        </Text>
+        <HStack gap="md" wrap align="center">
+          <CopyButton value="sk-demo-1234" />
+          <CopyButton value="sk-demo-1234" variant="primary">Copy key</CopyButton>
+          <CopyButton value="sk-demo-1234" variant="ghost" size="sm" />
+          <CopyButton iconOnly aria-label="Copy API key" value={() => 'sk-demo-1234'} />
+          <CopyButton value="sk-demo-1234" toast timeout={4000}>Copy with toast</CopyButton>
+        </HStack>
       </VStack>
     ),
     Content: {

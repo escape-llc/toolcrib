@@ -467,6 +467,11 @@ function propsNameFromForwardRefInitializer(initializer) {
   // `/* @__PURE__ */ Object.assign(React.forwardRef<E, P>(...), { displayName })`
   // (slotContract.js): the forwardRef call is the first argument.
   if (isObjectAssignCall(initializer)) initializer = initializer.arguments[0];
+  // A cast on the forwardRef call (`forwardRef<E, LooseProps>(...) as ForwardRefExoticComponent<StrictProps & ...>`,
+  // how CopyButton gives a discriminated public type to a loose implementation type) is still that call.
+  while (initializer && (ts.isParenthesizedExpression(initializer) || ts.isAsExpression(initializer) || ts.isSatisfiesExpression(initializer))) {
+    initializer = initializer.expression;
+  }
   if (!initializer || !ts.isCallExpression(initializer)) return null;
   const callee = initializer.expression;
   const calleeName = ts.isPropertyAccessExpression(callee)

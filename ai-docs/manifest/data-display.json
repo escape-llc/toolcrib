@@ -216,6 +216,44 @@
       "description": "Swipeable slide carousel with drag/loop physics via embla-carousel-react, plus themed nav arrows and dot indicators"
     },
     {
+      "name": "CopyButton",
+      "import": "import { CopyButton } from '#toolcrib'",
+      "props": {
+        "value": {
+          "type": "string | (() => string)",
+          "required": true,
+          "description": "The text to copy, or a function returning it, called at click time (for a value that changes or is expensive to build)."
+        },
+        "timeout": {
+          "type": "number",
+          "default": "2000",
+          "description": "Milliseconds the \"Copied\" (or failed) state shows before the button returns to idle. `0` keeps it until the next click."
+        },
+        "toast": {
+          "type": "boolean",
+          "default": "false",
+          "description": "Also raise a toast through `aiBus.showToast` (needs a mounted `<ToastContainer>`): a success toast after a copy, an error toast after a failure. The polite announcement happens either way."
+        },
+        "onCopy": {
+          "type": "() => void",
+          "description": "Called after a successful copy."
+        },
+        "onCopyError": {
+          "type": "(error: Error) => void",
+          "description": "Called after a failed copy, with the reason."
+        },
+        "iconOnly": {
+          "type": "boolean",
+          "default": "false",
+          "description": "Show only the icon. Then `aria-label` is required (there is no visible text to name the button) and `children` is not allowed."
+        }
+      },
+      "category": "Data Display",
+      "antiPatternAvoid": "A hand-rolled copy button: `navigator.clipboard.writeText` in an onClick with no failure handling, no announcement, or an icon-only button with no label",
+      "antiPatternInstead": "`<CopyButton value={apiKey} />`, or `<CopyButton iconOnly aria-label=\"Copy API key\" value={apiKey} />`; `useClipboard()` for a custom trigger",
+      "description": "Button that copies a string to the clipboard, with a themed \"Copied\" state that resets, a polite announcement, an error state, and an optional toast"
+    },
+    {
       "name": "DataTable",
       "import": "import { DataTable } from '#toolcrib'",
       "props": {
