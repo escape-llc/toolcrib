@@ -32,27 +32,41 @@ last confirmed by a full read of `src/theme/registerThemeSlices.ts`,
 2026-09-24, and may have drifted since (a new component's `*Slice.tsx` file,
 a new observer, a refactor of the registration mechanism).
 
-## 1. The original finding — fixed 2026-09-25, re-verify the fix still holds
+## 0. Standing checks (what keeps this from regressing)
 
-**`src/theme/registerThemeSlices.ts` is still a real, unconditional
-top-level side-effect module, and that's correct, not a residual bug.** It
-has no exports of its own — it exists purely to run, at module scope, one
-`globalThemeSliceRegistry.register(XSlice)` call per component (~45), e.g.
-`globalThemeSliceRegistry.register(CardThemeSlice)`, and so on for every
-component with a registered slice. It's still reached via a bare
-side-effect import (`import './registerThemeSlices';`) from
-`src/theme/themeContext.tsx` (where `ThemeProvider` lives) and
-`src/theme/serverThemeCSS.ts`, and importing `ThemeProvider` still eagerly
-registers every component's slice *data* regardless of which components a
-consumer actually renders — **this part was deliberately kept, not
-removed**, because `computeServerThemeCSS` (SSR) and `ThemeProvider`'s own
-`:root` variable computation both correctly depend on every slice being
-known up front, before any component in the page tree has rendered. Making
-this lazy (e.g. self-registering per component file) was considered and
-rejected: a lazy-loaded/code-split component's slice could then register
-*after* `ThemeProvider`'s own initial state already computed, leaving that
-component's default CSS variables missing until an unrelated re-render —
-a real regression eager registration structurally can't have.
+- `npm run test-bundle-size` (`scripts/test-bundle-size.js`) builds a
+  "nothing used" and an `import { Button }` entry through the barrel and
+  fails over a byte budget. A growth failure is the signal to look for a new
+  module-scope side effect before raising the budget.
+- The slot contract guards in `scripts/lib/extract.js` /
+  `generate-manifest.js` (#1033) fail generation on a top-level
+  `Component.Slot = ...` or `Component.displayName = ...` statement, an
+  `Object.assign` slot object whose keys differ from the type annotation, or
+  an `Object.assign` without `/* @__PURE__ */`. Slots attach through
+  `/* @__PURE__ */ Object.assign(Root, { ... })`, never by assignment.
+- `src/__tests__/observer.test.ts` ("import is side-effect free") and
+  `src/__tests__/lazyThemeSliceRegistration.test.tsx` pin the two singletons
+  below.
+
+## 1. The original finding — fixed 2026-09-25 and again in #1033, re-verify the fix still holds
+
+**`src/theme/registerThemeSlices.ts` no longer runs anything at import
+time.** It exports `ensureThemeSlicesRegistered()`, an idempotent function
+that makes the ~50 `globalThemeSliceRegistry.register(XSlice)` calls. Every
+reader of the registry calls it first: `ThemeProvider`'s state initialiser
+(`themeContext.tsx`), `computeServerThemeCSS` (`serverThemeCSS.ts`) and
+`ThemeEditor`. A new reader of `globalThemeSliceRegistry.getAll()` /
+`computeAllVariables()` must call it too (an empty registry is the symptom).
+So a consumer that never renders a `ThemeProvider` no longer bundles the
+slices, and one that does gets exactly the same registrations as before:
+all slices, up front, before any component renders, so SSR and the first
+`:root` pass are complete. (Per-component self-registration was rejected, and
+stays rejected: a code-split component's slice could register after
+`ThemeProvider` computed its initial state.) An app-owned slice registered at
+module scope now runs before the built-ins, so `ensureThemeSlicesRegistered()`
+re-registers whatever was already in the registry after them. App slices stay
+last and still win a shared id or CSS variable, as they did at import time
+(`lazyThemeSliceRegistration.test.tsx` covers it).
 
 **What actually changed:** the real bloat wasn't the registration call
 itself, it was each slice file's own `renderEditorControl` — a real JSX
@@ -94,23 +108,19 @@ For every hit, confirm it's inside a function/hook/component body, not at
 module scope. Two known, already-assessed exceptions — confirm they're still
 inert, don't re-report them as new findings:
 
-- `src/eventBus/eventBus.ts`: `export const aiBus = new AIEventBus();` is a
-  module-scope singleton, but its constructor only sets up empty Maps/Sets —
-  no DOM/global access, so it isn't itself a bundle-size or side-effect
-  concern in isolation (though anything that imports `aiBus` at all obviously
-  keeps the whole `AIEventBus` class).
-- `src/observer/observerManager.ts`: `export const observerManager = new
-  GlobalObserverManager();` is a module-scope singleton whose constructor
-  *does* call `window.addEventListener('resize', ...)` and construct real
-  `ResizeObserver`/`IntersectionObserver`/`MutationObserver` instances —
-  genuinely side-effecting, guarded by a `typeof window === 'undefined'`
-  check for SSR safety. This only matters for consumers who import something
-  that reaches this module (`useAdaptiveSize`, `useMutationObserver`) — it
-  does not get pulled in by unrelated components the way
-  `registerThemeSlices.ts` does, so it's a normal, scoped side effect rather
-  than a tree-shaking defeat. Re-verify this scoping claim (that nothing
-  *unrelated* transitively imports `observerManager.ts`) rather than trusting
-  it by citation alone.
+- `src/eventBus/eventBus.ts`: `export const aiBus = /* @__PURE__ */ new
+  AIEventBus();` is a module-scope singleton, but its constructor only sets
+  up empty Maps/Sets — no DOM/global access — so it carries a pure
+  annotation and drops when unused. The same holds for
+  `zIndexStackManager` (`zIndexStack.tsx`) and `globalThemeSliceRegistry`
+  (`slice.ts`). A pure annotation is only honest while the constructor stays
+  free of DOM/global writes and listeners; re-check that if one grows.
+- `src/observer/observerManager.ts`: the manager is **constructed lazily**.
+  `getObserverManager()` builds it on first call (from `useAdaptiveSize` /
+  `useMutationObserver`, i.e. when an element is first observed); importing
+  the module creates no observer and adds no `resize` listener. Consequence:
+  `viewport:resized` only flows once something has observed an element.
+  Re-verify that nothing at module scope calls `getObserverManager()`.
 
 Also check the "auto-registration into a shared registry at import time"
 *pattern* specifically, not just DOM/global access — a future feature could
@@ -120,9 +130,16 @@ unconditional-at-import-time mistake `registerThemeSlices.ts` already made
 once. `src/theme/slice.ts` itself is clean (confirmed: `ThemeSlice` is a
 plain interface, `ThemeSliceRegistry` a plain class, and an individual slice
 file like `CardSlice.tsx` just exports a plain object with no module-scope
-registration call — the side effect is entirely concentrated in
-`registerThemeSlices.ts`, not distributed per-slice) — a fix here should keep
-that property, not spread the side effect back out across every slice file.
+registration call; registration is the one function in
+`registerThemeSlices.ts`) — keep that property, and don't spread
+registration back out across every slice file.
+
+Unannotated module-scope calls are the other thing to grep for: a bare
+`createContext(...)`, `React.forwardRef(...)`, `Symbol.for(...)` or helper
+call in a `const` initialiser is a side effect to a bundler until it carries
+`/* @__PURE__ */` (this is how `Toolbar.tsx`'s `ToolbarButton` kept all of
+Button alive). Confirm the call really has no observable effect, then
+annotate it.
 
 ## 3. Barrel and generator sanity check
 
@@ -137,15 +154,12 @@ eventually fixed.
 ## 4. Consumer-facing docs — is the limitation (or the fix) actually documented?
 
 Grep `ai-docs/NEW_APP.md`, `ai-docs/REFACTOR_APP.md`, `ai-docs/CORE.md` for
-`sideEffects`, `tree-shak`, `tree shak`, `bundle size` (case-insensitive). As
-of this skill's authoring, there are zero matches — the docs shipped to
-consumers say nothing about the barrel's tree-shaking properties, in either
-direction. If `registerThemeSlices.ts`'s eager registration is ever fixed,
-confirm whether it's worth a line in `CORE.md`'s own prose section (regenerate
-via `npm run generate-docs`, don't hand-edit); if it's still open, that's a
-real, reportable documentation gap in its own right — a consumer surprised by
-bundle size has no doc telling them why, or that fixing it means editing
-`registerThemeSlices.ts` after vendoring.
+`sideEffects`, `tree-shak`, `tree shak`, `bundle size` (case-insensitive).
+`CORE.md` (from `ai-docs/templates/CORE.md.hbs`, next to the import-path
+note) states that the `#toolcrib` barrel tree-shakes and that toolkit source
+must not gain module-scope side effects. Confirm that note is still there and
+still true; edit the template and regenerate (`npm run generate-docs`), never
+hand-edit `CORE.md`.
 
 ## Reporting discipline
 

@@ -5,6 +5,7 @@ import { render, screen, fireEvent, within, waitFor, act } from '@testing-librar
 import { ThemeProvider } from '../theme/themeContext';
 import { ThemeEditor } from '../components/ThemeEditor/ThemeEditor';
 import { globalThemeSliceRegistry } from '../theme/slice';
+import { ensureThemeSlicesRegistered } from '../theme/registerThemeSlices';
 import { SLICE_EDITOR_CONTROLS } from '../components/ThemeEditor/sliceEditorControls';
 import { axe } from './testUtils/axe';
 import { actAndSettle, settleOverlay } from './testUtils/overlay';
@@ -300,6 +301,9 @@ describe('ThemeEditor', () => {
     const GLOBAL_ONLY_SLICE_IDS = new Set(['padding', 'margin', 'radius', 'shadow', 'animation', 'typography']);
     // Slices whose control is a Slider, not a FieldRow Select: covered by their own test below.
     const SLIDER_ONLY_SLICE_IDS = new Set(['vumeter']);
+    // Registration is lazy (#1033), and this read happens at collection time,
+    // before any ThemeProvider has rendered.
+    ensureThemeSlicesRegistered();
     const slices = globalThemeSliceRegistry
       .getAll()
       .filter(slice => !GLOBAL_ONLY_SLICE_IDS.has(slice.id) && !SLIDER_ONLY_SLICE_IDS.has(slice.id) && SLICE_EDITOR_CONTROLS[slice.id]);

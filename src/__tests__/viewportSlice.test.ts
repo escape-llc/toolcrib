@@ -1,10 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { getViewportVariables, ViewportThemeSlice, defaultViewportState, VIEWPORT_INSET, VIEWPORT_EDGES } from '../theme/viewport';
 import { globalThemeSliceRegistry } from '../theme/slice';
-import '../theme/registerThemeSlices';
+import { ensureThemeSlicesRegistered } from '../theme/registerThemeSlices';
 
 describe('ViewportThemeSlice', () => {
   it('is registered and defaults to auto with zero insets', () => {
+    ensureThemeSlicesRegistered();
     expect(globalThemeSliceRegistry.getAll().some(s => s.id === 'viewport')).toBe(true);
     expect(defaultViewportState).toEqual({ mode: 'auto', top: 0, right: 0, bottom: 0, left: 0 });
   });

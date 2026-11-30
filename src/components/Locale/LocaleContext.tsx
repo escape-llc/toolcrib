@@ -361,7 +361,7 @@ function mergeLocaleStrings(overrides?: LocaleStringsOverride): ToolcribLocaleSt
   return merged;
 }
 
-const LocaleContext = createContext<ToolcribLocaleStrings | undefined>(undefined);
+const LocaleContext = /* @__PURE__ */ createContext<ToolcribLocaleStrings | undefined>(undefined);
 
 export interface LocaleProviderProps {
   /** A partial override per component — only the fields you name are changed; everything else keeps its default English value. */

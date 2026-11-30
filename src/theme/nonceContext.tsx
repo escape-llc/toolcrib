@@ -3,7 +3,7 @@
 import { createContext, useContext } from 'react';
 
 /** @barrelExport */
-export const NonceContext = createContext<string | undefined>(undefined);
+export const NonceContext = /* @__PURE__ */ createContext<string | undefined>(undefined);
 
 /**
  * Reads the Content-Security-Policy nonce every component's own

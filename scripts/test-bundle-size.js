@@ -39,13 +39,13 @@ import react from '@vitejs/plugin-react';
 const ROOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 
 // Vite 8 / rolldown, this script. origin/main before #1033's slot rewrite:
-// nothing used 376 857, Button only 376 873. After it: 184 306 and 184 322.
-// Budgets sit ~10% above the "after" sizes. What's left in "nothing used" is
-// module-scope work this change doesn't touch (singletons, theme slice
-// registration), so tighten these as that goes.
+// nothing used 376 857, Button only 376 873. After the slot rewrite: 184 306
+// and 184 322. After lazy observerManager/theme slice registration and pure
+// annotations on the honest singletons and module-scope calls: 144 851 and
+// 144 867. Budgets sit ~10% above those sizes.
 export const BUDGETS = {
-  'nothing used': 203000,
-  'Button only': 203000,
+  'nothing used': 160000,
+  'Button only': 160000,
 };
 
 const ENTRIES = {

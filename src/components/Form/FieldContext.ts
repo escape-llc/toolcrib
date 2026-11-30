@@ -37,4 +37,4 @@ export interface FieldContextValue {
   helperId?: string;
 }
 
-export const FieldContext = createContext<FieldContextValue>({});
+export const FieldContext = /* @__PURE__ */ createContext<FieldContextValue>({});

@@ -3040,7 +3040,7 @@ export const App: React.FC = () => {
       id: 'observers',
       title: 'Shared observers',
       summary: <>Resize, visibility and DOM-mutation tracking share one pooled observer per kind, instead of every component creating its own. <code>DataTable</code>'s adaptive height and <code>DeferredContent</code>'s off-screen skipping both run on it.</>,
-      parts: ['observerManager', 'useAdaptiveSize', 'useMutationObserver'],
+      parts: ['getObserverManager','useAdaptiveSize', 'useMutationObserver'],
     },
     {
       id: 'forms',

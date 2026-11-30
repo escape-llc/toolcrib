@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { globalThemeSliceRegistry } from '../theme/slice';
-// Side-effect import -- populates the registry with every real component
-// slice (registerThemeSlices.ts's own module-level `register()` calls),
-// the same mechanism themeContext.tsx/serverThemeCSS.ts rely on.
-import '../theme/registerThemeSlices';
+// Populates the registry with every real component slice, the same call
+// themeContext.tsx/serverThemeCSS.ts make before reading it.
+import { ensureThemeSlicesRegistered } from '../theme/registerThemeSlices';
+ensureThemeSlicesRegistered();
 
 // ~37 *Slice.tsx files independently show the identical shape: a
 // `lookupMap[state.field] || lookupMap.default` fallback for an

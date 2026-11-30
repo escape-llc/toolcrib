@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, type RefObject } from 'react';
-import { observerManager } from './observerManager';
+import { getObserverManager } from './observerManager';
 import { useAIEvent } from '../eventBus/useAIEvent';
 import { type AIEventMap } from '../eventBus/eventBus';
 
@@ -71,7 +71,7 @@ export function useMutationObserver(
         }
         return;
       }
-      stopObserving = observerManager.observe(el, { id: config.id, mutationOptions });
+      stopObserving = getObserverManager().observe(el, { id: config.id, mutationOptions });
     };
 
     trySetup();
