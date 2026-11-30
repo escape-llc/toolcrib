@@ -62,10 +62,11 @@ slices, and one that does gets exactly the same registrations as before:
 all slices, up front, before any component renders, so SSR and the first
 `:root` pass are complete. (Per-component self-registration was rejected, and
 stays rejected: a code-split component's slice could register after
-`ThemeProvider` computed its initial state.) One consequence: an app-owned
-slice registered at module scope now lands before the built-ins in the
-registry's order, which only matters if it emits a variable a built-in also
-emits.
+`ThemeProvider` computed its initial state.) An app-owned slice registered at
+module scope now runs before the built-ins, so `ensureThemeSlicesRegistered()`
+re-registers whatever was already in the registry after them. App slices stay
+last and still win a shared id or CSS variable, as they did at import time
+(`lazyThemeSliceRegistration.test.tsx` covers it).
 
 **What actually changed:** the real bloat wasn't the registration call
 itself, it was each slice file's own `renderEditorControl` — a real JSX

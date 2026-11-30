@@ -70,14 +70,22 @@ import { VuMeterThemeSlice } from '../components/VuMeter/VuMeterSlice';
 // imports even when no ThemeProvider is ever rendered. Every reader of the
 // registry calls `ensureThemeSlicesRegistered()` first -- ThemeProvider's
 // initialisation, computeServerThemeCSS, ThemeEditor -- and it is idempotent.
-// Built-in slices therefore register before any app-owned slice a consumer
-// registers afterwards, same as when this ran at import time, as long as the
-// first reader runs before the app's own `register()` call.
+// An app registers its own slices at module scope (CORE.md), which now runs
+// BEFORE this. To keep the import-time behaviour (built-ins first, app slices
+// after them and winning on a shared id or CSS variable), the slices already
+// in the registry are re-registered after the built-ins, which moves them to
+// the end (`ThemeSliceRegistry.register`).
 let registered = false;
 
 export function ensureThemeSlicesRegistered(): void {
   if (registered) return;
   registered = true;
+  const appSlices = globalThemeSliceRegistry.getAll();
+  registerBuiltInSlices();
+  for (const slice of appSlices) globalThemeSliceRegistry.register(slice);
+}
+
+function registerBuiltInSlices(): void {
   globalThemeSliceRegistry.register(PaddingThemeSlice);
   globalThemeSliceRegistry.register(MarginThemeSlice);
   globalThemeSliceRegistry.register(RadiusThemeSlice);

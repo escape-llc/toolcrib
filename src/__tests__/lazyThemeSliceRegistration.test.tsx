@@ -48,6 +48,28 @@ describe('theme slice registration is lazy and idempotent (#1033)', () => {
     }
   });
 
+  it('an app slice registered at module scope (before the built-ins) still comes last and wins on a shared id or variable', async () => {
+    const { globalThemeSliceRegistry } = await import('../theme/slice');
+    const { ensureThemeSlicesRegistered } = await import('../theme/registerThemeSlices');
+    const appSlice = {
+      id: 'app-priority', name: 'Priority', category: 'Data Display' as const,
+      defaultState: {}, getCSSVariables: () => ({ '--ai-padding-md': 'APP' }),
+    };
+    const replacement = {
+      id: 'card', name: 'Card (app)', category: 'Containers' as const,
+      defaultState: {}, getCSSVariables: () => ({}),
+    };
+    globalThemeSliceRegistry.register(appSlice);
+    globalThemeSliceRegistry.register(replacement);
+    ensureThemeSlicesRegistered();
+
+    const ids = globalThemeSliceRegistry.getAll().map(s => s.id);
+    expect(ids.slice(-2)).toEqual(['app-priority', 'card']);
+    expect(globalThemeSliceRegistry.get('card')).toBe(replacement);
+    const vars = globalThemeSliceRegistry.computeAllVariables({}, {} as never);
+    expect(vars['--ai-padding-md']).toBe('APP');
+  });
+
   it('ThemeProvider alone (no server call, nothing registered up front) registers the slices', async () => {
     const { globalThemeSliceRegistry } = await import('../theme/slice');
     const { ThemeProvider } = await import('../theme/themeContext');
