@@ -4756,6 +4756,30 @@
           "type": "'sans' | 'mono'",
           "default": "'sans'",
           "description": "Typeface. `'mono'` uses the theme's monospace token (`--ai-font-family-mono`), for JSON, code and similar; `'sans'` leaves the control's usual font."
+        },
+        "autosize": {
+          "type": "boolean",
+          "default": "false",
+          "description": "Grow with the content between `minRows` and `maxRows`, then scroll. Uses CSS `field-sizing: content` where the browser supports it, else sets the height once per value change. Turns off the manual resize handle."
+        },
+        "minRows": {
+          "type": "number",
+          "default": "the `rows` value",
+          "description": "Smallest height in rows when `autosize` is on."
+        },
+        "maxRows": {
+          "type": "number",
+          "description": "Tallest height in rows when `autosize` is on; the field scrolls beyond it. Unbounded when omitted."
+        },
+        "showCount": {
+          "type": "boolean",
+          "default": "false",
+          "description": "With `maxLength`, shows a \"12 / 280\" counter under the field. It is part of the field's `aria-describedby`, and turns the error color at the limit. A polite live region announces once when the length reaches `countWarningAt` and once at the limit, never per keystroke. Has no effect without `maxLength`."
+        },
+        "countWarningAt": {
+          "type": "number",
+          "default": "0.9",
+          "description": "Fraction of `maxLength` (0 to 1) at which the \"approaching the limit\" announcement fires."
         }
       },
       "states": [
@@ -4769,7 +4793,7 @@
         "form-contract"
       ],
       "category": "Form Controls",
-      "description": "Multi-line text input bound to Form context, sized and themed like Input"
+      "description": "Multi-line text input bound to Form context, sized and themed like Input, with optional autosize and character count"
     },
     {
       "name": "ThemeEditor",
