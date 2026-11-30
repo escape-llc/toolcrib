@@ -34,20 +34,7 @@ export interface ContentProps extends StyleFreeAttributes<HTMLDivElement> {
   squareCorners?: SquareCornerOption;
 }
 
-/**
- * Fills whatever container it's placed in (`height: 100%`, `width: 100%`)
- * and establishes a new flex-column domain for its children — the layout
- * root for a screen region, e.g. the direct child of a `<Splitter.Panel>`
- * or `<AppShell.Main>`. Pair with `<Content.Grow>` for a child that should
- * flex-grow to fill whatever space is left over inside that domain (a
- * scrollable body below a fixed-height header, for example) rather than
- * establish a domain of its own.
- * @manifest Fills its container and establishes a flex-column layout domain for its children
- * @manifestCategory Layout Primitives
- */
-export const Content: React.FC<ContentProps> & {
-  Grow: React.FC<ContentGrowProps>;
-} = ({ children, gap = 'md', marginMode, squareCorners, ...props }) => {
+const ContentRoot: React.FC<ContentProps> = ({ children, gap = 'md', marginMode, squareCorners, ...props }) => {
   // Gated like Splitter.Panel's: an explicit squareCorners is an override,
   // and resolveSquareCorners('none') returns {}, which can't undo domain
   // squaring already spread in ahead of it (issue #690).
@@ -138,5 +125,19 @@ const ContentGrow: React.FC<ContentGrowProps> = ({ children, ...props }) => {
   );
 };
 
-Content.Grow = ContentGrow;
-Content.Grow.displayName = 'Content.Grow';
+/**
+ * Fills whatever container it's placed in (`height: 100%`, `width: 100%`)
+ * and establishes a new flex-column domain for its children — the layout
+ * root for a screen region, e.g. the direct child of a `<Splitter.Panel>`
+ * or `<AppShell.Main>`. Pair with `<Content.Grow>` for a child that should
+ * flex-grow to fill whatever space is left over inside that domain (a
+ * scrollable body below a fixed-height header, for example) rather than
+ * establish a domain of its own.
+ * @manifest Fills its container and establishes a flex-column layout domain for its children
+ * @manifestCategory Layout Primitives
+ */
+export const Content: React.FC<ContentProps> & {
+  Grow: React.FC<ContentGrowProps>;
+} = /* @__PURE__ */ Object.assign(ContentRoot, {
+  Grow: /* @__PURE__ */ Object.assign(ContentGrow, { displayName: 'Content.Grow' }),
+});

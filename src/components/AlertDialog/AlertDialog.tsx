@@ -91,18 +91,7 @@ export interface AlertDialogActionProps extends DataAttributes {
   onClick?: () => void;
 }
 
-/**
- * @manifest Blocking confirmation dialog that cannot be light-dismissed — for destructive/irreversible actions
- * @manifestCategory Overlays
- */
-export const AlertDialog: React.FC<AlertDialogProps> & {
-  Header: React.FC<AlertDialogSectionProps>;
-  Body: React.FC<AlertDialogSectionProps>;
-  Footer: React.FC<AlertDialogSectionProps>;
-  Actions: React.FC<AlertDialogSectionProps>;
-  Cancel: React.FC<AlertDialogCancelProps>;
-  Action: React.FC<AlertDialogActionProps>;
-} = ({
+const AlertDialogRoot: React.FC<AlertDialogProps> = ({
   id: propId,
   trigger,
   children,
@@ -206,7 +195,7 @@ export const AlertDialog: React.FC<AlertDialogProps> & {
   );
 };
 
-AlertDialog.Header = ({ children, ...rest }) => (
+const AlertDialogHeader: React.FC<AlertDialogSectionProps> = ({ children, ...rest }) => (
   <div
     {...pickDataAttributes(rest)}
     style={{
@@ -221,7 +210,7 @@ AlertDialog.Header = ({ children, ...rest }) => (
   </div>
 );
 
-AlertDialog.Body = ({ children, ...rest }) => (
+const AlertDialogBody: React.FC<AlertDialogSectionProps> = ({ children, ...rest }) => (
   <div
     {...pickDataAttributes(rest)}
     style={{
@@ -237,7 +226,7 @@ AlertDialog.Body = ({ children, ...rest }) => (
   </div>
 );
 
-AlertDialog.Footer = ({ children, ...rest }) => (
+const AlertDialogFooter: React.FC<AlertDialogSectionProps> = ({ children, ...rest }) => (
   <div
     {...pickDataAttributes(rest)}
     style={{
@@ -253,7 +242,7 @@ AlertDialog.Footer = ({ children, ...rest }) => (
   </div>
 );
 
-AlertDialog.Actions = ({ children, ...rest }) => (
+const AlertDialogActions: React.FC<AlertDialogSectionProps> = ({ children, ...rest }) => (
   <div
     {...pickDataAttributes(rest)}
     style={{
@@ -267,7 +256,7 @@ AlertDialog.Actions = ({ children, ...rest }) => (
   </div>
 );
 
-AlertDialog.Cancel = ({ children = 'Cancel', ...rest }) => (
+const AlertDialogCancel: React.FC<AlertDialogCancelProps> = ({ children = 'Cancel', ...rest }) => (
   <BaseAlertDialog.Close render={<Button variant="outline" {...pickDataAttributes(rest)} />}>{children}</BaseAlertDialog.Close>
 );
 
@@ -275,13 +264,26 @@ AlertDialog.Cancel = ({ children = 'Cancel', ...rest }) => (
 // onClick runs and the dialog closes. There's no separate "confirm" state:
 // AlertDialog only closes on an explicit choice (Cancel, Action, Escape),
 // never a timer or swipe.
-AlertDialog.Action = ({ children = 'Confirm', onClick, ...rest }) => (
+const AlertDialogAction: React.FC<AlertDialogActionProps> = ({ children = 'Confirm', onClick, ...rest }) => (
   <BaseAlertDialog.Close render={<Button variant="danger" {...pickDataAttributes(rest)} onClick={onClick} />}>{children}</BaseAlertDialog.Close>
 );
 
-AlertDialog.Header.displayName = 'AlertDialog.Header';
-AlertDialog.Body.displayName = 'AlertDialog.Body';
-AlertDialog.Footer.displayName = 'AlertDialog.Footer';
-AlertDialog.Actions.displayName = 'AlertDialog.Actions';
-AlertDialog.Cancel.displayName = 'AlertDialog.Cancel';
-AlertDialog.Action.displayName = 'AlertDialog.Action';
+/**
+ * @manifest Blocking confirmation dialog that cannot be light-dismissed — for destructive/irreversible actions
+ * @manifestCategory Overlays
+ */
+export const AlertDialog: React.FC<AlertDialogProps> & {
+  Header: React.FC<AlertDialogSectionProps>;
+  Body: React.FC<AlertDialogSectionProps>;
+  Footer: React.FC<AlertDialogSectionProps>;
+  Actions: React.FC<AlertDialogSectionProps>;
+  Cancel: React.FC<AlertDialogCancelProps>;
+  Action: React.FC<AlertDialogActionProps>;
+} = /* @__PURE__ */ Object.assign(AlertDialogRoot, {
+  Header: /* @__PURE__ */ Object.assign(AlertDialogHeader, { displayName: 'AlertDialog.Header' }),
+  Body: /* @__PURE__ */ Object.assign(AlertDialogBody, { displayName: 'AlertDialog.Body' }),
+  Footer: /* @__PURE__ */ Object.assign(AlertDialogFooter, { displayName: 'AlertDialog.Footer' }),
+  Actions: /* @__PURE__ */ Object.assign(AlertDialogActions, { displayName: 'AlertDialog.Actions' }),
+  Cancel: /* @__PURE__ */ Object.assign(AlertDialogCancel, { displayName: 'AlertDialog.Cancel' }),
+  Action: /* @__PURE__ */ Object.assign(AlertDialogAction, { displayName: 'AlertDialog.Action' }),
+});

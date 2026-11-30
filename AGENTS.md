@@ -193,7 +193,17 @@ export interface CardProps {
 }
 ```
 
-**Slots** (`Card.Header`, `Modal.Body`, etc.) are discovered automatically by scanning the component's file for `ComponentName.SlotName = ...` assignments — no tag needed. Standard React statics assigned the same way (`Component.displayName = ...`) are excluded automatically; don't add new ones to that exclusion list casually if you're not sure they aren't a real slot. A slot's own props (`slotProps`) come from the slot assignment when it names a component (`TabStrip.Panel = TabPanel`), else from the component's annotation (`React.FC<CardProps> & { Header: React.FC<CardHeaderProps> }`), which is the only place an inline-arrow slot's props type is named. So declare slot types there, with a named Props interface or an inline type literal. A slot's description (`slotDescriptions`) is its JSDoc on that annotation member if present, else its Props interface's JSDoc minus the "Props for the `<X.Y>` slot." lead. The Catalog's spec sheet shows both as a table.
+**Slots** (`Card.Header`, `Modal.Body`, etc.) are declared in the component's type annotation and attached with a pure `Object.assign` (#1033) — no tag needed. Each root and slot is its own const, and the `@manifest` JSDoc sits on the final export, which must come after them:
+
+```tsx
+export const Card: React.FC<CardProps> & { Header: React.FC<CardHeaderProps> } =
+  /* @__PURE__ */ Object.assign(CardRoot, {
+    Header: /* @__PURE__ */ Object.assign(CardHeader, { displayName: 'Card.Header' }),
+    displayName: 'Card',
+  });
+```
+
+Never write `Card.Header = ...` or `Card.displayName = ...` as a top-level statement: a bundler can't drop a module with a statement like that, so an unused component still ships. The annotation's intersection members (minus `displayName`) are the slot list. Generation fails, in `--check` and `--write`, when the `Object.assign` object's keys differ from that list (naming the component and the missing/extra slot), when a top-level `Component.X = ...` statement remains, or when any `Object.assign` lacks its own leading `/* @__PURE__ */` (nested slot calls included; an unannotated inner call survives even when the outer one is dropped). `scripts/lib/slotContract.js` holds the checks; `npm run test-bundle-size` is the size backstop. A slot's own props (`slotProps`) come from the `Object.assign` value when it names a component (`Panel: Object.assign(TabPanel, ...)`), else from the annotation (`React.FC<CardProps> & { Header: React.FC<CardHeaderProps> }`), which is the only place an inline-arrow slot's props type is named. So declare slot types there, with a named Props interface or an inline type literal. A slot's description (`slotDescriptions`) is its JSDoc on that annotation member if present, else its Props interface's JSDoc minus the "Props for the `<X.Y>` slot." lead. The Catalog's spec sheet shows both as a table.
 
 **`@manifestCategory <name>` is required, not optional** — one of `Layout Primitives`, `Containers`, `Overlays`, `Data Display`, `Form Controls` (`VALID_CATEGORIES` in `scripts/lib/extract.js`). Generation fails outright (both `--check` and `--write`) if a `@manifest`-tagged component is missing it or uses a value outside that set — it's what groups components into `ai-docs/CORE.md`'s generated Component Reference tables (§4), so an uncategorized component would otherwise fall out of that doc's tables silently.
 

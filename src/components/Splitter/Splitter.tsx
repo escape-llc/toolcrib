@@ -1,16 +1,5 @@
 'use client';
 
-/* eslint-disable react-hooks/rules-of-hooks -- Splitter.Panel below is a real
-   component (the documented Component.Slot = (props) => {...} pattern this
-   repo's AGENTS.md manifest section describes for slot discovery), calling
-   useCornerSquaring (a custom hook) internally. The lint rule's naming
-   heuristic only recognizes a bare PascalCase identifier as a valid
-   component/hook name, not a `Splitter.Panel =` assignment target, so it
-   misreads this as a plain non-component function calling hooks illegally.
-   Confirmed false positive, not a real bug -- this renders and tests
-   correctly today. Scoped to just this one rule for this file; every other
-   react-hooks rule (including exhaustive-deps, which has a real separate
-   finding elsewhere in this file) still applies normally. */
 import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, type ReactNode, type ReactElement, isValidElement, cloneElement } from 'react';
 import { Z_INDEX } from '../../theme/zIndex';
 import { aiBus } from '../../eventBus/eventBus';
@@ -193,16 +182,7 @@ export interface SplitterPanelProps extends DataAttributes {
   squareCorners?: 'auto' | 'top' | 'bottom' | 'left' | 'right' | 'none';
 }
 
-/**
- * @manifest Resizable two-panel layout with automatic corner-squaring domain
- * @manifestConstraints Requires exactly 2 children
- * @manifestCategory Containers
- * @manifestAntiPatternAvoid When computing a pixel-exact `split` via `splitter:split_changed` (e.g. "collapse this panel to exactly its own header's height"), measuring an inner child's content box instead of the actual outermost element whose full rendered box (padding/border included) needs to fit
- * @manifestAntiPatternInstead Measure the real outer element (e.g. a `Card.Header`, not the `<Toolbar>` inside it) with `getBoundingClientRect()`, and add half of `SPLITTER_HANDLE_SIZE_REM` (in px) before converting the target height to a percentage — both omissions clip the panel identically regardless of viewport size, confirmed directly via real Playwright measurement, not assumed
- */
-export const Splitter: React.FC<SplitterProps> & {
-  Panel: React.FC<SplitterPanelProps>;
-} = ({
+const SplitterRoot: React.FC<SplitterProps> = ({
   id: propId,
   orientation = 'vertical',
   initialSplit = 70,
@@ -584,7 +564,7 @@ export const Splitter: React.FC<SplitterProps> & {
   );
 };
 
-Splitter.Panel = ({ children, squareCorners, ...rest }) => {
+const SplitterPanel: React.FC<SplitterPanelProps> = ({ children, squareCorners, ...rest }) => {
   // Deriving "am I first or second, what orientation" straight from the
   // ambient layout domain (same mechanism Card/Content use) replaces a
   // previous relay where Splitter injected a computed style *into* Panel's
@@ -654,4 +634,15 @@ Splitter.Panel = ({ children, squareCorners, ...rest }) => {
   );
 };
 
-Splitter.Panel.displayName = 'Splitter.Panel';
+/**
+ * @manifest Resizable two-panel layout with automatic corner-squaring domain
+ * @manifestConstraints Requires exactly 2 children
+ * @manifestCategory Containers
+ * @manifestAntiPatternAvoid When computing a pixel-exact `split` via `splitter:split_changed` (e.g. "collapse this panel to exactly its own header's height"), measuring an inner child's content box instead of the actual outermost element whose full rendered box (padding/border included) needs to fit
+ * @manifestAntiPatternInstead Measure the real outer element (e.g. a `Card.Header`, not the `<Toolbar>` inside it) with `getBoundingClientRect()`, and add half of `SPLITTER_HANDLE_SIZE_REM` (in px) before converting the target height to a percentage — both omissions clip the panel identically regardless of viewport size, confirmed directly via real Playwright measurement, not assumed
+ */
+export const Splitter: React.FC<SplitterProps> & {
+  Panel: React.FC<SplitterPanelProps>;
+} = /* @__PURE__ */ Object.assign(SplitterRoot, {
+  Panel: /* @__PURE__ */ Object.assign(SplitterPanel, { displayName: 'Splitter.Panel' }),
+});

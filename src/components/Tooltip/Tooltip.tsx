@@ -96,7 +96,7 @@ export interface TooltipProps extends Omit<StyleFree<HTMLAttributes<HTMLElement>
  * @manifest Hover/focus tooltip wrapping a child trigger element
  * @manifestCategory Overlays
  */
-export const Tooltip = React.forwardRef<HTMLElement, TooltipProps>(({
+export const Tooltip = /* @__PURE__ */ Object.assign(React.forwardRef<HTMLElement, TooltipProps>(({
   id,
   content,
   children,
@@ -192,5 +192,4 @@ export const Tooltip = React.forwardRef<HTMLElement, TooltipProps>(({
       </BaseTooltip.Root>
     </OverlayCSP>
   );
-});
-Tooltip.displayName = 'Tooltip';
+}), { displayName: 'Tooltip' });

@@ -60,7 +60,7 @@ function keyCapStyle(size: KbdSize): CSSProperties {
  * @manifestAntiPatternAvoid A hand-styled `<kbd>` or `<span>` per call site for a shortcut hint
  * @manifestAntiPatternInstead `<Kbd>Esc</Kbd>`, or `<Kbd keys={['Ctrl', 'K']} />` for a combination
  */
-export const Kbd: React.FC<KbdProps> = ({ children, keys, size = 'md', overrides, ...props }) => {
+export const Kbd: React.FC<KbdProps> = /* @__PURE__ */ Object.assign(({ children, keys, size = 'md', overrides, ...props }: KbdProps) => {
   const { vars } = useSliceOverrides(KbdThemeSlice, overrides);
 
   if (keys && keys.length > 0) {
@@ -83,6 +83,4 @@ export const Kbd: React.FC<KbdProps> = ({ children, keys, size = 'md', overrides
       {children}
     </kbd>
   );
-};
-
-Kbd.displayName = 'Kbd';
+}, { displayName: 'Kbd' });

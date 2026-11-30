@@ -115,17 +115,7 @@ export interface ModalCloseButtonProps extends DataAttributes {
   children?: ReactNode;
 }
 
-/**
- * @manifest Dialog overlay with focus trap, backdrop, and slot composition
- * @manifestCategory Overlays
- */
-export const Modal: React.FC<ModalProps> & {
-  Header: React.FC<ModalSectionProps>;
-  Body: React.FC<ModalSectionProps>;
-  Footer: React.FC<ModalSectionProps>;
-  Actions: React.FC<ModalSectionProps>;
-  CloseButton: React.FC<ModalCloseButtonProps>;
-} = ({
+const ModalRoot: React.FC<ModalProps> = ({
   id: propId,
   trigger,
   children,
@@ -235,7 +225,7 @@ export const Modal: React.FC<ModalProps> & {
   );
 };
 
-Modal.Header = ({ children, ...rest }) => (
+const ModalHeader: React.FC<ModalSectionProps> = ({ children, ...rest }) => (
   <div
     {...pickDataAttributes(rest)}
     style={{
@@ -250,7 +240,7 @@ Modal.Header = ({ children, ...rest }) => (
   </div>
 );
 
-Modal.Body = ({ children, ...rest }) => (
+const ModalBody: React.FC<ModalSectionProps> = ({ children, ...rest }) => (
   <div
     {...pickDataAttributes(rest)}
     style={{
@@ -266,7 +256,7 @@ Modal.Body = ({ children, ...rest }) => (
   </div>
 );
 
-Modal.Footer = ({ children, ...rest }) => (
+const ModalFooter: React.FC<ModalSectionProps> = ({ children, ...rest }) => (
   <div
     {...pickDataAttributes(rest)}
     style={{
@@ -282,7 +272,7 @@ Modal.Footer = ({ children, ...rest }) => (
   </div>
 );
 
-Modal.Actions = ({ children, ...rest }) => (
+const ModalActions: React.FC<ModalSectionProps> = ({ children, ...rest }) => (
   <div
     {...pickDataAttributes(rest)}
     style={{
@@ -296,12 +286,24 @@ Modal.Actions = ({ children, ...rest }) => (
   </div>
 );
 
-Modal.CloseButton = ({ children = 'Close', ...rest }) => (
+const ModalCloseButton: React.FC<ModalCloseButtonProps> = ({ children = 'Close', ...rest }) => (
   <BaseDialog.Close render={<Button variant="outline" {...pickDataAttributes(rest)} />}>{children}</BaseDialog.Close>
 );
 
-Modal.Header.displayName = 'Modal.Header';
-Modal.Body.displayName = 'Modal.Body';
-Modal.Footer.displayName = 'Modal.Footer';
-Modal.Actions.displayName = 'Modal.Actions';
-Modal.CloseButton.displayName = 'Modal.CloseButton';
+/**
+ * @manifest Dialog overlay with focus trap, backdrop, and slot composition
+ * @manifestCategory Overlays
+ */
+export const Modal: React.FC<ModalProps> & {
+  Header: React.FC<ModalSectionProps>;
+  Body: React.FC<ModalSectionProps>;
+  Footer: React.FC<ModalSectionProps>;
+  Actions: React.FC<ModalSectionProps>;
+  CloseButton: React.FC<ModalCloseButtonProps>;
+} = /* @__PURE__ */ Object.assign(ModalRoot, {
+  Header: /* @__PURE__ */ Object.assign(ModalHeader, { displayName: 'Modal.Header' }),
+  Body: /* @__PURE__ */ Object.assign(ModalBody, { displayName: 'Modal.Body' }),
+  Footer: /* @__PURE__ */ Object.assign(ModalFooter, { displayName: 'Modal.Footer' }),
+  Actions: /* @__PURE__ */ Object.assign(ModalActions, { displayName: 'Modal.Actions' }),
+  CloseButton: /* @__PURE__ */ Object.assign(ModalCloseButton, { displayName: 'Modal.CloseButton' }),
+});

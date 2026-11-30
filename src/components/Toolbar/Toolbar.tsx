@@ -1,14 +1,5 @@
 'use client';
 
-/* eslint-disable react-hooks/rules-of-hooks -- Toolbar.Left/.Center/.Right/.Separator
-   below are real components (the documented Component.Slot = (props) => {...}
-   pattern this repo's AGENTS.md manifest section describes for slot discovery),
-   each calling useContext internally. The lint rule's naming heuristic only
-   recognizes a bare PascalCase identifier as a valid component/hook name, not a
-   `Toolbar.Left =` assignment target, so it misreads these as plain non-component
-   functions calling hooks illegally. Confirmed false positive, not a real bug --
-   these render and test correctly today. Scoped to just this one rule for this
-   file; every other react-hooks rule still applies normally. */
 import React, { type ReactNode, createContext, useContext } from 'react';
 import { Toolbar as BaseToolbar } from '@base-ui/react/toolbar';
 import { type PaddingMode, resolvePadding } from '../../theme/padding';
@@ -68,18 +59,7 @@ export interface ToolbarSlotProps extends StyleFreeAttributes<HTMLDivElement> {
 /** Props for the `<Toolbar.Separator>` slot. */
 export interface ToolbarSeparatorProps extends DataAttributes {}
 
-/**
- * @manifest Horizontal action bar with left/center/right slot areas
- * @manifestCategory Layout Primitives
- * @manifestChildren Toolbar.Left, Toolbar.Center, Toolbar.Right, Toolbar.Button, Toolbar.Separator
- */
-export const Toolbar: React.FC<ToolbarProps> & {
-  Left: React.FC<ToolbarSlotProps>;
-  Center: React.FC<ToolbarSlotProps>;
-  Right: React.FC<ToolbarSlotProps>;
-  Button: React.ForwardRefExoticComponent<ButtonProps & React.RefAttributes<HTMLButtonElement>>;
-  Separator: React.FC<ToolbarSeparatorProps>;
-} = ({ children, paddingMode, marginMode, cornerRadiusMode, orientation = 'horizontal', overrides, ...props }) => {
+const ToolbarRoot: React.FC<ToolbarProps> = ({ children, paddingMode, marginMode, cornerRadiusMode, orientation = 'horizontal', overrides, ...props }) => {
   const toolbarVars = getSparseVariables(ToolbarThemeSlice, overrides ?? {});
   return (
     // Base UI's Toolbar.Root: a div with role="toolbar" plus the roving-focus
@@ -113,7 +93,7 @@ export const Toolbar: React.FC<ToolbarProps> & {
   );
 };
 
-Toolbar.Left = ({ children, ...props }) => {
+const ToolbarLeft: React.FC<ToolbarSlotProps> = ({ children, ...props }) => {
   const orientation = useContext(ToolbarOrientationContext);
   return (
     <div
@@ -132,7 +112,7 @@ Toolbar.Left = ({ children, ...props }) => {
   );
 };
 
-Toolbar.Center = ({ children, ...props }) => {
+const ToolbarCenter: React.FC<ToolbarSlotProps> = ({ children, ...props }) => {
   const orientation = useContext(ToolbarOrientationContext);
   return (
     <div
@@ -151,7 +131,7 @@ Toolbar.Center = ({ children, ...props }) => {
   );
 };
 
-Toolbar.Right = ({ children, ...props }) => {
+const ToolbarRight: React.FC<ToolbarSlotProps> = ({ children, ...props }) => {
   const orientation = useContext(ToolbarOrientationContext);
   return (
     <div
@@ -190,7 +170,7 @@ Toolbar.Right = ({ children, ...props }) => {
  * ref with its own internal one, so both the outer Tooltip and the
  * roving-focus group get a working ref to the same real `<button>` node.
  */
-Toolbar.Button = React.forwardRef<HTMLButtonElement, ButtonProps>(({ children, ...buttonProps }, ref) => (
+const ToolbarButton = React.forwardRef<HTMLButtonElement, ButtonProps>(({ children, ...buttonProps }, ref) => (
   <BaseToolbar.Button render={<Button {...buttonProps}>{children}</Button>} ref={ref} />
 ));
 
@@ -205,7 +185,7 @@ Toolbar.Button = React.forwardRef<HTMLButtonElement, ButtonProps>(({ children, .
  * skip-on-navigate behavior), but that's a structural reason, not a reason
  * for the thickness *value* to diverge from the rest of the toolkit.
  */
-Toolbar.Separator = props => {
+const ToolbarSeparator: React.FC<ToolbarSeparatorProps> = props => {
   const orientation = useContext(ToolbarOrientationContext);
   const thickness = 'var(--ai-separator-thickness, 0.0625rem)';
   return (
@@ -220,8 +200,21 @@ Toolbar.Separator = props => {
   );
 };
 
-Toolbar.Left.displayName = 'Toolbar.Left';
-Toolbar.Center.displayName = 'Toolbar.Center';
-Toolbar.Right.displayName = 'Toolbar.Right';
-Toolbar.Button.displayName = 'Toolbar.Button';
-Toolbar.Separator.displayName = 'Toolbar.Separator';
+/**
+ * @manifest Horizontal action bar with left/center/right slot areas
+ * @manifestCategory Layout Primitives
+ * @manifestChildren Toolbar.Left, Toolbar.Center, Toolbar.Right, Toolbar.Button, Toolbar.Separator
+ */
+export const Toolbar: React.FC<ToolbarProps> & {
+  Left: React.FC<ToolbarSlotProps>;
+  Center: React.FC<ToolbarSlotProps>;
+  Right: React.FC<ToolbarSlotProps>;
+  Button: React.ForwardRefExoticComponent<ButtonProps & React.RefAttributes<HTMLButtonElement>>;
+  Separator: React.FC<ToolbarSeparatorProps>;
+} = /* @__PURE__ */ Object.assign(ToolbarRoot, {
+  Left: /* @__PURE__ */ Object.assign(ToolbarLeft, { displayName: 'Toolbar.Left' }),
+  Center: /* @__PURE__ */ Object.assign(ToolbarCenter, { displayName: 'Toolbar.Center' }),
+  Right: /* @__PURE__ */ Object.assign(ToolbarRight, { displayName: 'Toolbar.Right' }),
+  Button: /* @__PURE__ */ Object.assign(ToolbarButton, { displayName: 'Toolbar.Button' }),
+  Separator: /* @__PURE__ */ Object.assign(ToolbarSeparator, { displayName: 'Toolbar.Separator' }),
+});

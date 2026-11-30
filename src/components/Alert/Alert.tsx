@@ -58,16 +58,7 @@ const DEFAULT_ICON: Record<SubthemeName, ReactNode> = {
   error: <CircleAlert size="1.125em" />,
 };
 
-/**
- * @manifest Inline callout (status icon, title, description, optional action and dismiss) with live-region semantics — in the page flow, never blocking
- * @manifestCategory Containers
- * @manifestAntiPatternAvoid Open an `<AlertDialog>`/`<Modal>` for a non-blocking message, or hand-roll a tinted `<div>` with an emoji and no `role`
- * @manifestAntiPatternInstead Use `<Alert>` for a message that belongs next to its content (role `alert`/`status` announces it); `<AlertDialog>` only when the user must decide before continuing
- */
-export const Alert: React.FC<AlertProps> & {
-  Title: React.FC<AlertTitleProps>;
-  Description: React.FC<AlertDescriptionProps>;
-} = ({ subtheme: instanceSubtheme, variant, appearance = 'soft', icon, role, action, onDismiss, children, ...props }) => {
+const AlertRoot: React.FC<AlertProps> = ({ subtheme: instanceSubtheme, variant, appearance = 'soft', icon, role, action, onDismiss, children, ...props }) => {
   const resolvedSubtheme = useResolvedSubtheme(instanceSubtheme);
   // An identity variant with no subtheme is a branded callout; otherwise a
   // status one, defaulting to info.
@@ -113,7 +104,7 @@ export const Alert: React.FC<AlertProps> & {
   );
 };
 
-Alert.Title = ({ children, ...props }) => {
+const AlertTitle: React.FC<AlertTitleProps> = ({ children, ...props }) => {
   return (
     <div {...props} style={{ fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
       {children}
@@ -121,11 +112,22 @@ Alert.Title = ({ children, ...props }) => {
   );
 };
 
-Alert.Description = ({ children, ...props }) => {
+const AlertDescription: React.FC<AlertDescriptionProps> = ({ children, ...props }) => {
   // Inherits the Alert's resolved text color; only the weight differs from the title.
   return <div {...props}>{children}</div>;
 };
 
-Alert.displayName = 'Alert';
-Alert.Title.displayName = 'Alert.Title';
-Alert.Description.displayName = 'Alert.Description';
+/**
+ * @manifest Inline callout (status icon, title, description, optional action and dismiss) with live-region semantics — in the page flow, never blocking
+ * @manifestCategory Containers
+ * @manifestAntiPatternAvoid Open an `<AlertDialog>`/`<Modal>` for a non-blocking message, or hand-roll a tinted `<div>` with an emoji and no `role`
+ * @manifestAntiPatternInstead Use `<Alert>` for a message that belongs next to its content (role `alert`/`status` announces it); `<AlertDialog>` only when the user must decide before continuing
+ */
+export const Alert: React.FC<AlertProps> & {
+  Title: React.FC<AlertTitleProps>;
+  Description: React.FC<AlertDescriptionProps>;
+} = /* @__PURE__ */ Object.assign(AlertRoot, {
+  Title: /* @__PURE__ */ Object.assign(AlertTitle, { displayName: 'Alert.Title' }),
+  Description: /* @__PURE__ */ Object.assign(AlertDescription, { displayName: 'Alert.Description' }),
+  displayName: 'Alert',
+});

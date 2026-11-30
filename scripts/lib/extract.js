@@ -8,6 +8,7 @@
  */
 import fs from 'node:fs';
 import { validateStates, validateGuarantees } from './manifestContracts.js';
+import { annotationSlotNames, attachedSlots, isObjectAssignCall, checkSlotContract } from './slotContract.js';
 import path from 'node:path';
 import ts from 'typescript';
 import { fileURLToPath } from 'node:url';
@@ -463,6 +464,9 @@ function baseTypeName(typeNode) {
  * prop (`variant`, `size`, `subtheme`, ...) was silently absent.
  */
 function propsNameFromForwardRefInitializer(initializer) {
+  // `/* @__PURE__ */ Object.assign(React.forwardRef<E, P>(...), { displayName })`
+  // (slotContract.js): the forwardRef call is the first argument.
+  if (isObjectAssignCall(initializer)) initializer = initializer.arguments[0];
   if (!initializer || !ts.isCallExpression(initializer)) return null;
   const callee = initializer.expression;
   const calleeName = ts.isPropertyAccessExpression(callee)
@@ -570,6 +574,8 @@ export function findComponentDeclarations(sourceFile) {
           name: decl.name.text,
           propsName: propsInterfaceNameFromType(decl.type) ?? propsNameFromForwardRefInitializer(decl.initializer),
           slotTypes: slotTypesFromType(decl.type),
+          type: decl.type,
+          initializer: decl.initializer,
           description: manifestDesc,
           constraints: jsDocTag(doc, 'manifestConstraints'),
           states: jsDocTag(doc, 'manifestStates'),
@@ -756,11 +762,6 @@ function propertyKey(name) {
   return ts.isIdentifier(name) || ts.isStringLiteral(name) ? name.text : null;
 }
 
-// Standard React statics assigned the same way as a real slot
-// (`Component.Foo = ...`) but not a slot — confirmed via a real run where
-// `CardSimple.displayName = 'CardSimple'` was picked up as a bogus "slot".
-const NON_SLOT_STATICS = new Set(['displayName', 'propTypes', 'defaultProps']);
-
 /**
  * Find a top-level `const X: React.FC<XProps> = ...` (or plain
  * `const X: XProps = ...`) declaration and return its Props interface name,
@@ -782,30 +783,21 @@ function findPropsNameForIdentifier(sourceFile, identifierName) {
 }
 
 /**
- * Scan a source file's top-level statements for `ComponentName.Slot = ...`
- * assignments. Returns `{ name, propsName }` per slot — `propsName` is the
- * slot's own Props interface, resolved when the RHS is a named identifier
- * (e.g. `TabStrip.Panel = TabPanel`); `null` when it's an inline arrow
- * function with no separately-declared Props type to point at.
+ * A component's slots, from its type annotation (the source of truth; see
+ * slotContract.js). Returns `{ name, propsName }` per slot — `propsName` is
+ * the slot's own Props interface, resolved when the `Object.assign` object
+ * attaches a named component (`Panel: Object.assign(TabPanel, {...})` or
+ * `Panel: TabPanel`); `null` when it's an inline arrow with no
+ * separately-declared Props type to point at.
  */
-function findSlots(sourceFile, componentName) {
-  const slots = [];
-  ts.forEachChild(sourceFile, (node) => {
-    if (!ts.isExpressionStatement(node)) return;
-    const expr = node.expression;
-    if (
-      ts.isBinaryExpression(expr) &&
-      expr.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
-      ts.isPropertyAccessExpression(expr.left) &&
-      expr.left.expression.getText() === componentName &&
-      !NON_SLOT_STATICS.has(expr.left.name.text)
-    ) {
-      const name = expr.left.name.text;
-      const propsName = ts.isIdentifier(expr.right) ? findPropsNameForIdentifier(sourceFile, expr.right.text) : null;
-      slots.push({ name, propsName });
-    }
+function findSlots(sourceFile, decl) {
+  const attached = attachedSlots(decl.initializer);
+  return annotationSlotNames(decl.type).map((name) => {
+    let value = attached?.get(name);
+    if (value && isObjectAssignCall(value)) value = value.arguments[0];
+    const propsName = value && ts.isIdentifier(value) ? findPropsNameForIdentifier(sourceFile, value.text) : null;
+    return { name, propsName };
   });
-  return slots;
 }
 
 function generateComponentEntry(sourceFile, decl, defs) {
@@ -814,7 +806,7 @@ function generateComponentEntry(sourceFile, decl, defs) {
     import: MANUAL_IMPORT_OVERRIDES[decl.name] ?? `import { ${decl.name} } from '#toolcrib'`,
   };
 
-  const slots = findSlots(sourceFile, decl.name);
+  const slots = findSlots(sourceFile, decl);
   if (slots.length > 0) {
     entry.slots = slots.map((s) => s.name);
 
@@ -949,6 +941,7 @@ export function generateComponents() {
   for (const filePath of listSourceFiles(COMPONENTS_DIR)) {
     const sourceFile = parse(filePath);
     for (const decl of findComponentDeclarations(sourceFile)) {
+      checkSlotContract(sourceFile, decl);
       components.push(generateComponentEntry(sourceFile, decl, defs));
     }
   }

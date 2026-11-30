@@ -1,14 +1,5 @@
 'use client';
 
-/* eslint-disable react-hooks/rules-of-hooks -- RadioGroup.Option below is a real
-   component (the documented Component.Slot = (props) => {...} pattern this
-   repo's AGENTS.md manifest section describes for slot discovery), calling
-   useContext internally. The lint rule's naming heuristic only recognizes a
-   bare PascalCase identifier as a valid component name, not a
-   `RadioGroup.Option =` assignment target, so it misreads this as a plain
-   non-component function calling hooks illegally. Confirmed false positive,
-   not a real bug -- this renders and tests correctly today. Scoped to just
-   this one rule for this file; every other react-hooks rule still applies. */
 import React, { type ReactNode, createContext, useContext, useState } from 'react';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { useFieldsetDisabled } from '../Fieldset/FieldsetContext';
@@ -91,15 +82,7 @@ export interface RadioGroupOptionProps extends DataAttributes {
   helperText?: ReactNode;
 }
 
-/**
- * @manifest Single-select radio control bound to Form context, data-driven or compositional
- * @manifestCategory Form Controls
- * @manifestStates default, focused, disabled, invalid
- * @manifestGuarantees form-contract
- */
-export const RadioGroup: React.FC<RadioGroupProps> & {
-  Option: React.FC<RadioGroupOptionProps>;
-} = ({
+const RadioGroupRoot: React.FC<RadioGroupProps> = ({
   name: propName,
   value: externalValue,
   defaultValue,
@@ -234,7 +217,7 @@ export const RadioGroup: React.FC<RadioGroupProps> & {
   );
 };
 
-RadioGroup.Option = ({ value, label, disabled: optionDisabled, helperText, ...rest }) => {
+const RadioGroupOption: React.FC<RadioGroupOptionProps> = ({ value, label, disabled: optionDisabled, helperText, ...rest }) => {
   const ctx = useContext(RadioGroupContext);
   if (!ctx) {
     throw new Error('RadioGroup.Option must be used within a RadioGroup component');
@@ -329,3 +312,15 @@ RadioGroup.Option = ({ value, label, disabled: optionDisabled, helperText, ...re
     </label>
   );
 };
+
+/**
+ * @manifest Single-select radio control bound to Form context, data-driven or compositional
+ * @manifestCategory Form Controls
+ * @manifestStates default, focused, disabled, invalid
+ * @manifestGuarantees form-contract
+ */
+export const RadioGroup: React.FC<RadioGroupProps> & {
+  Option: React.FC<RadioGroupOptionProps>;
+} = /* @__PURE__ */ Object.assign(RadioGroupRoot, {
+  Option: RadioGroupOption,
+});

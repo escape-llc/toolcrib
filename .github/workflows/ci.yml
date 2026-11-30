@@ -144,6 +144,14 @@ jobs:
       - name: Check for private-folder references
         run: npm run lint-private-refs
 
+      # Builds `import '#toolcrib'` and `import { Button }` through the barrel
+      # and fails above a size budget: catches a module-scope side effect
+      # (a `Card.Header = ...` assignment, an unannotated `Object.assign`)
+      # that stops an unused component tree-shaking (#1033). See
+      # scripts/test-bundle-size.js for how to raise a budget deliberately.
+      - name: Check barrel bundle size
+        run: npm run test-bundle-size
+
       - name: Install CLI dependencies
         run: npm ci
         working-directory: cli

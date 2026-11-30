@@ -37,14 +37,14 @@ export interface CardSimpleProps extends Omit<CardProps, 'children' | 'title'> {
  * @manifest Token-saving shorthand for simple cards without slot composition
  * @manifestCategory Containers
  */
-export const CardSimple: React.FC<CardSimpleProps> = ({
+export const CardSimple: React.FC<CardSimpleProps> = /* @__PURE__ */ Object.assign(({
   title,
   subtitle,
   footer,
   actions,
   children,
   ...cardProps
-}) => (
+}: CardSimpleProps) => (
   <Card {...cardProps}>
     {(title || subtitle) && (
       <Card.Header>
@@ -77,6 +77,4 @@ export const CardSimple: React.FC<CardSimpleProps> = ({
       </Card.Footer>
     )}
   </Card>
-);
-
-CardSimple.displayName = 'CardSimple';
+), { displayName: 'CardSimple' });
