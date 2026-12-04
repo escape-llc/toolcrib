@@ -16,7 +16,7 @@ Goal: no self-affirming tests. A test proves something only if its expected answ
 2. Test author writes tests from the proposal alone and **shows they fail for the right reason** (the missing behaviour, not a setup error). It reports each test with the source of its expected value, and any API choices it had to make (names, fields, signatures). Designing the API in tests is fine.
 3. Arbiter reviews the tests: are the expected values from outside the code? Are the API choices acceptable? Resolve ambiguities the test author flagged *before* the implementer starts, and put the resolution in the implementer's brief.
 4. Implementer makes them pass without editing any test (including helpers and fixtures). If it thinks a test is wrong, it stops and reports its **proof**.
-5. Arbiter merges after the full checks, then moves the proposal text into the as-built doc. In this repo the full checks are `npx tsc`, `npm run lint`, `npm test`, `cd cli && npm test` when `cli/` is touched, the `check-*` generators (`node scripts/build-engine.js check --all`), and the Playwright e2e suite.
+5. Arbiter merges after the full checks, then moves the proposal text into the as-built doc. In this repo the full checks are `npx tsc`, `npm run lint`, `npm test`, `cd cli && npm test` when `cli/` is touched, `cd mcp && npm test` when `mcp/` is touched, the `check-*` generators (`node scripts/build-engine.js check --all`), and the Playwright e2e suite.
 
 ## Existing code
 Gets tests from a non-author, written from the as-built doc and the exported interface, never the implementation. A failing test there is a finding: keep it failing, report the counterexample, and fix the code (or the doc) through the normal flow.
