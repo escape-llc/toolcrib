@@ -45,7 +45,7 @@ First compiled 2026-12-04 from four read-only scans, one per area. Coverage was 
 | T30 | `themePersistence.ts` `isThemeSnapshotLike` | True only when `schemaVersion===1` and every nested field is a non-null object | Type-guard soundness | law for `schemaVersion` only | |
 | T31 | `readThemeSnapshotFromFile` | Always settles; rejects only with the documented errors; never resolves unvalidated | Totality; RFC 8259 | law | |
 | T32 | snapshot capture/apply, download/read | export→import is the identity; apply(capture(s))=s; applying {} changes nothing | Round-trip | example (one fixed state) | #1080 |
-| T33 | `serverThemeCSS.ts` sanitizer | No output declaration has a name outside `^--[\w-]+$` or a value containing `< > { } ;` | CSS Syntax 3; HTML `<style>` raw-text end tag | example (2 hostile fixtures) | #1081 |
+| T33 | `serverThemeCSS.ts` sanitizer | No output declaration has a name outside `^--[\w-]+$` or a value containing `< > { } ;` | CSS Syntax 3; HTML `<style>` raw-text end tag | law (`serverThemeCSS.law.property.test.ts`: hostile strings in every parameter and slice-state leaf, plus a consumer slice). The name/value rule applies to `rootVariablesCSS`; every output field is checked for `<`, `</style` and brace balance. CSS escapes (`\3c `) are out of scope | #1081 |
 | T34 | `responsive.ts` | `:root` first, then `@media (min-width)` blocks ascending; no empty block; breakpoints strictly increasing | CSS Cascade 4; Media Queries 4 | example | |
 | T35 | `animation.tsx` easings | cubic-bezier x control points in [0,1] | CSS Easing Functions 1 | none | |
 | T36 | `interactionStyles.ts` | The focus ring is visible and ≥3:1 against adjacent colors | WCAG 2.4.7, 1.4.11 | none (tests are string matches) | |
@@ -163,3 +163,4 @@ These tests or comments state what the code does, with no outside source. Under 
 ## Open questions for the owner
 - **X21:** match `$ref`s exactly, or accept the over-inclusion?
 - **T22:** verify the chart palette's ΔE/CVD claim, or drop it from the docs?
+- **T33 follow-up:** `computeServerThemeCSS` throws a TypeError on an unknown `harmonyMode`. Safe for T33 (no output), but should a bad parameter fall back to a default instead of crashing SSR? If yes, that becomes a new law.
