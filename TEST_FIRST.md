@@ -37,7 +37,7 @@ Owner rulings; specification section numbers (WAI-ARIA, WCAG, CSS); real capture
 - Moving a proposal section into the as-built doc breaks tests that cite it: the test author repoints the citations.
 - Prefer a positive witness over an inference from absence (e.g. a "refused" marker carried through the API contract, not "no 'reached' flag means refused").
 - Before every push, run the full suite *and* the end-to-end drivers on a quiet machine; parallel jobs cause false failures, so rerun a failure alone before believing it.
-- Keep a register of laws (per area: the mathematical object, each law, its source outside the code, and whether a test checks it as a law or only by example); untested laws become backlog items.
+- Keep a register of laws (`LAWS.md`; per area: the mathematical object, each law, its source outside the code, and whether a test checks it as a law or only by example); untested laws become backlog items.
 
 ## Briefing agents
 Every brief names: the worktree and branch; the proposal/doc sections; for an implementer, the exact test files it must pass and that it may not edit them; the checks to run; "dispute only with proof"; commit and push rules. Test authors get the proposal, not the diff.
