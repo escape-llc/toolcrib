@@ -182,10 +182,16 @@ export interface SplitterPanelProps extends DataAttributes {
   squareCorners?: 'auto' | 'top' | 'bottom' | 'left' | 'right' | 'none';
 }
 
+const DEFAULT_INITIAL_SPLIT = 70;
+
+/** Clamps a split percentage into [minSize, 100 - minSize]. ±Infinity clamps to the nearest bound; NaN must be filtered by the caller. */
+const clampSplit = (value: number, minSize: number): number =>
+  Math.max(minSize, Math.min(100 - minSize, value));
+
 const SplitterRoot: React.FC<SplitterProps> = ({
   id: propId,
   orientation = 'vertical',
-  initialSplit = 70,
+  initialSplit = DEFAULT_INITIAL_SPLIT,
   minSize = 15,
   children,
   ...rest
@@ -216,10 +222,14 @@ const SplitterRoot: React.FC<SplitterProps> = ({
     );
   }
 
-  const [split, setSplit] = useState<number>(initialSplit);
+  const resolvedInitialSplit = clampSplit(
+    Number.isNaN(initialSplit) ? DEFAULT_INITIAL_SPLIT : initialSplit,
+    minSize
+  );
+  const [split, setSplit] = useState<number>(resolvedInitialSplit);
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  const latestSplitRef = useRef<number>(initialSplit);
+  const latestSplitRef = useRef<number>(resolvedInitialSplit);
 
   const isVertical = orientation === 'vertical'; // vertical split = top/bottom panels
 
@@ -241,7 +251,9 @@ const SplitterRoot: React.FC<SplitterProps> = ({
   // pointer listeners mid-drag).
   const commitSplit = useCallback(
     (value: number, fromBus = false) => {
-      const clamped = Math.max(minSize, Math.min(100 - minSize, value));
+      // NaN carries no position: keep the current split.
+      if (Number.isNaN(value)) return;
+      const clamped = clampSplit(value, minSize);
       latestSplitRef.current = clamped;
       setSplit(clamped);
       if (!fromBus) {
@@ -335,7 +347,9 @@ const SplitterRoot: React.FC<SplitterProps> = ({
         newPercentage = (offset / rect.width) * 100;
       }
 
-      const clamped = Math.max(minSize, Math.min(100 - minSize, newPercentage));
+      // Degenerate container rect (0/0 etc.): keep the current split.
+      if (!Number.isFinite(newPercentage)) return;
+      const clamped = clampSplit(newPercentage, minSize);
       // setSplit directly, not commitSplit -- this fires on every
       // mousemove tick during a drag, and broadcasting each one over
       // aiBus would flood it. The final position still gets announced,
@@ -478,7 +492,7 @@ const SplitterRoot: React.FC<SplitterProps> = ({
         tabIndex={0}
         onMouseDown={onHandleDown}
         onPointerDown={onHandleDown}
-        onDoubleClick={() => commitSplit(initialSplit)}
+        onDoubleClick={() => commitSplit(resolvedInitialSplit)}
         onKeyDown={e => {
           const step = e.shiftKey ? 10 : 2;
           const forwardKey = isVertical ? 'ArrowDown' : 'ArrowRight';
