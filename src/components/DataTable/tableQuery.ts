@@ -34,13 +34,15 @@ export function compareValues(valA: unknown, valB: unknown, direction: 'asc' | '
   // allows to produce unstable, engine-dependent ordering for. Checking
   // both-nullish first (treating `null` and `undefined` as equivalent
   // "absent" values, order-independent) closes the gap.
-  if (valA == null && valB == null) return 0;
-  if (valA == null) return 1;
-  if (valB == null) return -1;
+  // NaN is "absent" too, whatever the other side's type (a present string
+  // included), and is decided here, before any direction flip, so it
+  // sorts last in both directions and stays transitive across mixed types.
+  const absentA = valA == null || (typeof valA === 'number' && Number.isNaN(valA));
+  const absentB = valB == null || (typeof valB === 'number' && Number.isNaN(valB));
+  if (absentA && absentB) return 0;
+  if (absentA) return 1;
+  if (absentB) return -1;
   if (typeof valA === 'number' && typeof valB === 'number') {
-    if (Number.isNaN(valA) && Number.isNaN(valB)) return 0;
-    if (Number.isNaN(valA)) return 1;
-    if (Number.isNaN(valB)) return -1;
     return direction === 'asc' ? valA - valB : valB - valA;
   }
   const strA = String(valA).toLowerCase();
