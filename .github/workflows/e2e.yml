@@ -213,6 +213,18 @@ jobs:
   # make a WebKit failure turn the Chromium check red too, since `needs`
   # can't be filtered by matrix value. So this waits for all shards, then
   # reads this run's own jobs and judges only its browser's.
+  #
+  # The jobs API is a snapshot that can lag `needs` (#1110). On PR #1108 the
+  # gate read a shard that had completed successfully 5s earlier as `null`
+  # (attempt 1), and on the gate-only re-run it listed 4 of the 5 shards
+  # (attempt 2); every shard had passed both times. So the verdict comes from
+  # `needs` whenever it can: `e2e-shard`'s result is `success` only if every
+  # shard of every browser succeeded, which settles this browser without the
+  # API. Only when some shard failed does the gate need the API, to tell
+  # whose; then it polls until it sees all of its own shards completed, with a
+  # time limit, before judging. A missing, skipped or cancelled shard still
+  # fails the gate: `needs` is not `success` then, and the API count or
+  # conclusion check catches it.
   e2e:
     name: e2e (${{ matrix.browser }})
     needs: [changes, e2e-shard]
@@ -230,6 +242,7 @@ jobs:
           BROWSER: ${{ matrix.browser }}
           RUN: ${{ needs.changes.outputs.run }}
           CHANGES_RESULT: ${{ needs.changes.result }}
+          SHARDS_RESULT: ${{ needs.e2e-shard.result }}
         run: |
           # A failed `changes` job leaves RUN empty; that must not read as "skip".
           if [ "$CHANGES_RESULT" != "success" ]; then
@@ -240,16 +253,29 @@ jobs:
             echo "no browser-visible file changed; the shards were skipped"
             exit 0
           fi
-          jobs=$(gh api --paginate "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/jobs?filter=latest" \
-            --jq ".jobs[] | select(.name | startswith(\"e2e shard ($BROWSER \")) | \"\(.conclusion)\t\(.name)\"")
-          echo "$jobs"
+          if [ "$SHARDS_RESULT" = "success" ]; then
+            echo "every shard of every browser succeeded"
+            exit 0
+          fi
+          echo "some shard did not succeed ($SHARDS_RESULT); checking the $BROWSER shards"
           expected=5 # the legs in e2e-shard's matrix
-          found=$(echo "$jobs" | grep -c . || true)
+          for try in $(seq 1 12); do
+            jobs=$(gh api --paginate "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/jobs?filter=latest" \
+              --jq ".jobs[] | select(.name | startswith(\"e2e shard ($BROWSER \")) | \"\(.status)\t\(.conclusion)\t\(.name)\"")
+            found=$(echo "$jobs" | grep -c . || true)
+            done_count=$(echo "$jobs" | cut -f1 | grep -c '^completed$' || true)
+            if [ "$found" -eq "$expected" ] && [ "$done_count" -eq "$expected" ]; then
+              break
+            fi
+            echo "try $try: $found of $expected $BROWSER shards listed, $done_count completed; waiting"
+            sleep 10
+          done
+          echo "$jobs"
           if [ "$found" -ne "$expected" ]; then
             echo "::error::expected $expected $BROWSER shards, found $found"
             exit 1
           fi
-          if echo "$jobs" | grep -v '^success'; then
+          if echo "$jobs" | cut -f2 | grep -v '^success$'; then
             echo "::error::a $BROWSER shard did not succeed"
             exit 1
           fi
