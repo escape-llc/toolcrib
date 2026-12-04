@@ -10,6 +10,7 @@ import {
 } from '../theme/hsv';
 import { generateHarmonyPalette, type HarmonyMode } from '../theme/harmonies';
 import { defaultParameters } from '../theme/serverThemeCSS';
+import { mixedDouble } from './testUtils/hsvArb';
 
 // axe-core 4.14 reading real pixels showed the palette's "4.5:1" secondary
 // text measuring 4.42:1 on screen: hsvToCSS rounds saturation/lightness to
@@ -17,7 +18,9 @@ import { defaultParameters } from '../theme/serverThemeCSS';
 // placed exactly on the boundary can land under it. These pin the
 // guarantee on the colors as rendered.
 
-const finiteDouble = (min: number, max: number) => fc.double({ min, max, noNaN: true, noDefaultInfinity: true });
+// Uniform-plus-edges, not bare fc.double: see testUtils/hsvArb.ts (issue #1106).
+const finiteDouble = mixedDouble;
+fc.configureGlobal({ seed: 20261204 });
 const hsv = fc.record({ h: finiteDouble(0, 360), s: finiteDouble(0, 100), v: finiteDouble(0, 100) });
 
 describe('quantizeToCSS', () => {

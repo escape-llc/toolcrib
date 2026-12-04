@@ -3,6 +3,7 @@ import fc from 'fast-check';
 import { getRenderedContrastRatio, type HSVColor } from '../theme/hsv';
 import { generateHarmonyPalette, generateMonochromaticSubTheme, type HarmonyMode } from '../theme/harmonies';
 import { defaultParameters } from '../theme/serverThemeCSS';
+import { mixedDouble } from './testUtils/hsvArb';
 
 // LAWS.md T20 (issue #1079): every subtheme from generateMonochromaticSubTheme
 // has `main` at >= 3:1 against the palette's bgSurface, and `onMain` at >= 4.5:1
@@ -14,7 +15,8 @@ import { defaultParameters } from '../theme/serverThemeCSS';
 // that file is about the palette's text roles; this one is about the solid
 // `main` fill and the content painted on it.
 
-const finiteDouble = (min: number, max: number) => fc.double({ min, max, noNaN: true, noDefaultInfinity: true });
+// Uniform-plus-edges, not bare fc.double: see testUtils/hsvArb.ts (issue #1106).
+const finiteDouble = mixedDouble;
 const modes: HarmonyMode[] = ['monochromatic', 'analogous', 'split-complementary', 'triadic', 'tetradic'];
 const base: fc.Arbitrary<HSVColor> = fc.record({ h: finiteDouble(0, 360), s: finiteDouble(20, 100), v: finiteDouble(30, 100) });
 const SEED = 20261204;
