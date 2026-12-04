@@ -100,7 +100,7 @@ Date math (Calendar, DatePicker, TimeField) and NumberField/Slider clamping are 
 | C09 | `useTableSelection.ts` toggle | Toggle twice is the identity; single mode gives {k}; survives page changes | Set algebra; WAI-ARIA APG multi-select | example | |
 | C10 | `handleRowSelectClick` | Shift-range is symmetric, contains both ends, leaves other pages' keys alone; Ctrl/Meta toggles; plain click replaces | WAI-ARIA APG Listbox multi-select | example (one forward range) | #1085 |
 | C11 | select-all state | all ⇔ page ⊆ selected (non-empty); some ⇔ overlap ∧ ¬all; exclusive and exhaustive | HTML checkbox indeterminate; APG Checkbox (mixed) | example | |
-| C12 | `Splitter.tsx` `commitSplit` | Split in [min,100−min] for any input incl. NaN, ±Infinity and bus events; panels sum to 100; clamp idempotent | APG Window Splitter; clamp | example | #1086 |
+| C12 | `Splitter.tsx` `commitSplit` | Split in [min,100−min] for any input incl. NaN, ±Infinity and bus events; panels sum to 100; clamp idempotent | APG Window Splitter; clamp | law (`splitterClamp.law.property.test.tsx`; found unclamped `initialSplit`, NaN via bus and 0x0-rect drags, fixed: NaN is ignored, `initialSplit` NaN uses its documented default) | #1086 |
 | C13 | Splitter keyboard | Arrows move along the axis; Home→min, End→max; `aria-valuenow` is the rounded split (Enter is optional in APG) | APG Window Splitter | example | |
 | C14 | `useTableColumnResize.ts` | Width ≥ minWidth after any drag or key sequence | APG Window Splitter (separator) | example | |
 | C15 | Carousel dots | Index wraps mod n with loop, saturates without; Home/End | APG Tabs; modular arithmetic | example | |
