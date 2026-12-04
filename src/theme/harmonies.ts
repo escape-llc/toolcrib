@@ -6,6 +6,7 @@ import {
   applyDarkenLighten,
   hsvToCSS,
   ensureRenderedWCAGContrast,
+  getRenderedContrastRatio,
   mixHSVInSRGB,
   pickReadableTextColor,
 } from './hsv';
@@ -130,12 +131,26 @@ export function generateMonochromaticSubTheme(
 
   // Monochromatic main shade
   const rawMain: HSVColor = normalizeHSV({ h: anchorHue, s: carriedS, v: carriedV });
-  const main = ensureRenderedWCAGContrast(rawMain, bgSurface, 3.0, isDarkMode);
+  let main = ensureRenderedWCAGContrast(rawMain, bgSurface, 3.0, isDarkMode);
   // Readable text/icon color for content filled directly on top of `main`
   // (e.g. a solid badge) — not run through ensureWCAGContrast, since that
   // preserves anchorHue while nudging V/S, which is the wrong tool for
   // "pick black or white for a fill that's already fixed."
-  const onMain = pickReadableTextColor(main);
+  //
+  // On a mid-luminance `main` neither black nor white reaches 4.5:1 as
+  // rendered (pickReadableTextColor only guarantees ~4.58:1 in exact HSV, and
+  // CSS rounding can cost a hair). So move `main` itself, keeping its hue, just
+  // far enough in the theme's own direction (darker in light mode, lighter in
+  // dark mode) that the matching extreme reaches 4.5:1. Moving away from
+  // bgSurface only raises `main`'s own 3:1 contrast against it.
+  const white: HSVColor = { h: 0, s: 0, v: 100 };
+  const black: HSVColor = { h: 0, s: 0, v: 0 };
+  const bestOnMain = (m: HSVColor) =>
+    getRenderedContrastRatio(white, m) >= getRenderedContrastRatio(black, m) ? white : black;
+  if (getRenderedContrastRatio(bestOnMain(main), main) < 4.5) {
+    main = ensureRenderedWCAGContrast(main, isDarkMode ? black : white, 4.5, isDarkMode);
+  }
+  const onMain = bestOnMain(main);
 
   // Monochromatic high-contrast text shade (WCAG AA 4.5:1 / AAA 7.0:1 compliant)
   const rawText: HSVColor = isDarkMode
