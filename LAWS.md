@@ -122,7 +122,7 @@ Date math (Calendar, DatePicker, TimeField) and NumberField/Slider clamping are 
 | ID | Object | Law | Source outside the code | Coverage | Backlog |
 |---|---|---|---|---|---|
 | X01 | `cli/src/lib/patches.js` `joinPatchPath` | No `\`, no leading `./`, no empty segments; idempotent | git diff headers; owner ruling (AGENTS.md "Distribution & path handling") | example | |
-| X02 | `buildPatch` | Applying the patch to a gives b; reversing gives a; deletion and new-file cases | git unified diff / `git apply` | example | #1088 |
+| X02 | `buildPatch` | Applying the patch to a gives b; reversing gives a; deletion and new-file cases | git unified diff / `git apply` | law (`cli/test/patchRoundTrip.law.test.js`: ~415 seeded pairs through real `git apply` / `-R`; pairs equal after line-ending normalization are excluded and checked to give null) | #1088 |
 | X03 | `normalize` | Idempotent; equal after normalizing means no patch | Idempotence; CRLF ruling | example | |
 | X04 | `fences.js` | extract(upsert(…)) returns what was written; upsert idempotent; bytes outside the fence untouched; ids and styles isolated | Owner ruling ("Managed fence blocks") | example | |
 | X05 | `fences.js` | A fence is found the same after `\n`→`\r\n`; upsert doesn't duplicate it | CRLF ruling | example | |
