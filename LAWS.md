@@ -32,7 +32,7 @@ First compiled 2026-12-04 from four read-only scans, one per area. Coverage was 
 | T17 | `mixHSVInSRGB` | 100% = a, 0% = b; linear in gamma-encoded channels | CSS Color 5 `color-mix()` in srgb | law for endpoints only | |
 | T18 | `generateHarmonyPalette` | Text roles ≥4.5:1 on `bgContainer` and on a 12% tint over `bgSurface`, both modes, every harmony | WCAG 1.4.3 | law (base s≥20, v≥30 only) | |
 | T19 | `generateMonochromaticSubTheme` | Subtheme text ≥4.5:1 on surface, bg, container and hover tint | WCAG 1.4.3 | law | |
-| T20 | `generateMonochromaticSubTheme` | `main` ≥3:1 against `bgSurface`; `onMain` ≥4.5:1 on `main` (promised in JSDoc) | WCAG 1.4.11, 1.4.3 | none | #1079 |
+| T20 | `generateMonochromaticSubTheme` | `main` ≥3:1 against `bgSurface`; `onMain` ≥4.5:1 on `main` (promised in JSDoc) | WCAG 1.4.11, 1.4.3 | law (`subthemeContrast.property.test.ts`, rendered colors, both modes, every harmony, arbitrary anchors and the palette's semantic subthemes). Its first run found light-mode `success`/`warning` `onMain` at 4.47–4.499:1; fixed in #1079 | #1079 |
 | T21 | `generateHarmonyPalette` | Hue geometry per harmony (triadic ±120, tetradic 90/180/270, split-complementary 180±spread) | Classical color-wheel convention (weak source) | example (analogous, triadic) | |
 | T22 | `CHART_SERIES_*` | 8 distinct slots; adjacent pairs ΔE≥8 under CVD simulation and ≥15 normally, both modes | CIE ΔE; Machado 2009 CVD model | example (distinct); none for ΔE (claim unverified) | |
 | T23 | `zIndex.ts` `Z_INDEX` | Strict total order BASE<…<TOAST, integers | CSS `z-index` is an integer; layering design | example (whole chain enumerated) | |
