@@ -34,7 +34,7 @@ First compiled 2026-12-04 from four read-only scans, one per area. Coverage was 
 | T19 | `generateMonochromaticSubTheme` | Subtheme text ≥4.5:1 on surface, bg, container and hover tint | WCAG 1.4.3 | law | |
 | T20 | `generateMonochromaticSubTheme` | `main` ≥3:1 against `bgSurface`; `onMain` ≥4.5:1 on `main` (promised in JSDoc) | WCAG 1.4.11, 1.4.3 | law (`subthemeContrast.property.test.ts`, rendered colors, both modes, every harmony, arbitrary anchors and the palette's semantic subthemes). Its first run found light-mode `success`/`warning` `onMain` at 4.47–4.499:1; fixed in #1079 | #1079 |
 | T21 | `generateHarmonyPalette` | Hue geometry per harmony (triadic ±120, tetradic 90/180/270, split-complementary 180±spread) | Classical color-wheel convention (weak source) | example (analogous, triadic) | |
-| T22 | `CHART_SERIES_*` | 8 distinct slots; adjacent pairs ΔE≥8 under CVD simulation and ≥15 normally, both modes | CIE ΔE; Machado 2009 CVD model | example (distinct); none for ΔE (claim unverified) | |
+| T22 | `CHART_SERIES_*` | 8 distinct slots; adjacent pairs OKLab ΔE×100 ≥8 under protan/deutan simulation and ≥15 normally, both modes | OKLab (Ottosson 2020); Machado 2009 CVD model; the dataviz color-formula method the claim was taken from (its validator passes toolcrib's hexes: CVD 9.1/8.4, normal 19.6/19.3; light tritan 5.8 is reported, not gated) | example (distinct); none for ΔE | #1099 |
 | T23 | `zIndex.ts` `Z_INDEX` | Strict total order BASE<…<TOAST, integers | CSS `z-index` is an integer; layering design | example (whole chain enumerated) | |
 | T24 | `zIndexStack.tsx` | Concurrent registrations in a tier get distinct depths; the lowest free depth is reused | Allocator invariant (model-based) | example (6 scenarios) | |
 | T25 | `animation.tsx` | fast ≤ normal ≤ slow for every preset and speed; each ≥ its floor | Monotonicity | example | |
@@ -49,6 +49,7 @@ First compiled 2026-12-04 from four read-only scans, one per area. Coverage was 
 | T34 | `responsive.ts` | `:root` first, then `@media (min-width)` blocks ascending; no empty block; breakpoints strictly increasing | CSS Cascade 4; Media Queries 4 | example | |
 | T35 | `animation.tsx` easings | cubic-bezier x control points in [0,1] | CSS Easing Functions 1 | none | |
 | T36 | `interactionStyles.ts` | The focus ring is visible and ≥3:1 against adjacent colors | WCAG 2.4.7, 1.4.11 | none (tests are string matches) | |
+| T37 | `generateHarmonyPalette`, `computeServerThemeCSS` | A `harmonyMode` outside the union never throws; output equals that for `defaultParameters.harmonyMode` | **Owner ruling 2026-12-04**, for this parameter only: not a general fall-back-on-bad-input rule. The owner dislikes hard-coded defaults, so the fallback names the existing `defaultParameters` instead of a new literal | none. **Finding** (T33 test): throws a TypeError, failing the SSR render | #1098 |
 
 ## Event bus, observer, Form, Toast
 
@@ -140,7 +141,7 @@ Date math (Calendar, DatePicker, TimeField) and NumberField/Slider clamping are 
 | X18 | `compatibility.js` | No warning iff known; unknown falls back to the newest parser; never throws | Total function | example | |
 | X19 | `manifestIndex.js` | Categories sorted and unique; results bounded by `limit` and sorted by score | Ordering | example | |
 | X20 | `coreDoc.js` | The sections concatenate back to the document | Partition | none | |
-| X21 | `manifestSplit.js` `splitByCategory` | The `$defs` set is exactly the `$ref` closure of the category's components | JSON Schema `$ref`; reachability | example. **Finding:** it matches definition names as words in the text, not `$ref`s, so it over-includes | |
+| X21 | `manifestSplit.js` `splitByCategory` | The `$defs` set is exactly the closure of defs named as a type identifier in a `type` field, starting from the category's components (props, slot props) and continuing through included defs. The manifest has no `$ref`s; components name defs inside TS type strings | Reachability; owner ruling 2026-12-04 (fix it) | example. **Finding:** it matches definition names as words anywhere in the JSON, descriptions included, so it over-includes | #1100 |
 | X22 | `lineMerge.js` | merge(b,o,o)=o, merge(b,b,t)=t, merge(b,o,b)=o; JS engine ≡ `git merge-file` | diff3 / `git merge-file` | law (differential, fixture table) | |
 | X23 | `PendingChanges.writeAll`, `patchFallback.js` | Every resolved target stays inside the root | POSIX path semantics | example; none for `writeAll`'s guard | |
 | X24 | `lintConfig.js` | Wiring twice equals wiring once; consumer severity kept; `RULE_NAMES` = the rule files | RFC 8259; owner ruling | law for names; example for idempotence | |
@@ -161,6 +162,4 @@ These tests or comments state what the code does, with no outside source. Under 
 - `build-graph.json` `reason` strings, fence banner text, fingerprint history comments, patch file numbering, MCP search-score comments.
 
 ## Open questions for the owner
-- **X21:** match `$ref`s exactly, or accept the over-inclusion?
-- **T22:** verify the chart palette's ΔE/CVD claim, or drop it from the docs?
-- **T33 follow-up:** `computeServerThemeCSS` throws a TypeError on an unknown `harmonyMode`. Safe for T33 (no output), but should a bad parameter fall back to a default instead of crashing SSR? If yes, that becomes a new law.
+None open. Settled 2026-12-04: X21 (fix it), T22 (test it, the claim had a source), and the unknown-`harmonyMode` crash (fall back, recorded as T37).
