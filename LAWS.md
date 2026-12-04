@@ -26,7 +26,7 @@ First compiled 2026-12-04 from four read-only scans, one per area. Coverage was 
 | T11 | `ensureWCAGContrast` | Result reaches `minRatio` (realistic background, matching direction) | WCAG 2.1 SC 1.4.3, 1.4.11 | law | |
 | T12 | `ensureWCAGContrast` | When the target can't be met, the result is the true extreme in the requested direction | Monotonicity (T05); bisection correctness | law | |
 | T13 | `ensureWCAGContrast` | An already-compliant color comes back unchanged; hue is always preserved | Fixed point | law for fixed point; none for hue | |
-| T14 | `pickReadableTextColor` | For every background, ≥4.5:1 (worst case ≈4.58 at Y≈0.179), and the better of black/white | WCAG 1.4.3 | example (coarse grid; all 2^24 is cheap) | #1078 |
+| T14 | `pickReadableTextColor` | For every background, ≥4.5:1 (worst case ≈4.58 at Y≈0.179), and the better of black/white | WCAG 1.4.3 | law (exhaustive over all 2^24 sRGB colors, `readableTextColor.law.test.ts`) | #1078 |
 | T15 | `quantizeToCSS` | Idempotent; stays in range | Idempotence of rounding; CSS Color 4 | law (`renderedContrast.property.test.ts`) | |
 | T16 | `ensureRenderedWCAGContrast` | Rendered ratio (after CSS + 8-bit rounding) ≥ min; the array-of-backgrounds overload holds for every background | WCAG 1.4.3 on rendered pixels | law for one background; none for the array overload | |
 | T17 | `mixHSVInSRGB` | 100% = a, 0% = b; linear in gamma-encoded channels | CSS Color 5 `color-mix()` in srgb | law for endpoints only | |
