@@ -108,7 +108,7 @@ Date math (Calendar, DatePicker, TimeField) and NumberField/Slider clamping are 
 | C17 | Tree, Filmstrip, Stepper roving focus | Ends saturate; Home/End; disabled skipped; type-ahead cycles; Tree Right/Left per APG | APG Tree View, Tabs | example | |
 | C18 | `useTableKeyboardNav.ts` | Arrows saturate; Home/End; focus clamped when rows/columns shrink | APG Grid | example (Ctrl+Home/End unverified) | |
 | C19 | `Stepper.tsx` `goTo` | Index clamped; nothing past the reachable prefix; disabled never a target | Clamp; prefix | example | |
-| C20 | `Meter.tsx` | Value clamped to [min,max]; low ≤ high; region distance 0/1/2 | HTML §4.10.14 `<meter>` | example (one value per case) | #1087 |
+| C20 | `Meter.tsx` | Value clamped to [min,max]; low ≤ high; region distance 0/1/2 | HTML §4.10.14 `<meter>` | law (`meter.law.test.tsx`, exhaustive grid, 12,348 cases; found the optimum point was not clamped into [min,max], fixed) | #1087 |
 | C21 | Progress, VuMeter, Rating | Clamped, idempotent, monotone; star fractions sum to min(value,n) | HTML `<progress>`; clamp | example / unverified | |
 | C22 | `blockCache.ts`, virtualization window | Blocks cover exactly the window's rows; evictions never drop a kept block; window ⊆ [0,total] | Interval cover | example | |
 | C23 | `csvExport.ts` `columnsToCsv` | An RFC 4180 parser returns the original cells (except the formula guard); CRLF line ends | RFC 4180 §2; OWASP CSV injection | example (quoting, CRLF, formula guard #951); none for round-trip | |
