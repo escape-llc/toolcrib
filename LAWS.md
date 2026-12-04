@@ -129,7 +129,7 @@ Date math (Calendar, DatePicker, TimeField) and NumberField/Slider clamping are 
 | X07 | `project.js` `readTextIfExists` | Returns the file as on disk, BOM included | BOM ruling | example (real `git apply` regression) | |
 | X08 | `readJsonIfExists`, `release.js` `stripBOM` | Same result with or without a leading BOM | RFC 8259 §8.1; BOM ruling | none (`project.js`); example (`release.js`) | |
 | X09 | `scripts/lib/zipPack.js` | Every stored entry name has no `\` and equals the relative path with `/` | ZIP APPNOTE 4.4.17; zip ruling | none (no test reads the built zip) | #1089 |
-| X10 | `cli/src/lib/zip.js` `assertSafeZipEntries` | Rejects iff absolute, drive-lettered, NUL, a `..` segment (either separator), or a symlink | ZIP APPNOTE 4.3.12, 4.4.15, 4.4.17; POSIX paths | example (6 names) | #1090 |
+| X10 | `cli/src/lib/zip.js` `assertSafeZipEntries` | Rejects iff absolute, drive-lettered, NUL, a `..` segment (either separator), or a symlink | ZIP APPNOTE 4.3.12, 4.4.15, 4.4.17; POSIX paths | law (`cli/test/zipSlipLaw.test.js`: seeded generation + exhaustive to length 4). "Drive-lettered" means `^[A-Za-z]:` at the start (so `C:foo` too); a mid-path `C:` segment is accepted (an invalid NTFS name, not traversal) | #1090 |
 | X11 | `version.js` `SEMVER_RE` | Accepts exactly the semver.org grammar | semver.org §2 | example. **Owner ruling 2026-12-04:** keep the current regex (accepts leading zeros, rejects `+build`) for now; a test may pin that behavior as ruled | |
 | X12 | `deps.js` | Compatible iff ranges intersect; symmetric | node-semver `intersects` | example | |
 | X13 | `graphEngine.js` | n ∈ affected(f) iff an input of n matches f; every output maps back to its node; path normalization idempotent | Inverse relation | example | |
