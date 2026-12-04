@@ -50,12 +50,15 @@ export function splitByCategory(manifest, validCategories, categorySlugs, descri
   const result = {};
   for (const category of validCategories) {
     const categoryComponents = manifest.components.filter((c) => c.category === category);
-    const categoryDefs = {};
+    // A Set, not a plain object: `in` on a plain object also matches inherited
+    // Object.prototype keys (`toString`, `constructor`, ...), which a def may
+    // legitimately be named. Membership must be own-only, like `defs` itself.
+    const categoryDefs = new Set();
     const queue = [];
     const visit = (typeString) => {
       for (const id of typeIdentifiers(typeString)) {
-        if (Object.prototype.hasOwnProperty.call(defs, id) && !(id in categoryDefs)) {
-          categoryDefs[id] = defs[id];
+        if (Object.prototype.hasOwnProperty.call(defs, id) && !categoryDefs.has(id)) {
+          categoryDefs.add(id);
           queue.push(id);
         }
       }
@@ -72,7 +75,7 @@ export function splitByCategory(manifest, validCategories, categorySlugs, descri
     }
     // Emit in the manifest's own $defs order, not discovery order, so output is stable.
     const orderedDefs = {};
-    for (const name of Object.keys(defs)) if (name in categoryDefs) orderedDefs[name] = defs[name];
+    for (const name of Object.keys(defs)) if (categoryDefs.has(name)) orderedDefs[name] = defs[name];
     result[categorySlugs[category]] = {
       $schema: schemaUrl,
       name: manifest.name,
