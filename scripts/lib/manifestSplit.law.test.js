@@ -16,8 +16,11 @@ import { splitByCategory } from './manifestSplit.js';
 
 const SCHEMA_URL = 'https://example.com/schema';
 
+// Arbiter ruling (PR #1107): text inside a quoted string literal ('..', "..",
+// `..`, with backslash escapes) is not a type identifier, so strip first.
 function tokens(typeString) {
-  return new Set(typeString.match(/[A-Za-z_$][\w$]*/g) ?? []);
+  const stripped = typeString.replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`/g, ' ');
+  return new Set(stripped.match(/[A-Za-z_$][\w$]*/g) ?? []);
 }
 
 function componentTypeStrings(component) {
@@ -139,6 +142,36 @@ describe('splitByCategory $defs closure law (LAWS.md X21)', () => {
       { Column: { v: { type: 'string' } }, ColumnGroup: { v: { type: 'string' } } },
     );
     expect(keys(run(m, ['A']))).toEqual(['ColumnGroup']);
+  });
+
+  it('does not treat text inside quoted string literals as a type identifier', () => {
+    const w = { Widget: { v: { type: 'string' } } };
+    for (const type of [`'Widget' | 'other'`, `"Widget" | "x"`, '`Widget` | `x`', `'it\\'s Widget' | 'o'`]) {
+      expect(keys(run(base([comp({ x: { type } })], w), ['A'])), type).toEqual([]);
+    }
+  });
+
+  it('includes a def named as an identifier alongside a string literal', () => {
+    const m = base([comp({ x: { type: `Widget | 'x'` } })], { Widget: { v: { type: 'string' } } });
+    expect(keys(run(m, ['A']))).toEqual(['Widget']);
+  });
+
+  it('treats a def named like an Object.prototype property as any other def', () => {
+    for (const name of ['toString', 'constructor', 'valueOf', 'hasOwnProperty']) {
+      const m = base(
+        [comp({ x: { type: `${name}[]` } })],
+        { [name]: { x: { type: 'Leaf' } }, Leaf: { v: { type: 'string' } } },
+      );
+      expect(keys(run(m, ['A'])), name).toEqual([name, 'Leaf'].sort());
+    }
+  });
+
+  it('does not include a prototype-named def that is not referenced', () => {
+    const m = base(
+      [comp({ x: { type: 'Mine' } })],
+      { Mine: { v: { type: 'string' } }, toString: { x: { type: 'Leaf' } }, Leaf: { v: { type: 'string' } } },
+    );
+    expect(keys(run(m, ['A']))).toEqual(['Mine']);
   });
 
   it('only counts components of the category itself', () => {
