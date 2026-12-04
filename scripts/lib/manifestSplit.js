@@ -15,19 +15,26 @@
  */
 
 /**
+ * Maximal identifier runs in a TS type string, ignoring quoted string
+ * literals (`'Widget' | "x"` names no type).
+ */
+function typeIdentifiers(typeString) {
+  const stripped = typeString.replace(/'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`/g, ' ');
+  return stripped.match(/[A-Za-z_$][\w$]*/g) ?? [];
+}
+
+/**
  * Filter a manifest's `components`/`$defs` down to one manifest-shaped
- * object per category. A `$defs` entry is included in a category's file if
- * its name appears anywhere (whole-word) in that category's own filtered
- * components' serialized JSON, OR transitively -- inside another `$defs`
- * entry ALREADY included for this category (one named type with a field
- * typed as a second named type). The transitive case was a real gap found
- * by a Gemini codebase audit (issue #435): the original single-pass version
- * only checked references from components directly, so a def referenced
- * only from inside another def's own body would be silently omitted --
- * shipping a per-category manifest split with a `$defs` reference that
- * doesn't actually resolve within that file. Iterates to a fixed point (at
- * most `Object.keys(defs).length` passes) rather than a single pass, so a
- * chain of any real depth resolves fully.
+ * object per category. A category's `$defs` set is exactly the transitive
+ * closure of defs named as a type identifier (exact name, outside quoted
+ * string literals) inside a `type` field: starting from the category's
+ * components (props' and slotProps' `type`) and continuing through the
+ * `type` fields of each included def's props. Names in descriptions or any
+ * other non-`type` text never cause inclusion (LAWS.md X21, #1100; the old
+ * version regex-matched the whole serialized JSON, descriptions included).
+ * The transitive case was a real gap found by a Gemini audit (#435): a def
+ * referenced only from inside another def must still be included. The walk
+ * uses a work queue and an included-set, so cycles terminate.
  *
  * @param {{name: string, version: string, components: any[], $defs?: Record<string, any>}} manifest
  * @param {string[]} validCategories
@@ -43,20 +50,32 @@ export function splitByCategory(manifest, validCategories, categorySlugs, descri
   const result = {};
   for (const category of validCategories) {
     const categoryComponents = manifest.components.filter((c) => c.category === category);
-    const categoryText = JSON.stringify(categoryComponents);
-    const categoryDefs = {};
-    let addedInLastPass = true;
-    while (addedInLastPass) {
-      addedInLastPass = false;
-      const searchText = categoryText + JSON.stringify(categoryDefs);
-      for (const [defName, defBody] of Object.entries(defs)) {
-        if (defName in categoryDefs) continue;
-        if (new RegExp(`\\b${defName}\\b`).test(searchText)) {
-          categoryDefs[defName] = defBody;
-          addedInLastPass = true;
+    // A Set, not a plain object: `in` on a plain object also matches inherited
+    // Object.prototype keys (`toString`, `constructor`, ...), which a def may
+    // legitimately be named. Membership must be own-only, like `defs` itself.
+    const categoryDefs = new Set();
+    const queue = [];
+    const visit = (typeString) => {
+      for (const id of typeIdentifiers(typeString)) {
+        if (Object.prototype.hasOwnProperty.call(defs, id) && !categoryDefs.has(id)) {
+          categoryDefs.add(id);
+          queue.push(id);
         }
       }
+    };
+    for (const c of categoryComponents) {
+      for (const p of Object.values(c.props ?? {})) if (typeof p?.type === 'string') visit(p.type);
+      for (const slot of Object.values(c.slotProps ?? {})) {
+        for (const p of Object.values(slot ?? {})) if (typeof p?.type === 'string') visit(p.type);
+      }
     }
+    while (queue.length > 0) {
+      const body = defs[queue.pop()];
+      for (const p of Object.values(body ?? {})) if (typeof p?.type === 'string') visit(p.type);
+    }
+    // Emit in the manifest's own $defs order, not discovery order, so output is stable.
+    const orderedDefs = {};
+    for (const name of Object.keys(defs)) if (categoryDefs.has(name)) orderedDefs[name] = defs[name];
     result[categorySlugs[category]] = {
       $schema: schemaUrl,
       name: manifest.name,
@@ -64,7 +83,7 @@ export function splitByCategory(manifest, validCategories, categorySlugs, descri
       description: describeCategory(category),
       category,
       components: categoryComponents,
-      ...(Object.keys(categoryDefs).length > 0 ? { $defs: categoryDefs } : {}),
+      ...(Object.keys(orderedDefs).length > 0 ? { $defs: orderedDefs } : {}),
     };
   }
   return result;
