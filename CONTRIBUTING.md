@@ -35,6 +35,9 @@ already required to follow:
   tests come from independent authors with expected answers from outside
   the code, an implementer never edits them, and disputes are settled on
   proof. Read in full before any change that adds or changes tests.
+- **[LAWS.md](LAWS.md)** — the register of laws `TEST_FIRST.md` asks
+  for: each law the code must obey, its source outside the code, and
+  whether a test checks it generally, by example, or not at all.
 - **[RELEASING.md](RELEASING.md)** — the full version-bump/tag/publish
   sequence, split out of `AGENTS.md` since it's invoked at exactly one
   specific, rare, maintainer-initiated moment. Read only when the
