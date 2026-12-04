@@ -3264,7 +3264,7 @@
         "max": {
           "type": "number",
           "default": "100",
-          "description": "Highest value of the range."
+          "description": "Highest value of the range. A `max` below `min` is treated as `min`."
         },
         "low": {
           "type": "number",
@@ -3279,7 +3279,7 @@
         "optimum": {
           "type": "number",
           "default": "the middle of the range",
-          "description": "The ideal value, which says which end of the range is good. Put it in the\nlow part (disk usage) and a high reading shows the error colour; put it in the high\npart (battery, strength) and a low reading does. Band colouring is off\nuntil at least one of `low`, `high` or `optimum` is set."
+          "description": "The ideal value, which says which end of the range is good. Put it in the\nlow part (disk usage) and a high reading shows the error colour; put it in the high\npart (battery, strength) and a low reading does. Band colouring is off\nuntil at least one of `low`, `high` or `optimum` is set.\nClamped into `min`..`max`."
         },
         "label": {
           "type": "string",

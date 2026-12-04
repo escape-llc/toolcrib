@@ -26,7 +26,7 @@ export interface MeterProps extends DataAttributes {
   value: number;
   /** Lowest value of the range. @default 0 */
   min?: number;
-  /** Highest value of the range. @default 100 */
+  /** Highest value of the range. A `max` below `min` is treated as `min`. @default 100 */
   max?: number;
   /**
    * Upper edge of the "low" part of the range. With `high` and `optimum`,
@@ -42,6 +42,7 @@ export interface MeterProps extends DataAttributes {
    * low part (disk usage) and a high reading shows the error colour; put it in the high
    * part (battery, strength) and a low reading does. Band colouring is off
    * until at least one of `low`, `high` or `optimum` is set.
+   * Clamped into `min`..`max`.
    * @default the middle of the range
    */
   optimum?: number;
@@ -98,7 +99,7 @@ export const Meter: React.FC<MeterProps> = ({
   'aria-label': ariaLabel,
   value,
   min = 0,
-  max = 100,
+  max: maxProp = 100,
   low,
   high,
   optimum,
@@ -110,12 +111,16 @@ export const Meter: React.FC<MeterProps> = ({
   ...rest
 }) => {
   const resolvedSubtheme = useResolvedSubtheme(instanceSubtheme);
+  // Normalize in the HTML <meter> order: max (never below min), value, low,
+  // high, then optimum, each clamped into [min, max].
+  const max = maxProp >= min ? maxProp : min;
   const clampedValue = Math.min(Math.max(value, min), max);
 
   const banded = low !== undefined || high !== undefined || optimum !== undefined;
   const lowEdge = Math.min(Math.max(low ?? min, min), max);
   const highEdge = Math.min(Math.max(high ?? max, lowEdge), max);
-  const band = banded ? resolveBand(clampedValue, lowEdge, highEdge, optimum ?? (min + max) / 2) : undefined;
+  const optimumPoint = Math.min(Math.max(optimum ?? (min + max) / 2, min), max);
+  const band = banded ? resolveBand(clampedValue, lowEdge, highEdge, optimumPoint) : undefined;
 
   const subthemeName = resolvedSubtheme ?? (band ? BAND_SUBTHEME[band] : undefined);
   const subthemeColors = subthemeName ? resolveSubtheme(subthemeName) : undefined;
