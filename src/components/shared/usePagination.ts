@@ -26,6 +26,12 @@ export interface UsePaginationResult {
   goToPage: (page: number) => void;
 }
 
+/** Clamp any requested page into `[1, totalPages]`. NaN maps to the lower bound, 1. */
+function clampPage(page: number, totalPages: number): number {
+  if (Number.isNaN(page)) return 1;
+  return Math.max(1, Math.min(page, totalPages));
+}
+
 /**
  * Page-index math shared by `<DataTable>` (its internal pagination footer)
  * and `<Pagination>` — extracted from `<DataTable>`'s own implementation so
@@ -43,13 +49,14 @@ export function usePagination({
   onPageChange,
 }: UsePaginationOptions): UsePaginationResult {
   const [internalPage, setInternalPage] = useState(defaultPage ?? 1);
+  // internalPage may hold an unclamped defaultPage; every read goes through clampPage.
   const isPageControlled = controlledPage !== undefined;
   const rawCurrentPage = isPageControlled ? (controlledPage as number) : internalPage;
 
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
   // Derived, render-only clamp -- doesn't by itself write back into
   // `internalPage`. See the effect below for why that's still needed.
-  const currentPage = Math.min(rawCurrentPage, totalPages);
+  const currentPage = clampPage(rawCurrentPage, totalPages);
 
   // If `totalItems` shrinks (a search/filter narrows the dataset) then
   // grows back, the clamp above keeps rendering correctly the whole time,
@@ -68,11 +75,11 @@ export function usePagination({
   const [prevTotalPages, setPrevTotalPages] = useState(totalPages);
   if (!isPageControlled && totalPages !== prevTotalPages) {
     setPrevTotalPages(totalPages);
-    setInternalPage(p => Math.min(p, totalPages));
+    setInternalPage(p => clampPage(p, totalPages));
   }
 
   const goToPage = (page: number) => {
-    const clamped = Math.max(1, Math.min(page, totalPages));
+    const clamped = clampPage(page, totalPages);
     if (!isPageControlled) setInternalPage(clamped);
     onPageChange?.(clamped);
   };
