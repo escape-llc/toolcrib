@@ -89,11 +89,11 @@ Date math (Calendar, DatePicker, TimeField) and NumberField/Slider clamping are 
 
 | ID | Object | Law | Source outside the code | Coverage | Backlog |
 |---|---|---|---|---|---|
-| C01 | `DataTable/tableQuery.ts` `sortRows` | Output is a permutation of the input; equal rows keep input order; input not mutated | ECMA-262 §23.1.3.30 (stable sort) | example | #1082 |
-| C02 | `compareValues` | Consistent comparator: anticommutative, reflexive, transitive across number/string/null/NaN; absent values last both ways | ECMA-262 SortCompare | example (4 pairs; bug #337 came from here) | #1082 |
-| C03 | `compareValues` | desc(a,b)=asc(b,a) for present values | Dual order | example | #1082 |
+| C01 | `DataTable/tableQuery.ts` `sortRows` | Output is a permutation of the input; equal rows keep input order; input not mutated | ECMA-262 §23.1.3.30 (stable sort) | law (`tableSort.law.property.test.ts`) | #1082 |
+| C02 | `compareValues` | Consistent comparator: anticommutative, reflexive, transitive across number/string/null/NaN; absent values last both ways | ECMA-262 SortCompare | law (`tableSort.law.property.test.ts`). Finding: desc put NaN before a present string; fixed in this PR | #1082 |
+| C03 | `compareValues` | desc(a,b)=asc(b,a) for present values | Dual order | law (`tableSort.law.property.test.ts`) | #1082 |
 | C04 | `filterRows` | Order-preserving subsequence; longer query ⊆ shorter; blank query is the identity | Filter monotonicity | example | |
-| C05 | `dataSource.ts` `getRows` | `totalCount`=|filtered|; pages concatenate to the sorted-filtered list, no loss or duplicate | Partition | example (no test walks every page) | #1083 |
+| C05 | `dataSource.ts` `getRows` | `totalCount`=|filtered|; pages concatenate to the sorted-filtered list, no loss or duplicate | Partition | law (`tablePagination.law.property.test.ts`) | #1083 |
 | C06 | `exportRows`/`getAllKeys` | Same length and order as `getRows` concatenated | Projection consistency | example | |
 | C07 | `shared/usePagination.ts` | totalPages=max(1,⌈N/size⌉); current page always in [1,totalPages]; shrink-then-grow doesn't restore a stale page | Clamp | example (indirect) | #1084 |
 | C08 | `Pagination.tsx` `buildPageTokens` | Pages strictly increase from 1 to N; current page present; one ellipsis per gap; ≤7 tokens | Ordered covering | example (function not exported) | |
