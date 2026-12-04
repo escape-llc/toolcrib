@@ -31,6 +31,10 @@ already required to follow:
   out: posting an honest writeup (including friction) of what changed to
   GitHub Discussions, so the next session — and anyone watching the
   project — has a real record to work from.
+- **[TEST_FIRST.md](TEST_FIRST.md)** — the standing test-first policy:
+  tests come from independent authors with expected answers from outside
+  the code, an implementer never edits them, and disputes are settled on
+  proof. Read in full before any change that adds or changes tests.
 - **[RELEASING.md](RELEASING.md)** — the full version-bump/tag/publish
   sequence, split out of `AGENTS.md` since it's invoked at exactly one
   specific, rare, maintainer-initiated moment. Read only when the
