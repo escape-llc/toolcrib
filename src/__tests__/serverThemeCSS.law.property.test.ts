@@ -43,7 +43,14 @@ function violations(css: string, opts: { declarations: boolean }): string[] {
   }
   if (depth > 0) out.push('unclosed {');
   if (opts.declarations) {
-    // Declarations live in the innermost block bodies; split on `;` per CSS Syntax 3.
+    // rootVariablesCSS holds flat `:root { decl; ... }` rules only: any nesting
+    // means a `{` came from a value (CSS Syntax 3), so depth must never exceed 1.
+    let d2 = 0;
+    for (const ch of css) {
+      if (ch === '{' && ++d2 > 1) { out.push('nested block'); break; }
+      if (ch === '}') d2--;
+    }
+    // Split each block body on `;` per CSS Syntax 3.
     for (const m of css.matchAll(/\{([^{}]*)\}/g)) {
       for (const decl of m[1].split(';')) {
         const d = decl.trim();
@@ -54,10 +61,10 @@ function violations(css: string, opts: { declarations: boolean }): string[] {
         const value = d.slice(i + 1);
         if (!NAME_RE.test(name)) out.push(`bad property name: ${name}`);
         if (BAD_VALUE_RE.test(value)) out.push(`bad value for ${name}: ${value}`);
+        // A smuggled `; --zz-inject: ..` shows up as a declaration NAME.
+        if (name === INJECTED) out.push(`injected declaration ${INJECTED}`);
       }
     }
-    // A value that smuggled `; --zz-inject: ..` in would look like a legal declaration.
-    if (css.includes(INJECTED)) out.push(`injected declaration ${INJECTED}`);
   }
   return out;
 }
@@ -144,10 +151,13 @@ describe('LAWS.md T33 -- computeServerThemeCSS output is inert inside a <style> 
       ':root {\n  --a: x } b { y;\n}',
       ':root {\n  --a: 1>2;\n}',
       ':root {\n  --a: x\n  ; --b: {y};\n}',
+      ':root {\n  --a: { --b: 1 };\n}',
     ];
     for (const css of bad) {
       expect(violations(css, { declarations: true }).length, css).toBeGreaterThan(0);
     }
+    // inert marker text inside a value (no `;`/`:` smuggled) obeys the law
+    expect(violations(':root {\n  --a: red --zz-inject 1;\n}', { declarations: true })).toEqual([]);
     expect(violations(':root {\n  --ai-ok: 0.5rem;\n  --b: var(--a, 1px);\n}', { declarations: true })).toEqual([]);
   });
 
