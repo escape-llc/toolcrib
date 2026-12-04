@@ -15,6 +15,7 @@ import { type PaddingMode, getPaddingVariables } from './padding';
 import { type MarginMode, getMarginVariables } from './margin';
 import { type CornerRadiusMode, getRadiusVariables } from './radius';
 import { type ResponsiveModeConfig } from './responsive';
+import { defaultParameters } from './defaultParameters';
 
 /** @barrelExport */
 export type HarmonyMode =
@@ -23,6 +24,17 @@ export type HarmonyMode =
   | 'split-complementary'
   | 'triadic'
   | 'tetradic';
+
+// Runtime membership check for the union above (the manifest/docs generators
+// read the literal union, so it can't be derived from this). A Record keyed
+// by HarmonyMode makes the compiler fail if the two ever drift apart.
+const HARMONY_MODE_SET: Record<HarmonyMode, true> = {
+  monochromatic: true,
+  analogous: true,
+  'split-complementary': true,
+  triadic: true,
+  tetradic: true,
+};
 
 export interface ThemeParameters {
   baseColor: HSVColor;
@@ -182,12 +194,18 @@ export function generateMonochromaticSubTheme(
 export function generateHarmonyPalette(params: ThemeParameters): GeneratedPalette {
   const {
     baseColor,
-    harmonyMode,
     hueSpread,
     darkenLightenFactor,
     saturationFactor,
     isDarkMode,
   } = params;
+  // A value outside the HarmonyMode union (persisted/imported theme data,
+  // an untyped caller) behaves exactly like the shared default.
+  const harmonyMode: HarmonyMode =
+    typeof params.harmonyMode === 'string' &&
+    Object.prototype.hasOwnProperty.call(HARMONY_MODE_SET, params.harmonyMode)
+      ? params.harmonyMode
+      : defaultParameters.harmonyMode;
 
   // Apply saturation and value adjustments to the base color
   let base = adjustSaturation(baseColor, saturationFactor);

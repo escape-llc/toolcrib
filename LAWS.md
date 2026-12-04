@@ -49,7 +49,7 @@ First compiled 2026-12-04 from four read-only scans, one per area. Coverage was 
 | T34 | `responsive.ts` | `:root` first, then `@media (min-width)` blocks ascending; no empty block; breakpoints strictly increasing | CSS Cascade 4; Media Queries 4 | example | |
 | T35 | `animation.tsx` easings | cubic-bezier x control points in [0,1] | CSS Easing Functions 1 | none | |
 | T36 | `interactionStyles.ts` | The focus ring is visible and ≥3:1 against adjacent colors | WCAG 2.4.7, 1.4.11 | none (tests are string matches) | |
-| T37 | `generateHarmonyPalette`, `computeServerThemeCSS` | A `harmonyMode` outside the union never throws; output equals that for `defaultParameters.harmonyMode` | **Owner ruling 2026-12-04**, for this parameter only: not a general fall-back-on-bad-input rule. The owner dislikes hard-coded defaults, so the fallback names the existing `defaultParameters` instead of a new literal | none. **Finding** (T33 test): throws a TypeError, failing the SSR render | #1098 |
+| T37 | `generateHarmonyPalette`, `computeServerThemeCSS` | A `harmonyMode` outside the union never throws; output equals that for `defaultParameters.harmonyMode` | **Owner ruling 2026-12-04**, for this parameter only: not a general fall-back-on-bad-input rule. The owner dislikes hard-coded defaults, so the fallback names the existing `defaultParameters` instead of a new literal | law (`harmonyModeFallback.law.property.test.ts`) | #1098 |
 
 ## Event bus, observer, Form, Toast
 
