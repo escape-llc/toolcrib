@@ -12,6 +12,7 @@ import {
   ensureWCAGContrast,
   type HSVColor,
 } from '../theme/hsv';
+import { mixedDouble } from './testUtils/hsvArb';
 
 // Property-based tests, added after a real bug was found this way: the
 // previous ensureWCAGContrast (a fixed-step loop, +/-3 Value per step,
@@ -25,7 +26,9 @@ import {
 // terms with no general algebraic inverse). These tests are the
 // permanent regression coverage for that fix, not just a one-time check.
 
-const finiteDouble = (min: number, max: number) => fc.double({ min, max, noNaN: true, noDefaultInfinity: true });
+// Uniform-plus-edges, not bare fc.double: see testUtils/hsvArb.ts (issue #1106).
+const finiteDouble = mixedDouble;
+fc.configureGlobal({ seed: 20261204 });
 
 const hsvArb: fc.Arbitrary<HSVColor> = fc.record({
   h: finiteDouble(-1000, 1000), // deliberately outside [0,360) -- normalizeHSV must handle it
