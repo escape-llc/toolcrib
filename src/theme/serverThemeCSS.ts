@@ -4,6 +4,7 @@ import {
   paletteToCSSVariables,
 } from './harmonies';
 import { type ShadowMode } from './shadow';
+import { defaultParameters } from './defaultParameters';
 import { globalThemeSliceRegistry } from './slice';
 import { type ToolcribSliceStateMap, type ToolcribSliceStates } from './sliceStateMap';
 import {
@@ -187,26 +188,9 @@ export const TOOLCRIB_SCROLLBAR_CSS = `:root {
   scrollbar-color: var(--ai-scrollbar-thumb, #9ca3af) var(--ai-scrollbar-track, #f3f4f6);
 }`;
 
-// Shared with ThemeProvider (./themeContext, imports these back from here)
-// so the client component and this SSR function can never drift out of
-// sync with each other -- see computeServerThemeCSS's own doc comment.
-export const defaultParameters: ThemeParameters & { shadowMode: ShadowMode } = {
-  // Matches presetThemes.ts's 'tailwind' preset — Tailwind CSS's blue-500
-  // (#3b82f6) converted to HSV, light mode. Not derived from that preset
-  // programmatically (see presetThemes.ts's header comment: presets are
-  // pure bundled data with no dependency on this file); kept in sync by
-  // hand, same as every preset here always has been.
-  baseColor: { h: 217, s: 76, v: 96 },
-  harmonyMode: 'analogous',
-  hueSpread: 30,
-  darkenLightenFactor: 1.0,
-  saturationFactor: 1.0,
-  paddingMode: 'normal',
-  marginMode: 'normal',
-  cornerRadiusMode: 'rounded',
-  shadowMode: 'subtle',
-  isDarkMode: false,
-};
+// Defined in ./defaultParameters (so harmonies.ts can use it without an
+// import cycle); re-exported here, where it has always been importable.
+export { defaultParameters };
 
 // These four slices are driven by `parameters`/`initialParameters` instead
 // of `sliceStates`/`initialSliceStates` -- a distinct, pre-existing
