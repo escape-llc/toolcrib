@@ -116,7 +116,7 @@ export interface SubThemeColorGroup {
   bg: HSVColor;
   border: HSVColor;
   text: HSVColor;
-  /** Readable text/icon color for content painted directly on top of `main` as a solid fill (e.g. a filled badge) Ã¢â‚¬â€ see `pickReadableTextColor`. Distinct from `text`, which is for themed text on a neutral surface. */
+  /** Readable text/icon color for content painted directly on top of `main` as a solid fill (e.g. a filled badge) — see `pickReadableTextColor`. Distinct from `text`, which is for themed text on a neutral surface. */
   onMain: HSVColor;
 }
 
@@ -127,11 +127,11 @@ export interface GeneratedPalette {
   accent: HSVColor;
   /**
    * A 4th hue-based color role, present for every harmony mode (not just
-   * `'tetradic'`) Ã¢â‚¬â€ each mode's own comment in generateHarmonyPalette
+   * `'tetradic'`) — each mode's own comment in generateHarmonyPalette
    * explains its specific 4th point.
    */
   quaternary: HSVColor;
-  /** Readable text/icon color for content painted directly on top of `primary` as a solid fill Ã¢â‚¬â€ see `pickReadableTextColor`. */
+  /** Readable text/icon color for content painted directly on top of `primary` as a solid fill — see `pickReadableTextColor`. */
   primaryText: HSVColor;
   /** Readable text/icon color for content painted directly on top of `secondary` as a solid fill. */
   secondaryText: HSVColor;
@@ -203,7 +203,7 @@ export function generateMonochromaticSubTheme(
   const rawMain: HSVColor = normalizeHSV({ h: anchorHue, s: carriedS, v: carriedV });
   let main = ensureRenderedWCAGContrast(rawMain, bgSurface, 3.0, isDarkMode);
   // Readable text/icon color for content filled directly on top of `main`
-  // (e.g. a solid badge) Ã¢â‚¬â€ not run through ensureWCAGContrast, since that
+  // (e.g. a solid badge) — not run through ensureWCAGContrast, since that
   // preserves anchorHue while nudging V/S, which is the wrong tool for
   // "pick black or white for a fill that's already fixed."
   //
@@ -323,7 +323,7 @@ export function generateHarmonyPalette(params: ThemeParameters): GeneratedPalett
       primary = base;
       secondary = normalizeHSV({ ...base, v: Math.max(10, base.v * 0.7) });
       accent = normalizeHSV({ ...base, s: Math.min(100, base.s * 1.4), v: Math.min(100, base.v * 1.2) });
-      // Same hue as the other three (monochromatic has none to spare) Ã¢â‚¬â€ a
+      // Same hue as the other three (monochromatic has none to spare) — a
       // 4th tint variant: notably lighter and softer than accent, rounding
       // out the shade/tint range primary/secondary/accent don't cover.
       quaternary = normalizeHSV({ ...base, s: Math.max(5, base.s * 0.3), v: Math.min(100, base.v * 1.3) });
@@ -333,7 +333,7 @@ export function generateHarmonyPalette(params: ThemeParameters): GeneratedPalett
       primary = base;
       secondary = shiftHue(base, -hueSpread);
       accent = shiftHue(base, hueSpread);
-      // The direct complement (180Ã‚Â°) Ã¢â‚¬â€ "analogous + a complementary pop
+      // The direct complement (180°) — "analogous + a complementary pop
       // accent" is a standard extension of a 3-hue analogous scheme, giving
       // a 4th color that contrasts with the other three instead of
       // extending the same narrow hue run further.
@@ -344,7 +344,7 @@ export function generateHarmonyPalette(params: ThemeParameters): GeneratedPalett
       primary = base;
       secondary = shiftHue(base, 180 - hueSpread);
       accent = shiftHue(base, 180 + hueSpread);
-      // The exact complement itself Ã¢â‚¬â€ split-complementary normally uses
+      // The exact complement itself — split-complementary normally uses
       // only the two hues flanking it; adding the complement gives a 4th,
       // distinct "true opposite" punch color the other three don't cover.
       quaternary = shiftHue(base, 180);
@@ -355,9 +355,9 @@ export function generateHarmonyPalette(params: ThemeParameters): GeneratedPalett
       secondary = shiftHue(base, 120);
       accent = shiftHue(base, 240);
       // Triadic's own hues are already evenly spaced (0/120/240) with no
-      // room for a 4th evenly-spaced point Ã¢â‚¬â€ the standard way to extend a
+      // room for a 4th evenly-spaced point — the standard way to extend a
       // triadic scheme to 4 colors is adding the base's direct complement
-      // (180Ã‚Â°) as an accent, distinct from all three existing points.
+      // (180°) as an accent, distinct from all three existing points.
       quaternary = shiftHue(base, 180);
       break;
 
@@ -366,7 +366,7 @@ export function generateHarmonyPalette(params: ThemeParameters): GeneratedPalett
       secondary = shiftHue(base, hueSpread);
       accent = shiftHue(base, 180);
       // Completes the classic "rectangle" tetradic scheme (base,
-      // base+spread, base+180, base+180+spread) Ã¢â‚¬â€ previously this mode
+      // base+spread, base+180, base+180+spread) — previously this mode
       // only ever produced 3 of its own 4 defining hues.
       quaternary = shiftHue(base, 180 + hueSpread);
       break;
@@ -395,9 +395,9 @@ export function generateHarmonyPalette(params: ThemeParameters): GeneratedPalett
 
   // Readable text/icon colors for content filled directly on top of each of
   // the four hue-based colors above (e.g. a primary-filled Button's own
-  // label) Ã¢â‚¬â€ see pickReadableTextColor's own comment for why a hardcoded
-  // white was wrong here (a bright, high-luminance base color Ã¢â‚¬â€ a vivid
-  // yellow or lime-green hue Ã¢â‚¬â€ makes white text close to unreadable).
+  // label) — see pickReadableTextColor's own comment for why a hardcoded
+  // white was wrong here (a bright, high-luminance base color — a vivid
+  // yellow or lime-green hue — makes white text close to unreadable).
   const primaryText = pickReadableTextColor(primary);
   const secondaryText = pickReadableTextColor(secondary);
   const accentText = pickReadableTextColor(accent);
@@ -448,10 +448,10 @@ export function generateHarmonyPalette(params: ThemeParameters): GeneratedPalett
   // Monochromatic Subthemes carrying base SV axes with WCAG compliance
   // (The CVD modes already generated theirs in the switch above.)
   subThemes ??= {
-    error: generateMonochromaticSubTheme(0, base, bgSurface, isDarkMode), // Red (0Ã‚Â°)
-    success: generateMonochromaticSubTheme(140, base, bgSurface, isDarkMode), // Green (140Ã‚Â°)
-    warning: generateMonochromaticSubTheme(38, base, bgSurface, isDarkMode), // Amber (38Ã‚Â°)
-    info: generateMonochromaticSubTheme(210, base, bgSurface, isDarkMode), // Blue (210Ã‚Â°)
+    error: generateMonochromaticSubTheme(0, base, bgSurface, isDarkMode), // Red (0°)
+    success: generateMonochromaticSubTheme(140, base, bgSurface, isDarkMode), // Green (140°)
+    warning: generateMonochromaticSubTheme(38, base, bgSurface, isDarkMode), // Amber (38°)
+    info: generateMonochromaticSubTheme(210, base, bgSurface, isDarkMode), // Blue (210°)
   };
 
   return {
@@ -479,22 +479,22 @@ export function generateHarmonyPalette(params: ThemeParameters): GeneratedPalett
 }
 
 /**
- * Fixed 8-slot categorical palette for chart series identity Ã¢â‚¬â€ deliberately
+ * Fixed 8-slot categorical palette for chart series identity — deliberately
  * NOT derived from `generateHarmonyPalette`'s base/harmonyMode the way
  * primary/secondary/accent/quaternary are. Those four can legitimately
  * collapse onto the same hue (e.g. `harmonyMode: 'monochromatic'` is
  * *defined* as one hue at different S/V), which would silently break a
  * chart's colorblind-safe series separation the moment a consumer picked
  * that harmony mode. Charts need slots whose separation holds regardless of
- * the active theme, so Ã¢â‚¬â€ same precedent as `subThemes` below being fixed
- * hue anchors rather than harmony-derived Ã¢â‚¬â€ this is a second, independent
+ * the active theme, so — same precedent as `subThemes` below being fixed
+ * hue anchors rather than harmony-derived — this is a second, independent
  * fixed anchor set: the validated default palette from the toolkit's own
  * dataviz color-formula method (8 hues, fixed order, adjacent-pair CVD
- * ÃŽâ€E Ã¢â€°Â¥ 8 / normal-vision ÃŽâ€E Ã¢â€°Â¥ 15 in both modes). Never reorder or
+ * ΔE ≥ 8 / normal-vision ΔE ≥ 15 in both modes). Never reorder or
  * regenerate per-theme; the order itself is the safety mechanism.
  */
 // Each variable name is written as a fully static string literal (never a
-// loop or template literal) Ã¢â‚¬â€ scripts/lib/extract.js's manifest scanner
+// loop or template literal) — scripts/lib/extract.js's manifest scanner
 // finds CSS variable names via a raw-text regex over the source, and
 // deliberately excludes anything followed by a trailing `-` to avoid
 // catching a truncated template-literal prefix (`--ai-margin-${key}`, see
@@ -539,7 +539,7 @@ export function paletteToCSSVariables(
   const radiusVars = getRadiusVariables(cornerRadiusMode);
 
   return {
-    // Fixed (not mode-driven, unlike padding/margin/radius above) Ã¢â‚¬â€ exists
+    // Fixed (not mode-driven, unlike padding/margin/radius above) — exists
     // so every component's font-weight literal can read from one named
     // scale instead of repeating the bare number, and so a consuming app
     // can retint all of them at once via a single global CSS override
@@ -550,7 +550,7 @@ export function paletteToCSSVariables(
     '--ai-font-weight-bold': '700',
     '--ai-font-weight-black': '900',
     // Fixed interaction-state constants consumed by interactionStyles.ts's
-    // injected :focus-visible rule Ã¢â‚¬â€ named here rather than inlined in that
+    // injected :focus-visible rule — named here rather than inlined in that
     // stylesheet so a consumer can retint/resize the ring globally the same
     // way as every other themed value, without editing component source.
     '--ai-focus-ring-width': '0.125rem',
