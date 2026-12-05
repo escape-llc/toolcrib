@@ -11,6 +11,7 @@ import {
   pickReadableTextColor,
 } from './hsv';
 
+import { type CvdKind, simulatedOklab, deltaE100 } from './cvd';
 import { type PaddingMode, getPaddingVariables } from './padding';
 import { type MarginMode, getMarginVariables } from './margin';
 import { type CornerRadiusMode, getRadiusVariables } from './radius';
@@ -23,7 +24,10 @@ export type HarmonyMode =
   | 'analogous'
   | 'split-complementary'
   | 'triadic'
-  | 'tetradic';
+  | 'tetradic'
+  | 'protan-safe'
+  | 'deutan-safe'
+  | 'tritan-safe';
 
 // Runtime membership check for the union above (the manifest/docs generators
 // read the literal union, so it can't be derived from this). A Record keyed
@@ -34,7 +38,61 @@ const HARMONY_MODE_SET: Record<HarmonyMode, true> = {
   'split-complementary': true,
   triadic: true,
   tetradic: true,
+  'protan-safe': true,
+  'deutan-safe': true,
+  'tritan-safe': true,
 };
+
+type CvdHarmonyMode = 'protan-safe' | 'deutan-safe' | 'tritan-safe';
+const CVD_KIND: Record<CvdHarmonyMode, CvdKind> = {
+  'protan-safe': 'protan',
+  'deutan-safe': 'deutan',
+  'tritan-safe': 'tritan',
+};
+type SubthemeName = 'error' | 'success' | 'warning' | 'info';
+
+// LAWS.md T38 (issue #1130). The semantic anchor hue of each subtheme, and the
+// per-mode degrees it is nudged by in a CVD mode. Keyed by subtheme name in a
+// Record, so a future subtheme fails to compile until it gets an entry for
+// every mode. The offsets were found by searching base colors in the law's
+// domain for the smallest nudges that keep the four `main` colors pairwise
+// dE*100 >= 8 under that mode's simulation, with the S/V floors below applied.
+const SUBTHEME_ANCHOR_HUE: Record<SubthemeName, number> = { error: 0, success: 140, warning: 38, info: 210 };
+const CVD_SUBTHEME_HUE_OFFSET: Record<CvdHarmonyMode, Record<SubthemeName, number>> = {
+  'protan-safe': { error: 0, success: 0, warning: -10, info: 0 },
+  'deutan-safe': { error: 0, success: 20, warning: 0, info: 0 },
+  'tritan-safe': { error: 0, success: 0, warning: 0, info: 0 },
+};
+// In a CVD mode the subthemes' `main` colors are generated from the base with
+// saturation and value raised to at least these floors (owner ruling
+// 2026-12-05 on #1130: CVD modes may raise S and V above the base's). With
+// them `main` no longer depends on how dull or dark the chosen base is, which
+// is what let two mains collapse together for some bases: with no floors the
+// worst pair was 2.6 dE*100 apart (tritan) to 3.8 (deutan) for a dull base, and
+// the law needs 8. The floors are the top of generateMonochromaticSubTheme's own
+// clamps (S 95, light V 75), so they only matter for bases below them: 95/75 is
+// the smallest pair that is both base-independent in light mode and passed the
+// law's search; S 70 failed (protan 5.7), and a V floor of 0 broke deutan (7.7).
+const CVD_SUBTHEME_S_FLOOR = 95;
+const CVD_SUBTHEME_V_FLOOR = 75;
+
+// Roles in a CVD mode: the nominal hue offsets from the base. The generator
+// picks the first candidate (see pickCvdRoles) that clears CVD_MIN_DELTA_E
+// against everything already placed, so these are the preferred colors, not
+// guarantees. Roles need no S/V floor of their own: the search below can raise
+// a role's S and V (to 100) when it has to, and with the subtheme floors above
+// the law held without any (checked on 9000 bases per mode, floors 0/0).
+const CVD_ROLE_HUE_OFFSET = { primary: 0, secondary: 90, accent: 180, quaternary: 270 } as const;
+// The law's bar is dE*100 >= 8 (LAWS.md T38); the extra 0.25 keeps a role from
+// landing on the bar itself. The bar is not loosened.
+const CVD_MIN_DELTA_E = 8.25;
+// Hue deviations tried, in order, when the nominal role hue is too close to a
+// color already placed.
+const CVD_HUE_DEVIATIONS = [0, 10, -10, 20, -20, 30, -30, 40, -40, 50, -50, 60, -60, 70, -70, 80, -80, 90, -90, 100, -100, 110, -110, 120, -120, 130, -130, 140, -140, 150, -150, 160, -160, 170, -170, 180];
+// Last resort at each hue, after every raised candidate: value below the base's.
+// Needed for a vivid, bright base (S and V already at their ceiling), where
+// hue alone can run out of room under tritan simulation.
+const CVD_DIMMED_VALUES = [90, 80, 70, 60, 50, 40];
 
 export interface ThemeParameters {
   baseColor: HSVColor;
@@ -189,6 +247,44 @@ export function generateMonochromaticSubTheme(
 }
 
 /**
+ * The four role colors of a CVD harmony mode (LAWS.md T38, issue #1130), in
+ * primary/secondary/accent/quaternary order. Each role starts from its nominal
+ * hue (base hue + CVD_ROLE_HUE_OFFSET) with the base's saturation and value, and takes the first candidate that is at least CVD_MIN_DELTA_E from
+ * every color already placed (the subtheme mains, then the earlier roles) under
+ * the mode's own simulation. Candidates, in order: nominal hue first, then
+ * growing hue deviations; at each hue, the base's S and V, then saturation at 100,
+ * then value at 100, then both, then dimmed values. If no candidate clears the bar the
+ * best-separated one is used. Deterministic: the same inputs give the same roles.
+ */
+function pickCvdRoles(base: HSVColor, kind: CvdKind, mains: HSVColor[]): [HSVColor, HSVColor, HSVColor, HSVColor] {
+  const placed = mains.map((c) => simulatedOklab(c, kind));
+  const picked: HSVColor[] = [];
+  const ROLE_ORDER = ['primary', 'secondary', 'accent', 'quaternary'] as const;
+  for (const key of ROLE_ORDER) {
+    const offset = CVD_ROLE_HUE_OFFSET[key];
+    let best: HSVColor | undefined;
+    let bestGap = -Infinity;
+    search: for (const dh of CVD_HUE_DEVIATIONS) {
+      const options: Array<[number, number]> = [[base.s, base.v], [100, base.v], [base.s, 100], [100, 100], ...CVD_DIMMED_VALUES.map((dv): [number, number] => [100, dv])];
+      for (const [s, v] of options) {
+        const candidate = normalizeHSV({ h: base.h + offset + dh, s, v });
+        const lab = simulatedOklab(candidate, kind);
+        let gap = Infinity;
+        for (const other of placed) gap = Math.min(gap, deltaE100(lab, other));
+        if (gap > bestGap) {
+          best = candidate;
+          bestGap = gap;
+        }
+        if (gap >= CVD_MIN_DELTA_E) break search;
+      }
+    }
+    picked.push(best!);
+    placed.push(simulatedOklab(best!, kind));
+  }
+  return picked as [HSVColor, HSVColor, HSVColor, HSVColor];
+}
+
+/**
  * Calculates the color harmony palette from HSV base color and parameters.
  */
 export function generateHarmonyPalette(params: ThemeParameters): GeneratedPalette {
@@ -211,10 +307,18 @@ export function generateHarmonyPalette(params: ThemeParameters): GeneratedPalett
   let base = adjustSaturation(baseColor, saturationFactor);
   base = applyDarkenLighten(base, darkenLightenFactor);
 
+  // The three base surfaces depend only on the base color, so they are
+  // resolved up front: the CVD modes need bgSurface to generate the subtheme
+  // mains their roles must stay apart from.
+  const bgPrimary = isDarkMode ? normalizeHSV({ h: base.h, s: 25, v: 6 }) : normalizeHSV({ h: base.h, s: 4, v: 98 });
+  const bgSurface = isDarkMode ? normalizeHSV({ h: base.h, s: 20, v: 11 }) : normalizeHSV({ h: base.h, s: 6, v: 100 });
+  const bgContainer = isDarkMode ? normalizeHSV({ h: base.h, s: 18, v: 16 }) : normalizeHSV({ h: base.h, s: 8, v: 94 });
+
   let primary: HSVColor;
   let secondary: HSVColor;
   let accent: HSVColor;
   let quaternary: HSVColor;
+  let subThemes: GeneratedPalette['subThemes'];
 
   switch (harmonyMode) {
     case 'monochromatic':
@@ -268,6 +372,27 @@ export function generateHarmonyPalette(params: ThemeParameters): GeneratedPalett
       // only ever produced 3 of its own 4 defining hues.
       quaternary = shiftHue(base, 180 + hueSpread);
       break;
+
+    case 'protan-safe':
+    case 'deutan-safe':
+    case 'tritan-safe': {
+      const kind = CVD_KIND[harmonyMode];
+      const offsets = CVD_SUBTHEME_HUE_OFFSET[harmonyMode];
+      const floored: HSVColor = {
+        h: base.h,
+        s: Math.max(base.s, CVD_SUBTHEME_S_FLOOR),
+        v: Math.max(base.v, CVD_SUBTHEME_V_FLOOR),
+      };
+      const sub = (name: SubthemeName) =>
+        generateMonochromaticSubTheme(SUBTHEME_ANCHOR_HUE[name] + offsets[name], floored, bgSurface, isDarkMode);
+      subThemes = { error: sub('error'), success: sub('success'), warning: sub('warning'), info: sub('info') };
+      [primary, secondary, accent, quaternary] = pickCvdRoles(
+        base,
+        kind,
+        Object.values(subThemes).map((g) => g.main)
+      );
+      break;
+    }
   }
 
   // Readable text/icon colors for content filled directly on top of each of
@@ -281,9 +406,6 @@ export function generateHarmonyPalette(params: ThemeParameters): GeneratedPalett
   const quaternaryText = pickReadableTextColor(quaternary);
 
   // Generate Light / Dark mode surfaces and texts
-  let bgPrimary: HSVColor;
-  let bgSurface: HSVColor;
-  let bgContainer: HSVColor;
   let textPrimary: HSVColor;
   let textSecondary: HSVColor;
   let border: HSVColor;
@@ -291,10 +413,6 @@ export function generateHarmonyPalette(params: ThemeParameters): GeneratedPalett
   let scrollbarThumb: HSVColor;
 
   if (isDarkMode) {
-    bgPrimary = normalizeHSV({ h: base.h, s: 25, v: 6 });
-    bgSurface = normalizeHSV({ h: base.h, s: 20, v: 11 });
-    bgContainer = normalizeHSV({ h: base.h, s: 18, v: 16 });
-
     textPrimary = normalizeHSV({ h: base.h, s: 4, v: 96 });
     // textSecondary is checked against bgContainer, not bgPrimary/bgSurface --
     // bgContainer is the darkest (dark mode) / lightest (light mode) of the
@@ -309,10 +427,6 @@ export function generateHarmonyPalette(params: ThemeParameters): GeneratedPalett
     focusRing = normalizeHSV({ h: primary.h, s: Math.max(80, primary.s), v: Math.min(100, primary.v * 1.1) });
     scrollbarThumb = normalizeHSV({ h: base.h, s: 20, v: 35 });
   } else {
-    bgPrimary = normalizeHSV({ h: base.h, s: 4, v: 98 });
-    bgSurface = normalizeHSV({ h: base.h, s: 6, v: 100 });
-    bgContainer = normalizeHSV({ h: base.h, s: 8, v: 94 });
-
     textPrimary = normalizeHSV({ h: base.h, s: 20, v: 12 });
     textSecondary = ensureRenderedWCAGContrast(normalizeHSV({ h: base.h, s: 15, v: 45 }), bgContainer, 4.5, isDarkMode);
     border = normalizeHSV({ h: base.h, s: 12, v: 85 });
@@ -334,7 +448,8 @@ export function generateHarmonyPalette(params: ThemeParameters): GeneratedPalett
   const secondaryReadable = readableOn(secondary);
 
   // Monochromatic Subthemes carrying base SV axes with WCAG compliance
-  const subThemes = {
+  // (The CVD modes already generated theirs in the switch above.)
+  subThemes ??= {
     error: generateMonochromaticSubTheme(0, base, bgSurface, isDarkMode), // Red (0°)
     success: generateMonochromaticSubTheme(140, base, bgSurface, isDarkMode), // Green (140°)
     warning: generateMonochromaticSubTheme(38, base, bgSurface, isDarkMode), // Amber (38°)

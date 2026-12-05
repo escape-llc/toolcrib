@@ -10,7 +10,10 @@
       "analogous",
       "split-complementary",
       "triadic",
-      "tetradic"
+      "tetradic",
+      "protan-safe",
+      "deutan-safe",
+      "tritan-safe"
     ],
     "cssVariables": [
       "--ai-accordion-animation",

@@ -462,6 +462,9 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
           { label: 'Split Complementary', value: 'split-complementary' },
           { label: 'Triadic', value: 'triadic' },
           { label: 'Tetradic', value: 'tetradic' },
+          { label: 'Protanopia-safe', value: 'protan-safe' },
+          { label: 'Deuteranopia-safe', value: 'deutan-safe' },
+          { label: 'Tritanopia-safe', value: 'tritan-safe' },
         ]}
       />
 

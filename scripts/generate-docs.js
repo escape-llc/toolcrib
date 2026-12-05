@@ -441,6 +441,9 @@ const HARMONY_MODE_DESCRIPTIONS = {
   'split-complementary': 'baseColor plus two hues near its opposite. Fits a brief wanting real contrast/energy without the harsher clash of a direct complementary pair.',
   triadic: 'Three hues evenly spaced around the wheel. Fits a brief explicitly asking for a "vibrant" or "playful" feel.',
   tetradic: 'Four hues, two complementary pairs. The richest/most saturated-feeling option -- fits a brief for something bold, rarely the right default.',
+  'protan-safe': 'Roles and the four status colors are kept apart under red-blind (protanopia) vision, at the cost of nudged status hues and more saturated, brighter colors. Fits a brief that names color-blind users or accessibility-first status colors.',
+  'deutan-safe': 'Same guarantee for green-blind (deuteranopia) vision, the most common deficiency. Same cost as protan-safe.',
+  'tritan-safe': 'Same guarantee for blue-blind (tritanopia) vision. Same cost as protan-safe.',
 };
 
 function assertDescriptionsMatchRealValues(descriptions, realValues, sourceLabel) {
