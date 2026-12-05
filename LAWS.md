@@ -17,7 +17,7 @@ First compiled 2026-12-04 from four read-only scans, one per area. Coverage was 
 | T02 | `hexToHSV` | hex→HSV→RGB returns the original 8-bit triple; grey gives s=0; `#abc` ≡ `#aabbcc` | CSS Color 4 hex notation; HSV definition | law (`hsvConversions.law.property.test.ts`, all 2^24 hex values) | #1076 |
 | T03 | `hsvToCSS` | The emitted `hsl()` is the same color as the HSV, within rounding (L=V(1−S/2)) | CSS Color 4 `hsl()`; HSV/HSL identity | law (`hsvConversions.law.property.test.ts`) | #1076 |
 | T04 | `getHSVLuminance` | WCAG relative-luminance formula and weights; Y(black)=0, Y(white)=1 | WCAG 2.1 "relative luminance" | law for range [0,1]; example for the formula | |
-| T05 | `getHSVLuminance` | Y never falls as V rises (fixed h,s), and at V=100 never rises as S rises. `ensureWCAGContrast`'s bisection depends on this | Follows from the WCAG formula (each channel linear in V, gamma monotone) | none | #1077 |
+| T05 | `getHSVLuminance` | Y never falls as V rises (fixed h,s), and at V=100 never rises as S rises. `ensureWCAGContrast`'s bisection depends on this | Follows from the WCAG formula (each channel linear in V, gamma monotone) | law (`luminance.law.property.test.ts`; exact monotonicity held, dense sweep plus fixed-seed properties, no tolerance needed) | #1077 |
 | T06 | `getHSVContrastRatio` | In [1,21]; symmetric; ratio(c,c)=1 | WCAG 2.1 "contrast ratio" | law for range; example for symmetry and identity | |
 | T07 | `normalizeHSV` | h∈[0,360), s,v∈[0,100], never NaN for finite input | CSS Color 4 hue is an angle | law (`hsv.property.test.ts`) | |
 | T08 | `normalizeHSV` | Idempotent; h and h+360k normalize alike | Idempotence; angle periodicity | none | |
