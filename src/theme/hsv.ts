@@ -459,10 +459,24 @@ export function ensureRenderedWCAGContrast(
       (getHSVLuminance(cur) > getHSVLuminance(best)) === isDarkBg ? cur : best
     );
   };
+  // Fixed point of the gate (LAWS.md T40): a color that already passes as
+  // rendered on every background is returned as-is. Without this, a result
+  // whose exact-HSV ratio sits a hair under minRatio (but renders passing)
+  // was pushed further on re-application, so the function was not idempotent.
+  const normFg = normalizeHSV(fg);
+  if (meetsAll(normFg)) return normFg;
   let target = minRatio;
   let candidate = solve(target);
-  for (let i = 0; i < 80 && !meetsAll(candidate); i++) {
-    target += 0.02;
+  // The cap must let `target` climb past the largest possible ratio (21):
+  // with several backgrounds the lightest per-background solution can pass
+  // one bg only by sitting on the wrong side of another, so the target may
+  // have to rise a long way before every bg clears. Stop early once the
+  // candidate stops moving (it has reached the white/black extreme).
+  // Fine steps first (the common case lands within a few), then coarser ones
+  // so the long climb stays cheap.
+  const atExtreme = (c: HSVColor) => (isDarkBg ? c.v >= 100 && c.s <= 0 : c.v <= 0);
+  for (let i = 0; target < 21 && !meetsAll(candidate) && !atExtreme(candidate); i++) {
+    target += i < 80 ? 0.02 : 0.25;
     candidate = solve(target);
   }
   return candidate;
