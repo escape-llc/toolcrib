@@ -393,7 +393,7 @@ const CHART_SERIES_LIGHT: Record<string, string> = {
   '--ai-chart-series-2': '#eb6834', // orange
   '--ai-chart-series-3': '#1baf7a', // aqua
   '--ai-chart-series-4': '#eda100', // yellow
-  '--ai-chart-series-5': '#e87ba4', // magenta
+  '--ai-chart-series-5': '#ee6393', // magenta (re-stepped from #e87ba4: tritan adjacent dE to amber was 5.83, now 10.47)
   '--ai-chart-series-6': '#008300', // green
   '--ai-chart-series-7': '#4a3aa7', // violet
   '--ai-chart-series-8': '#e34948', // red

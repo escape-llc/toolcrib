@@ -4,9 +4,9 @@ import { defaultParameters } from '../theme/serverThemeCSS';
 
 // LAWS.md T22 (issue #1099): the 8 chart series colors (--ai-chart-series-1..8)
 // are in fixed order, 8 distinct values per mode, every ADJACENT pair is
-// OKLab dE*100 >= 15 for normal vision and >= 8 under protanopia and
-// deuteranopia simulation, in light and dark, and independent of the theme's
-// base color / harmonyMode. Tritanopia is computed and reported, not gated.
+// OKLab dE*100 >= 15 for normal vision and >= 8 under protanopia,
+// deuteranopia and tritanopia simulation (issue #1128), in light and dark, and
+// independent of the theme's base color / harmonyMode.
 //
 // Oracles, all written here from published sources (no validator script copied):
 // - sRGB <-> linear: IEC 61966-2-1 transfer function.
@@ -142,16 +142,10 @@ describe.each(['light', 'dark'] as const)('LAWS.md T22: chart series palette, %s
     expect(worst, `worst adjacent at ${at}`).toBeGreaterThanOrEqual(15);
   });
 
-  it.each(['protan', 'deutan'] as const)('adjacent pairs are dE*100 >= 8 under %s simulation', (vision) => {
+  it.each(['protan', 'deutan', 'tritan'] as const)('adjacent pairs are dE*100 >= 8 under %s simulation', (vision) => {
     const { worst, at } = worstAdjacent(series, vision);
     console.info(`[T22 ${mode}] worst ${vision} adjacent dE = ${worst.toFixed(2)} at ${at}`);
     expect(worst, `worst adjacent at ${at}`).toBeGreaterThanOrEqual(8);
-  });
-
-  it('reports (does not gate) the worst tritanopia adjacent dE', () => {
-    const { worst, at } = worstAdjacent(series, 'tritan');
-    console.info(`[T22 ${mode}] worst tritan adjacent dE = ${worst.toFixed(2)} at ${at} (reported, not asserted)`);
-    expect(Number.isFinite(worst)).toBe(true);
   });
 
   it('is independent of base color and harmonyMode', () => {
