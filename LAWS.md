@@ -20,9 +20,9 @@ First compiled 2026-12-04 from four read-only scans, one per area. Coverage was 
 | T05 | `getHSVLuminance` | Y never falls as V rises (fixed h,s), and at V=100 never rises as S rises. `ensureWCAGContrast`'s bisection depends on this | Follows from the WCAG formula (each channel linear in V, gamma monotone) | law (`luminance.law.property.test.ts`; exact monotonicity held, dense sweep plus fixed-seed properties, no tolerance needed) | #1077 |
 | T06 | `getHSVContrastRatio` | In [1,21]; symmetric; ratio(c,c)=1 | WCAG 2.1 "contrast ratio" | law for range; example for symmetry and identity | |
 | T07 | `normalizeHSV` | h∈[0,360), s,v∈[0,100], never NaN for finite input | CSS Color 4 hue is an angle | law (`hsv.property.test.ts`) | |
-| T08 | `normalizeHSV` | Idempotent; h and h+360k normalize alike | Idempotence; angle periodicity | none | |
-| T09 | `shiftHue` | shift(a)∘shift(b)=shift(a+b) mod 360; shift(0)=id; s,v unchanged | Circle group action | none (range is law) | |
-| T10 | `adjustSaturation`/`adjustValue`/`applyDarkenLighten` | Clamped to [0,100]; factor 1 is identity; monotone in factor; h unchanged | Range bound; monotonicity | law for range; example otherwise | |
+| T08 | `normalizeHSV` | Idempotent; h and h+360k normalize alike | Idempotence; angle periodicity | law (`hsvAlgebra.law.property.test.ts`) | |
+| T09 | `shiftHue` | shift(a)∘shift(b)=shift(a+b) mod 360; shift(0)=id; s,v unchanged | Circle group action | law (`hsvAlgebra.law.property.test.ts`) | |
+| T10 | `adjustSaturation`/`adjustValue`/`applyDarkenLighten` | Clamped to [0,100]; factor 1 is identity; monotone in factor; h unchanged | Range bound; monotonicity | law (`hsvAlgebra.law.property.test.ts`), non-negative factors only | |
 | T11 | `ensureWCAGContrast` | Result reaches `minRatio` (realistic background, matching direction) | WCAG 2.1 SC 1.4.3, 1.4.11 | law | |
 | T12 | `ensureWCAGContrast` | When the target can't be met, the result is the true extreme in the requested direction | Monotonicity (T05); bisection correctness | law | |
 | T13 | `ensureWCAGContrast` | An already-compliant color comes back unchanged; hue is always preserved | Fixed point | law for fixed point; none for hue | |
