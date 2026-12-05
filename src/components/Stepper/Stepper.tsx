@@ -28,6 +28,15 @@ const STEPPER_CSS = `
 .${PANEL_CLASS}[data-activation-direction="left"] { animation: var(--ai-stepper-enter-backward, ai-stepper-slide-from-left ${FALLBACK_TIMING}); }
 `;
 
+/**
+ * Normalize any requested step index to an integer in `[0, count - 1]`:
+ * floored first, then clamped. NaN maps to the lower bound, 0; Infinity clamps.
+ */
+function clampIndex(index: number, count: number): number {
+  if (Number.isNaN(index)) return 0;
+  return Math.max(0, Math.min(Math.floor(index), count - 1));
+}
+
 /** Data shape for each step in a `<Stepper>`. */
 export interface StepperStepData {
   /** Unique key for this step. */
@@ -86,9 +95,9 @@ export const Stepper: React.FC<StepperProps> = ({
     injectGlobalStyle('toolcrib-stepper-styles', STEPPER_CSS, targetDocument, nonce);
   }, [targetDocument, nonce]);
 
-  const [internalIndex, setInternalIndex] = useState(defaultActiveIndex);
+  const [internalIndex, setInternalIndex] = useState(() => clampIndex(defaultActiveIndex, steps.length));
   const isControlled = controlledIndex !== undefined;
-  const activeIndex = isControlled ? controlledIndex : internalIndex;
+  const activeIndex = clampIndex(isControlled ? controlledIndex : internalIndex, steps.length);
 
   // Tracks the live validity of every formId any step names, keyed by that
   // formId -- the one place in this component that listens for an
@@ -126,7 +135,7 @@ export const Stepper: React.FC<StepperProps> = ({
   }, [activeIndex]);
 
   const goToIndex = (index: number) => {
-    const clamped = Math.max(0, Math.min(index, steps.length - 1));
+    const clamped = clampIndex(index, steps.length);
     if (clamped > maxReachableIndex || steps[clamped]?.disabled) return;
     if (!isControlled) setInternalIndex(clamped);
     onActiveIndexChange?.(clamped);
@@ -138,7 +147,7 @@ export const Stepper: React.FC<StepperProps> = ({
   return (
     <BaseTabs.Root
       {...pickDataAttributes(rest)}
-      value={activeStep?.id}
+      value={activeStep?.id ?? null}
       onValueChange={val => {
         const index = steps.findIndex(s => s.id === val);
         if (index >= 0) goToIndex(index);

@@ -65,11 +65,11 @@ First compiled 2026-12-04 from four read-only scans, one per area. Coverage was 
 | E08 | `useAIEvent`/`useAnyAIEvent` | Subscribe on mount, unsubscribe on unmount; the latest callback runs without resubscribing | React docs (effect cleanup) | none | |
 | E09 | `FormContext.tsx` `handleSubmit` | `onSubmit`/`form:submitted` receive exactly `safeParse(values).data` | Zod `safeParse`; owner ruling (AGENTS.md "`<Form>`'s `onSubmit`…") | example (one schema shape) | |
 | E10 | `parseValues` | `onSubmit` fires iff `safeParse` succeeds; a path-less refine blocks submit; first issue per path wins | Zod `ZodError.issues`; ruling #897 | example; none for first-issue-wins | |
-| E11 | `resetForm` | Values, display and errors return to initial; touched {} and `isSubmitting` false | HTML `form.reset()`; owner ruling (Form contract) | law per control for value/display/error; example otherwise | |
+| E11 | `resetForm` | Values, display and errors return to initial; touched {} and `isSubmitting` false | HTML `form.reset()`; owner ruling (Form contract) | law per control for value/display/error; example otherwise; model-based over type/blur/reset/submit sequences (`formModel.law.property.test.tsx`) | |
 | E12 | `registerField` | Never overwrites a defined value; untouched fields submit their typed empty value; `initialValues` win | Owner ruling (Form contract) | law per control | |
 | E13 | `handleSubmit` | A submit in the mount tick sees every registered field | Owner ruling (Form contract) | law per control | |
 | E14 | `setFieldValue` + controls | An `initialValue` renders and submits like the same value entered by hand | Owner ruling (Form contract) | law per control | |
-| E15 | touched | Submit touches every field; an error shows only once touched | HTML forms | example | |
+| E15 | touched | Submit touches every field; an error shows only once touched | HTML forms | example; model-based over type/blur/reset/submit sequences (`formModel.law.property.test.tsx`) | |
 | E16 | `useFieldInvalid`/`useFieldDescribedBy` | Invalid control is `aria-invalid` and described by its error; consumer `describedby` kept first | WAI-ARIA 1.2 | law per control | |
 | E17 | `FormField` | Every control is named by its label | HTML label; accname | law per control | |
 | E18 | `Fieldset` | Everything under a disabled fieldset is disabled | HTML `fieldset[disabled]` | law per control | |
@@ -107,7 +107,7 @@ Date math (Calendar, DatePicker, TimeField) and NumberField/Slider clamping are 
 | C16 | `Chart/useRovingFocus.ts` | Focus never leaves [0,count); Up/Down step by columns; exactly one `tabIndex=0` | APG Grid; roving tabindex | none | |
 | C17 | Tree, Filmstrip, Stepper roving focus | Ends saturate; Home/End; disabled skipped; type-ahead cycles; Tree Right/Left per APG | APG Tree View, Tabs | example | |
 | C18 | `useTableKeyboardNav.ts` | Arrows saturate; Home/End; focus clamped when rows/columns shrink | APG Grid | example (Ctrl+Home/End unverified) | |
-| C19 | `Stepper.tsx` `goTo` | Index clamped; nothing past the reachable prefix; disabled never a target | Clamp; prefix | example | |
+| C19 | `Stepper.tsx` `goTo` | Index clamped; nothing past the reachable prefix; disabled never a target | Clamp; prefix | example; model-based for clamp, prefix and disabled (`stepperModel.law.property.test.tsx`); clamp defect fixed in #1142 | |
 | C20 | `Meter.tsx` | Value clamped to [min,max]; low ≤ high; region distance 0/1/2 | HTML §4.10.14 `<meter>` | law (`meter.law.test.tsx`, exhaustive grid, 12,348 cases; found the optimum point was not clamped into [min,max], fixed) | #1087 |
 | C21 | Progress, VuMeter, Rating | Clamped, idempotent, monotone; star fractions sum to min(value,n) | HTML `<progress>`; clamp | example / unverified | |
 | C22 | `blockCache.ts`, virtualization window | Blocks cover exactly the window's rows; evictions never drop a kept block; window ⊆ [0,total] | Interval cover | example | |
