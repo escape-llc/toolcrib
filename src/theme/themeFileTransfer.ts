@@ -1,6 +1,6 @@
 'use client';
 
-import { type ThemeSnapshot, isThemeSnapshotLike } from './themePersistence';
+import { type ThemeSnapshot, describeThemeSnapshotError } from './themePersistence';
 
 /**
  * One of three independent theme *sources* (the others: presetThemes.ts —
@@ -40,11 +40,12 @@ export function readThemeSnapshotFromFile(file: File): Promise<ThemeSnapshot> {
         reject(new Error(`"${file.name}" is not valid JSON.`));
         return;
       }
-      if (!isThemeSnapshotLike(parsed)) {
-        reject(new Error(`"${file.name}" doesn't look like a toolcrib theme file (missing or unrecognized schemaVersion).`));
+      const problem = describeThemeSnapshotError(parsed);
+      if (problem) {
+        reject(new Error(`"${file.name}" doesn't look like a toolcrib theme file. ${problem}`));
         return;
       }
-      resolve(parsed);
+      resolve(parsed as ThemeSnapshot);
     };
     reader.onerror = () => reject(new Error(`Could not read "${file.name}".`));
     reader.readAsText(file);
