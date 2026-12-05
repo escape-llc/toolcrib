@@ -26,10 +26,13 @@ export interface UsePaginationResult {
   goToPage: (page: number) => void;
 }
 
-/** Clamp any requested page into `[1, totalPages]`. NaN maps to the lower bound, 1. */
+/**
+ * Normalize any requested page to an integer in `[1, totalPages]`: floored
+ * first, then clamped. NaN maps to the lower bound, 1; Infinity clamps.
+ */
 function clampPage(page: number, totalPages: number): number {
   if (Number.isNaN(page)) return 1;
-  return Math.max(1, Math.min(page, totalPages));
+  return Math.max(1, Math.min(Math.floor(page), totalPages));
 }
 
 /**
