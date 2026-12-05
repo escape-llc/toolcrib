@@ -44,7 +44,7 @@ const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
  * what is painted, including the rounding hsvToCSS applies.
  */
 function renderedRgb8(hsv: HSVColor): V3 {
-  const m = /^hsl\((-?[\d.]+), ([\d.]+)%, ([\d.]+)%\)$/.exec(hsvToCSS(hsv));
+  const m = /^hsl\(\s*(-?[\d.]+)\s*,\s*([\d.]+)%\s*,\s*([\d.]+)%\s*\)$/i.exec(hsvToCSS(hsv));
   if (!m) throw new Error('hsvToCSS did not return an hsl() color');
   const h = ((Number(m[1]) % 360) + 360) % 360;
   const s = Number(m[2]) / 100;

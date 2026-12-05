@@ -259,7 +259,9 @@ export function generateMonochromaticSubTheme(
 function pickCvdRoles(base: HSVColor, kind: CvdKind, mains: HSVColor[]): [HSVColor, HSVColor, HSVColor, HSVColor] {
   const placed = mains.map((c) => simulatedOklab(c, kind));
   const picked: HSVColor[] = [];
-  for (const offset of Object.values(CVD_ROLE_HUE_OFFSET)) {
+  const ROLE_ORDER = ['primary', 'secondary', 'accent', 'quaternary'] as const;
+  for (const key of ROLE_ORDER) {
+    const offset = CVD_ROLE_HUE_OFFSET[key];
     let best: HSVColor | undefined;
     let bestGap = -Infinity;
     search: for (const dh of CVD_HUE_DEVIATIONS) {
