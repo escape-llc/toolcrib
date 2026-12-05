@@ -2,7 +2,15 @@
 
 import type { ThemeContextType } from './themeContext';
 import type { ToolcribSliceStateMap } from './sliceStateMap';
+import { z } from 'zod';
 import { resolveBaseMode } from './responsive';
+import { globalThemeSliceRegistry } from './slice';
+import { ensureThemeSlicesRegistered } from './registerThemeSlices';
+import type { HarmonyMode } from './harmonies';
+import type { PaddingMode } from './padding';
+import type { MarginMode } from './margin';
+import type { CornerRadiusMode } from './radius';
+import type { ShadowMode } from './shadow';
 
 /**
  * The one shared type + the only two functions that touch `ThemeContextType`
@@ -43,42 +51,123 @@ export interface ThemeSnapshot {
   sliceStates?: Partial<ToolcribSliceStateMap>;
 }
 
-/**
- * Structural check only — not a deep, field-by-field schema. Every value
- * this toolkit reads eventually resolves through a `var(--x, fallback)` CSS
- * custom property, so a malformed or unrecognized field inside an
- * otherwise-valid slice object degrades to that fallback harmlessly rather
- * than crashing anything; the actual risk worth guarding against is "this
- * isn't a theme snapshot at all" (wrong file, corrupted JSON, a future
- * incompatible schemaVersion), which this does catch. No fixed key list to
- * maintain here anymore — `sliceStates` is one field, and any object value
- * for it (with each present entry itself an object) passes, regardless of
- * which slice ids it names; an unrecognized id degrades harmlessly on
- * apply, the same way an unrecognized field within a known slice already
- * did before this consolidation.
- */
-export function isThemeSnapshotLike(data: unknown): data is ThemeSnapshot {
-  if (!data || typeof data !== 'object') return false;
-  const d = data as Record<string, unknown>;
-  if (d.schemaVersion !== 1) return false;
-  if (d.parameters !== undefined && (typeof d.parameters !== 'object' || d.parameters === null)) return false;
-  if (d.sliceStates !== undefined) {
-    if (typeof d.sliceStates !== 'object' || d.sliceStates === null) return false;
-    for (const value of Object.values(d.sliceStates as Record<string, unknown>)) {
-      if (typeof value !== 'object' || value === null) return false;
-    }
+// Runtime membership for each mode union. A Record keyed by the union makes
+// the compiler fail if the two ever drift apart (same technique as
+// harmonies.ts's HARMONY_MODE_SET, which is private to that file).
+const HARMONY_MODES: Record<HarmonyMode, true> = {
+  monochromatic: true, analogous: true, 'split-complementary': true, triadic: true, tetradic: true,
+};
+const PADDING_MODES: Record<PaddingMode, true> = { compact: true, normal: true, spacious: true };
+const MARGIN_MODES: Record<MarginMode, true> = { compact: true, normal: true, spacious: true };
+const RADIUS_MODES: Record<CornerRadiusMode, true> = { sharp: true, subtle: true, rounded: true, pill: true };
+const SHADOW_MODES: Record<ShadowMode, true> = { none: true, subtle: true, elevated: true, glass: true };
+
+/** A finite number that is not `-0` (JSON can carry `-0`; a snapshot never may). */
+const snapshotNumber = () =>
+  z.number().refine((x) => !Object.is(x, -0), { message: '-0 is not a valid snapshot value' });
+
+const modeEnum = (set: Record<string, true>) => z.enum(Object.keys(set) as [string, ...string[]]);
+const modeField = (set: Record<string, true>) => {
+  const mode = modeEnum(set);
+  return z.union([
+    mode,
+    z.object({ base: mode, sm: mode.optional(), md: mode.optional(), lg: mode.optional(), xl: mode.optional() }),
+  ]);
+};
+
+// Built on demand, not at module scope: a module-scope zod call is a side
+// effect that keeps this file (and zod) in every consumer's bundle.
+const buildParametersSchema = () => z.looseObject({
+  baseColor: z.object({ h: snapshotNumber(), s: snapshotNumber(), v: snapshotNumber() }).optional(),
+  harmonyMode: modeEnum(HARMONY_MODES).optional(),
+  hueSpread: snapshotNumber().optional(),
+  darkenLightenFactor: snapshotNumber().optional(),
+  saturationFactor: snapshotNumber().optional(),
+  paddingMode: modeField(PADDING_MODES).optional(),
+  marginMode: modeField(MARGIN_MODES).optional(),
+  cornerRadiusMode: modeField(RADIUS_MODES).optional(),
+  shadowMode: modeEnum(SHADOW_MODES).optional(),
+  isDarkMode: z.boolean().optional(),
+});
+
+/** Schema for one value, derived leaf by leaf from a slice's `defaultState`. String leaves are type-checked only. */
+function schemaLike(d: unknown): z.ZodType {
+  if (typeof d === 'boolean') return z.boolean();
+  if (typeof d === 'number') return snapshotNumber();
+  if (typeof d === 'string') return z.string();
+  if (d === null) return z.null();
+  if (Array.isArray(d)) return z.tuple(d.map(schemaLike) as [z.ZodType, ...z.ZodType[]]);
+  if (typeof d === 'object') {
+    return z.looseObject(Object.fromEntries(Object.entries(d).map(([k, v]) => [k, schemaLike(v)])));
   }
-  return true;
+  return z.any();
 }
 
-/** Captures the theme's current live state (every field, not a partial) into a snapshot — the source for "save"/"export". */
+/** A slice patch may omit whole top-level fields; any nested value it does name must be complete. */
+function slicePatchSchema(defaultState: unknown): z.ZodType {
+  if (defaultState !== null && typeof defaultState === 'object' && !Array.isArray(defaultState)) {
+    return z.looseObject(
+      Object.fromEntries(Object.entries(defaultState).map(([k, v]) => [k, schemaLike(v).optional()])),
+    );
+  }
+  return schemaLike(defaultState);
+}
+
+function buildSnapshotSchema() {
+  ensureThemeSlicesRegistered();
+  const slices = Object.fromEntries(
+    globalThemeSliceRegistry.getAll().map((s) => [s.id, slicePatchSchema(s.defaultState).optional()]),
+  );
+  return z.looseObject({
+    schemaVersion: z.literal(1),
+    name: z.string().optional(),
+    savedAt: z.string().optional(),
+    parameters: buildParametersSchema().optional(),
+    sliceStates: z.looseObject(slices).optional(),
+  });
+}
+
+/**
+ * Validates `data` against the full snapshot schema. Returns `undefined` when
+ * valid, else a message naming the first failing field path (dotted).
+ */
+export function describeThemeSnapshotError(data: unknown): string | undefined {
+  const result = buildSnapshotSchema().safeParse(data);
+  if (result.success) return undefined;
+  const issue = result.error.issues[0];
+  const path = issue.path.length ? issue.path.map(String).join('.') : 'snapshot';
+  return `Invalid theme snapshot at ${path}: ${issue.message}`;
+}
+
+/**
+ * Full-schema validation of what the snapshot names: schemaVersion, every
+ * parameter leaf (enums against their unions, nested objects complete), and
+ * each known slice's fields typed from that slice's `defaultState`. Numbers
+ * must be finite and not `-0`. A missing top-level field is fine (partial
+ * snapshots are valid), and unknown slice ids / unknown fields are accepted.
+ */
+export function isThemeSnapshotLike(data: unknown): data is ThemeSnapshot {
+  return describeThemeSnapshotError(data) === undefined;
+}
+
+/** Deep copy with every `-0` replaced by `0`. */
+function withoutNegativeZero<T>(v: T): T {
+  if (typeof v === 'number') return (Object.is(v, -0) ? 0 : v) as T;
+  if (Array.isArray(v)) return v.map(withoutNegativeZero) as T;
+  if (v && typeof v === 'object') {
+    return Object.fromEntries(Object.entries(v).map(([k, c]) => [k, withoutNegativeZero(c)])) as T;
+  }
+  return v;
+}
+
+/** Captures the theme's current live state (every field, not a partial) into a snapshot — the source for "save"/"export". A live `-0` is captured as `0`. */
 export function captureThemeSnapshot(theme: ThemeContextType, name?: string): ThemeSnapshot {
   return {
     schemaVersion: 1,
     name,
     savedAt: new Date().toISOString(),
-    parameters: theme.parameters,
-    sliceStates: theme.sliceStates,
+    parameters: withoutNegativeZero(theme.parameters),
+    sliceStates: withoutNegativeZero(theme.sliceStates),
   };
 }
 
@@ -94,6 +183,9 @@ export function captureThemeSnapshot(theme: ThemeContextType, name?: string): Th
  * nothing to do" behavior the old field-by-field version had.
  */
 export function applyThemeSnapshot(theme: ThemeContextType, snapshot: ThemeSnapshot): void {
+  // Validate everything first: an invalid snapshot throws before any setter runs.
+  const problem = describeThemeSnapshotError(snapshot);
+  if (problem) throw new Error(problem);
   const p = snapshot.parameters;
   if (p) {
     if (p.baseColor) theme.setBaseColor(p.baseColor);
