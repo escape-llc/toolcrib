@@ -30,7 +30,7 @@ const SITUATION_TO_DOC_ID = { new: 'new-app', refactor: 'refactor-app' };
  */
 function resolveTargetFile(projectRoot) {
   for (const file of KNOWN_TARGET_FILES) {
-    if (readTextIfExists(path.join(projectRoot, file))) return file;
+    if (fileExists(path.join(projectRoot, file))) return file;
   }
   return DEFAULT_TARGET_FILE;
 }

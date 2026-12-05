@@ -136,7 +136,7 @@ export function upsertFence(style, fileContent, id, version, content) {
   const newBlock = buildFence(style, id, version, content);
   const regex = style.pattern(id);
   if (regex.test(fileContent)) {
-    return fileContent.replace(regex, newBlock);
+    return fileContent.replace(regex, () => newBlock);
   }
   if (fileContent.length === 0) return newBlock;
   const separator = fileContent.endsWith('\n\n') ? '' : fileContent.endsWith('\n') ? '\n' : '\n\n';

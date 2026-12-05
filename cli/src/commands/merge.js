@@ -204,6 +204,7 @@ async function diffReleaseFiles(projectRoot, oldRelease, newRelease, ctx) {
 
     switch (status) {
       case 'unchanged':
+        break;
       case 'safe-update':
         changes.propose(joinPatchPath(TOOLKIT_DIR, relPath), local, updated, relPath);
         results.updated++;
@@ -353,9 +354,11 @@ async function mergeManagedBlocks(projectRoot, oldRelease, newRelease, ctx) {
           // advanced anyway, or the next merge treats the old version's doc as
           // the "original" and misclassifies this block.
           proposedFileContent = upsertManagedBlock(proposedFileContent, block.docId, newRelease.version, updatedDocContent);
-          fileChanged = fileChanged || status !== 'unchanged';
+          // 'unchanged' also advances the version= header; propose() drops
+          // the patch if nothing at all differs.
+          fileChanged = true;
           if (status === 'converged') results.absorbed.push(`${targetFile} (managed block "${block.docId}")`);
-          else results.updated++;
+          else if (status === 'safe-update') results.updated++;
           break;
         case 'keep-local':
           results.kept++;

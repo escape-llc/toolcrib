@@ -3,7 +3,7 @@ import semver from 'semver';
 import * as p from '@clack/prompts';
 import { fetchRelease, fetchTestsRelease } from '../lib/release.js';
 import { normalize } from '../lib/patches.js';
-import { readJsonIfExists, readLock, readTextIfExists, fileExists } from '../lib/project.js';
+import { readJsonIfExists, readJsoncIfExists, readLock, readTextIfExists, fileExists } from '../lib/project.js';
 import { fetchLatestVersion, fetchSecurityAdvisories } from '../lib/github.js';
 import { MANAGED_DOCS, KNOWN_TARGET_FILES, listManagedBlocks } from '../lib/managedDocs.js';
 import { detectBundler } from '../lib/bundler.js';
@@ -28,7 +28,7 @@ const IMPORTS_COMPATIBLE_MODULE_RESOLUTIONS = new Set(['bundler', 'node16', 'nod
  * message ('' meaning unset/default).
  */
 export function checkImportsCompatibility(projectRoot) {
-  const tsconfig = readJsonIfExists(path.join(projectRoot, 'tsconfig.json'));
+  const tsconfig = readJsoncIfExists(path.join(projectRoot, 'tsconfig.json'));
   if (!tsconfig) return null;
 
   const moduleResolution = (tsconfig.compilerOptions?.moduleResolution || '').toLowerCase();
