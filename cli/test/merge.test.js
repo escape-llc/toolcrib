@@ -543,7 +543,7 @@ describe('mergeCommand — managed block (AGENTS.md) outcomes', () => {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
-  it('unchanged: proposes nothing when the block matches the original and upstream left the doc alone', async () => {
+  it('unchanged: when content is identical, the only proposed change is the fence version header', async () => {
     const original = '# Core\nOriginal rules.\n';
     fs.writeFileSync(
       path.join(tmpDir, 'AGENTS.md'),
@@ -556,7 +556,15 @@ describe('mergeCommand — managed block (AGENTS.md) outcomes', () => {
     await mergeCommand({ version: '2.0.0' });
 
     const patchDir = path.join(tmpDir, 'toolcrib-patches');
-    expect(findPatchFor(patchDir, 'AGENTS.md')).toBeUndefined();
+    const patch = findPatchFor(patchDir, 'AGENTS.md');
+    expect(patch).toBeDefined();
+    const changed = fs
+      .readFileSync(path.join(patchDir, patch), 'utf-8')
+      .split('\n')
+      .filter((l) => /^[+-][^+-]/.test(l));
+    expect(changed).toHaveLength(2);
+    expect(changed[0]).toContain('version=1.0.0');
+    expect(changed[1]).toContain('version=2.0.0');
   });
 
   it('safe-update: updates the block to the new version/content when it was never hand-edited', async () => {
