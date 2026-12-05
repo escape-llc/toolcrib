@@ -107,7 +107,7 @@ Date math (Calendar, DatePicker, TimeField) and NumberField/Slider clamping are 
 | C16 | `Chart/useRovingFocus.ts` | Focus never leaves [0,count); Up/Down step by columns; exactly one `tabIndex=0` | APG Grid; roving tabindex | none | |
 | C17 | Tree, Filmstrip, Stepper roving focus | Ends saturate; Home/End; disabled skipped; type-ahead cycles; Tree Right/Left per APG | APG Tree View, Tabs | example | |
 | C18 | `useTableKeyboardNav.ts` | Arrows saturate; Home/End; focus clamped when rows/columns shrink | APG Grid | example (Ctrl+Home/End unverified) | |
-| C19 | `Stepper.tsx` `goTo` | Index clamped; nothing past the reachable prefix; disabled never a target | Clamp; prefix | example; model-based for prefix and disabled (`stepperModel.law.property.test.tsx`); its clamp check currently fails on real code (finding, #1142) | |
+| C19 | `Stepper.tsx` `goTo` | Index clamped; nothing past the reachable prefix; disabled never a target | Clamp; prefix | example; model-based for clamp, prefix and disabled (`stepperModel.law.property.test.tsx`); clamp defect fixed in #1142 | |
 | C20 | `Meter.tsx` | Value clamped to [min,max]; low ≤ high; region distance 0/1/2 | HTML §4.10.14 `<meter>` | law (`meter.law.test.tsx`, exhaustive grid, 12,348 cases; found the optimum point was not clamped into [min,max], fixed) | #1087 |
 | C21 | Progress, VuMeter, Rating | Clamped, idempotent, monotone; star fractions sum to min(value,n) | HTML `<progress>`; clamp | example / unverified | |
 | C22 | `blockCache.ts`, virtualization window | Blocks cover exactly the window's rows; evictions never drop a kept block; window ⊆ [0,total] | Interval cover | example | |
