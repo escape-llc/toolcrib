@@ -89,6 +89,7 @@ export async function applyCommand() {
 
   p.log.success(`Applied ${succeeded.length} of ${patchFiles.length} patch(es).`);
   if (failed.length > 0) {
+    process.exitCode = 1;
     p.log.warn(
       `${failed.length} patch(es) failed and were kept in ./toolcrib-patches/ (nothing was deleted):\n` +
         failed.map((f) => `  ${path.basename(f.patchFile)}${f.error ? ` — ${f.error.split('\n')[0]}` : ''}`).join('\n') +

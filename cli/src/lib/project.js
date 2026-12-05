@@ -26,6 +26,56 @@ export function readJsonIfExists(filePath) {
   return JSON.parse(stripBOM(fs.readFileSync(filePath, 'utf-8')));
 }
 
+/**
+ * Remove // and /* *\/ comments and trailing commas from JSONC text (e.g.
+ * tsconfig.json). String-aware: comment markers inside string literals are
+ * left alone.
+ */
+export function stripJsonComments(text) {
+  let out = '';
+  let i = 0;
+  while (i < text.length) {
+    const ch = text[i];
+    if (ch === '"') {
+      let j = i + 1;
+      while (j < text.length && text[j] !== '"') j += text[j] === '\\' ? 2 : 1;
+      out += text.slice(i, j + 1);
+      i = j + 1;
+    } else if (ch === '/' && text[i + 1] === '/') {
+      while (i < text.length && text[i] !== '\n') i++;
+    } else if (ch === '/' && text[i + 1] === '*') {
+      const end = text.indexOf('*/', i + 2);
+      i = end === -1 ? text.length : end + 2;
+    } else {
+      out += ch;
+      i++;
+    }
+  }
+  // Trailing commas: a comma followed only by whitespace then } or ].
+  // Strings were already passed through above, but re-scan string-aware.
+  let result = '';
+  for (let k = 0; k < out.length; k++) {
+    const c = out[k];
+    if (c === '"') {
+      let j = k + 1;
+      while (j < out.length && out[j] !== '"') j += out[j] === '\\' ? 2 : 1;
+      result += out.slice(k, j + 1);
+      k = j;
+    } else if (c === ',' && /^\s*[}\]]/.test(out.slice(k + 1))) {
+      // drop it
+    } else {
+      result += c;
+    }
+  }
+  return result;
+}
+
+/** Like readJsonIfExists, but tolerates JSONC comments and trailing commas. */
+export function readJsoncIfExists(filePath) {
+  if (!fs.existsSync(filePath)) return null;
+  return JSON.parse(stripJsonComments(stripBOM(fs.readFileSync(filePath, 'utf-8'))));
+}
+
 // Deliberately does NOT strip a BOM, unlike readJsonIfExists above --
 // confirmed as a real, previously-shipped bug (found via
 // cli/integration-test/run-windows-integration.mjs, not assumed): every

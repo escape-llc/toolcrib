@@ -48,6 +48,9 @@ export function applyPatchFallback(patchPath, projectRoot) {
   }
 
   const isNewFile = parsed.oldFileName === '/dev/null';
+  if (!isNewFile && !fs.existsSync(targetPath)) {
+    return { success: false, error: `Target file "${targetRelPath}" does not exist.` };
+  }
   const currentContent = isNewFile ? '' : fs.readFileSync(targetPath, 'utf-8');
 
   const result = applyPatch(currentContent, parsed);
