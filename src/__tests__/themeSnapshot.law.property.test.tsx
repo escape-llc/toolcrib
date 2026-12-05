@@ -239,7 +239,8 @@ describe('T32 theme snapshot laws (property, seed 20261204)', () => {
 
         // Oracle: spread-merge written here, one level deep per slice.
         const expected = JSON.parse(JSON.stringify(before));
-        Object.assign(expected.parameters, pp);        for (const [id, patch] of Object.entries(ps as Record<string, Record<string, unknown>>)) {
+        Object.assign(expected.parameters, pp);
+        for (const [id, patch] of Object.entries(ps as Record<string, Record<string, unknown>>)) {
           Object.assign(expected.sliceStates[id], patch);
         }
 
