@@ -51,12 +51,13 @@ export function usePagination({
   defaultPage,
   onPageChange,
 }: UsePaginationOptions): UsePaginationResult {
-  const [internalPage, setInternalPage] = useState(defaultPage ?? 1);
-  // internalPage may hold an unclamped defaultPage; every read goes through clampPage.
+  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+  // The initial request is clamped once, at mount: a defaultPage beyond the
+  // mount-time page count is forgotten, not kept as a latent target that
+  // would revive when totalItems later grows (LAWS.md C07, #1129).
+  const [internalPage, setInternalPage] = useState(() => clampPage(defaultPage ?? 1, totalPages));
   const isPageControlled = controlledPage !== undefined;
   const rawCurrentPage = isPageControlled ? (controlledPage as number) : internalPage;
-
-  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
   // Derived, render-only clamp -- doesn't by itself write back into
   // `internalPage`. See the effect below for why that's still needed.
   const currentPage = clampPage(rawCurrentPage, totalPages);
