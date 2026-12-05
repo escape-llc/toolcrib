@@ -1,0 +1,513 @@
+/**
+ * LAWS.md T30 / T31 / T32 (issue #1125): a theme snapshot is validated by a zod
+ * schema before anything reads or applies it; an invalid snapshot is rejected
+ * whole and nothing is partly applied.
+ *
+ * Sources outside the code (all from issue #1125, not from the implementation):
+ *  - Owner ruling 1: `-0` is not a valid snapshot value; `captureThemeSnapshot`
+ *    normalizes a live `-0` to `0` so export then import still round-trips.
+ *  - Owner ruling 2: one schema, used by `isThemeSnapshotLike`,
+ *    `applyThemeSnapshot` and `readThemeSnapshotFromFile`.
+ *  - Owner ruling 3: a snapshot may omit whole slice fields, but a nested object
+ *    (or array) it names must be complete / the same length.
+ *  - Owner ruling 4: no silent repair; an invalid snapshot is never defaulted.
+ *  - Arbiter design: numbers finite and not -0; the five parameter enums checked
+ *    against their unions; the three *Mode fields also take a ResponsiveModeConfig
+ *    (`base` required, sm/md/lg/xl optional, each a valid mode); every slice leaf
+ *    is typed from its `defaultState`; unknown slice ids / unknown fields are
+ *    tolerated; apply throws an Error naming the failing path and changes nothing.
+ *  - RFC 8259: JSON text can carry `-0` as the literal `-0`, while NaN/Infinity
+ *    can only reach a file as `null`; the file cases write the literal by hand.
+ *
+ * The invalid inputs are derived mechanically: one leaf at a time is replaced
+ * with each wrong value for its type (a reference mutation table written here),
+ * starting from each live slice's `defaultState` (public registry via the
+ * provider) and from a hand-written valid ThemeParameters object. This is an
+ * exhaustive sweep over every leaf, not a random sample; the valid-side
+ * properties use fast-check with seed 20261204.
+ */
+import { describe, it, expect, vi } from 'vitest';
+import fc from 'fast-check';
+import { renderHook, act } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { ThemeProvider, useTheme } from '../theme/themeContext';
+import type { ThemeProviderProps } from '../theme/themeContext';
+import {
+  captureThemeSnapshot,
+  applyThemeSnapshot,
+  isThemeSnapshotLike,
+} from '../theme/themePersistence';
+import type { ThemeSnapshot } from '../theme/themePersistence';
+import { downloadThemeSnapshot, readThemeSnapshotFromFile } from '../theme/themeFileTransfer';
+import type { HarmonyMode } from '../theme/harmonies';
+import type { PaddingMode } from '../theme/padding';
+import type { MarginMode } from '../theme/margin';
+import type { CornerRadiusMode } from '../theme/radius';
+import type { ShadowMode } from '../theme/shadow';
+
+fc.configureGlobal({ seed: 20261204 });
+
+// ---------- harness (same conventions as themeSnapshot.law.property.test.tsx) ----------
+
+function wrapper(props: Omit<ThemeProviderProps, 'children'>) {
+  return ({ children }: { children: ReactNode }) => <ThemeProvider {...props}>{children}</ThemeProvider>;
+}
+function mount(props: Omit<ThemeProviderProps, 'children'> = {}) {
+  return renderHook(() => useTheme(), { wrapper: wrapper(props) });
+}
+type Live = ReturnType<typeof mount>['result'];
+const state = (r: Live) =>
+  JSON.parse(JSON.stringify({ parameters: r.current.parameters, sliceStates: r.current.sliceStates }));
+
+const defaults = mount();
+const DEFAULT_SLICES = JSON.parse(JSON.stringify(defaults.result.current.sliceStates)) as Record<
+  string,
+  Record<string, unknown>
+>;
+const SLICE_IDS = Object.keys(DEFAULT_SLICES);
+defaults.unmount();
+
+const harmony: HarmonyMode[] = ['monochromatic', 'analogous', 'split-complementary', 'triadic', 'tetradic'];
+const padding: PaddingMode[] = ['compact', 'normal', 'spacious'];
+const margin: MarginMode[] = ['compact', 'normal', 'spacious'];
+const radius: CornerRadiusMode[] = ['sharp', 'subtle', 'rounded', 'pill'];
+const shadow: ShadowMode[] = ['none', 'subtle', 'elevated', 'glass'];
+
+const VALID_PARAMS = {
+  baseColor: { h: 200, s: 50, v: 60 },
+  harmonyMode: 'triadic',
+  hueSpread: 30,
+  darkenLightenFactor: 1.2,
+  saturationFactor: 0.9,
+  paddingMode: 'normal',
+  marginMode: 'normal',
+  cornerRadiusMode: 'rounded',
+  shadowMode: 'subtle',
+  isDarkMode: false,
+} as Record<string, unknown>;
+const ENUM_KEYS = ['harmonyMode', 'paddingMode', 'marginMode', 'cornerRadiusMode', 'shadowMode'];
+
+async function throughFile(snapshot: ThemeSnapshot): Promise<ThemeSnapshot> {
+  let blob: Blob | undefined;
+  const create = vi.fn((b: Blob) => ((blob = b), 'blob:law'));
+  const origCreate = URL.createObjectURL;
+  const origRevoke = URL.revokeObjectURL;
+  URL.createObjectURL = create as unknown as typeof URL.createObjectURL;
+  URL.revokeObjectURL = (() => {}) as typeof URL.revokeObjectURL;
+  const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+  try {
+    downloadThemeSnapshot(snapshot, 'law.json');
+  } finally {
+    click.mockRestore();
+    URL.createObjectURL = origCreate;
+    URL.revokeObjectURL = origRevoke;
+  }
+  if (!blob) throw new Error('downloadThemeSnapshot never produced a Blob');
+  return readThemeSnapshotFromFile(new File([blob], 'law.json', { type: 'application/json' }));
+}
+
+/** JSON text for a snapshot, writing a real `-0` literal (JSON.stringify would print 0). */
+function jsonText(snapshot: unknown): string {
+  const text = JSON.stringify(snapshot, (_k, v) => (Object.is(v, -0) ? '__NEG0__' : v));
+  return text.replace(/"__NEG0__"/g, '-0');
+}
+const fileOf = (snapshot: unknown) => new File([jsonText(snapshot)], 'bad.json', { type: 'application/json' });
+
+// ---------- reference mutation table ----------
+
+const DEL = Symbol('delete');
+type Mutation = { path: (string | number)[]; del?: string; bad: unknown; label: string };
+
+function badValues(d: unknown): unknown[] {
+  if (typeof d === 'number') return [-0, null, NaN, Infinity, -Infinity, '1', true];
+  if (typeof d === 'boolean') return [null, 'true', 0];
+  if (typeof d === 'string') return [null, 5, true];
+  if (Array.isArray(d)) {
+    const out: unknown[] = [null, 'x', d.concat([d.length ? d[0] : 0])];
+    if (d.length) out.push(d.slice(0, -1));
+    return out;
+  }
+  if (d !== null && typeof d === 'object') return [null, 5];
+  return [];
+}
+
+function walk(d: unknown, path: (string | number)[], out: Mutation[]) {
+  if (path.length) for (const bad of badValues(d)) out.push({ path, bad, label: `${path.join('.')} = ${Object.is(bad, -0) ? '-0' : String(bad)}` });
+  if (Array.isArray(d)) d.forEach((c, i) => walk(c, [...path, i], out));
+  else if (d !== null && typeof d === 'object') {
+    for (const [k, v] of Object.entries(d)) {
+      if (path.length >= 1) out.push({ path, del: k, bad: DEL, label: `${path.join('.')} missing ${k}` });
+      walk(v, [...path, k], out);
+    }
+  }
+}
+
+function setAt(root: Record<string, unknown>, m: Mutation): Record<string, unknown> {
+  const clone = JSON.parse(JSON.stringify(root)) as Record<string, unknown>;
+  let cur: any = clone;
+  const path = m.path;
+  if (m.del !== undefined) {
+    for (const p of path) cur = cur[p];
+    delete cur[m.del];
+    return clone;
+  }
+  for (const p of path.slice(0, -1)) cur = cur[p];
+  cur[path[path.length - 1]] = m.bad;
+  return clone;
+}
+
+const nearestName = (m: Mutation): string => {
+  const names = m.path.filter((p): p is string => typeof p === 'string');
+  return names[names.length - 1];
+};
+
+type Bad = { label: string; name: string; snapshot: Record<string, unknown> };
+
+function paramMutations(): Bad[] {
+  const ms: Mutation[] = [];
+  walk(VALID_PARAMS, [], ms);
+  // Enum fields: strings outside the union are invalid too.
+  for (const k of ENUM_KEYS) for (const bad of ['bogus', '']) ms.push({ path: [k], bad, label: `${k} = '${bad}'` });
+  const out: Bad[] = [];
+  for (const m of ms) {
+    const mutated = setAt(VALID_PARAMS, m);
+    const top = m.path[0] as string;
+    // Decoy: a valid change elsewhere, so partial application would be visible.
+    const decoyKey = top === 'hueSpread' ? 'saturationFactor' : 'hueSpread';
+    out.push({
+      label: `parameters.${m.label}`,
+      name: nearestName(m),
+      snapshot: {
+        schemaVersion: 1,
+        parameters: { [decoyKey]: 123.5, [top]: mutated[top] },
+      },
+    });
+  }
+  return out;
+}
+
+function sliceMutations(): Bad[] {
+  const out: Bad[] = [];
+  for (const id of SLICE_IDS) {
+    const ms: Mutation[] = [];
+    walk(DEFAULT_SLICES[id], [], ms);
+    for (const m of ms) {
+      if (m.path.length === 0) continue;
+      const mutated = setAt(DEFAULT_SLICES[id], m);
+      const top = m.path[0] as string;
+      out.push({
+        label: `sliceStates.${id}.${m.label}`,
+        name: nearestName(m),
+        snapshot: {
+          schemaVersion: 1,
+          parameters: { hueSpread: 123.5 },
+          sliceStates: { [id]: { [top]: mutated[top] } },
+        },
+      });
+    }
+  }
+  return out;
+}
+
+const PARAM_BAD = paramMutations();
+const SLICE_BAD = sliceMutations();
+
+const responsiveBad: Bad[] = [];
+for (const k of ['paddingMode', 'marginMode', 'cornerRadiusMode']) {
+  const invalid: [string, unknown][] = [
+    ['missing base', { md: 'normal' }],
+    ['bad base', { base: 'bogus' }],
+    ['bad tier value', { base: 'normal', sm: 'bogus' }],
+    ['non-string tier', { base: 'normal', xl: 3 }],
+    ['null base', { base: null }],
+  ];
+  for (const [what, v] of invalid) {
+    responsiveBad.push({
+      label: `parameters.${k} responsive ${what}`,
+      name: k,
+      snapshot: { schemaVersion: 1, parameters: { hueSpread: 123.5, [k]: v } },
+    });
+  }
+}
+
+// ---------- the three entry points ----------
+
+/** Every way the three entry points failed to reject `b` (empty when all three reject it correctly). */
+async function problemsFor(b: Bad): Promise<string[]> {
+  const problems: string[] = [];
+  if (isThemeSnapshotLike(b.snapshot)) problems.push('isThemeSnapshotLike accepted it');
+  const t = mount();
+  const before = state(t.result);
+  let thrown: unknown;
+  try {
+    act(() => applyThemeSnapshot(t.result.current, b.snapshot as unknown as ThemeSnapshot));
+  } catch (e) {
+    thrown = e;
+  }
+  const after = state(t.result);
+  t.unmount();
+  if (!(thrown instanceof Error)) problems.push('apply did not throw an Error');
+  else if (!thrown.message.includes(b.name)) problems.push(`apply message lacks '${b.name}': ${thrown.message}`);
+  if (JSON.stringify(after) !== JSON.stringify(before)) problems.push('apply changed provider state');
+  const read = await readThemeSnapshotFromFile(fileOf(b.snapshot)).then(
+    () => 'accepted',
+    () => 'rejected',
+  );
+  if (read === 'accepted') problems.push('file read accepted it');
+  return problems;
+}
+
+async function sweep(list: Bad[]) {
+  const failures: string[] = [];
+  for (const b of list) {
+    const p = await problemsFor(b);
+    if (p.length) failures.push(`${b.label}: ${p.join('; ')}`);
+  }
+  expect(failures, `${failures.length} of ${list.length} invalid snapshots were not rejected everywhere`).toEqual([]);
+}
+
+// ---------- generators for the valid side ----------
+
+const dbl = (min: number, max: number) =>
+  fc.double({ min, max, noNaN: true, noDefaultInfinity: true }).map((x) => (x === 0 ? 0 : x));
+const text = fc.string({ unit: 'grapheme' });
+const paramGens = {
+  baseColor: fc.record({ h: dbl(0, 359.99), s: dbl(0, 100), v: dbl(0, 100) }),
+  harmonyMode: fc.constantFrom(...harmony),
+  hueSpread: dbl(0, 180),
+  darkenLightenFactor: dbl(0.1, 3),
+  saturationFactor: dbl(0, 2),
+  paddingMode: fc.constantFrom(...padding),
+  marginMode: fc.constantFrom(...margin),
+  cornerRadiusMode: fc.constantFrom(...radius),
+  shadowMode: fc.constantFrom(...shadow),
+  isDarkMode: fc.boolean(),
+};
+function likeDefault(d: unknown): fc.Arbitrary<unknown> {
+  if (typeof d === 'boolean') return fc.boolean();
+  if (typeof d === 'number') return dbl(-1e6, 1e6);
+  if (typeof d === 'string') return text;
+  if (Array.isArray(d)) return fc.tuple(...d.map(likeDefault));
+  if (d !== null && typeof d === 'object') {
+    return fc.record(Object.fromEntries(Object.entries(d).map(([k, v]) => [k, likeDefault(v)])));
+  }
+  return fc.constant(d);
+}
+const fullSlices = fc.record(
+  Object.fromEntries(SLICE_IDS.map((id) => [id, likeDefault(DEFAULT_SLICES[id]) as fc.Arbitrary<Record<string, unknown>>])),
+);
+const partialSlices = fc.record(
+  Object.fromEntries(
+    SLICE_IDS.map((id) => [
+      id,
+      fc.record(
+        Object.fromEntries(Object.keys(DEFAULT_SLICES[id]).map((k) => [k, likeDefault(DEFAULT_SLICES[id][k])])),
+        { requiredKeys: [] },
+      ),
+    ]),
+  ),
+  { requiredKeys: [] },
+);
+const fullParams = fc.record(paramGens);
+const partialParams = fc.record(paramGens, { requiredKeys: [] });
+const arbitrarySnapshot = fc.record(
+  {
+    schemaVersion: fc.constant(1 as const),
+    name: text,
+    savedAt: fc.date({ noInvalidDate: true }).map((d) => d.toISOString()),
+    parameters: partialParams,
+    sliceStates: partialSlices,
+  },
+  { requiredKeys: ['schemaVersion'] },
+) as unknown as fc.Arbitrary<ThemeSnapshot>;
+
+/** Every number in `v` (deep) replaced by -0. */
+function negZero(v: unknown): unknown {
+  if (typeof v === 'number') return -0;
+  if (Array.isArray(v)) return v.map(negZero);
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, c]) => [k, negZero(c)]));
+  return v;
+}
+function negZeroPaths(v: unknown, path = 'snapshot'): string[] {
+  if (typeof v === 'number') return Object.is(v, -0) ? [path] : [];
+  if (v && typeof v === 'object') return Object.entries(v).flatMap(([k, c]) => negZeroPaths(c, `${path}.${k}`));
+  return [];
+}
+
+// ---------- laws ----------
+
+describe('T30/T31/T32 zod-validated snapshots (seed 20261204)', () => {
+  it('sanity: the mutation sweeps are non-trivial', () => {
+    expect(SLICE_IDS.length).toBeGreaterThan(10);
+    expect(PARAM_BAD.length).toBeGreaterThan(40);
+    expect(SLICE_BAD.length).toBeGreaterThan(200);
+  });
+
+  // (a)
+  it('(a) -0 in any numeric parameter or slice leaf is rejected by isThemeSnapshotLike, apply and file read', async () => {
+    const list = [...PARAM_BAD, ...SLICE_BAD].filter((b) => negZeroPaths(b.snapshot).length > 0);
+    expect(list.length).toBeGreaterThan(10);
+    await sweep(list);
+  }, 120_000);
+
+  it('(a) capture of a live provider holding -0 yields 0, then validates and round-trips', async () => {
+    const src = mount({
+      initialParameters: { ...VALID_PARAMS, hueSpread: -0, baseColor: { h: -0, s: -0, v: 10 } } as never,
+      initialSliceStates: negZero(DEFAULT_SLICES) as never,
+    });
+    // Premise: the live state really holds a -0.
+    expect(negZeroPaths({ p: src.result.current.parameters, s: src.result.current.sliceStates }).length).toBeGreaterThan(0);
+    const snap = captureThemeSnapshot(src.result.current, 'neg');
+    expect(negZeroPaths(snap), 'capture left -0 in the snapshot').toEqual([]);
+    expect(Object.is(snap.parameters?.hueSpread, 0)).toBe(true);
+    expect(Object.is(snap.parameters?.baseColor?.h, 0)).toBe(true);
+    expect(isThemeSnapshotLike(snap)).toBe(true);
+
+    const target = mount();
+    act(() => applyThemeSnapshot(target.result.current, snap));
+    expect(captureThemeSnapshot(target.result.current, 'neg').parameters).toEqual(snap.parameters);
+    expect(captureThemeSnapshot(target.result.current, 'neg').sliceStates).toEqual(snap.sliceStates);
+    const back = await throughFile(snap);
+    expect(back).toEqual(snap);
+    src.unmount();
+    target.unmount();
+  });
+
+  // (b)
+  it('(b) every wrong-typed / null / NaN / Infinity / bad-enum / incomplete / wrong-length parameter is rejected through all three entry points', async () => {
+    await sweep(PARAM_BAD);
+  }, 120_000);
+
+  it('(b) every wrong-typed / null / NaN / Infinity / incomplete-nested / wrong-length slice leaf is rejected through all three entry points', async () => {
+    await sweep(SLICE_BAD);
+  }, 120_000);
+
+  it('(b) a valid ResponsiveModeConfig is accepted for the three *Mode fields', async () => {
+    for (const [k, cfg] of [
+      ['paddingMode', { base: 'compact', sm: 'normal', md: 'spacious', lg: 'compact', xl: 'normal' }],
+      ['marginMode', { base: 'spacious' }],
+      ['cornerRadiusMode', { base: 'sharp', md: 'pill' }],
+    ] as const) {
+      const snap = { schemaVersion: 1, parameters: { [k]: cfg } } as unknown as ThemeSnapshot;
+      expect(isThemeSnapshotLike(snap), k).toBe(true);
+      const t = mount();
+      expect(() => act(() => applyThemeSnapshot(t.result.current, snap)), k).not.toThrow();
+      t.unmount();
+      expect(await readThemeSnapshotFromFile(fileOf(snap))).toEqual(snap);
+    }
+  });
+
+  it('(b) an invalid ResponsiveModeConfig is rejected through all three entry points', async () => {
+    await sweep(responsiveBad);
+  }, 60_000);
+
+  it('(b) non-objects and a wrong schemaVersion are rejected by isThemeSnapshotLike', () => {
+    for (const v of [null, undefined, 1, 'x', [], {}, { schemaVersion: 2 }, { schemaVersion: '1' }, { schemaVersion: 1, parameters: null }, { schemaVersion: 1, sliceStates: [] }]) {
+      expect(isThemeSnapshotLike(v), JSON.stringify(v)).toBe(false);
+    }
+  });
+
+  // (c)
+  it('(c) rejected apply is atomic even when the same snapshot also names valid changes', async () => {
+    // The decoy parameter and (for slice cases) nothing else valid is in the
+    // snapshot, so any partial application shows as a changed hueSpread etc.
+    const t = mount({ initialParameters: { ...VALID_PARAMS, hueSpread: 10, saturationFactor: 0.5 } as never });
+    const before = state(t.result);
+    let checked = 0;
+    for (const b of [...PARAM_BAD, ...SLICE_BAD, ...responsiveBad]) {
+      expect(() => act(() => applyThemeSnapshot(t.result.current, b.snapshot as unknown as ThemeSnapshot)), b.label).toThrow(Error);
+      expect(state(t.result), `partial application for ${b.label}`).toEqual(before);
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(250);
+    t.unmount();
+  }, 120_000);
+
+  it('(c) a snapshot with several valid slices and one bad leaf later in iteration order changes nothing', () => {
+    const id = SLICE_IDS[SLICE_IDS.length - 1];
+    const good = Object.fromEntries(SLICE_IDS.slice(0, -1).map((s) => [s, JSON.parse(JSON.stringify(DEFAULT_SLICES[s]))]));
+    const topKey = Object.keys(DEFAULT_SLICES[id]).find((k) => typeof DEFAULT_SLICES[id][k] === 'number');
+    const bad = topKey ? { [topKey]: NaN } : { __none__: 1 };
+    const t = mount();
+    const before = state(t.result);
+    const snap = {
+      schemaVersion: 1,
+      parameters: { isDarkMode: !t.result.current.parameters.isDarkMode, hueSpread: 111 },
+      sliceStates: { ...good, [id]: bad },
+    } as unknown as ThemeSnapshot;
+    if (topKey) {
+      expect(() => act(() => applyThemeSnapshot(t.result.current, snap))).toThrow(new RegExp(topKey));
+      expect(state(t.result)).toEqual(before);
+    }
+    t.unmount();
+  });
+
+  // (d)
+  it('(d) every snapshot the valid generator produces still passes isThemeSnapshotLike, applies, and round-trips through a file', async () => {
+    await fc.assert(
+      fc.asyncProperty(arbitrarySnapshot, async (snap) => {
+        expect(isThemeSnapshotLike(snap)).toBe(true);
+        const t = mount();
+        act(() => applyThemeSnapshot(t.result.current, snap));
+        t.unmount();
+        expect(await throughFile(snap)).toEqual(snap);
+      }),
+      { numRuns: 60 },
+    );
+  });
+
+  it('(d) captured live snapshots validate and apply(capture(s)) = s', () => {
+    fc.assert(
+      fc.property(fullParams, fullSlices, (parameters, sliceStates) => {
+        const src = mount({ initialParameters: parameters as never, initialSliceStates: sliceStates as never });
+        const snap = captureThemeSnapshot(src.result.current, 'x');
+        expect(isThemeSnapshotLike(snap)).toBe(true);
+        const t = mount();
+        act(() => applyThemeSnapshot(t.result.current, snap));
+        expect(state(t.result)).toEqual(state(src.result));
+        src.unmount();
+        t.unmount();
+      }),
+      { numRuns: 25 },
+    );
+  });
+
+  it('(d) unknown slice ids and unknown fields inside a known slice are accepted, not rejected', async () => {
+    const id = SLICE_IDS[0];
+    const snap = {
+      schemaVersion: 1,
+      sliceStates: { 'no-such-slice': { whatever: 1, nested: { a: [1, 2] } }, [id]: { fieldFromTheFuture: 'x' } },
+    } as unknown as ThemeSnapshot;
+    expect(isThemeSnapshotLike(snap)).toBe(true);
+    const t = mount();
+    const before = state(t.result);
+    expect(() => act(() => applyThemeSnapshot(t.result.current, snap))).not.toThrow();
+    const after = state(t.result);
+    // Known fields are untouched. (Whether the unknown id/field is stored or
+    // dropped is not asserted: the issue says "ignored" but does not say how.)
+    for (const k of Object.keys(before.sliceStates[id])) expect(after.sliceStates[id][k]).toEqual(before.sliceStates[id][k]);
+    t.unmount();
+    expect(await readThemeSnapshotFromFile(fileOf(snap))).toEqual(snap);
+  });
+
+  // (e)
+  it('(e) a partial snapshot that omits slice fields is accepted and changes exactly what it names', () => {
+    fc.assert(
+      fc.property(fullParams, fullSlices, partialParams, partialSlices, (parameters, sliceStates, pp, ps) => {
+        const t = mount({ initialParameters: parameters as never, initialSliceStates: sliceStates as never });
+        const before = state(t.result);
+        const expected = JSON.parse(JSON.stringify(before));
+        Object.assign(expected.parameters, pp);
+        for (const [id, patch] of Object.entries(ps as Record<string, Record<string, unknown>>)) {
+          Object.assign(expected.sliceStates[id], patch);
+        }
+        const snap = { schemaVersion: 1, parameters: pp, sliceStates: ps } as unknown as ThemeSnapshot;
+        expect(isThemeSnapshotLike(snap)).toBe(true);
+        act(() => applyThemeSnapshot(t.result.current, snap));
+        expect(state(t.result)).toEqual(JSON.parse(JSON.stringify(expected)));
+        t.unmount();
+      }),
+      { numRuns: 25 },
+    );
+  });
+});
