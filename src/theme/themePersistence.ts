@@ -56,6 +56,7 @@ export interface ThemeSnapshot {
 // harmonies.ts's HARMONY_MODE_SET, which is private to that file).
 const HARMONY_MODES: Record<HarmonyMode, true> = {
   monochromatic: true, analogous: true, 'split-complementary': true, triadic: true, tetradic: true,
+  'protan-safe': true, 'deutan-safe': true, 'tritan-safe': true,
 };
 const PADDING_MODES: Record<PaddingMode, true> = { compact: true, normal: true, spacious: true };
 const MARGIN_MODES: Record<MarginMode, true> = { compact: true, normal: true, spacious: true };
