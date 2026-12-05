@@ -163,3 +163,10 @@ These tests or comments state what the code does, with no outside source. Under 
 
 ## Open questions for the owner
 None open. Settled 2026-12-04: X21 (fix it), T22 (test it, the claim had a source), and the unknown-`harmonyMode` crash (fall back, recorded as T37).
+
+## Rulings recorded 2026-12-04
+- **Snapshots (T30/T31):** zod-validated; `-0` is not a snapshot value (capture normalizes it to 0); apply validates first, throws naming the failing path, and changes nothing. Slice merge stays shallow, and snapshot validation rejects incomplete nested objects. Unknown slice ids and fields are accepted (#1125).
+- **Responsive (T34):** a config must take effect exactly at its breakpoints, min-width inclusive (#1126).
+- **Pagination (C07):** pages are integers: floor, then clamp; NaN goes to 1 (#1127). A clamped `defaultPage` must not revive later (#1129).
+- **Tritan (T22):** gated at dE*100 >= 8 like protan/deutan (#1128).
+- **Color-blind harmony modes (T35):** added as harmony modes; all four subtheme hues (error, success, warning, info) are nudged per mode out of the deficiency's blind spot, with text still gated by rendered WCAG (#1130).
