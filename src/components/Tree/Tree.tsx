@@ -197,6 +197,8 @@ export const Tree: React.FC<TreeProps> = ({
         selectItem(node.item.id);
         break;
       default:
+        // A modifier combo is a browser/OS shortcut, not a typed character.
+        if (e.ctrlKey || e.metaKey || e.altKey) break;
         if (e.key.length === 1 && /\S/.test(e.key)) {
           const buffer = typeAheadRef.current;
           buffer.query += e.key.toLowerCase();
@@ -205,8 +207,11 @@ export const Tree: React.FC<TreeProps> = ({
             buffer.query = '';
           }, 500);
 
+          // APG: one character searches from the item after the focused one;
+          // a longer query starts at the focused item so a refinement stays put.
           const n = flatVisible.length;
-          for (let offset = 1; offset <= n; offset++) {
+          const start = buffer.query.length === 1 ? 1 : 0;
+          for (let offset = start; offset < start + n; offset++) {
             const candidateIndex = (index + offset) % n;
             if (nodeText(flatVisible[candidateIndex].item.label).toLowerCase().startsWith(buffer.query)) {
               focusIndex(candidateIndex);
