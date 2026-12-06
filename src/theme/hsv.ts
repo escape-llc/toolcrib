@@ -85,14 +85,12 @@ export function applyDarkenLighten(color: HSVColor, factor: number): HSVColor {
 }
 
 /**
- * Converts HSV directly to a CSS HSL string representation without any RGB math.
- * Math:
- * L = V * (1 - S / 200)
- * S_hsl = 0 if L == 0 || L == 100 else (V - L) / min(L, 100 - L) * 100
+ * The whole-number hue (degrees) and HSL saturation/lightness (percent) that
+ * `hsvToCSS` prints for an HSV color. Exposed so a caller can build an
+ * `hsl(var(--ai-hue-base) S% L%)` with the exact same rounded S and L.
  */
-export function hsvToCSS(hsv: HSVColor, alpha: number = 1): string {
+export function hsvToHslPercents(hsv: HSVColor): { h: number; s: number; l: number } {
   const norm = normalizeHSV(hsv);
-  const H = Math.round(norm.h);
   const S_hsv = norm.s / 100;
   const V_hsv = norm.v / 100;
 
@@ -101,10 +99,17 @@ export function hsvToCSS(hsv: HSVColor, alpha: number = 1): string {
   if (L > 0 && L < 1) {
     S_hsl = (V_hsv - L) / Math.min(L, 1 - L);
   }
+  return { h: Math.round(norm.h), s: Math.round(S_hsl * 100), l: Math.round(L * 100) };
+}
 
-  const S_pct = Math.round(S_hsl * 100);
-  const L_pct = Math.round(L * 100);
-
+/**
+ * Converts HSV directly to a CSS HSL string representation without any RGB math.
+ * Math:
+ * L = V * (1 - S / 200)
+ * S_hsl = 0 if L == 0 || L == 100 else (V - L) / min(L, 100 - L) * 100
+ */
+export function hsvToCSS(hsv: HSVColor, alpha: number = 1): string {
+  const { h: H, s: S_pct, l: L_pct } = hsvToHslPercents(hsv);
   if (alpha < 1) {
     return `hsla(${H}, ${S_pct}%, ${L_pct}%, ${alpha})`;
   }
@@ -417,7 +422,7 @@ export function quantizeToCSS(hsv: HSVColor): HSVColor {
 }
 
 /** WCAG relative luminance of the color as painted: CSS-rounded, then each channel rounded to 8 bits. */
-function getRenderedLuminance(hsv: HSVColor): number {
+export function getRenderedLuminance(hsv: HSVColor): number {
   const [r, g, b] = hsvToRGB01(quantizeToCSS(hsv)).map((ch) => Math.round(ch * 255) / 255);
   const linearize = (ch: number) => (ch <= 0.03928 ? ch / 12.92 : Math.pow((ch + 0.055) / 1.055, 2.4));
   return 0.2126 * linearize(r) + 0.7152 * linearize(g) + 0.0722 * linearize(b);

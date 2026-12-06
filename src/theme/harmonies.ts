@@ -5,11 +5,13 @@ import {
   adjustSaturation,
   applyDarkenLighten,
   hsvToCSS,
+  hsvToHslPercents,
   ensureRenderedWCAGContrast,
   getRenderedContrastRatio,
+  getRenderedLuminance,
   mixHSVInSRGB,
-  pickReadableTextColor,
 } from './hsv';
+import { solveContrast, blackOrWhiteOn, solveRatio, lumValue } from './cssContrast';
 
 import { type CvdKind, simulatedOklab, deltaE100 } from './cvd';
 import { type PaddingMode, getPaddingVariables } from './padding';
@@ -115,9 +117,13 @@ export interface SubThemeColorGroup {
   main: HSVColor;
   bg: HSVColor;
   border: HSVColor;
-  text: HSVColor;
-  /** Readable text/icon color for content painted directly on top of `main` as a solid fill (e.g. a filled badge) — see `pickReadableTextColor`. Distinct from `text`, which is for themed text on a neutral surface. */
-  onMain: HSVColor;
+  /**
+   * The starting color of this subtheme's text shade (its anchor hue, a very
+   * dark tint in light mode and a very light one in dark mode). Not itself
+   * guaranteed to be readable: `--ai-subtheme-<name>-text` is derived from it in
+   * CSS (see `paletteToCSSVariables`), scaled until it reaches 4.5:1 against `bg`.
+   */
+  textSeed: HSVColor;
 }
 
 export interface GeneratedPalette {
@@ -131,15 +137,11 @@ export interface GeneratedPalette {
    * explains its specific 4th point.
    */
   quaternary: HSVColor;
-  /** Readable text/icon color for content painted directly on top of `primary` as a solid fill — see `pickReadableTextColor`. */
-  primaryText: HSVColor;
-  /** Readable text/icon color for content painted directly on top of `secondary` as a solid fill. */
-  secondaryText: HSVColor;
   /**
    * `primary`'s own hue, nudged for WCAG AA (4.5:1) against `bgSurface` --
    * for text/icons *in* the identity color on a neutral surface (a "soft"-
-   * appearance Badge/Tab label, e.g.), as opposed to `primaryText`, which is
-   * for content sitting *on top of* a `primary`-filled background instead.
+   * appearance Badge/Tab label, e.g.), as opposed to `--ai-color-primary-text`,
+   * which is for content sitting *on top of* a `primary`-filled background.
    * Distinct from `primary` itself, which stays exactly the harmony-derived
    * hue with no contrast adjustment, since it's also used as a border/fill
    * color where text-contrast rules don't apply.
@@ -147,27 +149,10 @@ export interface GeneratedPalette {
   primaryReadable: HSVColor;
   /** `secondary`'s own hue, nudged for WCAG AA against `bgSurface` -- see `primaryReadable`. */
   secondaryReadable: HSVColor;
-  /** Readable text/icon color for content painted directly on top of `accent` as a solid fill. */
-  accentText: HSVColor;
-  /** Readable text/icon color for content painted directly on top of `quaternary` as a solid fill. */
-  quaternaryText: HSVColor;
   bgPrimary: HSVColor;
   bgSurface: HSVColor;
   bgContainer: HSVColor;
-  textPrimary: HSVColor;
-  textSecondary: HSVColor;
-  border: HSVColor;
   focusRing: HSVColor;
-  /**
-   * The scrollbar thumb's own tone (issue #353) -- a neutral, grabbable
-   * gray tinted with the theme's own base hue, distinctly more visible
-   * than `border` (which is tuned for a subtle divider, not something a
-   * user needs to see and grab). The scrollbar *track* deliberately has no
-   * dedicated field here -- it reuses `bgContainer` directly in
-   * `paletteToCSSVariables`, since a track is exactly a recessed container
-   * surface with nothing scrollbar-specific to tune.
-   */
-  scrollbarThumb: HSVColor;
   subThemes: {
     error: SubThemeColorGroup;
     success: SubThemeColorGroup;
@@ -181,10 +166,11 @@ export interface GeneratedPalette {
  * carrying the SV (Saturation & Value) axes from the base theme and enforcing WCAG contrast ratios.
  *
  * Guarantees, measured on the colors as rendered (after the browser's
- * rounding): `main` is at least 3:1 against `bgSurface`; `text` is at least
- * 4.5:1 against the group's own `bg`; `onMain` is readable black or white for
- * content painted directly on a solid `main` fill. `border` is decorative and
- * carries no contrast guarantee. Use it from an app-specific `ThemeSlice` to
+ * rounding): `main` is at least 3:1 against `bgSurface`, and at least one of
+ * pure black or pure white reaches 4.5:1 on it (the emitted
+ * `--ai-subtheme-<name>-on-main` picks the better one in CSS). The group's text
+ * (`--ai-subtheme-<name>-text`, 4.5:1 against `bg`) is also derived in CSS, from
+ * `textSeed`. `border` is decorative and carries no contrast guarantee. Use it from an app-specific `ThemeSlice` to
  * derive a semantic color group from one hue, passing `palette.base`,
  * `palette.bgSurface` and `isDarkMode` from the `ThemeSliceContext`.
  * @barrelExport
@@ -202,14 +188,13 @@ export function generateMonochromaticSubTheme(
   // Monochromatic main shade
   const rawMain: HSVColor = normalizeHSV({ h: anchorHue, s: carriedS, v: carriedV });
   let main = ensureRenderedWCAGContrast(rawMain, bgSurface, 3.0, isDarkMode);
-  // Readable text/icon color for content filled directly on top of `main`
-  // (e.g. a solid badge) — not run through ensureWCAGContrast, since that
-  // preserves anchorHue while nudging V/S, which is the wrong tool for
-  // "pick black or white for a fill that's already fixed."
+  // The text/icon color for content filled directly on top of `main` (e.g. a
+  // solid badge) is picked in CSS: pure black or white, whichever contrasts
+  // more (`--ai-subtheme-<name>-on-main`).
   //
   // On a mid-luminance `main` neither black nor white reaches 4.5:1 as
-  // rendered (pickReadableTextColor only guarantees ~4.58:1 in exact HSV, and
-  // CSS rounding can cost a hair). So move `main` itself, keeping its hue, just
+  // rendered (the CSS pick only guarantees ~4.58:1 in exact color, and
+  // rounding can cost a hair). So move `main` itself, keeping its hue, just
   // far enough in the theme's own direction (darker in light mode, lighter in
   // dark mode) that the matching extreme reaches 4.5:1. Moving away from
   // bgSurface only raises `main`'s own 3:1 contrast against it.
@@ -220,10 +205,10 @@ export function generateMonochromaticSubTheme(
   if (getRenderedContrastRatio(bestOnMain(main), main) < 4.5) {
     main = ensureRenderedWCAGContrast(main, isDarkMode ? black : white, 4.5, isDarkMode);
   }
-  const onMain = bestOnMain(main);
 
-  // Monochromatic high-contrast text shade (WCAG AA 4.5:1 / AAA 7.0:1 compliant)
-  const rawText: HSVColor = isDarkMode
+  // Seed of the monochromatic high-contrast text shade; the contrast solve
+  // itself happens in CSS (WCAG AA 4.5:1 / AAA 7.0:1 compliant).
+  const textSeed: HSVColor = isDarkMode
     ? normalizeHSV({ h: anchorHue, s: Math.max(10, carriedS * 0.3), v: 95 })
     : normalizeHSV({ h: anchorHue, s: Math.min(100, carriedS * 1.25), v: 25 });
 
@@ -232,18 +217,16 @@ export function generateMonochromaticSubTheme(
     ? normalizeHSV({ h: anchorHue, s: Math.min(40, carriedS * 0.4), v: 18 })
     : normalizeHSV({ h: anchorHue, s: Math.min(25, carriedS * 0.25), v: 96 });
 
-  // The text shade is checked against `bg` -- the surface it actually sits on
-  // in a subtheme, and the lower-contrast of the two (it is darker than
-  // bgSurface in light mode, lighter in dark mode) -- not just bgSurface, and
-  // against the colors as rendered (see ensureRenderedWCAGContrast).
-  const text = ensureRenderedWCAGContrast(rawText, bg, 4.5, isDarkMode);
+  // The text shade is solved against `bg` (via --ai-lum-subtheme-<name>-bg) --
+  // the surface it actually sits on in a subtheme, and the lower-contrast of
+  // the two (it is darker than bgSurface in light mode, lighter in dark mode).
 
   // Border shade
   const border: HSVColor = isDarkMode
     ? normalizeHSV({ h: anchorHue, s: Math.min(50, carriedS * 0.5), v: 35 })
     : normalizeHSV({ h: anchorHue, s: Math.min(45, carriedS * 0.4), v: 85 });
 
-  return { main, bg, border, text, onMain };
+  return { main, bg, border, textSeed };
 }
 
 /**
@@ -395,44 +378,13 @@ export function generateHarmonyPalette(params: ThemeParameters): GeneratedPalett
     }
   }
 
-  // Readable text/icon colors for content filled directly on top of each of
-  // the four hue-based colors above (e.g. a primary-filled Button's own
-  // label) — see pickReadableTextColor's own comment for why a hardcoded
-  // white was wrong here (a bright, high-luminance base color — a vivid
-  // yellow or lime-green hue — makes white text close to unreadable).
-  const primaryText = pickReadableTextColor(primary);
-  const secondaryText = pickReadableTextColor(secondary);
-  const accentText = pickReadableTextColor(accent);
-  const quaternaryText = pickReadableTextColor(quaternary);
-
-  // Generate Light / Dark mode surfaces and texts
-  let textPrimary: HSVColor;
-  let textSecondary: HSVColor;
-  let border: HSVColor;
-  let focusRing: HSVColor;
-  let scrollbarThumb: HSVColor;
-
-  if (isDarkMode) {
-    textPrimary = normalizeHSV({ h: base.h, s: 4, v: 96 });
-    // textSecondary is checked against bgContainer, not bgPrimary/bgSurface --
-    // bgContainer is the darkest (dark mode) / lightest (light mode) of the
-    // three surfaces relative to textSecondary's fixed V, so passing there
-    // guarantees the other two surfaces clear the same ratio too. Without
-    // this, textSecondary could read as low as 4.21:1 against bgContainer in
-    // light mode -- short of WCAG AA's 4.5:1 for normal text, even though it
-    // passed comfortably against the other two surfaces. This was previously
-    // the one palette role not routed through ensureWCAGContrast at all.
-    textSecondary = ensureRenderedWCAGContrast(normalizeHSV({ h: base.h, s: 10, v: 72 }), bgContainer, 4.5, isDarkMode);
-    border = normalizeHSV({ h: base.h, s: 25, v: 22 });
-    focusRing = normalizeHSV({ h: primary.h, s: Math.max(80, primary.s), v: Math.min(100, primary.v * 1.1) });
-    scrollbarThumb = normalizeHSV({ h: base.h, s: 20, v: 35 });
-  } else {
-    textPrimary = normalizeHSV({ h: base.h, s: 20, v: 12 });
-    textSecondary = ensureRenderedWCAGContrast(normalizeHSV({ h: base.h, s: 15, v: 45 }), bgContainer, 4.5, isDarkMode);
-    border = normalizeHSV({ h: base.h, s: 12, v: 85 });
-    focusRing = normalizeHSV({ h: primary.h, s: Math.max(60, primary.s), v: Math.max(50, primary.v) });
-    scrollbarThumb = normalizeHSV({ h: base.h, s: 15, v: 70 });
-  }
+  // The text/icon colors for content filled directly on top of each of the
+  // four hue-based colors above (a primary-filled Button's own label), the
+  // neutral text/border/scrollbar tones and the contrast solves are derived in
+  // CSS from these literals (see paletteToCSSVariables), not stored here.
+  const focusRing: HSVColor = isDarkMode
+    ? normalizeHSV({ h: primary.h, s: Math.max(80, primary.s), v: Math.min(100, primary.v * 1.1) })
+    : normalizeHSV({ h: primary.h, s: Math.max(60, primary.s), v: Math.max(50, primary.v) });
 
   // See primaryReadable's own doc comment on GeneratedPalette -- computed
   // here (not alongside primaryText above) because it needs bgSurface,
@@ -462,20 +414,12 @@ export function generateHarmonyPalette(params: ThemeParameters): GeneratedPalett
     secondary,
     accent,
     quaternary,
-    primaryText,
-    secondaryText,
-    accentText,
-    quaternaryText,
     primaryReadable,
     secondaryReadable,
     bgPrimary,
     bgSurface,
     bgContainer,
-    textPrimary,
-    textSecondary,
-    border,
     focusRing,
-    scrollbarThumb,
     subThemes,
   };
 }
@@ -539,6 +483,12 @@ export function paletteToCSSVariables(
   const paddingVars = getPaddingVariables(paddingMode);
   const marginVars = getMarginVariables(marginMode);
   const radiusVars = getRadiusVariables(cornerRadiusMode);
+  // A neutral tinted with the theme's base hue, via the shared hue variable.
+  // S and L are what hsvToCSS prints for the same HSV, so it paints identically.
+  const hueLeaf = ({ s, v }: { s: number; v: number }) => {
+    const hsl = hsvToHslPercents({ h: palette.base.h, s, v });
+    return `hsl(var(--ai-hue-base) ${hsl.s}% ${hsl.l}%)`;
+  };
 
   return {
     // Fixed (not mode-driven, unlike padding/margin/radius above) — exists
@@ -560,56 +510,74 @@ export function paletteToCSSVariables(
     ...paddingVars,
     ...marginVars,
     ...radiusVars,
+    // Issue #1185: the neutral leaves share one hue variable, and the contrast
+    // solves are CSS expressions over rendered-luminance numbers handed over
+    // below (CSS cannot read one color's luminance into another's expression).
+    '--ai-hue-base': String(Math.round(palette.base.h)),
+    '--ai-lum-bg-container': lumValue(getRenderedLuminance(palette.bgContainer)),
+    '--ai-lum-subtheme-error-bg': lumValue(getRenderedLuminance(palette.subThemes.error.bg)),
+    '--ai-lum-subtheme-success-bg': lumValue(getRenderedLuminance(palette.subThemes.success.bg)),
+    '--ai-lum-subtheme-warning-bg': lumValue(getRenderedLuminance(palette.subThemes.warning.bg)),
+    '--ai-lum-subtheme-info-bg': lumValue(getRenderedLuminance(palette.subThemes.info.bg)),
+
     '--ai-color-base': hsvToCSS(palette.base),
     '--ai-color-primary': hsvToCSS(palette.primary),
-    '--ai-color-primary-text': hsvToCSS(palette.primaryText),
+    '--ai-color-primary-text': blackOrWhiteOn('var(--ai-color-primary)', lumValue(getRenderedLuminance(palette.primary))),
     '--ai-color-primary-readable': hsvToCSS(palette.primaryReadable),
     '--ai-color-secondary': hsvToCSS(palette.secondary),
-    '--ai-color-secondary-text': hsvToCSS(palette.secondaryText),
+    '--ai-color-secondary-text': blackOrWhiteOn('var(--ai-color-secondary)', lumValue(getRenderedLuminance(palette.secondary))),
     '--ai-color-secondary-readable': hsvToCSS(palette.secondaryReadable),
     '--ai-color-accent': hsvToCSS(palette.accent),
-    '--ai-color-accent-text': hsvToCSS(palette.accentText),
+    '--ai-color-accent-text': blackOrWhiteOn('var(--ai-color-accent)', lumValue(getRenderedLuminance(palette.accent))),
     '--ai-color-quaternary': hsvToCSS(palette.quaternary),
-    '--ai-color-quaternary-text': hsvToCSS(palette.quaternaryText),
+    '--ai-color-quaternary-text': blackOrWhiteOn('var(--ai-color-quaternary)', lumValue(getRenderedLuminance(palette.quaternary))),
 
-    '--ai-bg-primary': hsvToCSS(palette.bgPrimary),
-    '--ai-bg-surface': hsvToCSS(palette.bgSurface),
-    '--ai-bg-container': hsvToCSS(palette.bgContainer),
+    '--ai-bg-primary': hueLeaf(isDarkMode ? { s: 25, v: 6 } : { s: 4, v: 98 }),
+    '--ai-bg-surface': hueLeaf(isDarkMode ? { s: 20, v: 11 } : { s: 6, v: 100 }),
+    '--ai-bg-container': hueLeaf(isDarkMode ? { s: 18, v: 16 } : { s: 8, v: 94 }),
 
-    '--ai-text-primary': hsvToCSS(palette.textPrimary),
-    '--ai-text-secondary': hsvToCSS(palette.textSecondary),
-    '--ai-border': hsvToCSS(palette.border),
+    '--ai-text-primary': hueLeaf(isDarkMode ? { s: 4, v: 96 } : { s: 20, v: 12 }),
+    // Solved against bgContainer, the darkest (dark mode) / lightest (light
+    // mode) of the three surfaces relative to this text's tone, so passing
+    // there guarantees the other two surfaces clear the same ratio too.
+    '--ai-text-secondary': solveContrast(
+      isDarkMode,
+      hueLeaf(isDarkMode ? { s: 10, v: 72 } : { s: 15, v: 45 }),
+      'var(--ai-lum-bg-container)',
+      solveRatio(4.5)
+    ),
+    '--ai-border': hueLeaf(isDarkMode ? { s: 25, v: 22 } : { s: 12, v: 85 }),
     '--ai-focus-ring': hsvToCSS(palette.focusRing),
-    // Issue #353 -- track reuses bgContainer directly (see
-    // GeneratedPalette.scrollbarThumb's own doc comment for why there's no
-    // separate scrollbarTrack field).
-    '--ai-scrollbar-thumb': hsvToCSS(palette.scrollbarThumb),
-    '--ai-scrollbar-track': hsvToCSS(palette.bgContainer),
+    // Issue #353 -- the thumb is a neutral, grabbable gray tinted with the
+    // base hue, more visible than the border; the track is exactly a recessed
+    // container surface, so it reuses bgContainer rather than a tone of its own.
+    '--ai-scrollbar-thumb': hueLeaf(isDarkMode ? { s: 20, v: 35 } : { s: 15, v: 70 }),
+    '--ai-scrollbar-track': 'var(--ai-bg-container)',
 
     // Subthemes (Monochromatic schemes carrying base SV with WCAG compliance)
     '--ai-subtheme-error': hsvToCSS(palette.subThemes.error.main),
     '--ai-subtheme-error-bg': hsvToCSS(palette.subThemes.error.bg),
     '--ai-subtheme-error-border': hsvToCSS(palette.subThemes.error.border),
-    '--ai-subtheme-error-text': hsvToCSS(palette.subThemes.error.text),
-    '--ai-subtheme-error-on-main': hsvToCSS(palette.subThemes.error.onMain),
+    '--ai-subtheme-error-text': solveContrast(isDarkMode, hsvToCSS(palette.subThemes.error.textSeed), 'var(--ai-lum-subtheme-error-bg)', solveRatio(4.5)),
+    '--ai-subtheme-error-on-main': blackOrWhiteOn('var(--ai-subtheme-error)', lumValue(getRenderedLuminance(palette.subThemes.error.main))),
 
     '--ai-subtheme-success': hsvToCSS(palette.subThemes.success.main),
     '--ai-subtheme-success-bg': hsvToCSS(palette.subThemes.success.bg),
     '--ai-subtheme-success-border': hsvToCSS(palette.subThemes.success.border),
-    '--ai-subtheme-success-text': hsvToCSS(palette.subThemes.success.text),
-    '--ai-subtheme-success-on-main': hsvToCSS(palette.subThemes.success.onMain),
+    '--ai-subtheme-success-text': solveContrast(isDarkMode, hsvToCSS(palette.subThemes.success.textSeed), 'var(--ai-lum-subtheme-success-bg)', solveRatio(4.5)),
+    '--ai-subtheme-success-on-main': blackOrWhiteOn('var(--ai-subtheme-success)', lumValue(getRenderedLuminance(palette.subThemes.success.main))),
 
     '--ai-subtheme-warning': hsvToCSS(palette.subThemes.warning.main),
     '--ai-subtheme-warning-bg': hsvToCSS(palette.subThemes.warning.bg),
     '--ai-subtheme-warning-border': hsvToCSS(palette.subThemes.warning.border),
-    '--ai-subtheme-warning-text': hsvToCSS(palette.subThemes.warning.text),
-    '--ai-subtheme-warning-on-main': hsvToCSS(palette.subThemes.warning.onMain),
+    '--ai-subtheme-warning-text': solveContrast(isDarkMode, hsvToCSS(palette.subThemes.warning.textSeed), 'var(--ai-lum-subtheme-warning-bg)', solveRatio(4.5)),
+    '--ai-subtheme-warning-on-main': blackOrWhiteOn('var(--ai-subtheme-warning)', lumValue(getRenderedLuminance(palette.subThemes.warning.main))),
 
     '--ai-subtheme-info': hsvToCSS(palette.subThemes.info.main),
     '--ai-subtheme-info-bg': hsvToCSS(palette.subThemes.info.bg),
     '--ai-subtheme-info-border': hsvToCSS(palette.subThemes.info.border),
-    '--ai-subtheme-info-text': hsvToCSS(palette.subThemes.info.text),
-    '--ai-subtheme-info-on-main': hsvToCSS(palette.subThemes.info.onMain),
+    '--ai-subtheme-info-text': solveContrast(isDarkMode, hsvToCSS(palette.subThemes.info.textSeed), 'var(--ai-lum-subtheme-info-bg)', solveRatio(4.5)),
+    '--ai-subtheme-info-on-main': blackOrWhiteOn('var(--ai-subtheme-info)', lumValue(getRenderedLuminance(palette.subThemes.info.main))),
 
     ...chartSeriesVars,
   };

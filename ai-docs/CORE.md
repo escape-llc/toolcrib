@@ -445,11 +445,11 @@ A slice that belongs to your app, not to a component you plan to send upstream, 
 
 Register it at module scope of your slice file, and import that file from your app entry before anything renders. `<ThemeProvider>` and `computeServerThemeCSS` read the registry when they compute, so a slice registered later misses the first `:root` pass.
 
-`getCSSVariables` receives a `ThemeSliceContext` (`{ palette, isDarkMode }`) as its second argument, the same live palette that produces `:root`, so a slice can derive contrast-safe colors in JS. `generateMonochromaticSubTheme` returns a `{ main, bg, border, text, onMain }` group from one hue (`main` at least 3:1 against `bgSurface`, `text` at least 4.5:1 against its own `bg`, `onMain` readable black or white). `ensureWCAGContrast` and the other helpers in `theme/hsv.ts` cover single-color cases. `ctx` is `undefined` only when a slice is evaluated with no theme at all (an override read outside `<ThemeProvider>`).
+`getCSSVariables` receives a `ThemeSliceContext` (`{ palette, isDarkMode }`) as its second argument, the same live palette that produces `:root`, so a slice can derive contrast-safe colors in JS. `generateMonochromaticSubTheme` returns a `{ main, bg, border, textSeed }` group from one hue (`main` at least 3:1 against `bgSurface` and kept where black or white reaches 4.5:1 on it; `textSeed` is the starting tone for text on `bg`, not itself contrast-safe). Use `pickReadableTextColor(group.main)` for text painted on `main`, and `ensureRenderedWCAGContrast(group.textSeed, group.bg)` for text on `bg`. `ensureWCAGContrast` and the other helpers in `theme/hsv.ts` cover single-color cases. `ctx` is `undefined` only when a slice is evaluated with no theme at all (an override read outside `<ThemeProvider>`).
 
 ```tsx
 // app/theme/PrioritySlice.ts
-import { globalThemeSliceRegistry, generateMonochromaticSubTheme, hsvToCSS, type ThemeSlice } from '#toolcrib';
+import { globalThemeSliceRegistry, generateMonochromaticSubTheme, pickReadableTextColor, hsvToCSS, type ThemeSlice } from '#toolcrib';
 
 export const PrioritySlice: ThemeSlice<{ hue: number }> = {
   id: 'priority',
@@ -463,7 +463,7 @@ export const PrioritySlice: ThemeSlice<{ hue: number }> = {
     const group = generateMonochromaticSubTheme(state.hue, ctx.palette.base, ctx.palette.bgSurface, ctx.isDarkMode);
     return {
       '--app-priority-bg': hsvToCSS(group.main),
-      '--app-priority-text': hsvToCSS(group.onMain),
+      '--app-priority-text': hsvToCSS(pickReadableTextColor(group.main)),
     };
   },
 };
