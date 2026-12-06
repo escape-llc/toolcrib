@@ -128,6 +128,21 @@ export default tseslint.config(
     },
   },
   {
+    // Contributor-only (this config is never vendored): demo/ reaches the
+    // toolkit exclusively through the `#toolcrib` barrel, so it breaks the
+    // way a real consumer's build would if src/index.ts forgot an export.
+    // A relative path into src/ passes right by the barrel (#1187).
+    files: ['demo/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: [{
+          group: ['**/src', '**/src/**'],
+          message: "demo/ must import the toolkit via '#toolcrib', never a relative path into src/ (AGENTS.md, \"What this is\").",
+        }],
+      }],
+    },
+  },
+  {
     // The two consumer-facing "stay in theme" rules (#649, #650), run
     // against demo/ -- the one part of this repo written the way a
     // consumer app is. Not src/components: those files ARE the Toolcrib
