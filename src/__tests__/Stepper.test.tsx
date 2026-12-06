@@ -7,6 +7,7 @@ import { getSparseVariables } from '../theme/slice';
 import { Form } from '../components/Form/FormContext';
 import { FormField, Input } from '../components/Form/FormComponents';
 import { aiBus } from '../eventBus/eventBus';
+import { LocaleProvider } from '../components/Locale/LocaleContext';
 import { axe } from './testUtils/axe';
 
 describe('Stepper', () => {
@@ -176,6 +177,31 @@ describe('Stepper', () => {
     const steps: StepperStepData[] = [{ id: 'a', label: 'Step A', content: <div>A</div> }];
     render(<Stepper steps={steps} />);
     expect(screen.getByText('Back')).toBeDisabled();
+  });
+});
+
+// #1161: Back/Next text comes from the locale layer, defaults stay English.
+describe('Stepper Back/Next strings (#1161)', () => {
+  const steps: StepperStepData[] = [
+    { id: 'a', label: 'Step A', content: <div>A</div> },
+    { id: 'b', label: 'Step B', content: <div>B</div> },
+  ];
+
+  it('custom locale strings name the buttons', () => {
+    render(
+      <LocaleProvider strings={{ stepper: { back: 'Zurück', next: 'Weiter' } }}>
+        <Stepper steps={steps} />
+      </LocaleProvider>
+    );
+    expect(screen.getByRole('button', { name: 'Weiter' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Zurück' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Next' })).not.toBeInTheDocument();
+  });
+
+  it('defaults stay Back / Next without a provider', () => {
+    render(<Stepper steps={steps} />);
+    expect(screen.getByRole('button', { name: 'Next' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Back' })).toBeInTheDocument();
   });
 });
 
