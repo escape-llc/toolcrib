@@ -53,6 +53,8 @@ export function evalColor(src: string, vars: Record<string, string> = {}): RGB {
   function color(): RGB {
     const f = next();
     if (f.t !== 'id') throw new Error('color expected');
+    if (f.v === 'white') return [1, 1, 1];
+    if (f.v === 'black') return [0, 0, 0];
     expect('lp');
     let res: RGB;
     if (f.v === 'hsl') {

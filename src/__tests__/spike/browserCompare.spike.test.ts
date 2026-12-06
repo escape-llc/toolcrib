@@ -2,7 +2,7 @@ import { it, expect } from 'vitest';
 import fs from 'node:fs';
 import { evalColor, paint8 } from './cssEval';
 
-it('SPIKE interpreter vs real engines', () => {
+it.skipIf(!process.env.SPIKE_JSON)('SPIKE interpreter vs real engines', () => {
   const data = JSON.parse(fs.readFileSync(process.env.SPIKE_JSON!, 'utf-8'));
   for (const eng of ['chromium', 'webkit']) {
     const res = data.out[eng];

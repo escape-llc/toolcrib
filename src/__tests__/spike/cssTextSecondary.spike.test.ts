@@ -20,14 +20,14 @@ function seedCSS(s: number, v: number): string {
 
 // Light mode: foreground must be darker than the container. k = min(1, T / Y).
 function lightFormula(seed: string): string {
-  const T = `((var(--ai-y-container) + 0.05) / ${TARGET_RATIO} - 0.05)`;
+  const T = `clamp(0, (var(--ai-y-container) + 0.05) / ${TARGET_RATIO} - 0.05, 1)`;
   const k = `min(1, ${T} / max(${LUM}, 0.0001))`;
   return `color(from ${seed} srgb-linear calc(r * ${k}) calc(g * ${k}) calc(b * ${k}))`;
 }
 
 // Dark mode: foreground must be lighter. Scale up to the gamut edge, then mix to white.
 function darkFormula(seed: string): string {
-  const T = `(${TARGET_RATIO} * (var(--ai-y-container) + 0.05) - 0.05)`;
+  const T = `clamp(0, ${TARGET_RATIO} * (var(--ai-y-container) + 0.05) - 0.05, 1)`;
   const k = `min(max(1, ${T} / max(${LUM}, 0.0001)), 1 / max(r, g, b, 0.0001))`;
   const scaled = `color(from ${seed} srgb-linear calc(r * ${k}) calc(g * ${k}) calc(b * ${k}))`;
   const t = `max(0, (${T} - ${LUM}) / max(1 - ${LUM}, 0.0001))`;
@@ -100,6 +100,28 @@ describe('SPIKE stress: arbitrary seed and background, both directions', () => {
       );
       console.log(`[spike] stress ${isDark ? 'dark' : 'light'}: ${n} reachable cases, worst ratio ${worst.toFixed(4)}`);
       expect(worst).toBeGreaterThanOrEqual(RATIO);
+    });
+  }
+});
+
+describe('SPIKE clamp: unreachable backgrounds degrade to pure black/white, never NaN', () => {
+  for (const isDark of [false, true]) {
+    it(`${isDark ? 'dark' : 'light'}`, () => {
+      fc.assert(
+        fc.property(
+          fc.record({ h: fc.integer({ min: 0, max: 359 }), s: fc.integer({ min: 0, max: 100 }), l: fc.integer({ min: 0, max: 100 }), g: fc.integer({ min: 0, max: 255 }) }),
+          ({ h, s, l, g }) => {
+            const y = wcagLuminance8([g, g, g]);
+            const unreachable = isDark ? TARGET_RATIO * (y + 0.05) - 0.05 > 1 : (y + 0.05) / TARGET_RATIO - 0.05 < 0;
+            if (!unreachable) return true;
+            const seed = `hsl(${h} ${s}% ${l}%)`;
+            const fg = paint8(evalColor(isDark ? darkFormula(seed) : lightFormula(seed), { '--ai-y-container': String(y) }));
+            const want = isDark ? 255 : 0;
+            return fg.every((c) => !Number.isNaN(c) && Math.abs(c - want) <= 1);
+          },
+        ),
+        { numRuns: 5000 },
+      );
     });
   }
 });
