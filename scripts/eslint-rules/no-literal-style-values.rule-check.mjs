@@ -271,8 +271,12 @@ ruleTester.run('no-literal-style-values (bare numbers in conditional arms)', noL
     "<div style={{ padding: c ? 0 : 'var(--ai-padding-md)' }} />",
     '<div style={{ lineHeight: c ? 1.5 : 2 }} />',
     '<div style={{ flex: c ? 1 : 2 }} />',
+    '<div style={{ padding: +0 }} />',
   ],
   invalid: [
+    // A positive unary number is a literal length too.
+    { code: '<div style={{ padding: +10 }} />', errors: [{ message: px }] },
+    { code: '<div style={{ margin: c ? +4 : 0 }} />', errors: [{ message: px }] },
     { code: '<div style={{ padding: c ? 10 : 20 }} />', errors: [{ message: px }, { message: px }] },
     { code: '<div style={{ gap: c && 8 }} />', errors: [{ message: px }] },
     { code: '<div style={{ margin: c ? -4 : 0 }} />', errors: [{ message: px }] },

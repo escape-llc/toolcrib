@@ -3,6 +3,7 @@
 // consumer-facing and needs no TypeScript tooling.
 
 import { RuleTester } from 'eslint';
+import tseslint from 'typescript-eslint';
 import { noManualThemeVars } from '../../eslint-rules/no-manual-theme-vars.js';
 
 const ruleTester = new RuleTester({
@@ -54,6 +55,39 @@ ruleTester.run('no-manual-theme-vars', noManualThemeVars, {
     { code: "el.style.setProperty('--ai-padding-md', '2rem');", errors: [{ message: msg }] },
     { code: 'el.style.setProperty(`--ai-radius-md`, \'4px\');', errors: [{ message: msg }] },
     { code: "root.setProperty('--ai-font-family', 'Arial');", errors: [{ message: msg }] },
+  ],
+});
+
+// Object literals typed CSSProperties, wherever declared (Gemini, PR #1191).
+const tsTester = new RuleTester({
+  languageOptions: {
+    parser: tseslint.parser,
+    ecmaVersion: 2022,
+    sourceType: 'module',
+    parserOptions: { ecmaFeatures: { jsx: true } },
+  },
+});
+
+tsTester.run('no-manual-theme-vars (CSSProperties-typed objects)', noManualThemeVars, {
+  valid: [
+    "const s: React.CSSProperties = { '--my-x': 1 };",
+    "const s: CSSProperties = { '--my-x': 1 };",
+    "const s = { '--my-x': 1 } satisfies React.CSSProperties;",
+    // An untyped object is not a style object we can see.
+    "const t = { '--ai-color-primary': 'red' };",
+    "const t: Record<string, string> = { '--ai-color-primary': 'red' };",
+    // Existing JSX behaviour is unchanged under the TS parser.
+    "<div style={{ '--my-x': '1' }} />",
+  ],
+  invalid: [
+    { code: "const s: React.CSSProperties = { '--ai-color-primary': 'red' };", errors: [{ message: msg }] },
+    { code: "const s: CSSProperties = { '--ai-color-primary': 'red' };", errors: [{ message: msg }] },
+    { code: "const s = { '--ai-color-primary': 'red' } satisfies React.CSSProperties;", errors: [{ message: msg }] },
+    { code: "const s = { '--ai-color-primary': 'red' } as React.CSSProperties;", errors: [{ message: msg }] },
+    { code: "const s = { '--ai-color-primary': 'red' } satisfies CSSProperties;", errors: [{ message: msg }] },
+    // Declared in one place, used elsewhere: flagged where declared.
+    { code: "export const s: React.CSSProperties = { '--ai-padding-md': '2rem' };\n<div style={s} />", errors: [{ message: msg }] },
+    { code: "<div style={{ '--ai-color-primary': 'red' }} />", errors: [{ message: msg }] },
   ],
 });
 
