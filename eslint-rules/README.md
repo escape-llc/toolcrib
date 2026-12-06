@@ -121,7 +121,7 @@ It checks `style` on raw elements and on **custom components**: a capitalised el
 
 ## `no-manual-theme-vars.js`
 
-The `--ai-*` variables are written by `<ThemeProvider>` from the theme state. This rule flags an `--ai-*` key in a `style` object (`style={{ '--ai-color-primary': 'red' }}`) on a raw element or custom component, and `el.style.setProperty('--ai-...', ...)`. A hand-set value is overwritten the next time the provider recomputes, or shadows the theme where it is set so the app stops following it. Its message points at the theme parameters (`useTheme()`, the Theme Editor) and the component's `overrides` prop.
+The `--ai-*` variables are written by `<ThemeProvider>` from the theme state. This rule flags an `--ai-*` key in a `style` object (`style={{ '--ai-color-primary': 'red' }}`) on a raw element or custom component, in an object literal typed `CSSProperties` (annotation, `satisfies` or `as`, wherever it is declared; needs a TypeScript parser), and `el.style.setProperty('--ai-...', ...)`. A hand-set value is overwritten the next time the provider recomputes, or shadows the theme where it is set so the app stops following it. Its message points at the theme parameters (`useTheme()`, the Theme Editor) and the component's `overrides` prop.
 
 **No TypeScript dependency.**
 

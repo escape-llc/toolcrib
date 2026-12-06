@@ -19,7 +19,9 @@
  * anywhere but '#toolcrib', or declared in the file; a capitalised name with
  * no import or declaration is not checked, and toolkit components take no
  * `style`), and a call whose callee ends in `.setProperty` with a static
- * first argument starting `--ai-`. A name built at run time, or a style
+ * first argument starting `--ai-`. An object literal typed `CSSProperties`
+ * (annotation, `satisfies` or `as`, under a TypeScript parser) is checked the
+ * same way, wherever it is declared. A name built at run time, or a style
  * object built elsewhere and passed by name, is out of reach.
  */
 
@@ -78,6 +80,22 @@ export const noManualThemeVars = {
       return false;
     }
 
+    function checkObject(expr) {
+      for (const prop of expr.properties) {
+        if (prop.type !== 'Property' || prop.computed) continue;
+        const key = prop.key.type === 'Literal' ? staticString(prop.key) : undefined;
+        if (key && key.startsWith('--ai-')) context.report({ node: prop.key, message: MESSAGE(key) });
+      }
+    }
+
+    /** `X` or `a.X` of a type reference: is it `CSSProperties`? (Same as no-literal-style-values.) */
+    function isCssPropertiesType(t) {
+      if (!t || t.type !== 'TSTypeReference') return false;
+      const n = t.typeName;
+      return (n.type === 'Identifier' && n.name === 'CSSProperties') ||
+        (n.type === 'TSQualifiedName' && n.right.name === 'CSSProperties');
+    }
+
     return {
       JSXAttribute(node) {
         if (!node.name || node.name.name !== 'style') return;
@@ -85,11 +103,18 @@ export const noManualThemeVars = {
         if (!opening || opening.type !== 'JSXOpeningElement' || !isChecked(opening)) return;
         const expr = node.value && node.value.type === 'JSXExpressionContainer' ? node.value.expression : null;
         if (!expr || expr.type !== 'ObjectExpression') return;
-        for (const prop of expr.properties) {
-          if (prop.type !== 'Property' || prop.computed) continue;
-          const key = prop.key.type === 'Literal' ? staticString(prop.key) : undefined;
-          if (key && key.startsWith('--ai-')) context.report({ node: prop.key, message: MESSAGE(key) });
-        }
+        checkObject(expr);
+      },
+      // Type nodes exist only under a TypeScript parser; under espree these never fire.
+      VariableDeclarator(node) {
+        const ann = node.id && node.id.typeAnnotation && node.id.typeAnnotation.typeAnnotation;
+        if (node.init && node.init.type === 'ObjectExpression' && isCssPropertiesType(ann)) checkObject(node.init);
+      },
+      TSSatisfiesExpression(node) {
+        if (node.expression.type === 'ObjectExpression' && isCssPropertiesType(node.typeAnnotation)) checkObject(node.expression);
+      },
+      TSAsExpression(node) {
+        if (node.expression.type === 'ObjectExpression' && isCssPropertiesType(node.typeAnnotation)) checkObject(node.expression);
       },
       CallExpression(node) {
         const callee = node.callee;

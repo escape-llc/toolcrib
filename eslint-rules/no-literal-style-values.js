@@ -151,7 +151,7 @@ function literalPieces(node) {
   if (node.type === 'Literal') return [node];
   if (node.type === 'TemplateLiteral') return [node];
   // A negated number (`-4`) is a unary expression, not a literal.
-  if (node.type === 'UnaryExpression' && node.operator === '-' && node.argument.type === 'Literal' && typeof node.argument.value === 'number') return [node];
+  if (node.type === 'UnaryExpression' && (node.operator === '-' || node.operator === '+') && node.argument.type === 'Literal' && typeof node.argument.value === 'number') return [node];
   if (node.type === 'ConditionalExpression') return [...literalPieces(node.consequent), ...literalPieces(node.alternate)];
   if (node.type === 'LogicalExpression') return [...literalPieces(node.left), ...literalPieces(node.right)];
   return [];
@@ -232,7 +232,7 @@ export const noLiteralStyleValues = {
           // A bare number (or a negated one: `-12` is a unary expression) on a length property
           // becomes px in React, whether it is the whole value or an arm of a ternary/logical.
           const num = piece.type === 'Literal' && typeof piece.value === 'number' ? piece.value
-            : piece.type === 'UnaryExpression' ? -piece.argument.value
+            : piece.type === 'UnaryExpression' ? (piece.operator === '-' ? -piece.argument.value : piece.argument.value)
               : undefined;
           if (num !== undefined) {
             if (isLength && num !== 0) {
