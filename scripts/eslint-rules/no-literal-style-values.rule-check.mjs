@@ -263,4 +263,35 @@ tsTester.run('no-literal-style-values (CSSProperties-typed objects)', noLiteralS
   ],
 });
 
+// A bare number on a length property inside a ternary/logical arm (Gemini, PR #1191).
+const px = /renders as .*px/;
+
+ruleTester.run('no-literal-style-values (bare numbers in conditional arms)', noLiteralStyleValues, {
+  valid: [
+    "<div style={{ padding: c ? 0 : 'var(--ai-padding-md)' }} />",
+    '<div style={{ lineHeight: c ? 1.5 : 2 }} />',
+    '<div style={{ flex: c ? 1 : 2 }} />',
+  ],
+  invalid: [
+    { code: '<div style={{ padding: c ? 10 : 20 }} />', errors: [{ message: px }, { message: px }] },
+    { code: '<div style={{ gap: c && 8 }} />', errors: [{ message: px }] },
+    { code: '<div style={{ margin: c ? -4 : 0 }} />', errors: [{ message: px }] },
+    { code: "<div style={{ borderRadius: a ? 'var(--ai-radius-md)' : 6 }} />", errors: [{ message: px }] },
+  ],
+});
+
+tsTester.run('no-literal-style-values (bare numbers in conditional arms, CSSProperties)', noLiteralStyleValues, {
+  valid: [
+    "const s: React.CSSProperties = { padding: c ? 0 : 'var(--ai-padding-md)' };",
+    'const s: React.CSSProperties = { lineHeight: c ? 1.5 : 2, flex: c ? 1 : 2 };',
+  ],
+  invalid: [
+    { code: 'const s: React.CSSProperties = { padding: c ? 10 : 20 };', errors: [{ message: px }, { message: px }] },
+    { code: 'const s: React.CSSProperties = { gap: c && 8 };', errors: [{ message: px }] },
+    { code: 'const s: React.CSSProperties = { margin: c ? -4 : 0 };', errors: [{ message: px }] },
+    { code: "const s: CSSProperties = { borderRadius: a ? 'var(--ai-radius-md)' : 6 };", errors: [{ message: px }] },
+    { code: 'const s = { padding: c ? 10 : 20 } satisfies React.CSSProperties;', errors: [{ message: px }, { message: px }] },
+  ],
+});
+
 console.log('no-literal-style-values: all RuleTester cases passed');
