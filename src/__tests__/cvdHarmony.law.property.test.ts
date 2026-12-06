@@ -8,6 +8,7 @@ import {
   PROTAN, DEUTAN, TRITAN, cssToRgb8, labOf, deltaE100, contrast, toLinear, type V3, type Vision,
 } from './testUtils/cvdOracle';
 import { PRE_CHANGE_SNAPSHOT } from './testUtils/harmonyPreChangeSnapshot';
+import { paintCss } from './testUtils/cssEval';
 
 // LAWS.md T38 (issue #1130): color-blind harmony modes.
 //
@@ -62,7 +63,8 @@ function render(baseColor: HSVColor, harmonyMode: HarmonyMode, isDarkMode: boole
     if (!v) throw new Error(`css variable ${k} missing`);
     return v;
   };
-  return { palette, vars, get };
+  const paint = (k: string): V3 => paintCss(get(k), vars);
+  return { palette, vars, get, paint };
 }
 
 /** Worst pairwise dE*100 among named colors under a vision; returns the pair names. */
@@ -144,16 +146,18 @@ describe.each(CVD_MODES)('LAWS.md T38: %s harmony mode', (mode, vision) => {
     it('every subtheme meets the rendered WCAG gates (text 4.5, main 3, onMain 4.5)', () => {
       fc.assert(
         fc.property(base, (b) => {
-          const { palette, get } = render(b, mode as HarmonyMode, dark);
+          const { palette, paint } = render(b, mode as HarmonyMode, dark);
           const names = Object.keys(palette.subThemes);
           expect(names.length).toBeGreaterThanOrEqual(4);
-          const surface = cssToRgb8(get('--ai-bg-surface'));
-          const container = cssToRgb8(get('--ai-bg-container'));
+          // Surfaces, text and onMain are derived in CSS now (#1185): evaluate the emitted
+          // expressions and measure the 8-bit paint.
+          const surface = paint('--ai-bg-surface');
+          const container = paint('--ai-bg-container');
           for (const n of names) {
-            const main = cssToRgb8(get(`--ai-subtheme-${n}`));
-            const text = cssToRgb8(get(`--ai-subtheme-${n}-text`));
-            const bg = cssToRgb8(get(`--ai-subtheme-${n}-bg`));
-            const onMain = cssToRgb8(get(`--ai-subtheme-${n}-on-main`));
+            const main = paint(`--ai-subtheme-${n}`);
+            const text = paint(`--ai-subtheme-${n}-text`);
+            const bg = paint(`--ai-subtheme-${n}-bg`);
+            const onMain = paint(`--ai-subtheme-${n}-on-main`);
             const ctx = `${mode} dark=${dark} base=${JSON.stringify(b)} ${n}`;
             expect(contrast(main, surface), `${ctx} main on bgSurface`).toBeGreaterThanOrEqual(3);
             expect(contrast(onMain, main), `${ctx} onMain on main`).toBeGreaterThanOrEqual(4.5);
@@ -192,9 +196,15 @@ describe('LAWS.md T38: the five original harmony modes are unchanged (pinned pre
     const { get } = render({ h: +m[1], s: +m[2], v: +m[3] }, m[4] as HarmonyMode, dark);
     const actual: string[] = ROLES.map((r) => get(`--ai-color-${r}`));
     for (const n of ['error', 'success', 'warning', 'info']) {
-      for (const k of ['', '-bg', '-border', '-text', '-on-main']) actual.push(get(`--ai-subtheme-${n}${k}`));
+      for (const k of ['', '-bg', '-border']) actual.push(get(`--ai-subtheme-${n}${k}`));
     }
-    expect(actual.join(' | ')).toBe(expected);
+    // The pins were recorded with `-text` and `-on-main` too; those two are derived in CSS
+    // now (#1185) and are covered by derivedContrast.property.test.ts, so compare the
+    // literals that still exist: roles, then each subtheme's main | bg | border.
+    const pins = expected.split(' | ');
+    const kept = [0, 1, 2, 3];
+    for (let i = 0; i < 4; i++) kept.push(4 + 5 * i, 5 + 5 * i, 6 + 5 * i);
+    expect(actual.join(' | ')).toBe(kept.map((i) => pins[i]).join(' | '));
   });
 });
 
