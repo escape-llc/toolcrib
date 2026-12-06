@@ -52,6 +52,8 @@ fix. The reader decides what to do with each finding.
 
 Run each from the repo root. A failure is a finding; quote the output.
 
+On Windows run the `npx vitest` commands from PowerShell: from Git Bash they can fail with "Vitest failed to find the runner", which is a shell problem, not a finding.
+
 | Rule (AGENTS.md section) | Check |
 |:---|:---|
 | Spread ordering, computed prop before `{...props}` | `npm run lint` (`no-computed-prop-before-spread`). Syntactic only; the co-located behavioral tests are the stronger check, see section 2, rule 1. |
