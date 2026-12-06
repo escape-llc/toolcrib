@@ -3,6 +3,8 @@ import { render, screen } from '@testing-library/react';
 import { LocaleProvider } from '../components/Locale/LocaleContext';
 import { Rating } from '../components/Rating/Rating';
 import { Drawer } from '../components/Overlay/Drawer';
+import { Sidebar } from '../components/Sidebar/Sidebar';
+import { Stepper } from '../components/Stepper/Stepper';
 import { CommandPalette } from '../components/CommandPalette/CommandPalette';
 
 // #830: these accessible names and defaults were hard-coded English, so a
@@ -65,6 +67,24 @@ describe('accessible names and defaults come from the locale layer', () => {
     expect(screen.getByPlaceholderText('Befehl suchen…')).toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Ergebnisse' })).toBeInTheDocument();
     expect(screen.getByText('Nichts gefunden.')).toBeInTheDocument();
+  });
+
+  // #1161
+  it('Sidebar toggle and Stepper Back/Next', () => {
+    render(
+      <LocaleProvider
+        strings={{
+          sidebar: { expand: 'Ausklappen', collapse: 'Einklappen' },
+          stepper: { back: 'Zurück', next: 'Weiter' },
+        }}
+      >
+        <Sidebar items={[{ id: 'a', label: 'A' }]} collapsed />
+        <Stepper steps={[{ id: 's1', label: 'S1', content: 'x' }, { id: 's2', label: 'S2', content: 'y' }]} />
+      </LocaleProvider>
+    );
+    expect(screen.getByRole('button', { name: 'Ausklappen' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Weiter' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Zurück' })).toBeInTheDocument();
   });
 
   it('CommandPalette: an explicit placeholder prop still wins over the locale default', () => {
