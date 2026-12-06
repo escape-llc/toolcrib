@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import { Tree, type TreeItemData } from '../components/Tree/Tree';
 import { LocaleProvider } from '../components/Locale/LocaleContext';
 import { aiBus } from '../eventBus/eventBus';
@@ -117,6 +117,117 @@ describe('Tree', () => {
     fireEvent.keyDown(fruits, { key: 'c' }); // Carrot is the only visible item starting with "c"
     const carrot = screen.getByText('Carrot').closest('[role="treeitem"]') as HTMLElement;
     expect(carrot).toHaveAttribute('tabIndex', '0');
+  });
+
+  // Issue #1160 rulings: one typed char searches from the item AFTER the focused one (wrapping);
+  // a query of 2+ chars searches from the focused item INCLUSIVE (wrapping), so refining stays put.
+  // Modifier combos (ctrl/meta/alt) are not type-ahead; shift alone is a typed character.
+  describe('type-ahead (APG)', () => {
+    const fruitItems: TreeItemData[] = [
+      { id: 'apple', label: 'Apple' },
+      { id: 'apricot', label: 'Apricot' },
+      { id: 'banana', label: 'Banana' },
+    ];
+    const modItems: TreeItemData[] = [...fruitItems, { id: 'fig', label: 'Fig' }, { id: 'rose', label: 'Rose' }];
+
+    const row = (label: string) => screen.getByText(label).closest('[role="treeitem"]') as HTMLElement;
+    const current = () => document.querySelector('[role="treeitem"][tabindex="0"]') as HTMLElement;
+    /** Send keys one at a time, always to whichever item currently holds roving focus. */
+    const type = (keys: string[]) => {
+      for (const key of keys) fireEvent.keyDown(current(), { key });
+    };
+    const focusedLabel = () => current().textContent;
+
+    it('a single character searches from the NEXT item: apple -a-> apricot, apricot -a-> wraps to apple', () => {
+      render(<Tree items={fruitItems} />);
+      row('Apple').focus();
+      fireEvent.keyDown(row('Apple'), { key: 'a' });
+      expect(focusedLabel()).toContain('Apricot');
+    });
+
+    it('a single character from the last match wraps: apricot -a-> apple', () => {
+      render(<Tree items={fruitItems} />);
+      row('Apricot').focus();
+      fireEvent.keyDown(row('Apricot'), { key: 'a' });
+      // Derivation: from apricot the next items are banana (no), then wrap to apple (yes).
+      expect(focusedLabel()).toContain('Apple');
+    });
+
+    it('refinement stays put: apple -a-> apricot, then "p" (query "ap") keeps focus on apricot', () => {
+      render(<Tree items={fruitItems} />);
+      row('Apple').focus();
+      type(['a']);
+      expect(focusedLabel()).toContain('Apricot');
+      type(['p']);
+      // Derivation: query "ap" searches from the focused item inclusive; apricot matches.
+      expect(focusedLabel()).toContain('Apricot');
+    });
+
+    it('a, p, r, i ends on apricot (every refinement keeps matching the focused apricot)', () => {
+      render(<Tree items={fruitItems} />);
+      row('Apple').focus();
+      type(['a', 'p', 'r', 'i']);
+      // "apr"/"apri" match only apricot; it is focused already, so inclusive search stays.
+      expect(focusedLabel()).toContain('Apricot');
+    });
+
+    it('a, p, p ends on apple (query "app" from focused apricot: apricot no, banana no, wrap to apple)', () => {
+      render(<Tree items={fruitItems} />);
+      row('Apple').focus();
+      type(['a', 'p', 'p']);
+      expect(focusedLabel()).toContain('Apple');
+    });
+
+    it.each([
+      ['ctrlKey', 'f'],
+      ['metaKey', 'f'],
+      ['altKey', 'f'],
+      ['ctrlKey', 'r'],
+      ['metaKey', 'r'],
+      ['altKey', 'r'],
+    ])('%s + %s is ignored: focus stays and the event is not default-prevented', (mod, key) => {
+      render(<Tree items={modItems} />);
+      row('Apple').focus();
+      // Fig / Rose start with f / r, so a type-ahead reaction would visibly move focus.
+      const notPrevented = fireEvent.keyDown(row('Apple'), { key, [mod]: true });
+      expect(notPrevented).toBe(true); // fireEvent returns false iff preventDefault was called
+      expect(focusedLabel()).toContain('Apple');
+    });
+
+    it('a modifier combo does not pollute the buffer: ctrl+p, a, p behaves as a, p', () => {
+      render(<Tree items={fruitItems} />);
+      row('Apple').focus();
+      fireEvent.keyDown(row('Apple'), { key: 'p', ctrlKey: true });
+      type(['a']);
+      // Single 'a' from apple -> apricot (a polluted buffer "pa" would match nothing and stay on apple).
+      expect(focusedLabel()).toContain('Apricot');
+      type(['p']);
+      // "ap" from apricot inclusive -> stays on apricot.
+      expect(focusedLabel()).toContain('Apricot');
+    });
+
+    it('shiftKey alone still types: Shift+A moves like a', () => {
+      render(<Tree items={fruitItems} />);
+      row('Apple').focus();
+      fireEvent.keyDown(row('Apple'), { key: 'A', shiftKey: true });
+      expect(focusedLabel()).toContain('Apricot');
+    });
+
+    it('the buffer resets after 500 ms: a ... (600 ms) ... a is a fresh single-character search', () => {
+      render(<Tree items={fruitItems} />);
+      row('Apple').focus();
+      vi.useFakeTimers();
+      try {
+        fireEvent.keyDown(row('Apple'), { key: 'a' });
+        expect(focusedLabel()).toContain('Apricot');
+        act(() => { vi.advanceTimersByTime(600); });
+        fireEvent.keyDown(current(), { key: 'a' });
+        // Un-reset buffer would be "aa" (no match, stays on apricot); reset gives apricot -a-> apple.
+        expect(focusedLabel()).toContain('Apple');
+      } finally {
+        vi.useRealTimers();
+      }
+    });
   });
 
   it('Enter/Space selects a leaf item and sets aria-selected', () => {
