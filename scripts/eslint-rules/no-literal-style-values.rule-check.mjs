@@ -5,6 +5,7 @@
 
 import assert from 'node:assert/strict';
 import { RuleTester } from 'eslint';
+import tseslint from 'typescript-eslint';
 import { noLiteralStyleValues, stripVars, findLiteralColor, findPixelLength } from '../../eslint-rules/no-literal-style-values.js';
 
 // The pure helpers first: var() stripping has to handle nested parens in a fallback.
@@ -69,6 +70,189 @@ ruleTester.run('no-literal-style-values', noLiteralStyleValues, {
     { code: "<div style={{ color: active ? 'var(--ai-color-primary)' : '#999' }} />", errors: [{ message: color }] },
     // Template text is checked; interpolations are skipped.
     { code: '<div style={{ boxShadow: `0 0 0 2px ${ring}, 0 1px 2px #0003` }} />', errors: [{ message: color }] },
+  ],
+});
+
+// ---------------------------------------------------------------------------
+// Issue #1189: font and motion literals, calc()/color-mix(), custom components,
+// and CSSProperties-typed object literals. Expected values come from the
+// issue's rulings, not from the rule's code.
+// ---------------------------------------------------------------------------
+
+const fontFamily = /--ai-font-family/;
+const fontWeight = /--ai-font-weight/;
+const duration = /--ai-transition-duration/;
+const easing = /--ai-transition-easing/;
+const reducedMotion = /reduced.motion/i;
+
+ruleTester.run('no-literal-style-values (font + motion)', noLiteralStyleValues, {
+  valid: [
+    // fontFamily from the theme, with or without a literal fallback.
+    "<div style={{ fontFamily: 'var(--ai-font-family)' }} />",
+    "<div style={{ fontFamily: 'var(--ai-font-family-mono)' }} />",
+    "<div style={{ fontFamily: 'var(--ai-font-family, sans-serif)' }} />",
+    "<div style={{ fontFamily: 'inherit' }} />",
+    // fontWeight: only inherit/initial/unset/revert and var() are allowed.
+    "<div style={{ fontWeight: 'var(--ai-font-weight-bold)' }} />",
+    "<div style={{ fontWeight: 'var(--ai-font-weight-bold, 700)' }} />",
+    "<div style={{ fontWeight: 'inherit' }} />",
+    "<div style={{ fontWeight: 'initial' }} />",
+    "<div style={{ fontWeight: 'unset' }} />",
+    "<div style={{ fontWeight: 'revert' }} />",
+    // Motion from the theme.
+    "<div style={{ transition: 'var(--ai-transition-duration-fast)' }} />",
+    "<div style={{ transitionDuration: 'var(--ai-transition-duration-fast)' }} />",
+    "<div style={{ transition: 'opacity var(--ai-transition-duration-normal) var(--ai-transition-easing)' }} />",
+    "<div style={{ transitionTimingFunction: 'var(--ai-transition-easing)' }} />",
+    "<div style={{ animationDuration: 'var(--ai-transition-duration-slow)' }} />",
+    "<div style={{ animationTimingFunction: 'var(--ai-transition-easing)' }} />",
+    // A var() with a literal fallback is fine.
+    "<div style={{ transitionDuration: 'var(--ai-transition-duration-fast, 150ms)' }} />",
+    "<div style={{ transitionTimingFunction: 'var(--ai-transition-easing, ease-out)' }} />",
+    // none and zero durations don't animate.
+    "<div style={{ transition: 'none' }} />",
+    "<div style={{ animation: 'none' }} />",
+    "<div style={{ transitionDuration: '0s' }} />",
+    "<div style={{ transitionDuration: '0ms' }} />",
+    // Delays are not flagged.
+    "<div style={{ transitionDelay: '200ms' }} />",
+    "<div style={{ animationDelay: '0.2s' }} />",
+    // A name or a value we cannot read statically.
+    "<div style={{ transition: someTransition }} />",
+    "<div style={{ transition: `opacity ${dur}` }} />",
+  ],
+  invalid: [
+    { code: "<div style={{ fontFamily: 'Arial, sans-serif' }} />", errors: [{ message: fontFamily }] },
+    { code: "<div style={{ fontFamily: 'monospace' }} />", errors: [{ message: fontFamily }] },
+    { code: "<div style={{ fontWeight: 700 }} />", errors: [{ message: fontWeight }] },
+    { code: "<div style={{ fontWeight: '600' }} />", errors: [{ message: fontWeight }] },
+    { code: "<div style={{ fontWeight: 'bold' }} />", errors: [{ message: fontWeight }] },
+    { code: "<div style={{ fontWeight: 'normal' }} />", errors: [{ message: fontWeight }] },
+    // Ternary arms.
+    { code: "<div style={{ fontWeight: on ? 'var(--ai-font-weight-bold)' : 700 }} />", errors: [{ message: fontWeight }] },
+    { code: "<div style={{ fontFamily: on ? 'var(--ai-font-family)' : 'Georgia' }} />", errors: [{ message: fontFamily }] },
+    // Literal durations (name both the variable and the reduced-motion reason).
+    { code: "<div style={{ transition: 'opacity 200ms' }} />", errors: [{ message: duration }] },
+    { code: "<div style={{ transition: 'opacity 0.2s' }} />", errors: [{ message: reducedMotion }] },
+    { code: "<div style={{ transitionDuration: '200ms' }} />", errors: [{ message: duration }] },
+    { code: "<div style={{ transitionDuration: '0.2s' }} />", errors: [{ message: reducedMotion }] },
+    { code: "<div style={{ animation: 'spin 1s linear infinite' }} />", errors: [{ message: duration }] },
+    { code: "<div style={{ animationDuration: '300ms' }} />", errors: [{ message: duration }] },
+    // Literal easings.
+    { code: "<div style={{ transitionTimingFunction: 'ease' }} />", errors: [{ message: easing }] },
+    { code: "<div style={{ transitionTimingFunction: 'ease-in' }} />", errors: [{ message: easing }] },
+    { code: "<div style={{ transitionTimingFunction: 'ease-out' }} />", errors: [{ message: easing }] },
+    { code: "<div style={{ transitionTimingFunction: 'ease-in-out' }} />", errors: [{ message: easing }] },
+    { code: "<div style={{ transitionTimingFunction: 'linear' }} />", errors: [{ message: easing }] },
+    { code: "<div style={{ transitionTimingFunction: 'cubic-bezier(0.4, 0, 0.2, 1)' }} />", errors: [{ message: easing }] },
+    { code: "<div style={{ animationTimingFunction: 'ease-in-out' }} />", errors: [{ message: easing }] },
+    // A literal duration even when the easing comes from the theme.
+    { code: "<div style={{ transition: 'opacity 200ms var(--ai-transition-easing)' }} />", errors: [{ message: duration }] },
+    // Ternary arms and template text.
+    { code: "<div style={{ transitionDuration: on ? 'var(--ai-transition-duration-fast)' : '200ms' }} />", errors: [{ message: duration }] },
+    { code: '<div style={{ transition: `opacity 200ms ${easing}` }} />', errors: [{ message: duration }] },
+  ],
+});
+
+ruleTester.run('no-literal-style-values (calc / color-mix)', noLiteralStyleValues, {
+  valid: [
+    "<div style={{ padding: 'calc(var(--ai-padding-md) * 2)' }} />",
+    "<div style={{ padding: 'calc(var(--ai-padding-md) + 4px)' }} />",
+    "<div style={{ margin: 'calc(-1 * var(--ai-margin-sm))' }} />",
+    "<div style={{ background: 'color-mix(in srgb, var(--ai-color-primary) 20%, transparent)' }} />",
+    "<div style={{ background: 'color-mix(in srgb, var(--ai-color-primary), #fff)' }} />",
+    "<div style={{ padding: 'calc(var(--ai-padding-lg) - 0.25rem)' }} />",
+  ],
+  invalid: [
+    { code: "<div style={{ padding: 'calc(10px + 4px)' }} />", errors: [{ message: length }] },
+    { code: "<div style={{ background: 'color-mix(in srgb, #fff, #000)' }} />", errors: [{ message: color }] },
+    { code: "<div style={{ background: 'color-mix(in srgb, red 30%, blue)' }} />", errors: [{ message: color }] },
+  ],
+});
+
+ruleTester.run('no-literal-style-values (custom components)', noLiteralStyleValues, {
+  valid: [
+    // Names imported from '#toolcrib' are toolkit and are not checked.
+    "import { Card } from '#toolcrib';\n<Card style={{ color: '#fff' }} />",
+    "import { Card, Button } from '#toolcrib';\n<Button style={{ padding: '12px' }} />",
+    // An aliased toolkit import is still toolkit.
+    "import { Card as C } from '#toolcrib';\n<C style={{ color: '#fff' }} />",
+    // A custom component with a clean style is fine.
+    "import { Mine } from './Mine';\n<Mine style={{ color: 'var(--ai-text-primary)' }} />",
+    "const Mine = () => null;\n<Mine style={{ padding: 'var(--ai-padding-md)' }} />",
+    // A custom component with no style prop.
+    "import { Mine } from './Mine';\n<Mine color=\"#fff\" />",
+    // Mixed file: the toolkit element is skipped, the custom one is clean.
+    "import { Card } from '#toolcrib';\nimport { Mine } from './Mine';\n<Card style={{ color: '#fff' }}><Mine style={{ color: 'var(--ai-text-primary)' }} /></Card>",
+  ],
+  invalid: [
+    // Imported from somewhere other than '#toolcrib'.
+    { code: "import { Mine } from './Mine';\n<Mine style={{ color: '#fff' }} />", errors: [{ message: color }] },
+    { code: "import Mine from '../Mine';\n<Mine style={{ padding: '12px' }} />", errors: [{ message: length }] },
+    { code: "import { Mine } from 'some-ui-lib';\n<Mine style={{ fontFamily: 'Arial' }} />", errors: [{ message: fontFamily }] },
+    // Locally declared.
+    { code: "const Mine = () => null;\n<Mine style={{ color: '#fff' }} />", errors: [{ message: color }] },
+    { code: "function Mine() { return null; }\n<Mine style={{ transition: 'opacity 200ms' }} />", errors: [{ message: duration }] },
+    // Same rules as a raw element: ternary arm.
+    { code: "import { Mine } from './Mine';\n<Mine style={{ color: on ? 'var(--ai-color-primary)' : '#999' }} />", errors: [{ message: color }] },
+    // Mixed file: only the custom element is flagged.
+    {
+      code: "import { Card } from '#toolcrib';\nimport { Mine } from './Mine';\n<Card style={{ color: '#fff' }}><Mine style={{ color: '#fff' }} /></Card>",
+      errors: [{ message: color }],
+    },
+    // A name imported from '#toolcrib' elsewhere does not exempt a different, custom name.
+    { code: "import { Card } from '#toolcrib';\nimport { Other } from './Other';\n<Other style={{ color: 'red' }} />", errors: [{ message: color }] },
+  ],
+});
+
+// Object literals declared with a CSSProperties type: needs a TypeScript parser.
+const tsTester = new RuleTester({
+  languageOptions: {
+    parser: tseslint.parser,
+    ecmaVersion: 2022,
+    sourceType: 'module',
+    parserOptions: { ecmaFeatures: { jsx: true } },
+  },
+});
+
+ruleTester.run('no-literal-style-values (espree: types are not parsed, plain objects ignored)', noLiteralStyleValues, {
+  valid: ["const card = { color: '#fff', padding: '12px' };"],
+  invalid: [],
+});
+
+tsTester.run('no-literal-style-values (CSSProperties-typed objects)', noLiteralStyleValues, {
+  valid: [
+    // Theme values are fine in a typed object.
+    "const card: React.CSSProperties = { color: 'var(--ai-text-primary)', padding: 'var(--ai-padding-md)' };",
+    "const card: CSSProperties = { color: 'var(--ai-text-primary)', fontFamily: 'var(--ai-font-family)' };",
+    "const card = { color: 'var(--ai-text-primary)' } satisfies React.CSSProperties;",
+    "const card: React.CSSProperties = { transition: 'opacity var(--ai-transition-duration-fast) var(--ai-transition-easing)' };",
+    // An object with no CSSProperties type is not checked, whatever it holds.
+    "const card = { color: '#fff', padding: '12px' };",
+    "const card: Record<string, string> = { color: '#fff' };",
+    "const card: { color: string } = { color: '#fff' };",
+    "const tokens = { primary: '#ff0000', gap: '12px' };",
+    // Typed JSX still behaves as before under the TS parser.
+    "<div style={{ color: 'var(--ai-text-primary)' }} />",
+  ],
+  invalid: [
+    { code: "const card: React.CSSProperties = { color: '#fff' };", errors: [{ message: color }] },
+    { code: "const card: CSSProperties = { color: '#fff' };", errors: [{ message: color }] },
+    { code: "const card = { color: '#fff' } satisfies React.CSSProperties;", errors: [{ message: color }] },
+    { code: "const card = { color: '#fff' } satisfies CSSProperties;", errors: [{ message: color }] },
+    { code: "const card: React.CSSProperties = { padding: '12px' };", errors: [{ message: length }] },
+    { code: "const card: React.CSSProperties = { fontFamily: 'Arial' };", errors: [{ message: fontFamily }] },
+    { code: "const card: React.CSSProperties = { fontWeight: 700 };", errors: [{ message: fontWeight }] },
+    { code: "const card: React.CSSProperties = { transition: 'opacity 200ms ease' };", errors: [{ message: duration }] },
+    { code: "const card: React.CSSProperties = { transitionTimingFunction: 'ease-out' };", errors: [{ message: easing }] },
+    { code: "const card: React.CSSProperties = { background: 'color-mix(in srgb, #fff, #000)' };", errors: [{ message: color }] },
+    // Ternary arm inside a typed object.
+    { code: "const card: React.CSSProperties = { color: on ? 'var(--ai-color-primary)' : '#999' };", errors: [{ message: color }] },
+    // Declared in one place, used elsewhere: still checked where declared (no data flow needed).
+    { code: "export const base: React.CSSProperties = { color: '#fff' };\n<div style={base} />", errors: [{ message: color }] },
+    // Custom component style object, and a raw element, keep working under the TS parser.
+    { code: "import { Mine } from './Mine';\n<Mine style={{ color: '#fff' }} />", errors: [{ message: color }] },
+    { code: "<div style={{ fontFamily: 'Arial' }} />", errors: [{ message: fontFamily }] },
   ],
 });
 
