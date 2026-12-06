@@ -6,12 +6,14 @@ import { getSparseVariables } from '../../theme/slice';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { SidebarThemeSlice, type SidebarSliceState } from './SidebarSlice';
 import { useReportSidebarCollapsed } from '../AppShell/AppShell';
+import { useLocaleStrings } from '../Locale/LocaleContext';
+import { VisuallyHidden } from '../Layout/VisuallyHidden';
 
 /** Data shape for each nav item in a `<Sidebar>`. */
 export interface SidebarItemData {
   /** Unique key for this item, and the value reported via `activeId`/`onItemClick`. */
   id: string;
-  /** Label text — hidden (not just visually truncated) while the sidebar is collapsed, so only `icon` remains. */
+  /** Label text — visually hidden while the sidebar is collapsed (only `icon` shows) but kept in the DOM, so it stays the link's accessible name. */
   label: ReactNode;
   /** Icon rendered before the label. Still shown, alone, in collapsed mode — the only thing collapsed mode has room for. */
   icon?: ReactNode;
@@ -73,6 +75,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   // itself by default (mirroring <Collapsible>'s own open state), not
   // something a consumer is expected to lift into app state just to get a
   // working toggle button.
+  const strings = useLocaleStrings().sidebar;
   const [internalCollapsed, setInternalCollapsed] = useState(defaultCollapsed);
   const isCollapsedControlled = externalCollapsed !== undefined;
   const collapsed = isCollapsedControlled ? externalCollapsed : internalCollapsed;
@@ -115,7 +118,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <button
         type="button"
         onClick={toggleCollapsed}
-        aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        aria-label={collapsed ? strings.expand : strings.collapse}
         aria-expanded={!collapsed}
         className="ai-btn"
         style={{
@@ -185,8 +188,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   opacity: item.disabled ? 0.5 : 1,
                 }}
               >
-                {item.icon && <span style={{ flexShrink: 0, display: 'inline-flex' }}>{item.icon}</span>}
-                {!collapsed && <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.label}</span>}
+                {item.icon && <span aria-hidden="true" style={{ flexShrink: 0, display: 'inline-flex' }}>{item.icon}</span>}
+                {collapsed ? (
+                  <VisuallyHidden>{item.label}</VisuallyHidden>
+                ) : (
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.label}</span>
+                )}
               </BaseNavigationMenu.Link>
             </BaseNavigationMenu.Item>
           );

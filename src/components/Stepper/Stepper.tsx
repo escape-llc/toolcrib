@@ -5,6 +5,7 @@ import { Tabs as BaseTabs } from '@base-ui/react/tabs';
 import { aiBus } from '../../eventBus/eventBus';
 import { useAIEvent } from '../../eventBus/useAIEvent';
 import { useStableId } from '../shared/useStableId';
+import { useLocaleStrings } from '../Locale/LocaleContext';
 import { getSparseVariables } from '../../theme/slice';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { useNonce } from '../../theme/nonceContext';
@@ -87,6 +88,7 @@ export const Stepper: React.FC<StepperProps> = ({
   overrides,
   ...rest
 }) => {
+  const strings = useLocaleStrings().stepper;
   const id = useStableId(propId, 'stepper');
   const stepperVars = getSparseVariables(StepperThemeSlice, overrides ?? {});
   const nonce = useNonce();
@@ -252,7 +254,7 @@ export const Stepper: React.FC<StepperProps> = ({
             ['--ai-btn-bg' as string]: 'var(--ai-bg-surface, #ffffff)',
           }}
         >
-          Back
+          {strings.back}
         </button>
         <button
           type="button"
@@ -275,7 +277,7 @@ export const Stepper: React.FC<StepperProps> = ({
             ['--ai-btn-bg' as string]: 'var(--ai-color-primary, #3b82f6)',
           }}
         >
-          Next
+          {strings.next}
         </button>
       </div>
     </BaseTabs.Root>

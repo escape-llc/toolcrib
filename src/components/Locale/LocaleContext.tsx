@@ -17,6 +17,18 @@ import { aiBus } from '../../eventBus/eventBus';
  * @barrelExport
  */
 export interface ToolcribLocaleStrings {
+  sidebar: {
+    /** Accessible name of the collapse toggle while the sidebar is collapsed. */
+    expand: string;
+    /** Accessible name of the collapse toggle while the sidebar is expanded. */
+    collapse: string;
+  };
+  stepper: {
+    /** Text of the button that goes to the previous step. */
+    back: string;
+    /** Text of the button that goes to the next step. */
+    next: string;
+  };
   pagination: {
     navLabel: string;
     previousPage: string;
@@ -223,6 +235,14 @@ export interface ToolcribLocaleStrings {
  * @barrelExport
  */
 export const defaultLocaleStrings: ToolcribLocaleStrings = {
+  sidebar: {
+    expand: 'Expand sidebar',
+    collapse: 'Collapse sidebar',
+  },
+  stepper: {
+    back: 'Back',
+    next: 'Next',
+  },
   pagination: {
     navLabel: 'Pagination',
     previousPage: 'Previous page',
