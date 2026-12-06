@@ -159,6 +159,7 @@ Match `owasp-review`'s standard, not a generic checklist pass:
 - Quote the actual file:line for every finding, and state concretely what a
   keyboard-only or screen-reader user would experience — not a generic
   "may have accessibility issues."
+- Every finding names a concrete failing case (a test, a command, or a rendered result), or is reported as **unverified**, never as a defect. Reading the code and believing it is not a reproduction.
 - Explicitly separate "unscanned surface" (§1) from "scanned and clean" —
   collapsing the two into one "no findings" statement misrepresents what
   was actually checked.

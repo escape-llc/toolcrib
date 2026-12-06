@@ -40,4 +40,11 @@ Owner rulings; specification section numbers (WAI-ARIA, WCAG, CSS); real capture
 - Keep a register of laws (`LAWS.md`; per area: the mathematical object, each law, its source outside the code, and whether a test checks it as a law or only by example); untested laws become backlog items.
 
 ## Briefing agents
+Start every brief with this preamble, so documented gotchas aren't rediscovered:
+- In a new worktree, run `npm ci` at the root and `npm --prefix scripts ci` before the first test run. If a run fails on `ts.ScriptTarget` or reads a stale file, clear `node_modules/.vite*` and `.vitest-cache`.
+- No `git stash` across parallel worktrees.
+- Change files with the editor tools, not scripts or heredocs: scripts can change line endings and encoding.
+- Remove a `node_modules` junction with `cmd /c rmdir` before deleting a scratch copy.
+- Use absolute paths; the shell's working directory persists between calls.
+
 Every brief names: the worktree and branch; the proposal/doc sections; for an implementer, the exact test files it must pass and that it may not edit them; the checks to run; "dispute only with proof"; commit and push rules. Test authors get the proposal, not the diff.
