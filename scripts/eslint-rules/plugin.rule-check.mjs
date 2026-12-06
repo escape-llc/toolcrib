@@ -45,10 +45,11 @@ for (const name of RULES) assert.equal(recommended.rules[`toolcrib/${name}`], 'e
 // and no-style-props-on-components needs TS nodes so it has its own check).
 const TSX = `import { useState } from 'react';
 type P = { disabled?: boolean; value?: string; defaultValue?: string };
-type CardProps = { className?: string };
+export type CardProps = { className?: string };
 export function A(props: P) {
   const [x] = useState<boolean>(false);
   const dark = window.matchMedia('(prefers-color-scheme: dark)');
+  if (dark.matches) return null;
   return (<div style={{ '--ai-color-primary': 'red' }}><button style={{ zIndex: 500, color: '#ff0000' }}>b</button><Foo disabled={x || props.disabled} {...props} /></div>);
 }
 export function B({ value, defaultValue }: P) { return <Bar value={value !== undefined ? value : defaultValue} />; }
@@ -59,6 +60,7 @@ const JSX = `import { useState } from 'react';
 export function A(props) {
   const [x] = useState(false);
   const dark = window.matchMedia('(prefers-color-scheme: dark)');
+  if (dark.matches) return null;
   return (<div style={{ '--ai-color-primary': 'red' }}><button style={{ zIndex: 500, color: '#ff0000' }}>b</button><Foo disabled={x || props.disabled} {...props} /></div>);
 }
 export function B({ value, defaultValue }) { return <Bar value={value !== undefined ? value : defaultValue} />; }
