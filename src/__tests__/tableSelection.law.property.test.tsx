@@ -193,7 +193,6 @@ describe('C10 handleRowSelectClick (APG multi-select model)', () => {
     t.click(5, SHIFT);
     t.click(8, SHIFT);
     const idx = t.pageKeys.map((k, i) => (t.selected().has(k) ? i : -1)).filter(i => i >= 0);
-    // eslint-disable-next-line no-console
     console.log(`[C10 anchor info] after click(2), shift(5), shift(8) selected indices = ${JSON.stringify(idx)}`);
     t.hook.unmount();
     expect(true).toBe(true);
