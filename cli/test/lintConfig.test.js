@@ -146,12 +146,12 @@ describe('lintConfig', () => {
   });
 
   describe('newOxlintConfig', () => {
-    it('has the schema, plugin, six error rules and the off override', () => {
+    it('has the schema, plugin, nine error rules and the off override', () => {
       const obj = JSON.parse(newOxlintConfig());
       expect(obj.$schema).toBe('./node_modules/oxlint/configuration_schema.json');
       expect(obj.jsPlugins).toEqual([PLUGIN_SPECIFIER]);
       expect(obj.plugins).toBeUndefined();
-      expect(Object.keys(obj.rules)).toHaveLength(6);
+      expect(Object.keys(obj.rules)).toHaveLength(9);
       expect(Object.values(obj.rules).every((v) => v === 'error')).toBe(true);
       expect(obj.overrides).toEqual([
         { files: ['toolcrib/**'], rules: Object.fromEntries(RULE_NAMES.map((n) => [`toolcrib/${n}`, 'off'])) },

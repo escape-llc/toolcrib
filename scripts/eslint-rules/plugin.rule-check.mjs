@@ -4,7 +4,7 @@
 // packaged plugin: (a) loaded as an ESLint flat-config plugin through
 // configs.recommended, and (b) loaded as an oxlint JS plugin through the same
 // .oxlintrc.json shape `toolcrib init` writes, on TypeScript syntax. In both,
-// all six rules fire in app code and none fire under toolcrib/**.
+// all nine rules fire in app code and none fire under toolcrib/**.
 
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -13,6 +13,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ESLint } from 'eslint';
+import tseslint from 'typescript-eslint';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const rulesDir = path.resolve(here, '..', '..', 'eslint-rules');
@@ -25,6 +26,9 @@ const RULES = [
   'no-frozen-controlled-prop',
   'prefer-toolcrib-component',
   'no-literal-style-values',
+  'no-manual-theme-vars',
+  'no-color-scheme-sniffing',
+  'no-style-props-on-components',
 ];
 
 // --- shape -------------------------------------------------------------
@@ -37,12 +41,16 @@ assert.ok(recommended.ignores.includes('toolcrib/**'));
 assert.equal(recommended.plugins.toolcrib, plugin);
 for (const name of RULES) assert.equal(recommended.rules[`toolcrib/${name}`], 'error', name);
 
-// Triggers all six rules (TS syntax for oxlint; the JS variant strips it).
+// Triggers all nine rules (TS syntax for oxlint; the JS variant strips it,
+// and no-style-props-on-components needs TS nodes so it has its own check).
 const TSX = `import { useState } from 'react';
 type P = { disabled?: boolean; value?: string; defaultValue?: string };
+export type CardProps = { className?: string };
 export function A(props: P) {
   const [x] = useState<boolean>(false);
-  return (<div><button style={{ zIndex: 500, color: '#ff0000' }}>b</button><Foo disabled={x || props.disabled} {...props} /></div>);
+  const dark = window.matchMedia('(prefers-color-scheme: dark)');
+  if (dark.matches) return null;
+  return (<div style={{ '--ai-color-primary': 'red' }}><button style={{ zIndex: 500, color: '#ff0000' }}>b</button><Foo disabled={x || props.disabled} {...props} /></div>);
 }
 export function B({ value, defaultValue }: P) { return <Bar value={value !== undefined ? value : defaultValue} />; }
 declare const Foo: (p: P) => null;
@@ -51,7 +59,9 @@ declare const Bar: (p: P) => null;
 const JSX = `import { useState } from 'react';
 export function A(props) {
   const [x] = useState(false);
-  return (<div><button style={{ zIndex: 500, color: '#ff0000' }}>b</button><Foo disabled={x || props.disabled} {...props} /></div>);
+  const dark = window.matchMedia('(prefers-color-scheme: dark)');
+  if (dark.matches) return null;
+  return (<div style={{ '--ai-color-primary': 'red' }}><button style={{ zIndex: 500, color: '#ff0000' }}>b</button><Foo disabled={x || props.disabled} {...props} /></div>);
 }
 export function B({ value, defaultValue }) { return <Bar value={value !== undefined ? value : defaultValue} />; }
 `;
@@ -72,7 +82,23 @@ try {
     return new Set(result.messages.map((m) => m.ruleId).filter(Boolean));
   };
   const eslintApp = await ids('src/App.jsx');
-  for (const name of RULES) assert.ok(eslintApp.has(`toolcrib/${name}`), `ESLint: ${name} should fire in app code (got ${[...eslintApp]})`);
+  // no-style-props-on-components is TS-only (a no-op under espree); it is checked below.
+  for (const name of RULES.filter((n) => n !== 'no-style-props-on-components'))
+    assert.ok(eslintApp.has(`toolcrib/${name}`), `ESLint: ${name} should fire in app code (got ${[...eslintApp]})`);
+  assert.ok(!eslintApp.has('toolcrib/no-style-props-on-components'), 'ESLint+espree: no-style-props-on-components is a no-op');
+  const tsEslint = new ESLint({
+    cwd: tmp,
+    overrideConfigFile: true,
+    overrideConfig: [
+      { languageOptions: { parser: tseslint.parser, parserOptions: { ecmaFeatures: { jsx: true } } } },
+      ...plugin.configs.recommended,
+    ],
+  });
+  const [tsResult] = await tsEslint.lintText(TSX, { filePath: path.join(tmp, 'src/App.tsx') });
+  assert.ok(
+    tsResult.messages.some((m) => m.ruleId === 'toolcrib/no-style-props-on-components'),
+    'ESLint+typescript-eslint: no-style-props-on-components should fire on a CardProps type'
+  );
   const eslintVendored = await ids('toolcrib/x/Comp.jsx');
   assert.deepEqual([...eslintVendored].filter((id) => id.startsWith('toolcrib/')), [], 'ESLint: nothing fires under toolcrib/**');
 

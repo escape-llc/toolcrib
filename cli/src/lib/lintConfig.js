@@ -17,6 +17,9 @@ export const RULE_NAMES = [
   'no-frozen-controlled-prop',
   'prefer-toolcrib-component',
   'no-literal-style-values',
+  'no-manual-theme-vars',
+  'no-color-scheme-sniffing',
+  'no-style-props-on-components',
 ];
 const OVERRIDE_GLOB = 'toolcrib/**';
 const OXLINT_SCHEMA = './node_modules/oxlint/configuration_schema.json';

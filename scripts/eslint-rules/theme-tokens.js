@@ -23,6 +23,9 @@ import { noMissingUseClient } from '../../eslint-rules/no-missing-use-client.js'
 import { noFrozenControlledProp } from '../../eslint-rules/no-frozen-controlled-prop.js';
 import { preferToolcribComponent } from '../../eslint-rules/prefer-toolcrib-component.js';
 import { noLiteralStyleValues } from '../../eslint-rules/no-literal-style-values.js';
+import { noManualThemeVars } from '../../eslint-rules/no-manual-theme-vars.js';
+import { noColorSchemeSniffing } from '../../eslint-rules/no-color-scheme-sniffing.js';
+import { noStylePropsOnComponents } from '../../eslint-rules/no-style-props-on-components.js';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -164,5 +167,8 @@ export const themeTokensPlugin = {
     'no-frozen-controlled-prop': noFrozenControlledProp,
     'prefer-toolcrib-component': preferToolcribComponent,
     'no-literal-style-values': noLiteralStyleValues,
+    'no-manual-theme-vars': noManualThemeVars,
+    'no-color-scheme-sniffing': noColorSchemeSniffing,
+    'no-style-props-on-components': noStylePropsOnComponents,
   },
 };

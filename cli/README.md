@@ -90,7 +90,7 @@ patches for `package.json` (adding the toolkit's dependencies and the
 `#toolcrib` import alias), `.gitignore`, and an `AGENTS.md`/`CLAUDE.md`
 block your AI assistant should read.
 
-It also wires toolcrib's six lint rules (vendored under
+It also wires toolcrib's lint rules (vendored under
 `./toolcrib/eslint-rules/`) into your lint config:
 
 - **No lint config** — stages a new `.oxlintrc.json` and adds an `oxlint`
