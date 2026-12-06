@@ -49,6 +49,7 @@ Classic CSRF targets a stateful, cookie-authenticated server endpoint — toolcr
 
 Match this repo's own established standard, not a generic checklist pass:
 - Verify every finding against the real, current source before reporting it — quote the actual file:line, not a paraphrase.
+- Every finding names a concrete failing case (a command's output, a test, or a rendered result), or is reported as **unverified**, never as a defect. Reading the code and believing it is not a reproduction.
 - Distinguish a confirmed, exploitable issue from a theoretical one explicitly (mirrors `code-review`'s CONFIRMED/PLAUSIBLE verdict split) — don't inflate a defense-in-depth suggestion into a "vulnerability."
 - Report via the `ReportFindings` tool if invoked as part of a review workflow that expects it; otherwise a plain structured write-up (category → finding → concrete exploit scenario, or "not applicable, because X") is fine.
 - End with an explicit per-category status table (Assessed/Clean, Assessed/Finding(s), Out of scope + why) so nothing silently falls through.

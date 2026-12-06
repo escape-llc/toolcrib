@@ -173,6 +173,7 @@ Match `owasp-review`'s standard:
 - State concretely what a consumer would experience (e.g. "importing only
   `<Button>` still bundles `DataTableSlice`, `ModalSlice`, and everything
   those transitively import").
+- Every finding names a concrete failing case (a build's output size or a bundle's contents), or is reported as **unverified**, never as a defect.
 - Explicitly separate "confirmed still present" (§1, re-verified) from "new
   finding" (§2/§3) from "docs gap" (§4) — don't collapse them into one
   generic summary.

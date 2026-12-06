@@ -116,6 +116,7 @@ Match `owasp-review`'s standard, not a generic checklist pass:
 - Quote the actual file:line for every finding, plus a concrete exploit
   string (a PR title, branch name, or comment body) that would trigger it —
   not a theoretical description.
+- Every finding names a concrete failing case (the exploit string and where it lands), or is reported as **unverified**, never as a defect.
 - Distinguish a confirmed, exploitable `run:`-body interpolation from a
   merely-unpinned-but-official Action (real severity difference, don't
   flatten both into "a finding").
