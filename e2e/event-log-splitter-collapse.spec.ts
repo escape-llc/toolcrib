@@ -81,10 +81,11 @@ test('manually dragging the splitter closed (without the button) flips the butto
   const handle = page.getByRole('separator').first();
   const handleBox = await handle.boundingBox();
   expect(handleBox).not.toBeNull();
-  // Located by its own stable styling, not tabindex -- tabindex is
-  // expected to flip between 0/-1 depending on collapsed state (see
-  // below), so it can't be what identifies this element in the first place.
-  const logContainer = page.locator('div[style*="monospace"]').filter({ hasText: /\[|Listening for events/ }).first();
+  // Located by its test hook, not tabindex -- tabindex is expected to flip
+  // between 0/-1 depending on collapsed state (see below), so it can't be
+  // what identifies this element in the first place. (It used to be found
+  // by its inline monospace font; the font is now a theme variable.)
+  const logContainer = page.locator('[data-ai-testid="event-log-list"]');
   await expect(logContainer).toBeAttached();
   await expect(logContainer).toHaveAttribute('tabindex', '0');
 
