@@ -8,9 +8,10 @@ import {
   hsvToCSS,
   type HSVColor,
 } from '../theme/hsv';
-import { generateHarmonyPalette, type HarmonyMode } from '../theme/harmonies';
+import { generateHarmonyPalette, paletteToCSSVariables, type HarmonyMode } from '../theme/harmonies';
 import { defaultParameters } from '../theme/serverThemeCSS';
 import { mixedDouble } from './testUtils/hsvArb';
+import { paintCss, wcagRatio8, type RGB8 } from './testUtils/cssEval';
 
 // axe-core 4.14 reading real pixels showed the palette's "4.5:1" secondary
 // text measuring 4.42:1 on screen: hsvToCSS rounds saturation/lightness to
@@ -85,7 +86,10 @@ describe('generated palette: text roles clear 4.5:1 as rendered, on the darkest 
     fc.assert(
       fc.property(base, fc.constantFrom(...modes), (baseColor, harmonyMode) => {
         const p = generateHarmonyPalette({ ...defaultParameters, baseColor, harmonyMode, isDarkMode });
-        expect(getRenderedContrastRatio(p.textSecondary, p.bgContainer)).toBeGreaterThanOrEqual(4.5);
+        // textSecondary is derived in CSS now (#1185): measure the emitted variable as painted.
+        const vars = paletteToCSSVariables(p, 'normal', 'rounded', 'normal', isDarkMode);
+        const paint = (name: string) => paintCss(vars[name], vars);
+        expect(wcagRatio8(paint('--ai-text-secondary'), paint('--ai-bg-container'))).toBeGreaterThanOrEqual(4.5);
         expect(getRenderedContrastRatio(p.primaryReadable, p.bgContainer)).toBeGreaterThanOrEqual(4.5);
         expect(getRenderedContrastRatio(p.secondaryReadable, p.bgContainer)).toBeGreaterThanOrEqual(4.5);
         // colorVariant.ts's soft appearance paints 12% of the identity color over the surface
@@ -110,12 +114,18 @@ describe('generated palette: every subtheme text role is readable under outline/
     fc.assert(
       fc.property(base, fc.constantFrom(...modes), (baseColor, harmonyMode) => {
         const p = generateHarmonyPalette({ ...defaultParameters, baseColor, harmonyMode, isDarkMode });
+        // The subtheme text role is derived in CSS now (#1185): measure the emitted variable as painted.
+        const vars = paletteToCSSVariables(p, 'normal', 'rounded', 'normal', isDarkMode);
+        const paint = (name: string) => paintCss(vars[name], vars);
+        // `.ai-btn:hover` mixes currentColor at 12% over the surface: color-mix(in srgb), 8-bit.
+        const hoverTint = (fg: RGB8, surface: RGB8): RGB8 =>
+          fg.map((c, i) => Math.round(0.12 * c + 0.88 * surface[i])) as RGB8;
         for (const name of names) {
-          const sub = p.subThemes[name];
-          const surfaces = [p.bgSurface, p.bgContainer, sub.bg];
+          const text = paint(`--ai-subtheme-${name}-text`);
+          const surfaces = [paint('--ai-bg-surface'), paint('--ai-bg-container'), paint(`--ai-subtheme-${name}-bg`)];
           for (const surface of surfaces) {
-            expect(getRenderedContrastRatio(sub.text, surface), `${name} text on surface`).toBeGreaterThanOrEqual(4.5);
-            expect(getRenderedContrastRatio(sub.text, mixHSVInSRGB(sub.text, surface, 12)), `${name} text on hover tint`).toBeGreaterThanOrEqual(4.5);
+            expect(wcagRatio8(text, surface), `${name} text on surface`).toBeGreaterThanOrEqual(4.5);
+            expect(wcagRatio8(text, hoverTint(text, surface)), `${name} text on hover tint`).toBeGreaterThanOrEqual(4.5);
           }
         }
       }),

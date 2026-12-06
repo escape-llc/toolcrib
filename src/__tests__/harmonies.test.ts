@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { generateHarmonyPalette, paletteToCSSVariables, type ThemeParameters } from '../theme/harmonies';
+import { paintCss } from './testUtils/cssEval';
 
 describe('Color Harmonies Engine', () => {
   const baseParams: ThemeParameters = {
@@ -76,12 +77,15 @@ describe('Color Harmonies Engine', () => {
 
     expect(lightVars['--ai-scrollbar-thumb']).toBeDefined();
     expect(lightVars['--ai-scrollbar-track']).toBeDefined();
-    expect(lightVars['--ai-scrollbar-thumb']).not.toBe(darkVars['--ai-scrollbar-thumb']);
-    expect(lightVars['--ai-scrollbar-track']).not.toBe(darkVars['--ai-scrollbar-track']);
-    // The track reuses bgContainer directly (see GeneratedPalette's own
-    // doc comment on scrollbarThumb for why) -- not a separate computation
+    // Derived in CSS now (#1185), so compare what each variable paints, not its text.
+    const paint = (vars: Record<string, string>, name: string) => paintCss(vars[name], vars);
+    expect(paint(lightVars, '--ai-scrollbar-thumb')).not.toEqual(paint(darkVars, '--ai-scrollbar-thumb'));
+    expect(paint(lightVars, '--ai-scrollbar-track')).not.toEqual(paint(darkVars, '--ai-scrollbar-track'));
+    // The track reuses bgContainer directly -- not a separate computation
     // that could silently drift from it.
-    expect(lightVars['--ai-scrollbar-track']).toBe(lightVars['--ai-bg-container']);
-    expect(darkVars['--ai-scrollbar-track']).toBe(darkVars['--ai-bg-container']);
+    expect(lightVars['--ai-scrollbar-track']).toBe('var(--ai-bg-container)');
+    expect(darkVars['--ai-scrollbar-track']).toBe('var(--ai-bg-container)');
+    expect(paint(lightVars, '--ai-scrollbar-track')).toEqual(paint(lightVars, '--ai-bg-container'));
+    expect(paint(darkVars, '--ai-scrollbar-track')).toEqual(paint(darkVars, '--ai-bg-container'));
   });
 });
