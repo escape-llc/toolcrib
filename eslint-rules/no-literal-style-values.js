@@ -150,6 +150,8 @@ function literalPieces(node) {
   if (!node) return [];
   if (node.type === 'Literal') return [node];
   if (node.type === 'TemplateLiteral') return [node];
+  // A negated number (`-4`) is a unary expression, not a literal.
+  if (node.type === 'UnaryExpression' && node.operator === '-' && node.argument.type === 'Literal' && typeof node.argument.value === 'number') return [node];
   if (node.type === 'ConditionalExpression') return [...literalPieces(node.consequent), ...literalPieces(node.alternate)];
   if (node.type === 'LogicalExpression') return [...literalPieces(node.left), ...literalPieces(node.right)];
   return [];
@@ -226,19 +228,18 @@ export const noLiteralStyleValues = {
         const isEasing = EASING_PROPS.has(key);
         if (!(isColor || isLength || isFamily || isWeight || isShorthand || isDuration || isEasing)) continue;
 
-        // A bare number (or a negated one: `-12` is a unary expression) on a length property becomes px in React.
-        const v = prop.value;
-        const num = v.type === 'Literal' && typeof v.value === 'number' ? v.value
-          : v.type === 'UnaryExpression' && v.operator === '-' && v.argument.type === 'Literal' && typeof v.argument.value === 'number' ? -v.argument.value
-            : undefined;
-        if (isLength && num !== undefined && num !== 0) {
-          report(v, `${key}: ${num} renders as ${num}px, a literal length the theme can't scale. Use ${HINT_FOR(key)}.`);
-          continue;
-        }
-
         for (const piece of literalPieces(prop.value)) {
-          if (isWeight && piece.type === 'Literal' && typeof piece.value === 'number') {
-            report(piece, `${key}: ${piece.value} is a literal weight that won't follow the theme. Use var(--ai-font-weight-*) (normal, medium, semibold, bold).`);
+          // A bare number (or a negated one: `-12` is a unary expression) on a length property
+          // becomes px in React, whether it is the whole value or an arm of a ternary/logical.
+          const num = piece.type === 'Literal' && typeof piece.value === 'number' ? piece.value
+            : piece.type === 'UnaryExpression' ? -piece.argument.value
+              : undefined;
+          if (num !== undefined) {
+            if (isLength && num !== 0) {
+              report(piece, `${key}: ${num} renders as ${num}px, a literal length the theme can't scale. Use ${HINT_FOR(key)}.`);
+            } else if (isWeight && piece.type === 'Literal') {
+              report(piece, `${key}: ${piece.value} is a literal weight that won't follow the theme. Use var(--ai-font-weight-*) (normal, medium, semibold, bold).`);
+            }
             continue;
           }
           const text = piece.type === 'Literal' ? (typeof piece.value === 'string' ? piece.value : '') : piece.quasis.map(q => q.value.cooked).join(' ');
