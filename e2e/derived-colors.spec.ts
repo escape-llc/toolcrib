@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { generateHarmonyPalette, paletteToCSSVariables, type HarmonyMode } from '../src/theme/harmonies';
 import { defaultParameters } from '../src/theme/defaultParameters';
-import { paintCss, type RGB8 } from '../src/__tests__/testUtils/cssEval';
+import { paint8, paintCss, type RGB8 } from '../src/__tests__/testUtils/cssEval';
 
 // Issue #1185: the contrast-derived colors are emitted as CSS expressions
 // (color(from ... srgb-linear calc(...)), hsl(var(--ai-hue-base) S% L%), var()).
@@ -36,6 +36,9 @@ function parseComputed(s: string): RGB8 {
   if (rgb) return [Math.round(+rgb[1]), Math.round(+rgb[2]), Math.round(+rgb[3])];
   const srgb = /^color\(srgb\s+([-\d.e]+)\s+([-\d.e]+)\s+([-\d.e]+)/.exec(s);
   if (srgb) return [+srgb[1], +srgb[2], +srgb[3]].map((x) => Math.round(Math.min(1, Math.max(0, x)) * 255)) as RGB8;
+  // A computed color(from ... srgb-linear ...) keeps its space: color(srgb-linear r g b [/ a]).
+  const lin = /^color\(srgb-linear\s+([-\d.e]+)\s+([-\d.e]+)\s+([-\d.e]+)(?:\s*\/\s*[\d.%]+)?\s*\)/.exec(s);
+  if (lin) return paint8([+lin[1], +lin[2], +lin[3]]);
   throw new Error(`unrecognized computed color: ${s}`);
 }
 
