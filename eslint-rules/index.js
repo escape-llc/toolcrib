@@ -7,6 +7,9 @@ import { noMissingUseClient } from './no-missing-use-client.js';
 import { noFrozenControlledProp } from './no-frozen-controlled-prop.js';
 import { preferToolcribComponent } from './prefer-toolcrib-component.js';
 import { noLiteralStyleValues } from './no-literal-style-values.js';
+import { noManualThemeVars } from './no-manual-theme-vars.js';
+import { noColorSchemeSniffing } from './no-color-scheme-sniffing.js';
+import { noStylePropsOnComponents } from './no-style-props-on-components.js';
 
 const plugin = {
   // oxlint takes the rule prefix from meta.name; ESLint uses the key the
@@ -19,6 +22,9 @@ const plugin = {
     'no-frozen-controlled-prop': noFrozenControlledProp,
     'prefer-toolcrib-component': preferToolcribComponent,
     'no-literal-style-values': noLiteralStyleValues,
+    'no-manual-theme-vars': noManualThemeVars,
+    'no-color-scheme-sniffing': noColorSchemeSniffing,
+    'no-style-props-on-components': noStylePropsOnComponents,
   },
   configs: {},
 };

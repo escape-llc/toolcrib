@@ -12,10 +12,18 @@
  * theme changes, with nothing to say so. `var(--ai-x, #fallback)` is fine:
  * the fallback only applies outside a mounted theme.
  *
- * Scope: only a `style={{ ... }}` object literal written directly on an
- * intrinsic (lower-case) element. Toolcrib components take no `style` at
- * all (a type error), and a style object built elsewhere and passed by
- * name is out of reach of a syntactic check.
+ * Scope: a `style={{ ... }}` object literal written directly on an intrinsic
+ * (lower-case) element or a custom component (imported from anywhere but
+ * '#toolcrib', or declared in the same file; decided per file from its own
+ * imports and declarations), and an object literal typed `CSSProperties`
+ * (annotation or `satisfies`, under a TypeScript parser). Toolcrib
+ * components take no `style` at all (a type error), a capitalised name with
+ * no import or declaration is not checked, and a style object built
+ * elsewhere and passed by name is out of reach of a syntactic check.
+ * Beyond colors and lengths it checks font family/weight and the motion
+ * properties (duration and easing). `calc()`/`color-mix()` containing a
+ * `var(--ai-*)` is allowed; over only literals it is checked like the
+ * literal it hides.
  */
 
 // Color-bearing properties. Border/outline shorthands carry a color too.
@@ -60,30 +68,57 @@ const HEX = /#[0-9a-f]{3,8}\b/i;
 // The sign is part of the capture so a negative offset ('-12px') is caught too.
 const PX = /(^|[^\w.-])(-?\d*\.?\d+)px\b/;
 
+// Font and motion properties (#1189).
+const FONT_FAMILY_PROPS = new Set(['fontFamily']);
+const FONT_WEIGHT_PROPS = new Set(['fontWeight']);
+const SHORTHAND_MOTION_PROPS = new Set(['transition', 'animation']);
+const DURATION_PROPS = new Set(['transitionDuration', 'animationDuration']);
+const EASING_PROPS = new Set(['transitionTimingFunction', 'animationTimingFunction']);
+const CSS_WIDE = new Set(['inherit', 'initial', 'unset', 'revert', 'revert-layer']);
+const TIME = /(^|[^\w.-])(\d*\.?\d+)(ms|s)\b/g;
+const EASING_LITERAL = /\b(ease|ease-in|ease-out|ease-in-out|linear|step-start|step-end)\b|cubic-bezier\(|steps\(|linear\(/i;
+
 /**
  * Removes every `var(...)` (fallback included) and `url(...)` (a path can
  * contain a color word: `url(/gold-icon.png)`) so only literal text is left
- * to inspect.
+ * to inspect. A `calc()`/`color-mix()` that contains a `var(--ai-*)` is built
+ * on the theme and is removed whole; the same function over only literals is
+ * left in place, so what it hides is checked like any other literal.
  */
 export function stripVars(value) {
   let out = '';
   let i = 0;
   while (i < value.length) {
     const fn = value.startsWith('var(', i) ? 'var(' : value.startsWith('url(', i) ? 'url(' : null;
-    if (fn) {
+    const wrapper = !fn && (value.startsWith('calc(', i) ? 'calc(' : value.startsWith('color-mix(', i) ? 'color-mix(' : null);
+    const open = fn || wrapper;
+    if (open) {
       let depth = 0;
-      let j = i + fn.length - 1;
+      let j = i + open.length - 1;
       for (; j < value.length; j++) {
         if (value[j] === '(') depth++;
         else if (value[j] === ')' && --depth === 0) break;
       }
-      out += ' ';
-      i = j + 1;
+      if (fn || value.slice(i, j + 1).includes('var(--ai-')) {
+        out += ' ';
+        i = j + 1;
+      } else {
+        out += value.slice(i, i + open.length);
+        i += open.length;
+      }
     } else {
       out += value[i++];
     }
   }
   return out;
+}
+
+/** The first nonzero time literal (`200ms`, `0.2s`) in a value, if any. */
+export function findLiteralDuration(value) {
+  for (const m of stripVars(value).matchAll(TIME)) {
+    if (parseFloat(m[2]) !== 0) return `${m[2]}${m[3]}`;
+  }
+  return undefined;
 }
 
 /** The literal color in a value, if any. */
@@ -130,49 +165,151 @@ export const noLiteralStyleValues = {
     schema: [],
   },
   create(context) {
+    const sourceCode = context.sourceCode ?? context.getSourceCode();
+
+    /**
+     * Where a capitalised element's root name came from, by the file's own
+     * scope: 'toolkit' (imported from '#toolcrib' or '#toolcrib/...'),
+     * 'custom' (imported from anywhere else, or declared in this file) or
+     * 'unknown' (no import or declaration: not checked).
+     */
+    function originOf(name, node) {
+      let scope = sourceCode.getScope ? sourceCode.getScope(node) : null;
+      while (scope) {
+        const variable = scope.set && scope.set.get(name);
+        if (variable) {
+          const def = variable.defs && variable.defs[0];
+          if (!def) return 'unknown';
+          if (def.type === 'ImportBinding') {
+            const src = def.parent && def.parent.source && def.parent.source.value;
+            return typeof src === 'string' && (src === '#toolcrib' || src.startsWith('#toolcrib/')) ? 'toolkit' : 'custom';
+          }
+          return 'custom';
+        }
+        scope = scope.upper;
+      }
+      return 'unknown';
+    }
+
+    /** Whether an element's `style` should be checked: raw elements and custom components, not the toolkit. */
+    function isChecked(opening) {
+      const n = opening.name;
+      if (n.type === 'JSXIdentifier') {
+        if (n.name[0] === n.name[0].toLowerCase()) return true;
+        return originOf(n.name, opening) === 'custom';
+      }
+      if (n.type === 'JSXMemberExpression') {
+        let root = n;
+        while (root.type === 'JSXMemberExpression') root = root.object;
+        return root.type === 'JSXIdentifier' && originOf(root.name, opening) === 'custom';
+      }
+      return false;
+    }
+
+    function report(node, message) {
+      context.report({ node, message });
+    }
+
+    function checkStyleObject(expr) {
+      for (const prop of expr.properties) {
+        if (prop.type !== 'Property' || prop.computed) continue;
+        const key = prop.key.type === 'Identifier' ? prop.key.name : prop.key.type === 'Literal' ? String(prop.key.value) : null;
+        if (!key) continue;
+        const isColor = COLOR_PROPS.has(key);
+        const isLength = LENGTH_PROPS.has(key);
+        const isFamily = FONT_FAMILY_PROPS.has(key);
+        const isWeight = FONT_WEIGHT_PROPS.has(key);
+        const isShorthand = SHORTHAND_MOTION_PROPS.has(key);
+        const isDuration = DURATION_PROPS.has(key);
+        const isEasing = EASING_PROPS.has(key);
+        if (!(isColor || isLength || isFamily || isWeight || isShorthand || isDuration || isEasing)) continue;
+
+        // A bare number (or a negated one: `-12` is a unary expression) on a length property becomes px in React.
+        const v = prop.value;
+        const num = v.type === 'Literal' && typeof v.value === 'number' ? v.value
+          : v.type === 'UnaryExpression' && v.operator === '-' && v.argument.type === 'Literal' && typeof v.argument.value === 'number' ? -v.argument.value
+            : undefined;
+        if (isLength && num !== undefined && num !== 0) {
+          report(v, `${key}: ${num} renders as ${num}px, a literal length the theme can't scale. Use ${HINT_FOR(key)}.`);
+          continue;
+        }
+
+        for (const piece of literalPieces(prop.value)) {
+          if (isWeight && piece.type === 'Literal' && typeof piece.value === 'number') {
+            report(piece, `${key}: ${piece.value} is a literal weight that won't follow the theme. Use var(--ai-font-weight-*) (normal, medium, semibold, bold).`);
+            continue;
+          }
+          const text = piece.type === 'Literal' ? (typeof piece.value === 'string' ? piece.value : '') : piece.quasis.map(q => q.value.cooked).join(' ');
+          if (!text) continue;
+          const interpolated = piece.type === 'TemplateLiteral' && piece.expressions.length > 0;
+
+          if (isFamily || isWeight) {
+            // A var() anywhere, or a CSS-wide keyword, means the value is the theme's (or inherited).
+            if (interpolated || text.includes('var(') || CSS_WIDE.has(text.trim().toLowerCase())) continue;
+            report(piece, isFamily
+              ? `${key} uses the literal font ${text.trim()}, which won't follow the theme's typography. Use var(--ai-font-family) (or var(--ai-font-family-mono) for code), or inherit.`
+              : `${key} uses the literal weight ${text.trim()}, which won't follow the theme. Use var(--ai-font-weight-*) (normal, medium, semibold, bold), or inherit.`);
+            continue;
+          }
+
+          if (isShorthand || isDuration || isEasing) {
+            const reason = "which ignores the theme's Motion preset and the user's reduced-motion setting";
+            const stripped = stripVars(text).trim();
+            if (!isEasing) {
+              const dur = findLiteralDuration(text);
+              if (dur) {
+                report(piece, `${key} uses the literal duration ${dur}, ${reason}. Use var(--ai-transition-duration-fast), var(--ai-transition-duration-normal) or var(--ai-transition-duration-slow), with var(--ai-transition-easing).`);
+                continue;
+              }
+            }
+            const easingLiteral = isEasing ? stripped !== '' && !CSS_WIDE.has(stripped.toLowerCase()) : isShorthand && EASING_LITERAL.test(stripped);
+            if (easingLiteral) {
+              report(piece, `${key} uses a literal easing, ${reason}. Use var(--ai-transition-easing).`);
+            }
+            continue;
+          }
+
+          const color = isColor ? findLiteralColor(text) : undefined;
+          if (color) {
+            report(piece, `${key} uses the literal color ${color}, which won't follow the theme, dark mode or subthemes. Use ${COLOR_HINT} (a literal is fine only as a var() fallback).`);
+            continue;
+          }
+          const px = findPixelLength(text);
+          if (px && (isLength || /^border|^outline/.test(key))) {
+            report(piece, `${key} uses the literal length ${px}, which the theme can't scale. Use ${isLength ? HINT_FOR(key) : 'rem (0.0625rem for a hairline)'}.`);
+          }
+        }
+      }
+    }
+
+    /** `X` or `a.X` of a type reference: is it `CSSProperties`? */
+    function isCssPropertiesType(t) {
+      if (!t || t.type !== 'TSTypeReference') return false;
+      const n = t.typeName;
+      return (n.type === 'Identifier' && n.name === 'CSSProperties') ||
+        (n.type === 'TSQualifiedName' && n.right.name === 'CSSProperties');
+    }
+
     return {
       JSXAttribute(node) {
         if (!node.name || node.name.name !== 'style') return;
         const opening = node.parent;
-        if (!opening || opening.type !== 'JSXOpeningElement' || opening.name.type !== 'JSXIdentifier') return;
-        const tag = opening.name.name;
-        if (tag[0] !== tag[0].toLowerCase()) return;
+        if (!opening || opening.type !== 'JSXOpeningElement') return;
+        if (!isChecked(opening)) return;
         const expr = node.value && node.value.type === 'JSXExpressionContainer' ? node.value.expression : null;
         if (!expr || expr.type !== 'ObjectExpression') return;
-
-        for (const prop of expr.properties) {
-          if (prop.type !== 'Property' || prop.computed) continue;
-          const key = prop.key.type === 'Identifier' ? prop.key.name : prop.key.type === 'Literal' ? String(prop.key.value) : null;
-          if (!key) continue;
-          const isColor = COLOR_PROPS.has(key);
-          const isLength = LENGTH_PROPS.has(key);
-          if (!isColor && !isLength) continue;
-
-          // A bare number on a length property becomes px in React.
-          // A bare number (or a negated one: `-12` is a unary expression) on a length property becomes px in React.
-          const v = prop.value;
-          const num = v.type === 'Literal' && typeof v.value === 'number' ? v.value
-            : v.type === 'UnaryExpression' && v.operator === '-' && v.argument.type === 'Literal' && typeof v.argument.value === 'number' ? -v.argument.value
-              : undefined;
-          if (isLength && num !== undefined && num !== 0) {
-            context.report({ node: v, message: `${key}: ${num} renders as ${num}px, a literal length the theme can't scale. Use ${HINT_FOR(key)}.` });
-            continue;
-          }
-
-          for (const piece of literalPieces(prop.value)) {
-            const text = piece.type === 'Literal' ? (typeof piece.value === 'string' ? piece.value : '') : piece.quasis.map(q => q.value.cooked).join(' ');
-            if (!text) continue;
-            const color = isColor ? findLiteralColor(text) : undefined;
-            if (color) {
-              context.report({ node: piece, message: `${key} uses the literal color ${color}, which won't follow the theme, dark mode or subthemes. Use ${COLOR_HINT} (a literal is fine only as a var() fallback).` });
-              continue;
-            }
-            const px = findPixelLength(text);
-            if (px && (isLength || /^border|^outline/.test(key))) {
-              context.report({ node: piece, message: `${key} uses the literal length ${px}, which the theme can't scale. Use ${isLength ? HINT_FOR(key) : 'rem (0.0625rem for a hairline)'}.` });
-            }
-          }
-        }
+        checkStyleObject(expr);
+      },
+      // Type nodes exist only under a TypeScript parser; under espree these never fire.
+      VariableDeclarator(node) {
+        const ann = node.id && node.id.typeAnnotation && node.id.typeAnnotation.typeAnnotation;
+        if (node.init && node.init.type === 'ObjectExpression' && isCssPropertiesType(ann)) checkStyleObject(node.init);
+      },
+      TSSatisfiesExpression(node) {
+        if (node.expression.type === 'ObjectExpression' && isCssPropertiesType(node.typeAnnotation)) checkStyleObject(node.expression);
+      },
+      TSAsExpression(node) {
+        if (node.expression.type === 'ObjectExpression' && isCssPropertiesType(node.typeAnnotation)) checkStyleObject(node.expression);
       },
     };
   },

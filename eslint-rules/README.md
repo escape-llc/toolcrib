@@ -1,6 +1,6 @@
 # Toolcrib lint rules
 
-This directory ships six independent, standalone rules plus `index.js`, a plugin entry point that loads all six under the name `toolcrib`. `toolcrib init` and `toolcrib merge` wire them into your project's **oxlint** config (`.oxlintrc.json`) for you, creating it if you have no lint config at all; `toolcrib doctor` reports whether they're wired. Run them with `npm run lint` before calling a change done.
+This directory ships independent, standalone rules plus `index.js`, a plugin entry point that loads them all under the name `toolcrib`. `toolcrib init` and `toolcrib merge` wire them into your project's **oxlint** config (`.oxlintrc.json`) for you, creating it if you have no lint config at all; `toolcrib doctor` reports whether they're wired. Run them with `npm run lint` before calling a change done.
 
 The rules are plain ESM with no dependency on anything outside this directory, so they also load as an ESLint flat-config plugin (see "ESLint flat config" below). `package.json` here (`"type": "module"`) makes the rule files load as ESM even when your own `package.json` has no `"type": "module"`.
 
@@ -106,16 +106,47 @@ This rule flags a raw HTML element where a Toolcrib component does the same job,
 
 `ai-docs/CORE.md` principle 7's last rung: when you do go off the board with a raw element and `style`, the values still come from the theme. A literal color or pixel length never follows the Theme Editor, dark mode or a subtheme, so it drifts from everything around it the moment the theme changes, with nothing to say so.
 
-This rule flags a literal color (hex, `rgb()`/`hsl()`/`oklch()`/..., or a named color like `red`) in a color-bearing property (`color`, `background`, `border*`, `outline*`, `fill`, `stroke`, `boxShadow`, ...), and a pixel length (`'12px'`, or a bare number React renders as px) in a spacing, radius or font-size property, in a raw element's inline `style` object. Its message names the `var(--ai-*)` family to use instead.
+This rule flags, in an inline `style` object, a literal color (hex, `rgb()`/`hsl()`/`oklch()`/..., or a named color like `red`) in a color-bearing property (`color`, `background`, `border*`, `outline*`, `fill`, `stroke`, `boxShadow`, ...); a pixel length (`'12px'`, or a bare number React renders as px) in a spacing, radius or font-size property; a literal `fontFamily` or `fontWeight`; and a literal duration or easing in `transition`, `animation`, `transitionDuration`, `animationDuration` and the `*TimingFunction` properties (a literal duration also ignores the user's reduced-motion setting). Its message names the `--ai-*` family to use instead.
 
-**No TypeScript dependency** — plain JSX AST nodes only.
+It checks `style` on raw elements and on **custom components**: a capitalised element imported from anywhere but `#toolcrib` (or `#toolcrib/...`), or declared in the same file, including member elements like `<Lib.Panel>`. Which names are toolkit is decided per file from its own imports, so `import { Card as C } from '#toolcrib'` and `import * as T from '#toolcrib'` are toolkit. It also checks an object literal typed `CSSProperties` (a `: CSSProperties` / `: React.CSSProperties` annotation, or `satisfies`), where it is declared.
+
+**No TypeScript dependency** — plain JSX AST nodes only; the `CSSProperties` check uses TypeScript nodes when the parser provides them and does nothing under a plain JavaScript parser.
 
 ### What it does and doesn't catch
 
-- **Allows:** `var(--ai-*)`, including a literal *fallback* inside it (`var(--ai-border, #e5e7eb)`: the fallback only applies outside a mounted theme); `rem`/`em`/`%`, `0`, `auto`; `transparent`/`currentColor`/`inherit`; `color-mix()` over theme variables; unitless `lineHeight`/`flex`/`zIndex` (z-index is `no-unexplained-zindex`'s job); px in properties with no theme scale (`width`, `height`).
+- **Allows:** `var(--ai-*)`, including a literal *fallback* inside it (`var(--ai-border, #e5e7eb)`: the fallback only applies outside a mounted theme); `rem`/`em`/`%`, `0`, `auto`; `transparent`/`currentColor`/`inherit`; `calc()` and `color-mix()` that contain a `var(--ai-*)` (the same function over only literals, like `calc(10px + 4px)`, is flagged); unitless `lineHeight`/`flex`/`zIndex` (z-index is `no-unexplained-zindex`'s job); px in properties with no theme scale (`width`, `height`); `fontFamily`/`fontWeight` of `inherit`, and `transition: none`; zero durations and delays (`transitionDelay`, `animationDelay` are not checked).
 - **Checks:** string literals, template-literal text (interpolations are skipped), and both arms of a ternary/logical expression.
-- **Doesn't catch:** a style object built elsewhere and passed by name (`style={boxStyle}`) or computed values; that needs data flow, not a syntactic check. Toolcrib components take no `style` at all, so they're never this rule's concern.
+- **Doesn't catch:** a style object built elsewhere and passed by name (`style={boxStyle}`) or computed values; that needs data flow, not a syntactic check. A capitalised element with no import or declaration in the file is not checked. Toolcrib components take no `style` at all, so they're never this rule's concern. Also out of reach: `.css` files, `<style>` blocks, CSS-in-JS template strings, and Tailwind arbitrary values (`w-[12px]`).
 - **A deliberate literal** (a mock terminal that should stay dark in any theme, stand-in photo colors) gets a one-line disable with a comment saying why.
+
+## `no-manual-theme-vars.js`
+
+The `--ai-*` variables are written by `<ThemeProvider>` from the theme state. This rule flags an `--ai-*` key in a `style` object (`style={{ '--ai-color-primary': 'red' }}`) on a raw element or custom component, and `el.style.setProperty('--ai-...', ...)`. A hand-set value is overwritten the next time the provider recomputes, or shadows the theme where it is set so the app stops following it. Its message points at the theme parameters (`useTheme()`, the Theme Editor) and the component's `overrides` prop.
+
+**No TypeScript dependency.**
+
+- **Allows:** reading a variable (`getPropertyValue`, `var(--ai-*)`), `removeProperty`, and your own variables (`--my-gap`).
+- **Doesn't catch:** a variable name built at run time (`setProperty(name, ...)`), a style object built elsewhere, a `.css` file or `<style>` block, or an `--ai-*` assignment in CSS-in-JS text.
+- **A deliberate case** (a theme-aware widget that really must publish a variable of its own under that prefix) gets a one-line disable with a comment saying why.
+
+## `no-color-scheme-sniffing.js`
+
+Dark mode is a theme parameter (`useTheme().parameters.isDarkMode`, set with `toggleDarkMode`/`setDarkMode` or the Theme Editor). This rule flags any string containing `prefers-color-scheme`, which would give the app a second, OS-derived answer that can disagree with every themed component beside it. Other media queries (`prefers-reduced-motion`, widths) are fine.
+
+**No TypeScript dependency.**
+
+- **Catches:** string literals, JSX attribute strings and the static text of template literals.
+- **Doesn't catch:** a query assembled at run time, or `@media (prefers-color-scheme: ...)` in a `.css` file or a `<style>` block.
+- **A deliberate case** (a setting that really asks what the OS prefers, to seed the theme once) gets a one-line disable with a comment saying why.
+
+## `no-style-props-on-components.js`
+
+A component's own props type must not offer `style` or `className`: toolcrib's components don't (`StyleFree`), and a custom component that does gives every caller a way to paint over the theme. This rule flags a `style`/`className` member of an `interface XProps { ... }` or `type XProps = { ... }` (the name has to end in `Props`). Its message points at typed props, the `overrides` prop and the theme's `--ai-*` variables.
+
+**No TypeScript dependency in the rule itself**, but it only sees TypeScript nodes (`TSInterfaceDeclaration`, `TSTypeAliasDeclaration`), so it needs a TypeScript-aware parser (oxlint's, or `typescript-eslint`) and is a no-op under a plain JavaScript parser.
+
+- **Doesn't catch:** a props type that gets them by `extends`/intersection (`extends React.HTMLAttributes<HTMLDivElement>`, `ComponentProps<'div'>`), since the members aren't written in the file; nested object types; types whose name doesn't end in `Props`; destructured parameters with no type declaration.
+- **A deliberate case** (a thin wrapper around a third-party component that really must forward them) gets a one-line disable with a comment saying why.
 
 ## oxlint (what `toolcrib init` writes)
 
@@ -130,7 +161,10 @@ Vite's `react-ts` template ships oxlint, and `toolcrib init` adds the rules to i
     "toolcrib/no-missing-use-client": "error",
     "toolcrib/no-frozen-controlled-prop": "error",
     "toolcrib/prefer-toolcrib-component": "error",
-    "toolcrib/no-literal-style-values": "error"
+    "toolcrib/no-literal-style-values": "error",
+    "toolcrib/no-manual-theme-vars": "error",
+    "toolcrib/no-color-scheme-sniffing": "error",
+    "toolcrib/no-style-props-on-components": "error"
   },
   "overrides": [
     {
@@ -141,7 +175,10 @@ Vite's `react-ts` template ships oxlint, and `toolcrib init` adds the rules to i
         "toolcrib/no-missing-use-client": "off",
         "toolcrib/no-frozen-controlled-prop": "off",
         "toolcrib/prefer-toolcrib-component": "off",
-        "toolcrib/no-literal-style-values": "off"
+        "toolcrib/no-literal-style-values": "off",
+        "toolcrib/no-manual-theme-vars": "off",
+        "toolcrib/no-color-scheme-sniffing": "off",
+        "toolcrib/no-style-props-on-components": "off"
       }
     }
   ]
@@ -155,7 +192,7 @@ Vite's `react-ts` template ships oxlint, and `toolcrib init` adds the rules to i
 
 ## ESLint flat config
 
-Two lines, using the plugin's `configs.recommended` (all six rules at `error`, `toolcrib/**` ignored):
+Two lines, using the plugin's `configs.recommended` (every rule at `error`, `toolcrib/**` ignored):
 
 ```js
 import toolcrib from './toolcrib/eslint-rules/index.js';
