@@ -140,6 +140,9 @@ export default tseslint.config(
     rules: {
       'toolcrib-internal/prefer-toolcrib-component': 'error',
       'toolcrib-internal/no-literal-style-values': 'error',
+      'toolcrib-internal/no-manual-theme-vars': 'error',
+      'toolcrib-internal/no-color-scheme-sniffing': 'error',
+      'toolcrib-internal/no-style-props-on-components': 'error',
     },
   }
 );

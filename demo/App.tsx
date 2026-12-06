@@ -355,7 +355,7 @@ const CAROUSEL_SLIDES: CarouselSlideItem[] = ['Welcome', 'Features', 'Pricing', 
         // eslint-disable-next-line toolcrib-internal/no-literal-style-values
         color: '#fff',
         fontSize: '1.25rem',
-        fontWeight: 700,
+        fontWeight: 'var(--ai-font-weight-bold)',
       }}
     >
       {label}
@@ -749,13 +749,13 @@ const WIREFRAMES: WireframeDef[] = [
                 ]}
               />
               <TabStrip.Panel groupId="live-ide-tabs" value="app">
-                <div style={{ padding: '0.625rem', fontFamily: 'monospace', fontSize: '0.6875rem', color: 'var(--ai-text-secondary)', lineHeight: 1.8 }}>
+                <div style={{ padding: '0.625rem', fontFamily: 'var(--ai-font-family-mono)', fontSize: '0.6875rem', color: 'var(--ai-text-secondary)', lineHeight: 1.8 }}>
                   <div>import React from 'react';</div>
                   <div>export const App = () =&gt; ...</div>
                 </div>
               </TabStrip.Panel>
               <TabStrip.Panel groupId="live-ide-tabs" value="index">
-                <div style={{ padding: '0.625rem', fontFamily: 'monospace', fontSize: '0.6875rem', color: 'var(--ai-text-secondary)' }}>
+                <div style={{ padding: '0.625rem', fontFamily: 'var(--ai-font-family-mono)', fontSize: '0.6875rem', color: 'var(--ai-text-secondary)' }}>
                   <div>export * from './App';</div>
                 </div>
               </TabStrip.Panel>
@@ -790,7 +790,7 @@ const WIREFRAMES: WireframeDef[] = [
         <Splitter.Panel>
           <TabStrip id="live-diff-left" defaultActiveId="v1" items={[{ id: 'v1', label: 'v1 — App.tsx' }]} />
           <TabStrip.Panel groupId="live-diff-left" value="v1">
-            <div style={{ padding: '0.625rem', fontFamily: 'monospace', fontSize: '0.6875rem' }}>
+            <div style={{ padding: '0.625rem', fontFamily: 'var(--ai-font-family-mono)', fontSize: '0.6875rem' }}>
               <Text tone="secondary">import React from 'react';</Text>
               <div style={{ background: 'var(--ai-subtheme-error-bg)' }}>const OLD = true;</div>
               <Text tone="secondary">export const App = () =&gt; ...</Text>
@@ -800,7 +800,7 @@ const WIREFRAMES: WireframeDef[] = [
         <Splitter.Panel>
           <TabStrip id="live-diff-right" defaultActiveId="v2" items={[{ id: 'v2', label: 'v2 — App.tsx' }]} />
           <TabStrip.Panel groupId="live-diff-right" value="v2">
-            <div style={{ padding: '0.625rem', fontFamily: 'monospace', fontSize: '0.6875rem' }}>
+            <div style={{ padding: '0.625rem', fontFamily: 'var(--ai-font-family-mono)', fontSize: '0.6875rem' }}>
               <Text tone="secondary">import React from 'react';</Text>
               <div style={{ background: 'var(--ai-subtheme-success-bg)' }}>const NEW = true;</div>
               <Text tone="secondary">export const App = () =&gt; ...</Text>
@@ -1333,16 +1333,16 @@ export const App: React.FC = () => {
       <VStack gap="md">
         <Text>Responsive grid containers that consume <code>--ai-margin-gap</code> spacing without pixel calculations.</Text>
         <Grid columns={2} gap="md">
-          <div style={{ background: 'var(--ai-bg-container)', padding: '1rem', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontWeight: 600 }}>
+          <div style={{ background: 'var(--ai-bg-container)', padding: '1rem', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontWeight: 'var(--ai-font-weight-semibold)' }}>
             Grid Column 1
           </div>
-          <div style={{ background: 'var(--ai-bg-container)', padding: '1rem', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontWeight: 600 }}>
+          <div style={{ background: 'var(--ai-bg-container)', padding: '1rem', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontWeight: 'var(--ai-font-weight-semibold)' }}>
             Grid Column 2
           </div>
-          <div style={{ background: 'var(--ai-bg-container)', padding: '1rem', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontWeight: 600 }}>
+          <div style={{ background: 'var(--ai-bg-container)', padding: '1rem', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontWeight: 'var(--ai-font-weight-semibold)' }}>
             Grid Column 3
           </div>
-          <div style={{ background: 'var(--ai-bg-container)', padding: '1rem', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontWeight: 600 }}>
+          <div style={{ background: 'var(--ai-bg-container)', padding: '1rem', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontWeight: 'var(--ai-font-weight-semibold)' }}>
             Grid Column 4
           </div>
         </Grid>
@@ -1477,8 +1477,8 @@ export const App: React.FC = () => {
             concept of their own. */}
         <div style={{ background: 'var(--ai-bg-container)', padding: '1rem', borderRadius: 'var(--ai-radius-md)' }}>
           <VStack gap="md">
-            <div style={{ background: 'var(--ai-bg-surface)', padding: '0.75rem', borderRadius: 'var(--ai-radius-sm)', fontWeight: 600 }}>VStack Item 1</div>
-            <div style={{ background: 'var(--ai-bg-surface)', padding: '0.75rem', borderRadius: 'var(--ai-radius-sm)', fontWeight: 600 }}>VStack Item 2</div>
+            <div style={{ background: 'var(--ai-bg-surface)', padding: '0.75rem', borderRadius: 'var(--ai-radius-sm)', fontWeight: 'var(--ai-font-weight-semibold)' }}>VStack Item 1</div>
+            <div style={{ background: 'var(--ai-bg-surface)', padding: '0.75rem', borderRadius: 'var(--ai-radius-sm)', fontWeight: 'var(--ai-font-weight-semibold)' }}>VStack Item 2</div>
             <div style={{ background: 'var(--ai-bg-surface)', padding: '0.75rem', borderRadius: 'var(--ai-radius-sm)' }}>
               <HStack justify="between">
                 <Text as="span" weight="semibold">HStack Left Item</Text>
@@ -1537,7 +1537,7 @@ export const App: React.FC = () => {
               <Text>
                 When <code>layout="auto"</code> is passed to <code>&lt;Card&gt;</code> and <code>&lt;Card.Content&gt;</code>, the card automatically fills 100% of its parent bounding box and configures flex box layout for child elements.
               </Text>
-              <div style={{ flex: 1, background: 'var(--ai-bg-container)', borderRadius: 'var(--ai-radius-md)', padding: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--ai-text-secondary)', fontWeight: 600 }}>
+              <div style={{ flex: 1, background: 'var(--ai-bg-container)', borderRadius: 'var(--ai-radius-md)', padding: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--ai-text-secondary)', fontWeight: 'var(--ai-font-weight-semibold)' }}>
                 Auto-Filling Bounding Box Area
               </div>
             </VStack>
@@ -1563,7 +1563,7 @@ export const App: React.FC = () => {
           actions={<Button size="sm" variant="outline" onClick={() => addToast({ type: 'info', message: 'Refreshed!' })}>Refresh</Button>}
         >
           <VStack gap="md">
-            <div style={{ fontSize: '2rem', fontWeight: 800 }}>1,204</div>
+            <div style={{ fontSize: '2rem', fontWeight: 'var(--ai-font-weight-black)' }}>1,204</div>
             <Text tone="secondary" size="md">Active Sessions</Text>
           </VStack>
         </CardSimple>
@@ -3160,7 +3160,7 @@ export const App: React.FC = () => {
                 accessible name from visible content, only from
                 an aria-label/aria-labelledby or an associated
                 <label> (axe: button-name). */}
-            <label htmlFor="toast-anchor-select" style={{ fontWeight: 600, fontSize: '0.875rem' }}>Toast Anchor Position:</label>
+            <label htmlFor="toast-anchor-select" style={{ fontWeight: 'var(--ai-font-weight-semibold)', fontSize: '0.875rem' }}>Toast Anchor Position:</label>
             <Select
               id="toast-anchor-select"
               defaultValue="top-right"
@@ -3269,7 +3269,7 @@ export const App: React.FC = () => {
             style={{ borderRadius: 'var(--ai-radius-md, 0.375rem)', flexShrink: 0 }}
           />
           <div>
-            <h1 style={{ margin: 0, fontSize: '1.125rem', fontWeight: 800 }}>Toolcrib</h1>
+            <h1 style={{ margin: 0, fontSize: '1.125rem', fontWeight: 'var(--ai-font-weight-black)' }}>Toolcrib</h1>
             <Text size="xs" tone="secondary">
               React UI Component Package Tailored for AI Consumption
               {/* Only useful once this is actually deployed (the GitHub

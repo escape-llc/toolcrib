@@ -295,7 +295,7 @@ function ShadowBoard({ demos, featured, lastVisited }: { demos: Record<string, E
           </Text>
           {groups.map(({ category, items }) => (
             <div key={category}>
-              <h3 style={{ margin: 0, fontSize: '0.75rem', fontWeight: 600, color: 'var(--ai-text-secondary)' }}>
+              <h3 style={{ margin: 0, fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold)', color: 'var(--ai-text-secondary)' }}>
                 {CATEGORY_CODE[category]} · {category}
               </h3>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(8.5rem, 1fr))', gap: '0.375rem', marginTop: '0.375rem' }}>
@@ -329,7 +329,7 @@ function ShadowBoard({ demos, featured, lastVisited }: { demos: Record<string, E
   );
 }
 
-const codeStyle: React.CSSProperties = { fontFamily: 'monospace', fontSize: '0.8125rem' };
+const codeStyle: React.CSSProperties = { fontFamily: 'var(--ai-font-family-mono)', fontSize: '0.8125rem' };
 
 /** Manifest prose is Markdown-flavored JSDoc: render its `backtick` spans as real inline code instead of literal backticks. */
 function md(text: string): ReactNode {

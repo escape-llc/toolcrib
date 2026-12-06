@@ -206,11 +206,13 @@ export const noLiteralStyleValues = {
       return false;
     }
 
-    function report(node, message) {
-      context.report({ node, message });
-    }
+    // A custom component's author can also put the value in an app slice.
+    const SLICE_HINT = ', or put the value in an app theme slice (CORE.md, App-specific slices).';
 
-    function checkStyleObject(expr) {
+    function checkStyleObject(expr, custom) {
+      const report = (node, message) => {
+        context.report({ node, message: custom ? message.replace(/\.$/, SLICE_HINT) : message });
+      };
       for (const prop of expr.properties) {
         if (prop.type !== 'Property' || prop.computed) continue;
         const key = prop.key.type === 'Identifier' ? prop.key.name : prop.key.type === 'Literal' ? String(prop.key.value) : null;
@@ -298,7 +300,8 @@ export const noLiteralStyleValues = {
         if (!isChecked(opening)) return;
         const expr = node.value && node.value.type === 'JSXExpressionContainer' ? node.value.expression : null;
         if (!expr || expr.type !== 'ObjectExpression') return;
-        checkStyleObject(expr);
+        const n = opening.name;
+        checkStyleObject(expr, n.type !== 'JSXIdentifier' || n.name[0] !== n.name[0].toLowerCase());
       },
       // Type nodes exist only under a TypeScript parser; under espree these never fire.
       VariableDeclarator(node) {

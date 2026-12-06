@@ -184,7 +184,7 @@ export function EventLogList({ collapsed }: { collapsed: boolean }) {
     // permanently -- it's back at 0 the moment the panel isn't collapsed) is
     // the fix, not removing tabIndex outright, since the region genuinely
     // does need to be reachable whenever it's actually usable.
-    <div tabIndex={collapsed ? -1 : 0} style={{ background: 'var(--ai-bg-container)', color: 'var(--ai-text-primary)', padding: '0.5rem 0.75rem', borderRadius: 'var(--ai-radius-md, 0.375rem)', fontFamily: 'monospace', fontSize: '0.8rem', height: '100%', overflowY: 'auto' }}>
+    <div tabIndex={collapsed ? -1 : 0} style={{ background: 'var(--ai-bg-container)', color: 'var(--ai-text-primary)', padding: '0.5rem 0.75rem', borderRadius: 'var(--ai-radius-md, 0.375rem)', fontFamily: 'var(--ai-font-family-mono)', fontSize: '0.8rem', height: '100%', overflowY: 'auto' }}>
       {logs.length === 0 ? (
         <div style={{ color: 'var(--ai-text-secondary)' }}>Listening for events on aiBus... (Drag the separator bar to resize)</div>
       ) : (
@@ -232,7 +232,7 @@ export function EventLogList({ collapsed }: { collapsed: boolean }) {
                     padding: 0,
                     marginLeft: '0.375rem',
                     font: 'inherit',
-                    fontWeight: 'bold',
+                    fontWeight: 'var(--ai-font-weight-bold)',
                     color: 'var(--ai-color-secondary-readable, var(--ai-color-primary-readable))',
                     cursor: 'pointer',
                     textDecoration: 'underline',
