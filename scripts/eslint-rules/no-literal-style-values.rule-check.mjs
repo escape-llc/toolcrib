@@ -177,6 +177,10 @@ ruleTester.run('no-literal-style-values (custom components)', noLiteralStyleValu
     "import { Card, Button } from '#toolcrib';\n<Button style={{ padding: '12px' }} />",
     // An aliased toolkit import is still toolkit.
     "import { Card as C } from '#toolcrib';\n<C style={{ color: '#fff' }} />",
+    // Namespace import from '#toolcrib': <T.Card> is toolkit.
+    "import * as T from '#toolcrib';\n<T.Card style={{ color: '#fff' }} />",
+    // '#toolcrib/...' subpaths count as toolkit.
+    "import { Card } from '#toolcrib/components';\n<Card style={{ color: '#fff' }} />",
     // A custom component with a clean style is fine.
     "import { Mine } from './Mine';\n<Mine style={{ color: 'var(--ai-text-primary)' }} />",
     "const Mine = () => null;\n<Mine style={{ padding: 'var(--ai-padding-md)' }} />",
@@ -200,6 +204,9 @@ ruleTester.run('no-literal-style-values (custom components)', noLiteralStyleValu
       code: "import { Card } from '#toolcrib';\nimport { Mine } from './Mine';\n<Card style={{ color: '#fff' }}><Mine style={{ color: '#fff' }} /></Card>",
       errors: [{ message: color }],
     },
+    // A member element on a non-toolkit namespace is custom.
+    { code: "import * as Lib from './lib';\n<Lib.Panel style={{ color: '#fff' }} />", errors: [{ message: color }] },
+    { code: "import { Foo } from './Foo';\n<Foo.Bar style={{ padding: '12px' }} />", errors: [{ message: length }] },
     // A name imported from '#toolcrib' elsewhere does not exempt a different, custom name.
     { code: "import { Card } from '#toolcrib';\nimport { Other } from './Other';\n<Other style={{ color: 'red' }} />", errors: [{ message: color }] },
   ],

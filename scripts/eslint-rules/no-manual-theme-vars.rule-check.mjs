@@ -35,7 +35,7 @@ ruleTester.run('no-manual-theme-vars', noManualThemeVars, {
     // A computed/dynamic variable name can't be read statically.
     "el.style.setProperty(name, 'red');",
     "el.style.removeProperty('--ai-color-primary');",
-    // A custom (capitalised) component is not a raw element for part (a).
+    // A custom component's own (non --ai-) variables are fine.
     "<Mine style={{ '--my-x': '1' }} />",
   ],
   invalid: [
@@ -46,6 +46,9 @@ ruleTester.run('no-manual-theme-vars', noManualThemeVars, {
     { code: "<div style={{ '--ai-a': 1, '--ai-b': 2 }} />", errors: [{ message: msg }, { message: msg }] },
     // Ternary value does not hide the key.
     { code: "<div style={{ '--ai-color-primary': on ? 'red' : 'blue' }} />", errors: [{ message: msg }] },
+    // (a) on a custom (non-toolkit) component, imported or locally declared.
+    { code: "import { Mine } from './Mine';\n<Mine style={{ '--ai-x': 1 }} />", errors: [{ message: msg }] },
+    { code: "const Mine = () => null;\n<Mine style={{ '--ai-x': 1 }} />", errors: [{ message: msg }] },
     // (b) setProperty with a static --ai- first argument.
     { code: "document.documentElement.style.setProperty('--ai-color-primary', 'red');", errors: [{ message: msg }] },
     { code: "el.style.setProperty('--ai-padding-md', '2rem');", errors: [{ message: msg }] },
