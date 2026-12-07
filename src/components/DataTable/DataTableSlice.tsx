@@ -1,5 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
-import { fieldStep, spaceTokens, SIZE5_STEPS, STEP_MULTIPLIERS, type Size5 } from '../../theme/scale';
+import { fieldStep, spaceTokens, resolveSize, SIZE5_STEPS, STEP_MULTIPLIERS, type Size5 } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -21,6 +21,7 @@ export type TableBorderStyle = 'grid' | 'horizontal' | 'none';
  */
 const CELL_PADDING_FACTORS = [0.75, 1.5];
 const HEADER_PADDING_FACTORS = [1, 2];
+const SELECTION_HEADER_PADDING_FACTOR = 1.5;
 const ROW_BASE = 2.5;
 const ROW_SLOPE = 3;
 
@@ -70,8 +71,20 @@ export const DENSITY_ROW_HEIGHT_PX: Record<TableDensity, number> = byStep((m) =>
  * `computeAutoPageSize`'s `resetKey`.
  */
 export const DENSITY_HEADER_HEIGHT_PX: Record<TableDensity, number> = byStep(
-  (m) => TEXT_LINE_HEIGHT_PX + 2 * Math.round(UNIT_PX * HEADER_PADDING_FACTORS[0] * m),
+  (m) => TEXT_LINE_HEIGHT_PX + 2 * Math.round(UNIT_PX * SELECTION_HEADER_PADDING_FACTOR * m),
 );
+
+/**
+ * The header row is as tall as its tallest cell, and that is the selection
+ * checkbox column's: a 12px (1.5 units) vertical padding at `md`, which is what
+ * the default header rendered before the scale. It scales with the ladder.
+ */
+/** The selection column's header vertical padding as a scale expression, per density. */
+export const DENSITY_SELECTION_HEADER_PADDING_V: Record<TableDensity, string> = (() => {
+  const out = {} as Record<TableDensity, string>;
+  for (const s of SIZE5_STEPS) out[s] = resolveSize('space', s, SELECTION_HEADER_PADDING_FACTOR);
+  return out;
+})();
 
 /**
  * `rowCommands`' action buttons target 28px but never exceed what the density's

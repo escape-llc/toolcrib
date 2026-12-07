@@ -32,7 +32,7 @@ import { useStableId } from '../shared/useStableId';
 import { usePagination } from '../shared/usePagination';
 import { aiBus } from '../../eventBus/eventBus';
 import { useAIEvent } from '../../eventBus/useAIEvent';
-import { DataTableThemeSlice, type TableSliceState, type TableDensity, DENSITY_ROW_HEIGHT_PX, DENSITY_ROW_COMMAND_BUTTON_PX, DENSITY_HEADER_HEIGHT_PX, DENSITY_SELECTION_CELL_PADDING_V_PX, DENSITY_SELECTION_HEADER_PADDING_V_PX } from './DataTableSlice';
+import { DataTableThemeSlice, type TableSliceState, type TableDensity, DENSITY_ROW_HEIGHT_PX, DENSITY_ROW_COMMAND_BUTTON_PX, DENSITY_HEADER_HEIGHT_PX, DENSITY_SELECTION_CELL_PADDING_V_PX, DENSITY_SELECTION_HEADER_PADDING_V } from './DataTableSlice';
 import { columnsToCsv, downloadCsvFile } from './csvExport';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 import { useTableSort } from './useTableSort';
@@ -2688,7 +2688,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                     // breathing room the way every other header does; 0.5rem
                     // each side leaves a comfortable ~28px content box for
                     // an 18px checkbox, well inside the declared 44px.
-                    padding: `${DENSITY_SELECTION_HEADER_PADDING_V_PX[effectiveDensity]}px 0.5rem`,
+                    padding: `${DENSITY_SELECTION_HEADER_PADDING_V[effectiveDensity]} 0.5rem`,
                     width: `${SELECTION_COLUMN_WIDTH_PX}px`,
                     ...(selectionColumnPinned
                       ? { position: 'sticky', left: 0, zIndex: Z_INDEX.STICKY + 1, background: 'var(--ai-bg-container, #f9fafb)' }
