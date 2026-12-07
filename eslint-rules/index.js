@@ -10,6 +10,7 @@ import { noLiteralStyleValues } from './no-literal-style-values.js';
 import { noManualThemeVars } from './no-manual-theme-vars.js';
 import { noColorSchemeSniffing } from './no-color-scheme-sniffing.js';
 import { noStylePropsOnComponents } from './no-style-props-on-components.js';
+import { manifestConstraints } from './manifest-constraints.js';
 
 const plugin = {
   // oxlint takes the rule prefix from meta.name; ESLint uses the key the
@@ -25,6 +26,7 @@ const plugin = {
     'no-manual-theme-vars': noManualThemeVars,
     'no-color-scheme-sniffing': noColorSchemeSniffing,
     'no-style-props-on-components': noStylePropsOnComponents,
+    'manifest-constraints': manifestConstraints,
   },
   configs: {},
 };

@@ -20,6 +20,7 @@ export const RULE_NAMES = [
   'no-manual-theme-vars',
   'no-color-scheme-sniffing',
   'no-style-props-on-components',
+  'manifest-constraints',
 ];
 const OVERRIDE_GLOB = 'toolcrib/**';
 const OXLINT_SCHEMA = './node_modules/oxlint/configuration_schema.json';

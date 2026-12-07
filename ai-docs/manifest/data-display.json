@@ -1153,6 +1153,15 @@
           "description": "Per-instance overrides for variant, size, active-tab colour, and panel transition."
         }
       },
+      "constraints": "TabStrip.Panel binds to its strip by groupId, so it can be placed anywhere, not only inside the strip",
+      "constraintRules": [
+        {
+          "kind": "unbound",
+          "slots": [
+            "Panel"
+          ]
+        }
+      ],
       "category": "Data Display",
       "description": "Scrollable tab header with filmstrip overflow. Use TabStrip.Panel for content"
     },

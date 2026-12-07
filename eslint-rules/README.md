@@ -148,6 +148,18 @@ A component's own props type must not offer `style` or `className`: toolcrib's c
 - **Doesn't catch:** a props type that gets them by `extends`/intersection (`extends React.HTMLAttributes<HTMLDivElement>`, `ComponentProps<'div'>`), since the members aren't written in the file; nested object types; types whose name doesn't end in `Props`; destructured parameters with no type declaration.
 - **A deliberate case** (a thin wrapper around a third-party component that really must forward them) gets a one-line disable with a comment saying why.
 
+## `manifest-constraints.js`
+
+Two structural facts about toolcrib's compound components that `children: ReactNode` can't express, checked against the vendored `ai-docs/component-manifest.json` (read from `../ai-docs/component-manifest.json` next to this directory):
+
+- **Slot placement.** `<Card.Header>` belongs inside a `<Card>`. The rule finds the nearest slot-bearing toolcrib component above the slot (`Modal.Body` counts as `Modal`), looking through host elements, fragments, attributes and expressions, and reports when that is a different component, naming both. A component that declares no slots (`Form`, `UIGroup`, `VStack`, ...) is transparent: it is skipped and the walk continues upward. A slot a component lists as `unbound` (`TabStrip.Panel`, which binds to its strip by `groupId` and can sit anywhere) is never checked.
+- **Child count.** A component whose `@manifestConstraints` carries a `children=N` rule (Splitter, for one) must have exactly N literal children: elements, fragments and non-blank text. A self-closing element has 0.
+
+**No TypeScript dependency, no imports beyond `node:fs`, `node:path` and `node:url`.** If the manifest can't be read, the rule reports once at the program node, saying where it looked. Options: `{ manifest }` (an already-parsed manifest, wins) or `{ manifestPath }` (a file path) for a layout where the default location doesn't hold.
+
+- **Doesn't catch:** a slot whose nearest toolcrib ancestor can't be determined (no toolcrib component above it in the file, or an unknown custom component between them, which may well render the right parent); aliases (`const H = Card.Header`) and helper components; a child count when any child is `{expression}` or a spread, since the count isn't literal; slot names or components the manifest doesn't list.
+- **For authors of toolcrib components:** machine-readable rules go at the front of the `@manifestConstraints` tag as whitespace-separated `key=value` tokens, then ` | `, then the human text: `@manifestConstraints children=2 | Requires exactly 2 children`. Two keys exist: `children=<positive integer>` and `unbound=Name[,Name...]` (slot names, each an identifier, that may be placed anywhere); each may appear once, e.g. `children=2 unbound=Panel | text`. The manifest keeps the text as `constraints` and the rules as `constraintRules`; a value with no leading `key=value |` is plain text. Generation fails, naming the component, on an unknown key, a bad count or empty text.
+
 ## oxlint (what `toolcrib init` writes)
 
 Vite's `react-ts` template ships oxlint, and `toolcrib init` adds the rules to its `.oxlintrc.json`. With no lint config at all it creates one and also stages an `oxlint` devDependency and a `"lint": "oxlint"` script. An existing config is edited in place; if it isn't plain JSON (comments, say), init prints what to add by hand instead.
@@ -164,7 +176,8 @@ Vite's `react-ts` template ships oxlint, and `toolcrib init` adds the rules to i
     "toolcrib/no-literal-style-values": "error",
     "toolcrib/no-manual-theme-vars": "error",
     "toolcrib/no-color-scheme-sniffing": "error",
-    "toolcrib/no-style-props-on-components": "error"
+    "toolcrib/no-style-props-on-components": "error",
+    "toolcrib/manifest-constraints": "error"
   },
   "overrides": [
     {
@@ -178,7 +191,8 @@ Vite's `react-ts` template ships oxlint, and `toolcrib init` adds the rules to i
         "toolcrib/no-literal-style-values": "off",
         "toolcrib/no-manual-theme-vars": "off",
         "toolcrib/no-color-scheme-sniffing": "off",
-        "toolcrib/no-style-props-on-components": "off"
+        "toolcrib/no-style-props-on-components": "off",
+        "toolcrib/manifest-constraints": "off"
       }
     }
   ]
