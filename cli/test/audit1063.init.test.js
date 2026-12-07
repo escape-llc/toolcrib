@@ -52,6 +52,9 @@ describe('initCommand — empty instruction files count as existing (audit #1063
           'ai-docs/CORE.md': 'Core rules.',
           'ai-docs/NEW_APP.md': 'New.',
           'ai-docs/REFACTOR_APP.md': 'Refactor.',
+          'ai-docs/blocks/core.md': 'Core block.\n',
+          'ai-docs/blocks/new-app.md': 'New block.\n',
+          'ai-docs/blocks/refactor-app.md': 'Refactor block.\n',
         })
       )
     );

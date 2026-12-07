@@ -41,6 +41,8 @@ function fakeRelease(version, files, peerDependencies = {}) {
 }
 
 const CORE_MD = 'Core rules for using toolcrib.';
+// #1001: the managed block is sourced from ai-docs/blocks/<id>.md, not the full docs.
+const CORE_BLOCK = 'Core block for using toolcrib.\n';
 
 function baseFiles() {
   return {
@@ -48,6 +50,9 @@ function baseFiles() {
     'ai-docs/CORE.md': CORE_MD,
     'ai-docs/NEW_APP.md': 'New app guide.',
     'ai-docs/REFACTOR_APP.md': 'Refactor guide.',
+    'ai-docs/blocks/core.md': CORE_BLOCK,
+    'ai-docs/blocks/new-app.md': 'New app block.\n',
+    'ai-docs/blocks/refactor-app.md': 'Refactor block.\n',
   };
 }
 
@@ -236,7 +241,13 @@ describe('initCommand — other early-exit and no-op paths', () => {
     // duplicating their output format by hand), so this exercises the
     // real changes.isEmpty() early-return path rather than a hand-guessed
     // approximation of it.
-    const files = { 'index.ts': 'export {};\n', 'ai-docs/CORE.md': 'Core rules.\n' };
+    const files = {
+      'index.ts': 'export {};\n',
+      'ai-docs/CORE.md': 'Core rules.\n',
+      'ai-docs/blocks/core.md': 'Core block.\n',
+      'ai-docs/blocks/new-app.md': 'New block.\n',
+      'ai-docs/blocks/refactor-app.md': 'Refactor block.\n',
+    };
     fetchRelease.mockImplementation(() =>
       Promise.resolve({
         version: '1.0.0',
@@ -260,9 +271,11 @@ describe('initCommand — other early-exit and no-op paths', () => {
     // allFiles() includes ai-docs/CORE.md too (a real release's vendored
     // payload does ship ai-docs/ as part of it -- see AGENTS.md's own "ships
     // as-is" note), so it needs a matching on-disk copy same as index.ts.
-    fs.mkdirSync(path.join(tmpDir, 'toolcrib', 'ai-docs'), { recursive: true });
+    fs.mkdirSync(path.join(tmpDir, 'toolcrib', 'ai-docs', 'blocks'), { recursive: true });
     fs.writeFileSync(path.join(tmpDir, 'toolcrib', 'index.ts'), files['index.ts']);
-    fs.writeFileSync(path.join(tmpDir, 'toolcrib', 'ai-docs', 'CORE.md'), files['ai-docs/CORE.md']);
+    for (const rel of ['ai-docs/CORE.md', 'ai-docs/blocks/core.md', 'ai-docs/blocks/new-app.md', 'ai-docs/blocks/refactor-app.md']) {
+      fs.writeFileSync(path.join(tmpDir, 'toolcrib', rel), files[rel]);
+    }
 
     const lockChange = proposeLockUpdate(tmpDir, '1.0.0');
     fs.mkdirSync(path.dirname(path.join(tmpDir, lockChange.relPath)), { recursive: true });
@@ -271,7 +284,7 @@ describe('initCommand — other early-exit and no-op paths', () => {
     const gitignoreChange = proposeGitignore(tmpDir, '1.0.0');
     fs.writeFileSync(path.join(tmpDir, '.gitignore'), gitignoreChange.proposed);
 
-    fs.writeFileSync(path.join(tmpDir, 'AGENTS.md'), buildManagedBlock('core', '1.0.0', files['ai-docs/CORE.md']) + '\n');
+    fs.writeFileSync(path.join(tmpDir, 'AGENTS.md'), buildManagedBlock('core', '1.0.0', files['ai-docs/blocks/core.md']) + '\n');
 
     await initCommand({ version: 'latest', situation: undefined });
 

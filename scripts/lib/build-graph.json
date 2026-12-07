@@ -13,7 +13,7 @@
     },
     {
       "id": "docs",
-      "outputs": ["ai-docs/CORE.md", "ai-docs/AUDIT_APP.md", "ai-docs/examples/**", "llms.txt", "llms-full.txt"],
+      "outputs": ["ai-docs/CORE.md", "ai-docs/AUDIT_APP.md", "ai-docs/examples/**", "ai-docs/blocks/**", "ai-docs/core/**", "llms.txt", "llms-full.txt"],
       "inputs": [
         { "pattern": "src/**", "reason": "same generateComponents()/extract.js cross-scan as manifest -- generate-docs.js calls the same functions" },
         { "pattern": "ai-docs/templates/**", "reason": "Handlebars templates rendered directly" },

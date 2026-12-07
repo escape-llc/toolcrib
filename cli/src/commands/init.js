@@ -6,7 +6,7 @@ import { PendingChanges, joinPatchPath, hasStagedWork, STAGED_WORK_MESSAGE } fro
 import { resolveDependencyDecisions, buildProposedPackageJson, mergeImportsField } from '../lib/deps.js';
 import { planLintWiring } from '../lib/lintConfig.js';
 import { readJsonIfExists, readTextIfExists, fileExists, proposeGitignore, proposeLockUpdate } from '../lib/project.js';
-import { MANAGED_DOCS, DEFAULT_TARGET_FILE, KNOWN_TARGET_FILES, upsertManagedBlock } from '../lib/managedDocs.js';
+import { MANAGED_DOCS, DEFAULT_TARGET_FILE, KNOWN_TARGET_FILES, upsertManagedBlock, readNewBlockSource } from '../lib/managedDocs.js';
 
 const TOOLKIT_DIR = './toolcrib';
 // The subpath-imports entry that gives consumer code a stable, file-location-
@@ -214,7 +214,7 @@ export async function initCommand(options) {
   const originalAgentsContent = readTextIfExists(agentsPath);
   let proposedAgentsContent = originalAgentsContent;
   for (const docId of docIdsToWrite) {
-    const docContent = release.readFile(`ai-docs/${MANAGED_DOCS[docId]}`);
+    const docContent = readNewBlockSource(release, docId);
     proposedAgentsContent = upsertManagedBlock(proposedAgentsContent, docId, release.version, docContent);
   }
   if (proposedAgentsContent !== originalAgentsContent) {

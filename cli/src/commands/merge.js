@@ -11,7 +11,7 @@ import { PendingChanges, normalize, joinPatchPath, hasStagedWork, STAGED_WORK_ME
 import { resolveDependencyDecisions, buildProposedPackageJson, mergeImportsField } from '../lib/deps.js';
 import { planLintWiring } from '../lib/lintConfig.js';
 import { fileExists, readJsonIfExists, readLock, readTextIfExists, proposeLockUpdate } from '../lib/project.js';
-import { MANAGED_DOCS, KNOWN_TARGET_FILES, listManagedBlocks, upsertManagedBlock } from '../lib/managedDocs.js';
+import { MANAGED_DOCS, KNOWN_TARGET_FILES, listManagedBlocks, upsertManagedBlock, readBlockSource, readNewBlockSource } from '../lib/managedDocs.js';
 
 const TOOLKIT_DIR = './toolcrib';
 // See init.js for why this exists — installs predating this entry need it
@@ -317,15 +317,16 @@ async function mergeManagedBlocks(projectRoot, oldRelease, newRelease, ctx) {
 
     for (const block of blocks) {
       const docFile = MANAGED_DOCS[block.docId];
-      if (!docFile || !newRelease.allFiles().includes(`ai-docs/${docFile}`)) continue;
+      if (!docFile) continue;
+      readNewBlockSource(newRelease, block.docId); // throws if the new release predates blocks/
 
       let originalDocContent;
       try {
         if (block.version === oldRelease.version) {
-          originalDocContent = oldRelease.readFile(`ai-docs/${docFile}`);
+          originalDocContent = readBlockSource(oldRelease, block.docId);
         } else {
           const atVersionRelease = await fetchRelease(block.version);
-          originalDocContent = atVersionRelease.readFile(`ai-docs/${docFile}`);
+          originalDocContent = readBlockSource(atVersionRelease, block.docId);
           await atVersionRelease.cleanup();
         }
       } catch {

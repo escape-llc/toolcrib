@@ -5,7 +5,7 @@ import { fetchRelease, fetchTestsRelease } from '../lib/release.js';
 import { normalize } from '../lib/patches.js';
 import { readJsonIfExists, readJsoncIfExists, readLock, readTextIfExists, fileExists } from '../lib/project.js';
 import { fetchLatestVersion, fetchSecurityAdvisories } from '../lib/github.js';
-import { MANAGED_DOCS, KNOWN_TARGET_FILES, listManagedBlocks } from '../lib/managedDocs.js';
+import { MANAGED_DOCS, KNOWN_TARGET_FILES, listManagedBlocks, readBlockSource } from '../lib/managedDocs.js';
 import { detectBundler } from '../lib/bundler.js';
 import { checkRootProviderWired } from '../lib/rootProvider.js';
 import { SIGNED_SINCE } from '../lib/provenance.js';
@@ -120,15 +120,13 @@ export async function checkManagedBlocks(projectRoot, installedRelease) {
     if (!content) continue;
 
     for (const block of listManagedBlocks(content)) {
-      const docFile = MANAGED_DOCS[block.docId];
-
       let originalDocContent;
       try {
         if (block.version === installedRelease.version) {
-          originalDocContent = installedRelease.readFile(`ai-docs/${docFile}`);
+          originalDocContent = readBlockSource(installedRelease, block.docId);
         } else {
           const atVersionRelease = await fetchRelease(block.version);
-          originalDocContent = atVersionRelease.readFile(`ai-docs/${docFile}`);
+          originalDocContent = readBlockSource(atVersionRelease, block.docId);
           await atVersionRelease.cleanup();
         }
       } catch {
