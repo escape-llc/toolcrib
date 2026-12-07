@@ -23,15 +23,27 @@ describe('committed manifest: constraint rules (#1014)', () => {
     }
   });
 
-  it('every non-empty constraintRules is a list of { kind: children, count >= 1 }', () => {
+  it('every constraintRules entry is children (count >= 1) or unbound (non-empty identifier list)', () => {
     for (const c of manifest.components) {
       if (c.constraintRules === undefined) continue;
       expect(Array.isArray(c.constraintRules), c.name).toBe(true);
       expect(c.constraintRules.length, `${c.name} omits an empty constraintRules`).toBeGreaterThan(0);
       for (const r of c.constraintRules) {
-        expect(r.kind, c.name).toBe('children');
-        expect(Number.isInteger(r.count) && r.count >= 1, `${c.name} count`).toBe(true);
+        expect(['children', 'unbound'], `${c.name} kind`).toContain(r.kind);
+        if (r.kind === 'children') {
+          expect(Number.isInteger(r.count) && r.count >= 1, `${c.name} count`).toBe(true);
+        } else {
+          expect(Array.isArray(r.slots) && r.slots.length > 0, `${c.name} slots`).toBe(true);
+          for (const s of r.slots) expect(s, `${c.name} slot`).toMatch(/^[A-Za-z_$][\w$]*$/);
+        }
       }
     }
+  });
+
+  it('TabStrip declares its Panel slot unbound, and its text has no leading token', () => {
+    const t = byName('TabStrip');
+    expect(t.constraintRules).toContainEqual({ kind: 'unbound', slots: ['Panel'] });
+    expect(t.constraints).toEqual(expect.any(String));
+    expect(t.constraints).not.toMatch(/^\s*unbound=/);
   });
 });

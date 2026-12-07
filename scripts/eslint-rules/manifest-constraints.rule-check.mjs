@@ -7,7 +7,11 @@
 // real default (../ai-docs/component-manifest.json, read relative to the rule
 // file), and one covers the missing-manifest report.
 
-import { RuleTester } from 'eslint';
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { ESLint, RuleTester } from 'eslint';
+import tseslint from 'typescript-eslint';
 import { manifestConstraints } from '../../eslint-rules/manifest-constraints.js';
 
 const tester = new RuleTester({
@@ -20,13 +24,21 @@ const tester = new RuleTester({
 
 const manifest = {
   components: [
-    { name: 'Modal', slots: ['Header', 'Body', 'Footer'] },
-    { name: 'Card', slots: ['Header', 'Content'] },
+    { name: 'Modal', slots: ['Header', 'Body', 'Footer', 'CloseButton'] },
+    { name: 'Card', slots: ['Header', 'Content', 'Actions'] },
+    { name: 'Popup', slots: ['Trigger'] },
+    { name: 'UIGroup', slots: [] },
+    { name: 'Form', slots: [] },
     { name: 'Splitter', slots: [], constraintRules: [{ kind: 'children', count: 2 }] },
     { name: 'Button', slots: [] },
   ],
 };
 const opt = [{ manifest }];
+// Ruling B: a slot a component declares `unbound` is placed anywhere.
+const tabStrip = { name: 'TabStrip', slots: ['Panel', 'Tab'] };
+const splitter = { name: 'Splitter', slots: ['Panel'] };
+const unboundOpt = [{ manifest: { components: [splitter, { ...tabStrip, constraintRules: [{ kind: 'unbound', slots: ['Panel'] }] }] } }];
+const plainTabOpt = [{ manifest: { components: [splitter, tabStrip] } }];
 
 // Ruling 2: the message names the slot's own component and the ancestor.
 const wrongParent = (slotName, ancestor) => ({
@@ -64,6 +76,13 @@ tester.run('manifest-constraints', manifestConstraints, {
     // Attribute values and expression containers are walked: correct parent is fine.
     { options: opt, code: '<Card header={<Card.Header />} />' },
     { options: opt, code: '<Modal>{cond && <Modal.Footer />}</Modal>' },
+    // Ruling A: a component with no slots is transparent; keep walking up.
+    { options: opt, code: '<Modal.Footer><UIGroup><Modal.CloseButton /></UIGroup></Modal.Footer>' },
+    { options: opt, code: '<Card><Form><Card.Actions /></Form></Card>' },
+    // No slot-bearing ancestor at all (Button is transparent): skip.
+    { options: opt, code: '<Button><Popup.Trigger /></Button>' },
+    // Ruling B: unbound slot placed inside another component's slot.
+    { options: unboundOpt, code: '<Splitter.Panel><TabStrip.Panel /></Splitter.Panel>' },
     // Aliases are out of scope.
     { options: opt, code: 'const H = Card.Header; <Modal><H /></Modal>' },
 
@@ -79,7 +98,6 @@ tester.run('manifest-constraints', manifestConstraints, {
     { options: opt, code: '<Splitter><A />{rest}<B /><C /></Splitter>' },
     { options: opt, code: '<Splitter>{items.map((i) => <A key={i} />)}</Splitter>' },
     // A JSX spread child is also non-literal.
-    { options: opt, code: '<Splitter><A />{...rest}</Splitter>' },
     // A component with no children rule is never counted.
     { options: opt, code: '<Button />' },
     { options: opt, code: '<Button>a</Button>' },
@@ -151,6 +169,18 @@ tester.run('manifest-constraints', manifestConstraints, {
     // --- child count (ruling 3) ------------------------------------------
     { options: opt, code: '<Splitter><A /></Splitter>', errors: [wrongCount('Splitter', 2)] },
     { options: opt, code: '<Splitter><A /><B /><C /></Splitter>', errors: [wrongCount('Splitter', 2)] },
+    // Ruling A: Button is transparent, so the nearest slot-bearing ancestor is Modal.
+    {
+      options: opt,
+      code: '<Modal><Button><Card.Header /></Button></Modal>',
+      errors: [wrongParent('Card.Header', 'Modal')],
+    },
+    // Ruling B: without the unbound rule the same placement is reported.
+    {
+      options: plainTabOpt,
+      code: '<Splitter.Panel><TabStrip.Panel /></Splitter.Panel>',
+      errors: [wrongParent('TabStrip.Panel', 'Splitter')],
+    },
     // Self-closing has 0 children.
     { options: opt, code: '<Splitter />', errors: [wrongCount('Splitter', 2)] },
     // Empty and whitespace-only bodies are 0 children.
@@ -182,14 +212,56 @@ tester.run('manifest-constraints', manifestConstraints, {
     {
       options: [{ manifestPath: 'nonexistent-dir/no-such-manifest-1014.json' }],
       code: '<Modal><Card.Header /></Modal>',
-      errors: [{ type: 'Program', message: /no-such-manifest-1014\.json/ }],
+      errors: [{ message: /no-such-manifest-1014\.json/, line: 1, column: 1 }],
     },
     {
       options: [{ manifestPath: 'nonexistent-dir/no-such-manifest-1014.json' }],
       code: 'const x = 1;',
-      errors: [{ type: 'Program', message: /no-such-manifest-1014\.json/ }],
+      errors: [{ message: /no-such-manifest-1014\.json/, line: 1, column: 1 }],
     },
   ],
 });
+
+// A JSX spread child needs the TypeScript parser (espree cannot parse it).
+const tsTester = new RuleTester({
+  languageOptions: {
+    parser: tseslint.parser,
+    ecmaVersion: 2022,
+    sourceType: 'module',
+    parserOptions: { ecmaFeatures: { jsx: true } },
+  },
+});
+tsTester.run('manifest-constraints (typescript-eslint)', manifestConstraints, {
+  valid: [{ options: opt, code: '<Splitter><A />{...rest}</Splitter>' }],
+  invalid: [],
+});
+
+// Ruling C: zero findings over the real demo tree with the real manifest.
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const eslint = new ESLint({
+  cwd: root,
+  overrideConfigFile: true,
+  overrideConfig: [
+    {
+      files: ['**/*.tsx'],
+      languageOptions: { parser: tseslint.parser, parserOptions: { ecmaFeatures: { jsx: true } } },
+      plugins: { toolcrib: { rules: { 'manifest-constraints': manifestConstraints } } },
+      rules: { 'toolcrib/manifest-constraints': 'error' },
+    },
+  ],
+});
+const results = await eslint.lintFiles(['demo/**/*.tsx']);
+assert.ok(results.length > 0, 'demo/**/*.tsx matched no files');
+const offenders = results.flatMap((r) =>
+  r.messages
+    .filter((m) => m.ruleId === 'toolcrib/manifest-constraints' || m.fatal)
+    .map((m) => ({ file: path.relative(root, r.filePath), line: m.line, message: m.message }))
+);
+assert.equal(
+  offenders.length,
+  0,
+  `manifest-constraints reported ${offenders.length} finding(s) over demo/; first: ` +
+    `${offenders[0]?.file}:${offenders[0]?.line} ${offenders[0]?.message}`
+);
 
 console.log('manifest-constraints.rule-check: all assertions passed');

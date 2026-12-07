@@ -47,6 +47,46 @@ describe('parseManifestConstraints (@manifestConstraints)', () => {
     expect(() => parseManifestConstraints('children=2 |')).toThrow(/empty|text/i);
     expect(() => parseManifestConstraints('children=2 |   ')).toThrow(/empty|text/i);
   });
+
+  // Ruling B (amendment): the `unbound` key lists slots placed anywhere.
+  it('parses an unbound rule', () => {
+    expect(parseManifestConstraints('unbound=Panel | Slots bind by groupId')).toEqual({
+      text: 'Slots bind by groupId',
+      rules: [{ kind: 'unbound', slots: ['Panel'] }],
+    });
+  });
+
+  it('parses a comma-separated unbound slot list', () => {
+    expect(parseManifestConstraints('unbound=Panel,Tab | t')).toEqual({
+      text: 't',
+      rules: [{ kind: 'unbound', slots: ['Panel', 'Tab'] }],
+    });
+  });
+
+  it('parses two keys, in token order', () => {
+    expect(parseManifestConstraints('children=2 unbound=Panel | t')).toEqual({
+      text: 't',
+      rules: [{ kind: 'children', count: 2 }, { kind: 'unbound', slots: ['Panel'] }],
+    });
+    expect(parseManifestConstraints('unbound=Panel children=2 | t').rules).toEqual([
+      { kind: 'unbound', slots: ['Panel'] },
+      { kind: 'children', count: 2 },
+    ]);
+  });
+
+  it('throws on a repeated key', () => {
+    expect(() => parseManifestConstraints('children=2 children=3 | t')).toThrow(/repeat|duplicate/i);
+    expect(() => parseManifestConstraints('unbound=A unbound=B | t')).toThrow(/repeat|duplicate/i);
+  });
+
+  it('throws on an empty or malformed unbound slot list', () => {
+    expect(() => parseManifestConstraints('unbound= | t')).toThrow(/empty|slot/i);
+    expect(() => parseManifestConstraints('unbound=Panel,,Tab | t')).toThrow(/empty|slot/i);
+  });
+
+  it('throws on an unbound slot that is not an identifier', () => {
+    expect(() => parseManifestConstraints('unbound=1x | t')).toThrow(/identifier|invalid/i);
+  });
 });
 
 describe('validateGuarantees (@manifestGuarantees)', () => {
