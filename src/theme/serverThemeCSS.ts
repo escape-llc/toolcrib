@@ -259,8 +259,8 @@ export function computeServerThemeCSS(
   const palette = generateHarmonyPalette(parameters);
   const resolvedPaddingMode = resolveBaseMode(parameters.paddingMode);
   // marginMode is optional on ThemeParameters (unlike paddingMode/cornerRadiusMode) —
-  // must replicate the same `|| 'normal'` fallback the provider's own effect uses.
-  const resolvedMarginMode = resolveBaseMode(parameters.marginMode || 'normal');
+  // must replicate the same `|| 'md'` fallback the provider's own effect uses.
+  const resolvedMarginMode = resolveBaseMode(parameters.marginMode || 'md');
   const resolvedCornerRadiusMode = resolveBaseMode(parameters.cornerRadiusMode);
 
   const responsiveInput: ResponsiveThemeInput = {};

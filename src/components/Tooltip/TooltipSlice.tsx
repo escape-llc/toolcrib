@@ -55,7 +55,7 @@ export function getTooltipVariables(state: TooltipSliceState = defaultTooltipSta
     '--ai-tooltip-color': color,
     '--ai-tooltip-padding': padding,
     '--ai-tooltip-font-size': fontSize,
-    '--ai-tooltip-border-radius': 'var(--ai-radius-sm, 0.25rem)',
+    '--ai-tooltip-border-radius': 'var(--ai-radius-sm)',
   };
 }
 

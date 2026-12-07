@@ -9,8 +9,8 @@ describe('DataTable Theme Slice Engine', () => {
       striped: true,
     });
 
-    expect(vars['--ai-table-cell-padding']).toBe('var(--ai-padding-sm, 0.625rem 1rem)');
-    expect(vars['--ai-table-header-padding']).toBe('var(--ai-padding-md, 0.75rem 1rem)');
+    expect(vars['--ai-table-cell-padding']).toBe('var(--ai-padding-sm)');
+    expect(vars['--ai-table-header-padding']).toBe('var(--ai-padding-md)');
     expect(vars['--ai-table-stripe-bg']).toBe('var(--ai-bg-container, #f9fafb)');
   });
 

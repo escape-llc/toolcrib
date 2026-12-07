@@ -1977,7 +1977,7 @@ export const App: React.FC = () => {
               </Toolbar.Right>
             </Toolbar>
           </Card.Header>
-          <Card.Content layout="auto" paddingMode="compact">
+          <Card.Content layout="auto" paddingMode="sm">
             <DataTable
               id="demo-users-table"
               data={tableUsers}
@@ -3228,7 +3228,7 @@ export const App: React.FC = () => {
             <Card.Header>
               <span>100,000 rows behind a fake 150ms server — drag the scrollbar anywhere</span>
             </Card.Header>
-            <Card.Content layout="auto" paddingMode="compact">
+            <Card.Content layout="auto" paddingMode="sm">
               <DataTable
                 id="demo-virtualized-table"
                 data={serverRowsSource}
@@ -3938,7 +3938,7 @@ export const App: React.FC = () => {
                   fix. A plain block div, no styling of its own, so it
                   doesn't change Card.Header's own layout at all. */}
               <div ref={eventLogToolbarRef}>
-              <Card.Header paddingMode="compact">
+              <Card.Header paddingMode="sm">
                 <Toolbar>
                   <Toolbar.Left>
                     <Text as="span" size="md">⚡ Live AI Event Bus Monitor (`aiBus` Stream)</Text>
@@ -4011,7 +4011,7 @@ export const App: React.FC = () => {
                   same as before -- the difference is that sliver now shows
                   a genuine (scrollable) peek of the real log instead of
                   being hidden. */}
-              <Card.Content layout="auto" paddingMode="compact">
+              <Card.Content layout="auto" paddingMode="sm">
                 <EventLogList collapsed={eventLogCollapsed} />
               </Card.Content>
             </Card>

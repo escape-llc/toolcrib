@@ -139,9 +139,9 @@ function configArb<T extends string>(modes: readonly T[]): fc.Arbitrary<Responsi
 
 const inputArb: fc.Arbitrary<ResponsiveThemeInput> = fc
   .record({
-    padding: fc.option(configArb<PaddingMode>(['compact', 'normal', 'spacious']), { nil: undefined }),
-    margin: fc.option(configArb<MarginMode>(['compact', 'normal', 'spacious']), { nil: undefined }),
-    radius: fc.option(configArb<CornerRadiusMode>(['sharp', 'subtle', 'rounded', 'pill']), { nil: undefined }),
+    padding: fc.option(configArb<PaddingMode>(['xs', 'md', 'xl']), { nil: undefined }),
+    margin: fc.option(configArb<MarginMode>(['xs', 'md', 'xl']), { nil: undefined }),
+    radius: fc.option(configArb<CornerRadiusMode>(['none', 'xs', 'md', 'xl']), { nil: undefined }),
   })
   .map(r => {
     const i: ResponsiveThemeInput = {};
@@ -175,11 +175,11 @@ describe('T34: responsive tiers take effect exactly at their breakpoints', () =>
 
   it('min-width is inclusive: a tier applies at exactly its breakpoint and not at bp-1', () => {
     // Direct example per breakpoint, independent of the generated sweep:
-    // padding base compact, one tier set to spacious.
-    const compact = getPaddingVariables('compact');
-    const spacious = getPaddingVariables('spacious');
+    // padding base xs, one tier set to xl.
+    const compact = getPaddingVariables('xs');
+    const spacious = getPaddingVariables('xl');
     for (const t of TIERS) {
-      const blocks = parseCSS(generateResponsiveCSS({ padding: { base: 'compact', [t]: 'spacious' } }));
+      const blocks = parseCSS(generateResponsiveCSS({ padding: { base: 'xs', [t]: 'xl' } }));
       expect(evaluateAt(blocks, CONTRACT[t] - 1), `${t} at bp-1`).toEqual(compact);
       expect(evaluateAt(blocks, CONTRACT[t]), `${t} at bp`).toEqual(spacious);
       expect(evaluateAt(blocks, CONTRACT[t] + 1), `${t} at bp+1`).toEqual(spacious);
@@ -224,9 +224,9 @@ describe('T34: provider path (inline style must never shadow a responsive @media
 
   it('responsive keys are absent from the root inline style while the stylesheet carries the tier rules', () => {
     clear();
-    const paddingMode = { base: 'compact', md: 'normal', xl: 'spacious' } as const;
-    const marginMode = { base: 'spacious', lg: 'compact' } as const;
-    const cornerRadiusMode = { base: 'sharp', sm: 'rounded', xl: 'pill' } as const;
+    const paddingMode = { base: 'xs', md: 'md', xl: 'xl' } as const;
+    const marginMode = { base: 'xl', lg: 'xs' } as const;
+    const cornerRadiusMode = { base: 'none', sm: 'md', xl: 'xl' } as const;
     const input: ResponsiveThemeInput = { padding: paddingMode, margin: marginMode, radius: cornerRadiusMode };
 
     render(

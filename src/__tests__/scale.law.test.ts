@@ -160,6 +160,7 @@ describe('scaleVariables (law 5)', () => {
     '--ai-scale-lg',
     '--ai-scale-xl',
     ...['space', 'control', 'thickness', 'blur', 'alpha', 'radius'].map((d) => `--ai-unit-${d}`),
+    '--ai-space-x-ratio',
   ];
 
   it('covers exactly the listed variable names', () => {
@@ -211,9 +212,13 @@ describe('scaleInitialValuesCSS (law 6)', () => {
     for (const r of parseRules(scaleInitialValuesCSS())) expect(r.inherits, r.name).toBe('true');
   });
 
-  it("uses '<number>' for the scale, the steps and the alpha unit and '<length>' for other units", () => {
+  it("uses '<number>' for the scale, the steps, the alpha unit and the x ratio and '<length>' for other units", () => {
     for (const r of parseRules(scaleInitialValuesCSS())) {
-      const numeric = r.name === '--ai-scale' || /^--ai-scale-(xs|sm|md|lg|xl)$/.test(r.name) || r.name === '--ai-unit-alpha';
+      const numeric =
+        r.name === '--ai-scale' ||
+        /^--ai-scale-(xs|sm|md|lg|xl)$/.test(r.name) ||
+        r.name === '--ai-unit-alpha' ||
+        r.name === '--ai-space-x-ratio';
       expect(r.syntax.replace(/['"]/g, ''), r.name).toBe(numeric ? '<number>' : '<length>');
     }
   });

@@ -78,7 +78,7 @@ export function getTabVariables(state: TabSliceState = defaultTabState): TabCSSV
   if (activeSubtheme === 'success') activeTextColor = 'var(--ai-subtheme-success-text, #047857)';
   if (activeSubtheme === 'info') activeTextColor = 'var(--ai-subtheme-info-text, #075985)';
 
-  let borderRadius = 'var(--ai-radius-md, 0.375rem)';
+  let borderRadius = 'var(--ai-radius-md)';
   let activeBg = 'var(--ai-bg-surface, #ffffff)';
   let activeBorder = 'none';
 
@@ -87,11 +87,11 @@ export function getTabVariables(state: TabSliceState = defaultTabState): TabCSSV
     activeBg = 'transparent';
     activeBorder = `0.125rem solid ${activeColor}`;
   } else if (variant === 'cards') {
-    borderRadius = 'var(--ai-radius-md, 0.375rem) var(--ai-radius-md, 0.375rem) 0 0';
+    borderRadius = 'var(--ai-radius-md) var(--ai-radius-md) 0 0';
     activeBg = 'var(--ai-bg-surface, #ffffff)';
     activeBorder = '0.0625rem solid var(--ai-border, #e5e7eb)';
   } else if (variant === 'segment') {
-    borderRadius = 'var(--ai-radius-sm, 0.25rem)';
+    borderRadius = 'var(--ai-radius-sm)';
     activeBg = 'var(--ai-bg-surface, #ffffff)';
     activeBorder = 'none';
   }

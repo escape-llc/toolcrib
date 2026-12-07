@@ -14,7 +14,7 @@ describe('Component Slices Engine (Accordion, Card, Tooltip)', () => {
 
     expect(vars['--ai-accordion-header-padding']).toBe('0.5rem 0.75rem');
     expect(vars['--ai-accordion-item-gap']).toBe('1.25rem');
-    expect(vars['--ai-accordion-border-radius']).toBe('var(--ai-radius-lg, 0.5rem)');
+    expect(vars['--ai-accordion-border-radius']).toBe('var(--ai-radius-lg)');
     expect(vars['--ai-accordion-animation']).toBe('ai-accordion-slide-down 0.25s cubic-bezier(0.16, 1, 0.3, 1)');
     expect(vars['--ai-accordion-close-animation']).toBe('ai-accordion-slide-up 0.25s cubic-bezier(0.16, 1, 0.3, 1)');
   });

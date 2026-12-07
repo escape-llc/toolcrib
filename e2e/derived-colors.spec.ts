@@ -52,7 +52,7 @@ for (const dark of [false, true]) {
 for (const { mode, dark, base } of cases) {
   test(`derived colors agree with the evaluator within 1 step: ${mode}, ${dark ? 'dark' : 'light'}, h=${base.h}`, async ({ page }) => {
     const palette = generateHarmonyPalette({ ...defaultParameters, baseColor: base, harmonyMode: mode, isDarkMode: dark });
-    const vars = paletteToCSSVariables(palette, 'normal', 'rounded', 'normal', dark);
+    const vars = paletteToCSSVariables(palette, 'md', 'md', 'md', dark);
 
     await page.goto('/');
 

@@ -96,7 +96,7 @@ function worstAdjacent(colors: string[], vision: Vision) {
 function seriesFor(mode: 'light' | 'dark', harmonyMode: HarmonyMode = 'analogous', baseColor = defaultParameters.baseColor): string[] {
   const isDarkMode = mode === 'dark';
   const palette = generateHarmonyPalette({ ...defaultParameters, baseColor, harmonyMode, isDarkMode });
-  const vars = paletteToCSSVariables(palette, 'normal', 'rounded', 'normal', isDarkMode);
+  const vars = paletteToCSSVariables(palette, 'md', 'md', 'md', isDarkMode);
   return [1, 2, 3, 4, 5, 6, 7, 8].map((i) => {
     const v = vars[`--ai-chart-series-${i}`];
     if (!v) throw new Error(`--ai-chart-series-${i} missing for ${mode}`);

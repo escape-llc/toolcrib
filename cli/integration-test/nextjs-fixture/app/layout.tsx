@@ -12,7 +12,7 @@ import { Providers } from './providers';
 import './demo.css';
 
 const initialParameters = {
-  marginMode: { base: 'compact' as const, lg: 'normal' as const },
+  marginMode: { base: 'sm' as const, lg: 'md' as const },
 };
 
 // A default (Server Component) root layout -- this is deliberately NOT

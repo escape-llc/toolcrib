@@ -10,22 +10,22 @@ import { getMarginVariables } from '../theme/margin';
 
 describe('isResponsiveConfig / resolveBaseMode', () => {
   it('distinguishes a bare mode string from a ResponsiveModeConfig object', () => {
-    expect(isResponsiveConfig('compact')).toBe(false);
+    expect(isResponsiveConfig('xs')).toBe(false);
     expect(isResponsiveConfig(undefined)).toBe(false);
-    expect(isResponsiveConfig({ base: 'compact' })).toBe(true);
-    expect(isResponsiveConfig({ base: 'compact', lg: 'spacious' })).toBe(true);
+    expect(isResponsiveConfig({ base: 'xs' })).toBe(true);
+    expect(isResponsiveConfig({ base: 'xs', lg: 'xl' })).toBe(true);
   });
 
   it('resolves a bare string to itself, and a config object to its base tier', () => {
-    expect(resolveBaseMode('compact')).toBe('compact');
-    expect(resolveBaseMode({ base: 'spacious', lg: 'compact' })).toBe('spacious');
+    expect(resolveBaseMode('xs')).toBe('xs');
+    expect(resolveBaseMode({ base: 'xl', lg: 'xs' })).toBe('xl');
   });
 });
 
 describe('getResponsiveVariableKeys', () => {
   it('returns every variable a configured family owns, regardless of which tiers are set', () => {
-    const keys = getResponsiveVariableKeys({ padding: { base: 'compact', lg: 'spacious' } });
-    expect(keys).toEqual(new Set(Object.keys(getPaddingVariables('compact'))));
+    const keys = getResponsiveVariableKeys({ padding: { base: 'xs', lg: 'xl' } });
+    expect(keys).toEqual(new Set(Object.keys(getPaddingVariables('xs'))));
   });
 
   it('returns an empty set when nothing is configured', () => {
@@ -34,27 +34,27 @@ describe('getResponsiveVariableKeys', () => {
 
   it('unions keys across multiple configured families', () => {
     const keys = getResponsiveVariableKeys({
-      padding: { base: 'normal' },
-      margin: { base: 'normal' },
+      padding: { base: 'md' },
+      margin: { base: 'md' },
     });
-    for (const key of Object.keys(getPaddingVariables('normal'))) expect(keys.has(key)).toBe(true);
-    for (const key of Object.keys(getMarginVariables('normal'))) expect(keys.has(key)).toBe(true);
+    for (const key of Object.keys(getPaddingVariables('md'))) expect(keys.has(key)).toBe(true);
+    for (const key of Object.keys(getMarginVariables('md'))) expect(keys.has(key)).toBe(true);
   });
 });
 
 describe('generateResponsiveCSS', () => {
   it('emits the base tier as an unconditional :root block, before any @media block', () => {
-    const css = generateResponsiveCSS({ padding: { base: 'compact', lg: 'spacious' } });
+    const css = generateResponsiveCSS({ padding: { base: 'xs', lg: 'xl' } });
     const rootIndex = css.indexOf(':root {');
     const mediaIndex = css.indexOf('@media');
     expect(rootIndex).toBeGreaterThanOrEqual(0);
     expect(mediaIndex).toBeGreaterThan(rootIndex);
-    expect(css).toContain('--ai-padding-md: 0.375rem 0.75rem;'); // compact, base tier
+    expect(css).toContain(`--ai-padding-md: ${getPaddingVariables('xs')['--ai-padding-md']};`); // xs, base tier
   });
 
   it('emits @media blocks in ascending breakpoint order, since later-in-source wins the cascade at equal specificity', () => {
     const css = generateResponsiveCSS({
-      padding: { base: 'compact', sm: 'normal', xl: 'spacious' },
+      padding: { base: 'xs', sm: 'md', xl: 'xl' },
     });
     const smIndex = css.indexOf('@media (min-width: 640px)');
     const xlIndex = css.indexOf('@media (min-width: 1280px)');
@@ -68,8 +68,8 @@ describe('generateResponsiveCSS', () => {
     // margin keeps inheriting whatever the last-applicable margin rule
     // established (the base tier here, since margin sets no other tier).
     const css = generateResponsiveCSS({
-      padding: { base: 'compact', lg: 'spacious' },
-      margin: { base: 'normal' },
+      padding: { base: 'xs', lg: 'xl' },
+      margin: { base: 'md' },
     });
     const lgBlockStart = css.indexOf('@media (min-width: 1024px)');
     const lgBlockEnd = css.indexOf('}', css.indexOf('}', lgBlockStart) + 1) + 1;
@@ -79,7 +79,7 @@ describe('generateResponsiveCSS', () => {
   });
 
   it('emits no @media block at all for a tier nothing configured', () => {
-    const css = generateResponsiveCSS({ padding: { base: 'compact', xl: 'spacious' } });
+    const css = generateResponsiveCSS({ padding: { base: 'xs', xl: 'xl' } });
     expect(css).not.toContain('min-width: 640px');
     expect(css).not.toContain('min-width: 768px');
     expect(css).not.toContain('min-width: 1024px');
@@ -92,8 +92,8 @@ describe('generateResponsiveCSS', () => {
 
   it('merges multiple simultaneously-configured families into one combined block per breakpoint', () => {
     const css = generateResponsiveCSS({
-      padding: { base: 'compact', lg: 'spacious' },
-      margin: { base: 'compact', lg: 'spacious' },
+      padding: { base: 'xs', lg: 'xl' },
+      margin: { base: 'xs', lg: 'xl' },
     });
     const lgBlockStart = css.indexOf('@media (min-width: 1024px)');
     const lgBlockEnd = css.indexOf('}', css.indexOf('}', lgBlockStart) + 1) + 1;

@@ -12,6 +12,7 @@ import type { PaddingMode } from './padding';
 import type { MarginMode } from './margin';
 import type { CornerRadiusMode } from './radius';
 import type { ShadowMode } from './shadow';
+import { normalizeSize, SIZE5_STEPS, SIZE3_STEPS } from './scale';
 
 /**
  * The one shared type + the only two functions that touch `ThemeContextType`
@@ -59,10 +60,21 @@ const HARMONY_MODES: Record<HarmonyMode, true> = {
   monochromatic: true, analogous: true, 'split-complementary': true, triadic: true, tetradic: true,
   'protan-safe': true, 'deutan-safe': true, 'tritan-safe': true,
 };
-const PADDING_MODES: Record<PaddingMode, true> = { compact: true, normal: true, spacious: true };
-const MARGIN_MODES: Record<MarginMode, true> = { compact: true, normal: true, spacious: true };
-const RADIUS_MODES: Record<CornerRadiusMode, true> = { sharp: true, subtle: true, rounded: true, pill: true };
-const SHADOW_MODES: Record<ShadowMode, true> = { none: true, subtle: true, elevated: true, glass: true };
+// Each set also lists the removed pre-scale names (#1206): a stored snapshot
+// still validates and applyThemeSnapshot restores it as `md`.
+const LEGACY_SPACING = { compact: true, normal: true, spacious: true } as const;
+const PADDING_MODES: Record<PaddingMode | keyof typeof LEGACY_SPACING, true> = {
+  none: true, xs: true, sm: true, md: true, lg: true, xl: true, ...LEGACY_SPACING,
+};
+const MARGIN_MODES: Record<MarginMode | keyof typeof LEGACY_SPACING, true> = {
+  none: true, xs: true, sm: true, md: true, lg: true, xl: true, ...LEGACY_SPACING,
+};
+const RADIUS_MODES: Record<CornerRadiusMode | 'sharp' | 'subtle' | 'rounded' | 'pill', true> = {
+  none: true, xs: true, sm: true, md: true, lg: true, xl: true, sharp: true, subtle: true, rounded: true, pill: true,
+};
+const SHADOW_MODES: Record<ShadowMode | 'subtle' | 'elevated' | 'glass', true> = {
+  none: true, sm: true, md: true, lg: true, subtle: true, elevated: true, glass: true,
+};
 
 /** A finite number that is not `-0` (JSON can carry `-0`; a snapshot never may). */
 const snapshotNumber = () =>
@@ -202,10 +214,12 @@ export function applyThemeSnapshot(theme: ThemeContextType, snapshot: ThemeSnaps
     // responsive.ts) -- a saved snapshot that captured a responsive
     // config restores only its `base` tier here, a safe degrade rather
     // than an error or a silently dropped restore.
-    if (p.paddingMode) theme.setPaddingMode(resolveBaseMode(p.paddingMode));
-    if (p.marginMode) theme.setMarginMode(resolveBaseMode(p.marginMode));
-    if (p.cornerRadiusMode) theme.setCornerRadiusMode(resolveBaseMode(p.cornerRadiusMode));
-    if (p.shadowMode) theme.setShadowMode(p.shadowMode);
+    // A name from a removed vocabulary (compact, pill, glass, ...) restores as `md`.
+    const size5 = (v: string) => normalizeSize(v, SIZE5_STEPS, { none: true }) as PaddingMode;
+    if (p.paddingMode) theme.setPaddingMode(size5(resolveBaseMode(p.paddingMode)));
+    if (p.marginMode) theme.setMarginMode(size5(resolveBaseMode(p.marginMode)));
+    if (p.cornerRadiusMode) theme.setCornerRadiusMode(size5(resolveBaseMode(p.cornerRadiusMode)));
+    if (p.shadowMode) theme.setShadowMode(normalizeSize(p.shadowMode, SIZE3_STEPS, { none: true }) as ShadowMode);
     if (typeof p.isDarkMode === 'boolean') theme.setDarkMode(p.isDarkMode);
   }
   // A theme file is a complete snapshot for scale: one without it resets to

@@ -9,8 +9,8 @@ describe('Color Harmonies Engine', () => {
     hueSpread: 30,
     darkenLightenFactor: 1.0,
     saturationFactor: 1.0,
-    paddingMode: 'normal',
-    cornerRadiusMode: 'rounded',
+    paddingMode: 'md',
+    cornerRadiusMode: 'md',
     isDarkMode: false,
   };
 
@@ -58,8 +58,8 @@ describe('Color Harmonies Engine', () => {
 
   it('swaps the chart palette for its dark-mode counterpart', () => {
     const palette = generateHarmonyPalette(baseParams);
-    const lightVars = paletteToCSSVariables(palette, 'normal', 'rounded', 'normal', false);
-    const darkVars = paletteToCSSVariables(palette, 'normal', 'rounded', 'normal', true);
+    const lightVars = paletteToCSSVariables(palette, 'md', 'md', 'md', false);
+    const darkVars = paletteToCSSVariables(palette, 'md', 'md', 'md', true);
 
     expect(lightVars['--ai-chart-series-1']).toBe('#2a78d6');
     expect(darkVars['--ai-chart-series-1']).toBe('#3987e5');
@@ -72,8 +72,8 @@ describe('Color Harmonies Engine', () => {
   it('derives --ai-scrollbar-thumb/--ai-scrollbar-track from the palette, reacting to light/dark mode', () => {
     const lightPalette = generateHarmonyPalette({ ...baseParams, isDarkMode: false });
     const darkPalette = generateHarmonyPalette({ ...baseParams, isDarkMode: true });
-    const lightVars = paletteToCSSVariables(lightPalette, 'normal', 'rounded', 'normal', false);
-    const darkVars = paletteToCSSVariables(darkPalette, 'normal', 'rounded', 'normal', true);
+    const lightVars = paletteToCSSVariables(lightPalette, 'md', 'md', 'md', false);
+    const darkVars = paletteToCSSVariables(darkPalette, 'md', 'md', 'md', true);
 
     expect(lightVars['--ai-scrollbar-thumb']).toBeDefined();
     expect(lightVars['--ai-scrollbar-track']).toBeDefined();

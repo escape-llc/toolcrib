@@ -43,7 +43,7 @@ const BLACK: RGB8 = [0, 0, 0];
 
 function render(baseColor: HSVColor, harmonyMode: HarmonyMode, isDarkMode: boolean) {
   const palette = generateHarmonyPalette({ ...defaultParameters, baseColor, harmonyMode, isDarkMode });
-  const vars = paletteToCSSVariables(palette, 'normal', 'rounded', 'normal', isDarkMode);
+  const vars = paletteToCSSVariables(palette, 'md', 'md', 'md', isDarkMode);
   const paint = (name: string): RGB8 => {
     if (vars[name] === undefined) throw new Error(`css variable ${name} missing`);
     return paintCss(vars[name], vars);

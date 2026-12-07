@@ -57,7 +57,7 @@ const base: fc.Arbitrary<HSVColor> = fc.oneof(
 
 function render(baseColor: HSVColor, harmonyMode: HarmonyMode, isDarkMode: boolean) {
   const palette = generateHarmonyPalette({ ...defaultParameters, baseColor, harmonyMode, isDarkMode });
-  const vars = paletteToCSSVariables(palette, 'normal', 'rounded', 'normal', isDarkMode);
+  const vars = paletteToCSSVariables(palette, 'md', 'md', 'md', isDarkMode);
   const get = (k: string): string => {
     const v = vars[k];
     if (!v) throw new Error(`css variable ${k} missing`);

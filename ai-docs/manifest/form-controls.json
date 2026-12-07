@@ -20,11 +20,11 @@
           "description": "Button size controlling padding and font-size."
         },
         "paddingMode": {
-          "type": "'compact' | 'normal' | 'spacious'",
+          "type": "PaddingMode",
           "description": "Override padding using the theme padding token scale."
         },
         "cornerRadiusMode": {
-          "type": "'sharp' | 'subtle' | 'rounded' | 'pill'",
+          "type": "CornerRadiusMode",
           "description": "Override corner radius using the theme radius token scale."
         },
         "leadingIcon": {
@@ -574,7 +574,7 @@
           "description": "Gap between the fields."
         },
         "marginMode": {
-          "type": "'compact' | 'normal' | 'spacious'",
+          "type": "MarginMode",
           "description": "Override the gap using the theme margin token scale."
         }
       },
@@ -752,7 +752,7 @@
           "description": "Field name. Auto-inherited from parent `<FormField>` if omitted."
         },
         "cornerRadiusMode": {
-          "type": "'sharp' | 'subtle' | 'rounded' | 'pill'",
+          "type": "CornerRadiusMode",
           "description": "Override corner radius using the theme radius token scale."
         },
         "overrides": {
@@ -1660,11 +1660,11 @@
           "description": "Button size controlling padding and font-size."
         },
         "paddingMode": {
-          "type": "'compact' | 'normal' | 'spacious'",
+          "type": "PaddingMode",
           "description": "Override padding using the theme padding token scale."
         },
         "cornerRadiusMode": {
-          "type": "'sharp' | 'subtle' | 'rounded' | 'pill'",
+          "type": "CornerRadiusMode",
           "description": "Override corner radius using the theme radius token scale."
         },
         "leadingIcon": {
@@ -1763,7 +1763,7 @@
           "description": "Field name. Auto-inherited from parent `<FormField>` if omitted."
         },
         "cornerRadiusMode": {
-          "type": "'sharp' | 'subtle' | 'rounded' | 'pill'",
+          "type": "CornerRadiusMode",
           "description": "Override corner radius using the theme radius token scale."
         },
         "overrides": {

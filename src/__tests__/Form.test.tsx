@@ -925,7 +925,7 @@ describe('Form & Zod Validation Engine', () => {
 
     it('renders the lg size styling', () => {
       render(<Button size="lg">Large</Button>);
-      expect(screen.getByText('Large').style.fontSize).toBe('var(--ai-control-font-size-lg, 1rem)');
+      expect(screen.getByText('Large').style.fontSize).toBe('var(--ai-control-font-size-lg)');
     });
 
     // #1057: `main` is tuned as a fill (3:1), so text on a neutral surface uses

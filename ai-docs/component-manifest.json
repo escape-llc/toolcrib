@@ -184,6 +184,7 @@
       "--ai-slider-thumb-size",
       "--ai-slider-thumb-width",
       "--ai-slider-track-height",
+      "--ai-space-x-ratio",
       "--ai-stepper-enter-backward",
       "--ai-stepper-enter-forward",
       "--ai-stepper-font-size",
@@ -1105,19 +1106,19 @@
       "slotProps": {
         "Header": {
           "paddingMode": {
-            "type": "'compact' | 'normal' | 'spacious'",
+            "type": "PaddingMode",
             "description": "Overrides the default padding using the theme padding token scale."
           }
         },
         "Main": {
           "paddingMode": {
-            "type": "'compact' | 'normal' | 'spacious'",
+            "type": "PaddingMode",
             "description": "Overrides the default padding using the theme padding token scale."
           }
         },
         "Sidebar": {
           "paddingMode": {
-            "type": "'compact' | 'normal' | 'spacious'",
+            "type": "PaddingMode",
             "description": "Overrides the default padding using the theme padding token scale."
           }
         }
@@ -1278,7 +1279,7 @@
           "description": "Padding, using the same global padding token scale (`--ai-padding-*`) every other component's own padding resolves through."
         },
         "paddingMode": {
-          "type": "'compact' | 'normal' | 'spacious'",
+          "type": "PaddingMode",
           "description": "Per-instance override for which padding density scale `padding` resolves against (compact/normal/spacious) — same `PaddingMode` every other component's own `paddingMode` prop uses."
         },
         "radius": {
@@ -1287,7 +1288,7 @@
           "description": "Corner radius, using the same global radius token scale (`--ai-radius-*`) every other component's own radius resolves through."
         },
         "cornerRadiusMode": {
-          "type": "'sharp' | 'subtle' | 'rounded' | 'pill'",
+          "type": "CornerRadiusMode",
           "description": "Per-instance override for which radius scale `radius` resolves against (sharp/subtle/rounded/pill) — same `CornerRadiusMode` every other component's own `cornerRadiusMode` prop uses."
         },
         "border": {
@@ -1368,11 +1369,11 @@
           "description": "Button size controlling padding and font-size."
         },
         "paddingMode": {
-          "type": "'compact' | 'normal' | 'spacious'",
+          "type": "PaddingMode",
           "description": "Override padding using the theme padding token scale."
         },
         "cornerRadiusMode": {
-          "type": "'sharp' | 'subtle' | 'rounded' | 'pill'",
+          "type": "CornerRadiusMode",
           "description": "Override corner radius using the theme radius token scale."
         },
         "leadingIcon": {
@@ -1497,13 +1498,13 @@
       "slotProps": {
         "Header": {
           "paddingMode": {
-            "type": "'compact' | 'normal' | 'spacious'",
+            "type": "PaddingMode",
             "description": "Overrides the default padding using the theme padding token scale."
           }
         },
         "Content": {
           "paddingMode": {
-            "type": "'compact' | 'normal' | 'spacious'",
+            "type": "PaddingMode",
             "description": "Overrides the default padding using the theme padding token scale."
           },
           "layout": {
@@ -1514,7 +1515,7 @@
         },
         "Footer": {
           "paddingMode": {
-            "type": "'compact' | 'normal' | 'spacious'",
+            "type": "PaddingMode",
             "description": "Overrides the default padding using the theme padding token scale."
           }
         }
@@ -1948,7 +1949,7 @@
           "description": "Gap between children. Named tokens map to theme spacing scale."
         },
         "marginMode": {
-          "type": "'compact' | 'normal' | 'spacious'",
+          "type": "MarginMode",
           "description": "Override margin/gap using the theme margin token scale."
         },
         "squareCorners": {
@@ -2591,7 +2592,7 @@
           "description": "Gap between the fields."
         },
         "marginMode": {
-          "type": "'compact' | 'normal' | 'spacious'",
+          "type": "MarginMode",
           "description": "Override the gap using the theme margin token scale."
         }
       },
@@ -2864,11 +2865,11 @@
           "description": "Gap between grid cells."
         },
         "marginMode": {
-          "type": "'compact' | 'normal' | 'spacious'",
+          "type": "MarginMode",
           "description": "Override margin/gap using the theme margin token scale."
         },
         "paddingMode": {
-          "type": "'compact' | 'normal' | 'spacious'",
+          "type": "PaddingMode",
           "description": "Override padding using the theme padding token scale."
         }
       },
@@ -2979,15 +2980,15 @@
           "description": "Main-axis distribution."
         },
         "paddingMode": {
-          "type": "'compact' | 'normal' | 'spacious'",
+          "type": "PaddingMode",
           "description": "Override padding using the theme padding token scale."
         },
         "marginMode": {
-          "type": "'compact' | 'normal' | 'spacious'",
+          "type": "MarginMode",
           "description": "Override margin using the theme margin token scale (affects gap sizing)."
         },
         "cornerRadiusMode": {
-          "type": "'sharp' | 'subtle' | 'rounded' | 'pill'",
+          "type": "CornerRadiusMode",
           "description": "Override corner radius using the theme radius token scale."
         },
         "wrap": {
@@ -3008,7 +3009,7 @@
           "description": "Field name. Auto-inherited from parent `<FormField>` if omitted."
         },
         "cornerRadiusMode": {
-          "type": "'sharp' | 'subtle' | 'rounded' | 'pill'",
+          "type": "CornerRadiusMode",
           "description": "Override corner radius using the theme radius token scale."
         },
         "overrides": {
@@ -4594,11 +4595,11 @@
           "description": "Button size controlling padding and font-size."
         },
         "paddingMode": {
-          "type": "'compact' | 'normal' | 'spacious'",
+          "type": "PaddingMode",
           "description": "Override padding using the theme padding token scale."
         },
         "cornerRadiusMode": {
-          "type": "'sharp' | 'subtle' | 'rounded' | 'pill'",
+          "type": "CornerRadiusMode",
           "description": "Override corner radius using the theme radius token scale."
         },
         "leadingIcon": {
@@ -4839,7 +4840,7 @@
           "description": "Field name. Auto-inherited from parent `<FormField>` if omitted."
         },
         "cornerRadiusMode": {
-          "type": "'sharp' | 'subtle' | 'rounded' | 'pill'",
+          "type": "CornerRadiusMode",
           "description": "Override corner radius using the theme radius token scale."
         },
         "overrides": {
@@ -5136,11 +5137,11 @@
             "description": "Button size controlling padding and font-size."
           },
           "paddingMode": {
-            "type": "'compact' | 'normal' | 'spacious'",
+            "type": "PaddingMode",
             "description": "Override padding using the theme padding token scale."
           },
           "cornerRadiusMode": {
-            "type": "'sharp' | 'subtle' | 'rounded' | 'pill'",
+            "type": "CornerRadiusMode",
             "description": "Override corner radius using the theme radius token scale."
           },
           "leadingIcon": {
@@ -5174,15 +5175,15 @@
       },
       "props": {
         "paddingMode": {
-          "type": "'compact' | 'normal' | 'spacious'",
+          "type": "PaddingMode",
           "description": "Override padding using the theme padding token scale."
         },
         "marginMode": {
-          "type": "'compact' | 'normal' | 'spacious'",
+          "type": "MarginMode",
           "description": "Override margin using the theme margin token scale (unused, reserved)."
         },
         "cornerRadiusMode": {
-          "type": "'sharp' | 'subtle' | 'rounded' | 'pill'",
+          "type": "CornerRadiusMode",
           "description": "Override corner radius using the theme radius token scale."
         },
         "orientation": {
@@ -5420,15 +5421,15 @@
           "description": "Main-axis distribution."
         },
         "paddingMode": {
-          "type": "'compact' | 'normal' | 'spacious'",
+          "type": "PaddingMode",
           "description": "Override padding using the theme padding token scale."
         },
         "marginMode": {
-          "type": "'compact' | 'normal' | 'spacious'",
+          "type": "MarginMode",
           "description": "Override margin using the theme margin token scale (affects gap sizing)."
         },
         "cornerRadiusMode": {
-          "type": "'sharp' | 'subtle' | 'rounded' | 'pill'",
+          "type": "CornerRadiusMode",
           "description": "Override corner radius using the theme radius token scale."
         },
         "wrap": {

@@ -192,9 +192,9 @@ describe('computeServerThemeCSS', () => {
       hueSpread: 30,
       darkenLightenFactor: 1.0,
       saturationFactor: 1.0,
-      paddingMode: 'normal',
-      marginMode: 'normal',
-      cornerRadiusMode: 'rounded',
+      paddingMode: 'md',
+      marginMode: 'md',
+      cornerRadiusMode: 'md',
       isDarkMode: false,
     }).primary);
 
@@ -205,16 +205,16 @@ describe('computeServerThemeCSS', () => {
       hueSpread: 30,
       darkenLightenFactor: 1.0,
       saturationFactor: 1.0,
-      paddingMode: 'normal',
-      marginMode: 'normal',
-      cornerRadiusMode: 'rounded',
+      paddingMode: 'md',
+      marginMode: 'md',
+      cornerRadiusMode: 'md',
       isDarkMode: false,
     }).primary));
   });
 
   it('emits a non-null responsiveCSS with a real @media block, and excludes those keys from rootVariablesCSS, for a responsive paddingMode', () => {
     const { rootVariablesCSS, responsiveCSS } = computeServerThemeCSS({
-      paddingMode: { base: 'compact', lg: 'spacious' },
+      paddingMode: { base: 'xs', lg: 'xl' },
     });
 
     expect(responsiveCSS).not.toBeNull();
@@ -234,11 +234,11 @@ describe('computeServerThemeCSS', () => {
     expect(responsiveCSS).toBeNull();
   });
 
-  it('does not crash when initialParameters omits marginMode entirely, and behaves as "normal"', () => {
+  it('does not crash when initialParameters omits marginMode entirely, and behaves as "md"', () => {
     const withoutMargin = computeServerThemeCSS({ baseColor: { h: 200, s: 50, v: 80 } });
-    const explicitNormal = computeServerThemeCSS({ baseColor: { h: 200, s: 50, v: 80 }, marginMode: 'normal' });
+    const explicitMd = computeServerThemeCSS({ baseColor: { h: 200, s: 50, v: 80 }, marginMode: 'md' });
 
-    expect(withoutMargin.rootVariablesCSS).toBe(explicitNormal.rootVariablesCSS);
+    expect(withoutMargin.rootVariablesCSS).toBe(explicitMd.rootVariablesCSS);
   });
 
   // Issue #353: scrollbarCSS applies the modern scrollbar-color property
@@ -327,7 +327,7 @@ describe('computeServerThemeCSS hydration safety', () => {
   });
 
   it('recognizes the pre-existing responsive <style> tag on mount (no duplicate), then removes it once a live setter switches away from responsive control', () => {
-    const responsiveConfig = { base: 'compact' as const, lg: 'spacious' as const };
+    const responsiveConfig = { base: 'xs' as const, lg: 'xl' as const };
     const ssr = computeServerThemeCSS({ paddingMode: responsiveConfig });
 
     const el = document.createElement('style');
@@ -349,7 +349,7 @@ describe('computeServerThemeCSS hydration safety', () => {
     // responsive control entirely — must clean up the tag it owned
     // (removeGlobalStyle's branch), not leave a stale SSR copy behind.
     act(() => {
-      result.current.setPaddingMode('compact');
+      result.current.setPaddingMode('md');
     });
 
     expect(document.getElementById(TOOLCRIB_RESPONSIVE_STYLE_ID)).toBeNull();

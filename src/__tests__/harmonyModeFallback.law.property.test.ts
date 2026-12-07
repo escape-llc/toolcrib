@@ -61,8 +61,8 @@ const otherParams = fc.record({
   darkenLightenFactor: fc.double({ min: 0.5, max: 1.5, noNaN: true }),
   saturationFactor: fc.double({ min: 0.5, max: 1.5, noNaN: true }),
   isDarkMode: fc.boolean(),
-  paddingMode: fc.constantFrom('compact', 'normal', 'spacious'),
-  cornerRadiusMode: fc.constantFrom('sharp', 'subtle', 'rounded', 'pill'),
+  paddingMode: fc.constantFrom('none', 'xs', 'sm', 'md', 'lg', 'xl'),
+  cornerRadiusMode: fc.constantFrom('none', 'xs', 'sm', 'md', 'lg', 'xl'),
 });
 
 const runs = { seed: 37, numRuns: 300 };

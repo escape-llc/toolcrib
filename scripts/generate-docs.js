@@ -534,9 +534,9 @@ const THEME_PARAMETER_DESCRIPTIONS = {
   hueSpread: 'Degrees between generated hues for the modes that use a spread (analogous, split-complementary, tetradic) -- ignored by monochromatic/triadic, which use fixed relationships instead.',
   darkenLightenFactor: 'Global Value-channel multiplier applied across the generated palette -- 1.0 is neutral, >1 lightens, <1 darkens.',
   saturationFactor: 'Global Saturation-channel multiplier applied across the generated palette -- 1.0 is neutral.',
-  paddingMode: "Internal container padding density: 'compact' | 'normal' | 'spacious' (or a responsive per-breakpoint config).",
-  marginMode: "Spacing between sibling elements: 'compact' | 'normal' | 'spacious' (or a responsive per-breakpoint config).",
-  cornerRadiusMode: "Corner rounding: 'sharp' | 'subtle' | 'rounded' | 'pill' (or a responsive per-breakpoint config).",
+  paddingMode: "Internal container padding density: 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' (or a responsive per-breakpoint config).",
+  marginMode: "Spacing between sibling elements: 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' (or a responsive per-breakpoint config).",
+  cornerRadiusMode: "Corner rounding: 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' (or a responsive per-breakpoint config).",
   isDarkMode: 'Whether the generated palette targets a dark or light surface -- also gates which direction ensureWCAGContrast nudges text toward.',
   scale: 'Global size multiplier (--ai-scale, default 1) applied to every scale-resolved size; a missing, non-finite or non-positive value falls back to the default.',
 };

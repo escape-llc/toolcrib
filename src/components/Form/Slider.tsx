@@ -216,6 +216,13 @@ export const Slider: React.FC<SliderProps> = ({
             aria-label={ariaLabel}
             aria-labelledby={ariaLabel ? undefined : (ariaLabelledBy ?? fieldCtx.labelId)}
             aria-invalid={isError || undefined}
+            // The range input only carries native min/max, and Base UI sends
+            // aria-* props to the thumb wrapper, not the input; state the range
+            // in ARIA on the input itself (the element with role slider).
+            inputRef={(el) => {
+              el?.setAttribute('aria-valuemin', String(min));
+              el?.setAttribute('aria-valuemax', String(max));
+            }}
             // Points at the FormField error it's invalid for, like every other
             // control; spread in only when set (an explicit undefined would
             // override anything Base UI sets itself).

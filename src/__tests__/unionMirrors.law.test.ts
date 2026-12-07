@@ -34,10 +34,10 @@ const HARMONY: Record<HarmonyMode, true> = {
   'deutan-safe': true,
   'tritan-safe': true,
 };
-const PADDING: Record<PaddingMode, true> = { compact: true, normal: true, spacious: true };
-const MARGIN: Record<MarginMode, true> = { compact: true, normal: true, spacious: true };
-const RADIUS: Record<CornerRadiusMode, true> = { sharp: true, subtle: true, rounded: true, pill: true };
-const SHADOW: Record<ShadowMode, true> = { none: true, subtle: true, elevated: true, glass: true };
+const PADDING: Record<PaddingMode, true> = { none: true, xs: true, sm: true, md: true, lg: true, xl: true };
+const MARGIN: Record<MarginMode, true> = { none: true, xs: true, sm: true, md: true, lg: true, xl: true };
+const RADIUS: Record<CornerRadiusMode, true> = { none: true, xs: true, sm: true, md: true, lg: true, xl: true };
+const SHADOW: Record<ShadowMode, true> = { none: true, sm: true, md: true, lg: true };
 // Every AIEventMap key, tsc-checked in both directions.
 const EVENTS: Record<EventKey, true> = {
   'theme:changed': true, 'element:resized': true, 'element:intersected': true, 'element:mutated': true, 'viewport:resized': true,

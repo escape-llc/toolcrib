@@ -69,7 +69,7 @@ export function getDrawerVariables(state: DrawerSliceState = defaultDrawerState)
     '--ai-drawer-easing': 'var(--ai-transition-easing, cubic-bezier(0.4, 0, 0.2, 1))',
     '--ai-drawer-backdrop-blur': blurMap[backdropBlur] || blurMap.subtle,
     '--ai-drawer-header-margin': headerMarginMap[headerMargin] || headerMarginMap.none,
-    '--ai-drawer-header-border-radius': headerMargin === 'detached' ? 'var(--ai-radius-md, 0.375rem)' : '0',
+    '--ai-drawer-header-border-radius': headerMargin === 'detached' ? 'var(--ai-radius-md)' : '0',
   };
 }
 

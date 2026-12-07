@@ -215,7 +215,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
   // established pattern (useStableId/Splitter) of a static deterministic
   // default rather than anything measured.
   const resolvedPaddingMode = resolveBaseMode(parameters.paddingMode);
-  const resolvedMarginMode = resolveBaseMode(parameters.marginMode || 'normal');
+  const resolvedMarginMode = resolveBaseMode(parameters.marginMode || 'md');
   const resolvedCornerRadiusMode = resolveBaseMode(parameters.cornerRadiusMode);
 
   // Which of the three families are under responsive control right now,

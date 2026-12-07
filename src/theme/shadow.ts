@@ -1,36 +1,25 @@
 import { type ThemeSlice } from './slice';
+import { resolveSize, normalizeSize, SIZE3_STEPS, type Size3, type SizeNone } from './scale';
 
 /** @barrelExport */
-export type ShadowMode = 'none' | 'subtle' | 'elevated' | 'glass';
+export type ShadowMode = Size3 | SizeNone;
 
-export function getShadowVariables(mode: ShadowMode = 'subtle'): Record<string, string> {
-  switch (mode) {
-    case 'none':
-      return {
-        '--ai-shadow-sm': 'none',
-        '--ai-shadow-md': 'none',
-        '--ai-shadow-lg': 'none',
-      };
-    case 'elevated':
-      return {
-        '--ai-shadow-sm': '0 0.125rem 0.375rem rgba(0, 0, 0, 0.12)',
-        '--ai-shadow-md': '0 0.5rem 1.25rem -0.25rem rgba(0, 0, 0, 0.2)',
-        '--ai-shadow-lg': '0 1rem 2.5rem -0.5rem rgba(0, 0, 0, 0.28)',
-      };
-    case 'glass':
-      return {
-        '--ai-shadow-sm': '0 0.25rem 0.75rem rgba(31, 38, 135, 0.07)',
-        '--ai-shadow-md': '0 0.5rem 2rem 0 rgba(31, 38, 135, 0.15)',
-        '--ai-shadow-lg': '0 1.25rem 3rem 0 rgba(31, 38, 135, 0.25)',
-      };
-    case 'subtle':
-    default:
-      return {
-        '--ai-shadow-sm': '0 0.0625rem 0.125rem rgba(0, 0, 0, 0.05)',
-        '--ai-shadow-md': '0 0.25rem 0.75rem -0.125rem rgba(0, 0, 0, 0.1)',
-        '--ai-shadow-lg': '0 0.75rem 1.5rem -0.25rem rgba(0, 0, 0, 0.15)',
-      };
+/** One layer: `0 <y> <blur> rgba(0, 0, 0, <alpha>)`, every number a scale expression. */
+function layer(step: Size3, y: number, blur: number, alpha: number): string {
+  return `0 ${resolveSize('blur', step, y)} ${resolveSize('blur', step, blur)} rgba(0, 0, 0, ${resolveSize('alpha', step, alpha)})`;
+}
+
+/** Unknown or legacy values resolve to `md`. */
+export function getShadowVariables(mode: ShadowMode = 'md'): Record<string, string> {
+  const step = normalizeSize(mode, SIZE3_STEPS, { none: true }) as Size3 | SizeNone;
+  if (step === 'none') {
+    return { '--ai-shadow-sm': 'none', '--ai-shadow-md': 'none', '--ai-shadow-lg': 'none' };
   }
+  return {
+    '--ai-shadow-sm': layer(step, 0.125, 0.25, 0.1),
+    '--ai-shadow-md': layer(step, 0.5, 1.5, 0.2),
+    '--ai-shadow-lg': layer(step, 1.5, 3, 0.3),
+  };
 }
 
 export function resolveShadow(
@@ -49,6 +38,6 @@ export const ShadowThemeSlice: ThemeSlice<ShadowMode> = {
   id: 'shadow',
   name: 'Elevation & Shadow Depth',
   category: 'Layout Primitives',
-  defaultState: 'subtle',
+  defaultState: 'md',
   getCSSVariables: (mode) => getShadowVariables(mode),
 };
