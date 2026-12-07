@@ -1,12 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 // Issue #1178: ai-docs/AUDIT_APP.md is a generated audit procedure + table.
 // Expectations come from the arbiter's rulings on the issue, not from the
 // generator. Run from the repo root (vitest's cwd).
-const ROOT = process.cwd();
+const ROOT = path.resolve(__dirname, '..', '..');
 const read = (p: string) => fs.readFileSync(path.join(ROOT, p), 'utf-8');
 
 // Rows of the first 2-column "Don't | Do Instead" table (CORE.md) or the
@@ -45,17 +46,30 @@ describe('AUDIT_APP.md generation (#1178)', () => {
   });
 
   it('generate-docs --check passes with AUDIT_APP.md as one of its targets', () => {
-    // The file must exist AND be covered by --check: deleting a byte from it must make --check fail.
-    const file = path.join(ROOT, 'ai-docs/AUDIT_APP.md');
-    const original = fs.readFileSync(file, 'utf-8');
+    // The live check passes, and drift in AUDIT_APP.md is detected. The drift proof runs
+    // against a throwaway copy of the generator's inputs so the shared working tree is never mutated.
     expect(() => execSync('node scripts/generate-docs.js --check', { cwd: ROOT, stdio: 'pipe' })).not.toThrow();
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'audit-app-drift-'));
     try {
-      fs.writeFileSync(file, original + '\nDRIFT\n');
-      expect(() => execSync('node scripts/generate-docs.js --check', { cwd: ROOT, stdio: 'pipe' })).toThrow();
+      for (const entry of ['scripts', 'src', 'ai-docs', 'eslint-rules']) {
+        fs.cpSync(path.join(ROOT, entry), path.join(tmp, entry), {
+          recursive: true,
+          filter: (p) => !p.split(path.sep).includes('node_modules'),
+        });
+      }
+      for (const file of ['README.md', 'llms.txt', 'llms-full.txt', 'package.json', 'tsconfig.json']) {
+        if (fs.existsSync(path.join(ROOT, file))) fs.copyFileSync(path.join(ROOT, file), path.join(tmp, file));
+      }
+      fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(tmp, 'node_modules'), 'junction');
+      fs.symlinkSync(path.join(ROOT, 'scripts', 'node_modules'), path.join(tmp, 'scripts', 'node_modules'), 'junction');
+      expect(() => execSync('node scripts/generate-docs.js --check', { cwd: tmp, stdio: 'pipe' })).not.toThrow();
+      const target = path.join(tmp, 'ai-docs', 'AUDIT_APP.md');
+      fs.writeFileSync(target, fs.readFileSync(target, 'utf-8') + '\nDRIFT\n');
+      expect(() => execSync('node scripts/generate-docs.js --check', { cwd: tmp, stdio: 'pipe' })).toThrow();
     } finally {
-      fs.writeFileSync(file, original);
+      fs.rmSync(tmp, { recursive: true, force: true });
     }
-  });
+  }, 60_000);
 
   it('has one row per CORE.md anti-pattern row, with identical avoid/instead text and order', () => {
     const coreRows = tableRows(antiPatternSection(read('ai-docs/CORE.md')), 2).filter(
