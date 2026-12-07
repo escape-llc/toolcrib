@@ -475,6 +475,7 @@ export const TabPanel: React.FC<TabPanelProps> = ({ groupId, value, fill = false
 /**
  * @manifest Scrollable tab header with filmstrip overflow. Use TabStrip.Panel for content
  * @manifestCategory Data Display
+ * @manifestConstraints unbound=Panel | TabStrip.Panel binds to its strip by groupId, so it can be placed anywhere, not only inside the strip
  */
 export const TabStrip: React.FC<TabStripProps> & {
   Tab: React.FC<TabStripTabProps>;

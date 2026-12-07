@@ -44,30 +44,48 @@ export function validateStates(components) {
 }
 
 /** The machine-readable rule keys `@manifestConstraints` can lead with. */
-const CONSTRAINT_RULE_KEYS = ['children'];
+const CONSTRAINT_RULE_KEYS = ['children', 'unbound'];
 
 /**
  * Splits a `@manifestConstraints` value into its human text and any
- * machine-readable rules. The form is `key=value | human text`
- * (`children=2 | Requires exactly 2 children`), split on the first ` | ` only.
- * A value that doesn't start with `key=value` before a ` | ` is plain text with
- * no rules. Throws on an unknown key, a count that isn't a positive integer, or
- * an empty text part. `eslint-rules/manifest-constraints.js` reads the rules.
+ * machine-readable rules. The form is whitespace-separated `key=value` tokens,
+ * then ` | `, then human text (`children=2 unbound=Panel | text`), split on the
+ * first ` | ` only. Keys: `children=N`, `unbound=Name[,Name...]`. A value that
+ * doesn't start with `key=value` before a ` | ` is plain text with no rules.
+ * Throws on an unknown or repeated key, a count that isn't a positive integer,
+ * an empty or non-identifier slot name, or an empty text part. `eslint-rules/manifest-constraints.js` reads the rules.
  */
 export function parseManifestConstraints(raw) {
   const value = String(raw).trim();
-  const m = /^([A-Za-z][\w-]*)=(\S*)\s*\|(?:\s([\s\S]*))?$/.exec(value);
+  const m = /^((?:[A-Za-z][\w-]*=\S*\s+)*[A-Za-z][\w-]*=\S*)\s*\|(?:\s([\s\S]*))?$/.exec(value);
   if (!m) return { text: value, rules: [] };
-  const [, key, arg, rest = ''] = m;
-  if (!CONSTRAINT_RULE_KEYS.includes(key)) {
-    throw new Error(`unknown constraint rule '${key}' (one of: ${CONSTRAINT_RULE_KEYS.join(', ')})`);
-  }
-  if (!/^[1-9]\d*$/.test(arg)) {
-    throw new Error(`'${key}' count must be a positive integer, got '${arg}'`);
+  const [, head, rest = ''] = m;
+  const rules = [];
+  const seen = new Set();
+  for (const token of head.split(/\s+/)) {
+    const eq = token.indexOf('=');
+    const key = token.slice(0, eq);
+    const arg = token.slice(eq + 1);
+    if (!CONSTRAINT_RULE_KEYS.includes(key)) {
+      throw new Error(`unknown constraint rule '${key}' (one of: ${CONSTRAINT_RULE_KEYS.join(', ')})`);
+    }
+    if (seen.has(key)) throw new Error(`'${key}' is repeated (duplicate rule key)`);
+    seen.add(key);
+    if (key === 'children') {
+      if (!/^[1-9]\d*$/.test(arg)) throw new Error(`'${key}' count must be a positive integer, got '${arg}'`);
+      rules.push({ kind: 'children', count: Number(arg) });
+    } else {
+      const slots = arg.split(',');
+      for (const s of slots) {
+        if (s === '') throw new Error(`'${key}' has an empty slot name in '${arg}'`);
+        if (!/^[A-Za-z_$][\w$]*$/.test(s)) throw new Error(`'${key}' slot '${s}' is not a valid identifier`);
+      }
+      rules.push({ kind: 'unbound', slots });
+    }
   }
   const text = rest.trim();
-  if (!text) throw new Error(`'${key}=${arg}' needs human text after ' | ' (text part is empty)`);
-  return { text, rules: [{ kind: key, count: Number(arg) }] };
+  if (!text) throw new Error(`'${head}' needs human text after ' | ' (text part is empty)`);
+  return { text, rules };
 }
 
 /**

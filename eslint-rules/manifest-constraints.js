@@ -7,9 +7,12 @@
  * `{ manifest }` or `{ manifestPath }` to point elsewhere):
  *
  * 1. Slot placement. `<Card.Header>` belongs inside a `<Card>`. When the
- *    nearest toolcrib component above a slot (`Modal.Body` counts as `Modal`)
- *    is a different one, the slot is reported, naming both. Host elements
- *    (`<div>`) and fragments between them are looked through. An unknown
+ *    nearest slot-bearing toolcrib component above a slot (`Modal.Body` counts
+ *    as `Modal`) is a different one, the slot is reported, naming both.
+ *    Components with no slots (Form, UIGroup, VStack, ...) are transparent, as
+ *    are host elements (`<div>`) and fragments; a slot listed in its
+ *    component's `unbound=` rule (TabStrip.Panel binds by groupId) is never
+ *    checked. An unknown
  *    custom component in between may render the right parent, so the check
  *    skips; with no toolcrib ancestor at all there is nothing to compare.
  * 2. Child count. A component whose `@manifestConstraints` carries a
@@ -46,7 +49,12 @@ function indexManifest(manifest) {
   const byName = new Map();
   for (const c of manifest.components ?? []) {
     const rule = (c.constraintRules ?? []).find((r) => r.kind === 'children');
-    byName.set(c.name, { slots: new Set(c.slots ?? []), childCount: rule ? rule.count : null });
+    const unbound = (c.constraintRules ?? []).find((r) => r.kind === 'unbound');
+    byName.set(c.name, {
+      slots: new Set(c.slots ?? []),
+      childCount: rule ? rule.count : null,
+      unbound: new Set(unbound ? unbound.slots : []),
+    });
   }
   return byName;
 }
@@ -108,7 +116,13 @@ export const manifestConstraints = {
         if (node.type !== 'JSXElement') continue; // fragments, attributes, expressions: look through
         const name = elementName(node.openingElement);
         if (!name) continue; // namespaced names behave like host elements
-        if (index.has(name.object)) return name.object;
+        // Only a component with slots can be a slot's parent; the rest (Form,
+        // Button, UIGroup, VStack, ...) are transparent wrappers.
+        const entry = index.get(name.object);
+        if (entry) {
+          if (entry.slots.size > 0) return name.object;
+          continue;
+        }
         if (!name.slot && isHostName(name.object)) continue;
         return null; // an unknown custom component: it may render the right parent
       }
@@ -123,7 +137,7 @@ export const manifestConstraints = {
         if (!entry) return;
 
         if (name.slot) {
-          if (!entry.slots.has(name.slot)) return;
+          if (!entry.slots.has(name.slot) || entry.unbound.has(name.slot)) return;
           const ancestor = nearestManifestAncestor(node);
           if (ancestor && ancestor !== name.object) {
             context.report({
