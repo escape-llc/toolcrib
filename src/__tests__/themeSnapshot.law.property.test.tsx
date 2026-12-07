@@ -51,10 +51,10 @@ fc.configureGlobal({ seed: 20261204 });
 // ---------- generators ----------
 
 const harmony: HarmonyMode[] = ['monochromatic', 'analogous', 'split-complementary', 'triadic', 'tetradic'];
-const padding: PaddingMode[] = ['compact', 'normal', 'spacious'];
-const margin: MarginMode[] = ['compact', 'normal', 'spacious'];
-const radius: CornerRadiusMode[] = ['sharp', 'subtle', 'rounded', 'pill'];
-const shadow: ShadowMode[] = ['none', 'subtle', 'elevated', 'glass'];
+const padding: PaddingMode[] = ['none', 'xs', 'sm', 'md', 'lg', 'xl'];
+const margin: MarginMode[] = ['none', 'xs', 'sm', 'md', 'lg', 'xl'];
+const radius: CornerRadiusMode[] = ['none', 'xs', 'sm', 'md', 'lg', 'xl'];
+const shadow: ShadowMode[] = ['none', 'sm', 'md', 'lg'];
 
 const dbl = (min: number, max: number) =>
   fc.double({ min, max, noNaN: true, noDefaultInfinity: true }).map((x) => (x === 0 ? 0 : x)); // no -0

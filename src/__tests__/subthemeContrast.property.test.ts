@@ -47,7 +47,7 @@ describe('LAWS.md T20: subtheme main/onMain contrast as rendered', () => {
     fc.assert(
       fc.property(base, fc.constantFrom(...modes), (baseColor, harmonyMode) => {
         const p = generateHarmonyPalette({ ...defaultParameters, baseColor, harmonyMode, isDarkMode });
-        const vars = paletteToCSSVariables(p, 'normal', 'rounded', 'normal', isDarkMode);
+        const vars = paletteToCSSVariables(p, 'md', 'md', 'md', isDarkMode);
         const paint = (n: string) => paintCss(vars[n], vars);
         for (const name of names) {
           const sub = p.subThemes[name];

@@ -87,7 +87,7 @@ describe('generated palette: text roles clear 4.5:1 as rendered, on the darkest 
       fc.property(base, fc.constantFrom(...modes), (baseColor, harmonyMode) => {
         const p = generateHarmonyPalette({ ...defaultParameters, baseColor, harmonyMode, isDarkMode });
         // textSecondary is derived in CSS now (#1185): measure the emitted variable as painted.
-        const vars = paletteToCSSVariables(p, 'normal', 'rounded', 'normal', isDarkMode);
+        const vars = paletteToCSSVariables(p, 'md', 'md', 'md', isDarkMode);
         const paint = (name: string) => paintCss(vars[name], vars);
         expect(wcagRatio8(paint('--ai-text-secondary'), paint('--ai-bg-container'))).toBeGreaterThanOrEqual(4.5);
         expect(getRenderedContrastRatio(p.primaryReadable, p.bgContainer)).toBeGreaterThanOrEqual(4.5);
@@ -115,7 +115,7 @@ describe('generated palette: every subtheme text role is readable under outline/
       fc.property(base, fc.constantFrom(...modes), (baseColor, harmonyMode) => {
         const p = generateHarmonyPalette({ ...defaultParameters, baseColor, harmonyMode, isDarkMode });
         // The subtheme text role is derived in CSS now (#1185): measure the emitted variable as painted.
-        const vars = paletteToCSSVariables(p, 'normal', 'rounded', 'normal', isDarkMode);
+        const vars = paletteToCSSVariables(p, 'md', 'md', 'md', isDarkMode);
         const paint = (name: string) => paintCss(vars[name], vars);
         // `.ai-btn:hover` mixes currentColor at 12% over the surface: color-mix(in srgb), 8-bit.
         const hoverTint = (fg: RGB8, surface: RGB8): RGB8 =>

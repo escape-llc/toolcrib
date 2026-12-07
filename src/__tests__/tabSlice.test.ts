@@ -54,7 +54,7 @@ describe('TabThemeSlice Engine', () => {
       panelTransition: 'fade',
     });
 
-    expect(vars['--ai-tab-border-radius']).toBe('var(--ai-radius-sm, 0.25rem)');
+    expect(vars['--ai-tab-border-radius']).toBe('var(--ai-radius-sm)');
     expect(vars['--ai-tab-active-bg']).toBe('var(--ai-bg-surface, #ffffff)');
     expect(vars['--ai-tab-active-border']).toBe('none');
     expect(vars['--ai-tab-active-color']).toBe('var(--ai-subtheme-info-text, #075985)');

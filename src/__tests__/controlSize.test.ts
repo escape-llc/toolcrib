@@ -3,10 +3,10 @@ import { CONTROL_FONT_SIZE_VAR, resolveControlPadding } from '../theme/controlSi
 import { getTypographyVariables, defaultTypographyState } from '../theme/typography';
 
 describe('CONTROL_FONT_SIZE_VAR', () => {
-  it('references the typography engine\'s CSS variables, each with its own literal fallback', () => {
-    expect(CONTROL_FONT_SIZE_VAR.sm).toBe('var(--ai-control-font-size-sm, 0.75rem)');
-    expect(CONTROL_FONT_SIZE_VAR.md).toBe('var(--ai-control-font-size-md, 0.875rem)');
-    expect(CONTROL_FONT_SIZE_VAR.lg).toBe('var(--ai-control-font-size-lg, 1rem)');
+  it('references the typography engine\'s CSS variables, with no literal fallback (the registered variable is the single source)', () => {
+    expect(CONTROL_FONT_SIZE_VAR.sm).toBe('var(--ai-control-font-size-sm)');
+    expect(CONTROL_FONT_SIZE_VAR.md).toBe('var(--ai-control-font-size-md)');
+    expect(CONTROL_FONT_SIZE_VAR.lg).toBe('var(--ai-control-font-size-lg)');
   });
 
   it('fallbacks match what the typography engine actually emits at the default 16px master size', () => {

@@ -68,10 +68,10 @@ const SLICE_IDS = Object.keys(DEFAULT_SLICES);
 defaults.unmount();
 
 const harmony: HarmonyMode[] = ['monochromatic', 'analogous', 'split-complementary', 'triadic', 'tetradic'];
-const padding: PaddingMode[] = ['compact', 'normal', 'spacious'];
-const margin: MarginMode[] = ['compact', 'normal', 'spacious'];
-const radius: CornerRadiusMode[] = ['sharp', 'subtle', 'rounded', 'pill'];
-const shadow: ShadowMode[] = ['none', 'subtle', 'elevated', 'glass'];
+const padding: PaddingMode[] = ['none', 'xs', 'sm', 'md', 'lg', 'xl'];
+const margin: MarginMode[] = ['none', 'xs', 'sm', 'md', 'lg', 'xl'];
+const radius: CornerRadiusMode[] = ['none', 'xs', 'sm', 'md', 'lg', 'xl'];
+const shadow: ShadowMode[] = ['none', 'sm', 'md', 'lg'];
 
 const VALID_PARAMS = {
   baseColor: { h: 200, s: 50, v: 60 },
@@ -79,10 +79,10 @@ const VALID_PARAMS = {
   hueSpread: 30,
   darkenLightenFactor: 1.2,
   saturationFactor: 0.9,
-  paddingMode: 'normal',
-  marginMode: 'normal',
-  cornerRadiusMode: 'rounded',
-  shadowMode: 'subtle',
+  paddingMode: 'md',
+  marginMode: 'md',
+  cornerRadiusMode: 'md',
+  shadowMode: 'md',
   isDarkMode: false,
 } as Record<string, unknown>;
 const ENUM_KEYS = ['harmonyMode', 'paddingMode', 'marginMode', 'cornerRadiusMode', 'shadowMode'];
@@ -215,10 +215,10 @@ const SLICE_BAD = sliceMutations();
 const responsiveBad: Bad[] = [];
 for (const k of ['paddingMode', 'marginMode', 'cornerRadiusMode']) {
   const invalid: [string, unknown][] = [
-    ['missing base', { md: 'normal' }],
+    ['missing base', { md: 'md' }],
     ['bad base', { base: 'bogus' }],
-    ['bad tier value', { base: 'normal', sm: 'bogus' }],
-    ['non-string tier', { base: 'normal', xl: 3 }],
+    ['bad tier value', { base: 'md', sm: 'bogus' }],
+    ['non-string tier', { base: 'md', xl: 3 }],
     ['null base', { base: null }],
   ];
   for (const [what, v] of invalid) {
@@ -384,9 +384,9 @@ describe('T30/T31/T32 zod-validated snapshots (seed 20261204)', () => {
 
   it('(b) a valid ResponsiveModeConfig is accepted for the three *Mode fields', async () => {
     for (const [k, cfg] of [
-      ['paddingMode', { base: 'compact', sm: 'normal', md: 'spacious', lg: 'compact', xl: 'normal' }],
-      ['marginMode', { base: 'spacious' }],
-      ['cornerRadiusMode', { base: 'sharp', md: 'pill' }],
+      ['paddingMode', { base: 'xs', sm: 'md', md: 'xl', lg: 'xs', xl: 'md' }],
+      ['marginMode', { base: 'xl' }],
+      ['cornerRadiusMode', { base: 'none', md: 'xl' }],
     ] as const) {
       const snap = { schemaVersion: 1, parameters: { [k]: cfg } } as unknown as ThemeSnapshot;
       expect(isThemeSnapshotLike(snap), k).toBe(true);

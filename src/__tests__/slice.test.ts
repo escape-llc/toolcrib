@@ -16,19 +16,23 @@ describe('Modular Theme Slice Engine', () => {
     expect(registry.getAll().length).toBe(3);
 
     const vars = registry.computeAllVariables({
-      margin: 'compact',
-      padding: 'spacious',
-      shadow: 'elevated',
+      margin: 'xs',
+      padding: 'xl',
+      shadow: 'lg',
     }, { palette: generateHarmonyPalette(defaultParameters), isDarkMode: false });
 
-    expect(vars['--ai-margin-sm']).toBe('0.375rem');
-    expect(vars['--ai-padding-sm']).toBe('0.625rem 1rem');
-    expect(vars['--ai-shadow-sm']).toBe('0 0.125rem 0.375rem rgba(0, 0, 0, 0.12)');
+    // each slice is computed from its own mode: the step variable names the mode.
+    expect(vars['--ai-margin-sm']).toContain('var(--ai-scale-xs)');
+    expect(vars['--ai-padding-sm']).toContain('var(--ai-scale-xl)');
+    expect(vars['--ai-shadow-sm']).toContain('var(--ai-scale-lg)');
   });
 
   it('generates correct shadow elevation variables', () => {
-    const glassVars = getShadowVariables('glass');
-    expect(glassVars['--ai-shadow-md']).toContain('rgba(31, 38, 135');
+    const lg = getShadowVariables('lg');
+    const sm = getShadowVariables('sm');
+    expect(lg['--ai-shadow-md']).toContain('var(--ai-scale-lg)');
+    expect(sm['--ai-shadow-md']).toContain('var(--ai-scale-sm)');
+    expect(lg['--ai-shadow-md']).not.toBe(sm['--ai-shadow-md']);
   });
 
   it('generates flat (no shadow) variables for the "none" mode', () => {
@@ -44,7 +48,7 @@ describe('Modular Theme Slice Engine', () => {
     });
 
     it('resolves the concrete value for a given mode and size', () => {
-      expect(resolveShadow('elevated', 'sm')).toBe(getShadowVariables('elevated')['--ai-shadow-sm']);
+      expect(resolveShadow('lg', 'sm')).toBe(getShadowVariables('lg')['--ai-shadow-sm']);
     });
   });
 });

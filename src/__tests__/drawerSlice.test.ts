@@ -27,7 +27,7 @@ describe('DrawerThemeSlice Engine', () => {
     expect(vars['--ai-drawer-width']).toBe('50vw');
     expect(vars['--ai-drawer-backdrop-blur']).toBe('0.5rem');
     expect(vars['--ai-drawer-header-margin']).toBe('0.75rem 0.75rem 0.5rem 0.75rem');
-    expect(vars['--ai-drawer-header-border-radius']).toBe('var(--ai-radius-md, 0.375rem)');
+    expect(vars['--ai-drawer-header-border-radius']).toBe('var(--ai-radius-md)');
   });
 
   it('no longer owns an inset (the Viewport slice does)', () => {

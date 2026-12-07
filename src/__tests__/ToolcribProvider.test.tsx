@@ -50,15 +50,15 @@ describe('ToolcribProvider', () => {
 
   it('passes theme/toast props straight through to the underlying providers', () => {
     render(
-      <ToolcribProvider theme={{ initialParameters: { paddingMode: 'compact' } }} toast={{ defaultAnchor: 'bottom-left' }}>
+      <ToolcribProvider theme={{ initialParameters: { paddingMode: 'xs' } }} toast={{ defaultAnchor: 'bottom-left' }}>
         <div>content</div>
       </ToolcribProvider>
     );
 
-    // paddingMode: 'compact' resolves to a smaller --ai-padding-md than the
-    // 'normal' default -- confirms initialParameters actually reached the
+    // paddingMode: 'xs' resolves to a smaller --ai-padding-md than the
+    // 'md' default -- confirms initialParameters actually reached the
     // underlying ThemeProvider, not just that rendering didn't crash.
-    expect(document.documentElement.style.getPropertyValue('--ai-padding-md')).not.toBe('');
+    expect(document.documentElement.style.getPropertyValue('--ai-padding-md')).toContain('var(--ai-scale-xs)');
   });
 
   it('passes the strings prop straight through to the underlying LocaleProvider', () => {

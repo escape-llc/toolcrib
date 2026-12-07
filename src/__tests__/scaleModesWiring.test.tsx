@@ -10,7 +10,7 @@
  */
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, renderHook, screen, fireEvent, within, act, waitFor } from '@testing-library/react';
-import { type ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { ThemeProvider, useTheme, TOOLCRIB_RESPONSIVE_STYLE_ID, TOOLCRIB_SCALE_STYLE_ID, type ThemeContextType } from '../theme/themeContext';
 import { ThemeEditor } from '../components/ThemeEditor/ThemeEditor';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
@@ -50,7 +50,11 @@ afterEach(() => {
 
 let captured: ThemeContextType | undefined;
 function Probe() {
-  captured = useTheme();
+  const theme = useTheme();
+  // Captured in an effect (not during render) so the render stays pure.
+  useEffect(() => {
+    captured = theme;
+  });
   return null;
 }
 function Editor({ children }: { children?: ReactNode }) {
@@ -187,7 +191,6 @@ describe('legacy stored values fall back to md (ruling 2)', () => {
       act(() => { result.current.setShadowMode(step); });
       for (const [k, v] of Object.entries(getShadowVariables(step))) expect(rootVar(k), `shadow ${step} ${k}`).toBe(v);
     }
-    expect(rootVar('--ai-shadow-md')).toBe('none');
   });
 });
 

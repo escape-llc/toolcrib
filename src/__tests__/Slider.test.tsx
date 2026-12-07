@@ -10,6 +10,21 @@ describe('Slider Component', () => {
     expect(screen.getByRole('slider')).toHaveAttribute('aria-valuenow', '40');
   });
 
+  it('states its range in ARIA on the range input (WAI-ARIA slider: aria-valuemin / aria-valuemax)', () => {
+    render(<Slider name="inset" defaultValue={8} min={2} max={24} />);
+    const thumb = screen.getByRole('slider');
+    expect(thumb).toHaveAttribute('aria-valuemin', '2');
+    expect(thumb).toHaveAttribute('aria-valuemax', '24');
+    expect(thumb).toHaveAttribute('aria-valuenow', '8');
+  });
+
+  it('defaults the ARIA range to 0 and 100', () => {
+    render(<Slider name="volume" defaultValue={40} />);
+    const thumb = screen.getByRole('slider');
+    expect(thumb).toHaveAttribute('aria-valuemin', '0');
+    expect(thumb).toHaveAttribute('aria-valuemax', '100');
+  });
+
   it('getAriaValueText sets aria-valuetext on the thumb from the numeric value, and follows it as it moves', () => {
     render(<Slider name="inset" defaultValue={8} min={0} max={24} getAriaValueText={v => `${v / 4}rem`} />);
     const thumb = screen.getByRole('slider');
