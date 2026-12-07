@@ -1,0 +1,93 @@
+import { defaultParameters } from './defaultParameters';
+
+/**
+ * The unified size scale (issue #1204, campaign #1202). The ONLY place sizing
+ * numbers (step multipliers and per-domain base units) are authored; every
+ * component size resolves through `resolveSize` into a `calc()` over the CSS
+ * variables `scaleVariables` emits, so one `--ai-scale` knob resizes the lot.
+ * @barrelExport
+ */
+export type Size5 = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+/** @barrelExport */
+export type Size3 = 'sm' | 'md' | 'lg';
+/** @barrelExport */
+export type SizeNone = 'none';
+
+/** Five-step ladder, ascending. */
+export const SIZE5_STEPS: readonly Size5[] = ['xs', 'sm', 'md', 'lg', 'xl'];
+/** Three-step ladder, ascending; a subset of `SIZE5_STEPS`. */
+export const SIZE3_STEPS: readonly Size3[] = ['sm', 'md', 'lg'];
+
+/** Unitless multiplier per step. `md` is the identity step. */
+export const STEP_MULTIPLIERS: Record<Size5, number> = {
+  xs: 0.5,
+  sm: 0.75,
+  md: 1,
+  lg: 1.5,
+  xl: 2,
+};
+
+export const SCALE_DOMAINS = ['space', 'control', 'thickness', 'blur', 'alpha', 'radius'] as const;
+export type ScaleDomain = (typeof SCALE_DOMAINS)[number];
+
+/** One base unit per domain: rem for lengths, a unitless number for `alpha`. */
+export const SCALE_UNITS: Record<ScaleDomain, string> = {
+  space: '0.5rem',
+  control: '2rem',
+  thickness: '0.125rem',
+  blur: '0.5rem',
+  alpha: '0.5',
+  radius: '0.375rem',
+};
+
+/**
+ * Returns `value` when it is on `ladder` (or `'none'` when opted in), else `'md'`.
+ */
+export function normalizeSize(
+  value: unknown,
+  ladder: readonly string[],
+  opts?: { none?: boolean },
+): string {
+  if (typeof value !== 'string') return 'md';
+  if (value === 'none') return opts?.none === true ? 'none' : 'md';
+  return ladder.includes(value) ? value : 'md';
+}
+
+/**
+ * Resolves a domain and step to a CSS length/number expression over the scale
+ * variables. `'none'` is exactly `'0'`; an unknown step falls back to `md`.
+ * `alpha` ignores the global scale and is clamped to 1.
+ */
+export function resolveSize(domain: ScaleDomain, step: Size5 | SizeNone, factor = 1): string {
+  if (step === 'none') return '0';
+  const s = (SIZE5_STEPS as readonly string[]).includes(step) ? step : 'md';
+  if (domain === 'alpha') {
+    return `min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-${s}) * ${factor}))`;
+  }
+  return `calc(var(--ai-unit-${domain}) * var(--ai-scale) * var(--ai-scale-${s}) * ${factor})`;
+}
+
+/** The CSS custom properties for a given scale (default scale when missing or invalid). */
+export function scaleVariables(scale?: number): Record<string, string> {
+  const valid = typeof scale === 'number' && Number.isFinite(scale) && scale > 0;
+  const vars: Record<string, string> = {
+    '--ai-scale': String(valid ? scale : defaultParameters.scale),
+  };
+  for (const s of SIZE5_STEPS) vars[`--ai-scale-${s}`] = String(STEP_MULTIPLIERS[s]);
+  for (const d of SCALE_DOMAINS) vars[`--ai-unit-${d}`] = SCALE_UNITS[d];
+  return vars;
+}
+
+/**
+ * One `@property` rule per scale variable, `initial-value` equal to the default
+ * emission: the single fallback, so no component writes `var(--x, literal)`.
+ */
+export function scaleInitialValuesCSS(): string {
+  const vars = scaleVariables();
+  return Object.entries(vars)
+    .map(([name, value]) => {
+      const numeric = name === '--ai-scale' || name.startsWith('--ai-scale-') || name === '--ai-unit-alpha';
+      return `@property ${name} { syntax: '${numeric ? '<number>' : '<length>'}'; inherits: true; initial-value: ${value}; }`;
+    })
+    .join('\n');
+}

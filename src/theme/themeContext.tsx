@@ -46,6 +46,7 @@ import {
   TOOLCRIB_SCROLLBAR_CSS,
 } from './serverThemeCSS';
 import { ensureThemeSlicesRegistered } from './registerThemeSlices';
+import { scaleVariables, scaleInitialValuesCSS } from './scale';
 
 // useLayoutEffect where a DOM exists, useEffect under server rendering
 // (where neither runs, but useLayoutEffect warns) -- for the csp-nonce meta
@@ -77,6 +78,8 @@ export interface ThemeContextType {
   setMarginMode: (mode: MarginMode) => void;
   setCornerRadiusMode: (mode: CornerRadiusMode) => void;
   setShadowMode: (mode: ShadowMode) => void;
+  /** Sets the global size multiplier (`--ai-scale`); an invalid value (non-finite, <= 0) resolves to the default. */
+  setScale: (scale: number) => void;
   /**
    * Replaces the 28 separately-named `set<X>State` setters. Generic over
    * `id`, but not over `any`: `K` is inferred from the literal `id` passed
@@ -113,6 +116,9 @@ export const TOOLCRIB_THEME_TRANSITIONS_STYLE_ID = 'toolcrib-theme-transitions';
 
 /** @barrelExport */
 export const TOOLCRIB_SCROLLBAR_STYLE_ID = 'toolcrib-scrollbar';
+
+/** @barrelExport */
+export const TOOLCRIB_SCALE_STYLE_ID = 'toolcrib-scale';
 
 const ThemeContext = /* @__PURE__ */ createContext<ThemeContextType | undefined>(undefined);
 
@@ -248,7 +254,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
       shadow: parameters.shadowMode,
       ...sliceStates,
     }, { palette, isDarkMode: parameters.isDarkMode });
-    return { ...baseVars, ...sliceVars };
+    return { ...baseVars, ...sliceVars, ...scaleVariables(parameters.scale) };
   }, [palette, parameters, sliceStates, resolvedPaddingMode, resolvedMarginMode, resolvedCornerRadiusMode]);
 
   // Inject CSS variables into root document element
@@ -369,6 +375,13 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     injectGlobalStyle(TOOLCRIB_SCROLLBAR_STYLE_ID, TOOLCRIB_SCROLLBAR_CSS, targetDocument, nonce);
   }, [targetDocument, nonce]);
 
+  // The `@property` initial values for the scale variables (scale.ts): the
+  // single fallback, so a component reading one before the :root write has
+  // landed still resolves to the default scale.
+  useEffect(() => {
+    injectGlobalStyle(TOOLCRIB_SCALE_STYLE_ID, scaleInitialValuesCSS(), targetDocument, nonce);
+  }, [targetDocument, nonce]);
+
   // The sole injection point for the shared entrance/exit @keyframes
   // (Modal/Drawer/Popup/AlertDialog/TabStrip.Panel/Accordion) — see
   // animationKeyframes.ts's own doc comment for why this used to also run
@@ -399,6 +412,12 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
   const setMarginMode = (marginMode: MarginMode) => setParameters(p => ({ ...p, marginMode }));
   const setCornerRadiusMode = (cornerRadiusMode: CornerRadiusMode) => setParameters(p => ({ ...p, cornerRadiusMode }));
   const setShadowMode = (shadowMode: ShadowMode) => setParameters(p => ({ ...p, shadowMode }));
+  // A non-finite or non-positive value is ignored and resolves to the default.
+  const setScale = (scale: number) =>
+    setParameters(p => ({
+      ...p,
+      scale: Number.isFinite(scale) && scale > 0 ? scale : defaultParameters.scale,
+    }));
 
   // Immutable by construction -- both the outer object and the touched
   // slice's own value are replaced, never mutated in place. This matters
@@ -435,6 +454,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     setMarginMode,
     setCornerRadiusMode,
     setShadowMode,
+    setScale,
     setSliceState,
     toggleDarkMode,
     setDarkMode,

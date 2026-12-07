@@ -22,6 +22,7 @@ interface ThemeParameters {
   marginMode?: MarginMode | ResponsiveModeConfig<MarginMode>;
   cornerRadiusMode: CornerRadiusMode | ResponsiveModeConfig<CornerRadiusMode>;
   isDarkMode: boolean;
+  scale?: number;
 }
 ```
 
@@ -34,6 +35,7 @@ interface ThemeParameters {
 - **`marginMode`** — Spacing between sibling elements: 'compact' | 'normal' | 'spacious' (or a responsive per-breakpoint config).
 - **`cornerRadiusMode`** — Corner rounding: 'sharp' | 'subtle' | 'rounded' | 'pill' (or a responsive per-breakpoint config).
 - **`isDarkMode`** — Whether the generated palette targets a dark or light surface -- also gates which direction ensureWCAGContrast nudges text toward.
+- **`scale`** — Global size multiplier (--ai-scale, default 1) applied to every scale-resolved size; a missing, non-finite or non-positive value falls back to the default.
 
 `baseColor` is the only color you ever specify by hand — every other
 color in the generated palette (secondary, subthemes, text/border/bg

@@ -6,6 +6,7 @@ import {
 import { type ShadowMode } from './shadow';
 import { defaultParameters } from './defaultParameters';
 import { globalThemeSliceRegistry } from './slice';
+import { scaleVariables, scaleInitialValuesCSS } from './scale';
 import { type ToolcribSliceStateMap, type ToolcribSliceStates } from './sliceStateMap';
 import {
   type ResponsiveThemeInput,
@@ -54,6 +55,8 @@ export interface ServerThemeCSS {
   livingColorCSS: string;
   /** Render as `<style id={TOOLCRIB_SCROLLBAR_STYLE_ID}>`. */
   scrollbarCSS: string;
+  /** Render as `<style id={TOOLCRIB_SCALE_STYLE_ID}>`: the `@property` initial values for the scale variables. */
+  scaleCSS: string;
 }
 
 /**
@@ -282,7 +285,7 @@ export function computeServerThemeCSS(
     shadow: parameters.shadowMode,
     ...(sliceStates as ToolcribSliceStates),
   }, { palette, isDarkMode: parameters.isDarkMode });
-  const cssVariables = { ...baseVars, ...sliceVars };
+  const cssVariables = { ...baseVars, ...sliceVars, ...scaleVariables(parameters.scale) };
 
   // Same exclusion as the provider's own injection effect: a variable
   // family under responsive control lives in the @media-guarded stylesheet
@@ -304,5 +307,6 @@ export function computeServerThemeCSS(
     transitionsCSS: TOOLCRIB_THEME_TRANSITIONS_CSS,
     livingColorCSS: TOOLCRIB_LIVING_COLOR_CSS,
     scrollbarCSS: TOOLCRIB_SCROLLBAR_CSS,
+    scaleCSS: scaleInitialValuesCSS(),
   };
 }

@@ -18,6 +18,7 @@ export * from './theme/radius';
 export * from './theme/responsive';
 export * from './theme/safeAreaBoundary';
 export * from './theme/safeProps';
+export * from './theme/scale';
 export * from './theme/serverThemeCSS';
 export * from './theme/shadow';
 export * from './theme/slice';

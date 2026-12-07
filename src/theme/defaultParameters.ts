@@ -12,7 +12,7 @@ import { type ShadowMode } from './shadow';
 // ./serverThemeCSS) so the client component and the SSR function can never
 // drift out of sync with each other -- see computeServerThemeCSS's own doc
 // comment.
-export const defaultParameters: ThemeParameters & { shadowMode: ShadowMode } = {
+export const defaultParameters: ThemeParameters & { shadowMode: ShadowMode; scale: number } = {
   // Matches presetThemes.ts's 'tailwind' preset — Tailwind CSS's blue-500
   // (#3b82f6) converted to HSV, light mode. Not derived from that preset
   // programmatically (see presetThemes.ts's header comment: presets are
@@ -28,4 +28,5 @@ export const defaultParameters: ThemeParameters & { shadowMode: ShadowMode } = {
   cornerRadiusMode: 'rounded',
   shadowMode: 'subtle',
   isDarkMode: false,
+  scale: 1,
 };
