@@ -133,7 +133,7 @@ export const Pagination: React.FC<PaginationProps> = ({
           variant="outline"
           size={size}
           onClick={() => goToPage(currentPage - 1)}
-          disabled={currentPage === 1}
+          aria-disabled={currentPage === 1 ? true : undefined}
           aria-label={strings.previousPage}
           squareCorners={prevSquareCorners}
         >
@@ -163,7 +163,7 @@ export const Pagination: React.FC<PaginationProps> = ({
           variant="outline"
           size={size}
           onClick={() => goToPage(currentPage + 1)}
-          disabled={currentPage === totalPages}
+          aria-disabled={currentPage === totalPages ? true : undefined}
           aria-label={strings.nextPage}
           squareCorners={nextSquareCorners}
         >

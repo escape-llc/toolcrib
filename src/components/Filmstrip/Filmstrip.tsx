@@ -84,6 +84,11 @@ export const Filmstrip: React.FC<FilmstripProps> = ({
   useInjectInteractionStyles();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const { canScrollLeft, canScrollRight, scrollBy } = useScrollOverflow(scrollContainerRef, [items]);
+  // #1159: an arrow that holds keyboard focus when the strip reaches its end
+  // stays mounted (aria-disabled) so focus is not dropped to body; it
+  // unmounts once focus leaves. Mouse users never focus-hold, so see no change.
+  const [leftFocused, setLeftFocused] = useState(false);
+  const [rightFocused, setRightFocused] = useState(false);
   const itemRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
 
   const [internalActiveId, setInternalActiveId] = useState(defaultActiveId ?? items[0]?.id ?? '');
@@ -158,10 +163,13 @@ export const Filmstrip: React.FC<FilmstripProps> = ({
         ...vars,
       }}
     >
-      {canScrollLeft && (
+      {(canScrollLeft || leftFocused) && (
         <button
           type="button"
-          onClick={() => scrollBy(-180)}
+          onClick={() => { if (!canScrollLeft) return; scrollBy(-180); }}
+          onFocus={() => setLeftFocused(true)}
+          onBlur={() => setLeftFocused(false)}
+          aria-disabled={canScrollLeft ? undefined : true}
           aria-label={strings.scrollLeft}
           className="ai-btn"
           style={{
@@ -174,7 +182,8 @@ export const Filmstrip: React.FC<FilmstripProps> = ({
             background: 'var(--ai-bg-surface, #ffffff)',
             border: '0.0625rem solid var(--ai-border, #d1d5db)',
             color: 'var(--ai-text-primary, #111827)',
-            cursor: 'pointer',
+            cursor: canScrollLeft ? 'pointer' : 'not-allowed',
+            opacity: canScrollLeft ? 1 : 0.4,
             fontSize: '0.75rem',
             boxShadow: 'var(--ai-shadow-sm, 0 0.0625rem 0.125rem rgba(0,0,0,0.05))',
             flexShrink: 0,
@@ -251,10 +260,13 @@ export const Filmstrip: React.FC<FilmstripProps> = ({
         })}
       </div>
 
-      {canScrollRight && (
+      {(canScrollRight || rightFocused) && (
         <button
           type="button"
-          onClick={() => scrollBy(180)}
+          onClick={() => { if (!canScrollRight) return; scrollBy(180); }}
+          onFocus={() => setRightFocused(true)}
+          onBlur={() => setRightFocused(false)}
+          aria-disabled={canScrollRight ? undefined : true}
           aria-label={strings.scrollRight}
           className="ai-btn"
           style={{
@@ -267,7 +279,8 @@ export const Filmstrip: React.FC<FilmstripProps> = ({
             background: 'var(--ai-bg-surface, #ffffff)',
             border: '0.0625rem solid var(--ai-border, #d1d5db)',
             color: 'var(--ai-text-primary, #111827)',
-            cursor: 'pointer',
+            cursor: canScrollRight ? 'pointer' : 'not-allowed',
+            opacity: canScrollRight ? 1 : 0.4,
             fontSize: '0.75rem',
             boxShadow: 'var(--ai-shadow-sm, 0 0.0625rem 0.125rem rgba(0,0,0,0.05))',
             flexShrink: 0,

@@ -379,8 +379,13 @@ export const Button = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwar
   squareCorners,
   disabled,
   overrides,
+  onClick,
   ...props
 }, ref) => {
+  // #1159: aria-disabled keeps the button focusable (a `disabled` button
+  // drops focus) but inert and dimmed exactly like `disabled`.
+  const ariaDisabled = props['aria-disabled'] === true || props['aria-disabled'] === 'true';
+  const inert = !!disabled || ariaDisabled;
   const startIcon = icon || leadingIcon;
   const subtheme = useResolvedSubtheme(instanceSubtheme);
   const subthemeColors = subtheme ? resolveSubtheme(subtheme) : undefined;
@@ -463,6 +468,7 @@ export const Button = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwar
       ref={ref}
       className="ai-btn"
       disabled={disabled}
+      onClick={ariaDisabled ? undefined : onClick}
       style={{
         display: 'inline-flex',
         alignItems: 'center',
@@ -473,8 +479,8 @@ export const Button = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwar
         borderTopRightRadius: cornerOverrides.borderTopRightRadius ?? currentRadius,
         borderBottomLeftRadius: cornerOverrides.borderBottomLeftRadius ?? currentRadius,
         borderBottomRightRadius: cornerOverrides.borderBottomRightRadius ?? currentRadius,
-        cursor: disabled ? 'not-allowed' : 'pointer',
-        opacity: disabled ? 0.6 : 1,
+        cursor: inert ? 'not-allowed' : 'pointer',
+        opacity: inert ? 0.6 : 1,
         // No inline transition -- .ai-btn's own shared rule
         // (interactionStyles.ts) already covers background-color,
         // border-color, border-radius, and transform, and is !important,

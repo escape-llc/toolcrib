@@ -115,7 +115,7 @@ export function injectInteractionStyles(targetDocument?: Document, nonce?: strin
     `
     /* :hover — !important because every .ai-btn/.ai-tab-trigger instance
        sets its own inline \`background\` for its normal appearance. */
-    .ai-btn:hover:not(:disabled) {
+    .ai-btn:hover:not(:disabled):not([aria-disabled="true"]) {
       background: color-mix(in srgb, currentColor var(--ai-button-hover-amount, 12%), var(--ai-btn-bg, transparent)) !important;
     }
     .ai-tab-trigger:hover:not(:disabled) {
@@ -198,7 +198,7 @@ export function injectInteractionStyles(targetDocument?: Document, nonce?: strin
        rule above already guarantees \`transform\` is in the winning
        transition-property list (issue #411), so the press-scale this sets
        actually animates instead of snapping. */
-    .ai-btn:active:not(:disabled) {
+    .ai-btn:active:not(:disabled):not([aria-disabled="true"]) {
       transform: var(--ai-active-transform, scale(0.98));
     }
     .ai-tab-trigger:active:not(:disabled) {

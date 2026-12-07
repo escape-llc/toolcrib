@@ -269,8 +269,8 @@ export const Carousel: React.FC<CarouselProps> = ({
 
       <button
           type="button"
-          disabled={!canScrollPrev}
-          onClick={() => emblaApi?.scrollPrev()}
+          aria-disabled={canScrollPrev ? undefined : true}
+          onClick={() => { if (canScrollPrev) emblaApi?.scrollPrev(); }}
           aria-label={strings.previousSlide}
           className="ai-btn"
           style={{
@@ -299,8 +299,8 @@ export const Carousel: React.FC<CarouselProps> = ({
 
       <button
           type="button"
-          disabled={!canScrollNext}
-          onClick={() => emblaApi?.scrollNext()}
+          aria-disabled={canScrollNext ? undefined : true}
+          onClick={() => { if (canScrollNext) emblaApi?.scrollNext(); }}
           aria-label={strings.nextSlide}
           className="ai-btn"
           style={{
