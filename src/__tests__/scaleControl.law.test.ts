@@ -121,12 +121,43 @@ describe('ruling 1: each exported type is the ladder (type-level, checked by tsc
   });
 });
 
-describe('ruling 1: default is the mapped step of the current default', () => {
+describe('arbiter ruling 3: default rendering does not change (default step = old default value, exact where representable)', () => {
   for (const f of PLAIN) {
     it(`${f.slice}.${f.key} defaults to '${f.def}'`, () => {
       expect((sliceOf(f.slice).defaultState as Record<string, unknown>)[f.key]).toBe(f.def);
     });
   }
+
+  const target = (f: ControlField) => ({ ...f.old, ...f.oldDefault });
+  for (const f of PLAIN.filter((x) => x.defaultExact)) {
+    it(`${f.name}: the default state at scale 1 equals the OLD DEFAULT value exactly`, () => {
+      const s = sliceOf(f.slice);
+      const vars = s.getCSSVariables(s.defaultState) as Record<string, string>;
+      for (const [name, tokens] of Object.entries(target(f))) {
+        const got = evalVar(f, vars, name, 1);
+        expect(got, name).toHaveLength(tokens.length);
+        got.forEach((n, i) => expect(n, `${name}[${i}]`).toBeCloseTo(tokens[i], 9));
+      }
+    });
+  }
+
+  for (const f of PLAIN.filter((x) => !x.defaultExact)) {
+    it(`${f.name}: documented drift, the old default is not on the ladder, so the mapped step '${f.def}' is the default`, () => {
+      for (const [name, tokens] of Object.entries(target(f))) {
+        for (const step of validValues(f)) {
+          evalVar(f, varsFor(f, step), name, 1).forEach((n, i) => expect(n, `${step} ${name}`).not.toBeCloseTo(tokens[i], 9));
+        }
+      }
+    });
+  }
+
+  it('the documented exceptions are exactly UIGroupOverlap', () => {
+    expect(PLAIN.filter((f) => !f.defaultExact).map((f) => f.name)).toEqual(['UIGroupOverlap']);
+  });
+
+  it('where the old default was thin (0.0625rem) on a Size5 thickness field, the default is xs', () => {
+    expect(PLAIN.filter((f) => f.oldDefault && f.defaultExact).map((f) => `${f.name}=${f.def}`).sort()).toEqual(['InputBorderWidth=xs', 'SeparatorThickness=xs']);
+  });
 });
 
 describe('ruling 1: md at scale 1 equals the pre-change normal/md value exactly', () => {

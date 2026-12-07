@@ -31,12 +31,19 @@ export interface ControlField extends SpacingField {
   base?: Record<string, unknown>;
   /** Variables that are derived from other variables of the same slice (no direct unit citation required). */
   derived?: string[];
+  /** Pre-change value of the field's OLD DEFAULT (when that differs from the md/normal value in `old`). */
+  oldDefault?: Record<string, number[]>;
+  /**
+   * The default step reproduces the old default value exactly at scale 1 (arbiter ruling on #1210).
+   * `false` is a documented drift: the old default is not representable on the ladder.
+   */
+  defaultExact: boolean;
 }
 
 const row = (
   name: string, typeName: string, slice: string, key: string, ladder: 'S5' | 'S3', none: boolean, def: string,
   domain: ControlDomain | null, old: Record<string, number[]>, extra: Partial<ControlField> = {},
-): ControlField => ({ name, typeName, slice, key, ladder, none, def, domain, old, ...extra });
+): ControlField => ({ name, typeName, slice, key, ladder, none, def, domain, old, defaultExact: true, ...extra });
 
 const SLIDER_SIZE = '--ai-slider-thumb-size';
 
@@ -76,12 +83,20 @@ export const FIELDS: ControlField[] = [
     '--ai-text-size-xs': [0.75], '--ai-text-size-sm': [0.8125], '--ai-text-size-md': [0.875], '--ai-text-size-lg': [1], '--ai-text-size-xl': [1.125],
   }),
   // thickness domain
-  row('InputBorderWidth', 'InputBorderWidth', 'input', 'borderWidth', 'S5', true, 'sm', 'thickness', { '--ai-input-border-width': [0.125] }),
-  row('SeparatorThickness', 'SeparatorThickness', 'separator', 'thickness', 'S5', true, 'sm', 'thickness', { '--ai-separator-thickness': [0.125] }),
+  // old default `thin` = 0.0625rem = 0.5 x md(0.125rem) = the xs step, so the default is xs (exact)
+  row('InputBorderWidth', 'InputBorderWidth', 'input', 'borderWidth', 'S5', true, 'xs', 'thickness', { '--ai-input-border-width': [0.125] }, {
+    oldDefault: { '--ai-input-border-width': [0.0625] },
+  }),
+  row('SeparatorThickness', 'SeparatorThickness', 'separator', 'thickness', 'S5', true, 'xs', 'thickness', { '--ai-separator-thickness': [0.125] }, {
+    oldDefault: { '--ai-separator-thickness': [0.0625] },
+  }),
   row('SliderTrackHeight', 'SliderTrackHeight', 'slider', 'trackHeight', 'S3', false, 'md', 'thickness', { '--ai-slider-track-height': [0.375] }),
   row('ScrollbarWidth', 'ScrollbarWidth', 'scrollArea', 'thumbWidth', 'S3', false, 'md', 'thickness', { '--ai-scrollarea-thumb-size': [0.5] }),
   // an overlap is a negative margin
-  row('UIGroupOverlap', 'UIGroupOverlap', 'uigroup', 'overlap', 'S3', true, 'sm', 'thickness', { '--ai-uigroup-overlap': [-0.125] }),
+  // KNOWN DRIFT: old default `thin` = -0.0625rem would be xs, which Size3 lacks; the mapped step sm (-0.09375rem) is the default
+  row('UIGroupOverlap', 'UIGroupOverlap', 'uigroup', 'overlap', 'S3', true, 'sm', 'thickness', { '--ai-uigroup-overlap': [-0.125] }, {
+    oldDefault: { '--ai-uigroup-overlap': [-0.0625] }, defaultExact: false,
+  }),
 ];
 
 /** Pre-change TextScale `compact`/`large` factors (the issue maps compact=sm, large=lg) applied to the md ramp. */
