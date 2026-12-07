@@ -1,0 +1,28 @@
+# Toolcrib
+
+Toolcrib is vendored in `./toolcrib/` and imported only as `import { Card, aiBus } from '#toolcrib';` (never `'toolcrib'`, never a relative path). Read the matching topic file below before touching that area; do not guess a prop, event or variable name.
+
+## Non-negotiables
+
+- Wrap the app root in `<ToolcribProvider>` once.
+- No `style` or `className` on toolcrib components; stay in theme (props, then `overrides`, then `<StyleDomainProvider>`, then themed primitives such as `<Block>`).
+- Cross-tree actions go through `aiBus`/`useAIEvent`; overlays are managed by `<Modal>`/`<Drawer>`/`<Popup>`, not your own `useState`.
+- Forms are a Zod schema on `<Form>`; controls bind through `<FormField>`.
+- All units are `rem`; colours are `var(--ai-*)` variables, never literals.
+- Run `npm run lint` before calling a change done.
+
+## Do not generate
+
+{{#each antiPatterns}}
+- {{this}}
+{{/each}}
+
+## Read before
+
+All paths are under `./toolcrib/ai-docs/`: topic files in `ai-docs/core/`, per-category prop detail in `ai-docs/manifest/<{{categorySlugs}}>.json`.
+
+{{#each topics}}
+- `core/{{slug}}.md`: {{title}}
+{{/each}}
+- `AUDIT_APP.md`: audit an existing app against the rows above.
+- `toolcrib-mcp` (`list_components`, `get_component`, `search_components`): prefer these tools over reading the manifest when they are available.

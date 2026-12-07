@@ -1,0 +1,51 @@
+## 10. Per-Instance Overrides & Style Domains
+
+A component with theme-controlled visual axes exposes them through an `overrides` prop instead of `style` — a typed, sparse patch applied only to that one instance, layered on top of (never replacing) the global Theme Editor state:
+
+```tsx
+<Card overrides={{ padding: 'compact', headerStyle: 'subtle-bg' }}>
+  <Card.Header>Compact Card</Card.Header>
+  <Card.Content>Only this Card gets these values — every other Card, and the
+  global Theme Editor's Card slice, is untouched.</Card.Content>
+</Card>
+```
+
+Not every component has an `overrides` prop — only ones with a registered theme slice (Card, TabStrip, Accordion, Tooltip, DataTable) or explicit theme-controlled fields (Button's `subtheme`). A component with nothing theme-controlled beyond structural props (children, callbacks, `id`) simply has none to expose.
+
+**Subtheme** (`'error' | 'success' | 'warning' | 'info'`) resolves the same way wherever a component supports it: `overrides.subtheme` (or `subtheme` directly on components like `Button` that don't have a full `overrides` object) wins if set; otherwise it falls back to the nearest ancestor `<StyleDomainProvider>`:
+
+```tsx
+import { StyleDomainProvider } from '#toolcrib';
+
+<StyleDomainProvider subtheme="error">
+  {/* Every subtheme-aware component in here defaults to the error
+      treatment without setting subtheme itself — e.g. a validation
+      section you want visually flagged as a whole. */}
+  <Card>
+    <Card.Header>Validation Failed</Card.Header>
+    <Card.Content>...</Card.Content>
+  </Card>
+</StyleDomainProvider>
+```
+
+This is Context-based on purpose, not CSS-variable inheritance — `<Modal>`, `<Popup>`, and `<Drawer>` all render their content through a portal elsewhere in the DOM, and `<StyleDomainProvider>` still reaches them correctly because it follows the component tree, not DOM position.
+
+If neither `overrides` nor a style domain covers what you need on a specific component, that's a real, intentional boundary on that component — the toolkit trades some flexibility for keeping visual decisions theme-driven and AI-legible. Work down principle 7's ladder (§3) before leaving the theme: a themed primitive (`<Block>`, `<Text>`, `<VStack>`/`<HStack>`/`<Grid>`) or a theme-level change usually covers it. A raw `<div>`/`<span>` with `style` is the last resort, not a shortcut — and its `style` still reads the theme's CSS variables (§8) rather than hardcoding values, so it keeps following the Theme Editor, dark mode and subthemes like everything around it.
+
+**Hosted under a custom title bar or with safe areas.** An app that draws its own title bar (Electron or a PWA with Window Controls Overlay) or runs under a notch/home bar (`viewport-fit=cover`) must keep every portaled element out of that strip. Don't position around it by hand: set the **Viewport** theme setting (`viewport` slice: `mode` plus `top`/`right`/`bottom`/`left` in rem). `auto` (the default) follows `env(titlebar-area-height)` and `env(safe-area-inset-*)` and treats the rem values as a minimum, so `auto` with `top: 2.5` also covers a macOS window with inset traffic lights, where no `env()` value exists; `manual` uses only the rem values (a fully custom frame); `none` disables it. Modal, AlertDialog, Drawer and the Toast viewport (and their backdrops) stay inside the insets, and anchored popups (Select, Combobox, menus, Tooltip, HoverCard, Popup, DatePicker) flip or shift inside them. App code that needs to know where its shell starts calls `useViewportInsets()` (`{ top, right, bottom, left }` in px, live).
+
+### Extending toolcrib (new components and infrastructure)
+
+Your `./toolcrib/` copy is part of your app, and you can add to it. Follow these rules so your additions stay visible to `toolcrib merge` and `toolcrib export-patches`, can be kept across updates, and can be offered upstream.
+
+- A new reusable component goes in `./toolcrib/components/<Name>/`, not in your app's own source. Export it from `toolcrib/index.ts` so it imports through `#toolcrib` like the shipped components.
+- New infrastructure (a hook, observer, or theme utility) goes in `./toolcrib/observer/`, `./toolcrib/theme/`, or `./toolcrib/eventBus/` the same way. Tag one exported declaration in the file with `/** @barrelExport */`.
+- Inside `./toolcrib/`, import sibling toolkit files by relative path. Never import `#toolcrib` from toolkit code. That is a self-import through the barrel.
+- A new component's event channels go in the `AIEventMap` interface in `toolcrib/eventBus/eventBus.ts`, named `<name>:<event>`, where `<name>` is the component name in lowercase (for example `splitter:split_changed`). App-only events use a different prefix from any component.
+- A themable component meant to go upstream gets a `ThemeSlice` file next to it, registered in `toolcrib/theme/registerThemeSlices.ts`. Its Theme Editor control goes in `toolcrib/components/ThemeEditor/sliceEditorControls.tsx`, keyed by the slice's `id`, not inline in the slice file. A slice that only your app uses stays in your app code (see "App-specific slices" in the Theme Slices section).
+- Follow the same rules as the shipped components:
+  - Put `@manifest` and `@manifestCategory` JSDoc on the component declaration.
+  - Build props on `StyleFree<...>` or `StyleFreeAttributes<T>`. No `style` or `className`.
+  - Make `'use client'` the first line of any file that uses hooks, context, a class component, or browser APIs.
+  - Use `isDevBuild()` for dev-only branches. Never read `process.env` or `import.meta.env` directly.
+- To offer changes upstream, run `toolcrib export-patches`, fill in each SUMMARY.md's `intent:` lines, then run `toolcrib export-patches --post`.

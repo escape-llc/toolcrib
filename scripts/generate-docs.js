@@ -107,6 +107,18 @@ const CORE_MD_PATH = path.join(ROOT, 'ai-docs', 'CORE.md');
 const EXAMPLES_TEMPLATE_DIR = path.join(ROOT, 'ai-docs', 'templates', 'examples');
 const EXAMPLES_OUTPUT_DIR = path.join(ROOT, 'ai-docs', 'examples');
 
+const CORE_TOPICS_OUTPUT_DIR = path.join(ROOT, 'ai-docs', 'core');
+const BLOCKS_TEMPLATE_DIR = path.join(ROOT, 'ai-docs', 'templates', 'blocks');
+const BLOCKS_OUTPUT_DIR = path.join(ROOT, 'ai-docs', 'blocks');
+// blocks/core.md sits in every session's context, so it is held to a budget
+// like the llms files; the other two are one-line pointers.
+const CORE_BLOCK_SIZE_BUDGET_BYTES = 6 * 1024;
+const BLOCK_TEMPLATES = [
+  { file: 'core.md.hbs', sizeBudgetBytes: CORE_BLOCK_SIZE_BUDGET_BYTES },
+  { file: 'new-app.md.hbs' },
+  { file: 'refactor-app.md.hbs' },
+];
+
 const LLMS_TXT_TEMPLATE_PATH = path.join(ROOT, 'ai-docs', 'templates', 'llms-txt.hbs');
 const LLMS_TXT_PATH = path.join(ROOT, 'llms.txt');
 const LLMS_FULL_TXT_PATH = path.join(ROOT, 'llms-full.txt');
@@ -276,6 +288,80 @@ function assembleAntiPatternRows() {
   // generated list in this file.
   const statics = STATIC_ANTI_PATTERNS.map((r) => ({ ...r, detect: renderDetect(r.detect, LINT_RULE_NAMES) }));
   return [...statics, ...generated];
+}
+
+// -------------------------------------------------------------------------
+// ai-docs/core/<slug>.md and ai-docs/blocks/*.md (#1001)
+//
+// The managed block `toolcrib init`/`merge` writes into a consumer's
+// AGENTS.md is a small generated index (blocks/core.md), not the whole of
+// CORE.md. CORE.md itself is split, at its own `## ` headings, into one topic
+// file per section so the detail stays one read away.
+// -------------------------------------------------------------------------
+
+// Topic-file slug per CORE_SECTIONS key. Generation fails if the render's
+// section count and this map disagree (see splitCoreSections).
+const CORE_TOPIC_SLUGS = {
+  'root-setup': 'root-setup',
+  'recommended-packages': 'packages',
+  'core-principles': 'principles',
+  'anti-patterns': 'anti-patterns',
+  'component-reference': 'components',
+  'layout-auto': 'layout-auto',
+  'z-index': 'z-index',
+  'theme-system': 'theme-vars',
+  'theme-slices': 'theme-slices',
+  'overrides-style-domains': 'overrides',
+  'event-bus': 'event-bus',
+};
+
+/** Split the rendered CORE.md at its `## ` headings into topic sections (the preamble is not one). */
+function splitCoreSections(coreMdContent) {
+  const sections = [];
+  for (const line of coreMdContent.split('\n')) {
+    if (line.startsWith('## ')) sections.push([line]);
+    else if (sections.length > 0) sections[sections.length - 1].push(line);
+  }
+  if (sections.length !== CORE_SECTIONS.length) {
+    throw new Error(
+      `generate-docs.js: CORE.md renders ${sections.length} '## ' sections but CORE_SECTIONS lists ${CORE_SECTIONS.length} -- keep them in sync.`
+    );
+  }
+  return sections.map((lines, i) => {
+    const key = CORE_SECTIONS[i];
+    const heading = lines[0];
+    return {
+      slug: CORE_TOPIC_SLUGS[key],
+      // "## 4. ⛔ Anti-Patterns" -> "Anti-Patterns"
+      title: heading.replace(/^##\s+\d+\.\s+[^\w`]*/, '').trim(),
+      // Drop the trailing section divider; the file is just the section.
+      content: lines.join('\n').replace(/\s*\n---\s*$/, '').trim() + '\n',
+    };
+  });
+}
+
+/**
+ * An anti-pattern row's Avoid text cut to its first clause, backticks stripped.
+ * A cut inside brackets ("(hex, rgb)") leaves them open, so the closers are
+ * appended back rather than shown as a dangling "(hex".
+ */
+function firstClause(avoid) {
+  const clause = avoid.split(/,| or |: /)[0].replace(/`/g, '').trim();
+  const closers = { '(': ')', '{': '}', '[': ']' };
+  const open = [];
+  for (const ch of clause) {
+    if (closers[ch]) open.push(closers[ch]);
+    else if (open.length > 0 && ch === open[open.length - 1]) open.pop();
+  }
+  return clause + open.reverse().join('');
+}
+
+function assembleCoreBlockData(sections) {
+  return {
+    antiPatterns: assembleAntiPatternRows().map((r) => firstClause(r.avoid)),
+    topics: sections.map(({ slug, title }) => ({ slug, title })),
+    categorySlugs: VALID_CATEGORIES.map((c) => CATEGORY_SLUGS[c]).join('|'),
+  };
 }
 
 function assembleComponentsByCategory() {
@@ -552,8 +638,22 @@ function main() {
 
   const coreMdContent = renderTemplate(TEMPLATE_PATH, assembleTemplateData());
 
+  const coreSections = splitCoreSections(coreMdContent);
+  const blockData = assembleCoreBlockData(coreSections);
+
   const targets = [
     { filePath: CORE_MD_PATH, content: coreMdContent, label: 'ai-docs/CORE.md' },
+    ...coreSections.map(({ slug, content }) => ({
+      filePath: path.join(CORE_TOPICS_OUTPUT_DIR, `${slug}.md`),
+      content,
+      label: `ai-docs/core/${slug}.md`,
+    })),
+    ...BLOCK_TEMPLATES.map(({ file, sizeBudgetBytes }) => ({
+      filePath: path.join(BLOCKS_OUTPUT_DIR, file.replace(/\.hbs$/, '')),
+      content: renderTemplate(path.join(BLOCKS_TEMPLATE_DIR, file), blockData),
+      label: `ai-docs/blocks/${file.replace(/\.hbs$/, '')}`,
+      sizeBudgetBytes,
+    })),
     {
       filePath: AUDIT_APP_PATH,
       content: renderTemplate(AUDIT_APP_TEMPLATE_PATH, { antiPatternRows: assembleAntiPatternRows() }),
@@ -604,11 +704,11 @@ function main() {
     .filter((t) => t.actualBytes > t.budgetBytes);
 
   if (mode === 'write') {
-    fs.mkdirSync(EXAMPLES_OUTPUT_DIR, { recursive: true });
+    for (const dir of [EXAMPLES_OUTPUT_DIR, CORE_TOPICS_OUTPUT_DIR, BLOCKS_OUTPUT_DIR]) fs.mkdirSync(dir, { recursive: true });
     for (const target of targets) {
       fs.writeFileSync(target.filePath, target.content);
     }
-    console.log(`Wrote ${targets.length} doc file(s): ai-docs/CORE.md + llms.txt + llms-full.txt + ${EXAMPLE_TEMPLATES.length} example(s) under ai-docs/examples/.`);
+    console.log(`Wrote ${targets.length} doc file(s): ai-docs/CORE.md + llms.txt + llms-full.txt + ${EXAMPLE_TEMPLATES.length} example(s) under ai-docs/examples/ + ${coreSections.length} topic(s) under ai-docs/core/ + ${BLOCK_TEMPLATES.length} block(s) under ai-docs/blocks/.`);
     // Warned, not failed -- --write's job is to write; --check (below) is
     // the real CI gate on size the same way it already is on drift.
     for (const t of oversized) {
@@ -641,7 +741,7 @@ function main() {
 
   if (drifted.length === 0) {
     if (oversized.length === 0) {
-      console.log('ai-docs/CORE.md, llms.txt, llms-full.txt, and ai-docs/examples/ all match the templates + source exactly.');
+      console.log('ai-docs/CORE.md, ai-docs/core/, ai-docs/blocks/, llms.txt, llms-full.txt, and ai-docs/examples/ all match the templates + source exactly.');
     }
     return;
   }
