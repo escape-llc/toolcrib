@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getTableVariables, DataTableThemeSlice, DENSITY_ROW_HEIGHT_PX, type TableDensity } from '../components/DataTable/DataTableSlice';
+import { getTableVariables, DataTableThemeSlice, DENSITY_ROW_HEIGHT_PX, DENSITY_HEADER_HEIGHT_PX, DENSITY_SELECTION_HEADER_PADDING_V_PX, type TableDensity } from '../components/DataTable/DataTableSlice';
 import { SIZE5_STEPS, scaleVariables } from '../theme/scale';
 import { evalCss } from './testUtils/cssCalc';
 
@@ -59,6 +59,13 @@ describe('DataTable Theme Slice Engine', () => {
     expect(DENSITY_ROW_HEIGHT_PX.md).toBe(44);
     const seq = SIZE5_STEPS.map((s) => DENSITY_ROW_HEIGHT_PX[s]);
     for (let i = 1; i < seq.length; i++) expect(seq[i]).toBeGreaterThan(seq[i - 1]);
+  });
+
+  // md keeps main's real header: 45px estimate (21px line + 2 x 12px) and the
+  // 12px selection-column header padding that renders the 42.5px header row.
+  it('md header height is 45px and its selection-column vertical padding is 12px, as on main', () => {
+    expect(DENSITY_HEADER_HEIGHT_PX.md).toBe(45);
+    expect(DENSITY_SELECTION_HEADER_PADDING_V_PX.md).toBe(12);
   });
 
   // Direct regression for the Gemini-caught clipping bug: proves the

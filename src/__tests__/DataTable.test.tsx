@@ -161,20 +161,21 @@ describe('DataTable Virtualized Component', () => {
     // convenience -- worth asserting directly regardless.
     it('falls back to Math.floor((AUTO_HEIGHT_FALLBACK_PX - headerHeight) / itemHeight) before any real measurement arrives', () => {
       // Default itemHeight (md density) is 44; md's own header
-      // height (DENSITY_HEADER_HEIGHT_PX.md) is 37 (21px text line plus
-      // 2 x the 0.5rem header padding the slice really emits) -- the sticky
+      // height (DENSITY_HEADER_HEIGHT_PX.md) is 45 (21px text line plus
+      // 2 x the 12px selection-column header padding that really sizes the
+      // header row, 42.5px rendered on main too) -- the sticky
       // <thead> is a normal-flow child of the same measured box, so its
       // own space has to come out of the total before dividing by
       // itemHeight, or the page overcounts by one whole row (a real,
       // previously-shipped bug: a live scrollbar despite "Auto" claiming
       // an exact fit -- see DENSITY_HEADER_HEIGHT_PX's own comment).
-      // Math.floor((350 - 37) / 44) = 7.
+      // Math.floor((350 - 45) / 44) = 6.
       render(<DataTable data={testData} columns={testColumns} defaultPageSize="auto" />);
-      expect(screen.getByText('Showing 1 to 7 of 50 entries')).toBeInTheDocument();
+      expect(screen.getByText('Showing 1 to 6 of 50 entries')).toBeInTheDocument();
     });
 
     it('respects an explicit itemHeight in the same fallback computation', () => {
-      // Math.floor((350 - 37) / 35) = 8.
+      // Math.floor((350 - 45) / 35) = 8.
       render(<DataTable data={testData} columns={testColumns} defaultPageSize="auto" itemHeight={35} />);
       expect(screen.getByText('Showing 1 to 8 of 50 entries')).toBeInTheDocument();
     });
@@ -192,11 +193,11 @@ describe('DataTable Virtualized Component', () => {
   describe('page-size dropdown "Auto" option (issue #419)', () => {
     it('defaults to "auto" when defaultPageSize is omitted entirely', () => {
       // Math.floor((AUTO_HEIGHT_FALLBACK_PX - headerHeight) / itemHeight) =
-      // Math.floor((350 - 37) / 44) = 7, same fallback computation as the
+      // Math.floor((350 - 45) / 44) = 6, same fallback computation as the
       // describe block above -- proving the *default* (no defaultPageSize
       // prop at all) is now 'auto', not the old fixed 10.
       render(<DataTable data={testData} columns={testColumns} />);
-      expect(screen.getByText('Showing 1 to 7 of 50 entries')).toBeInTheDocument();
+      expect(screen.getByText('Showing 1 to 6 of 50 entries')).toBeInTheDocument();
       expect((screen.getByLabelText('Rows per page') as HTMLSelectElement).value).toBe('auto');
     });
 
@@ -206,8 +207,8 @@ describe('DataTable Virtualized Component', () => {
       expect(screen.getByText('Showing 11 to 20 of 50 entries')).toBeInTheDocument();
 
       fireEvent.change(screen.getByLabelText('Rows per page'), { target: { value: 'auto' } });
-      // Back to page 1, now sized via the auto fallback computation (7 rows).
-      expect(screen.getByText('Showing 1 to 7 of 50 entries')).toBeInTheDocument();
+      // Back to page 1, now sized via the auto fallback computation (6 rows).
+      expect(screen.getByText('Showing 1 to 6 of 50 entries')).toBeInTheDocument();
       expect((screen.getByLabelText('Rows per page') as HTMLSelectElement).value).toBe('auto');
     });
 
@@ -230,7 +231,7 @@ describe('DataTable Virtualized Component', () => {
 
       fireEvent.change(screen.getByLabelText('Rows per page'), { target: { value: 'auto' } });
 
-      expect(handler).toHaveBeenCalledWith(expect.objectContaining({ pageSize: 7 }));
+      expect(handler).toHaveBeenCalledWith(expect.objectContaining({ pageSize: 6 }));
       unsub();
     });
   });
