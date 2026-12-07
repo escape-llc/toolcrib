@@ -72,7 +72,8 @@ describe('ThemeEditor', () => {
     // it. Checking the displayed label matches this suite's own existing
     // convention for this component (see PrimitivesSubsystem.test.tsx's
     // "renders Select component with its options").
-    expect(screen.getByText('Normal (1.25rem 1.5rem)')).toBeInTheDocument();
+    // Card padding is a ladder step now (#1208); its default is the old normal, md.
+    expect(screen.getByText('md')).toBeInTheDocument();
     expect(screen.getByText('Bordered (Bottom Border)')).toBeInTheDocument();
     // Different structural branch from the default-open scan above: a
     // second, non-default top-level category plus a nested section

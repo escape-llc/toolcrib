@@ -27,7 +27,7 @@ export function fieldGroupStyle(size: ControlSize, cornerOverrides: React.CSSPro
     display: 'flex',
     alignItems: 'center',
     gap: '0.5rem',
-    padding: resolveControlPadding(size, 'var(--ai-input-padding, 0.5rem 0.75rem)'),
+    padding: resolveControlPadding(size, 'var(--ai-input-padding)'),
     border: `0.0625rem solid ${invalid ? INVALID_COLOR : 'var(--ai-border, #d1d5db)'}`,
     borderTopLeftRadius: 'var(--ai-radius-md, 0.375rem)',
     borderTopRightRadius: 'var(--ai-radius-md, 0.375rem)',

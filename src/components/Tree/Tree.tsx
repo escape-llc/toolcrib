@@ -264,7 +264,7 @@ export const Tree: React.FC<TreeProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 gap: '0.375rem',
-                marginLeft: `calc(var(--ai-tree-indent, 1.25rem) * ${node.level})`,
+                marginLeft: `calc(var(--ai-tree-indent) * ${node.level})`,
                 marginBottom: 'var(--ai-tree-item-gap, 0)',
                 padding: '0.25rem 0.5rem',
                 borderRadius: 'var(--ai-radius-sm, 0.25rem)',

@@ -632,7 +632,7 @@
         "size": {
           "type": "'sm' | 'md' | 'lg'",
           "default": "'md'",
-          "description": "Control size, standardized with `<Button>` and every other sized control — maps onto the same `density` scale as `overrides.density` (`sm`→`'compact'`, `md`→`'normal'`, `lg`→`'spacious'`) and scales the dropzone's own label text."
+          "description": "Control size, standardized with `<Button>` and every other sized control — maps onto the same step of `overrides.density` (`sm`→`'sm'`, `md`→`'md'`, `lg`→`'lg'`) and scales the dropzone's own label text."
         },
         "squareCorners": {
           "type": "SquareCornerOption",

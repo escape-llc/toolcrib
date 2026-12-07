@@ -1,4 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
+import { fieldStep, spaceTokens, SIZE5_STEPS, type Size5 } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -7,7 +8,7 @@ declare module '../../theme/sliceStateMap' {
 }
 
 /** @barrelExport */
-export type FileUploadDensity = 'compact' | 'normal' | 'spacious';
+export type FileUploadDensity = Size5;
 
 export interface FileUploadSliceState {
   density: FileUploadDensity;
@@ -18,18 +19,12 @@ export interface FileUploadCSSVariables extends Record<string, string> {
 }
 
 export const defaultFileUploadState: FileUploadSliceState = {
-  density: 'normal',
-};
-
-const paddingMap: Record<FileUploadDensity, string> = {
-  compact: '1rem',
-  normal: '1.5rem',
-  spacious: '2.25rem',
+  density: 'md',
 };
 
 export function getFileUploadVariables(state: FileUploadSliceState = defaultFileUploadState): FileUploadCSSVariables {
   return {
-    '--ai-fileupload-dropzone-padding': paddingMap[state.density] || paddingMap.normal,
+    '--ai-fileupload-dropzone-padding': spaceTokens(fieldStep(state.density, SIZE5_STEPS, 'md'), [3]),
   };
 }
 

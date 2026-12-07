@@ -1,4 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
+import { fieldStep, spaceTokens, SIZE5_STEPS, type Size5 } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -7,7 +8,7 @@ declare module '../../theme/sliceStateMap' {
 }
 
 /** @barrelExport */
-export type CollapsiblePadding = 'compact' | 'normal' | 'spacious';
+export type CollapsiblePadding = Size5;
 
 export interface CollapsibleSliceState {
   padding: CollapsiblePadding;
@@ -19,20 +20,14 @@ export interface CollapsibleCSSVariables extends Record<string, string> {
 }
 
 export const defaultCollapsibleState: CollapsibleSliceState = {
-  padding: 'normal',
-};
-
-const paddingMap: Record<CollapsiblePadding, { header: string; content: string }> = {
-  compact: { header: '0.625rem 0.875rem', content: '0.75rem 0.875rem' },
-  normal: { header: '0.875rem 1.125rem', content: '1rem 1.125rem' },
-  spacious: { header: '1.125rem 1.5rem', content: '1.375rem 1.5rem' },
+  padding: 'md',
 };
 
 export function getCollapsibleVariables(state: CollapsibleSliceState = defaultCollapsibleState): CollapsibleCSSVariables {
-  const values = paddingMap[state.padding] || paddingMap.normal;
+  const step = fieldStep(state.padding, SIZE5_STEPS, 'md');
   return {
-    '--ai-collapsible-header-padding': values.header,
-    '--ai-collapsible-content-padding': values.content,
+    '--ai-collapsible-header-padding': spaceTokens(step, [1.75, 2.25]),
+    '--ai-collapsible-content-padding': spaceTokens(step, [2, 2.25]),
   };
 }
 

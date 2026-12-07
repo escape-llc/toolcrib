@@ -77,7 +77,21 @@ import { type AnimationSliceState, type AnimationPreset } from '../../theme/anim
 import { type LivingColorSliceState, type LivingColorEnabled } from '../../theme/livingColor';
 import { type TypographySliceState, type FontFamilyPreset, type MonoFamilyPreset } from '../../theme/typography';
 import { type ViewportSliceState, type ViewportMode } from '../../theme/viewport';
-import { DENSITY_ROW_HEIGHT_PX } from '../DataTable/DataTableSlice';
+import { Switch } from '../Form/FormComponents';
+
+/** The ladder options of every scale-driven field, labelled by step name. */
+const SIZE5_OPTIONS = [
+  { label: 'xs', value: 'xs' },
+  { label: 'sm', value: 'sm' },
+  { label: 'md', value: 'md' },
+  { label: 'lg', value: 'lg' },
+  { label: 'xl', value: 'xl' },
+];
+const SIZE3_OPTIONS = SIZE5_OPTIONS.slice(1, 4);
+const NONE_OPTION = { label: 'none', value: 'none' };
+/** Fields that opted into a real zero. */
+const SIZE5_NONE_OPTIONS = [NONE_OPTION, ...SIZE5_OPTIONS];
+const SIZE3_NONE_OPTIONS = [NONE_OPTION, ...SIZE3_OPTIONS];
 
 /** The VuMeter slice's control: a labelled slider, the label tied to the slider by id like FieldRow does for its select. */
 function VuMeterThicknessControl({ state, onChange }: { state: VuMeterSliceState; onChange: (next: VuMeterSliceState) => void }) {
@@ -132,11 +146,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           tooltip="Since AppShell is meant to render once, this mostly exists for consistency with other components"
           value={state.density}
           onChange={val => onChange({ ...state, density: val as AppShellDensity })}
-          options={[
-            { label: 'Compact', value: 'compact' },
-            { label: 'Normal', value: 'normal' },
-            { label: 'Spacious', value: 'spacious' },
-          ]}
+          options={SIZE5_NONE_OPTIONS}
         />
   ),
   avatar: (state: AvatarSliceState, onChange: (next: AvatarSliceState) => void) => (
@@ -156,11 +166,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           label="Collapsible Header & Content Padding"
           value={state.padding}
           onChange={val => onChange({ ...state, padding: val as CollapsiblePadding })}
-          options={[
-            { label: 'Compact', value: 'compact' },
-            { label: 'Normal', value: 'normal' },
-            { label: 'Spacious', value: 'spacious' },
-          ]}
+          options={SIZE5_OPTIONS}
         />
   ),
   datepicker: (state: DatePickerSliceState, onChange: (next: DatePickerSliceState) => void) => (
@@ -181,22 +187,13 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             label="Accordion Header Padding"
             value={state.headerPadding}
             onChange={val => onChange({ ...state, headerPadding: val as AccordionHeaderPadding })}
-            options={[
-              { label: 'Compact (0.5rem 0.75rem)', value: 'compact' },
-              { label: 'Normal (0.875rem 1.125rem)', value: 'normal' },
-              { label: 'Spacious (1.25rem 1.5rem)', value: 'spacious' },
-            ]}
+            options={SIZE5_OPTIONS}
           />
           <FieldRow
             label="Inter-Header Item Gap Margin"
             value={state.itemGap}
             onChange={val => onChange({ ...state, itemGap: val as AccordionItemGap })}
-            options={[
-              { label: 'None (Flush 0px Gap)', value: 'none' },
-              { label: 'Compact Gap (0.375rem Gap)', value: 'compact' },
-              { label: 'Normal Gap (0.75rem Gap)', value: 'normal' },
-              { label: 'Spacious Gap (1.25rem Gap)', value: 'spacious' },
-            ]}
+            options={SIZE3_NONE_OPTIONS}
           />
           <FieldRow
             label="Panel Transition & Animation Preset"
@@ -295,11 +292,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             tooltip="Configures padding and row height across all Data Table instances"
             value={state.density}
             onChange={val => onChange({ ...state, density: val as TableDensity })}
-            options={[
-              { label: `Compact (${DENSITY_ROW_HEIGHT_PX.compact / 16}rem Row Height & Tight Cell Padding)`, value: 'compact' },
-              { label: `Normal (${DENSITY_ROW_HEIGHT_PX.normal / 16}rem Row Height & Standard Cell Padding)`, value: 'normal' },
-              { label: `Spacious (${DENSITY_ROW_HEIGHT_PX.spacious / 16}rem Row Height & Generous Cell Padding)`, value: 'spacious' },
-            ]}
+            options={SIZE5_OPTIONS}
           />
           <FieldRow
             label="Grid Border Lines"
@@ -319,11 +312,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             label="Card Padding"
             value={state.padding}
             onChange={val => onChange({ ...state, padding: val as CardPadding })}
-            options={[
-              { label: 'Compact (0.75rem 1rem)', value: 'compact' },
-              { label: 'Normal (1.25rem 1.5rem)', value: 'normal' },
-              { label: 'Spacious (1.75rem 2.25rem)', value: 'spacious' },
-            ]}
+            options={SIZE5_NONE_OPTIONS}
           />
           <FieldRow
             label="Card Header Style"
@@ -344,10 +333,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             label="Command Palette Item Density"
             value={state.itemDensity}
             onChange={val => onChange({ ...state, itemDensity: val as CommandPaletteItemDensity })}
-            options={[
-              { label: 'Compact', value: 'compact' },
-              { label: 'Normal', value: 'normal' },
-            ]}
+            options={SIZE3_OPTIONS}
           />
           {/* maxListHeight is a free-form rem string on the wire (not a closed
               union in state) — offered here as a small preset row, the same
@@ -371,11 +357,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           label="Breadcrumb Item Gap"
           value={state.gap}
           onChange={val => onChange({ ...state, gap: val as BreadcrumbGap })}
-          options={[
-            { label: 'Compact (0.375rem)', value: 'compact' },
-            { label: 'Normal (0.5rem)', value: 'normal' },
-            { label: 'Spacious (0.75rem)', value: 'spacious' },
-          ]}
+          options={SIZE5_OPTIONS}
         />
   ),
   dropdownmenu: (state: DropdownMenuSliceState, onChange: (next: DropdownMenuSliceState) => void) => (
@@ -393,10 +375,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             label="Dropdown Menu Item Density"
             value={state.itemDensity}
             onChange={val => onChange({ ...state, itemDensity: val as DropdownMenuItemDensity })}
-            options={[
-              { label: 'Compact', value: 'compact' },
-              { label: 'Normal', value: 'normal' },
-            ]}
+            options={SIZE3_OPTIONS}
           />
         </div>
   ),
@@ -415,10 +394,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             label="Context Menu Item Density"
             value={state.itemDensity}
             onChange={val => onChange({ ...state, itemDensity: val as ContextMenuItemDensity })}
-            options={[
-              { label: 'Compact', value: 'compact' },
-              { label: 'Normal', value: 'normal' },
-            ]}
+            options={SIZE3_OPTIONS}
           />
         </div>
   ),
@@ -484,11 +460,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             label="Rating Icon Gap"
             value={state.gap}
             onChange={val => onChange({ ...state, gap: val as RatingGap })}
-            options={[
-              { label: 'Compact (0.125rem)', value: 'compact' },
-              { label: 'Normal (0.25rem)', value: 'normal' },
-              { label: 'Spacious (0.5rem)', value: 'spacious' },
-            ]}
+            options={SIZE5_OPTIONS}
           />
         </div>
   ),
@@ -509,10 +481,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           label="Sidebar Nav Item Spacing"
           value={state.itemGap}
           onChange={val => onChange({ ...state, itemGap: val as SidebarItemGap })}
-          options={[
-            { label: 'Compact (0.125rem)', value: 'compact' },
-            { label: 'Normal (0.375rem)', value: 'normal' },
-          ]}
+          options={SIZE3_NONE_OPTIONS}
         />
   ),
   separator: (state: SeparatorSliceState, onChange: (next: SeparatorSliceState) => void) => (
@@ -586,16 +555,15 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             ]}
           />
           <FieldRow
-            label="Drawer Header Margin & Floating Mode"
+            label="Drawer Header Margin"
             value={state.headerMargin}
             onChange={val => onChange({ ...state, headerMargin: val as DrawerHeaderMargin })}
-            options={[
-              { label: 'Flush Header (0 Margin)', value: 'none' },
-              { label: 'Compact Gap (0.5rem Bottom Margin)', value: 'compact' },
-              { label: 'Normal Gap (1.0rem Bottom Margin)', value: 'normal' },
-              { label: 'Spacious Gap (1.5rem Bottom Margin)', value: 'spacious' },
-              { label: 'Floating Card Header (Detached Margin)', value: 'detached' },
-            ]}
+            options={SIZE5_NONE_OPTIONS}
+          />
+          <Switch
+            label="Floating card header"
+            checked={state.detached === true}
+            onChange={detached => onChange({ ...state, detached })}
           />
           <FieldRow
             label="Backdrop Glassmorphism Blur"
@@ -718,11 +686,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             label="Button Icon Gap"
             value={state.iconGap}
             onChange={val => onChange({ ...state, iconGap: val as ButtonIconGap })}
-            options={[
-              { label: 'Compact (0.25rem)', value: 'compact' },
-              { label: 'Normal (0.5rem)', value: 'normal' },
-              { label: 'Spacious (0.75rem)', value: 'spacious' },
-            ]}
+            options={SIZE5_NONE_OPTIONS}
           />
         </div>
   ),
@@ -790,20 +754,13 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             label="Combobox Padding"
             value={state.padding}
             onChange={val => onChange({ ...state, padding: val as ComboboxPadding })}
-            options={[
-              { label: 'Compact', value: 'compact' },
-              { label: 'Normal', value: 'normal' },
-              { label: 'Spacious', value: 'spacious' },
-            ]}
+            options={SIZE5_OPTIONS}
           />
           <FieldRow
             label="Combobox Item Density"
             value={state.itemDensity}
             onChange={val => onChange({ ...state, itemDensity: val as ComboboxItemDensity })}
-            options={[
-              { label: 'Compact', value: 'compact' },
-              { label: 'Normal', value: 'normal' },
-            ]}
+            options={SIZE3_OPTIONS}
           />
         </div>
   ),
@@ -834,11 +791,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           label="Toggle & Toggle Group Padding"
           value={state.padding}
           onChange={val => onChange({ ...state, padding: val as TogglePadding })}
-          options={[
-            { label: 'Compact', value: 'compact' },
-            { label: 'Normal', value: 'normal' },
-            { label: 'Spacious', value: 'spacious' },
-          ]}
+          options={SIZE5_OPTIONS}
         />
   ),
   fileUpload: (state: FileUploadSliceState, onChange: (next: FileUploadSliceState) => void) => (
@@ -846,11 +799,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           label="File Upload Dropzone Density"
           value={state.density}
           onChange={val => onChange({ ...state, density: val as FileUploadDensity })}
-          options={[
-            { label: 'Compact', value: 'compact' },
-            { label: 'Normal', value: 'normal' },
-            { label: 'Spacious', value: 'spacious' },
-          ]}
+          options={SIZE5_OPTIONS}
         />
   ),
   input: (state: InputSliceState, onChange: (next: InputSliceState) => void) => (
@@ -859,11 +808,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             label="Input & Textarea Padding"
             value={state.padding}
             onChange={val => onChange({ ...state, padding: val as InputPadding })}
-            options={[
-              { label: 'Compact', value: 'compact' },
-              { label: 'Normal', value: 'normal' },
-              { label: 'Spacious', value: 'spacious' },
-            ]}
+            options={SIZE5_OPTIONS}
           />
           <FieldRow
             label="Input & Textarea Border Width"
@@ -882,11 +827,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           label="Toolbar Slot Gap"
           value={state.slotGap}
           onChange={val => onChange({ ...state, slotGap: val as ToolbarSlotGap })}
-          options={[
-            { label: 'Compact (0.25rem)', value: 'compact' },
-            { label: 'Normal (0.5rem)', value: 'normal' },
-            { label: 'Spacious (0.875rem)', value: 'spacious' },
-          ]}
+          options={SIZE5_NONE_OPTIONS}
         />
   ),
   radiogroup: (state: RadioGroupSliceState, onChange: (next: RadioGroupSliceState) => void) => (
@@ -895,11 +836,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             label="Radio Group Gap"
             value={state.gap}
             onChange={val => onChange({ ...state, gap: val as RadioGroupGap })}
-            options={[
-              { label: 'Compact', value: 'compact' },
-              { label: 'Normal', value: 'normal' },
-              { label: 'Spacious', value: 'spacious' },
-            ]}
+            options={SIZE5_OPTIONS}
           />
           <FieldRow
             label="Radio Dot Size"
@@ -931,11 +868,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             tooltip="Space between the label's own content and the control it wraps (e.g. Checkbox/Switch)"
             value={state.gap}
             onChange={val => onChange({ ...state, gap: val as LabelGap })}
-            options={[
-              { label: 'Compact (0.375rem)', value: 'compact' },
-              { label: 'Normal (0.5rem)', value: 'normal' },
-              { label: 'Spacious (0.625rem)', value: 'spacious' },
-            ]}
+            options={SIZE5_OPTIONS}
           />
         </div>
   ),
@@ -945,20 +878,13 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             label="Select Trigger Padding"
             value={state.padding}
             onChange={val => onChange({ ...state, padding: val as SelectPadding })}
-            options={[
-              { label: 'Compact', value: 'compact' },
-              { label: 'Normal', value: 'normal' },
-              { label: 'Spacious', value: 'spacious' },
-            ]}
+            options={SIZE5_OPTIONS}
           />
           <FieldRow
             label="Select Item Density"
             value={state.itemDensity}
             onChange={val => onChange({ ...state, itemDensity: val as SelectItemDensity })}
-            options={[
-              { label: 'Compact', value: 'compact' },
-              { label: 'Normal', value: 'normal' },
-            ]}
+            options={SIZE3_OPTIONS}
           />
         </div>
   ),
@@ -1059,21 +985,13 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             label="Tree Indent"
             value={state.indent}
             onChange={val => onChange({ ...state, indent: val as TreeIndent })}
-            options={[
-              { label: 'Compact (1rem)', value: 'compact' },
-              { label: 'Normal (1.25rem)', value: 'normal' },
-              { label: 'Spacious (1.75rem)', value: 'spacious' },
-            ]}
+            options={SIZE5_NONE_OPTIONS}
           />
           <FieldRow
             label="Tree Row Gap"
             value={state.itemGap}
             onChange={val => onChange({ ...state, itemGap: val as TreeItemGap })}
-            options={[
-              { label: 'None (Flush)', value: 'none' },
-              { label: 'Compact (0.125rem)', value: 'compact' },
-              { label: 'Normal (0.25rem)', value: 'normal' },
-            ]}
+            options={SIZE3_NONE_OPTIONS}
           />
         </div>
   ),

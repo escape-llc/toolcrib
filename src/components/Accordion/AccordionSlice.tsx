@@ -1,4 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
+import { fieldStep, spaceTokens, SIZE3_STEPS, SIZE5_STEPS, type Size3, type Size5, type SizeNone } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -7,8 +8,8 @@ declare module '../../theme/sliceStateMap' {
 }
 
 /** @barrelExport */
-export type AccordionHeaderPadding = 'compact' | 'normal' | 'spacious';
-export type AccordionItemGap = 'none' | 'compact' | 'normal' | 'spacious';
+export type AccordionHeaderPadding = Size5;
+export type AccordionItemGap = Size3 | SizeNone;
 export type AccordionVariant = 'bordered' | 'ghost' | 'cards';
 export type AccordionPanelAnimation = 'slide-fade' | 'expand' | 'scale-fade' | 'none';
 
@@ -29,23 +30,10 @@ export interface AccordionCSSVariables extends Record<string, string> {
 }
 
 export const defaultAccordionState: AccordionSliceState = {
-  headerPadding: 'normal',
-  itemGap: 'compact',
+  headerPadding: 'md',
+  itemGap: 'sm',
   variant: 'cards',
   panelAnimation: 'slide-fade',
-};
-
-const paddingMap: Record<AccordionHeaderPadding, string> = {
-  compact: '0.5rem 0.75rem',
-  normal: '0.875rem 1.125rem',
-  spacious: '1.25rem 1.5rem',
-};
-
-const gapMap: Record<AccordionItemGap, string> = {
-  none: '0',
-  compact: '0.375rem',
-  normal: '0.75rem',
-  spacious: '1.25rem',
 };
 
 const animationMap: Record<AccordionPanelAnimation, string> = {
@@ -84,8 +72,8 @@ export function getAccordionVariables(state: AccordionSliceState = defaultAccord
   }
 
   return {
-    '--ai-accordion-header-padding': paddingMap[headerPadding] || paddingMap.normal,
-    '--ai-accordion-item-gap': gapMap[itemGap] || gapMap.compact,
+    '--ai-accordion-header-padding': spaceTokens(fieldStep(headerPadding, SIZE5_STEPS, 'md'), [1.75, 2.25]),
+    '--ai-accordion-item-gap': spaceTokens(fieldStep(itemGap, SIZE3_STEPS, 'sm', { none: true }), [1.5]),
     '--ai-accordion-border-radius': borderRadius,
     '--ai-accordion-border': border,
     '--ai-accordion-animation': animationMap[panelAnimation] || animationMap['slide-fade'],

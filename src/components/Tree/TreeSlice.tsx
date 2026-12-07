@@ -1,4 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
+import { fieldStep, spaceTokens, SIZE3_STEPS, SIZE5_STEPS, type Size3, type Size5, type SizeNone } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -7,8 +8,8 @@ declare module '../../theme/sliceStateMap' {
 }
 
 /** @barrelExport */
-export type TreeIndent = 'compact' | 'normal' | 'spacious';
-export type TreeItemGap = 'none' | 'compact' | 'normal';
+export type TreeIndent = Size5 | SizeNone;
+export type TreeItemGap = Size3 | SizeNone;
 
 export interface TreeSliceState {
   indent: TreeIndent;
@@ -21,26 +22,14 @@ export interface TreeCSSVariables extends Record<string, string> {
 }
 
 export const defaultTreeState: TreeSliceState = {
-  indent: 'normal',
+  indent: 'md',
   itemGap: 'none',
-};
-
-const indentMap: Record<TreeIndent, string> = {
-  compact: '1rem',
-  normal: '1.25rem',
-  spacious: '1.75rem',
-};
-
-const gapMap: Record<TreeItemGap, string> = {
-  none: '0',
-  compact: '0.125rem',
-  normal: '0.25rem',
 };
 
 export function getTreeVariables(state: TreeSliceState = defaultTreeState): TreeCSSVariables {
   return {
-    '--ai-tree-indent': indentMap[state.indent] || indentMap.normal,
-    '--ai-tree-item-gap': gapMap[state.itemGap] || gapMap.none,
+    '--ai-tree-indent': spaceTokens(fieldStep(state.indent, SIZE5_STEPS, 'md', { none: true }), [2.5]),
+    '--ai-tree-item-gap': spaceTokens(fieldStep(state.itemGap, SIZE3_STEPS, 'none', { none: true }), [0.5]),
   };
 }
 

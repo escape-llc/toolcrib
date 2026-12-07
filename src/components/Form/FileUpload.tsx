@@ -28,9 +28,9 @@ import { type SquareCornerOption, resolveSquareCorners } from '../Card/Card';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
 
 const SIZE_TO_DENSITY: Record<ControlSize, FileUploadDensity> = {
-  sm: 'compact',
-  md: 'normal',
-  lg: 'spacious',
+  sm: 'sm',
+  md: 'md',
+  lg: 'lg',
 };
 
 /** A single file's upload lifecycle, tracked internally by `<FileUpload>`. */
@@ -70,7 +70,7 @@ export interface FileUploadProps extends DataAttributes {
   onFilesChange?: (files: FileUploadItem[]) => void;
   /** Per-instance override for dropzone padding density. `overrides.density` wins over `size` below if both are set. */
   overrides?: Partial<FileUploadSliceState>;
-  /** Control size, standardized with `<Button>` and every other sized control — maps onto the same `density` scale as `overrides.density` (`sm`→`'compact'`, `md`→`'normal'`, `lg`→`'spacious'`) and scales the dropzone's own label text. @default 'md' */
+  /** Control size, standardized with `<Button>` and every other sized control — maps onto the same step of `overrides.density` (`sm`→`'sm'`, `md`→`'md'`, `lg`→`'lg'`) and scales the dropzone's own label text. @default 'md' */
   size?: ControlSize;
   /** Explicit corner-squaring override, e.g. for a `<UIGroup>` member. See `<Button>`'s own identical prop for the general pattern. */
   squareCorners?: SquareCornerOption;
@@ -324,7 +324,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           justifyContent: 'center',
           gap: '0.5rem',
           width: '100%',
-          padding: 'var(--ai-fileupload-dropzone-padding, 1.5rem)',
+          padding: 'var(--ai-fileupload-dropzone-padding)',
           borderTopLeftRadius: 'var(--ai-radius-md, 0.375rem)',
           borderTopRightRadius: 'var(--ai-radius-md, 0.375rem)',
           borderBottomLeftRadius: 'var(--ai-radius-md, 0.375rem)',

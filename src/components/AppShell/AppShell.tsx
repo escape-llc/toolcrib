@@ -147,7 +147,7 @@ const AppShellHeader: React.FC<AppShellHeaderProps> = ({ children, paddingMode, 
     <header
       {...props}
       style={{
-        padding: paddingMode ? resolvePadding(paddingMode, 'lg') : 'var(--ai-appshell-header-padding, 0.75rem 1.5rem)',
+        padding: paddingMode ? resolvePadding(paddingMode, 'lg') : 'var(--ai-appshell-header-padding)',
         background: 'var(--ai-bg-surface)',
         borderBottom: '0.0625rem solid var(--ai-border)',
         display: 'flex',
@@ -184,7 +184,7 @@ const AppShellMain: React.FC<AppShellMainProps> = ({ children, paddingMode, ...p
         boxSizing: 'border-box',
         minHeight: 0,
         overflow: 'hidden',
-        padding: paddingMode ? resolvePadding(paddingMode, 'lg') : 'var(--ai-appshell-main-padding, 1rem)',
+        padding: paddingMode ? resolvePadding(paddingMode, 'lg') : 'var(--ai-appshell-main-padding)',
       }}
     >
       {children}
@@ -203,7 +203,7 @@ const AppShellSidebar: React.FC<AppShellSidebarProps> = ({ children, paddingMode
       style={{
         flexShrink: 0,
         order: inRow ? (position === 'left' ? -1 : 1) : undefined,
-        width: collapsed ? SIDEBAR_COLLAPSED_WIDTH : 'var(--ai-appshell-sidebar-width, 16rem)',
+        width: collapsed ? SIDEBAR_COLLAPSED_WIDTH : 'var(--ai-appshell-sidebar-width)',
         // Same transition value as Sidebar's own inner rail (Sidebar.tsx)
         // -- both widths need to animate in lockstep, or the rail visibly
         // outruns (or lags) the aside's own edge during the collapse. The
@@ -226,7 +226,7 @@ const AppShellSidebar: React.FC<AppShellSidebarProps> = ({ children, paddingMode
         // 'auto' (a barely-there scrollbar was the only sign), a hard
         // right-edge crop on every icon once it became 'hidden' instead
         // (reported directly, from a real screenshot).
-        padding: collapsed ? '1rem 0' : paddingMode ? resolvePadding(paddingMode, 'lg') : 'var(--ai-appshell-sidebar-padding, 1rem 0.75rem)',
+        padding: collapsed ? '1rem 0' : paddingMode ? resolvePadding(paddingMode, 'lg') : 'var(--ai-appshell-sidebar-padding)',
       }}
     >
       <SidebarCollapseContext.Provider value={contextValue}>{children}</SidebarCollapseContext.Provider>

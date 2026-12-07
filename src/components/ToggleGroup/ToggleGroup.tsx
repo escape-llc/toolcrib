@@ -127,8 +127,8 @@ export const Toggle: React.FC<ToggleProps> = ({
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 'var(--ai-toggle-gap, 0.375rem)',
-        padding: resolveControlPadding(size, 'var(--ai-toggle-padding, 0.4375rem 0.75rem)'),
+        gap: 'var(--ai-toggle-gap)',
+        padding: resolveControlPadding(size, 'var(--ai-toggle-padding)'),
         borderRadius: 'var(--ai-radius-md, 0.375rem)',
         border: `0.0625rem solid ${isPressed ? 'var(--ai-color-primary, #3b82f6)' : binding.isError ? INVALID_COLOR : 'var(--ai-border, #d1d5db)'}`,
         background: isPressed ? 'var(--ai-color-primary, #3b82f6)' : 'transparent',
@@ -344,8 +344,8 @@ export const ToggleGroup: React.FC<ToggleGroupProps> = ({
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                gap: 'var(--ai-toggle-gap, 0.375rem)',
-                padding: resolveControlPadding(size, 'var(--ai-toggle-padding, 0.4375rem 0.75rem)'),
+                gap: 'var(--ai-toggle-gap)',
+                padding: resolveControlPadding(size, 'var(--ai-toggle-padding)'),
                 // No border: the frame is on the root. Only the outer corners
                 // of the first and last option round, to the root's inner
                 // radius, so a fill follows the root's curve. The focus ring

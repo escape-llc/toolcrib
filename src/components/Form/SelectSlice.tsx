@@ -1,4 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
+import { fieldStep, spaceTokens, SIZE3_STEPS, SIZE5_STEPS, type Size3, type Size5 } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -7,8 +8,8 @@ declare module '../../theme/sliceStateMap' {
 }
 
 /** @barrelExport */
-export type SelectPadding = 'compact' | 'normal' | 'spacious';
-export type SelectItemDensity = 'compact' | 'normal';
+export type SelectPadding = Size5;
+export type SelectItemDensity = Size3;
 
 export interface SelectSliceState {
   padding: SelectPadding;
@@ -21,25 +22,14 @@ export interface SelectCSSVariables extends Record<string, string> {
 }
 
 export const defaultSelectState: SelectSliceState = {
-  padding: 'normal',
-  itemDensity: 'normal',
-};
-
-const triggerPaddingMap: Record<SelectPadding, string> = {
-  compact: '0.375rem 0.625rem',
-  normal: '0.5rem 0.75rem',
-  spacious: '0.75rem 1rem',
-};
-
-const itemPaddingMap: Record<SelectItemDensity, string> = {
-  compact: '0.3125rem 0.625rem',
-  normal: '0.4375rem 0.75rem',
+  padding: 'md',
+  itemDensity: 'md',
 };
 
 export function getSelectVariables(state: SelectSliceState = defaultSelectState): SelectCSSVariables {
   return {
-    '--ai-select-trigger-padding': triggerPaddingMap[state.padding] || triggerPaddingMap.normal,
-    '--ai-select-item-padding': itemPaddingMap[state.itemDensity] || itemPaddingMap.normal,
+    '--ai-select-trigger-padding': spaceTokens(fieldStep(state.padding, SIZE5_STEPS, 'md'), [1, 1.5]),
+    '--ai-select-item-padding': spaceTokens(fieldStep(state.itemDensity, SIZE3_STEPS, 'md'), [0.875, 1.5]),
   };
 }
 

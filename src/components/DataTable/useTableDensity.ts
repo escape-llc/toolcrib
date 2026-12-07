@@ -34,7 +34,7 @@ export function useTableDensity({
   onDensityChange,
   tableId,
 }: UseTableDensityOptions): UseTableDensityResult {
-  const [internalDensity, setInternalDensity] = useState<TableDensity>(defaultDensity ?? 'normal');
+  const [internalDensity, setInternalDensity] = useState<TableDensity>(defaultDensity ?? 'md');
   const isControlled = controlledDensity !== undefined;
   const density = isControlled ? controlledDensity! : internalDensity;
 

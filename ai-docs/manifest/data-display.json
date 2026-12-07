@@ -435,15 +435,15 @@
         "densitySelector": {
           "type": "boolean",
           "default": "false",
-          "description": "Renders a built-in compact/normal/spacious toggle-button-group above\nthe table (in the same bar `quickFilter`'s search box occupies) that\ndrives density live -- both the CSS variables (padding/row height) and\nthe real row height virtualization measures against, together (issue\n#339). Uses the `density`/`defaultDensity`/`onDensityChange` trio below\nfor its state, the same controlled/uncontrolled shape every other\n`<DataTable>` feature already uses; enabling this without also passing\n`density`/`defaultDensity` starts from `overrides.density` (if given)\nor `'normal'`."
+          "description": "Renders a built-in compact/normal/spacious toggle-button-group above\nthe table (in the same bar `quickFilter`'s search box occupies) that\ndrives density live -- both the CSS variables (padding/row height) and\nthe real row height virtualization measures against, together (issue\n#339). Uses the `density`/`defaultDensity`/`onDensityChange` trio below\nfor its state, the same controlled/uncontrolled shape every other\n`<DataTable>` feature already uses; enabling this without also passing\n`density`/`defaultDensity` starts from `overrides.density` (if given)\nor `'md'`."
         },
         "density": {
-          "type": "'compact' | 'normal' | 'spacious'",
+          "type": "TableDensity",
           "description": "Controlled live density -- drives the actual applied density (both the\nCSS variables and the real row height virtualization measures against)\nfrom parent state, taking precedence over `overrides.density` when both\nare given, since this represents an end user's own runtime choice\nrather than a developer-set default. Pairs naturally with your own\nexternal density UI when `densitySelector`'s built-in toggle group\nisn't the right fit. Omit for the common uncontrolled case;\n`defaultDensity` seeds that internal state instead. Passing neither\nthis, `defaultDensity`, nor `densitySelector` leaves density governed\nentirely by `overrides.density` (or the theme's own default), exactly\nas before this feature existed."
         },
         "defaultDensity": {
-          "type": "'compact' | 'normal' | 'spacious'",
-          "description": "Initial live density when uncontrolled (`density` omitted). Falls back to `overrides.density`, then `'normal'`."
+          "type": "TableDensity",
+          "description": "Initial live density when uncontrolled (`density` omitted). Falls back to `overrides.density`, then `'md'`."
         },
         "onDensityChange": {
           "type": "(density: TableDensity) => void",

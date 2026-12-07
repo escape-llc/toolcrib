@@ -160,8 +160,10 @@ describe('DataTable Virtualized Component', () => {
     // ResizeObserver's first real report arrives), not just a test
     // convenience -- worth asserting directly regardless.
     it('falls back to Math.floor((AUTO_HEIGHT_FALLBACK_PX - headerHeight) / itemHeight) before any real measurement arrives', () => {
-      // Default itemHeight (normal density) is 44; normal's own header
-      // height (DENSITY_HEADER_HEIGHT_PX.normal) is 45 -- the sticky
+      // Default itemHeight (md density) is 44; md's own header
+      // height (DENSITY_HEADER_HEIGHT_PX.md) is 45 (21px text line plus
+      // 2 x the 12px selection-column header padding that really sizes the
+      // header row, 42.5px rendered on main too) -- the sticky
       // <thead> is a normal-flow child of the same measured box, so its
       // own space has to come out of the total before dividing by
       // itemHeight, or the page overcounts by one whole row (a real,
@@ -1709,7 +1711,9 @@ describe('DataTable Virtualized Component', () => {
       expect(row).toHaveStyle({ height: '44px' });
     });
 
-    it('derives the real row height from overrides.density (compact = 31px) when itemHeight is omitted', () => {
+    // Density is a ladder step now (#1208): old compact = sm. Its row height is
+    // 8 * (2.5 + 3 * 0.75) = 38px (md = 44px, the old normal).
+    it('derives the real row height from overrides.density (sm = 38px) when itemHeight is omitted', () => {
       render(
         <DataTable
           data={testData}
@@ -1717,11 +1721,11 @@ describe('DataTable Virtualized Component', () => {
           pagination={false}
           containerHeight={200}
           rowKey={r => r.id}
-          overrides={{ density: 'compact' }}
+          overrides={{ density: 'sm' }}
         />
       );
       const row = screen.getByText('Item 1').closest('tr')!;
-      expect(row).toHaveStyle({ height: '31px' });
+      expect(row).toHaveStyle({ height: '38px' });
     });
 
     it('an explicit itemHeight prop always wins over the density-derived default', () => {
@@ -1732,7 +1736,7 @@ describe('DataTable Virtualized Component', () => {
           pagination={false}
           containerHeight={200}
           rowKey={r => r.id}
-          overrides={{ density: 'compact' }}
+          overrides={{ density: 'sm' }}
           itemHeight={100}
         />
       );
@@ -1797,7 +1801,8 @@ describe('DataTable Virtualized Component', () => {
       expect(screen.getByText('Item 1').closest('tr')).toHaveStyle({ height: '44px' });
 
       fireEvent.click(screen.getByRole('radio', { name: 'Spacious' }));
-      expect(screen.getByText('Item 1').closest('tr')).toHaveStyle({ height: '57px' });
+      // lg: 8 * (2.5 + 3 * 1.5) = 56px.
+      expect(screen.getByText('Item 1').closest('tr')).toHaveStyle({ height: '56px' });
       expect(screen.getByRole('radio', { name: 'Spacious' })).toHaveAttribute('aria-checked', 'true');
       expect(screen.getByRole('radio', { name: 'Normal' })).toHaveAttribute('aria-checked', 'false');
     });
@@ -1834,12 +1839,12 @@ describe('DataTable Virtualized Component', () => {
           containerHeight={200}
           rowKey={r => r.id}
           densitySelector
-          density="normal"
+          density="md"
           onDensityChange={onDensityChange}
         />
       );
       fireEvent.click(screen.getByRole('radio', { name: 'Compact' }));
-      expect(onDensityChange).toHaveBeenLastCalledWith('compact');
+      expect(onDensityChange).toHaveBeenLastCalledWith('sm');
       // Still normal -- the parent hasn't re-rendered with the new value yet.
       expect(screen.getByText('Item 1').closest('tr')).toHaveStyle({ height: '44px' });
 
@@ -1851,11 +1856,11 @@ describe('DataTable Virtualized Component', () => {
           containerHeight={200}
           rowKey={r => r.id}
           densitySelector
-          density="compact"
+          density="sm"
           onDensityChange={onDensityChange}
         />
       );
-      expect(screen.getByText('Item 1').closest('tr')).toHaveStyle({ height: '31px' });
+      expect(screen.getByText('Item 1').closest('tr')).toHaveStyle({ height: '38px' });
     });
 
     it('a live density change takes precedence over overrides.density once the feature is engaged', () => {
@@ -1866,14 +1871,14 @@ describe('DataTable Virtualized Component', () => {
           pagination={false}
           containerHeight={200}
           rowKey={r => r.id}
-          overrides={{ density: 'spacious' }}
+          overrides={{ density: 'lg' }}
           densitySelector
         />
       );
       // Seeded from overrides.density since no density/defaultDensity was given.
-      expect(screen.getByText('Item 1').closest('tr')).toHaveStyle({ height: '57px' });
+      expect(screen.getByText('Item 1').closest('tr')).toHaveStyle({ height: '56px' });
       fireEvent.click(screen.getByRole('radio', { name: 'Compact' }));
-      expect(screen.getByText('Item 1').closest('tr')).toHaveStyle({ height: '31px' });
+      expect(screen.getByText('Item 1').closest('tr')).toHaveStyle({ height: '38px' });
     });
 
     it('emits datatable:density_changed with this table\'s id and the new density', () => {
@@ -1881,7 +1886,7 @@ describe('DataTable Virtualized Component', () => {
       const unsub = aiBus.on('datatable:density_changed', handler);
       render(<DataTable id="density-table" data={testData} columns={testColumns} defaultPageSize={10} densitySelector />);
       fireEvent.click(screen.getByRole('radio', { name: 'Compact' }));
-      expect(handler).toHaveBeenLastCalledWith({ id: 'density-table', density: 'compact' });
+      expect(handler).toHaveBeenLastCalledWith({ id: 'density-table', density: 'sm' });
       unsub();
     });
   });
@@ -1920,7 +1925,7 @@ describe('DataTable Virtualized Component', () => {
 
     it('inserts an inert, aria-hidden snapshot clone of the outgoing table when density changes with a real transition duration in effect', () => {
       const { container } = render(
-        <DataTable data={testData} columns={testColumns} defaultPageSize={10} densitySelector overrides={{ density: 'normal' }} />
+        <DataTable data={testData} columns={testColumns} defaultPageSize={10} densitySelector overrides={{ density: 'md' }} />
       );
       setRealTransitionDuration(container);
 
@@ -1937,7 +1942,7 @@ describe('DataTable Virtualized Component', () => {
 
     it('strips every id from the snapshot clone so it can never collide with the live table\'s own ids', () => {
       const { container } = render(
-        <DataTable id="density-id-table" data={testData} columns={testColumns} defaultPageSize={10} densitySelector overrides={{ density: 'normal' }} />
+        <DataTable id="density-id-table" data={testData} columns={testColumns} defaultPageSize={10} densitySelector overrides={{ density: 'md' }} />
       );
       setRealTransitionDuration(container);
       fireEvent.click(screen.getByRole('radio', { name: 'Compact' }));
@@ -1950,7 +1955,7 @@ describe('DataTable Virtualized Component', () => {
 
     it('removes the snapshot once a real transitionend fires for its own opacity', () => {
       const { container } = render(
-        <DataTable data={testData} columns={testColumns} defaultPageSize={10} densitySelector overrides={{ density: 'normal' }} />
+        <DataTable data={testData} columns={testColumns} defaultPageSize={10} densitySelector overrides={{ density: 'md' }} />
       );
       setRealTransitionDuration(container);
       fireEvent.click(screen.getByRole('radio', { name: 'Compact' }));
@@ -1963,7 +1968,7 @@ describe('DataTable Virtualized Component', () => {
 
     it('does not clone anything when --ai-transition-duration-normal resolves to 0s (reduced motion)', () => {
       const { container } = render(
-        <DataTable data={testData} columns={testColumns} defaultPageSize={10} densitySelector overrides={{ density: 'normal' }} />
+        <DataTable data={testData} columns={testColumns} defaultPageSize={10} densitySelector overrides={{ density: 'md' }} />
       );
       setRealTransitionDuration(container, '0s');
       fireEvent.click(screen.getByRole('radio', { name: 'Compact' }));
@@ -1973,7 +1978,7 @@ describe('DataTable Virtualized Component', () => {
 
     it('does not clone anything when no real transition duration is in effect (no ThemeProvider mounted) -- the established default for every other density test in this file', () => {
       const { container } = render(
-        <DataTable data={testData} columns={testColumns} defaultPageSize={10} densitySelector overrides={{ density: 'normal' }} />
+        <DataTable data={testData} columns={testColumns} defaultPageSize={10} densitySelector overrides={{ density: 'md' }} />
       );
       fireEvent.click(screen.getByRole('radio', { name: 'Compact' }));
 

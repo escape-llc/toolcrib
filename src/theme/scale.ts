@@ -70,6 +70,32 @@ export function resolveSize(domain: ScaleDomain, step: Size5 | SizeNone, factor 
   return `calc(var(--ai-unit-${domain}) * var(--ai-scale) * var(--ai-scale-${s}) * ${factor})`;
 }
 
+/**
+ * A slice field's stored value as a step: the value itself when it is on `ladder`
+ * (or `'none'` when the field opted in), else the field's own default step.
+ * Unknown, legacy or non-string values never throw.
+ */
+export function fieldStep(
+  value: unknown,
+  ladder: readonly string[],
+  def: Size5 | SizeNone,
+  opts?: { none?: boolean },
+): Size5 | SizeNone {
+  if (typeof value !== 'string') return def;
+  if (value === 'none') return opts?.none === true ? 'none' : def;
+  return ladder.includes(value) ? (value as Size5) : def;
+}
+
+/**
+ * A space-domain value of one or more whitespace-separated tokens, one factor
+ * per token (a multiple of `--ai-unit-space`). `'none'` is a bare `0` per token,
+ * so the token count never changes.
+ */
+export function spaceTokens(step: Size5 | SizeNone, factors: readonly number[]): string {
+  if (step === 'none') return factors.map(() => '0').join(' ');
+  return factors.map((f) => resolveSize('space', step, f)).join(' ');
+}
+
 /** The CSS custom properties for a given scale (default scale when missing or invalid). */
 export function scaleVariables(scale?: number): Record<string, string> {
   const valid = typeof scale === 'number' && Number.isFinite(scale) && scale > 0;

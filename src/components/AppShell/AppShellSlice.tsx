@@ -1,4 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
+import { fieldStep, spaceTokens, resolveSize, SIZE5_STEPS, type Size5, type SizeNone } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -13,7 +14,7 @@ declare module '../../theme/sliceStateMap' {
  * instead of permanently falling through to their own hardcoded default.
  */
 /** @barrelExport */
-export type AppShellDensity = 'compact' | 'normal' | 'spacious';
+export type AppShellDensity = Size5 | SizeNone;
 
 export interface AppShellSliceState {
   density: AppShellDensity;
@@ -27,22 +28,17 @@ export interface AppShellCSSVariables extends Record<string, string> {
 }
 
 export const defaultAppShellState: AppShellSliceState = {
-  density: 'normal',
-};
-
-const densityMap: Record<AppShellDensity, { header: string; main: string; sidebarPadding: string; sidebarWidth: string }> = {
-  compact: { header: '0.5rem 1rem', main: '0.75rem', sidebarPadding: '0.75rem 0.5rem', sidebarWidth: '13rem' },
-  normal: { header: '0.75rem 1.5rem', main: '1rem', sidebarPadding: '1rem 0.75rem', sidebarWidth: '16rem' },
-  spacious: { header: '1.125rem 2rem', main: '1.5rem', sidebarPadding: '1.5rem 1rem', sidebarWidth: '18rem' },
+  density: 'md',
 };
 
 export function getAppShellVariables(state: AppShellSliceState = defaultAppShellState): AppShellCSSVariables {
-  const values = densityMap[state.density] || densityMap.normal;
+  const step = fieldStep(state.density, SIZE5_STEPS, 'md', { none: true });
   return {
-    '--ai-appshell-header-padding': values.header,
-    '--ai-appshell-main-padding': values.main,
-    '--ai-appshell-sidebar-padding': values.sidebarPadding,
-    '--ai-appshell-sidebar-width': values.sidebarWidth,
+    '--ai-appshell-header-padding': spaceTokens(step, [1.5, 3]),
+    '--ai-appshell-main-padding': spaceTokens(step, [2]),
+    '--ai-appshell-sidebar-padding': spaceTokens(step, [2, 1.5]),
+    // A sidebar is never zero wide: `none` keeps the `md` width.
+    '--ai-appshell-sidebar-width': resolveSize('space', step === 'none' ? 'md' : step, 32),
   };
 }
 

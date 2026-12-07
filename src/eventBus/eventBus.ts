@@ -100,7 +100,7 @@ export interface AIEventMap {
   /** Emitted by a `<DataTable rowCommands>` action button click -- `command` is that command's own `id`, `key` is the row's resolved selection/row key (stringified `rowKey`, or the index-based fallback). */
   'datatable:row_command': { id?: string; command: string; key: string; index: number };
   /** Emitted whenever `<DataTable densitySelector>`'s density changes, whether controlled or uncontrolled -- see issue #339. */
-  'datatable:density_changed': { id?: string; density: 'compact' | 'normal' | 'spacious' };
+  'datatable:density_changed': { id?: string; density: 'xs' | 'sm' | 'md' | 'lg' | 'xl' };
   /** Emitted once per crossing of `endReachedThreshold` while continuous-scrolling (`pagination={false}`) -- see issue #365 and `onEndReached`'s own doc. `loadedCount` is how many rows are currently loaded (the same number a listener would otherwise re-derive from `data.length`). */
   'datatable:end_reached': { id?: string; loadedCount: number };
   /** Emitted whenever `<DataTable csvExport>`'s built-in export button downloads a CSV -- `rowCount` is the full filtered + sorted dataset's size (every exported row, across every page), not just the current page's. See issue #338. */

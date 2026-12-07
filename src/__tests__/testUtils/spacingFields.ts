@@ -1,0 +1,144 @@
+/**
+ * Shared fixture for the #1208 (campaign #1202, phase 2A) spacing-domain tests.
+ *
+ * Oracles (nothing here is read from the new implementation):
+ *  - the field list, ladders, `none` opt-ins and default steps are the issue's
+ *    ruling 1/2 table (#1208);
+ *  - `old` is each field's pre-change `normal` value in rem, copied from the
+ *    slice tables as they stood on main at 5e1859d (git history is the oracle for
+ *    "md at scale 1 equals the old normal value exactly", ruling 2);
+ *  - evaluation uses the independent CSS evaluator in cssCalc.ts.
+ */
+import { globalThemeSliceRegistry, type ThemeSlice } from '../../theme/slice';
+import { ensureThemeSlicesRegistered } from '../../theme/registerThemeSlices';
+import { getPaddingVariables } from '../../theme/padding';
+import { getMarginVariables } from '../../theme/margin';
+import { getRadiusVariables } from '../../theme/radius';
+import { SIZE3_STEPS, SIZE5_STEPS, scaleVariables } from '../../theme/scale';
+import { evalCss } from './cssCalc';
+
+export interface SpacingField {
+  /** Exported type name, as in the source today (ruling 1). */
+  typeName: string;
+  /** Registered slice id. */
+  slice: string;
+  /** Key in that slice's state. */
+  key: string;
+  ladder: 'S5' | 'S3';
+  /** Field opts into `none` (a real zero). */
+  none: boolean;
+  /** Mapped step of the field's current default (ruling 2). */
+  def: string;
+  /** Output variable -> pre-change `normal` value, as a token list in rem (0 = a literal zero). */
+  old: Record<string, number[]>;
+  /** Variables exempt from the strict ratio law (row height is clamped by content). */
+  noRatio?: string[];
+  /** Variables whose value at `none` is not required to be zero. */
+  noneNonZero?: string[];
+}
+
+const S = (typeName: string, slice: string, key: string, ladder: 'S5' | 'S3', none: boolean, def: string, old: Record<string, number[]>, extra: Partial<SpacingField> = {}): SpacingField => ({
+  typeName, slice, key, ladder, none, def, old, ...extra,
+});
+
+export const FIELDS: SpacingField[] = [
+  // Size5 + none
+  S('CardPadding', 'card', 'padding', 'S5', true, 'md', { '--ai-card-padding': [1.25, 1.5], '--ai-card-header-padding': [1.25, 1.5] }),
+  S('AppShellDensity', 'appshell', 'density', 'S5', true, 'md', {
+    '--ai-appshell-header-padding': [0.75, 1.5], '--ai-appshell-main-padding': [1],
+    '--ai-appshell-sidebar-padding': [1, 0.75], '--ai-appshell-sidebar-width': [16],
+  }, { noneNonZero: ['--ai-appshell-sidebar-width'] }),
+  S('ToolbarSlotGap', 'toolbar', 'slotGap', 'S5', true, 'md', { '--ai-toolbar-slot-gap': [0.5] }),
+  S('ButtonIconGap', 'button', 'iconGap', 'S5', true, 'md', { '--ai-button-icon-gap': [0.5] }),
+  S('TreeIndent', 'tree', 'indent', 'S5', true, 'md', { '--ai-tree-indent': [1.25] }),
+  S('DrawerHeaderMargin', 'drawer', 'headerMargin', 'S5', true, 'none', { '--ai-drawer-header-margin': [0, 0, 1, 0] }),
+  // Size5
+  S('CollapsiblePadding', 'collapsible', 'padding', 'S5', false, 'md', { '--ai-collapsible-header-padding': [0.875, 1.125], '--ai-collapsible-content-padding': [1, 1.125] }),
+  S('AccordionHeaderPadding', 'accordion', 'headerPadding', 'S5', false, 'md', { '--ai-accordion-header-padding': [0.875, 1.125] }),
+  S('TogglePadding', 'toggle', 'padding', 'S5', false, 'md', { '--ai-toggle-padding': [0.4375, 0.75], '--ai-toggle-gap': [0.375] }),
+  S('InputPadding', 'input', 'padding', 'S5', false, 'md', { '--ai-input-padding': [0.5, 0.75] }),
+  S('SelectPadding', 'select', 'padding', 'S5', false, 'md', { '--ai-select-trigger-padding': [0.5, 0.75] }),
+  S('ComboboxPadding', 'combobox', 'padding', 'S5', false, 'md', { '--ai-combobox-input-padding': [0.5, 0.75] }),
+  S('FileUploadDensity', 'fileUpload', 'density', 'S5', false, 'md', { '--ai-fileupload-dropzone-padding': [1.5] }),
+  // TableDensity: cell/header padding were var(--ai-padding-sm|md) under mode normal (0.375rem 0.75rem / 0.5rem 1rem); row height 44px.
+  S('TableDensity', 'table', 'density', 'S5', false, 'md', {
+    '--ai-table-cell-padding': [0.375, 0.75], '--ai-table-header-padding': [0.5, 1], '--ai-table-row-height': [2.75],
+  }, { noRatio: ['--ai-table-row-height'] }),
+  S('BreadcrumbGap', 'breadcrumb', 'gap', 'S5', false, 'sm', { '--ai-breadcrumb-gap': [0.5] }),
+  S('LabelGap', 'label', 'gap', 'S5', false, 'md', { '--ai-label-gap': [0.5] }),
+  S('RadioGroupGap', 'radiogroup', 'gap', 'S5', false, 'md', { '--ai-radiogroup-gap-horizontal': [1.25], '--ai-radiogroup-gap-vertical': [0.625] }),
+  S('RatingGap', 'rating', 'gap', 'S5', false, 'sm', { '--ai-rating-gap': [0.25] }),
+  // Size3
+  S('CommandPaletteItemDensity', 'commandpalette', 'itemDensity', 'S3', false, 'md', { '--ai-commandpalette-item-padding': [0.4375, 0.75] }),
+  S('ContextMenuItemDensity', 'contextmenu', 'itemDensity', 'S3', false, 'md', { '--ai-contextmenu-item-padding': [0.4375, 0.75] }),
+  S('DropdownMenuItemDensity', 'dropdownmenu', 'itemDensity', 'S3', false, 'md', { '--ai-dropdownmenu-item-padding': [0.4375, 0.75] }),
+  S('ComboboxItemDensity', 'combobox', 'itemDensity', 'S3', false, 'md', { '--ai-combobox-item-padding': [0.4375, 0.75] }),
+  S('SelectItemDensity', 'select', 'itemDensity', 'S3', false, 'md', { '--ai-select-item-padding': [0.4375, 0.75] }),
+  // Size3 + none
+  S('SidebarItemGap', 'sidebar', 'itemGap', 'S3', true, 'sm', { '--ai-sidebar-item-gap': [0.375] }),
+  S('AccordionItemGap', 'accordion', 'itemGap', 'S3', true, 'sm', { '--ai-accordion-item-gap': [0.75] }),
+  S('TreeItemGap', 'tree', 'itemGap', 'S3', true, 'none', { '--ai-tree-item-gap': [0.25] }),
+];
+
+export function stepsOf(f: SpacingField): string[] {
+  return [...(f.ladder === 'S5' ? SIZE5_STEPS : SIZE3_STEPS)];
+}
+/** Every value the field accepts, `none` included when it opted in. */
+export function validValues(f: SpacingField): string[] {
+  return f.none ? ['none', ...stepsOf(f)] : stepsOf(f);
+}
+/** Values that must be treated as unknown and resolve to the field's default step (ruling 3). */
+export function unknownValues(f: SpacingField): unknown[] {
+  const out: unknown[] = [
+    'compact', 'normal', 'spacious', 'detached', 'thin', 'thick', 'large', '', 'MD', ' md', 'md ', 'huge', 'auto', 'null', 'undefined',
+    undefined, null, 0, 3, true, false, {}, [],
+  ];
+  if (!f.none) out.push('none');
+  if (f.ladder === 'S3') out.push('xs', 'xl');
+  return out;
+}
+
+export function sliceOf(id: string): ThemeSlice {
+  ensureThemeSlicesRegistered();
+  const s = globalThemeSliceRegistry.get(id);
+  if (!s) throw new Error(`slice not registered: ${id}`);
+  return s;
+}
+
+/** The slice's CSS variables with exactly one field replaced. */
+export function varsFor(f: SpacingField, value: unknown): Record<string, string> {
+  const s = sliceOf(f.slice);
+  return s.getCSSVariables({ ...s.defaultState, [f.key]: value }) as Record<string, string>;
+}
+
+/** Splits a declaration value into its top-level whitespace-separated tokens. */
+export function tokenize(value: string): string[] {
+  const out: string[] = [];
+  let depth = 0;
+  let cur = '';
+  for (const ch of value) {
+    if (ch === '(') depth++;
+    if (ch === ')') depth--;
+    if (/\s/.test(ch) && depth === 0) {
+      if (cur) out.push(cur);
+      cur = '';
+    } else cur += ch;
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+
+const MD = { ...getPaddingVariables('md'), ...getMarginVariables('md'), ...getRadiusVariables('md') };
+/** Replaces a reference to a global padding/margin/radius token with that token's md table entry. */
+function expandGlobalTokens(value: string): string {
+  return value.replace(/var\(\s*(--ai-(?:padding|margin|radius)-[\w-]+)\s*(?:,[^()]*)?\)/g, (_m, name: string) => MD[name] ?? _m);
+}
+
+/** Evaluates a declaration value to its token numbers (rem) at a scale, with optional variable overrides. */
+export function evalTokens(value: string, scale = 1, extra: Record<string, string> = {}): number[] {
+  const vars = { ...scaleVariables(scale), ...extra };
+  return tokenize(expandGlobalTokens(value)).map((t) => evalCss(t, vars));
+}
+
+/** A literal rem in a declared value: a digit or `}` (a template hole) directly before `rem`. */
+export const REM_LITERAL = /(\d|\})\s*rem\b/;

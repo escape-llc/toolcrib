@@ -131,7 +131,7 @@ export const Rating: React.FC<RatingProps> = ({
         {...pickDataAttributes(rest)}
         role="img"
         aria-label={strings.outOf(value, max)}
-        style={{ display: 'inline-flex', gap: 'var(--ai-rating-gap, 0.125rem)', ...ratingVars }}
+        style={{ display: 'inline-flex', gap: 'var(--ai-rating-gap)', ...ratingVars }}
       >
         {Array.from({ length: max }, (_, i) => {
           // Position i (0-indexed) is fully filled once `value` reaches
@@ -177,7 +177,7 @@ export const Rating: React.FC<RatingProps> = ({
       aria-labelledby={ariaLabel ? undefined : fieldCtx.labelId}
       aria-invalid={isError || undefined}
       aria-describedby={describedBy}
-      style={{ display: 'inline-flex', gap: 'var(--ai-rating-gap, 0.125rem)', outline: 'none', ...ratingVars }}
+      style={{ display: 'inline-flex', gap: 'var(--ai-rating-gap)', outline: 'none', ...ratingVars }}
     >
       {Array.from({ length: max }, (_, i) => {
         const position = i + 1;

@@ -338,7 +338,7 @@ Give the slice a Theme Editor control by passing it to `<ThemeEditor sliceContro
 A component with theme-controlled visual axes exposes them through an `overrides` prop instead of `style` — a typed, sparse patch applied only to that one instance, layered on top of (never replacing) the global Theme Editor state:
 
 ```tsx
-<Card overrides=\{{ padding: 'compact', headerStyle: 'subtle-bg' }}>
+<Card overrides=\{{ padding: 'sm', headerStyle: 'subtle-bg' }}>
   <Card.Header>Compact Card</Card.Header>
   <Card.Content>Only this Card gets these values — every other Card, and the
   global Theme Editor's Card slice, is untouched.</Card.Content>

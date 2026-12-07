@@ -139,7 +139,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         style={{
           display: 'flex',
           flexDirection: 'column',
-          gap: 'var(--ai-sidebar-item-gap, 0.125rem)',
+          gap: 'var(--ai-sidebar-item-gap)',
           listStyle: 'none',
           margin: 0,
           padding: 0,
