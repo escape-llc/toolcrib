@@ -20,7 +20,6 @@ import {
   TOOLCRIB_THEME_TRANSITIONS_STYLE_ID,
   TOOLCRIB_LINK_STYLE_ID,
   TOOLCRIB_SCROLLBAR_STYLE_ID,
-  TOOLCRIB_SCALE_STYLE_ID,
 } from '#toolcrib';
 import { TOOLCRIB_SHARED_KEYFRAMES_STYLE_ID } from '#toolcrib';
 import { TOOLCRIB_LIVING_COLOR_STYLE_ID } from '#toolcrib';
@@ -49,7 +48,6 @@ import {
   TOOLCRIB_LINK_STYLE_ID,
   TOOLCRIB_LIVING_COLOR_STYLE_ID,
   TOOLCRIB_SCROLLBAR_STYLE_ID,
-  TOOLCRIB_SCALE_STYLE_ID,
 } from '#toolcrib';
 import { Providers } from './providers'; // a client component wrapping <ThemeProvider>
 
@@ -67,7 +65,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <style id={TOOLCRIB_LINK_STYLE_ID} dangerouslySetInnerHTML={{ __html: theme.linkCSS }} />
         <style id={TOOLCRIB_LIVING_COLOR_STYLE_ID} dangerouslySetInnerHTML={{ __html: theme.livingColorCSS }} />
         <style id={TOOLCRIB_SCROLLBAR_STYLE_ID} dangerouslySetInnerHTML={{ __html: theme.scrollbarCSS }} />
-        <style id={TOOLCRIB_SCALE_STYLE_ID} dangerouslySetInnerHTML={{ __html: theme.scaleCSS }} />
         {theme.responsiveCSS && (
           <style id={TOOLCRIB_RESPONSIVE_STYLE_ID} dangerouslySetInnerHTML={{ __html: theme.responsiveCSS }} />
         )}
