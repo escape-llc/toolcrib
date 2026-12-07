@@ -32,6 +32,7 @@ export interface ViewerProps extends Omit<ViewerContentProps, 'onClose'> {
  * @manifestCategory Overlays
  * @manifestAntiPatternAvoid Build a bespoke fullscreen image lightbox, independent of `<Modal>`
  * @manifestAntiPatternInstead Use `<Viewer>` — composes `<ViewerContent>` inside `<Modal>` automatically; nested inside another `<Modal>`, Escape closes only the `<Viewer>`, not the parent
+ * @manifestAntiPatternDetect Grep for a full-screen overlay `<div>` (`position: fixed` with `inset: 0`) showing an enlarged `<img>`; read each match
  */
 export const Viewer: React.FC<ViewerProps> = ({
   id: propId,

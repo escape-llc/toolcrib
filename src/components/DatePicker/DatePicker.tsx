@@ -152,6 +152,7 @@ const DatePickerFieldAndCalendar: React.FC<{ overrides?: Partial<DatePickerSlice
  * @manifestGuarantees form-contract
  * @manifestAntiPatternAvoid Hand-roll a date-field + calendar popover, or pass a raw JS `Date` into a custom date input
  * @manifestAntiPatternInstead Use `<DatePicker>` with an `@internationalized/date` `CalendarDate` value — timezone/DST/locale correctness is exactly what that dependency exists to guarantee
+ * @manifestAntiPatternDetect Grep for `<input type="date">` (also covered by lint rule `prefer-toolcrib-component`) and for a raw `Date` passed as a picker value; read each match
  */
 export const DatePicker: React.FC<DatePickerProps> = ({
   name: propName,

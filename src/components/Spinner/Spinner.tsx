@@ -25,6 +25,7 @@ const SIZE_DIAMETER: Record<NonNullable<SpinnerProps['size']>, string> = {
  * @manifestCategory Data Display
  * @manifestAntiPatternAvoid Hand-roll a spinning-border `<div>` for indeterminate loading
  * @manifestAntiPatternInstead Use `<Spinner>` — already animates off the shared keyframes, not a one-off duration
+ * @manifestAntiPatternDetect Grep for `animation: spin`, `@keyframes spin` and `border-top-color` on a rounded `<div>`; read each match
  */
 export const Spinner: React.FC<SpinnerProps> = ({ size = 'md', subtheme: instanceSubtheme, ...props }) => {
   const strings = useLocaleStrings().spinner;

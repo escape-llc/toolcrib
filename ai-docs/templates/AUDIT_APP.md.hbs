@@ -1,0 +1,15 @@
+# Toolcrib — Audit an Existing App
+
+Use this to check an app that already uses `toolcrib` against `CORE.md`'s anti-patterns table, without changing anything. It is a read-only report.
+
+## Procedure
+
+1. Run the vendored lint rules first (`npm run lint`, or `npx oxlint`). Rows below marked "Covered by lint rule" are answered by that run: report the row as clean if the rule reports nothing, or as found with the rule's file locations.
+2. For every other row, run the detection in its Detect column (a search or a read) across the app's source, excluding `./toolcrib/`.
+3. Report exactly one line per row, in table order: `clean`, or `found` followed by the file and line locations.
+4. Change nothing unless asked. Offer the row's Instead column as the fix.
+
+| Avoid | Detect | Instead |
+|:---|:---|:---|
+{{#each antiPatternRows}}| {{avoid}} | {{detect}} | {{instead}} |
+{{/each}}

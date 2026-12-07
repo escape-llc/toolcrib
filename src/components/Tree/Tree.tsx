@@ -81,6 +81,7 @@ export interface TreeProps extends DataAttributes {
  * @manifestCategory Data Display
  * @manifestAntiPatternAvoid Hand-roll a nested list's expand/collapse with `useState` per node, or a custom keydown handler for arrow-key navigation
  * @manifestAntiPatternInstead Use `<Tree>` — full WAI-ARIA Treeview keyboard nav (arrows, Home/End, type-ahead) and `aria-expanded`/`aria-level`/`aria-selected` come for free
+ * @manifestAntiPatternDetect Grep for recursive list rendering with an `expanded` flag per node, and for `ArrowDown`/`ArrowRight` in a keydown handler; read each match
  */
 export const Tree: React.FC<TreeProps> = ({
   id: propId,

@@ -99,6 +99,7 @@ const STEPPER_STYLE: React.CSSProperties = {
  * @manifestGuarantees form-contract
  * @manifestAntiPatternAvoid `<Input type="number">` plus hand-rolled +/- buttons, clamping and `Intl.NumberFormat` display
  * @manifestAntiPatternInstead `<NumberField min={0} max={99} formatOptions={{ style: 'currency', currency: 'USD' }} />` — inside a `<Form>` it stores a real `number`
+ * @manifestAntiPatternDetect Grep for `type="number"` and `Intl.NumberFormat` next to hand-written +/- buttons or clamping (`Math.min`/`Math.max` on an input value); read each match
  */
 export const NumberField: React.FC<NumberFieldProps> = ({
   name: propName,

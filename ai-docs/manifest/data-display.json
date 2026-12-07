@@ -177,6 +177,7 @@
       "category": "Data Display",
       "antiPatternAvoid": "Hand-roll a breadcrumb trail with manual truncation/overflow logic",
       "antiPatternInstead": "Use `<Breadcrumb>` — collapses middle items into a `<DropdownMenu>` automatically once the trail overflows its container",
+      "antiPatternDetect": "Grep for `breadcrumb` (case-insensitive) outside toolcrib, and for `<nav aria-label=\"Breadcrumb\">` or a list joined by `/` or `>` separators; read each match",
       "description": "Breadcrumb trail built on React Aria Components, collapsing middle items into a `<DropdownMenu>` on overflow"
     },
     {
@@ -213,6 +214,7 @@
       "category": "Data Display",
       "antiPatternAvoid": "Hand-roll swipe/drag physics, loop index math, or a `setInterval`-only slideshow for a slide viewport",
       "antiPatternInstead": "Use `<Carousel>` — `embla-carousel-react` owns the drag/swipe/loop math; nav arrows and dot indicators are already themed and wired to it",
+      "antiPatternDetect": "Grep for `setInterval` or `onTouchStart`/`onPointerDown` driving a `translateX` or slide index; also `slideIndex`, `currentSlide`; read each match",
       "description": "Swipeable slide carousel with drag/loop physics via embla-carousel-react, plus themed nav arrows and dot indicators"
     },
     {
@@ -251,6 +253,7 @@
       "category": "Data Display",
       "antiPatternAvoid": "A hand-rolled copy button: `navigator.clipboard.writeText` in an onClick with no failure handling, no announcement, or an icon-only button with no label",
       "antiPatternInstead": "`<CopyButton value={apiKey} />`, or `<CopyButton iconOnly aria-label=\"Copy API key\" value={apiKey} />`; `useClipboard()` for a custom trigger",
+      "antiPatternDetect": "Grep for `navigator.clipboard` and `execCommand('copy')`; read each match to see if it is a hand-rolled copy button",
       "description": "Button that copies a string to the clipboard, with a themed \"Copied\" state that resets, a polite announcement, an error state, and an optional toast"
     },
     {
@@ -519,6 +522,7 @@
       "category": "Data Display",
       "antiPatternAvoid": "Fake per-row emphasis via `column.render` (styling each cell individually to approximate a highlighted row), or hand-roll row selection (a `Set` of ids in parent state, a checkbox column, header indeterminate logic)",
       "antiPatternInstead": "Use `<DataTable rowSubtheme={(record) => ...}>` for row emphasis — classifies a row into `'error'`/`'success'`/`'warning'`/`'info'` and tints the actual row background/border, not a per-cell approximation — and `<DataTable selectable selectedKeys={...} onSelectionChange={...}>` for selection, where the checkbox column, 3-state header checkbox, and cross-page persistence all come built in",
+      "antiPatternDetect": "Grep for a `Set` of selected ids held in parent state next to a checkbox column, `indeterminate`, and per-cell background styling inside `render`; read each match",
       "description": "Virtualized, sortable, paginated data table with sticky headers and real WAI-ARIA grid keyboard navigation"
     },
     {
@@ -583,6 +587,7 @@
       "category": "Data Display",
       "antiPatternAvoid": "Build a second horizontally-scrollable-strip-with-overflow-arrows implementation for a row of media thumbnails",
       "antiPatternInstead": "Use `<Filmstrip>` — shares `<TabStrip>`'s own `useScrollOverflow` hook and active-indicator theming, not a parallel implementation that can drift from it",
+      "antiPatternDetect": "Grep for a horizontally scrolling thumbnail row (`overflow-x: auto` or `scrollBy`/`scrollLeft`) with its own prev/next arrows; read each match",
       "description": "Horizontally-scrollable thumbnail strip with an active-item indicator, reusing TabStrip's own overflow scroll detection"
     },
     {
@@ -615,6 +620,7 @@
       "category": "Data Display",
       "antiPatternAvoid": "Build a second lazy-render/`IntersectionObserver` mechanism for a grid of many thumbnails",
       "antiPatternInstead": "Use `<Gallery>` — thumbnails defer via the existing `<DeferredContent>`, not a new visibility mechanism",
+      "antiPatternDetect": "Grep for `IntersectionObserver` in code rendering a grid of thumbnails; read each match",
       "description": "Thumbnail grid with lazy-rendered items, opening a fullscreen Viewer by default"
     },
     {
@@ -686,6 +692,7 @@
       "category": "Data Display",
       "antiPatternAvoid": "A hand-styled `<kbd>` or `<span>` per call site for a shortcut hint",
       "antiPatternInstead": "`<Kbd>Esc</Kbd>`, or `<Kbd keys={['Ctrl', 'K']} />` for a combination",
+      "antiPatternDetect": "Raw `<kbd>` is covered by lint rule `prefer-toolcrib-component`; also grep for a `<span>` styled to look like a key cap near shortcut text and read each match",
       "description": "Keyboard key or shortcut hint (`Esc`, `Ctrl` + `K`) as a themed key cap on a semantic `<kbd>`"
     },
     {
@@ -750,6 +757,7 @@
       "category": "Data Display",
       "antiPatternAvoid": "Hardcode a link's color (or leave it unthemed), or write `<a target=\"_blank\">` without also setting `rel=\"noopener noreferrer\"` (reverse-tabnabbing — the opened page gets `window.opener` and can navigate your tab)",
       "antiPatternInstead": "Use `<Link>` — colors itself from `--ai-color-primary-readable`/`-secondary-readable` (hue preserved, contrast-checked) for link/visited state, and supplies the safe `rel` default automatically",
+      "antiPatternDetect": "Grep for `target=\"_blank\"` without `rel=\"noopener noreferrer\"` and for `<a` elements with a literal `color`; raw `<a href>` is also covered by lint rule `prefer-toolcrib-component`",
       "description": "Themed hyperlink — colors itself from the theme's identity palette (hue-preserving, WCAG AA against the page background) for both unvisited and `:visited` state, and auto-applies `rel=\"noopener noreferrer\"` when `target=\"_blank\"`"
     },
     {
@@ -944,6 +952,7 @@
       "category": "Data Display",
       "antiPatternAvoid": "Hand-roll a pulsing/shimmering loading placeholder `<div>` for content that hasn't loaded yet",
       "antiPatternInstead": "Use `<Skeleton shape=\"text\"|\"circle\"|\"rect\">` — already animates off the shared keyframes, not a one-off duration",
+      "antiPatternDetect": "Grep for `shimmer`, `pulse` and `@keyframes` used on a placeholder `<div>`; read each match",
       "description": "Shimmering loading placeholder in text/circle/rect shapes"
     },
     {
@@ -991,6 +1000,7 @@
       "category": "Data Display",
       "antiPatternAvoid": "Hand-roll a spinning-border `<div>` for indeterminate loading",
       "antiPatternInstead": "Use `<Spinner>` — already animates off the shared keyframes, not a one-off duration",
+      "antiPatternDetect": "Grep for `animation: spin`, `@keyframes spin` and `border-top-color` on a rounded `<div>`; read each match",
       "description": "Indeterminate circular loading indicator, same subtheme colouring as `<Progress>`"
     },
     {
@@ -1078,6 +1088,7 @@
       "category": "Data Display",
       "antiPatternAvoid": "Hand-roll a multi-step wizard with `useState` for the active step and manual \"can I advance\" checks",
       "antiPatternInstead": "Use `<Stepper>` — built on the same Base UI Tabs primitive as `<TabStrip>`, and blocks forward navigation past a step automatically once you set that step's `formId`",
+      "antiPatternDetect": "Grep for `activeStep`, `currentStep` or `step` state with next/back handlers and per-step validity checks; read each match",
       "description": "Linear step wizard built on the same Base UI Tabs primitive as `<TabStrip>`, with per-step Form validation gating"
     },
     {
@@ -1220,6 +1231,7 @@
       "category": "Data Display",
       "antiPatternAvoid": "Hand-roll a nested list's expand/collapse with `useState` per node, or a custom keydown handler for arrow-key navigation",
       "antiPatternInstead": "Use `<Tree>` — full WAI-ARIA Treeview keyboard nav (arrows, Home/End, type-ahead) and `aria-expanded`/`aria-level`/`aria-selected` come for free",
+      "antiPatternDetect": "Grep for recursive list rendering with an `expanded` flag per node, and for `ArrowDown`/`ArrowRight` in a keydown handler; read each match",
       "description": "Data-driven tree view with expand/collapse, single selection, and full WAI-ARIA Treeview keyboard navigation"
     },
     {

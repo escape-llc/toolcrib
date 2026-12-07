@@ -92,6 +92,7 @@ export interface CommandPaletteProps extends DataAttributes {
  * @manifestCategory Overlays
  * @manifestAntiPatternAvoid Hand-roll a fuzzy-searchable command launcher with a raw `<input>` and manual filtering, or wire your own global `Cmd/Ctrl+K` listener
  * @manifestAntiPatternInstead Use `<CommandPalette items={...}>` — filtering, grouping, and the global shortcut are wired in automatically once mounted; triggerable from anywhere via `aiBus.openCommandPalette(id)`
+ * @manifestAntiPatternDetect Grep for `metaKey` or `ctrlKey` combined with `"k"`/`key === 'k'` in a keydown listener, and for a search `<input>` filtering a command list; read each match
  */
 export const CommandPalette: React.FC<CommandPaletteProps> = ({
   id: propId,

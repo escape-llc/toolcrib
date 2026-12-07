@@ -57,6 +57,7 @@ const COLLAPSED_WIDTH = '3.5rem';
  * @manifestCategory Containers
  * @manifestAntiPatternAvoid Hand-roll a left/right nav rail with a raw `<nav>`/`<ul>` and manual active-link state
  * @manifestAntiPatternInstead Use `<Sidebar>` (inside `<AppShell.Sidebar>`) — active-item tracking and the correct icon-only collapsed rendering come for free
+ * @manifestAntiPatternDetect Grep for a `<nav>` or `<aside>` containing a `<ul>` of links with an `activeItem` state or `aria-current` set by hand; read each match
  */
 export const Sidebar: React.FC<SidebarProps> = ({
   items,

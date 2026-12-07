@@ -63,6 +63,7 @@ export interface PaginationProps extends DataAttributes {
  * @manifestCategory Form Controls
  * @manifestAntiPatternAvoid Hand-roll page-index math (clamping, prev/next, page-size resets)
  * @manifestAntiPatternInstead Use `<Pagination>` — same controlled/uncontrolled `page`/`defaultPage`/`onPageChange` contract as `<DataTable>`'s own paging
+ * @manifestAntiPatternDetect Grep for `pageSize`/`page` state with hand-written clamping (`Math.min`/`Math.max`) and prev/next buttons; read each match
  */
 export const Pagination: React.FC<PaginationProps> = ({
   id: propId,

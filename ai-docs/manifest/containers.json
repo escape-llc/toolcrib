@@ -46,6 +46,7 @@
       "category": "Containers",
       "antiPatternAvoid": "Open an `<AlertDialog>`/`<Modal>` for a non-blocking message, or hand-roll a tinted `<div>` with an emoji and no `role`",
       "antiPatternInstead": "Use `<Alert>` for a message that belongs next to its content (role `alert`/`status` announces it); `<AlertDialog>` only when the user must decide before continuing",
+      "antiPatternDetect": "Grep for hand-built banners: a tinted `<div>` carrying an emoji or icon and no `role`, or a `<Modal>`/`<AlertDialog>` opened only to show a message; read each match",
       "description": "Inline callout (status icon, title, description, optional action and dismiss) with live-region semantics — in the page flow, never blocking"
     },
     {
@@ -96,6 +97,7 @@
       "category": "Containers",
       "antiPatternAvoid": "Hand-roll a full-viewport app layout frame with header/sidebar/main regions and manual sidebar-collapse state",
       "antiPatternInstead": "Use `<AppShell layout=\"sidebar-left\"|\"sidebar-right\">` + `<AppShell.Sidebar>` — icon-only collapse and the correct divider border side come for free",
+      "antiPatternDetect": "Grep for a full-viewport wrapper (`100vh`, `100dvh`, `position: fixed` on a root layout) containing a `<header>`, `<nav>` or `<aside>` plus a boolean for sidebar collapse; read each match",
       "description": "Full-viewport root layout frame with Header, Sidebar, and Main slots — the top-level wrapper for an entire app"
     },
     {
@@ -309,6 +311,7 @@
       "category": "Containers",
       "antiPatternAvoid": "Hand-roll a left/right nav rail with a raw `<nav>`/`<ul>` and manual active-link state",
       "antiPatternInstead": "Use `<Sidebar>` (inside `<AppShell.Sidebar>`) — active-item tracking and the correct icon-only collapsed rendering come for free",
+      "antiPatternDetect": "Grep for a `<nav>` or `<aside>` containing a `<ul>` of links with an `activeItem` state or `aria-current` set by hand; read each match",
       "description": "Vertical nav-item list built on Base UI NavigationMenu, with a collapsed icon-only mode"
     },
     {
@@ -360,6 +363,7 @@
       "category": "Containers",
       "antiPatternAvoid": "When computing a pixel-exact `split` via `splitter:split_changed` (e.g. \"collapse this panel to exactly its own header's height\"), measuring an inner child's content box instead of the actual outermost element whose full rendered box (padding/border included) needs to fit",
       "antiPatternInstead": "Measure the real outer element (e.g. a `Card.Header`, not the `<Toolbar>` inside it) with `getBoundingClientRect()`, and add half of `SPLITTER_HANDLE_SIZE_REM` (in px) before converting the target height to a percentage — both omissions clip the panel identically regardless of viewport size, confirmed directly via real Playwright measurement, not assumed",
+      "antiPatternDetect": "Grep for `splitter:split_changed` and read each handler that computes a pixel size to see which element it measures",
       "description": "Resizable two-panel layout with automatic corner-squaring domain"
     }
   ],

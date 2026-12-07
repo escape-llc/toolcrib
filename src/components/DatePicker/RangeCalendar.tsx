@@ -68,6 +68,7 @@ export interface RangeCalendarProps extends DataAttributes {
  * @manifestGuarantees form-contract
  * @manifestAntiPatternAvoid Build a date range from two separate `<Calendar>`s with hand-written "end must be after start" logic
  * @manifestAntiPatternInstead Use `<RangeCalendar>` (or `<DateRangePicker>` for a field + popover) — one grid, start/end ordering and keyboard range selection handled for you
+ * @manifestAntiPatternDetect Grep for two calendars paired with end-after-start comparison logic; read each match
  */
 export const RangeCalendar: React.FC<RangeCalendarProps> = ({
   name: propName,

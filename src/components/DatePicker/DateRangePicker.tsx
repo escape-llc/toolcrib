@@ -130,6 +130,7 @@ const DateRangeFieldAndCalendar: React.FC<{ overrides?: Partial<DatePickerSliceS
  * @manifestGuarantees form-contract
  * @manifestAntiPatternAvoid Pair two `<DatePicker>`s for a date range and hand-validate that the end isn't before the start
  * @manifestAntiPatternInstead Use `<DateRangePicker>` — one Form-bound `{ start, end }` value, with the calendar enforcing start/end ordering as you pick
+ * @manifestAntiPatternDetect Grep for two date pickers or two date inputs side by side with a check that the end is not before the start; read each match
  */
 export const DateRangePicker: React.FC<DateRangePickerProps> = ({
   name: propName,

@@ -69,6 +69,7 @@ const TONE_VAR: Record<TextTone, string> = {
  * @manifestCategory Layout Primitives
  * @manifestAntiPatternAvoid A raw `<p style={{ fontSize: '0.8125rem', color: 'var(--ai-text-secondary)' }}>` or a styled `<span>` for secondary text
  * @manifestAntiPatternInstead `<Text size="sm" tone="secondary">`, or `<Text as="span" ...>` inline
+ * @manifestAntiPatternDetect Grep for `<p style=` and `<span style=` carrying `fontSize` or a `color`; read each match
  */
 export const Text: React.FC<TextProps> = /* @__PURE__ */ Object.assign(({
   as: Element = 'p',
