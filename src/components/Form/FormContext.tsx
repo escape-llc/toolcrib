@@ -88,6 +88,7 @@ export interface FormProps<T extends Record<string, any> = Record<string, any>> 
  * @manifestCategory Form Controls
  * @manifestAntiPatternAvoid Write `register()` or `onChange` boilerplate for form fields
  * @manifestAntiPatternInstead Nest `<Input>`, `<Select>`, etc. inside `<FormField name="...">` — binding is automatic
+ * @manifestAntiPatternDetect Grep for `register(` and `onChange` handlers that copy a field value into form state; read each match
  */
 export function Form<T extends Record<string, any> = Record<string, any>>({
   schema,

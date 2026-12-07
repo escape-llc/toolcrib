@@ -96,6 +96,11 @@ import {
 } from './lib/extract.js';
 import { toToon } from './lib/toon.js';
 import { GUARANTEES } from './lib/manifestContracts.js';
+import { renderDetect, validateAntiPatternComponents } from './lib/auditDetect.js';
+import lintPlugin from '../eslint-rules/index.js';
+
+// Vendored lint rule names, which a `lint:<rule>` detect must name (#1178).
+const LINT_RULE_NAMES = Object.keys(lintPlugin.rules);
 
 const TEMPLATE_PATH = path.join(ROOT, 'ai-docs', 'templates', 'CORE.md.hbs');
 const CORE_MD_PATH = path.join(ROOT, 'ai-docs', 'CORE.md');
@@ -120,6 +125,8 @@ const LLMS_FULL_TXT_SIZE_BUDGET_BYTES = 200 * 1024; // the "everything inlined" 
 const README_PATH = path.join(ROOT, 'README.md');
 const NEW_APP_PATH = path.join(ROOT, 'ai-docs', 'NEW_APP.md');
 const REFACTOR_APP_PATH = path.join(ROOT, 'ai-docs', 'REFACTOR_APP.md');
+const AUDIT_APP_TEMPLATE_PATH = path.join(ROOT, 'ai-docs', 'templates', 'AUDIT_APP.md.hbs');
+const AUDIT_APP_PATH = path.join(ROOT, 'ai-docs', 'AUDIT_APP.md');
 
 // CORE.md's own `## N. Title` numbering and internal `§N` cross-references
 // are both driven by this ordered key list, via the `sectionNum` helper
@@ -198,30 +205,37 @@ const EVENT_NOTES = {
 const STATIC_ANTI_PATTERNS = [
   {
     avoid: 'Manually wire `<ThemeProvider>` + `<ToastProvider>` + `<ToastContainer>` at the app root',
+    detect: "Grep for `<ThemeProvider`, `<ToastProvider` and `<ToastContainer` in app entry files; each should be replaced by one `<ToolcribProvider>`",
     instead: `Use \`<ToolcribProvider>\` — composes all three in the correct order, so there's no separate \`<ToastContainer>\` to forget (see §${SECTION_NUMBER_BY_KEY['root-setup']})`,
   },
   {
     avoid: 'Manually manage overlay open/close with `useState`, create custom popup/modal/drawer components, or use `position: fixed` with manual z-index',
+    detect: "Grep for `position: fixed` and for `isOpen`/`setIsOpen` state paired with a backdrop `<div>`; raw `<dialog>` is covered by lint rule `prefer-toolcrib-component`; read each match",
     instead: 'Let `<Modal>`, `<Drawer>`, `<Popup>` manage state internally (or use `aiBus.openModal(id)`) — they portal correctly, handle focus traps/backdrop/light dismiss, and already use the `Z_INDEX` scale',
   },
   {
     avoid: 'Hardcode `z-index` values',
+    detect: "lint:no-unexplained-zindex",
     instead: "Use the `Z_INDEX` scale: `import { Z_INDEX } from '#toolcrib'`",
   },
   {
     avoid: 'Use `px` units for spacing, borders, radii',
+    detect: "lint:no-literal-style-values",
     instead: 'Use `rem` values. Only `--ai-master-font-size` is in `px`',
   },
   {
     avoid: 'Hardcode colour values (hex, rgb)',
+    detect: "lint:no-literal-style-values",
     instead: 'Use CSS variables: `var(--ai-color-primary)`, `var(--ai-subtheme-error)`',
   },
   {
     avoid: 'Prop-drill callbacks through component trees',
+    detect: "Read components that receive an `on*` callback only to pass it down unchanged to a child more than one level deep; grep for the same callback name appearing in three or more nested prop lists",
     instead: 'Use `aiBus.emit()` / `useAIEvent()` for cross-tree communication',
   },
   {
     avoid: 'Pass `style={{...}}` or `className="..."` to a toolcrib component',
+    detect: "Run the type-check (`tsc --noEmit`): toolcrib components take no `style` or `className`, so each use is a type error. Lint rule `no-style-props-on-components` covers your own components offering those props, and `no-literal-style-values` covers literal values in a raw element's `style`",
     instead:
       `Use that component's \`overrides\` prop (§${SECTION_NUMBER_BY_KEY['overrides-style-domains']}) if it has theme-controlled axes; if what you need genuinely isn't one of them, a plain \`<div>\` is still fine — \`<Block>\` is the same escape hatch with theme-aware background/padding/radius/border defaults`,
   },
@@ -247,14 +261,21 @@ function assembleEventChannelRows() {
 }
 
 function assembleAntiPatternRows() {
-  const generated = generateComponents()
+  const components = generateComponents();
+  validateAntiPatternComponents(components, LINT_RULE_NAMES);
+  const generated = components
     .filter((c) => c.antiPatternAvoid && c.antiPatternInstead)
-    .map((c) => ({ avoid: c.antiPatternAvoid, instead: c.antiPatternInstead }));
+    .map((c) => ({
+      avoid: c.antiPatternAvoid,
+      detect: renderDetect(c.antiPatternDetect, LINT_RULE_NAMES),
+      instead: c.antiPatternInstead,
+    }));
   // Static rows first (foundational/structural principles), generated
   // rows after in generateComponents()'s own deterministic (alphabetical
   // by component name) order — same ordering discipline as every other
   // generated list in this file.
-  return [...STATIC_ANTI_PATTERNS, ...generated];
+  const statics = STATIC_ANTI_PATTERNS.map((r) => ({ ...r, detect: renderDetect(r.detect, LINT_RULE_NAMES) }));
+  return [...statics, ...generated];
 }
 
 function assembleComponentsByCategory() {
@@ -533,6 +554,11 @@ function main() {
 
   const targets = [
     { filePath: CORE_MD_PATH, content: coreMdContent, label: 'ai-docs/CORE.md' },
+    {
+      filePath: AUDIT_APP_PATH,
+      content: renderTemplate(AUDIT_APP_TEMPLATE_PATH, { antiPatternRows: assembleAntiPatternRows() }),
+      label: 'ai-docs/AUDIT_APP.md',
+    },
     {
       filePath: LLMS_TXT_PATH,
       content: renderTemplate(LLMS_TXT_TEMPLATE_PATH, assembleLlmsTxtData()),

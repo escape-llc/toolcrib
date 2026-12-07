@@ -240,6 +240,7 @@ const AppShellSidebar: React.FC<AppShellSidebarProps> = ({ children, paddingMode
  * @manifestCategory Containers
  * @manifestAntiPatternAvoid Hand-roll a full-viewport app layout frame with header/sidebar/main regions and manual sidebar-collapse state
  * @manifestAntiPatternInstead Use `<AppShell layout="sidebar-left"|"sidebar-right">` + `<AppShell.Sidebar>` — icon-only collapse and the correct divider border side come for free
+ * @manifestAntiPatternDetect Grep for a full-viewport wrapper (`100vh`, `100dvh`, `position: fixed` on a root layout) containing a `<header>`, `<nav>` or `<aside>` plus a boolean for sidebar collapse; read each match
  */
 export const AppShell: React.FC<AppShellProps> & {
   Header: React.FC<AppShellHeaderProps>;

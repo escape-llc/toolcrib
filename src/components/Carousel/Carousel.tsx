@@ -49,6 +49,7 @@ export interface CarouselProps extends DataAttributes {
  * @manifestCategory Data Display
  * @manifestAntiPatternAvoid Hand-roll swipe/drag physics, loop index math, or a `setInterval`-only slideshow for a slide viewport
  * @manifestAntiPatternInstead Use `<Carousel>` — `embla-carousel-react` owns the drag/swipe/loop math; nav arrows and dot indicators are already themed and wired to it
+ * @manifestAntiPatternDetect Grep for `setInterval` or `onTouchStart`/`onPointerDown` driving a `translateX` or slide index; also `slideIndex`, `currentSlide`; read each match
  */
 export const Carousel: React.FC<CarouselProps> = ({
   id: propId,

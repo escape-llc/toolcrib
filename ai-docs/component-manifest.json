@@ -1031,6 +1031,7 @@
       "category": "Containers",
       "antiPatternAvoid": "Open an `<AlertDialog>`/`<Modal>` for a non-blocking message, or hand-roll a tinted `<div>` with an emoji and no `role`",
       "antiPatternInstead": "Use `<Alert>` for a message that belongs next to its content (role `alert`/`status` announces it); `<AlertDialog>` only when the user must decide before continuing",
+      "antiPatternDetect": "Grep for hand-built banners: a tinted `<div>` carrying an emoji or icon and no `role`, or a `<Modal>`/`<AlertDialog>` opened only to show a message; read each match",
       "description": "Inline callout (status icon, title, description, optional action and dismiss) with live-region semantics — in the page flow, never blocking"
     },
     {
@@ -1139,6 +1140,7 @@
       "category": "Containers",
       "antiPatternAvoid": "Hand-roll a full-viewport app layout frame with header/sidebar/main regions and manual sidebar-collapse state",
       "antiPatternInstead": "Use `<AppShell layout=\"sidebar-left\"|\"sidebar-right\">` + `<AppShell.Sidebar>` — icon-only collapse and the correct divider border side come for free",
+      "antiPatternDetect": "Grep for a full-viewport wrapper (`100vh`, `100dvh`, `position: fixed` on a root layout) containing a `<header>`, `<nav>` or `<aside>` plus a boolean for sidebar collapse; read each match",
       "description": "Full-viewport root layout frame with Header, Sidebar, and Main slots — the top-level wrapper for an entire app"
     },
     {
@@ -1346,6 +1348,7 @@
       "category": "Data Display",
       "antiPatternAvoid": "Hand-roll a breadcrumb trail with manual truncation/overflow logic",
       "antiPatternInstead": "Use `<Breadcrumb>` — collapses middle items into a `<DropdownMenu>` automatically once the trail overflows its container",
+      "antiPatternDetect": "Grep for `breadcrumb` (case-insensitive) outside toolcrib, and for `<nav aria-label=\"Breadcrumb\">` or a list joined by `/` or `>` separators; read each match",
       "description": "Breadcrumb trail built on React Aria Components, collapsing middle items into a `<DropdownMenu>` on overflow"
     },
     {
@@ -1477,6 +1480,7 @@
       "category": "Form Controls",
       "antiPatternAvoid": "Hand-roll month-grid calendar math (day-of-week offsets, leap years, month-length edge cases)",
       "antiPatternInstead": "Use `<Calendar>` with `@internationalized/date` values — timezone/DST/locale correctness is exactly what that dependency exists to guarantee",
+      "antiPatternDetect": "Grep for `getDay()`, `getDaysInMonth`, `new Date(year, month + 1, 0)` and hand-built month grids; read each match",
       "description": "Month grid for selecting a single date, built on React Aria Components"
     },
     {
@@ -1597,6 +1601,7 @@
       "category": "Data Display",
       "antiPatternAvoid": "Hand-roll swipe/drag physics, loop index math, or a `setInterval`-only slideshow for a slide viewport",
       "antiPatternInstead": "Use `<Carousel>` — `embla-carousel-react` owns the drag/swipe/loop math; nav arrows and dot indicators are already themed and wired to it",
+      "antiPatternDetect": "Grep for `setInterval` or `onTouchStart`/`onPointerDown` driving a `translateX` or slide index; also `slideIndex`, `currentSlide`; read each match",
       "description": "Swipeable slide carousel with drag/loop physics via embla-carousel-react, plus themed nav arrows and dot indicators"
     },
     {
@@ -1734,6 +1739,7 @@
       "category": "Form Controls",
       "antiPatternAvoid": "N separate `<Checkbox>`es plus hand-written code to fold them into one array field",
       "antiPatternInstead": "`<CheckboxGroup options={[...]} maxSelected={3} />` inside a `<FormField>`; the Form value is the array of checked values",
+      "antiPatternDetect": "Grep for several `<Checkbox>`es in one component whose changes are folded into one array with `includes`/`filter`; read each match",
       "description": "Group of checkboxes bound to one array-valued field (`string[]`), data-driven, with optional `maxSelected`"
     },
     {
@@ -1924,6 +1930,7 @@
       "category": "Overlays",
       "antiPatternAvoid": "Hand-roll a fuzzy-searchable command launcher with a raw `<input>` and manual filtering, or wire your own global `Cmd/Ctrl+K` listener",
       "antiPatternInstead": "Use `<CommandPalette items={...}>` — filtering, grouping, and the global shortcut are wired in automatically once mounted; triggerable from anywhere via `aiBus.openCommandPalette(id)`",
+      "antiPatternDetect": "Grep for `metaKey` or `ctrlKey` combined with `\"k\"`/`key === 'k'` in a keydown listener, and for a search `<input>` filtering a command list; read each match",
       "description": "Searchable command launcher opened via Cmd/Ctrl+K, hosted in a top-anchored Modal (VS Code-style quick-switcher placement); pluggable matcher for fuzzy search"
     },
     {
@@ -2007,6 +2014,7 @@
       "category": "Data Display",
       "antiPatternAvoid": "A hand-rolled copy button: `navigator.clipboard.writeText` in an onClick with no failure handling, no announcement, or an icon-only button with no label",
       "antiPatternInstead": "`<CopyButton value={apiKey} />`, or `<CopyButton iconOnly aria-label=\"Copy API key\" value={apiKey} />`; `useClipboard()` for a custom trigger",
+      "antiPatternDetect": "Grep for `navigator.clipboard` and `execCommand('copy')`; read each match to see if it is a hand-rolled copy button",
       "description": "Button that copies a string to the clipboard, with a themed \"Copied\" state that resets, a polite announcement, an error state, and an optional toast"
     },
     {
@@ -2275,6 +2283,7 @@
       "category": "Data Display",
       "antiPatternAvoid": "Fake per-row emphasis via `column.render` (styling each cell individually to approximate a highlighted row), or hand-roll row selection (a `Set` of ids in parent state, a checkbox column, header indeterminate logic)",
       "antiPatternInstead": "Use `<DataTable rowSubtheme={(record) => ...}>` for row emphasis — classifies a row into `'error'`/`'success'`/`'warning'`/`'info'` and tints the actual row background/border, not a per-cell approximation — and `<DataTable selectable selectedKeys={...} onSelectionChange={...}>` for selection, where the checkbox column, 3-state header checkbox, and cross-page persistence all come built in",
+      "antiPatternDetect": "Grep for a `Set` of selected ids held in parent state next to a checkbox column, `indeterminate`, and per-cell background styling inside `render`; read each match",
       "description": "Virtualized, sortable, paginated data table with sticky headers and real WAI-ARIA grid keyboard navigation"
     },
     {
@@ -2360,6 +2369,7 @@
       "category": "Form Controls",
       "antiPatternAvoid": "Hand-roll a date-field + calendar popover, or pass a raw JS `Date` into a custom date input",
       "antiPatternInstead": "Use `<DatePicker>` with an `@internationalized/date` `CalendarDate` value — timezone/DST/locale correctness is exactly what that dependency exists to guarantee",
+      "antiPatternDetect": "Grep for `<input type=\"date\">` (also covered by lint rule `prefer-toolcrib-component`) and for a raw `Date` passed as a picker value; read each match",
       "description": "Date field + calendar popover, hosted in `<Popup>` (not React Aria's own popover), built on React Aria Components"
     },
     {
@@ -2445,6 +2455,7 @@
       "category": "Form Controls",
       "antiPatternAvoid": "Pair two `<DatePicker>`s for a date range and hand-validate that the end isn't before the start",
       "antiPatternInstead": "Use `<DateRangePicker>` — one Form-bound `{ start, end }` value, with the calendar enforcing start/end ordering as you pick",
+      "antiPatternDetect": "Grep for two date pickers or two date inputs side by side with a check that the end is not before the start; read each match",
       "description": "Start/end date fields + a range calendar popover, hosted in `<Popup>`, built on React Aria Components"
     },
     {
@@ -2719,6 +2730,7 @@
       "category": "Data Display",
       "antiPatternAvoid": "Build a second horizontally-scrollable-strip-with-overflow-arrows implementation for a row of media thumbnails",
       "antiPatternInstead": "Use `<Filmstrip>` — shares `<TabStrip>`'s own `useScrollOverflow` hook and active-indicator theming, not a parallel implementation that can drift from it",
+      "antiPatternDetect": "Grep for a horizontally scrolling thumbnail row (`overflow-x: auto` or `scrollBy`/`scrollLeft`) with its own prev/next arrows; read each match",
       "description": "Horizontally-scrollable thumbnail strip with an active-item indicator, reusing TabStrip's own overflow scroll detection"
     },
     {
@@ -2761,6 +2773,7 @@
       "category": "Form Controls",
       "antiPatternAvoid": "Write `register()` or `onChange` boilerplate for form fields",
       "antiPatternInstead": "Nest `<Input>`, `<Select>`, etc. inside `<FormField name=\"...\">` — binding is automatic",
+      "antiPatternDetect": "Grep for `register(` and `onChange` handlers that copy a field value into form state; read each match",
       "description": "Zod 4 schema-driven form. Controls bind via context — no register() or onChange boilerplate"
     },
     {
@@ -2826,6 +2839,7 @@
       "category": "Data Display",
       "antiPatternAvoid": "Build a second lazy-render/`IntersectionObserver` mechanism for a grid of many thumbnails",
       "antiPatternInstead": "Use `<Gallery>` — thumbnails defer via the existing `<DeferredContent>`, not a new visibility mechanism",
+      "antiPatternDetect": "Grep for `IntersectionObserver` in code rendering a grid of thumbnails; read each match",
       "description": "Thumbnail grid with lazy-rendered items, opening a fullscreen Viewer by default"
     },
     {
@@ -3076,6 +3090,7 @@
       "category": "Data Display",
       "antiPatternAvoid": "A hand-styled `<kbd>` or `<span>` per call site for a shortcut hint",
       "antiPatternInstead": "`<Kbd>Esc</Kbd>`, or `<Kbd keys={['Ctrl', 'K']} />` for a combination",
+      "antiPatternDetect": "Raw `<kbd>` is covered by lint rule `prefer-toolcrib-component`; also grep for a `<span>` styled to look like a key cap near shortcut text and read each match",
       "description": "Keyboard key or shortcut hint (`Esc`, `Ctrl` + `K`) as a themed key cap on a semantic `<kbd>`"
     },
     {
@@ -3152,6 +3167,7 @@
       "category": "Data Display",
       "antiPatternAvoid": "Hardcode a link's color (or leave it unthemed), or write `<a target=\"_blank\">` without also setting `rel=\"noopener noreferrer\"` (reverse-tabnabbing — the opened page gets `window.opener` and can navigate your tab)",
       "antiPatternInstead": "Use `<Link>` — colors itself from `--ai-color-primary-readable`/`-secondary-readable` (hue preserved, contrast-checked) for link/visited state, and supplies the safe `rel` default automatically",
+      "antiPatternDetect": "Grep for `target=\"_blank\"` without `rel=\"noopener noreferrer\"` and for `<a` elements with a literal `color`; raw `<a href>` is also covered by lint rule `prefer-toolcrib-component`",
       "description": "Themed hyperlink — colors itself from the theme's identity palette (hue-preserving, WCAG AA against the page background) for both unvisited and `:visited` state, and auto-applies `rel=\"noopener noreferrer\"` when `target=\"_blank\"`"
     },
     {
@@ -3467,6 +3483,7 @@
       "category": "Form Controls",
       "antiPatternAvoid": "`<Input type=\"number\">` plus hand-rolled +/- buttons, clamping and `Intl.NumberFormat` display",
       "antiPatternInstead": "`<NumberField min={0} max={99} formatOptions={{ style: 'currency', currency: 'USD' }} />` — inside a `<Form>` it stores a real `number`",
+      "antiPatternDetect": "Grep for `type=\"number\"` and `Intl.NumberFormat` next to hand-written +/- buttons or clamping (`Math.min`/`Math.max` on an input value); read each match",
       "description": "Numeric input with −/+ steppers, min/max clamping, step snapping, arrow/PageUp/PageDown keys and locale-aware currency/percent/unit formatting, built on React Aria Components"
     },
     {
@@ -3545,6 +3562,7 @@
       "category": "Form Controls",
       "antiPatternAvoid": "A row of hand-rolled single-character `<input>`s with manual focus moving, paste splitting and keyboard handling",
       "antiPatternInstead": "`<OTPField length={6} onComplete={verify} />` inside a `<FormField>`; the Form value is the code as one string",
+      "antiPatternDetect": "Grep for a row of single-character inputs (`maxLength={1}`) with focus moving to the next input via refs; read each match",
       "description": "One-time code / PIN input: one cell per character with auto-advance, backspace-to-previous, paste distribution and SMS autofill (`autocomplete=\"one-time-code\"`), bound to a Form as one string"
     },
     {
@@ -3587,6 +3605,7 @@
       "category": "Form Controls",
       "antiPatternAvoid": "Hand-roll page-index math (clamping, prev/next, page-size resets)",
       "antiPatternInstead": "Use `<Pagination>` — same controlled/uncontrolled `page`/`defaultPage`/`onPageChange` contract as `<DataTable>`'s own paging",
+      "antiPatternDetect": "Grep for `pageSize`/`page` state with hand-written clamping (`Math.min`/`Math.max`) and prev/next buttons; read each match",
       "description": "Page-number navigation control with Prev/Next, built on `<Button>` and shared page-index math with `<DataTable>`"
     },
     {
@@ -3875,6 +3894,7 @@
       "category": "Form Controls",
       "antiPatternAvoid": "Build a date range from two separate `<Calendar>`s with hand-written \"end must be after start\" logic",
       "antiPatternInstead": "Use `<RangeCalendar>` (or `<DateRangePicker>` for a field + popover) — one grid, start/end ordering and keyboard range selection handled for you",
+      "antiPatternDetect": "Grep for two calendars paired with end-after-start comparison logic; read each match",
       "description": "Month grid for selecting an inclusive range of dates (click the start, then the end), built on React Aria Components"
     },
     {
@@ -4047,6 +4067,7 @@
       "category": "Form Controls",
       "antiPatternAvoid": "Build a row of clickable star `<span>`s with manual hover/click state for a rating input",
       "antiPatternInstead": "Use `<Rating>` — built on a Base UI radio group, inherits real keyboard operability and `aria-checked` semantics instead of approximating them",
+      "antiPatternDetect": "Grep for a row of star characters or icons mapped from an array with hover/click state; read each match",
       "description": "Star rating control built on a Base UI radio group, or a read-only fractional-fill display"
     },
     {
@@ -4247,6 +4268,7 @@
       "category": "Containers",
       "antiPatternAvoid": "Hand-roll a left/right nav rail with a raw `<nav>`/`<ul>` and manual active-link state",
       "antiPatternInstead": "Use `<Sidebar>` (inside `<AppShell.Sidebar>`) — active-item tracking and the correct icon-only collapsed rendering come for free",
+      "antiPatternDetect": "Grep for a `<nav>` or `<aside>` containing a `<ul>` of links with an `activeItem` state or `aria-current` set by hand; read each match",
       "description": "Vertical nav-item list built on Base UI NavigationMenu, with a collapsed icon-only mode"
     },
     {
@@ -4272,6 +4294,7 @@
       "category": "Data Display",
       "antiPatternAvoid": "Hand-roll a pulsing/shimmering loading placeholder `<div>` for content that hasn't loaded yet",
       "antiPatternInstead": "Use `<Skeleton shape=\"text\"|\"circle\"|\"rect\">` — already animates off the shared keyframes, not a one-off duration",
+      "antiPatternDetect": "Grep for `shimmer`, `pulse` and `@keyframes` used on a placeholder `<div>`; read each match",
       "description": "Shimmering loading placeholder in text/circle/rect shapes"
     },
     {
@@ -4411,6 +4434,7 @@
       "category": "Data Display",
       "antiPatternAvoid": "Hand-roll a spinning-border `<div>` for indeterminate loading",
       "antiPatternInstead": "Use `<Spinner>` — already animates off the shared keyframes, not a one-off duration",
+      "antiPatternDetect": "Grep for `animation: spin`, `@keyframes spin` and `border-top-color` on a rounded `<div>`; read each match",
       "description": "Indeterminate circular loading indicator, same subtheme colouring as `<Progress>`"
     },
     {
@@ -4462,6 +4486,7 @@
       "category": "Containers",
       "antiPatternAvoid": "When computing a pixel-exact `split` via `splitter:split_changed` (e.g. \"collapse this panel to exactly its own header's height\"), measuring an inner child's content box instead of the actual outermost element whose full rendered box (padding/border included) needs to fit",
       "antiPatternInstead": "Measure the real outer element (e.g. a `Card.Header`, not the `<Toolbar>` inside it) with `getBoundingClientRect()`, and add half of `SPLITTER_HANDLE_SIZE_REM` (in px) before converting the target height to a percentage — both omissions clip the panel identically regardless of viewport size, confirmed directly via real Playwright measurement, not assumed",
+      "antiPatternDetect": "Grep for `splitter:split_changed` and read each handler that computes a pixel size to see which element it measures",
       "description": "Resizable two-panel layout with automatic corner-squaring domain"
     },
     {
@@ -4549,6 +4574,7 @@
       "category": "Data Display",
       "antiPatternAvoid": "Hand-roll a multi-step wizard with `useState` for the active step and manual \"can I advance\" checks",
       "antiPatternInstead": "Use `<Stepper>` — built on the same Base UI Tabs primitive as `<TabStrip>`, and blocks forward navigation past a step automatically once you set that step's `formId`",
+      "antiPatternDetect": "Grep for `activeStep`, `currentStep` or `step` state with next/back handlers and per-step validity checks; read each match",
       "description": "Linear step wizard built on the same Base UI Tabs primitive as `<TabStrip>`, with per-step Form validation gating"
     },
     {
@@ -4799,6 +4825,7 @@
       "category": "Layout Primitives",
       "antiPatternAvoid": "A raw `<p style={{ fontSize: '0.8125rem', color: 'var(--ai-text-secondary)' }}>` or a styled `<span>` for secondary text",
       "antiPatternInstead": "`<Text size=\"sm\" tone=\"secondary\">`, or `<Text as=\"span\" ...>` inline",
+      "antiPatternDetect": "Grep for `<p style=` and `<span style=` carrying `fontSize` or a `color`; read each match",
       "description": "Themed paragraph or inline text: size, tone, weight and status color from theme tokens, never literal styles"
     },
     {
@@ -4966,6 +4993,7 @@
       "category": "Form Controls",
       "antiPatternAvoid": "Hand-roll a segmented time input (separate hour/minute/second `<input>`s with manual tab-order and validation)",
       "antiPatternInstead": "Use `<TimeField>` with an `@internationalized/date` `Time` value — individually keyboard-editable segments come for free",
+      "antiPatternDetect": "Grep for separate hour/minute/second `<input>`s, or `<input type=\"time\">` (the latter is also covered by lint rule `prefer-toolcrib-component`); read each match",
       "description": "Segmented time input (hour/minute/second, individually keyboard-editable) built on React Aria Components"
     },
     {
@@ -5282,6 +5310,7 @@
       "category": "Data Display",
       "antiPatternAvoid": "Hand-roll a nested list's expand/collapse with `useState` per node, or a custom keydown handler for arrow-key navigation",
       "antiPatternInstead": "Use `<Tree>` — full WAI-ARIA Treeview keyboard nav (arrows, Home/End, type-ahead) and `aria-expanded`/`aria-level`/`aria-selected` come for free",
+      "antiPatternDetect": "Grep for recursive list rendering with an `expanded` flag per node, and for `ArrowDown`/`ArrowRight` in a keydown handler; read each match",
       "description": "Data-driven tree view with expand/collapse, single selection, and full WAI-ARIA Treeview keyboard navigation"
     },
     {
@@ -5318,6 +5347,7 @@
       "category": "Overlays",
       "antiPatternAvoid": "Build a bespoke fullscreen image lightbox, independent of `<Modal>`",
       "antiPatternInstead": "Use `<Viewer>` — composes `<ViewerContent>` inside `<Modal>` automatically; nested inside another `<Modal>`, Escape closes only the `<Viewer>`, not the parent",
+      "antiPatternDetect": "Grep for a full-screen overlay `<div>` (`position: fixed` with `inset: 0`) showing an enlarged `<img>`; read each match",
       "description": "Fullscreen media lightbox — composes ViewerContent inside Modal"
     },
     {
@@ -5358,6 +5388,7 @@
       "category": "Overlays",
       "antiPatternAvoid": "Weld a media viewer's zoom/pan/nav content directly to one specific overlay component",
       "antiPatternInstead": "Use `<ViewerContent>` on its own — zero overlay chrome of its own, host it inside `<Modal>` (`<Viewer>`), `<Drawer>`, `<Popup>`, or directly inline",
+      "antiPatternDetect": "Grep for zoom/pan state (`scale`, `translate`) defined inside a single overlay component rather than a separate content part; read each match",
       "description": "Media viewer content — zoom/pan and prev/next navigation, no overlay chrome of its own; host it inside a `<Modal>` (see `<Viewer>`), `<Drawer>`, `<Popup>`, or directly inline, of your choosing"
     },
     {

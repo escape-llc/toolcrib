@@ -598,6 +598,7 @@ export function findComponentDeclarations(sourceFile) {
           category: jsDocTag(doc, 'manifestCategory'),
           antiPatternAvoid: jsDocTag(doc, 'manifestAntiPatternAvoid'),
           antiPatternInstead: jsDocTag(doc, 'manifestAntiPatternInstead'),
+          antiPatternDetect: jsDocTag(doc, 'manifestAntiPatternDetect'),
         });
       }
     } else if (ts.isFunctionDeclaration(node)) {
@@ -619,6 +620,7 @@ export function findComponentDeclarations(sourceFile) {
         category: jsDocTag(doc, 'manifestCategory'),
         antiPatternAvoid: jsDocTag(doc, 'manifestAntiPatternAvoid'),
         antiPatternInstead: jsDocTag(doc, 'manifestAntiPatternInstead'),
+        antiPatternDetect: jsDocTag(doc, 'manifestAntiPatternDetect'),
       });
     }
   });
@@ -891,6 +893,7 @@ function generateComponentEntry(sourceFile, decl, defs) {
   if (decl.antiPatternAvoid && decl.antiPatternInstead) {
     entry.antiPatternAvoid = decl.antiPatternAvoid;
     entry.antiPatternInstead = decl.antiPatternInstead;
+    if (decl.antiPatternDetect) entry.antiPatternDetect = decl.antiPatternDetect;
   }
   entry.description = decl.description;
   return entry;

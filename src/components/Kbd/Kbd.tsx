@@ -59,6 +59,7 @@ function keyCapStyle(size: KbdSize): CSSProperties {
  * @manifestCategory Data Display
  * @manifestAntiPatternAvoid A hand-styled `<kbd>` or `<span>` per call site for a shortcut hint
  * @manifestAntiPatternInstead `<Kbd>Esc</Kbd>`, or `<Kbd keys={['Ctrl', 'K']} />` for a combination
+ * @manifestAntiPatternDetect Raw `<kbd>` is covered by lint rule `prefer-toolcrib-component`; also grep for a `<span>` styled to look like a key cap near shortcut text and read each match
  */
 export const Kbd: React.FC<KbdProps> = /* @__PURE__ */ Object.assign(({ children, keys, size = 'md', overrides, ...props }: KbdProps) => {
   const { vars } = useSliceOverrides(KbdThemeSlice, overrides);

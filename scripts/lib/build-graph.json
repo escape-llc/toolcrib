@@ -13,13 +13,14 @@
     },
     {
       "id": "docs",
-      "outputs": ["ai-docs/CORE.md", "ai-docs/examples/**", "llms.txt", "llms-full.txt"],
+      "outputs": ["ai-docs/CORE.md", "ai-docs/AUDIT_APP.md", "ai-docs/examples/**", "llms.txt", "llms-full.txt"],
       "inputs": [
         { "pattern": "src/**", "reason": "same generateComponents()/extract.js cross-scan as manifest -- generate-docs.js calls the same functions" },
         { "pattern": "ai-docs/templates/**", "reason": "Handlebars templates rendered directly" },
         { "pattern": "README.md", "reason": "concatenated verbatim into llms-full.txt" },
         { "pattern": "ai-docs/NEW_APP.md", "reason": "concatenated verbatim into llms-full.txt" },
-        { "pattern": "ai-docs/REFACTOR_APP.md", "reason": "concatenated verbatim into llms-full.txt" }
+        { "pattern": "ai-docs/REFACTOR_APP.md", "reason": "concatenated verbatim into llms-full.txt" },
+        { "pattern": "eslint-rules/**", "reason": "rule names read from eslint-rules/index.js to validate every `lint:<rule>` anti-pattern detect (AUDIT_APP.md)" }
       ],
       "check": "npm run check-docs",
       "write": "npm run generate-docs"

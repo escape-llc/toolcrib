@@ -14,6 +14,8 @@ npx toolcrib merge      # already installed: stage an upgrade to a newer version
 
 Right after install, run `npm run lint` (or `npx oxlint`). `init` wired toolcrib's lint rules into `.oxlintrc.json`, and on an existing app their findings are your refactor's worklist: hand-rolled controls to replace, literal colours and px values to move onto the theme, unexplained z-index values. An ESLint-only project isn't edited: `init` prints the two lines to add to its flat config (see `./toolcrib/eslint-rules/README.md`).
 
+To check an app against `CORE.md`'s anti-patterns table without changing anything, follow `AUDIT_APP.md`.
+
 ## 2. Wire the root providers exactly once
 
 See `CORE.md`'s Root Setup section for the full snippet (`ThemeProvider` + `ToastProvider` + `ToastContainer`). Before adding it, check whether your app already has an equivalent from another UI kit (a theme context, a toast/snackbar provider):

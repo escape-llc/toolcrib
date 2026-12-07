@@ -58,6 +58,7 @@ export interface ViewerContentProps extends DataAttributes {
  * @manifestCategory Overlays
  * @manifestAntiPatternAvoid Weld a media viewer's zoom/pan/nav content directly to one specific overlay component
  * @manifestAntiPatternInstead Use `<ViewerContent>` on its own — zero overlay chrome of its own, host it inside `<Modal>` (`<Viewer>`), `<Drawer>`, `<Popup>`, or directly inline
+ * @manifestAntiPatternDetect Grep for zoom/pan state (`scale`, `translate`) defined inside a single overlay component rather than a separate content part; read each match
  */
 export const ViewerContent: React.FC<ViewerContentProps> = ({
   id: propId,

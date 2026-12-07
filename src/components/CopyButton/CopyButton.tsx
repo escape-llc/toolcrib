@@ -75,6 +75,7 @@ const SR_ONLY: CSSProperties = {
  * @manifestCategory Data Display
  * @manifestAntiPatternAvoid A hand-rolled copy button: `navigator.clipboard.writeText` in an onClick with no failure handling, no announcement, or an icon-only button with no label
  * @manifestAntiPatternInstead `<CopyButton value={apiKey} />`, or `<CopyButton iconOnly aria-label="Copy API key" value={apiKey} />`; `useClipboard()` for a custom trigger
+ * @manifestAntiPatternDetect Grep for `navigator.clipboard` and `execCommand('copy')`; read each match to see if it is a hand-rolled copy button
  */
 // forwardRef like Button, so a consumer can focus it. The colour of the
 // copied/failed state comes from Button's `subtheme`, so Button's own colour

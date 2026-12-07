@@ -122,6 +122,7 @@ const AlertDescription: React.FC<AlertDescriptionProps> = ({ children, ...props 
  * @manifestCategory Containers
  * @manifestAntiPatternAvoid Open an `<AlertDialog>`/`<Modal>` for a non-blocking message, or hand-roll a tinted `<div>` with an emoji and no `role`
  * @manifestAntiPatternInstead Use `<Alert>` for a message that belongs next to its content (role `alert`/`status` announces it); `<AlertDialog>` only when the user must decide before continuing
+ * @manifestAntiPatternDetect Grep for hand-built banners: a tinted `<div>` carrying an emoji or icon and no `role`, or a `<Modal>`/`<AlertDialog>` opened only to show a message; read each match
  */
 export const Alert: React.FC<AlertProps> & {
   Title: React.FC<AlertTitleProps>;

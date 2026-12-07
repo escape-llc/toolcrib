@@ -62,6 +62,7 @@ export interface CalendarProps extends DataAttributes {
  * @manifestGuarantees form-contract
  * @manifestAntiPatternAvoid Hand-roll month-grid calendar math (day-of-week offsets, leap years, month-length edge cases)
  * @manifestAntiPatternInstead Use `<Calendar>` with `@internationalized/date` values — timezone/DST/locale correctness is exactly what that dependency exists to guarantee
+ * @manifestAntiPatternDetect Grep for `getDay()`, `getDaysInMonth`, `new Date(year, month + 1, 0)` and hand-built month grids; read each match
  */
 export const Calendar: React.FC<CalendarProps> = ({
   name: propName,

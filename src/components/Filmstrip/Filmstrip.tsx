@@ -65,6 +65,7 @@ export interface FilmstripProps extends DataAttributes {
  * @manifestCategory Data Display
  * @manifestAntiPatternAvoid Build a second horizontally-scrollable-strip-with-overflow-arrows implementation for a row of media thumbnails
  * @manifestAntiPatternInstead Use `<Filmstrip>` — shares `<TabStrip>`'s own `useScrollOverflow` hook and active-indicator theming, not a parallel implementation that can drift from it
+ * @manifestAntiPatternDetect Grep for a horizontally scrolling thumbnail row (`overflow-x: auto` or `scrollBy`/`scrollLeft`) with its own prev/next arrows; read each match
  */
 export const Filmstrip: React.FC<FilmstripProps> = ({
   id: propId,

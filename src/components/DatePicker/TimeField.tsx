@@ -82,6 +82,7 @@ export interface TimeFieldProps extends DataAttributes {
  * @manifestGuarantees form-contract
  * @manifestAntiPatternAvoid Hand-roll a segmented time input (separate hour/minute/second `<input>`s with manual tab-order and validation)
  * @manifestAntiPatternInstead Use `<TimeField>` with an `@internationalized/date` `Time` value — individually keyboard-editable segments come for free
+ * @manifestAntiPatternDetect Grep for separate hour/minute/second `<input>`s, or `<input type="time">` (the latter is also covered by lint rule `prefer-toolcrib-component`); read each match
  */
 export const TimeField: React.FC<TimeFieldProps> = ({
   name: propName,

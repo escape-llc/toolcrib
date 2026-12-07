@@ -189,6 +189,7 @@ const BreadcrumbSeparator: React.FC<BreadcrumbSeparatorProps> = ({ children, ...
  * @manifestCategory Data Display
  * @manifestAntiPatternAvoid Hand-roll a breadcrumb trail with manual truncation/overflow logic
  * @manifestAntiPatternInstead Use `<Breadcrumb>` — collapses middle items into a `<DropdownMenu>` automatically once the trail overflows its container
+ * @manifestAntiPatternDetect Grep for `breadcrumb` (case-insensitive) outside toolcrib, and for `<nav aria-label="Breadcrumb">` or a list joined by `/` or `>` separators; read each match
  */
 export const Breadcrumb: React.FC<BreadcrumbProps> & {
   Item: React.FC<BreadcrumbItemProps>;

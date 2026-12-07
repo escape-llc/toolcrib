@@ -22,6 +22,7 @@ export interface SkeletonProps extends StyleFreeAttributes<HTMLDivElement> {
  * @manifestCategory Data Display
  * @manifestAntiPatternAvoid Hand-roll a pulsing/shimmering loading placeholder `<div>` for content that hasn't loaded yet
  * @manifestAntiPatternInstead Use `<Skeleton shape="text"|"circle"|"rect">` — already animates off the shared keyframes, not a one-off duration
+ * @manifestAntiPatternDetect Grep for `shimmer`, `pulse` and `@keyframes` used on a placeholder `<div>`; read each match
  */
 export const Skeleton: React.FC<SkeletonProps> = ({ shape = 'text', width, height, ...props }) => {
 

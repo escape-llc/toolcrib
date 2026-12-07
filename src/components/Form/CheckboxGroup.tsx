@@ -68,6 +68,7 @@ export interface CheckboxGroupProps extends DataAttributes {
  * @manifestGuarantees form-contract
  * @manifestAntiPatternAvoid N separate `<Checkbox>`es plus hand-written code to fold them into one array field
  * @manifestAntiPatternInstead `<CheckboxGroup options={[...]} maxSelected={3} />` inside a `<FormField>`; the Form value is the array of checked values
+ * @manifestAntiPatternDetect Grep for several `<Checkbox>`es in one component whose changes are folded into one array with `includes`/`filter`; read each match
  */
 export const CheckboxGroup: React.FC<CheckboxGroupProps> = ({
   name: propName,

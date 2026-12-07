@@ -58,6 +58,7 @@ const CELL_SIZE: Record<ControlSize, string> = { sm: '2rem', md: '2.5rem', lg: '
  * @manifestGuarantees form-contract
  * @manifestAntiPatternAvoid A row of hand-rolled single-character `<input>`s with manual focus moving, paste splitting and keyboard handling
  * @manifestAntiPatternInstead `<OTPField length={6} onComplete={verify} />` inside a `<FormField>`; the Form value is the code as one string
+ * @manifestAntiPatternDetect Grep for a row of single-character inputs (`maxLength={1}`) with focus moving to the next input via refs; read each match
  */
 export const OTPField: React.FC<OTPFieldProps> = ({
   name: propName,

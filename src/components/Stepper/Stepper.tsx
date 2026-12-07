@@ -78,6 +78,7 @@ export interface StepperProps extends DataAttributes {
  * @manifestCategory Data Display
  * @manifestAntiPatternAvoid Hand-roll a multi-step wizard with `useState` for the active step and manual "can I advance" checks
  * @manifestAntiPatternInstead Use `<Stepper>` — built on the same Base UI Tabs primitive as `<TabStrip>`, and blocks forward navigation past a step automatically once you set that step's `formId`
+ * @manifestAntiPatternDetect Grep for `activeStep`, `currentStep` or `step` state with next/back handlers and per-step validity checks; read each match
  */
 export const Stepper: React.FC<StepperProps> = ({
   id: propId,

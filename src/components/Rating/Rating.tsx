@@ -65,6 +65,7 @@ const DEFAULT_ICON = '★';
  * @manifestGuarantees form-contract
  * @manifestAntiPatternAvoid Build a row of clickable star `<span>`s with manual hover/click state for a rating input
  * @manifestAntiPatternInstead Use `<Rating>` — built on a Base UI radio group, inherits real keyboard operability and `aria-checked` semantics instead of approximating them
+ * @manifestAntiPatternDetect Grep for a row of star characters or icons mapped from an array with hover/click state; read each match
  */
 export const Rating: React.FC<RatingProps> = ({
   name: propName,
