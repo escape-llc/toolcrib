@@ -4,10 +4,12 @@ Use this to check an app that already uses `toolcrib` against `CORE.md`'s anti-p
 
 ## Procedure
 
-1. Run the vendored lint rules first (`npm run lint`, or `npx oxlint`). Rows below marked "Covered by lint rule" are answered by that run: report the row as clean if the rule reports nothing, or as found with the rule's file locations.
-2. For every other row, run the detection in its Detect column (a search or a read) across the app's source, excluding `./toolcrib/`.
-3. Report exactly one line per row, in table order: `clean`, or `found` followed by the file and line locations.
-4. Change nothing unless asked. Offer the row's Instead column as the fix.
+1. First, run `toolcrib doctor` and carry its findings (drift, version, advisories, unwired lint rules) into the report.
+2. Run the vendored lint rules (`npm run lint`, or `npx oxlint`). Rows below marked "Covered by lint rule" are answered by that run: report the row as clean if the rule reports nothing, or as found with the rule's file locations.
+3. For every other row, run the detection in its Detect column (a search or a read) across the app's source, excluding `./toolcrib/`.
+4. Mechanism rule: for each non-lint finding, confirm in the code why the row's mechanism actually operates there, and name the concrete failure the current code causes. A matching code shape alone is not a finding; drop any finding that cannot be confirmed.
+5. Produce ONE ranked report. Each finding gives its file:line, the toolcrib component or mechanism to use instead, and the concrete failure. Hand the fixes to `REFACTOR_APP.md`.
+6. Change nothing unless asked. Offer the row's Instead column as the fix.
 
 | Avoid | Detect | Instead |
 |:---|:---|:---|
