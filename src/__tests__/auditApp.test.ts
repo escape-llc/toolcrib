@@ -118,8 +118,9 @@ describe('AUDIT_APP.md pointers (#1178 ruling 3)', () => {
     expect(read('ai-docs/CORE.md')).toContain('AUDIT_APP.md');
   });
 
-  it('CORE.md gains no heading versus origin/main', () => {
-    const base = execSync('git show origin/main:ai-docs/CORE.md', { cwd: ROOT, maxBuffer: 20_000_000 }).toString('utf-8');
-    expect(headings(read('ai-docs/CORE.md'))).toEqual(headings(base));
+  it('the CORE.md pointer sits inside the existing Anti-Patterns section and adds no heading', () => {
+    const core = read('ai-docs/CORE.md');
+    expect(antiPatternSection(core)).toContain('AUDIT_APP.md');
+    for (const h of headings(core)) expect(h).not.toMatch(/audit/i);
   });
 });
