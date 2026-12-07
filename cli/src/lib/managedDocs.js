@@ -26,6 +26,18 @@ export const LEGACY_DOC_FILES = {
   'refactor-app': 'REFACTOR_APP.md',
 };
 
+/** Read the block source from the release being installed; a release without blocks/ is an error. */
+export function readNewBlockSource(release, docId) {
+  const rel = `ai-docs/${MANAGED_DOCS[docId]}`;
+  if (!release.allFiles().includes(rel)) {
+    throw new Error(
+      `Release ${release.version} has no ${rel}: it predates managed blocks. ` +
+        `Use a newer release (upgrade to a version that ships ai-docs/blocks/).`
+    );
+  }
+  return release.readFile(rel);
+}
+
 /** Read the block source for `docId` from a release, falling back to the pre-blocks full doc. */
 export function readBlockSource(release, docId) {
   try {
