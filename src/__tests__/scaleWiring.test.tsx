@@ -90,11 +90,8 @@ describe('computeServerThemeCSS (law 7, SSR/CSR parity)', () => {
     for (const name of SCALE_VAR_NAMES) expect(vars[name], name).toBe(expected[name]);
   });
 
-  it('returns the @property rules as a non-empty scaleCSS', () => {
-    const { scaleCSS } = computeServerThemeCSS();
-    expect(typeof scaleCSS).toBe('string');
-    expect(scaleCSS.length).toBeGreaterThan(0);
-    expect(scaleCSS).toBe(scaleInitialValuesCSS());
+  it('has no scaleCSS field: the @property rules stay client-side only (ruling, LAWS.md T33)', () => {
+    expect('scaleCSS' in computeServerThemeCSS()).toBe(false);
   });
 
   it('emits the same scale variables as ThemeProvider for the same scale', () => {
