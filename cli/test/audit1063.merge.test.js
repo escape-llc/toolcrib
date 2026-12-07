@@ -26,6 +26,16 @@ function fakeRelease(version, files) {
   };
 }
 
+// #1001: managed blocks are sourced from ai-docs/blocks/<id>.md in a release.
+function withBlocks(files, coreBlock) {
+  return {
+    ...files,
+    'ai-docs/blocks/core.md': coreBlock,
+    'ai-docs/blocks/new-app.md': 'New app block.\n',
+    'ai-docs/blocks/refactor-app.md': 'Refactor block.\n',
+  };
+}
+
 describe('mergeCommand — audit #1063 laws', () => {
   let tmpDir;
   let originalCwd;
@@ -97,7 +107,9 @@ describe('mergeCommand — audit #1063 laws', () => {
     fs.writeFileSync(path.join(tmpDir, 'AGENTS.md'), `# My Project\n\n${buildManagedBlock('core', '1.0.0', core)}\n`);
     kitWrite('index.ts', 'export {};\n');
     kitWrite('ai-docs/CORE.md', core);
-    const files = { 'index.ts': 'export {};\n', 'ai-docs/CORE.md': core };
+    // #1001: the block body comes from ai-docs/blocks/core.md in the new release.
+    const files = withBlocks({ 'index.ts': 'export {};\n', 'ai-docs/CORE.md': core }, core);
+    for (const rel of Object.keys(files)) kitWrite(rel, files[rel]);
     const summary = await run(files, files);
 
     const patch = patchNames().find((f) => f.endsWith('AGENTS.md.patch'));
@@ -114,10 +126,13 @@ describe('mergeCommand — audit #1063 laws', () => {
     fs.writeFileSync(path.join(tmpDir, 'AGENTS.md'), `# My Project\n\n${buildManagedBlock('core', '1.0.0', oldCore)}\n`);
     kitWrite('index.ts', 'export {};\n');
     kitWrite('ai-docs/CORE.md', oldCore);
+    const oldFiles = withBlocks({ 'index.ts': 'export {};\n', 'ai-docs/CORE.md': oldCore }, oldCore);
+    for (const rel of Object.keys(oldFiles)) kitWrite(rel, oldFiles[rel]);
     const summary = await run(
-      { 'index.ts': 'export {};\n', 'ai-docs/CORE.md': oldCore },
-      { 'index.ts': 'export {};\n', 'ai-docs/CORE.md': newCore }
+      oldFiles,
+      withBlocks({ 'index.ts': 'export {};\n', 'ai-docs/CORE.md': newCore }, newCore)
     );
-    expect(summary).toMatch(/\b2 updated,/); // CORE.md vendored file + AGENTS.md block
+    // CORE.md + blocks/core.md vendored files (both changed) + AGENTS.md block
+    expect(summary).toMatch(/\b3 updated,/);
   });
 });

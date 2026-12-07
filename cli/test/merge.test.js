@@ -41,6 +41,21 @@ function fakeRelease(version, files) {
   };
 }
 
+/**
+ * A NEW-shape release (#1001): the managed blocks are sourced from
+ * ai-docs/blocks/<id>.md. The core block body is `coreBlock`; the other two
+ * blocks are small distinct bodies. (An OLD-shape release has only CORE.md.)
+ */
+function newShapeFiles(coreBlock) {
+  return {
+    'index.ts': 'export {};\n',
+    'ai-docs/CORE.md': coreBlock,
+    'ai-docs/blocks/core.md': coreBlock,
+    'ai-docs/blocks/new-app.md': 'New app block.\n',
+    'ai-docs/blocks/refactor-app.md': 'Refactor block.\n',
+  };
+}
+
 /** Find the written patch for a given relPath among writeAll()'s numbered filenames. */
 function findPatchFor(patchDir, relPath) {
   const safeName = relPath.replace(/[/\\]/g, '-');
@@ -550,7 +565,7 @@ describe('mergeCommand — managed block (AGENTS.md) outcomes', () => {
       `# My Project\n\n${buildManagedBlock('core', '1.0.0', original)}\n`
     );
     const oldRelease = fakeRelease('1.0.0', { 'index.ts': 'export {};\n', 'ai-docs/CORE.md': original });
-    const newRelease = fakeRelease('2.0.0', { 'index.ts': 'export {};\n', 'ai-docs/CORE.md': original });
+    const newRelease = fakeRelease('2.0.0', newShapeFiles(original));
     fetchRelease.mockImplementation((v) => Promise.resolve(v === '1.0.0' ? oldRelease : newRelease));
 
     await mergeCommand({ version: '2.0.0' });
@@ -575,7 +590,7 @@ describe('mergeCommand — managed block (AGENTS.md) outcomes', () => {
       `# My Project\n\n${buildManagedBlock('core', '1.0.0', original)}\n`
     );
     const oldRelease = fakeRelease('1.0.0', { 'index.ts': 'export {};\n', 'ai-docs/CORE.md': original });
-    const newRelease = fakeRelease('2.0.0', { 'index.ts': 'export {};\n', 'ai-docs/CORE.md': updated });
+    const newRelease = fakeRelease('2.0.0', newShapeFiles(updated));
     fetchRelease.mockImplementation((v) => Promise.resolve(v === '1.0.0' ? oldRelease : newRelease));
 
     await mergeCommand({ version: '2.0.0' });
@@ -596,7 +611,7 @@ describe('mergeCommand — managed block (AGENTS.md) outcomes', () => {
       `# My Project\n\n${buildManagedBlock('core', '1.0.0', handEdited)}\n`
     );
     const oldRelease = fakeRelease('1.0.0', { 'index.ts': 'export {};\n', 'ai-docs/CORE.md': original });
-    const newRelease = fakeRelease('2.0.0', { 'index.ts': 'export {};\n', 'ai-docs/CORE.md': original });
+    const newRelease = fakeRelease('2.0.0', newShapeFiles(original));
     fetchRelease.mockImplementation((v) => Promise.resolve(v === '1.0.0' ? oldRelease : newRelease));
 
     await mergeCommand({ version: '2.0.0' });
@@ -615,7 +630,7 @@ describe('mergeCommand — managed block (AGENTS.md) outcomes', () => {
       `# My Project\n\n${buildManagedBlock('core', '1.0.0', handEdited)}\n`
     );
     const oldRelease = fakeRelease('1.0.0', { 'index.ts': 'export {};\n', 'ai-docs/CORE.md': original });
-    const newRelease = fakeRelease('2.0.0', { 'index.ts': 'export {};\n', 'ai-docs/CORE.md': updated });
+    const newRelease = fakeRelease('2.0.0', newShapeFiles(updated));
     fetchRelease.mockImplementation((v) => Promise.resolve(v === '1.0.0' ? oldRelease : newRelease));
 
     await mergeCommand({ version: '2.0.0' });
@@ -638,7 +653,7 @@ describe('mergeCommand — managed block (AGENTS.md) outcomes', () => {
       `# My Project\n\n${buildManagedBlock('core', '1.0.0', updated)}\n`
     );
     const oldRelease = fakeRelease('1.0.0', { 'index.ts': 'export {};\n', 'ai-docs/CORE.md': original });
-    const newRelease = fakeRelease('2.0.0', { 'index.ts': 'export {};\n', 'ai-docs/CORE.md': updated });
+    const newRelease = fakeRelease('2.0.0', newShapeFiles(updated));
     fetchRelease.mockImplementation((v) => Promise.resolve(v === '1.0.0' ? oldRelease : newRelease));
 
     await mergeCommand({ version: '2.0.0' });

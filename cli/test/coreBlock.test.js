@@ -173,6 +173,96 @@ describe('mergeCommand replaces an old full-CORE block with the new block (#1001
   });
 });
 
+/**
+ * Run a command capturing everything it says (thrown error, console, stdout,
+ * stderr) and whether it signalled failure (rejection or non-zero exitCode).
+ */
+async function runCapturing(fn) {
+  const chunks = [];
+  const push = (...a) => chunks.push(a.map(String).join(' '));
+  const spies = [
+    vi.spyOn(console, 'log').mockImplementation(push),
+    vi.spyOn(console, 'error').mockImplementation(push),
+    vi.spyOn(console, 'warn').mockImplementation(push),
+    vi.spyOn(process.stdout, 'write').mockImplementation((c) => (chunks.push(String(c)), true)),
+    vi.spyOn(process.stderr, 'write').mockImplementation((c) => (chunks.push(String(c)), true)),
+  ];
+  const priorExit = process.exitCode;
+  process.exitCode = undefined;
+  let threw = false;
+  try {
+    await fn();
+  } catch (e) {
+    threw = true;
+    chunks.push(String(e && e.message));
+  } finally {
+    spies.forEach((s) => s.mockRestore());
+  }
+  const failed = threw || (process.exitCode !== undefined && process.exitCode !== 0);
+  process.exitCode = priorExit;
+  return { failed, text: chunks.join('\n') };
+}
+
+function expectClearMissingBlockError({ failed, text }) {
+  expect(failed, 'command must signal failure').toBe(true);
+  expect(text).toContain('ai-docs/blocks/core.md');
+  expect(text).toMatch(/predates|older|newer release|managed block/i);
+  expect(text).toMatch(/newer release|newer version|upgrade|use a newer/i);
+  expect(text).not.toMatch(/no such file in fake release/);
+}
+
+// Pre-#1001 release shape: full docs only, no ai-docs/blocks/.
+function filesWithoutBlocks() {
+  const f = files();
+  delete f['ai-docs/blocks/core.md'];
+  delete f['ai-docs/blocks/new-app.md'];
+  delete f['ai-docs/blocks/refactor-app.md'];
+  return f;
+}
+
+describe('a release lacking ai-docs/blocks/ fails clearly (#1001)', () => {
+  let tmpDir;
+  let originalCwd;
+
+  beforeEach(() => {
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-coreblock-missing-'));
+    originalCwd = process.cwd();
+    process.chdir(tmpDir);
+    fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify({ name: 'x', dependencies: {} }, null, 2) + '\n');
+    vi.resetAllMocks();
+    resolveVersion.mockImplementation((v) => Promise.resolve(v === 'latest' ? '1.0.0' : v));
+  });
+
+  afterEach(() => {
+    process.chdir(originalCwd);
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  it('init names ai-docs/blocks/core.md and says the release predates managed blocks', async () => {
+    fetchRelease.mockImplementation((v) =>
+      Promise.resolve(fakeRelease(v === 'latest' ? '1.0.0' : v, filesWithoutBlocks()))
+    );
+
+    const result = await runCapturing(() => initCommand({ version: 'latest', situation: undefined }));
+
+    expectClearMissingBlockError(result);
+  });
+
+  it('merge against a new release lacking blocks fails the same way, not silently', async () => {
+    fs.mkdirSync(path.join(tmpDir, 'toolcrib'), { recursive: true });
+    fs.writeFileSync(path.join(tmpDir, 'toolcrib', '.toolcrib-lock.json'), JSON.stringify({ version: '1.0.0' }, null, 2) + '\n');
+    const agents = `# My Project\n\n${buildManagedBlock('core', '1.0.0', FULL_CORE)}\n`;
+    fs.writeFileSync(path.join(tmpDir, 'AGENTS.md'), agents);
+    fetchRelease.mockImplementation((v) => Promise.resolve(fakeRelease(v, filesWithoutBlocks())));
+
+    const result = await runCapturing(() => mergeCommand({ version: '2.0.0' }));
+
+    expectClearMissingBlockError(result);
+    // Nothing proposed for the managed block, and the file is untouched.
+    expect(fs.readFileSync(path.join(tmpDir, 'AGENTS.md'), 'utf-8')).toBe(agents);
+  });
+});
+
 describe('doctor compares against blocks/core.md (#1001)', () => {
   let tmpDir;
 
