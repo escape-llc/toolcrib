@@ -10,5 +10,10 @@ export interface GuaranteeDefinition {
   requiresStates?: string[];
 }
 export const GUARANTEES: Record<string, GuaranteeDefinition>;
+export interface ConstraintRule {
+  kind: 'children';
+  count: number;
+}
+export function parseManifestConstraints(raw: string): { text: string; rules: ConstraintRule[] };
 export function validateStates(components: unknown[]): void;
 export function validateGuarantees(components: unknown[]): void;

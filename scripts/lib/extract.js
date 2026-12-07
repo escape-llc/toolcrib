@@ -7,7 +7,7 @@
  * itself.
  */
 import fs from 'node:fs';
-import { validateStates, validateGuarantees } from './manifestContracts.js';
+import { validateStates, validateGuarantees, parseManifestConstraints } from './manifestContracts.js';
 import { annotationSlotNames, attachedSlots, isObjectAssignCall, checkSlotContract } from './slotContract.js';
 import path from 'node:path';
 import ts from 'typescript';
@@ -872,7 +872,16 @@ function generateComponentEntry(sourceFile, decl, defs) {
   if (decl.children) {
     entry.childComponents = decl.children.split(',').map((s) => s.trim());
   }
-  if (decl.constraints) entry.constraints = decl.constraints;
+  if (decl.constraints) {
+    let parsed;
+    try {
+      parsed = parseManifestConstraints(decl.constraints);
+    } catch (err) {
+      throw new Error(`'${decl.name}' has an invalid @manifestConstraints: ${err.message}`);
+    }
+    entry.constraints = parsed.text;
+    if (parsed.rules.length > 0) entry.constraintRules = parsed.rules;
+  }
   if (decl.states) entry.states = decl.states.split(',').map((s) => s.trim());
   if (decl.guarantees) entry.guarantees = decl.guarantees.split(',').map((s) => s.trim());
   if (decl.category) entry.category = decl.category;

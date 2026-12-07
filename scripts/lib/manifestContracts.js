@@ -43,6 +43,33 @@ export function validateStates(components) {
   if (problems.length > 0) throw new Error(`Invalid @manifestStates: ${problems.join('; ')}.`);
 }
 
+/** The machine-readable rule keys `@manifestConstraints` can lead with. */
+const CONSTRAINT_RULE_KEYS = ['children'];
+
+/**
+ * Splits a `@manifestConstraints` value into its human text and any
+ * machine-readable rules. The form is `key=value | human text`
+ * (`children=2 | Requires exactly 2 children`), split on the first ` | ` only.
+ * A value that doesn't start with `key=value` before a ` | ` is plain text with
+ * no rules. Throws on an unknown key, a count that isn't a positive integer, or
+ * an empty text part. `eslint-rules/manifest-constraints.js` reads the rules.
+ */
+export function parseManifestConstraints(raw) {
+  const value = String(raw).trim();
+  const m = /^([A-Za-z][\w-]*)=(\S*)\s*\|(?:\s([\s\S]*))?$/.exec(value);
+  if (!m) return { text: value, rules: [] };
+  const [, key, arg, rest = ''] = m;
+  if (!CONSTRAINT_RULE_KEYS.includes(key)) {
+    throw new Error(`unknown constraint rule '${key}' (one of: ${CONSTRAINT_RULE_KEYS.join(', ')})`);
+  }
+  if (!/^[1-9]\d*$/.test(arg)) {
+    throw new Error(`'${key}' count must be a positive integer, got '${arg}'`);
+  }
+  const text = rest.trim();
+  if (!text) throw new Error(`'${key}=${arg}' needs human text after ' | ' (text part is empty)`);
+  return { text, rules: [{ kind: key, count: Number(arg) }] };
+}
+
 /**
  * The checks every Form control passes, in order. They're the literal test
  * titles in src/__tests__/formControlContract.test.tsx, which takes them from
