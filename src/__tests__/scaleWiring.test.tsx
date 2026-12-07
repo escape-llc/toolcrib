@@ -148,6 +148,29 @@ describe('scale persistence and file round trip (law 7)', () => {
   });
 });
 
+describe('ruling 4: a snapshot without scale resets scale to the default', () => {
+  it('resets a non-default scale to defaultParameters.scale when applied', () => {
+    const { result } = renderHook(() => useTheme(), { wrapper: ThemeProvider });
+    act(() => { result.current.setScale(1.25); });
+    expect(rootVar('--ai-scale')).toBe('1.25');
+    act(() => {
+      applyThemeSnapshot(result.current, { schemaVersion: 1, parameters: { baseColor: { h: 10, s: 20, v: 30 } } });
+    });
+    expect(result.current.parameters.scale).toBe(defaultParameters.scale);
+    expect(rootVar('--ai-scale')).toBe(String(defaultParameters.scale));
+  });
+
+  it('resets a non-default scale when a file without scale is imported and applied', async () => {
+    const file = new File([JSON.stringify({ schemaVersion: 1 })], 'old.json', { type: 'application/json' });
+    const read = await readThemeSnapshotFromFile(file);
+    const { result } = renderHook(() => useTheme(), { wrapper: ThemeProvider });
+    act(() => { result.current.setScale(1.25); });
+    act(() => { applyThemeSnapshot(result.current, read); });
+    expect(result.current.parameters.scale).toBe(1);
+    expect(rootVar('--ai-scale')).toBe('1');
+  });
+});
+
 describe('law 8: no literal sizing rem outside scale.ts and defaultParameters.ts', () => {
   const root = path.resolve(__dirname, '..', '..');
   const themeDir = path.join(root, 'src', 'theme');
