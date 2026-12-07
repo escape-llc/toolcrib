@@ -80,3 +80,25 @@ describe('build-graph.json patterns correspond to real files on disk', () => {
     }
   });
 });
+
+// Issue #1178 ruling 5: the generated audit doc is a docs-node output, and
+// its template (plus the lint rule names validated against) are inputs.
+describe('build-graph.json covers AUDIT_APP.md (#1178)', () => {
+  const covers = (patterns, file) =>
+    patterns.some((p) => p === file || (p.endsWith('/**') && file.startsWith(p.slice(0, -2))));
+
+  it('the docs node lists ai-docs/AUDIT_APP.md as an output', () => {
+    const docs = readGraph().find((n) => n.id === 'docs');
+    expect(covers(docs.outputs, 'ai-docs/AUDIT_APP.md')).toBe(true);
+  });
+
+  it('the docs node has the template as an input', () => {
+    const docs = readGraph().find((n) => n.id === 'docs');
+    expect(covers(docs.inputs.map((i) => i.pattern), 'ai-docs/templates/AUDIT_APP.md.hbs')).toBe(true);
+  });
+
+  it('the docs node has eslint-rules as an input (lint: detect names are validated against it)', () => {
+    const docs = readGraph().find((n) => n.id === 'docs');
+    expect(covers(docs.inputs.map((i) => i.pattern), 'eslint-rules/index.js')).toBe(true);
+  });
+});
