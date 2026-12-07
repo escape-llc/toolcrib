@@ -17,7 +17,7 @@ describe('isThemeSnapshotLike', () => {
       isThemeSnapshotLike({
         schemaVersion: 1,
         parameters: { baseColor: { h: 1, s: 2, v: 3 } },
-        sliceStates: { table: { density: 'compact' } },
+        sliceStates: { table: { density: 'sm' } },
       })
     ).toBe(true);
   });
@@ -48,18 +48,18 @@ describe('captureThemeSnapshot / applyThemeSnapshot round trip', () => {
 
     act(() => {
       result.current.setBaseColor({ h: 42, s: 60, v: 70 });
-      result.current.setSliceState('table', { density: 'compact' });
+      result.current.setSliceState('table', { density: 'sm' });
     });
 
     const snapshot = captureThemeSnapshot(result.current, 'My Theme');
     expect(snapshot.schemaVersion).toBe(1);
     expect(snapshot.name).toBe('My Theme');
     expect(snapshot.parameters?.baseColor).toEqual({ h: 42, s: 60, v: 70 });
-    expect(snapshot.sliceStates?.table?.density).toBe('compact');
+    expect(snapshot.sliceStates?.table?.density).toBe('sm');
 
     act(() => {
       result.current.setBaseColor({ h: 0, s: 0, v: 0 });
-      result.current.setSliceState('table', { density: 'spacious' });
+      result.current.setSliceState('table', { density: 'lg' });
     });
     expect(result.current.parameters.baseColor).toEqual({ h: 0, s: 0, v: 0 });
 
@@ -68,14 +68,14 @@ describe('captureThemeSnapshot / applyThemeSnapshot round trip', () => {
     });
 
     expect(result.current.parameters.baseColor).toEqual({ h: 42, s: 60, v: 70 });
-    expect(result.current.sliceStates.table.density).toBe('compact');
+    expect(result.current.sliceStates.table.density).toBe('sm');
   });
 
   it('a partial snapshot (e.g. a preset with only parameters) leaves other slice states untouched', () => {
     const { result } = renderTheme();
 
     act(() => {
-      result.current.setSliceState('table', { density: 'compact' });
+      result.current.setSliceState('table', { density: 'sm' });
     });
 
     act(() => {
@@ -86,7 +86,7 @@ describe('captureThemeSnapshot / applyThemeSnapshot round trip', () => {
     });
 
     expect(result.current.parameters.baseColor).toEqual({ h: 200, s: 50, v: 50 });
-    expect(result.current.sliceStates.table.density).toBe('compact'); // untouched by the partial snapshot
+    expect(result.current.sliceStates.table.density).toBe('sm'); // untouched by the partial snapshot
   });
 
   it('a snapshot naming only one slice leaves every other slice untouched', () => {
@@ -99,11 +99,11 @@ describe('captureThemeSnapshot / applyThemeSnapshot round trip', () => {
     act(() => {
       applyThemeSnapshot(result.current, {
         schemaVersion: 1,
-        sliceStates: { table: { density: 'compact' } },
+        sliceStates: { table: { density: 'sm' } },
       });
     });
 
-    expect(result.current.sliceStates.table.density).toBe('compact');
+    expect(result.current.sliceStates.table.density).toBe('sm');
     expect(result.current.sliceStates.accordion.variant).toBe('ghost'); // untouched, not named in the snapshot
   });
 

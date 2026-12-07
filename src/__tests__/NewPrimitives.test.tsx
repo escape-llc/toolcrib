@@ -10,6 +10,8 @@ import { getSparseVariables } from '../theme/slice';
 import { axe } from './testUtils/axe';
 import { NonceContext } from '../theme/nonceContext';
 import { settleOverlay } from './testUtils/overlay';
+import { scaleVariables } from '../theme/scale';
+import { evalCss } from './testUtils/cssCalc';
 
 describe('VisuallyHidden Component', () => {
   it('keeps content queryable (announced to assistive tech) while rendering it', async () => {
@@ -58,11 +60,12 @@ describe('Label Component', () => {
 
   it('applies a per-instance gap override as a scoped CSS custom property', () => {
     render(
-      <Label htmlFor="name" overrides={{ gap: 'spacious' }}>
+      <Label htmlFor="name" overrides={{ gap: 'lg' }}>
         Name
       </Label>
     );
-    expect(screen.getByText('Name').style.getPropertyValue('--ai-label-gap')).toContain('0.625rem');
+    // lg is 1.5x the md gap (0.5rem = 8px) on the ladder (#1208).
+    expect(evalCss(screen.getByText('Name').style.getPropertyValue('--ai-label-gap'), scaleVariables()) * 16).toBeCloseTo(12, 9);
   });
 
   // Regression: Checkbox and Switch both render their wrapping label through
@@ -82,7 +85,8 @@ describe('Label Component', () => {
     const switchLabel = screen.getByText('Switch label').closest('label') as HTMLElement;
 
     expect(checkboxLabel.style.getPropertyValue('--ai-label-gap')).toBe('');
-    expect(switchLabel.style.getPropertyValue('--ai-label-gap')).toContain('0.625rem');
+    // Wider than Checkbox's md default (0.5rem = 8px): lg is 1.5x md = 12px.
+    expect(evalCss(switchLabel.style.getPropertyValue('--ai-label-gap'), scaleVariables()) * 16).toBeCloseTo(12, 9);
   });
 });
 

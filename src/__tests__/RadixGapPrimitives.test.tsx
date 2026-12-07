@@ -5,6 +5,8 @@ import { AspectRatio } from '../components/Layout/AspectRatio';
 import { Toolbar } from '../components/Toolbar/Toolbar';
 import { aiBus } from '../eventBus/eventBus';
 import { axe } from './testUtils/axe';
+import { scaleVariables } from '../theme/scale';
+import { evalCss } from './testUtils/cssCalc';
 
 if (typeof window !== 'undefined' && !window.ResizeObserver) {
   class ResizeObserverMock {
@@ -153,13 +155,14 @@ describe('Toolbar roving-focus upgrade', () => {
 
   it('applies a slotGap override as a scoped CSS custom property on the root', () => {
     render(
-      <Toolbar overrides={{ slotGap: 'spacious' }}>
+      <Toolbar overrides={{ slotGap: 'lg' }}>
         <Toolbar.Left>
           <span>Title</span>
         </Toolbar.Left>
       </Toolbar>
     );
-    expect(screen.getByRole('toolbar').style.getPropertyValue('--ai-toolbar-slot-gap')).toContain('0.875rem');
+    // lg is 1.5x the md slot gap (0.5rem = 8px) on the ladder (#1208).
+    expect(evalCss(screen.getByRole('toolbar').style.getPropertyValue('--ai-toolbar-slot-gap'), scaleVariables()) * 16).toBeCloseTo(12, 9);
   });
 
   // Toolbar.Button is composed via Base UI's render prop (Toolbar.Button

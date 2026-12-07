@@ -142,7 +142,7 @@ describe('AppShell Component', () => {
         </AppShell>
       );
       const aside = screen.getByText('Home').closest('aside') as HTMLElement;
-      expect(aside.style.width).toBe('var(--ai-appshell-sidebar-width, 16rem)');
+      expect(aside.style.width).toBe('var(--ai-appshell-sidebar-width)');
 
       fireEvent.click(screen.getByLabelText('Collapse sidebar'));
       // Matches Sidebar's own COLLAPSED_WIDTH literal exactly -- the two
@@ -150,7 +150,7 @@ describe('AppShell Component', () => {
       expect(aside.style.width).toBe('3.5rem');
 
       fireEvent.click(screen.getByLabelText('Expand sidebar'));
-      expect(aside.style.width).toBe('var(--ai-appshell-sidebar-width, 16rem)');
+      expect(aside.style.width).toBe('var(--ai-appshell-sidebar-width)');
     });
 
     it('stays at its default width when nothing inside ever reports a collapsed state', () => {
@@ -163,7 +163,7 @@ describe('AppShell Component', () => {
         </AppShell>
       );
       const aside = screen.getByText('Just some plain content, not a Sidebar').closest('aside') as HTMLElement;
-      expect(aside.style.width).toBe('var(--ai-appshell-sidebar-width, 16rem)');
+      expect(aside.style.width).toBe('var(--ai-appshell-sidebar-width)');
     });
   });
 });
