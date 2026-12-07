@@ -378,7 +378,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
   // The `@property` initial values for the scale variables (scale.ts): the
   // single fallback, so a component reading one before the :root write has
   // landed still resolves to the default scale.
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     injectGlobalStyle(TOOLCRIB_SCALE_STYLE_ID, scaleInitialValuesCSS(), targetDocument, nonce);
   }, [targetDocument, nonce]);
 

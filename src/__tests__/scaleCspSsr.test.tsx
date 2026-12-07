@@ -7,7 +7,6 @@
  * (server output has the variables in rootVariablesCSS and NO scaleCSS field;
  * the @property rules are client-injected under `toolcrib-scale`).
  */
-import React from 'react';
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, act } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
