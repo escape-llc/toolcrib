@@ -233,8 +233,8 @@ export const Stepper: React.FC<StepperProps> = ({
       <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '1.25rem' }}>
         <button
           type="button"
-          onClick={() => goToIndex(activeIndex - 1)}
-          disabled={activeIndex === 0}
+          onClick={() => { if (activeIndex !== 0) goToIndex(activeIndex - 1); }}
+          aria-disabled={activeIndex === 0 ? true : undefined}
           className="ai-btn"
           style={{
             padding: 'var(--ai-padding-md, 0.5rem 1rem)',
@@ -258,8 +258,8 @@ export const Stepper: React.FC<StepperProps> = ({
         </button>
         <button
           type="button"
-          onClick={() => goToIndex(activeIndex + 1)}
-          disabled={!canAdvance}
+          onClick={() => { if (canAdvance) goToIndex(activeIndex + 1); }}
+          aria-disabled={canAdvance ? undefined : true}
           className="ai-btn"
           style={{
             padding: 'var(--ai-padding-md, 0.5rem 1rem)',

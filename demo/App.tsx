@@ -1937,6 +1937,12 @@ export const App: React.FC = () => {
           Wraps <code>embla-carousel-react</code> — drag/swipe it directly, or use the arrows/dots. Looping, with a 4-second autoplay.
         </Text>
         <Carousel slides={CAROUSEL_SLIDES} loop autoplay={{ delayMs: 4000 }} />
+        <Text>
+          Non-looping, no autoplay: the arrows stop at the ends and stay focusable (<code>aria-disabled</code>).
+        </Text>
+        <div data-ai-testid="carousel-finite">
+          <Carousel slides={CAROUSEL_SLIDES} />
+        </div>
       </VStack>
     ),
     DataTable: (
@@ -2758,7 +2764,7 @@ export const App: React.FC = () => {
           Same controlled/uncontrolled contract as <code>DataTable</code>'s own paging (<code>page</code>/<code>defaultPage</code>/<code>onPageChange</code>), usable anywhere a page needs paging without a table attached.
         </Text>
         <Pagination
-          totalItems={137}
+          totalItems={80}
           pageSize={10}
           page={paginationPage}
           onPageChange={page => setPaginationPage(page)}
@@ -2769,14 +2775,14 @@ export const App: React.FC = () => {
             they're bound to the same controlled page state. */}
         <VStack gap="sm">
           <Pagination
-            totalItems={137}
+            totalItems={80}
             pageSize={10}
             size="md"
             page={paginationPage}
             onPageChange={page => setPaginationPage(page)}
           />
           <Pagination
-            totalItems={137}
+            totalItems={80}
             pageSize={10}
             size="lg"
             page={paginationPage}
