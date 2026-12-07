@@ -15,7 +15,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         the wiring itself (every <style> tag toolcrib injects should carry
         this value) so e2e/nonce.spec.ts can verify it against a real DOM,
         not just that the code compiles. See CORE.md's CSP note. */}
-    <ToolcribProvider theme={{ initialParameters: { marginMode: { base: 'compact', lg: 'normal' } }, nonce: 'demo-csp-nonce' }}>
+    <ToolcribProvider theme={{ initialParameters: { marginMode: { base: 'sm', lg: 'md' } }, nonce: 'demo-csp-nonce' }}>
       <App />
     </ToolcribProvider>
   </React.StrictMode>

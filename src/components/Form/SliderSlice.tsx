@@ -74,7 +74,7 @@ export function getSliderVariables(state: SliderSliceState = defaultSliderState)
     '--ai-slider-thumb-size': size,
     '--ai-slider-thumb-width': cap ? `calc(${size} * 0.6)` : size,
     '--ai-slider-thumb-height': cap ? `calc(${size} * 1.2)` : size,
-    '--ai-slider-thumb-radius': cap ? 'var(--ai-radius-sm, 0.25rem)' : '50%',
+    '--ai-slider-thumb-radius': cap ? 'var(--ai-radius-sm)' : '50%',
     '--ai-slider-thumb-face': cap ? capFace('180deg') : ROUND_FACE,
     '--ai-slider-thumb-face-vertical': cap ? capFace('90deg') : ROUND_FACE,
     '--ai-slider-detents': state.detents ? 'color-mix(in srgb, var(--ai-text-secondary, #6b7280) 75%, transparent)' : 'transparent',

@@ -1,42 +1,25 @@
-/** @barrelExport */
-export type MarginMode = 'compact' | 'normal' | 'spacious';
+import { resolveSize, normalizeSize, SIZE5_STEPS, type Size5, type SizeNone } from './scale';
 
-export function getMarginVariables(mode: MarginMode = 'normal'): Record<string, string> {
-  switch (mode) {
-    case 'compact':
-      return {
-        '--ai-margin-xs': '0.125rem',
-        '--ai-margin-sm': '0.375rem',
-        '--ai-margin-md': '0.625rem',
-        '--ai-margin-lg': '0.875rem',
-        '--ai-margin-xl': '1.25rem',
-        '--ai-margin-gap': '0.625rem',
-      };
-    case 'spacious':
-      return {
-        '--ai-margin-xs': '0.375rem',
-        '--ai-margin-sm': '0.75rem',
-        '--ai-margin-md': '1.25rem',
-        '--ai-margin-lg': '1.75rem',
-        '--ai-margin-xl': '2.5rem',
-        '--ai-margin-gap': '1.25rem',
-      };
-    case 'normal':
-    default:
-      return {
-        '--ai-margin-xs': '0.25rem',
-        '--ai-margin-sm': '0.5rem',
-        '--ai-margin-md': '0.875rem',
-        '--ai-margin-lg': '1.25rem',
-        '--ai-margin-xl': '1.75rem',
-        '--ai-margin-gap': '0.875rem',
-      };
-  }
+/** @barrelExport */
+export type MarginMode = Size5 | SizeNone;
+
+/** Unknown or legacy values resolve to `md`. */
+export function getMarginVariables(mode: MarginMode = 'md'): Record<string, string> {
+  const step = normalizeSize(mode, SIZE5_STEPS, { none: true }) as Size5 | SizeNone;
+  const r = (factor: number) => resolveSize('space', step, factor);
+  return {
+    '--ai-margin-xs': r(0.5),
+    '--ai-margin-sm': r(1),
+    '--ai-margin-md': r(1.75),
+    '--ai-margin-lg': r(2.5),
+    '--ai-margin-xl': r(3.5),
+    '--ai-margin-gap': r(1.75),
+  };
 }
 
 /**
- * Resolves component margin or spacing gap in rem units.
- * If marginModeProp is provided, returns explicit rem margin overriding global setting.
+ * Resolves component margin or spacing gap.
+ * If marginModeProp is provided, returns that mode's explicit margin overriding the global setting.
  * Otherwise returns CSS variable for automatic theme mode scaling.
  */
 export function resolveMargin(
@@ -55,6 +38,6 @@ export const MarginThemeSlice = {
   id: 'margin',
   name: 'Margin & Element Spacing Mode',
   category: 'Layout Primitives' as const,
-  defaultState: 'normal' as MarginMode,
+  defaultState: 'md' as MarginMode,
   getCSSVariables: (mode: MarginMode) => getMarginVariables(mode),
 };

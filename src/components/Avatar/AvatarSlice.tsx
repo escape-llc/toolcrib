@@ -23,7 +23,7 @@ export const defaultAvatarState: AvatarSliceState = {
 
 const radiusMap: Record<AvatarShape, string> = {
   circle: '50%',
-  'rounded-square': 'var(--ai-radius-md, 0.375rem)',
+  'rounded-square': 'var(--ai-radius-md)',
   square: '0rem',
 };
 

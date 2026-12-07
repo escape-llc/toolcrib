@@ -40,6 +40,9 @@ export const SCALE_UNITS: Record<ScaleDomain, string> = {
   radius: '0.375rem',
 };
 
+/** Inline-to-block ratio of two-value paddings (`--ai-space-x-ratio`, unitless). */
+export const SPACE_X_RATIO = '2';
+
 /**
  * Returns `value` when it is on `ladder` (or `'none'` when opted in), else `'md'`.
  */
@@ -75,6 +78,7 @@ export function scaleVariables(scale?: number): Record<string, string> {
   };
   for (const s of SIZE5_STEPS) vars[`--ai-scale-${s}`] = String(STEP_MULTIPLIERS[s]);
   for (const d of SCALE_DOMAINS) vars[`--ai-unit-${d}`] = SCALE_UNITS[d];
+  vars['--ai-space-x-ratio'] = SPACE_X_RATIO;
   return vars;
 }
 
@@ -86,7 +90,8 @@ export function scaleInitialValuesCSS(): string {
   const vars = scaleVariables();
   return Object.entries(vars)
     .map(([name, value]) => {
-      const numeric = name === '--ai-scale' || name.startsWith('--ai-scale-') || name === '--ai-unit-alpha';
+      const numeric =
+        name === '--ai-scale' || name.startsWith('--ai-scale-') || name === '--ai-unit-alpha' || name === '--ai-space-x-ratio';
       return `@property ${name} { syntax: '${numeric ? '<number>' : '<length>'}'; inherits: true; initial-value: ${value}; }`;
     })
     .join('\n');

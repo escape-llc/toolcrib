@@ -19,9 +19,9 @@ export type ControlSize = 'sm' | 'md' | 'lg';
  * @barrelExport
  */
 export const CONTROL_FONT_SIZE_VAR: Record<ControlSize, string> = {
-  sm: 'var(--ai-control-font-size-sm, 0.75rem)',
-  md: 'var(--ai-control-font-size-md, 0.875rem)',
-  lg: 'var(--ai-control-font-size-lg, 1rem)',
+  sm: 'var(--ai-control-font-size-sm)',
+  md: 'var(--ai-control-font-size-md)',
+  lg: 'var(--ai-control-font-size-lg)',
 };
 
 /**

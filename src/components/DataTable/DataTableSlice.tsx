@@ -273,8 +273,8 @@ export function getTableVariables(state: TableSliceState): Record<string, string
       // numbers instead (the same static-fallback limitation itemHeight's
       // 16px-root assumption already documents), since there's no way to
       // read a live CSS custom property's value back out in JS here.
-      cellPadding = 'var(--ai-padding-sm, 0.625rem 1rem)';
-      headerPadding = 'var(--ai-padding-md, 0.75rem 1rem)';
+      cellPadding = 'var(--ai-padding-sm)';
+      headerPadding = 'var(--ai-padding-md)';
       break;
   }
 

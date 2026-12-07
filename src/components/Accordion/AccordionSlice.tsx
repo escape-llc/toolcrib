@@ -73,14 +73,14 @@ const closeAnimationMap: Record<AccordionPanelAnimation, string> = {
 export function getAccordionVariables(state: AccordionSliceState = defaultAccordionState): AccordionCSSVariables {
   const { headerPadding, itemGap, variant, panelAnimation = 'slide-fade' } = state;
 
-  let borderRadius = 'var(--ai-radius-md, 0.375rem)';
+  let borderRadius = 'var(--ai-radius-md)';
   let border = '0.0625rem solid var(--ai-border, #e5e7eb)';
 
   if (variant === 'ghost') {
     border = 'none';
     borderRadius = '0';
   } else if (variant === 'cards') {
-    borderRadius = 'var(--ai-radius-lg, 0.5rem)';
+    borderRadius = 'var(--ai-radius-lg)';
   }
 
   return {

@@ -1,5 +1,7 @@
+import { resolveSize, normalizeSize, SIZE5_STEPS, type Size5, type SizeNone } from './scale';
+
 /** @barrelExport */
-export type CornerRadiusMode = 'sharp' | 'subtle' | 'rounded' | 'pill';
+export type CornerRadiusMode = Size5 | SizeNone;
 
 export interface RadiusVariables extends Record<string, string> {
   '--ai-radius-sm': string;
@@ -8,38 +10,16 @@ export interface RadiusVariables extends Record<string, string> {
   '--ai-radius-xl': string;
 }
 
+/** Unknown or legacy values resolve to `md`. */
 export function getRadiusVariables(mode: CornerRadiusMode): RadiusVariables {
-  switch (mode) {
-    case 'sharp':
-      return {
-        '--ai-radius-sm': '0',
-        '--ai-radius-md': '0',
-        '--ai-radius-lg': '0',
-        '--ai-radius-xl': '0',
-      };
-    case 'subtle':
-      return {
-        '--ai-radius-sm': '0.125rem',
-        '--ai-radius-md': '0.25rem',
-        '--ai-radius-lg': '0.375rem',
-        '--ai-radius-xl': '0.5rem',
-      };
-    case 'pill':
-      return {
-        '--ai-radius-sm': '0.75rem',
-        '--ai-radius-md': '1rem',
-        '--ai-radius-lg': '1.25rem',
-        '--ai-radius-xl': '1.5rem',
-      };
-    case 'rounded':
-    default:
-      return {
-        '--ai-radius-sm': '0.25rem',
-        '--ai-radius-md': '0.375rem',
-        '--ai-radius-lg': '0.5rem',
-        '--ai-radius-xl': '0.75rem',
-      };
-  }
+  const step = normalizeSize(mode, SIZE5_STEPS, { none: true }) as Size5 | SizeNone;
+  const r = (factor: number) => resolveSize('radius', step, factor);
+  return {
+    '--ai-radius-sm': r(0.67),
+    '--ai-radius-md': r(1),
+    '--ai-radius-lg': r(1.33),
+    '--ai-radius-xl': r(2),
+  };
 }
 
 export function resolveRadius(
@@ -57,6 +37,6 @@ export const RadiusThemeSlice = {
   id: 'radius',
   name: 'Corner Rounding Mode',
   category: 'Layout Primitives' as const,
-  defaultState: 'rounded' as CornerRadiusMode,
+  defaultState: 'md' as CornerRadiusMode,
   getCSSVariables: (mode: CornerRadiusMode) => getRadiusVariables(mode),
 };

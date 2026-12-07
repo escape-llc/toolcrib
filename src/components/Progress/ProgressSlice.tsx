@@ -23,7 +23,7 @@ export const defaultProgressState: ProgressSliceState = {
 
 const radiusMap: Record<ProgressTrackRadius, string> = {
   sharp: '0rem',
-  rounded: 'var(--ai-radius-sm, 0.25rem)',
+  rounded: 'var(--ai-radius-sm)',
   pill: '0.625rem',
 };
 

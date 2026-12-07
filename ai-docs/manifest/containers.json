@@ -60,19 +60,19 @@
       "slotProps": {
         "Header": {
           "paddingMode": {
-            "type": "'compact' | 'normal' | 'spacious'",
+            "type": "PaddingMode",
             "description": "Overrides the default padding using the theme padding token scale."
           }
         },
         "Main": {
           "paddingMode": {
-            "type": "'compact' | 'normal' | 'spacious'",
+            "type": "PaddingMode",
             "description": "Overrides the default padding using the theme padding token scale."
           }
         },
         "Sidebar": {
           "paddingMode": {
-            "type": "'compact' | 'normal' | 'spacious'",
+            "type": "PaddingMode",
             "description": "Overrides the default padding using the theme padding token scale."
           }
         }
@@ -112,13 +112,13 @@
       "slotProps": {
         "Header": {
           "paddingMode": {
-            "type": "'compact' | 'normal' | 'spacious'",
+            "type": "PaddingMode",
             "description": "Overrides the default padding using the theme padding token scale."
           }
         },
         "Content": {
           "paddingMode": {
-            "type": "'compact' | 'normal' | 'spacious'",
+            "type": "PaddingMode",
             "description": "Overrides the default padding using the theme padding token scale."
           },
           "layout": {
@@ -129,7 +129,7 @@
         },
         "Footer": {
           "paddingMode": {
-            "type": "'compact' | 'normal' | 'spacious'",
+            "type": "PaddingMode",
             "description": "Overrides the default padding using the theme padding token scale."
           }
         }

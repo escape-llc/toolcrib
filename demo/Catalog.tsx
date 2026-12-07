@@ -498,11 +498,11 @@ function States({ name }: { name: string }) {
       <div data-catalog-states={name} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(16rem, 1fr))', gap: '1rem', alignItems: 'stretch' }}>
         {states.map(state => (
           <Card key={state} data-catalog-state-card={state}>
-            <Card.Header paddingMode="compact"><Text size="sm" weight="semibold">{state}</Text></Card.Header>
-            <Card.Content paddingMode="compact">
+            <Card.Header paddingMode="sm"><Text size="sm" weight="semibold">{state}</Text></Card.Header>
+            <Card.Content paddingMode="sm">
               <StyleDomainProvider>{stateExample(name, state)}</StyleDomainProvider>
             </Card.Content>
-            <Card.Footer paddingMode="compact">
+            <Card.Footer paddingMode="sm">
               <Text size="xs" tone="secondary">{STATE_NOTES[state]}</Text>
             </Card.Footer>
           </Card>

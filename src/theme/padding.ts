@@ -1,39 +1,30 @@
-/** @barrelExport */
-export type PaddingMode = 'compact' | 'normal' | 'spacious';
+import { resolveSize, normalizeSize, SIZE5_STEPS, type Size5, type SizeNone } from './scale';
 
-export function getPaddingVariables(mode: PaddingMode = 'normal'): Record<string, string> {
-  switch (mode) {
-    case 'compact':
-      return {
-        '--ai-padding-xs': '0.125rem',
-        '--ai-padding-sm': '0.25rem 0.5rem',
-        '--ai-padding-md': '0.375rem 0.75rem',
-        '--ai-padding-lg': '0.5rem 1rem',
-        '--ai-padding-xl': '0.75rem 1.25rem',
-      };
-    case 'spacious':
-      return {
-        '--ai-padding-xs': '0.375rem',
-        '--ai-padding-sm': '0.625rem 1rem',
-        '--ai-padding-md': '0.875rem 1.375rem',
-        '--ai-padding-lg': '1.25rem 1.75rem',
-        '--ai-padding-xl': '1.75rem 2.25rem',
-      };
-    case 'normal':
-    default:
-      return {
-        '--ai-padding-xs': '0.25rem',
-        '--ai-padding-sm': '0.375rem 0.75rem',
-        '--ai-padding-md': '0.5rem 1rem',
-        '--ai-padding-lg': '0.75rem 1.25rem',
-        '--ai-padding-xl': '1rem 1.5rem',
-      };
-  }
+/** @barrelExport */
+export type PaddingMode = Size5 | SizeNone;
+
+/** Two-value padding: block, then block x the inline/block ratio. */
+function twoValue(step: Size5 | SizeNone, factor: number): string {
+  if (step === 'none') return '0 0';
+  const block = resolveSize('space', step, factor);
+  return `${block} calc(${block} * var(--ai-space-x-ratio))`;
+}
+
+/** Unknown or legacy values resolve to `md`. */
+export function getPaddingVariables(mode: PaddingMode = 'md'): Record<string, string> {
+  const step = normalizeSize(mode, SIZE5_STEPS, { none: true }) as Size5 | SizeNone;
+  return {
+    '--ai-padding-xs': resolveSize('space', step, 0.5),
+    '--ai-padding-sm': twoValue(step, 0.75),
+    '--ai-padding-md': twoValue(step, 1),
+    '--ai-padding-lg': twoValue(step, 1.5),
+    '--ai-padding-xl': twoValue(step, 2),
+  };
 }
 
 /**
- * Resolves component padding in rem units.
- * If paddingModeProp is provided, returns explicit rem padding overriding global setting.
+ * Resolves component padding.
+ * If paddingModeProp is provided, returns that mode's explicit padding overriding the global setting.
  * Otherwise returns CSS variable for automatic theme mode scaling.
  */
 export function resolvePadding(
@@ -52,6 +43,6 @@ export const PaddingThemeSlice = {
   id: 'padding',
   name: 'Padding Density Mode',
   category: 'Layout Primitives' as const,
-  defaultState: 'normal' as PaddingMode,
+  defaultState: 'md' as PaddingMode,
   getCSSVariables: (mode: PaddingMode) => getPaddingVariables(mode),
 };

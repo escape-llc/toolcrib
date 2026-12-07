@@ -26,8 +26,20 @@ import { UIGroup } from '../UIGroup/UIGroup';
 import { Popup } from '../Overlay/Popup';
 import { type SquareCornerOption } from '../Card/Card';
 import { Grid } from '../Layout/Grid';
+import { defaultParameters } from '../../theme/defaultParameters';
 import { FieldRow } from './ThemeEditorFieldRow';
 import { SLICE_EDITOR_CONTROLS } from './sliceEditorControls';
+
+/** The shared size ladder every global mode select offers (the shadow ladder omits the ends). */
+const SIZE5_OPTIONS = [
+  { label: 'None', value: 'none' },
+  { label: 'Extra small', value: 'xs' },
+  { label: 'Small', value: 'sm' },
+  { label: 'Medium', value: 'md' },
+  { label: 'Large', value: 'lg' },
+  { label: 'Extra large', value: 'xl' },
+];
+const SIZE3_OPTIONS = SIZE5_OPTIONS.filter(o => o.value !== 'xs' && o.value !== 'xl');
 
 /** Per-command switches for the Save & Load Themes header toolbar — see `ThemeEditorProps.themeManagement`. */
 export interface ThemeManagementOptions {
@@ -141,6 +153,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
     setMarginMode,
     setCornerRadiusMode,
     setShadowMode,
+    setScale,
     sliceStates,
     setSliceState,
     toggleDarkMode,
@@ -390,23 +403,15 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
         value={resolveBaseMode(parameters.paddingMode)}
         onChange={val => setPaddingMode(val as PaddingMode)}
         disabled={isResponsiveConfig(parameters.paddingMode)}
-        options={[
-          { label: 'Compact (Tight rem padding)', value: 'compact' },
-          { label: 'Normal (Standard rem padding)', value: 'normal' },
-          { label: 'Spacious (Generous rem padding)', value: 'spacious' },
-        ]}
+        options={SIZE5_OPTIONS}
       />
       <FieldRow
         label="Global Margin & Element Gaps"
         tooltip={isResponsiveConfig(parameters.marginMode) ? 'Controlled by a responsive breakpoint config (set via initialParameters) -- showing its base tier' : 'Controls vertical rhythm and gap spacing between UI elements'}
-        value={resolveBaseMode(parameters.marginMode || 'normal')}
+        value={resolveBaseMode(parameters.marginMode || 'md')}
         onChange={val => setMarginMode(val as MarginMode)}
         disabled={isResponsiveConfig(parameters.marginMode)}
-        options={[
-          { label: 'Compact (Tight element gaps)', value: 'compact' },
-          { label: 'Normal (Standard element gaps)', value: 'normal' },
-          { label: 'Spacious (Generous element gaps)', value: 'spacious' },
-        ]}
+        options={SIZE5_OPTIONS}
       />
       <FieldRow
         label="Corner Rounding Mode"
@@ -414,24 +419,29 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
         value={resolveBaseMode(parameters.cornerRadiusMode)}
         onChange={val => setCornerRadiusMode(val as CornerRadiusMode)}
         disabled={isResponsiveConfig(parameters.cornerRadiusMode)}
-        options={[
-          { label: 'Sharp (0rem Square Corners)', value: 'sharp' },
-          { label: 'Subtle (Compact Corner Rounding)', value: 'subtle' },
-          { label: 'Rounded (Standard Corner Rounding)', value: 'rounded' },
-          { label: 'Pill (Full Rounding)', value: 'pill' },
-        ]}
+        options={SIZE5_OPTIONS}
       />
       <FieldRow
         label="Elevation & Shadow Depth"
-        value={parameters.shadowMode || 'subtle'}
+        value={parameters.shadowMode || 'md'}
         onChange={val => setShadowMode(val as ShadowMode)}
-        options={[
-          { label: 'Flat (No Shadows)', value: 'none' },
-          { label: 'Subtle (Soft Elevation)', value: 'subtle' },
-          { label: 'Elevated (Deep Elevation)', value: 'elevated' },
-          { label: 'Glassmorphism Depth', value: 'glass' },
-        ]}
+        options={SIZE3_OPTIONS}
       />
+      {/* Global size multiplier: every padding, margin, radius and shadow step scales with it. */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
+          <span>Scale</span>
+          <span>{(parameters.scale ?? defaultParameters.scale).toFixed(2)}x</span>
+        </div>
+        <Slider
+          min={0.5}
+          max={2}
+          step={0.05}
+          value={parameters.scale ?? defaultParameters.scale}
+          onChange={val => setScale(val)}
+          aria-label="Scale"
+        />
+      </div>
     </div>
   );
 

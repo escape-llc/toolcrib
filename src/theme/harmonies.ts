@@ -106,9 +106,9 @@ export interface ThemeParameters {
   // ResponsiveModeConfig varying the mode by breakpoint (responsive.ts) --
   // purely additive; every existing caller passing a bare string keeps
   // compiling and behaving identically.
-  paddingMode: PaddingMode | ResponsiveModeConfig<PaddingMode>; // 'compact' | 'normal' | 'spacious'
-  marginMode?: MarginMode | ResponsiveModeConfig<MarginMode>; // 'compact' | 'normal' | 'spacious'
-  cornerRadiusMode: CornerRadiusMode | ResponsiveModeConfig<CornerRadiusMode>; // 'sharp' | 'subtle' | 'rounded' | 'pill'
+  paddingMode: PaddingMode | ResponsiveModeConfig<PaddingMode>; // 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'
+  marginMode?: MarginMode | ResponsiveModeConfig<MarginMode>; // 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'
+  cornerRadiusMode: CornerRadiusMode | ResponsiveModeConfig<CornerRadiusMode>; // 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'
   isDarkMode: boolean;
   /** Global size multiplier (`--ai-scale`); missing or invalid falls back to `defaultParameters.scale`. */
   scale?: number;
@@ -476,9 +476,9 @@ const CHART_SERIES_DARK: Record<string, string> = {
  */
 export function paletteToCSSVariables(
   palette: GeneratedPalette,
-  paddingMode: PaddingMode = 'normal',
-  cornerRadiusMode: CornerRadiusMode = 'rounded',
-  marginMode: MarginMode = 'normal',
+  paddingMode: PaddingMode = 'md',
+  cornerRadiusMode: CornerRadiusMode = 'md',
+  marginMode: MarginMode = 'md',
   isDarkMode: boolean = false
 ): Record<string, string> {
   const chartSeriesVars = isDarkMode ? CHART_SERIES_DARK : CHART_SERIES_LIGHT;
