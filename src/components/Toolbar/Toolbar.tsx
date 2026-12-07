@@ -102,7 +102,7 @@ const ToolbarLeft: React.FC<ToolbarSlotProps> = ({ children, ...props }) => {
         display: 'flex',
         flexDirection: orientation === 'vertical' ? 'column' : 'row',
         alignItems: 'center',
-        gap: 'var(--ai-toolbar-slot-gap, 0.5rem)',
+        gap: 'var(--ai-toolbar-slot-gap)',
         justifyContent: 'flex-start',
         flexShrink: 0,
       }}
@@ -121,7 +121,7 @@ const ToolbarCenter: React.FC<ToolbarSlotProps> = ({ children, ...props }) => {
         display: 'flex',
         flexDirection: orientation === 'vertical' ? 'column' : 'row',
         alignItems: 'center',
-        gap: 'var(--ai-toolbar-slot-gap, 0.5rem)',
+        gap: 'var(--ai-toolbar-slot-gap)',
         justifyContent: 'center',
         flex: 1,
       }}
@@ -140,7 +140,7 @@ const ToolbarRight: React.FC<ToolbarSlotProps> = ({ children, ...props }) => {
         display: 'flex',
         flexDirection: orientation === 'vertical' ? 'column' : 'row',
         alignItems: 'center',
-        gap: 'var(--ai-toolbar-slot-gap, 0.5rem)',
+        gap: 'var(--ai-toolbar-slot-gap)',
         justifyContent: 'flex-end',
         flexShrink: 0,
         // 'auto' margin consumes leftover space along the flex container's

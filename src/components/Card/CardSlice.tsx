@@ -1,4 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
+import { fieldStep, spaceTokens, SIZE5_STEPS, type Size5, type SizeNone } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -7,7 +8,7 @@ declare module '../../theme/sliceStateMap' {
 }
 
 /** @barrelExport */
-export type CardPadding = 'compact' | 'normal' | 'spacious';
+export type CardPadding = Size5 | SizeNone;
 export type CardHeaderStyle = 'flush' | 'bordered' | 'subtle-bg';
 
 export interface CardSliceState {
@@ -23,18 +24,16 @@ export interface CardCSSVariables extends Record<string, string> {
 }
 
 export const defaultCardState: CardSliceState = {
-  padding: 'normal',
+  padding: 'md',
   headerStyle: 'bordered',
 };
 
-const paddingMap: Record<CardPadding, string> = {
-  compact: '0.75rem 1rem',
-  normal: '1.25rem 1.5rem',
-  spacious: '1.75rem 2.25rem',
-};
+/** Block, inline factors of `--ai-unit-space`. */
+const PADDING_FACTORS = [2.5, 3];
 
 export function getCardVariables(state: CardSliceState = defaultCardState): CardCSSVariables {
   const { padding, headerStyle } = state;
+  const pad = spaceTokens(fieldStep(padding, SIZE5_STEPS, 'md', { none: true }), PADDING_FACTORS);
 
   let headerBg = 'transparent';
   let headerBorder = '0.0625rem solid var(--ai-border, #e5e7eb)';
@@ -46,8 +45,8 @@ export function getCardVariables(state: CardSliceState = defaultCardState): Card
   }
 
   return {
-    '--ai-card-padding': paddingMap[padding] || paddingMap.normal,
-    '--ai-card-header-padding': paddingMap[padding] || paddingMap.normal,
+    '--ai-card-padding': pad,
+    '--ai-card-header-padding': pad,
     '--ai-card-header-bg': headerBg,
     '--ai-card-header-border': headerBorder,
   };

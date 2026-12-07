@@ -1,4 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
+import { fieldStep, spaceTokens, SIZE5_STEPS, type Size5 } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -8,7 +9,7 @@ declare module '../../theme/sliceStateMap' {
 
 /** Shared by `<Toggle>` and `<ToggleGroup>` — both render the same button shape. */
 /** @barrelExport */
-export type TogglePadding = 'compact' | 'normal' | 'spacious';
+export type TogglePadding = Size5;
 
 export interface ToggleSliceState {
   padding: TogglePadding;
@@ -20,20 +21,14 @@ export interface ToggleCSSVariables extends Record<string, string> {
 }
 
 export const defaultToggleState: ToggleSliceState = {
-  padding: 'normal',
-};
-
-const paddingMap: Record<TogglePadding, { padding: string; gap: string }> = {
-  compact: { padding: '0.3125rem 0.5625rem', gap: '0.25rem' },
-  normal: { padding: '0.4375rem 0.75rem', gap: '0.375rem' },
-  spacious: { padding: '0.625rem 1rem', gap: '0.5rem' },
+  padding: 'md',
 };
 
 export function getToggleVariables(state: ToggleSliceState = defaultToggleState): ToggleCSSVariables {
-  const values = paddingMap[state.padding] || paddingMap.normal;
+  const step = fieldStep(state.padding, SIZE5_STEPS, 'md');
   return {
-    '--ai-toggle-padding': values.padding,
-    '--ai-toggle-gap': values.gap,
+    '--ai-toggle-padding': spaceTokens(step, [0.875, 1.5]),
+    '--ai-toggle-gap': spaceTokens(step, [0.75]),
   };
 }
 

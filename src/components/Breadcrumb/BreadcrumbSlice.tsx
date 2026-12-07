@@ -1,4 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
+import { fieldStep, spaceTokens, SIZE5_STEPS, type Size5 } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -7,7 +8,7 @@ declare module '../../theme/sliceStateMap' {
 }
 
 /** @barrelExport */
-export type BreadcrumbGap = 'compact' | 'normal' | 'spacious';
+export type BreadcrumbGap = Size5;
 
 export interface BreadcrumbSliceState {
   gap: BreadcrumbGap;
@@ -18,18 +19,12 @@ export interface BreadcrumbCSSVariables extends Record<string, string> {
 }
 
 export const defaultBreadcrumbState: BreadcrumbSliceState = {
-  gap: 'compact',
-};
-
-const gapMap: Record<BreadcrumbGap, string> = {
-  compact: '0.375rem',
-  normal: '0.5rem',
-  spacious: '0.75rem',
+  gap: 'sm',
 };
 
 export function getBreadcrumbVariables(state: BreadcrumbSliceState = defaultBreadcrumbState): BreadcrumbCSSVariables {
   return {
-    '--ai-breadcrumb-gap': gapMap[state.gap] || gapMap.compact,
+    '--ai-breadcrumb-gap': spaceTokens(fieldStep(state.gap, SIZE5_STEPS, 'sm'), [1]),
   };
 }
 

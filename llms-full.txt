@@ -753,7 +753,7 @@ Give the slice a Theme Editor control by passing it to `<ThemeEditor sliceContro
 A component with theme-controlled visual axes exposes them through an `overrides` prop instead of `style` — a typed, sparse patch applied only to that one instance, layered on top of (never replacing) the global Theme Editor state:
 
 ```tsx
-<Card overrides={{ padding: 'compact', headerStyle: 'subtle-bg' }}>
+<Card overrides={{ padding: 'sm', headerStyle: 'subtle-bg' }}>
   <Card.Header>Compact Card</Card.Header>
   <Card.Content>Only this Card gets these values — every other Card, and the
   global Theme Editor's Card slice, is untouched.</Card.Content>
@@ -884,7 +884,7 @@ Rendered in [TOON](https://github.com/toon-format/spec) form (`[count]{keys}:` h
   "pagination:changed","{ id?: string; page: number; pageSize: number }"
   "datatable:row_clicked","{ id?: string; index: number }"
   "datatable:row_command","{ id?: string; command: string; key: string; index: number }"
-  "datatable:density_changed","{ id?: string; density: 'compact' | 'normal' | 'spacious' }"
+  "datatable:density_changed","{ id?: string; density: 'xs' | 'sm' | 'md' | 'lg' | 'xl' }"
   "datatable:end_reached","{ id?: string; loadedCount: number }"
   "datatable:exported","{ id?: string; rowCount: number }"
   "datatable:refresh","{ id: string }"

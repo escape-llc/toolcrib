@@ -473,7 +473,7 @@ export const Button = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwar
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 'var(--ai-button-icon-gap, 0.5rem)',
+        gap: 'var(--ai-button-icon-gap)',
         fontWeight: 'var(--ai-button-font-weight, 600)',
         borderTopLeftRadius: cornerOverrides.borderTopLeftRadius ?? currentRadius,
         borderTopRightRadius: cornerOverrides.borderTopRightRadius ?? currentRadius,
@@ -707,7 +707,7 @@ export const Input = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forward
     borderBottomRightRadius: cornerOverrides.borderBottomRightRadius ?? currentRadius,
   };
   const borderStyle = `var(--ai-input-border-width, 0.0625rem) solid ${isError ? INVALID_COLOR : 'var(--ai-border, #d1d5db)'}`;
-  const basePadding = resolveControlPadding(size, 'var(--ai-input-padding, 0.5rem 0.75rem)');
+  const basePadding = resolveControlPadding(size, 'var(--ai-input-padding)');
   // 'sans' emits no fontFamily at all, so today's font is untouched.
   const fontStyle: React.CSSProperties = font === 'mono' ? { fontFamily: MONO_FONT_FAMILY } : {};
 
@@ -1105,11 +1105,10 @@ export const Switch = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwar
   };
 
   return (
-    // gap: 'spacious' restores this label's prior 0.625rem gap — wider than
-    // Checkbox's own wrapping label (which uses Label's 0.5rem default) —
-    // exactly matching what this component's own hand-rolled <label> used
-    // before both were consolidated onto the shared <Label> component.
-    <Label overrides={{ gap: 'spacious' }}>
+    // gap: 'lg' keeps this label's gap wider than Checkbox's own wrapping
+    // label (which uses Label's 'md' default): the two were deliberately
+    // different before both were consolidated onto the shared <Label>.
+    <Label overrides={{ gap: 'lg' }}>
       <BaseSwitch.Root
         {...pickDataAttributes(rest)}
         ref={ref}
@@ -1349,7 +1348,7 @@ export const Textarea = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forw
       }}
       style={{
         width: '100%',
-        padding: resolveControlPadding(size, 'var(--ai-input-padding, 0.5rem 0.75rem)'),
+        padding: resolveControlPadding(size, 'var(--ai-input-padding)'),
         borderRadius: resolveRadius(cornerRadiusMode, 'md'),
         border: `var(--ai-input-border-width, 0.0625rem) solid ${isError ? INVALID_COLOR : 'var(--ai-border, #d1d5db)'}`,
         background: 'var(--ai-bg-surface, #ffffff)',

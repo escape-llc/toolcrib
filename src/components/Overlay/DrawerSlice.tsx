@@ -1,4 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
+import { fieldStep, spaceTokens, SIZE5_STEPS, type Size5, type SizeNone } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -10,13 +11,15 @@ declare module '../../theme/sliceStateMap' {
 export type DrawerWidth = 'sm' | 'md' | 'lg' | '25vw' | '33vw' | '50vw' | '75vw' | 'full';
 export type DrawerPosition = 'right' | 'left' | 'top' | 'bottom';
 export type DrawerBackdrop = 'none' | 'subtle' | 'heavy';
-export type DrawerHeaderMargin = 'none' | 'compact' | 'normal' | 'spacious' | 'detached';
+export type DrawerHeaderMargin = Size5 | SizeNone;
 
 export interface DrawerSliceState {
   width: DrawerWidth;
   position: DrawerPosition;
   backdropBlur: DrawerBackdrop;
   headerMargin: DrawerHeaderMargin;
+  /** Floats the header inset from the drawer edges with rounded corners. */
+  detached: boolean;
 }
 
 export interface DrawerCSSVariables extends Record<string, string> {
@@ -33,6 +36,7 @@ export const defaultDrawerState: DrawerSliceState = {
   position: 'right',
   backdropBlur: 'subtle',
   headerMargin: 'none',
+  detached: false,
 };
 
 const widthMap: Record<DrawerWidth, string> = {
@@ -52,24 +56,22 @@ const blurMap: Record<DrawerBackdrop, string> = {
   heavy: '0.5rem',
 };
 
-const headerMarginMap: Record<DrawerHeaderMargin, string> = {
-  none: '0',
-  compact: '0 0 0.5rem 0',
-  normal: '0 0 1rem 0',
-  spacious: '0 0 1.5rem 0',
-  detached: '0.75rem 0.75rem 0.5rem 0.75rem',
-};
-
 export function getDrawerVariables(state: DrawerSliceState = defaultDrawerState): DrawerCSSVariables {
-  const { width, backdropBlur, headerMargin } = state;
+  const { width, backdropBlur } = state;
+  const detached = state.detached === true;
+  const step = fieldStep(state.headerMargin, SIZE5_STEPS, 'none', { none: true });
+  // A detached header always floats inset: an unset margin falls back to `md`.
+  const margin = detached
+    ? spaceTokens(step === 'none' ? 'md' : step, [1.5, 1.5, 1, 1.5])
+    : spaceTokens(step, [0, 0, 2, 0]);
 
   return {
     '--ai-drawer-width': widthMap[width] || widthMap.md,
     '--ai-drawer-duration': 'var(--ai-transition-duration-normal, 250ms)',
     '--ai-drawer-easing': 'var(--ai-transition-easing, cubic-bezier(0.4, 0, 0.2, 1))',
     '--ai-drawer-backdrop-blur': blurMap[backdropBlur] || blurMap.subtle,
-    '--ai-drawer-header-margin': headerMarginMap[headerMargin] || headerMarginMap.none,
-    '--ai-drawer-header-border-radius': headerMargin === 'detached' ? 'var(--ai-radius-md)' : '0',
+    '--ai-drawer-header-margin': margin,
+    '--ai-drawer-header-border-radius': detached ? 'var(--ai-radius-md)' : '0',
   };
 }
 
@@ -82,6 +84,7 @@ export const DrawerThemeSlice: ThemeSlice<DrawerSliceState, DrawerCSSVariables> 
   fieldVars: {
     width: ['--ai-drawer-width'],
     backdropBlur: ['--ai-drawer-backdrop-blur'],
-    headerMargin: ['--ai-drawer-header-margin', '--ai-drawer-header-border-radius'],
+    headerMargin: ['--ai-drawer-header-margin'],
+    detached: ['--ai-drawer-header-border-radius', '--ai-drawer-header-margin'],
   },
 };

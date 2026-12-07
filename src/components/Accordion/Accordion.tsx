@@ -153,7 +153,7 @@ export const Accordion: React.FC<AccordionProps> = ({
       style={{
         display: 'flex',
         flexDirection: 'column',
-        gap: 'var(--ai-accordion-item-gap, 0.375rem)',
+        gap: 'var(--ai-accordion-item-gap)',
         width: '100%',
         ...vars,
       }}
@@ -177,7 +177,7 @@ export const Accordion: React.FC<AccordionProps> = ({
                 all: 'unset',
                 width: '100%',
                 boxSizing: 'border-box',
-                padding: 'var(--ai-accordion-header-padding, 0.875rem 1.125rem)',
+                padding: 'var(--ai-accordion-header-padding)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',

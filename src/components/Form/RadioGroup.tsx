@@ -195,8 +195,8 @@ const RadioGroupRoot: React.FC<RadioGroupProps> = ({
           display: 'flex',
           flexDirection: direction === 'horizontal' ? 'row' : 'column',
           gap: direction === 'horizontal'
-            ? 'var(--ai-radiogroup-gap-horizontal, 1.25rem)'
-            : 'var(--ai-radiogroup-gap-vertical, 0.625rem)',
+            ? 'var(--ai-radiogroup-gap-horizontal)'
+            : 'var(--ai-radiogroup-gap-vertical)',
           outline: 'none',
           ...radioGroupVars,
         }}

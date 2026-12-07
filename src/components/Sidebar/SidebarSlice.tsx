@@ -1,4 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
+import { fieldStep, spaceTokens, SIZE3_STEPS, type Size3, type SizeNone } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -7,7 +8,7 @@ declare module '../../theme/sliceStateMap' {
 }
 
 /** @barrelExport */
-export type SidebarItemGap = 'compact' | 'normal';
+export type SidebarItemGap = Size3 | SizeNone;
 
 export interface SidebarSliceState {
   itemGap: SidebarItemGap;
@@ -18,17 +19,12 @@ export interface SidebarCSSVariables extends Record<string, string> {
 }
 
 export const defaultSidebarState: SidebarSliceState = {
-  itemGap: 'compact',
-};
-
-const gapMap: Record<SidebarItemGap, string> = {
-  compact: '0.125rem',
-  normal: '0.375rem',
+  itemGap: 'sm',
 };
 
 export function getSidebarVariables(state: SidebarSliceState = defaultSidebarState): SidebarCSSVariables {
   return {
-    '--ai-sidebar-item-gap': gapMap[state.itemGap] || gapMap.compact,
+    '--ai-sidebar-item-gap': spaceTokens(fieldStep(state.itemGap, SIZE3_STEPS, 'sm', { none: true }), [0.75]),
   };
 }
 

@@ -185,7 +185,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         display: 'flex',
         alignItems: 'center',
         gap: '0.5rem',
-        padding: 'var(--ai-commandpalette-item-padding, 0.4375rem 0.75rem)',
+        padding: 'var(--ai-commandpalette-item-padding)',
         fontSize: '0.875rem',
         fontWeight: 'var(--ai-font-weight-medium, 500)',
         borderRadius: 'var(--ai-radius-sm, 0.25rem)',

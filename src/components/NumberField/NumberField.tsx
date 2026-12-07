@@ -216,7 +216,7 @@ export const NumberField: React.FC<NumberFieldProps> = ({
               flex: '1 1 auto',
               minWidth: 0,
               boxSizing: 'border-box',
-              padding: resolveControlPadding(size, 'var(--ai-input-padding, 0.5rem 0.75rem)'),
+              padding: resolveControlPadding(size, 'var(--ai-input-padding)'),
               border: 'none',
               outline: 'none',
               background: 'transparent',

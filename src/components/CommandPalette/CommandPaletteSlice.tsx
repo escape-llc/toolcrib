@@ -1,4 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
+import { fieldStep, spaceTokens, SIZE3_STEPS, type Size3 } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -7,7 +8,7 @@ declare module '../../theme/sliceStateMap' {
 }
 
 /** @barrelExport */
-export type CommandPaletteItemDensity = 'compact' | 'normal';
+export type CommandPaletteItemDensity = Size3;
 
 export interface CommandPaletteSliceState {
   itemDensity: CommandPaletteItemDensity;
@@ -21,20 +22,15 @@ export interface CommandPaletteCSSVariables extends Record<string, string> {
 }
 
 export const defaultCommandPaletteState: CommandPaletteSliceState = {
-  itemDensity: 'normal',
+  itemDensity: 'md',
   maxListHeight: '21.875rem',
-};
-
-const itemPaddingMap: Record<CommandPaletteItemDensity, string> = {
-  compact: '0.3125rem 0.625rem',
-  normal: '0.4375rem 0.75rem',
 };
 
 export function getCommandPaletteVariables(
   state: CommandPaletteSliceState = defaultCommandPaletteState
 ): CommandPaletteCSSVariables {
   return {
-    '--ai-commandpalette-item-padding': itemPaddingMap[state.itemDensity] || itemPaddingMap.normal,
+    '--ai-commandpalette-item-padding': spaceTokens(fieldStep(state.itemDensity, SIZE3_STEPS, 'md'), [0.875, 1.5]),
     '--ai-commandpalette-max-list-height': state.maxListHeight,
   };
 }

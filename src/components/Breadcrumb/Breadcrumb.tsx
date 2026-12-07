@@ -152,7 +152,7 @@ const BreadcrumbRoot: React.FC<BreadcrumbProps> = ({ children, separator, overri
         style={{
           display: 'flex',
           alignItems: 'center',
-          gap: 'var(--ai-breadcrumb-gap, 0.375rem)',
+          gap: 'var(--ai-breadcrumb-gap)',
           listStyle: 'none',
           margin: 0,
           padding: 0,
@@ -166,7 +166,7 @@ const BreadcrumbRoot: React.FC<BreadcrumbProps> = ({ children, separator, overri
           // determines "current" from DOM position (the last
           // <AriaBreadcrumb> child), which is always this trail's true
           // last slot whether or not the middle is collapsed.
-          <AriaBreadcrumb key={slot.key} style={{ display: 'flex', alignItems: 'center', gap: 'var(--ai-breadcrumb-gap, 0.375rem)' }}>
+          <AriaBreadcrumb key={slot.key} style={{ display: 'flex', alignItems: 'center', gap: 'var(--ai-breadcrumb-gap)' }}>
             {slot.content}
             {i < slots.length - 1 && separatorNode}
           </AriaBreadcrumb>

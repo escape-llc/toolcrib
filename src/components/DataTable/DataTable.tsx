@@ -43,6 +43,7 @@ import { useDataSourceRows } from './useDataSourceRows';
 import { useDataSourceBlocks, useBlockWindow, DEFAULT_BLOCK_SIZE, DEFAULT_MAX_CACHED_BLOCKS } from './useDataSourceBlocks';
 import { Skeleton } from '../Skeleton/Skeleton';
 import { useTableDensity } from './useTableDensity';
+import { fieldStep, SIZE5_STEPS } from '../../theme/scale';
 import { useRowSetCrossFade } from './useRowSetCrossFade';
 import { useTableSelection } from './useTableSelection';
 import { useTableEditing } from './useTableEditing';
@@ -604,7 +605,7 @@ export interface DataTableProps<T = any> extends DataAttributes {
    * for its state, the same controlled/uncontrolled shape every other
    * `<DataTable>` feature already uses; enabling this without also passing
    * `density`/`defaultDensity` starts from `overrides.density` (if given)
-   * or `'normal'`.
+   * or `'md'`.
    * @default false
    */
   densitySelector?: boolean;
@@ -622,7 +623,7 @@ export interface DataTableProps<T = any> extends DataAttributes {
    * as before this feature existed.
    */
   density?: TableDensity;
-  /** Initial live density when uncontrolled (`density` omitted). Falls back to `overrides.density`, then `'normal'`. */
+  /** Initial live density when uncontrolled (`density` omitted). Falls back to `overrides.density`, then `'md'`. */
   defaultDensity?: TableDensity;
   /** Called whenever the live density changes, whether controlled or uncontrolled. */
   onDensityChange?: (density: TableDensity) => void;
@@ -784,11 +785,14 @@ const ROW_COMMANDS_COLUMN_KEY = '__ai-datatable-row-commands__';
 // aria-*/title/role prop is passed directly to it, so nothing extra is
 // needed here beyond the existing <VisuallyHidden> label at each of
 // this map's call sites.
-const DENSITY_OPTION_ICON: Record<TableDensity, React.ComponentType<{ size?: string | number }>> = {
-  compact: Rows4,
-  normal: Rows3,
-  spacious: Rows2,
+const DENSITY_OPTION_ICON: Partial<Record<TableDensity, React.ComponentType<{ size?: string | number }>>> = {
+  sm: Rows4,
+  md: Rows3,
+  lg: Rows2,
 };
+
+/** The built-in selector offers the three middle steps; `densityOptionLabel` names them by feel. */
+const DENSITY_OPTION_NAME = { sm: 'compact', md: 'normal', lg: 'spacious' } as const;
 
 function paginationNavButtonStyle(disabled: boolean): React.CSSProperties {
   return {
@@ -922,9 +926,11 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
   // best-effort JS read of what's actually in effect, not a live read of
   // the current global theme) for the non-feature case, and additionally
   // folds in the live toggle state when the feature is engaged.
-  const effectiveDensity: TableDensity = densityFeatureActive
-    ? liveDensity
-    : overrides?.density ?? DataTableThemeSlice.defaultState.density;
+  const effectiveDensity = fieldStep(
+    densityFeatureActive ? liveDensity : overrides?.density,
+    SIZE5_STEPS,
+    DataTableThemeSlice.defaultState.density,
+  ) as TableDensity;
   const mergedOverrides = densityFeatureActive ? { ...overrides, density: liveDensity } : overrides;
   const itemHeight = explicitItemHeight ?? DENSITY_ROW_HEIGHT_PX[effectiveDensity];
   // rowCommands' own action buttons must fit within THIS density's real
@@ -1697,7 +1703,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
         tabIndex={isFocusedCell(gridRow, commandCol) ? 0 : -1}
         className="ai-focus-ring"
         style={{
-          padding: 'var(--ai-table-cell-padding, var(--ai-padding-sm, 0.5rem 1rem))',
+          padding: 'var(--ai-table-cell-padding)',
           ...(rowCommandsColumnPinned ? { position: 'sticky', right: 0, zIndex: 1, background: pinnedBackground } : {}),
         }}
       />
@@ -1725,7 +1731,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                 className="ai-focus-ring"
                 {...(isFirst && !showRetry ? { 'aria-label': strings.loadError } : {})}
                 style={{
-                  padding: 'var(--ai-table-cell-padding, var(--ai-padding-sm, 0.5rem 1rem))',
+                  padding: 'var(--ai-table-cell-padding)',
                   overflow: isFirst && showRetry ? 'visible' : 'hidden',
                   borderRight: 'var(--ai-table-border, none)',
                   color: resolveSubtheme('error').color,
@@ -1761,7 +1767,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
               className="ai-focus-ring"
               {...(colIndex === 0 ? { 'aria-label': strings.loadingRows } : {})}
               style={{
-                padding: 'var(--ai-table-cell-padding, var(--ai-padding-sm, 0.5rem 1rem))',
+                padding: 'var(--ai-table-cell-padding)',
                 overflow: 'hidden',
                 borderRight: 'var(--ai-table-border, none)',
                 ...getPinnedCellStyle(col, false, pinnedBackground),
@@ -2390,12 +2396,12 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                     // #592 caught in the letter-based version -- there's
                     // no visible TEXT label here for the accessible name
                     // to have to contain.
-                    options={(['compact', 'normal', 'spacious'] as const).map(d => {
-                      const DensityIcon = DENSITY_OPTION_ICON[d];
+                    options={(['sm', 'md', 'lg'] as const).map(d => {
+                      const DensityIcon = DENSITY_OPTION_ICON[d]!;
                       return {
                         value: d,
                         icon: <DensityIcon size="1em" />,
-                        label: <VisuallyHidden>{strings.densityOptionLabel(d)}</VisuallyHidden>,
+                        label: <VisuallyHidden>{strings.densityOptionLabel(DENSITY_OPTION_NAME[d])}</VisuallyHidden>,
                       };
                     })}
                     value={liveDensity}
@@ -2777,7 +2783,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                       // comment on why.
                       padding: isSortable
                         ? 0
-                        : 'var(--ai-table-header-padding, var(--ai-padding-md, 0.75rem 1rem))',
+                        : 'var(--ai-table-header-padding)',
                       fontWeight: 'var(--ai-font-weight-semibold, 600)',
                       color: 'var(--ai-text-primary, #111827)',
                       cursor: isSortable ? undefined : 'default',
@@ -2842,7 +2848,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                           width: '100%',
                           height: '100%',
                           boxSizing: 'border-box',
-                          padding: 'var(--ai-table-header-padding, var(--ai-padding-md, 0.75rem 1rem))',
+                          padding: 'var(--ai-table-header-padding)',
                           cursor: 'pointer',
                           userSelect: 'none',
                           background: 'none',
@@ -2941,7 +2947,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                   tabIndex={isFocusedCell(0, colOffset + visibleColumns.length) ? 0 : -1}
                   className="ai-focus-ring"
                   style={{
-                    padding: 'var(--ai-table-header-padding, var(--ai-padding-md, 0.75rem 1rem))',
+                    padding: 'var(--ai-table-header-padding)',
                     ...(rowCommandsColumnPinned
                       ? { position: 'sticky', right: 0, zIndex: Z_INDEX.STICKY + 1, background: 'var(--ai-bg-container, #f9fafb)' }
                       : {}),
@@ -3328,7 +3334,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                             tabIndex={isFocusedCell(gridRow, gridCol) ? 0 : -1}
                             className="ai-focus-ring"
                             style={{
-                              padding: 'var(--ai-table-cell-padding, var(--ai-padding-sm, 0.5rem 1rem))',
+                              padding: 'var(--ai-table-cell-padding)',
                               color: subthemeColors?.color ?? 'var(--ai-text-primary, #111827)',
                               whiteSpace: 'nowrap',
                               overflow: 'hidden',
@@ -3371,7 +3377,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                           className="ai-focus-ring"
                           onClick={e => e.stopPropagation()}
                           style={{
-                            padding: 'var(--ai-table-cell-padding, var(--ai-padding-sm, 0.5rem 1rem))',
+                            padding: 'var(--ai-table-cell-padding)',
                             // Always the last cell, never the first -- only
                             // the top/bottom frame caps apply here.
                             boxShadow: combineShadow(otherCellsSelectionShadow, editingShadow),

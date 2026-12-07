@@ -1,4 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
+import { fieldStep, spaceTokens, SIZE5_STEPS, type Size5 } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -8,7 +9,7 @@ declare module '../../theme/sliceStateMap' {
 
 /** @barrelExport */
 export type RatingIconSize = 'sm' | 'md' | 'lg';
-export type RatingGap = 'compact' | 'normal' | 'spacious';
+export type RatingGap = Size5;
 
 export interface RatingSliceState {
   iconSize: RatingIconSize;
@@ -22,7 +23,7 @@ export interface RatingCSSVariables extends Record<string, string> {
 
 export const defaultRatingState: RatingSliceState = {
   iconSize: 'md',
-  gap: 'compact',
+  gap: 'sm',
 };
 
 const iconSizeMap: Record<RatingIconSize, string> = {
@@ -31,16 +32,10 @@ const iconSizeMap: Record<RatingIconSize, string> = {
   lg: '1.75rem',
 };
 
-const gapMap: Record<RatingGap, string> = {
-  compact: '0.125rem',
-  normal: '0.25rem',
-  spacious: '0.5rem',
-};
-
 export function getRatingVariables(state: RatingSliceState = defaultRatingState): RatingCSSVariables {
   return {
     '--ai-rating-icon-size': iconSizeMap[state.iconSize] || iconSizeMap.md,
-    '--ai-rating-gap': gapMap[state.gap] || gapMap.compact,
+    '--ai-rating-gap': spaceTokens(fieldStep(state.gap, SIZE5_STEPS, 'sm'), [0.5]),
   };
 }
 

@@ -1,4 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
+import { fieldStep, spaceTokens, SIZE5_STEPS, type Size5, type SizeNone } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -8,7 +9,7 @@ declare module '../../theme/sliceStateMap' {
 
 /** @barrelExport */
 export type ButtonFontWeight = 'normal' | 'semibold' | 'bold';
-export type ButtonIconGap = 'compact' | 'normal' | 'spacious';
+export type ButtonIconGap = Size5 | SizeNone;
 
 export interface ButtonSliceState {
   fontWeight: ButtonFontWeight;
@@ -22,7 +23,7 @@ export interface ButtonCSSVariables extends Record<string, string> {
 
 export const defaultButtonState: ButtonSliceState = {
   fontWeight: 'semibold',
-  iconGap: 'normal',
+  iconGap: 'md',
 };
 
 const fontWeightMap: Record<ButtonFontWeight, string> = {
@@ -31,16 +32,10 @@ const fontWeightMap: Record<ButtonFontWeight, string> = {
   bold: '700',
 };
 
-const iconGapMap: Record<ButtonIconGap, string> = {
-  compact: '0.25rem',
-  normal: '0.5rem',
-  spacious: '0.75rem',
-};
-
 export function getButtonVariables(state: ButtonSliceState = defaultButtonState): ButtonCSSVariables {
   return {
     '--ai-button-font-weight': fontWeightMap[state.fontWeight] || fontWeightMap.semibold,
-    '--ai-button-icon-gap': iconGapMap[state.iconGap] || iconGapMap.normal,
+    '--ai-button-icon-gap': spaceTokens(fieldStep(state.iconGap, SIZE5_STEPS, 'md', { none: true }), [1]),
   };
 }
 

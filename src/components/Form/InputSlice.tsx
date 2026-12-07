@@ -1,4 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
+import { fieldStep, spaceTokens, SIZE5_STEPS, type Size5 } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -8,7 +9,7 @@ declare module '../../theme/sliceStateMap' {
 
 /** Shared by `<Input>` and `<Textarea>` — both are plain bordered text fields with the same visual knobs. */
 /** @barrelExport */
-export type InputPadding = 'compact' | 'normal' | 'spacious';
+export type InputPadding = Size5;
 export type InputBorderWidth = 'thin' | 'normal' | 'thick';
 
 export interface InputSliceState {
@@ -22,14 +23,8 @@ export interface InputCSSVariables extends Record<string, string> {
 }
 
 export const defaultInputState: InputSliceState = {
-  padding: 'normal',
+  padding: 'md',
   borderWidth: 'thin',
-};
-
-const paddingMap: Record<InputPadding, string> = {
-  compact: '0.375rem 0.625rem',
-  normal: '0.5rem 0.75rem',
-  spacious: '0.75rem 1rem',
 };
 
 const borderWidthMap: Record<InputBorderWidth, string> = {
@@ -40,7 +35,7 @@ const borderWidthMap: Record<InputBorderWidth, string> = {
 
 export function getInputVariables(state: InputSliceState = defaultInputState): InputCSSVariables {
   return {
-    '--ai-input-padding': paddingMap[state.padding] || paddingMap.normal,
+    '--ai-input-padding': spaceTokens(fieldStep(state.padding, SIZE5_STEPS, 'md'), [1, 1.5]),
     '--ai-input-border-width': borderWidthMap[state.borderWidth] || borderWidthMap.thin,
   };
 }

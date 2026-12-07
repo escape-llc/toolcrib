@@ -80,7 +80,7 @@ Rendered in [TOON](https://github.com/toon-format/spec) form (`[count]{keys}:` h
   "pagination:changed","{ id?: string; page: number; pageSize: number }"
   "datatable:row_clicked","{ id?: string; index: number }"
   "datatable:row_command","{ id?: string; command: string; key: string; index: number }"
-  "datatable:density_changed","{ id?: string; density: 'compact' | 'normal' | 'spacious' }"
+  "datatable:density_changed","{ id?: string; density: 'xs' | 'sm' | 'md' | 'lg' | 'xl' }"
   "datatable:end_reached","{ id?: string; loadedCount: number }"
   "datatable:exported","{ id?: string; rowCount: number }"
   "datatable:refresh","{ id: string }"

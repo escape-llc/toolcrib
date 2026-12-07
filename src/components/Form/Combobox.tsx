@@ -533,7 +533,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
             alignItems: 'center',
             gap: '0.25rem',
             width: '100%',
-            padding: resolveControlPadding(size, 'var(--ai-combobox-input-padding, 0.5rem 0.75rem)'),
+            padding: resolveControlPadding(size, 'var(--ai-combobox-input-padding)'),
             // All four corners as explicit longhands, not the `borderRadius`
             // shorthand -- squaring.triggerCornerStyle only ever includes
             // the specific corners currently squared (2 of 4, and *which*
@@ -812,7 +812,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
             loadingMessage="Searching…"
             emptyMessage={noResultsMessage}
             multiSelectable={multiple}
-            itemPadding="var(--ai-combobox-item-padding, 0.4375rem 0.75rem)"
+            itemPadding="var(--ai-combobox-item-padding)"
             size={size}
           />
         </BasePopover.Popup>

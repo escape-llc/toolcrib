@@ -314,7 +314,7 @@ export const Select: React.FC<SelectProps> = ({
             justifyContent: 'space-between',
             gap: 'var(--ai-gap-sm, 0.5rem)',
             width: '100%',
-            padding: resolveControlPadding(size, 'var(--ai-select-trigger-padding, 0.5rem 0.75rem)'),
+            padding: resolveControlPadding(size, 'var(--ai-select-trigger-padding)'),
             borderTopLeftRadius: 'var(--ai-radius-md, 0.375rem)',
             borderTopRightRadius: 'var(--ai-radius-md, 0.375rem)',
             borderBottomLeftRadius: 'var(--ai-radius-md, 0.375rem)',
@@ -384,7 +384,7 @@ export const Select: React.FC<SelectProps> = ({
                 activeIndex={activeIndex}
                 selectedValues={selected ? [selected.value] : []}
                 onSelect={o => pick(options.findIndex(x => x.value === o.value))}
-                itemPadding="var(--ai-select-item-padding, 0.4375rem 0.75rem)"
+                itemPadding="var(--ai-select-item-padding)"
                 size={size}
               />
             </BasePopover.Popup>

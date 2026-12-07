@@ -144,7 +144,7 @@ export const Collapsible: React.FC<CollapsibleProps> = ({
           justifyContent: 'space-between',
           width: '100%',
           boxSizing: 'border-box',
-          padding: 'var(--ai-collapsible-header-padding, 0.875rem 1.125rem)',
+          padding: 'var(--ai-collapsible-header-padding)',
           borderRadius: 'var(--ai-radius-md, 0.375rem)',
           background: 'var(--ai-bg-container, #f9fafb)',
           fontWeight: 'var(--ai-font-weight-semibold, 600)',
@@ -188,7 +188,7 @@ export const Collapsible: React.FC<CollapsibleProps> = ({
       >
         <div
           style={{
-            padding: 'var(--ai-collapsible-content-padding, 1rem 1.125rem)',
+            padding: 'var(--ai-collapsible-content-padding)',
             fontSize: '0.875rem',
             color: 'var(--ai-text-primary, #111827)',
           }}

@@ -1,4 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
+import { fieldStep, spaceTokens, SIZE3_STEPS, type Size3 } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -9,7 +10,7 @@ declare module '../../theme/sliceStateMap' {
 /** Same shape as DropdownMenuSlice — ContextMenu shares DropdownMenu's visual structure entirely (see ContextMenu.tsx's own comment on reusing MenuItemData), kept as its own slice per the one-slice-per-component convention. */
 /** @barrelExport */
 export type ContextMenuShadowDepth = 'subtle' | 'elevated';
-export type ContextMenuItemDensity = 'compact' | 'normal';
+export type ContextMenuItemDensity = Size3;
 
 export interface ContextMenuSliceState {
   shadowDepth: ContextMenuShadowDepth;
@@ -23,7 +24,7 @@ export interface ContextMenuCSSVariables extends Record<string, string> {
 
 export const defaultContextMenuState: ContextMenuSliceState = {
   shadowDepth: 'subtle',
-  itemDensity: 'normal',
+  itemDensity: 'md',
 };
 
 const shadowMap: Record<ContextMenuShadowDepth, string> = {
@@ -31,15 +32,10 @@ const shadowMap: Record<ContextMenuShadowDepth, string> = {
   elevated: '0 1.25rem 2.5rem -0.5rem rgba(0,0,0,0.28)',
 };
 
-const itemPaddingMap: Record<ContextMenuItemDensity, string> = {
-  compact: '0.3125rem 0.625rem',
-  normal: '0.4375rem 0.75rem',
-};
-
 export function getContextMenuVariables(state: ContextMenuSliceState = defaultContextMenuState): ContextMenuCSSVariables {
   return {
     '--ai-contextmenu-shadow': shadowMap[state.shadowDepth] || shadowMap.subtle,
-    '--ai-contextmenu-item-padding': itemPaddingMap[state.itemDensity] || itemPaddingMap.normal,
+    '--ai-contextmenu-item-padding': spaceTokens(fieldStep(state.itemDensity, SIZE3_STEPS, 'md'), [0.875, 1.5]),
   };
 }
 
