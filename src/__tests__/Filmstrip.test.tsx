@@ -1,5 +1,6 @@
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, fireEvent, act } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { Filmstrip } from '../components/Filmstrip/Filmstrip';
 import { aiBus } from '../eventBus/eventBus';
 import { LocaleProvider } from '../components/Locale/LocaleContext';
@@ -155,6 +156,119 @@ describe('Filmstrip', () => {
 
     fireEvent.keyDown(screen.getByLabelText('Photo 3'), { key: 'Home' });
     expect(handleChange).toHaveBeenCalledWith('p1');
+  });
+
+  // #1159. Oracle: the issue's ruling 2 and the WAI-ARIA APG on keeping a
+  // focused control focusable. The strip's scroll state comes from layout, so
+  // it is faked on the prototype (as the locale test above does) with a
+  // mutable scroll position that scrollBy moves and announces with a real
+  // `scroll` event.
+  describe('scroll arrows keep keyboard focus at the strip ends (#1159)', () => {
+    const MAX = 900; // scrollWidth 1000 - clientWidth 100
+    let pos = 0;
+    const spies: Array<{ mockRestore: () => void }> = [];
+    let scrollBySpy: ReturnType<typeof vi.fn>;
+
+    const setPos = (value: number, el?: Element) => {
+      pos = Math.max(0, Math.min(MAX, value));
+      (el ?? document.querySelector('[role="listbox"]'))?.dispatchEvent(new Event('scroll'));
+    };
+
+    beforeEach(() => {
+      pos = 0;
+      spies.push(vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(1000));
+      spies.push(vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(100));
+      spies.push(vi.spyOn(Element.prototype, 'scrollLeft', 'get').mockImplementation(() => pos));
+      scrollBySpy = vi.fn(function (this: Element, opts: { left: number }) {
+        setPos(pos + opts.left, this);
+      });
+      (Element.prototype as any).scrollBy = scrollBySpy;
+    });
+
+    afterEach(() => {
+      spies.splice(0).forEach(s => s.mockRestore());
+      delete (Element.prototype as any).scrollBy;
+    });
+
+    const renderStrip = () =>
+      render(
+        <LocaleProvider strings={{ filmstrip: { scrollLeft: 'Vers la gauche', scrollRight: 'Vers la droite' } }}>
+          <Filmstrip id="pager-focus" items={items} />
+        </LocaleProvider>
+      );
+    const rightArrow = () => screen.getByRole('button', { name: 'Vers la droite' });
+    const leftArrow = () => screen.getByRole('button', { name: 'Vers la gauche' });
+
+    it('a mid-strip arrow has no aria-disabled', () => {
+      renderStrip();
+      expect(rightArrow()).not.toHaveAttribute('aria-disabled');
+      expect(screen.queryByRole('button', { name: 'Vers la gauche' })).not.toBeInTheDocument();
+      act(() => setPos(300));
+      expect(leftArrow()).not.toHaveAttribute('aria-disabled');
+      expect(rightArrow()).not.toHaveAttribute('aria-disabled');
+    });
+
+    it('the right arrow that holds focus stays mounted, aria-disabled and focused at the end', async () => {
+      renderStrip();
+      const right = rightArrow();
+      act(() => { right.focus(); });
+      for (let i = 0; i < 5; i++) await userEvent.keyboard('{Enter}');
+
+      expect(pos).toBe(MAX);
+      expect(rightArrow()).toBe(right);
+      expect(right).toHaveAttribute('aria-disabled', 'true');
+      expect(right).not.toHaveAttribute('disabled');
+      expect(right).toHaveFocus();
+      expect(document.activeElement).not.toBe(document.body);
+
+      const calls = scrollBySpy.mock.calls.length;
+      fireEvent.click(right);
+      await userEvent.keyboard('{Enter}');
+      await userEvent.keyboard(' ');
+      expect(scrollBySpy.mock.calls.length).toBe(calls);
+      expect(right).toHaveFocus();
+    });
+
+    it('the right arrow unmounts once focus has moved elsewhere', async () => {
+      renderStrip();
+      const right = rightArrow();
+      act(() => { right.focus(); });
+      for (let i = 0; i < 5; i++) await userEvent.keyboard('{Enter}');
+      expect(right).toHaveAttribute('aria-disabled', 'true');
+
+      act(() => { screen.getByLabelText('Photo 1').focus(); });
+      expect(screen.queryByRole('button', { name: 'Vers la droite' })).not.toBeInTheDocument();
+    });
+
+    it('the left arrow that holds focus stays mounted, aria-disabled and focused at the start, then unmounts after focus leaves', async () => {
+      renderStrip();
+      act(() => setPos(MAX));
+      const left = leftArrow();
+      act(() => { left.focus(); });
+      for (let i = 0; i < 5; i++) await userEvent.keyboard('{Enter}');
+
+      expect(pos).toBe(0);
+      expect(leftArrow()).toBe(left);
+      expect(left).toHaveAttribute('aria-disabled', 'true');
+      expect(left).not.toHaveAttribute('disabled');
+      expect(left).toHaveFocus();
+
+      const calls = scrollBySpy.mock.calls.length;
+      fireEvent.click(left);
+      await userEvent.keyboard('{Enter}');
+      expect(scrollBySpy.mock.calls.length).toBe(calls);
+
+      act(() => { screen.getByLabelText('Photo 1').focus(); });
+      expect(screen.queryByRole('button', { name: 'Vers la gauche' })).not.toBeInTheDocument();
+    });
+
+    it('an arrow that never had focus is not rendered when it cannot scroll', () => {
+      renderStrip();
+      expect(screen.queryByRole('button', { name: 'Vers la gauche' })).not.toBeInTheDocument();
+      act(() => setPos(MAX));
+      expect(screen.queryByRole('button', { name: 'Vers la droite' })).not.toBeInTheDocument();
+      expect(leftArrow()).toBeInTheDocument();
+    });
   });
 
   it('emits filmstrip:changed on mount and on every change, mirroring tab:changed\'s shape', () => {

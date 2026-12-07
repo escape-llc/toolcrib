@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { z } from 'zod';
 import { Stepper, type StepperStepData } from '../components/Stepper/Stepper';
 import { StepperThemeSlice, getStepperVariables, defaultStepperState } from '../components/Stepper/StepperSlice';
@@ -73,16 +74,17 @@ describe('Stepper', () => {
     render(<Stepper steps={steps} />);
 
     // Untouched form -- no form:validated report yet, so still blocked.
+    // #1159: blocked forward navigation is aria-disabled, never `disabled`.
     const nextButton = screen.getByText('Next');
-    expect(nextButton).toBeDisabled();
+    expect(nextButton).toHaveAttribute('aria-disabled', 'true');
 
     // Invalid input.
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'not-an-email' } });
-    expect(nextButton).toBeDisabled();
+    expect(nextButton).toHaveAttribute('aria-disabled', 'true');
 
     // Valid input unblocks it.
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'a@b.com' } });
-    expect(nextButton).not.toBeDisabled();
+    expect(nextButton).not.toHaveAttribute('aria-disabled');
 
     fireEvent.click(nextButton);
     expect(screen.getByText('Review content')).toBeVisible();
@@ -173,10 +175,111 @@ describe('Stepper', () => {
     unsub();
   });
 
-  it('disables Back on the first step', () => {
+  it('marks Back aria-disabled on the first step (#1159)', () => {
     const steps: StepperStepData[] = [{ id: 'a', label: 'Step A', content: <div>A</div> }];
     render(<Stepper steps={steps} />);
-    expect(screen.getByText('Back')).toBeDisabled();
+    expect(screen.getByText('Back')).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByText('Back')).not.toHaveAttribute('disabled');
+  });
+});
+
+// #1159: Back/Next stay focusable at a limit (aria-disabled, no `disabled`)
+// so a keyboard user who reaches the end keeps their place. Oracle: the
+// issue's ruling 1 and the WAI-ARIA APG on focusable disabled controls.
+describe('Stepper limit controls keep focus (#1159)', () => {
+  const plain: StepperStepData[] = [
+    { id: 'a', label: 'Step A', content: <div>Content A</div> },
+    { id: 'b', label: 'Step B', content: <div>Content B</div> },
+    { id: 'c', label: 'Step C', content: <div>Content C</div> },
+  ];
+
+  it('has no aria-disabled when not at a limit', () => {
+    render(<Stepper steps={plain} defaultActiveIndex={1} />);
+    expect(screen.getByRole('button', { name: 'Back' })).not.toHaveAttribute('aria-disabled');
+    expect(screen.getByRole('button', { name: 'Next' })).not.toHaveAttribute('aria-disabled');
+  });
+
+  it('Back on the first step: aria-disabled, not disabled, activation changes nothing', async () => {
+    const onActiveIndexChange = vi.fn();
+    render(<Stepper steps={plain} activeIndex={0} onActiveIndexChange={onActiveIndexChange} />);
+    const back = screen.getByRole('button', { name: 'Back' });
+    expect(back).toHaveAttribute('aria-disabled', 'true');
+    expect(back).not.toHaveAttribute('disabled');
+    fireEvent.click(back);
+    act(() => { back.focus(); });
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard(' ');
+    expect(onActiveIndexChange).not.toHaveBeenCalled();
+    expect(back).toHaveFocus();
+  });
+
+  it('Next on the last step: aria-disabled, not disabled, activation changes nothing', async () => {
+    const onActiveIndexChange = vi.fn();
+    render(<Stepper steps={plain} activeIndex={2} onActiveIndexChange={onActiveIndexChange} />);
+    const next = screen.getByRole('button', { name: 'Next' });
+    expect(next).toHaveAttribute('aria-disabled', 'true');
+    expect(next).not.toHaveAttribute('disabled');
+    fireEvent.click(next);
+    act(() => { next.focus(); });
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard(' ');
+    expect(onActiveIndexChange).not.toHaveBeenCalled();
+    expect(next).toHaveFocus();
+  });
+
+  it('Next keeps focus after a keyboard activation takes it to the last step', async () => {
+    render(<Stepper steps={plain} />);
+    const next = screen.getByRole('button', { name: 'Next' });
+    act(() => { next.focus(); });
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard('{Enter}');
+    expect(screen.getByText('Content C')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Next' })).toBe(next);
+    expect(next).toHaveAttribute('aria-disabled', 'true');
+    expect(next).not.toHaveAttribute('disabled');
+    expect(next).toHaveFocus();
+    expect(document.activeElement).not.toBe(document.body);
+  });
+
+  it('Back keeps focus after a keyboard activation takes it to the first step', async () => {
+    render(<Stepper steps={plain} defaultActiveIndex={2} />);
+    const back = screen.getByRole('button', { name: 'Back' });
+    act(() => { back.focus(); });
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard('{Enter}');
+    expect(screen.getByText('Content A')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Back' })).toBe(back);
+    expect(back).toHaveAttribute('aria-disabled', 'true');
+    expect(back).not.toHaveAttribute('disabled');
+    expect(back).toHaveFocus();
+  });
+
+  it('Next blocked by an invalid step Form is aria-disabled, focusable, and a no-op', async () => {
+    const schema = z.object({ email: z.string().email('Invalid email') });
+    const steps: StepperStepData[] = [
+      {
+        id: 'account',
+        label: 'Account',
+        formId: 'focus-form',
+        content: (
+          <Form id="focus-form" schema={schema}>
+            <FormField name="email" label="Email">
+              <Input name="email" />
+            </FormField>
+          </Form>
+        ),
+      },
+      { id: 'review', label: 'Review', content: <div>Review content</div> },
+    ];
+    render(<Stepper steps={steps} />);
+    const next = screen.getByRole('button', { name: 'Next' });
+    expect(next).toHaveAttribute('aria-disabled', 'true');
+    expect(next).not.toHaveAttribute('disabled');
+    act(() => { next.focus(); });
+    fireEvent.click(next);
+    await userEvent.keyboard('{Enter}');
+    expect(screen.queryByText('Review content')).not.toBeInTheDocument();
+    expect(next).toHaveFocus();
   });
 });
 

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { Pagination } from '../components/Pagination/Pagination';
 import { UIGroup } from '../components/UIGroup/UIGroup';
 import { LocaleProvider } from '../components/Locale/LocaleContext';
@@ -19,12 +20,13 @@ describe('Pagination', () => {
   it('disables Previous on the first page and Next on the last page', async () => {
     render(<Pagination totalItems={20} pageSize={10} />);
 
-    expect(screen.getByLabelText('Previous page')).toBeDisabled();
-    expect(screen.getByLabelText('Next page')).not.toBeDisabled();
+    // #1159: a limit is aria-disabled (still focusable), never `disabled`.
+    expect(screen.getByLabelText('Previous page')).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByLabelText('Next page')).not.toHaveAttribute('aria-disabled');
 
     fireEvent.click(screen.getByLabelText('Next page'));
-    expect(screen.getByLabelText('Previous page')).not.toBeDisabled();
-    expect(screen.getByLabelText('Next page')).toBeDisabled();
+    expect(screen.getByLabelText('Previous page')).not.toHaveAttribute('aria-disabled');
+    expect(screen.getByLabelText('Next page')).toHaveAttribute('aria-disabled', 'true');
     // A "paging" control -- the last-page DOM (Next disabled, aria-current
     // moved) is genuinely different from page 1's.
     expect(await axe(document.body)).toHaveNoViolations();
@@ -151,5 +153,74 @@ describe('Pagination', () => {
       expect(next.style.borderTopRightRadius).toBe('0px');
       expect(next.style.borderBottomRightRadius).toBe('0px');
     });
+  });
+});
+
+// #1159: a button that becomes `disabled` while focused drops focus to body.
+// At a limit Prev/Next must stay focusable: aria-disabled, no `disabled`.
+// Oracle: issue #1159 ruling 1 and the WAI-ARIA APG "focusability of disabled
+// controls" guidance.
+describe('Pagination limit controls keep focus (#1159)', () => {
+  it('has no aria-disabled when not at a limit', () => {
+    render(<Pagination totalItems={50} pageSize={10} defaultPage={3} />);
+    expect(screen.getByLabelText('Previous page')).not.toHaveAttribute('aria-disabled');
+    expect(screen.getByLabelText('Next page')).not.toHaveAttribute('aria-disabled');
+  });
+
+  it('Previous on page 1 is aria-disabled, not disabled, and activating it does nothing', async () => {
+    const onPageChange = vi.fn();
+    render(<Pagination totalItems={50} pageSize={10} page={1} onPageChange={onPageChange} />);
+    const prev = screen.getByLabelText('Previous page');
+    expect(prev).toHaveAttribute('aria-disabled', 'true');
+    expect(prev).not.toHaveAttribute('disabled');
+
+    fireEvent.click(prev);
+    act(() => { prev.focus(); });
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard(' ');
+    expect(onPageChange).not.toHaveBeenCalled();
+    expect(prev).toHaveFocus();
+  });
+
+  it('Next on the last page is aria-disabled, not disabled, and activating it does nothing', async () => {
+    const onPageChange = vi.fn();
+    render(<Pagination totalItems={50} pageSize={10} page={5} onPageChange={onPageChange} />);
+    const next = screen.getByLabelText('Next page');
+    expect(next).toHaveAttribute('aria-disabled', 'true');
+    expect(next).not.toHaveAttribute('disabled');
+
+    fireEvent.click(next);
+    act(() => { next.focus(); });
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard(' ');
+    expect(onPageChange).not.toHaveBeenCalled();
+    expect(next).toHaveFocus();
+  });
+
+  it('Next keeps focus after a keyboard activation takes it to the last page', async () => {
+    render(<Pagination totalItems={30} pageSize={10} />);
+    const next = screen.getByLabelText('Next page');
+    act(() => { next.focus(); });
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard('{Enter}');
+    expect(screen.getByLabelText('Page 3')).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByLabelText('Next page')).toBe(next);
+    expect(next).toHaveAttribute('aria-disabled', 'true');
+    expect(next).not.toHaveAttribute('disabled');
+    expect(next).toHaveFocus();
+    expect(document.activeElement).not.toBe(document.body);
+  });
+
+  it('Previous keeps focus after a keyboard activation takes it to the first page', async () => {
+    render(<Pagination totalItems={30} pageSize={10} defaultPage={3} />);
+    const prev = screen.getByLabelText('Previous page');
+    act(() => { prev.focus(); });
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard('{Enter}');
+    expect(screen.getByLabelText('Page 1')).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByLabelText('Previous page')).toBe(prev);
+    expect(prev).toHaveAttribute('aria-disabled', 'true');
+    expect(prev).not.toHaveAttribute('disabled');
+    expect(prev).toHaveFocus();
   });
 });

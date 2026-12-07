@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { Carousel } from '../components/Carousel/Carousel';
+import userEvent from '@testing-library/user-event';
 import { aiBus } from '../eventBus/eventBus';
 import { axe } from './testUtils/axe';
 
@@ -93,11 +94,66 @@ describe('Carousel', () => {
     expect(screen.getByLabelText('Go to slide 2')).toHaveAttribute('aria-selected', 'false');
   });
 
-  it('disables (rather than unmounts) an arrow embla reports as unscrollable, so a focused arrow never vanishes', async () => {
+  it('marks (rather than unmounts or disables) an arrow embla reports as unscrollable, so a focused arrow never vanishes or loses focus (#1159)', async () => {
     render(<Carousel slides={slides} />);
     await waitFor(() => expect(screen.getAllByRole('tab')).toHaveLength(3));
-    expect(screen.getByLabelText('Previous slide')).toBeDisabled();
+    expect(screen.getByLabelText('Previous slide')).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByLabelText('Previous slide')).not.toHaveAttribute('disabled');
+    expect(screen.getByLabelText('Next slide')).not.toHaveAttribute('aria-disabled');
     expect(screen.getByLabelText('Next slide')).toBeEnabled();
+  });
+
+  // #1159: oracle is the issue's ruling 1 and WAI-ARIA APG (keep the control
+  // focusable via aria-disabled instead of `disabled`).
+  describe('limit arrows keep focus (#1159)', () => {
+    it('activating an aria-disabled arrow does nothing', async () => {
+      render(<Carousel slides={slides} />);
+      await waitFor(() => expect(screen.getAllByRole('tab')).toHaveLength(3));
+      const prev = screen.getByLabelText('Previous slide');
+      fireEvent.click(prev);
+      act(() => { prev.focus(); });
+      await userEvent.keyboard('{Enter}');
+      await userEvent.keyboard(' ');
+      expect(mocks.scrollPrev).not.toHaveBeenCalled();
+      expect(mocks.scrollTo).not.toHaveBeenCalled();
+      expect(prev).toHaveFocus();
+    });
+
+    it('Next keeps focus and becomes aria-disabled when a keyboard activation reaches the last slide', async () => {
+      render(<Carousel slides={slides} />);
+      await waitFor(() => expect(screen.getAllByRole('tab')).toHaveLength(3));
+      const next = screen.getByLabelText('Next slide');
+      act(() => { next.focus(); });
+      await userEvent.keyboard('{Enter}');
+      await userEvent.keyboard('{Enter}');
+      await waitFor(() => expect(screen.getByLabelText('Next slide')).toHaveAttribute('aria-disabled', 'true'));
+      expect(screen.getByLabelText('Next slide')).toBe(next);
+      expect(next).not.toHaveAttribute('disabled');
+      expect(next).toHaveFocus();
+      expect(document.activeElement).not.toBe(document.body);
+
+      const callsAtLimit = mocks.scrollNext.mock.calls.length + mocks.scrollTo.mock.calls.length;
+      await userEvent.keyboard('{Enter}');
+      expect(mocks.scrollNext.mock.calls.length + mocks.scrollTo.mock.calls.length).toBe(callsAtLimit);
+      expect(next).toHaveFocus();
+    });
+
+    it('Previous keeps focus and becomes aria-disabled when a keyboard activation returns to the first slide', async () => {
+      mocks.state.selectedIndex = 2;
+      mocks.state.canScrollPrev = true;
+      mocks.state.canScrollNext = false;
+      render(<Carousel slides={slides} />);
+      await waitFor(() => expect(screen.getAllByRole('tab')).toHaveLength(3));
+      expect(screen.getByLabelText('Previous slide')).not.toHaveAttribute('aria-disabled');
+      const prev = screen.getByLabelText('Previous slide');
+      act(() => { prev.focus(); });
+      await userEvent.keyboard('{Enter}');
+      await userEvent.keyboard('{Enter}');
+      await waitFor(() => expect(screen.getByLabelText('Previous slide')).toHaveAttribute('aria-disabled', 'true'));
+      expect(screen.getByLabelText('Previous slide')).toBe(prev);
+      expect(prev).not.toHaveAttribute('disabled');
+      expect(prev).toHaveFocus();
+    });
   });
 
   it('takes off-screen slides out of the Tab order and the accessibility tree', async () => {
