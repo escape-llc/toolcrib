@@ -89,6 +89,7 @@ test('every <style> tag present on initial load carries the configured nonce', a
     'toolcrib-overlay-arrow-baseui', // Tooltip's arrow (#700)
     'toolcrib-theme-transitions',
     'toolcrib-living-color-styles',
+    'toolcrib-scale', // @property initial values for --ai-scale* (#1204), injected under the provider nonce
   ];
 
   for (const id of alwaysPresentIds) {

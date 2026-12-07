@@ -6,6 +6,7 @@ import {
 import { type ShadowMode } from './shadow';
 import { defaultParameters } from './defaultParameters';
 import { globalThemeSliceRegistry } from './slice';
+import { scaleVariables } from './scale';
 import { type ToolcribSliceStateMap, type ToolcribSliceStates } from './sliceStateMap';
 import {
   type ResponsiveThemeInput,
@@ -282,7 +283,7 @@ export function computeServerThemeCSS(
     shadow: parameters.shadowMode,
     ...(sliceStates as ToolcribSliceStates),
   }, { palette, isDarkMode: parameters.isDarkMode });
-  const cssVariables = { ...baseVars, ...sliceVars };
+  const cssVariables = { ...baseVars, ...sliceVars, ...scaleVariables(parameters.scale) };
 
   // Same exclusion as the provider's own injection effect: a variable
   // family under responsive control lives in the @media-guarded stylesheet

@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { resolveBaseMode } from './responsive';
 import { globalThemeSliceRegistry } from './slice';
 import { ensureThemeSlicesRegistered } from './registerThemeSlices';
+import { defaultParameters } from './defaultParameters';
 import type { HarmonyMode } from './harmonies';
 import type { PaddingMode } from './padding';
 import type { MarginMode } from './margin';
@@ -89,6 +90,7 @@ const buildParametersSchema = () => z.looseObject({
   cornerRadiusMode: modeField(RADIUS_MODES).optional(),
   shadowMode: modeEnum(SHADOW_MODES).optional(),
   isDarkMode: z.boolean().optional(),
+  scale: snapshotNumber().optional(),
 });
 
 /** Schema for one value, derived leaf by leaf from a slice's `defaultState`. String leaves are type-checked only. */
@@ -206,6 +208,10 @@ export function applyThemeSnapshot(theme: ThemeContextType, snapshot: ThemeSnaps
     if (p.shadowMode) theme.setShadowMode(p.shadowMode);
     if (typeof p.isDarkMode === 'boolean') theme.setDarkMode(p.isDarkMode);
   }
+  // A theme file is a complete snapshot for scale: one without it resets to
+  // the default rather than keeping the current value (#1204). setScale falls
+  // back to the default for an invalid number.
+  theme.setScale(snapshot.parameters?.scale ?? defaultParameters.scale);
   if (snapshot.sliceStates) {
     for (const [id, patch] of Object.entries(snapshot.sliceStates)) {
       if (!patch) continue;

@@ -538,6 +538,7 @@ const THEME_PARAMETER_DESCRIPTIONS = {
   marginMode: "Spacing between sibling elements: 'compact' | 'normal' | 'spacious' (or a responsive per-breakpoint config).",
   cornerRadiusMode: "Corner rounding: 'sharp' | 'subtle' | 'rounded' | 'pill' (or a responsive per-breakpoint config).",
   isDarkMode: 'Whether the generated palette targets a dark or light surface -- also gates which direction ensureWCAGContrast nudges text toward.',
+  scale: 'Global size multiplier (--ai-scale, default 1) applied to every scale-resolved size; a missing, non-finite or non-positive value falls back to the default.',
 };
 
 // Same assert-against-real-source discipline as THEME_PARAMETER_DESCRIPTIONS

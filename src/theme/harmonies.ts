@@ -110,6 +110,8 @@ export interface ThemeParameters {
   marginMode?: MarginMode | ResponsiveModeConfig<MarginMode>; // 'compact' | 'normal' | 'spacious'
   cornerRadiusMode: CornerRadiusMode | ResponsiveModeConfig<CornerRadiusMode>; // 'sharp' | 'subtle' | 'rounded' | 'pill'
   isDarkMode: boolean;
+  /** Global size multiplier (`--ai-scale`); missing or invalid falls back to `defaultParameters.scale`. */
+  scale?: number;
 }
 
 /** @barrelExport */
