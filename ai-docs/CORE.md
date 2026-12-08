@@ -500,6 +500,24 @@ Give the slice a Theme Editor control by passing it to `<ThemeEditor sliceContro
 />
 ```
 
+### Sizing scale
+
+Every size a slice exposes (padding, gap, control height, border width, radius, shadow and blur strength) is a step on a shared ladder, not a free number. The units and steps are defined in `toolcrib/theme/scale.ts`; read that file rather than guessing values.
+
+- `Size5` is the five-step ladder: `xs`, `sm`, `md`, `lg`, `xl`.
+- `Size3` is the three-step ladder: `sm`, `md`, `lg`.
+- `none` is a real zero, not a step. A field accepts it only if its type opts in (for example `Size5 | 'none'`).
+- `md` is the identity step: a field left at `md` reproduces the toolkit's default size exactly.
+- `--ai-scale` is the single global multiplier. Every size resolves through it, so changing that one variable (or the theme's scale setting) resizes the whole UI at once.
+
+Override a size field with a ladder step, never with a `rem` value or any other literal length:
+
+```tsx
+<Card overrides={{ padding: 'lg' }}>...</Card>
+```
+
+A step stays in proportion to every other size in the theme and follows `--ai-scale`; a raw `rem` does neither. When you write your own slice, type its size fields as `Size5` or `Size3` and resolve them with the helpers in `toolcrib/theme/scale.ts`, so a new field joins the same scale instead of hard-coding a length.
+
 ---
 
 ## 10. Per-Instance Overrides & Style Domains
