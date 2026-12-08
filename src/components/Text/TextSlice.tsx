@@ -1,6 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
-import { fieldStep, FONT_RATIOS, SIZE3_STEPS, type Size3 } from '../../theme/scale';
-import { defaultParameters } from '../../theme/defaultParameters';
+import { fieldStep, SIZE3_STEPS, type Size3 } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -30,14 +29,14 @@ export const defaultTextState: TextSliceState = {
   scale: 'md',
 };
 
-// px: the master font size x the font ladder's ratio (`FONT_RATIOS`, the only
-// ratio table) x this slice's own scale factor, applied once. Known limitation:
-// the slice takes no master, so it reads the default master font size.
+// The font ladder variable (`--ai-font-size-<step>`, which follows the live
+// master font size) x this slice's own scale factor, applied once.
 const SCALE_FACTOR: Record<TextScale, number> = { sm: 0.9, md: 1, lg: 1.125 };
 
 export function getTextVariables(state: TextSliceState = defaultTextState): TextCSSVariables {
   const factor = SCALE_FACTOR[fieldStep(state.scale, SIZE3_STEPS, 'md') as TextScale];
-  const size = (s: TextSize) => `${+(defaultParameters.masterFontSize * FONT_RATIOS[s] * factor).toFixed(4)}px`;
+  const size = (s: TextSize) =>
+    factor === 1 ? `var(--ai-font-size-${s})` : `calc(var(--ai-font-size-${s}) * ${factor})`;
   return {
     '--ai-text-size-xs': size('xs'),
     '--ai-text-size-sm': size('sm'),
