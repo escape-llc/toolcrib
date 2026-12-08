@@ -63,6 +63,6 @@ describe('through the ThemeProvider: the variables reach :root and no ring width
   });
   it('the underline Tab theme emits the md calc independent of activeBorderWidth', () => {
     render(<ThemeProvider initialSliceStates={{ tab: { variant: 'underline', activeBorderWidth: 'lg' } } as never}><div>x</div></ThemeProvider>);
-    expect(rootVar('--ai-tab-active-border')).toMatch(new RegExp(`^${T_MD.replace(/[()*]/g, '\\$&')} solid `));
+    expect(rootVar('--ai-tab-active-border').startsWith(`${T_MD} solid `)).toBe(true);
   });
 });
