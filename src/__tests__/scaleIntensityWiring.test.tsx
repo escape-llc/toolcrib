@@ -16,6 +16,7 @@ import { ThemeProvider, useTheme, TOOLCRIB_RESPONSIVE_STYLE_ID, TOOLCRIB_SCALE_S
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
 import { SLICE_EDITOR_CONTROLS } from '../components/ThemeEditor/sliceEditorControls';
 import { ScrollArea } from '../components/ScrollArea/ScrollArea';
+import { settleOverlay } from './testUtils/overlay';
 import { FIELDS, SLICE_IDS, validValues, sliceOf, varsFor, parseVar, REM_LITERAL } from './testUtils/intensityFields';
 
 if (typeof window !== 'undefined' && !window.ResizeObserver) {
@@ -159,9 +160,10 @@ describe('ruling 3 + 4: ThemeProvider paints the slice output and falls back for
 describe('ruling 3: a component override reaches the element as the slice variables', () => {
   const carrier = (container: HTMLElement, name: string) => [...container.querySelectorAll<HTMLElement>('*')].find((e) => e.style.getPropertyValue(name));
 
-  it('<ScrollArea overrides={{ edgeFade }}> carries only the fade variable, evaluated by the scale', () => {
+  it('<ScrollArea overrides={{ edgeFade }}> carries only the fade variable, evaluated by the scale', async () => {
     const f = FIELDS.find((x) => x.name === 'ScrollAreaEdgeFade')!;
     const { container } = render(<ThemeProvider><ScrollArea overrides={{ edgeFade: 'lg' } as never}><p>x</p></ScrollArea></ThemeProvider>);
+    await settleOverlay();
     const el = carrier(container, '--ai-scrollarea-fade-size');
     expect(el, 'an element carrying --ai-scrollarea-fade-size').toBeDefined();
     const v = el!.style.getPropertyValue('--ai-scrollarea-fade-size');
@@ -171,14 +173,16 @@ describe('ruling 3: a component override reaches the element as the slice variab
     expect(parseVar(v, 1).lengths[0]).toBeCloseTo(1.5 * 1.5, 9);
   });
 
-  it("<ScrollArea overrides={{ edgeFade: 'none' }}> is a bare zero", () => {
+  it("<ScrollArea overrides={{ edgeFade: 'none' }}> is a bare zero", async () => {
     const { container } = render(<ThemeProvider><ScrollArea overrides={{ edgeFade: 'none' } as never}><p>x</p></ScrollArea></ThemeProvider>);
+    await settleOverlay();
     expect(carrier(container, '--ai-scrollarea-fade-size')!.style.getPropertyValue('--ai-scrollarea-fade-size')).toBe('0');
   });
 
-  it('a legacy override value falls back to the default step instead of an invalid length', () => {
+  it('a legacy override value falls back to the default step instead of an invalid length', async () => {
     const f = FIELDS.find((x) => x.name === 'ScrollAreaEdgeFade')!;
     const { container } = render(<ThemeProvider><ScrollArea overrides={{ edgeFade: 'strong' } as never}><p>x</p></ScrollArea></ThemeProvider>);
+    await settleOverlay();
     expect(carrier(container, '--ai-scrollarea-fade-size')!.style.getPropertyValue('--ai-scrollarea-fade-size')).toBe(varsFor(f, 'md')['--ai-scrollarea-fade-size']);
   });
 });

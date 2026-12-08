@@ -10,6 +10,8 @@ import { getSparseVariables } from '../theme/slice';
 import { Button } from '../components/Form/FormComponents';
 import { aiBus } from '../eventBus/eventBus';
 import { axe } from './testUtils/axe';
+import { evalCss } from './testUtils/cssCalc';
+import { scaleVariables } from '../theme/scale';
 
 describe('Overlay Components (Popup, Drawer, Modal) Extensive Test Suite', () => {
   it('opens and light-dismisses Popup on Escape key', async () => {
@@ -493,10 +495,15 @@ describe('Overlay Components (Popup, Drawer, Modal) Extensive Test Suite', () =>
 // The recede itself (Base UI's --nested-dialogs driving a scale) is checked
 // in a real browser, e2e/modal-nested-recede.spec.ts.
 describe('Modal nested recede (slice)', () => {
-  it('maps nestedRecede to a per-level scale step, defaulting to subtle', () => {
-    expect(getModalVariables()['--ai-modal-nested-scale-step']).toBe('0.04');
+  it('maps nestedRecede to a per-level scale step, defaulting to md', () => {
+    // md reproduces the old default (0.04); lg = 1.5x it (ladder multiplier,
+    // alpha unit 0.5, no global scale: #1212 ruling 2); legacy words -> md.
+    const step = (nestedRecede?: string) =>
+      evalCss(getModalVariables(nestedRecede ? { ...defaultModalState, nestedRecede: nestedRecede as never } : undefined)['--ai-modal-nested-scale-step'], scaleVariables());
+    expect(step()).toBeCloseTo(0.04, 9);
     expect(getModalVariables({ ...defaultModalState, nestedRecede: 'none' })['--ai-modal-nested-scale-step']).toBe('0');
-    expect(getModalVariables({ ...defaultModalState, nestedRecede: 'strong' })['--ai-modal-nested-scale-step']).toBe('0.08');
+    expect(step('lg')).toBeCloseTo(0.04 * 1.5, 9);
+    expect(step('strong')).toBeCloseTo(0.04, 9);
     expect(getSparseVariables(ModalThemeSlice, { nestedRecede: 'none' })).toEqual({ '--ai-modal-nested-scale-step': '0' });
   });
 

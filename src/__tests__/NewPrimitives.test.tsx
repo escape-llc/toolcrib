@@ -116,14 +116,18 @@ describe('ScrollArea Component', () => {
     expect(ownStyle!.getAttribute('nonce')).toBe('test-nonce-625');
   });
 
-  // #737: the edge fade's size comes from the slice; 'none' is 0px, which
-  // collapses the mask's stops to the edges. The mask itself is checked in
-  // a real browser (e2e/scrollarea-edge-fade.spec.ts).
-  it('maps edgeFade to the fade-size variable, defaulting to subtle', () => {
-    expect(getScrollAreaVariables()['--ai-scrollarea-fade-size']).toBe('1.5rem');
-    expect(getScrollAreaVariables({ ...defaultScrollAreaState, edgeFade: 'none' })['--ai-scrollarea-fade-size']).toBe('0px');
-    expect(getScrollAreaVariables({ ...defaultScrollAreaState, edgeFade: 'strong' })['--ai-scrollarea-fade-size']).toBe('3rem');
-    expect(getSparseVariables(ScrollAreaThemeSlice, { edgeFade: 'none' })).toEqual({ '--ai-scrollarea-fade-size': '0px' });
+  // #737/#1212: the edge fade's size comes from the slice; 'none' is a bare 0,
+  // which collapses the mask's stops to the edges. md reproduces the old
+  // default 1.5rem; lg is 1.5x (ladder multiplier); legacy words -> md. The
+  // mask itself is checked in a real browser (e2e/scrollarea-edge-fade.spec.ts).
+  it('maps edgeFade to the fade-size variable, defaulting to md', () => {
+    const fade = (edgeFade?: string) =>
+      getScrollAreaVariables(edgeFade ? { ...defaultScrollAreaState, edgeFade: edgeFade as never } : undefined)['--ai-scrollarea-fade-size'];
+    expect(evalCss(fade(), scaleVariables())).toBeCloseTo(1.5, 9);
+    expect(fade('none')).toBe('0');
+    expect(evalCss(fade('lg'), scaleVariables())).toBeCloseTo(1.5 * 1.5, 9);
+    expect(evalCss(fade('strong'), scaleVariables())).toBeCloseTo(1.5, 9);
+    expect(getSparseVariables(ScrollAreaThemeSlice, { edgeFade: 'none' })).toEqual({ '--ai-scrollarea-fade-size': '0' });
   });
 
   it('renders its children inside the scrollable viewport', async () => {

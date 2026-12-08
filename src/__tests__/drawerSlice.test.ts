@@ -1,20 +1,21 @@
 import { describe, it, expect } from 'vitest';
-import { getDrawerVariables, DrawerThemeSlice } from '../components/Overlay/DrawerSlice';
+import { getDrawerVariables, DrawerThemeSlice, defaultDrawerState } from '../components/Overlay/DrawerSlice';
 import { scaleVariables } from '../theme/scale';
 import { evalCss } from './testUtils/cssCalc';
 
 describe('DrawerThemeSlice Engine', () => {
-  it('generates correct CSS variables for md width and subtle backdrop blur', () => {
+  it('generates correct CSS variables for md width and md backdrop blur', () => {
     const vars = getDrawerVariables({
       width: 'md',
       position: 'right',
-      backdropBlur: 'subtle',
+      backdropBlur: 'md',
       headerMargin: 'none',
       detached: false,
     });
 
     expect(vars['--ai-drawer-width']).toBe('26rem');
-    expect(vars['--ai-drawer-backdrop-blur']).toBe('0.125rem');
+    // md reproduces the old default 'subtle' blur, 0.125rem (#1212 ruling 1).
+    expect(evalCss(vars['--ai-drawer-backdrop-blur'], scaleVariables())).toBeCloseTo(0.125, 9);
     // 'none' is a real zero in every one of the four margin tokens.
     expect(vars['--ai-drawer-header-margin'].split(' ')).toEqual(['0', '0', '0', '0']);
     expect(vars['--ai-drawer-duration']).toBe('var(--ai-transition-duration-normal, 250ms)');
@@ -24,13 +25,17 @@ describe('DrawerThemeSlice Engine', () => {
     const vars = getDrawerVariables({
       width: '50vw',
       position: 'left',
-      backdropBlur: 'heavy',
+      backdropBlur: 'lg',
       headerMargin: 'md',
       detached: true,
     });
 
     expect(vars['--ai-drawer-width']).toBe('50vw');
-    expect(vars['--ai-drawer-backdrop-blur']).toBe('0.5rem');
+    // lg is 1.5x the md step (ladder multiplier), heavier than the old
+    // 'subtle' default; the old 'heavy' value is not asserted exact (#1212 ruling 1).
+    expect(evalCss(vars['--ai-drawer-backdrop-blur'], scaleVariables())).toBeCloseTo(0.125 * 1.5, 9);
+    // a legacy word falls back to the default step
+    expect(evalCss(getDrawerVariables({ ...defaultDrawerState, backdropBlur: 'heavy' as never })['--ai-drawer-backdrop-blur'], scaleVariables())).toBeCloseTo(0.125, 9);
     // The old 'detached' margin, 0.75rem 0.75rem 0.5rem 0.75rem; `detached`
     // is its own boolean now (#1208) and md is the identity step.
     expect(vars['--ai-drawer-header-margin'].split(/ (?=calc\()/).map((t) => evalCss(t, scaleVariables()) * 16)).toEqual([12, 12, 8, 12]);
