@@ -14,6 +14,12 @@
  * the allowlist with an exact per-file count. A new literal, a changed count or a stale
  * entry fails.
  *
+ * #1228 amendments: Law A's ladder is Size5 or Size3, each alone, plus 'none', plus
+ * 'hairline', or plus both (exact set equality). Law B loses its five hairline entries.
+ * Law C (new): no `0.0625rem` literal in any non-test .ts/.tsx under src/components, comments
+ * stripped, template literals and `${}` holes survived; the only exception is KbdSlice.tsx
+ * `flat` (kind-depth), exactly once. A hairline is the CSS keyword `thin` (owner, 2026-12-08).
+ *
  * Oracles: the issue's registers and rulings (#1221 body plus "Amendments after step 0b");
  * what an enum field is comes from TypeScript's own type information. The register and the
  * allowlist below are transcribed from the issue; the scanners are test helpers
@@ -26,7 +32,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { SIZE3_STEPS, SIZE5_STEPS } from '../theme/scale';
 import {
-  loadTs, lawAFiles, lawBFiles, createProgram, censusSliceStates, censusOfSources, checkLadderLaw, ladderOf, scanRemLiterals, scanFiles,
+  loadTs, lawAFiles, lawBFiles, lawCFiles, createProgram, censusSliceStates, censusOfSources, checkLadderLaw, ladderOf, scanRemLiterals, scanFiles,
   checkRemLaw, rel, REPO_ROOT, SIZE3, SIZE5, CATEGORIES_A, CATEGORIES_B, type RegisterEntry, type AllowEntry, type Census,
 } from './testUtils/ladderScan';
 
@@ -75,16 +81,12 @@ const NOT_ON_A_LADDER: RegisterEntry[] = [
 const a = (file: string, literal: string, count: number, category: (typeof CATEGORIES_B)[number], reason: string): AllowEntry => ({
   file, literal, count, category, reason,
 });
-const HAIR = 'fixed 1px-class rule line; not a sizer (U ruling: stays unscaled)';
 const TYPO = 'literal rem font-size map; typography-owned, conversion is a separate ticket (U ruling)';
 const GLOBAL = 'global token in src/theme';
 
 const REM_ALLOWLIST: AllowEntry[] = [
-  a('components/Accordion/AccordionSlice.tsx', '0.0625rem', 1, 'hairline', HAIR),
-  a('components/Card/CardSlice.tsx', '0.0625rem', 1, 'hairline', HAIR),
-  a('components/DataTable/DataTableSlice.tsx', '0.0625rem', 2, 'hairline', HAIR),
-  a('components/TabStrip/TabSlice.tsx', '0.0625rem', 1, 'hairline', HAIR),
-
+  // #1228: the five hairline entries (Accordion, Card, DataTable x2, TabSlice) are deleted; those
+  // sites emit the CSS keyword `thin` through a ladder field that opts in to 'hairline'.
   a('components/Avatar/AvatarSlice.tsx', '0rem', 1, 'shape', 'square shape: zero radius literal'),
 
   a('components/CommandPalette/CommandPaletteSlice.tsx', '21.875rem', 1, 'passthrough', 'free CSS max-height'),
@@ -153,6 +155,27 @@ describe('Law A on the real source: every enum field is on a ladder or declared 
   it('the ladder sets here agree with scale.ts', () => {
     expect([...SIZE5].sort()).toEqual([...SIZE5_STEPS].sort());
     expect([...SIZE3].sort()).toEqual([...SIZE3_STEPS].sort());
+  });
+
+  // #1228: four new fields opt in to 'hairline'. Proposed names are U (see the report).
+  const HAIRLINE_FIELDS = [
+    ['AccordionSliceState', 'borderWidth'],
+    ['CardSliceState', 'headerBorderWidth'],
+    ['TableSliceState', 'borderWidth'],
+    ['TabSliceState', 'activeBorderWidth'],
+  ] as const;
+  it.each(HAIRLINE_FIELDS)('%s.%s is exactly Size5 | none | hairline, passing by the ladder rule, not by a register entry', (iface, field) => {
+    const m = census.interfaces.get(iface)?.fields.get(field)?.members;
+    expect(m, `${iface}.${field} is an enum field`).toBeTruthy();
+    expect(ladderOf(m!)).toBe('Size5|none|hairline');
+    expect(NOT_ON_A_LADDER.some((e) => e.key === `${iface}.${field}`)).toBe(false);
+  });
+  it('opt-in is no wider than the four sites: no other enum field carries the hairline member', () => {
+    const carriers: string[] = [];
+    for (const [iface, info] of census.interfaces) {
+      for (const [field, f] of info.fields) if (f.members?.includes('hairline')) carriers.push(`${iface}.${field}`);
+    }
+    expect(carriers.sort()).toEqual(HAIRLINE_FIELDS.map(([i, f]) => `${i}.${f}`).sort());
   });
 
   it('DrawerSliceState.width (a mixed union) resolves as an enum that is NOT on a ladder', () => {
@@ -239,6 +262,35 @@ describe('Law A scanner self-tests (seeded counter-examples built in memory)', (
     expect(ladderOf(['md', 'none'])).toBeNull();
     expect(ladderOf(['sm', 'md', 'lg', 'xl', 'none', 'banana'])).toBeNull();
   });
+  it('classifies the hairline ladders by exact set equality (#1228): each ladder plus none, plus hairline, plus both', () => {
+    const S5 = ['xs', 'sm', 'md', 'lg', 'xl'];
+    const S3 = ['sm', 'md', 'lg'];
+    expect(ladderOf([...S5, 'hairline'])).toBe('Size5|hairline');
+    expect(ladderOf([...S3, 'hairline'])).toBe('Size3|hairline');
+    expect(ladderOf(['hairline', 'none', ...S5])).toBe('Size5|none|hairline');
+    expect(ladderOf([...S3, 'none', 'hairline'])).toBe('Size3|none|hairline');
+    // the four older sets still hold
+    expect(ladderOf(S5)).toBe('Size5');
+    expect(ladderOf([...S3, 'none'])).toBe('Size3|none');
+  });
+  it('counter-examples that must NOT qualify as a ladder with a hairline (loose Law A set)', () => {
+    expect(ladderOf(['sm', 'md', 'lg', 'xl', 'hairline'])).toBeNull(); // missing xs
+    expect(ladderOf(['xs', 'sm', 'md', 'lg', 'xl', 'hairline', 'banana'])).toBeNull(); // extra unknown member
+    expect(ladderOf(['xs', 'sm', 'md', 'lg', 'xl', 'none', 'hairline', 'banana'])).toBeNull();
+    expect(ladderOf(['sm', 'md', 'lg', 'hairline', 'banana'])).toBeNull();
+    expect(ladderOf(['md', 'hairline'])).toBeNull(); // contains md and hairline only
+    expect(ladderOf(['hairline', 'none'])).toBeNull(); // sentinels alone are not a ladder
+    expect(ladderOf(['hairline'])).toBeNull();
+    expect(ladderOf(['xs', 'sm', 'md', 'lg'])).toBeNull();
+    expect(ladderOf(['xs', 'sm', 'md', 'lg', 'hairline'])).toBeNull(); // missing xl
+    expect(ladderOf(['xs', 'sm', 'md', 'lg', 'xl', 'Hairline'])).toBeNull(); // wrong case
+  });
+  it('a synthetic interface with a hairline-opted-in field is on a ladder; an extra member makes it an unregistered enum', () => {
+    const ok = censusOfSources(ts, { 'a.ts': `type S5 = 'xs'|'sm'|'md'|'lg'|'xl'; export interface FooSliceState { a: S5 | 'none' | 'hairline'; b: 'sm'|'md'|'lg'|'hairline' }` });
+    expect(unregistered(ok)).toEqual([]);
+    const bad = censusOfSources(ts, { 'a.ts': `export interface FooSliceState { a: 'sm'|'md'|'lg'|'xl'|'hairline'; b: 'xs'|'sm'|'md'|'lg'|'xl'|'hairline'|'banana' }` });
+    expect(unregistered(bad)).toHaveLength(2);
+  });
   it('a field typed \'sm\'|\'md\'|\'lg\'|\'xl\'|\'banana\' (contains md) is an unregistered enum (misreading 2)', () => {
     const c = censusOfSources(ts, { 'a.ts': `export interface FooSliceState { s: 'sm' | 'md' | 'lg' | 'xl' | 'banana' }` });
     expect(unregistered(c)).toHaveLength(1);
@@ -298,11 +350,26 @@ describe('Law B on the real source: no new literal rem in a slice or a theme fil
     expect(checkRemLaw(actual, REM_ALLOWLIST)).toEqual([]);
   });
 
-  it('the seeded sites from the issue are really there, hairline and typography literals included (misreading 7)', () => {
+  it('the seeded sites from the issue are really there, typography literals included (misreading 7)', () => {
     expect(actual['components/Avatar/AvatarSlice.tsx']['0rem']).toBe(1); // misreading 4: 0rem is listed
-    expect(actual['components/DataTable/DataTableSlice.tsx']['0.0625rem']).toBe(2);
     expect(actual['components/Stepper/StepperSlice.tsx']).toEqual({ '0.75rem': 1, '0.875rem': 1, '1rem': 1 });
     expect(actual['theme/viewport.ts']['0rem']).toBe(4);
+  });
+
+  // #1228: the five converted sites no longer hold the literal; Kbd's `flat` is not a hairline site and stays.
+  it('the five hairline sites (Accordion, Card, DataTable x2, Tab) hold no 0.0625rem; their allowlist entries are gone', () => {
+    for (const f of ['components/Accordion/AccordionSlice.tsx', 'components/Card/CardSlice.tsx', 'components/DataTable/DataTableSlice.tsx', 'components/TabStrip/TabSlice.tsx']) {
+      expect(actual[f]?.['0.0625rem'], f).toBeUndefined();
+      expect(REM_ALLOWLIST.some((e) => e.file === f && e.literal === '0.0625rem'), `${f} allowlist`).toBe(false);
+    }
+  });
+  it('Kbd `flat` keeps its 0.0625rem as kind-depth, untouched (it is not a hairline site)', () => {
+    expect(actual['components/Kbd/KbdSlice.tsx']['0.0625rem']).toBe(1);
+    const e = REM_ALLOWLIST.find((x) => x.file === 'components/Kbd/KbdSlice.tsx' && x.literal === '0.0625rem');
+    expect(e).toMatchObject({ count: 1, category: 'kind-depth' });
+  });
+  it('the scan category identifier `hairline` is kept in the category list', () => {
+    expect(CATEGORIES_B as readonly string[]).toContain('hairline');
   });
 
   // Seeded drift against the real scan.
@@ -440,5 +507,105 @@ describe('degraded scanners are caught by the seeded sources (the self-tests dis
   it('a register check that ignores stale entries would pass a seed the real checker fails', () => {
     const c = censusOfSources(ts, { 'a.ts': `export interface FooSliceState { m: 'a' | 'b' }` });
     expect(checkLadderLaw(c, [r('FooSliceState.m', 'kind', 'ok'), r('FooSliceState.gone', 'kind', 'ok')])).not.toEqual([]);
+  });
+});
+
+// ------------------------------------------------------------------- Law C (#1228)
+
+/** Both signs count: `-0.0625rem` is still a 0.0625rem literal. */
+const HAIRLINE_REM = ['0.0625rem', '-0.0625rem'] as const;
+/** The one allowed site, exactly once: Kbd's `flat` key edge, which stays kind-depth. */
+const LAW_C_ALLOWED: Record<string, number> = { 'components/Kbd/KbdSlice.tsx': 1 };
+
+function hairlineCount(counts: Record<string, number>): number {
+  return HAIRLINE_REM.reduce((n, k) => n + (counts[k] ?? 0), 0);
+}
+
+/** Every problem Law C finds in a scan result; empty means it holds. */
+function checkLawC(actual: Record<string, Record<string, number>>, allowed: Record<string, number>): string[] {
+  const problems: string[] = [];
+  for (const [file, counts] of Object.entries(actual)) {
+    const n = hairlineCount(counts);
+    if (n === 0) continue;
+    const ok = allowed[file];
+    if (ok === undefined) problems.push(`${file}: ${n} literal 0.0625rem, none allowed`);
+    else if (ok !== n) problems.push(`${file}: ${n} literal 0.0625rem, exactly ${ok} allowed`);
+  }
+  for (const [file, ok] of Object.entries(allowed)) {
+    if (hairlineCount(actual[file] ?? {}) === 0) problems.push(`${file}: stale exception, expected ${ok}`);
+  }
+  return problems;
+}
+
+describe('Law C on the real source: no 0.0625rem literal under src/components (a hairline is `thin`)', () => {
+  const files = lawCFiles();
+  const actual = scanFiles(ts, files);
+
+  it('the file set is every non-test .ts/.tsx under src/components, slices and plain .ts included', () => {
+    const rels = files.map(rel);
+    for (const f of [
+      'components/DataTable/DataTable.tsx', 'components/Overlay/Modal.tsx', 'components/Overlay/Drawer.tsx', 'components/AlertDialog/AlertDialog.tsx',
+      'components/Alert/Alert.tsx', 'components/Badge/Badge.tsx', 'components/Carousel/Carousel.tsx', 'components/Form/Select.tsx',
+      'components/Form/Combobox.tsx', 'components/Layout/Block.tsx', 'components/ToggleGroup/ToggleGroup.tsx', 'components/shared/ChoiceSeparator.tsx',
+      'components/TabStrip/TabStrip.tsx', 'components/Accordion/Accordion.tsx', 'components/Card/Card.tsx', 'components/Form/sliderStyles.ts',
+      'components/Accordion/AccordionSlice.tsx', 'components/Kbd/KbdSlice.tsx',
+    ]) expect(rels, f).toContain(f);
+    expect(rels.some((f) => /\.test\.tsx?$|\.d\.ts$|__tests__/.test(f))).toBe(false);
+    expect(rels.some((f) => !f.startsWith('components/'))).toBe(false);
+  });
+
+  it('holds: the only 0.0625rem under src/components is KbdSlice.tsx `flat`, exactly once', () => {
+    expect(checkLawC(actual, LAW_C_ALLOWED)).toEqual([]);
+  });
+
+  it('the one allowed literal really is the `flat` key edge in KbdSlice.tsx', () => {
+    const src = fs.readFileSync(path.join(REPO_ROOT, 'src', 'components', 'Kbd', 'KbdSlice.tsx'), 'utf8');
+    expect(src).toMatch(/flat:\s*'0\.0625rem'/);
+    expect(hairlineCount(actual['components/Kbd/KbdSlice.tsx'] ?? {})).toBe(1);
+  });
+
+  it('the total across components is exactly the one allowed literal', () => {
+    const total = Object.values(actual).reduce((n, c) => n + hairlineCount(c), 0);
+    expect(total).toBe(1);
+  });
+});
+
+describe('Law C scanner self-tests (seeded counter-examples built in memory)', () => {
+  const scanC = (code: string, file = 'x.tsx') => ({ 'components/X/X.tsx': scanRemLiterals(ts, code, file) });
+
+  it('a plain string literal 0.0625rem is caught', () => {
+    expect(checkLawC(scanC(`const a = { border: '0.0625rem solid red' };`), {})).toHaveLength(1);
+  });
+  it('one inside a template literal, with a ${} hole before and after, is caught', () => {
+    expect(checkLawC(scanC('const a = `${w} 0.0625rem solid ${c}`; const b = `calc(${x} - 0.0625rem)`;'), {})).toEqual([
+      expect.stringContaining('2 literal 0.0625rem'),
+    ]);
+  });
+  it('a negative -0.0625rem (a box-shadow spread) and a var() fallback are caught', () => {
+    expect(checkLawC(scanC(`const a = '0 0 -0.0625rem red'; const b = 'var(--x, 0.0625rem)';`), {})).toEqual([expect.stringContaining('2 literal')]);
+  });
+  it('a negative control: a comment-only occurrence does not count (line, block, JSDoc)', () => {
+    const code = `// 0.0625rem in a line comment\n/* 0.0625rem in a block */\n/** 0.0625rem in jsdoc */\nconst a = 'thin solid red'; // 0.0625rem trailing`;
+    expect(checkLawC(scanC(code), {})).toEqual([]);
+  });
+  it('JSX attribute and text occurrences are caught', () => {
+    expect(checkLawC(scanC(`const el = <div title="0.0625rem">x</div>;`), {})).toHaveLength(1);
+  });
+  it('the keyword `thin` and other rem values are not violations', () => {
+    expect(checkLawC(scanC(`const a = 'thin solid red'; const b = '0.125rem'; const c = '0.06250rem';`), {})).toEqual([]);
+  });
+  it('an unlisted file is reported; the allowed file at a wrong count (one more, none) is reported', () => {
+    const one = { 'components/Kbd/KbdSlice.tsx': { '0.0625rem': 1 } };
+    const two = { 'components/Kbd/KbdSlice.tsx': { '0.0625rem': 2 } };
+    expect(checkLawC(one, LAW_C_ALLOWED)).toEqual([]);
+    expect(checkLawC(two, LAW_C_ALLOWED).join('\n')).toMatch(/KbdSlice\.tsx: 2 literal 0\.0625rem, exactly 1 allowed/);
+    expect(checkLawC({}, LAW_C_ALLOWED).join('\n')).toMatch(/KbdSlice\.tsx: stale exception/);
+    expect(checkLawC({ ...one, 'components/Card/CardSlice.tsx': { '0.0625rem': 1 } }, LAW_C_ALLOWED).join('\n')).toMatch(/CardSlice\.tsx: 1 literal 0\.0625rem, none allowed/);
+  });
+  it('another file never inherits the Kbd exception, and Kbd.tsx (not the slice) has none', () => {
+    expect(checkLawC({ 'components/Kbd/Kbd.tsx': { '0.0625rem': 1 }, ...{ 'components/Kbd/KbdSlice.tsx': { '0.0625rem': 1 } } }, LAW_C_ALLOWED).join('\n')).toMatch(/Kbd\.tsx: 1 literal/);
+  });
+  it('refuses a vacuous scan', () => {
+    expect(() => scanFiles(ts, [])).toThrow(/zero/);
   });
 });
