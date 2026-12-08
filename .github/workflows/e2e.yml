@@ -183,6 +183,11 @@ jobs:
       # relying on that risk never materializing.
       - name: Install Playwright browser (${{ matrix.browser }})
         if: ${{ github.event_name != 'pull_request' || github.event.pull_request.user.login != 'dependabot[bot]' }}
+        # Bounded on purpose (#1218): `--with-deps` runs apt-get, and a hung
+        # mirror used to leave the job in_progress for over an hour, so the
+        # required e2e checks never reported. A normal install takes under
+        # two minutes; a hang now fails fast and a re-run clears it.
+        timeout-minutes: 10
         run: npx playwright install --with-deps ${{ matrix.browser }}
 
       - name: Run e2e suite (${{ matrix.browser }})
