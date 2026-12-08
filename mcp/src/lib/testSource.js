@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { createTwoFilesPatch } from 'diff';
+import { structuredPatch } from 'diff';
 
 const TESTS_DIRNAME = '__tests__';
 const TESTS_CONFIG_FILENAME = '.toolcrib-tests-config.json';
@@ -104,11 +104,17 @@ export function loadTestSource(vendoredRoot) {
       const peerDependencies = config?.peerDependencies;
       if (!peerDependencies || Object.keys(peerDependencies).length === 0) return null;
 
+      // A leading UTF-8 BOM (PowerShell's default) is kept verbatim in the
+      // patch's context line 1 but stripped before parsing.
+      const stripped = packageJsonContent.replace(/^﻿/, '');
       let pkg;
       try {
-        pkg = JSON.parse(packageJsonContent);
-      } catch {
-        return null;
+        pkg = JSON.parse(stripped);
+      } catch (err) {
+        throw new Error(`package.json is not valid JSON: ${err.message}`);
+      }
+      if (pkg === null || typeof pkg !== 'object' || Array.isArray(pkg)) {
+        throw new Error('package.json is not valid JSON: expected a top-level object');
       }
 
       const existing = { ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}) };
@@ -120,16 +126,38 @@ export function loadTestSource(vendoredRoot) {
       for (const [name, range] of toAdd) {
         proposed.devDependencies[name] = range;
       }
-      const proposedContent = JSON.stringify(proposed, null, 2) + '\n';
 
-      return createTwoFilesPatch(
-        'a/package.json',
-        'b/package.json',
-        packageJsonContent,
-        proposedContent,
-        'package.json (current)',
-        'package.json (proposed)'
-      );
+      // Diff on LF-normalized text, then re-emit every context/removed line
+      // with its own original ending (so git apply matches byte-for-byte)
+      // and every added line with CRLF if the file has any, else LF.
+      const indent = stripped.match(/^([ \t]+)"/m)?.[1] ?? 2;
+      const trailingNewline = /\n$/.test(stripped);
+      const useCRLF = stripped.includes('\r\n');
+      const normalizedOld = stripped.replace(/\r\n/g, '\n');
+      const normalizedNew = JSON.stringify(proposed, null, indent) + (trailingNewline ? '\n' : '');
+      const structured = structuredPatch('a/package.json', 'b/package.json', normalizedOld, normalizedNew, 'package.json (current)', 'package.json (proposed)', { context: 3 });
+      if (structured.hunks.length === 0) return null;
+
+      // Raw original lines (BOM kept on line 1, per-line \r kept).
+      const rawLines = packageJsonContent.split('\n');
+      const addEnd = useCRLF ? '\r' : '';
+      let out = `--- a/package.json\tpackage.json (current)\n+++ b/package.json\tpackage.json (proposed)\n`;
+      for (const hunk of structured.hunks) {
+        out += `@@ -${hunk.oldStart},${hunk.oldLines} +${hunk.newStart},${hunk.newLines} @@\n`;
+        let oldIdx = hunk.oldStart - 1;
+        for (const line of hunk.lines) {
+          const tag = line[0];
+          if (tag === '\\') {
+            out += `${line}\n`;
+          } else if (tag === '+') {
+            out += `+${line.slice(1)}${addEnd}\n`;
+          } else {
+            out += `${tag}${rawLines[oldIdx]}\n`;
+            oldIdx++;
+          }
+        }
+      }
+      return out;
     },
   };
 }
