@@ -503,12 +503,6 @@ export function paletteToCSSVariables(
     '--ai-font-weight-semibold': '600',
     '--ai-font-weight-bold': '700',
     '--ai-font-weight-black': '900',
-    // Fixed interaction-state constants consumed by interactionStyles.ts's
-    // injected :focus-visible rule — named here rather than inlined in that
-    // stylesheet so a consumer can retint/resize the ring globally the same
-    // way as every other themed value, without editing component source.
-    '--ai-focus-ring-width': '0.125rem',
-    '--ai-focus-ring-offset': '0.125rem',
     ...paddingVars,
     ...marginVars,
     ...radiusVars,

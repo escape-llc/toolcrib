@@ -1,4 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
+import { resolveSize } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -23,8 +24,8 @@ export const defaultKbdState: KbdSliceState = {
 };
 
 const BOTTOM_WIDTH: Record<KbdAppearance, string> = {
-  raised: '0.125rem',
-  flat: '0.0625rem',
+  raised: resolveSize('thickness', 'md'),
+  flat: resolveSize('thickness', 'hairline'),
 };
 
 export function getKbdVariables(state: KbdSliceState = defaultKbdState): KbdCSSVariables {

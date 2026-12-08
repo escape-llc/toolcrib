@@ -396,7 +396,7 @@ describe('ruling 3: zero rem literals for these fields in the touched slice file
     { file: 'DropdownMenu/DropdownMenuSlice.tsx', keep: [] },
     { file: 'HoverCard/HoverCardSlice.tsx', keep: ['0.0625rem solid var(--ai-border, #e5e7eb)'] },
     { file: 'Overlay/PopupSlice.tsx', keep: ['0.0625rem solid var(--ai-border, #e5e7eb)'] },
-    { file: 'Toast/ToastSlice.tsx', keep: ['0.3125rem', '0rem'] },
+    { file: 'Toast/ToastSlice.tsx', keep: [] },
     { file: 'Overlay/ModalSlice.tsx', keep: [] },
     { file: 'AlertDialog/AlertDialogSlice.tsx', keep: [] },
     { file: 'Overlay/DrawerSlice.tsx', keep: ['20rem', '26rem', '36rem'] },

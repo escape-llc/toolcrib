@@ -1,5 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
-import { fieldStep, sizeTokens, SIZE3_STEPS, SIZE5_STEPS, type Size3, type Size5, type SizeHairline, type SizeNone } from '../../theme/scale';
+import { fieldStep, resolveSize, sizeTokens, SIZE3_STEPS, SIZE5_STEPS, type Size3, type Size5, type SizeHairline, type SizeNone } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -84,7 +84,7 @@ export function getTabVariables(state: TabSliceState = defaultTabState): TabCSSV
   if (variant === 'underline') {
     borderRadius = '0';
     activeBg = 'transparent';
-    activeBorder = `0.125rem solid ${activeColor}`;
+    activeBorder = `${resolveSize('thickness', 'md')} solid ${activeColor}`;
   } else if (variant === 'cards') {
     borderRadius = 'var(--ai-radius-md) var(--ai-radius-md) 0 0';
     activeBg = 'var(--ai-bg-surface, #ffffff)';

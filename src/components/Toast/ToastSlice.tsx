@@ -1,5 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
-import { fieldStep, shadowValue, SIZE3_STEPS, type Size3, type SizeNone } from '../../theme/scale';
+import { fieldStep, resolveSize, shadowValue, SIZE3_STEPS, type Size3, type SizeNone } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -32,7 +32,7 @@ export function getToastVariables(state: ToastSliceState = defaultToastState): T
       [1.25, 1.875, -0.375, 0.24],
       [0.5, 0.75, -0.25, 0.12],
     ]),
-    '--ai-toast-accent-width': state.accentStyle === 'stripe' ? '0.3125rem' : '0rem',
+    '--ai-toast-accent-width': state.accentStyle === 'stripe' ? resolveSize('thickness', 'md', 2.5) : resolveSize('thickness', 'none'),
   };
 }
 

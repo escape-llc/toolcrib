@@ -19,7 +19,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { render } from '@testing-library/react';
 import { ThemeProvider } from '../theme/themeContext';
 import { getSparseVariables } from '../theme/slice';
-import { SIZE5_STEPS } from '../theme/scale';
+import { SIZE5_STEPS, resolveSize } from '../theme/scale';
 import { AccordionThemeSlice } from '../components/Accordion/AccordionSlice';
 import { CardThemeSlice } from '../components/Card/CardSlice';
 import { DataTableThemeSlice } from '../components/DataTable/DataTableSlice';
@@ -109,10 +109,11 @@ describe.each(SITES)('$name', (site) => {
 });
 
 describe('the sites that must keep other behaviour are untouched', () => {
-  it('Tab: the underline variant keeps its fixed 0.125rem underline (thickness work is step 2), and every non-cards variant ignores the field', () => {
+  it('Tab: the underline variant is the thickness md calc (#1232), independent of the field, and every non-cards variant ignores the field', () => {
     const v = (variant: string, w: string) => TabThemeSlice.getCSSVariables({ ...TabThemeSlice.defaultState, variant, activeSubtheme: 'primary', activeBorderWidth: w } as never)['--ai-tab-active-border'];
-    expect(v('underline', 'hairline')).toBe('0.125rem solid var(--ai-color-primary, #3b82f6)');
-    expect(v('underline', 'lg')).toBe('0.125rem solid var(--ai-color-primary, #3b82f6)');
+    const underline = `${resolveSize('thickness', 'md')} solid var(--ai-color-primary, #3b82f6)`;
+    expect(v('underline', 'hairline')).toBe(underline);
+    expect(v('underline', 'lg')).toBe(underline);
     expect(v('pills', 'lg')).toBe('none');
     expect(v('segment', 'none')).toBe('none');
   });

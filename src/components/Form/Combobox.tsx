@@ -38,6 +38,7 @@ import { computeCornerSquaring, useActualPopoverSide } from '../../theme/connect
 import { useTargetDocument } from '../../theme/targetDocumentContext';
 import { injectGlobalStyle } from '../../theme/injectGlobalStyle';
 import { useNonce } from '../../theme/nonceContext';
+import { resolveSize } from '../../theme/scale';
 import { type SquareCornerOption, resolveSquareCorners } from '../Card/Card';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
 import { ComboboxThemeSlice, type ComboboxSliceState } from './ComboboxSlice';
@@ -72,8 +73,8 @@ function injectComboboxChipRemoveStyles(targetDocument?: Document, nonce?: strin
     COMBOBOX_CHIP_REMOVE_STYLE_ID,
     `
     .ai-combobox-chip-remove {
-      outline: var(--ai-focus-ring-width, 0.125rem) solid transparent;
-      outline-offset: var(--ai-focus-ring-offset, 0.125rem);
+      outline: ${resolveSize('thickness', 'md')} solid transparent;
+      outline-offset: ${resolveSize('thickness', 'md')};
       transition: outline-color var(--ai-transition-duration-normal, 0.2s) var(--ai-transition-easing, ease);
     }
     .ai-combobox-chip-remove:focus-visible {

@@ -96,12 +96,8 @@ const REM_ALLOWLIST: AllowEntry[] = [
   a('components/Overlay/DrawerSlice.tsx', '26rem', 1, 'passthrough', 'width preset'),
   a('components/Overlay/DrawerSlice.tsx', '36rem', 1, 'passthrough', 'width preset'),
 
-  a('components/Kbd/KbdSlice.tsx', '0.125rem', 1, 'kind-depth', 'raised key depth'),
-  a('components/Kbd/KbdSlice.tsx', '0.0625rem', 1, 'kind-depth', 'flat key edge'),
-  a('components/Toast/ToastSlice.tsx', '0.3125rem', 1, 'kind-depth', 'stripe width'),
-  a('components/Toast/ToastSlice.tsx', '0rem', 1, 'kind-depth', 'border-only kind has no stripe'),
-  a('components/Form/SliderSlice.tsx', '0.125rem', 2, 'kind-depth', 'cap-face gradient, two stops in one template'),
-  a('components/TabStrip/TabSlice.tsx', '0.125rem', 1, 'kind-depth', 'active underline thickness'),
+  // #1232: the Kbd, Toast, Slider and Tab kind-depth entries are deleted; those sites resolve
+  // through the thickness ladder (Kbd `flat` is the keyword `thin`).
 
   a('components/Stepper/StepperSlice.tsx', '0.75rem', 1, 'typography', TYPO),
   a('components/Stepper/StepperSlice.tsx', '0.875rem', 1, 'typography', TYPO),
@@ -121,8 +117,8 @@ const REM_ALLOWLIST: AllowEntry[] = [
   a('theme/animationKeyframes.ts', '1.5rem', 1, 'global-token', `${GLOBAL}: glow`),
   a('theme/animationKeyframes.ts', '0.25rem', 1, 'global-token', `${GLOBAL}: glow`),
   a('theme/connectedPopoverStyles.ts', '0.5rem', 1, 'global-token', `${GLOBAL}: radius fallback`),
-  a('theme/harmonies.ts', '0.125rem', 2, 'global-token', `${GLOBAL}: focus ring width and offset`),
-  a('theme/interactionStyles.ts', '0.125rem', 4, 'global-token', `${GLOBAL}: focus ring fallbacks and radius fallback`),
+  // #1232: harmonies.ts no longer holds the focus ring width and offset; the ring is a thickness calc.
+  a('theme/interactionStyles.ts', '0.125rem', 1, 'global-token', `${GLOBAL}: radius fallback`),
   a('theme/interactionStyles.ts', '0.0625rem', 2, 'global-token', `${GLOBAL}: padding and offset`),
   a('theme/viewport.ts', '0rem', 4, 'global-token', `${GLOBAL}: four viewport insets`),
 ];
@@ -365,10 +361,23 @@ describe('Law B on the real source: no new literal rem in a slice or a theme fil
       expect(REM_ALLOWLIST.some((e) => e.file === f && e.literal === '0.0625rem'), `${f} allowlist`).toBe(false);
     }
   });
-  it('Kbd `flat` keeps its 0.0625rem as kind-depth, untouched (it is not a hairline site)', () => {
-    expect(actual['components/Kbd/KbdSlice.tsx']['0.0625rem']).toBe(1);
-    const e = REM_ALLOWLIST.find((x) => x.file === 'components/Kbd/KbdSlice.tsx' && x.literal === '0.0625rem');
-    expect(e).toMatchObject({ count: 1, category: 'kind-depth' });
+  // #1232: Kbd `flat` is now the keyword `thin`; the Kbd, Toast, Slider and Tab slices hold no rem literal
+  // beyond Tab's typography sizes, and the interactionStyles entry is reduced to 1, not deleted.
+  it('Kbd `flat` no longer holds 0.0625rem; the Kbd, Toast and Slider slices and the converted theme files are off the allowlist', () => {
+    expect(actual['components/Kbd/KbdSlice.tsx']?.['0.0625rem']).toBeUndefined();
+    for (const f of ['components/Kbd/KbdSlice.tsx', 'components/Toast/ToastSlice.tsx', 'components/Form/SliderSlice.tsx', 'theme/harmonies.ts']) {
+      expect(Object.keys(actual[f] ?? {}), f).toEqual([]);
+      expect(REM_ALLOWLIST.some((e) => e.file === f), `${f} allowlist`).toBe(false);
+    }
+    expect(actual['components/TabStrip/TabSlice.tsx']?.['0.125rem']).toBeUndefined();
+    expect(REM_ALLOWLIST.some((e) => e.file === 'components/TabStrip/TabSlice.tsx' && e.literal === '0.125rem')).toBe(false);
+  });
+  it('the interactionStyles entry is reduced to exactly 1 (the radius fallback), not deleted', () => {
+    expect(actual['theme/interactionStyles.ts']['0.125rem']).toBe(1);
+    expect(REM_ALLOWLIST.find((e) => e.file === 'theme/interactionStyles.ts' && e.literal === '0.125rem')).toMatchObject({ count: 1, category: 'global-token' });
+  });
+  it('no kind-depth entry remains in the Law B allowlist', () => {
+    expect(REM_ALLOWLIST.filter((e) => e.category === 'kind-depth')).toEqual([]);
   });
   it('the scan category identifier `hairline` is kept in the category list', () => {
     expect(CATEGORIES_B as readonly string[]).toContain('hairline');
@@ -376,14 +385,14 @@ describe('Law B on the real source: no new literal rem in a slice or a theme fil
 
   // Seeded drift against the real scan.
   it('fails when a real literal loses its allowlist entry (misreading 5: no whole-file pass)', () => {
-    const without = REM_ALLOWLIST.filter((e) => !(e.file === 'components/Toast/ToastSlice.tsx' && e.literal === '0rem'));
-    expect(checkRemLaw(actual, without).join('\n')).toMatch(/ToastSlice\.tsx: unlisted literal 0rem/);
+    const without = REM_ALLOWLIST.filter((e) => !(e.file === 'components/Avatar/AvatarSlice.tsx' && e.literal === '0rem'));
+    expect(checkRemLaw(actual, without).join('\n')).toMatch(/AvatarSlice\.tsx: unlisted literal 0rem/);
   });
   it('fails when the allowlisted count is off by one in either direction', () => {
-    const up = REM_ALLOWLIST.map((e) => (e.file === 'components/Form/SliderSlice.tsx' ? { ...e, count: e.count + 1 } : e));
-    const down = REM_ALLOWLIST.map((e) => (e.file === 'components/Form/SliderSlice.tsx' ? { ...e, count: e.count - 1 } : e));
-    expect(checkRemLaw(actual, up).join('\n')).toMatch(/SliderSlice\.tsx: 0\.125rem appears 2 times, allowlist says 3/);
-    expect(checkRemLaw(actual, down).join('\n')).toMatch(/SliderSlice\.tsx: 0\.125rem appears 2 times, allowlist says 1/);
+    const up = REM_ALLOWLIST.map((e) => (e.file === 'theme/viewport.ts' ? { ...e, count: e.count + 1 } : e));
+    const down = REM_ALLOWLIST.map((e) => (e.file === 'theme/viewport.ts' ? { ...e, count: e.count - 1 } : e));
+    expect(checkRemLaw(actual, up).join('\n')).toMatch(/viewport\.ts: 0rem appears 4 times, allowlist says 5/);
+    expect(checkRemLaw(actual, down).join('\n')).toMatch(/viewport\.ts: 0rem appears 4 times, allowlist says 3/);
   });
   it('fails for a stale entry (a literal or a file that is gone)', () => {
     const extra = [...REM_ALLOWLIST, a('components/Card/CardSlice.tsx', '9rem', 1, 'hairline', 'x'), a('theme/nope.ts', '1rem', 1, 'global-token', 'x')];
@@ -546,7 +555,6 @@ const LAW_C_ALLOWLIST: LawCEntry[] = [
   nb('components/ToggleGroup/ToggleGroup.tsx', 1, 'inner-radius calc offset; thin is invalid inside calc()'),
   nb('components/Viewer/ViewerContent.tsx', 2, 'shadow'),
   nb('components/VuMeter/VuMeter.tsx', 2, 'calc offsets'),
-  { file: 'components/Kbd/KbdSlice.tsx', count: 1, category: 'kind-depth', reason: 'flat key edge (`flat`), not a hairline site' },
 ];
 
 function hairlineCount(counts: Record<string, number>): number {
@@ -594,19 +602,20 @@ describe('Law C on the real source: every 0.0625rem under src/components is allo
     expect(rels.some((f) => !f.startsWith('components/'))).toBe(false);
   });
 
-  it('the allowlist is well formed: 18 non-border-length entries plus KbdSlice `flat` as kind-depth, 27 literals in all', () => {
+  it('the allowlist is well formed: 18 non-border-length entries, no kind-depth entry (Kbd `flat` is `thin`), 26 literals in all', () => {
     expect(LAW_C_ALLOWLIST.filter((e) => e.category === 'non-border-length')).toHaveLength(18);
-    expect(LAW_C_ALLOWLIST.filter((e) => e.category === 'kind-depth')).toEqual([expect.objectContaining({ file: 'components/Kbd/KbdSlice.tsx', count: 1 })]);
-    expect(LAW_C_ALLOWLIST.reduce((n, e) => n + e.count, 0)).toBe(27);
+    expect(LAW_C_ALLOWLIST.filter((e) => e.category === 'kind-depth')).toEqual([]);
+    expect(LAW_C_ALLOWLIST.some((e) => e.file === 'components/Kbd/KbdSlice.tsx')).toBe(false);
+    expect(LAW_C_ALLOWLIST.reduce((n, e) => n + e.count, 0)).toBe(26);
   });
 
   it('holds: every 0.0625rem is allowlisted at its exact count, nothing stale', () => {
     expect(checkLawC(actual, LAW_C_ALLOWLIST)).toEqual([]);
   });
 
-  it('the total across components is exactly the allowlisted 27 (no border or outline width is left as a literal)', () => {
+  it('the total across components is exactly the allowlisted 26 (no border or outline width is left as a literal)', () => {
     const total = Object.values(actual).reduce((n, c) => n + hairlineCount(c), 0);
-    expect(total).toBe(27);
+    expect(total).toBe(26);
   });
 
   it('the files that hold only border widths hold none: they were converted to thin, not allowlisted', () => {
@@ -618,14 +627,15 @@ describe('Law C on the real source: every 0.0625rem under src/components is allo
     ]) expect(hairlineCount(actual[f] ?? {}), f).toBe(0);
   });
 
-  it('the allowlisted literals are the ruled non-border cases: Kbd.tsx keeps only its padding, ChoiceSeparator its width, Kbd flat stays', () => {
+  it('the allowlisted literals are the ruled non-border cases: Kbd.tsx keeps only its padding, ChoiceSeparator its width, Kbd flat is `thin`', () => {
     const kbd = fs.readFileSync(path.join(REPO_ROOT, 'src', 'components', 'Kbd', 'Kbd.tsx'), 'utf8');
     expect(kbd).toMatch(/padding:\s*'0\.0625rem 0\.375rem'/);
     expect(hairlineCount(actual['components/Kbd/Kbd.tsx'] ?? {})).toBe(1);
     const sep = fs.readFileSync(path.join(REPO_ROOT, 'src', 'components', 'shared', 'ChoiceSeparator.tsx'), 'utf8');
     expect(sep).toMatch(/width:\s*'var\(--ai-choice-separator-width,\s*0\.0625rem\)'/);
     const flat = fs.readFileSync(path.join(REPO_ROOT, 'src', 'components', 'Kbd', 'KbdSlice.tsx'), 'utf8');
-    expect(flat).toMatch(/flat:\s*'0\.0625rem'/);
+    expect(flat).not.toMatch(/0\.0625rem/);
+    expect(hairlineCount(actual['components/Kbd/KbdSlice.tsx'] ?? {})).toBe(0);
   });
 });
 
@@ -675,7 +685,8 @@ describe('Law C scanner and allowlist self-tests (seeded counter-examples built 
     expect(checkLawC(actual, [...FIXTURE, ...FIXTURE]).join('\n')).toMatch(/duplicate/);
   });
   it('against the real allowlist: Kbd.tsx at 2 (the old borderWidth lengths not converted) is reported, as is a new literal in a slice', () => {
-    expect(checkLawC({ 'components/Kbd/Kbd.tsx': { '0.0625rem': 3 }, 'components/Kbd/KbdSlice.tsx': { '0.0625rem': 1 } }, LAW_C_ALLOWLIST).join('\n')).toMatch(/Kbd\.tsx: 3 literal 0\.0625rem, allowlist says 1/);
+    expect(checkLawC({ 'components/Kbd/Kbd.tsx': { '0.0625rem': 3 }, 'components/Kbd/KbdSlice.tsx': { '0.0625rem': 1 } }, LAW_C_ALLOWLIST).join('\n')).toMatch(/KbdSlice\.tsx: unlisted/);
+    expect(checkLawC({ 'components/Kbd/Kbd.tsx': { '0.0625rem': 3 } }, LAW_C_ALLOWLIST).join('\n')).toMatch(/Kbd\.tsx: 3 literal 0\.0625rem, allowlist says 1/);
     expect(checkLawC({ 'components/Card/CardSlice.tsx': { '0.0625rem': 1 } }, LAW_C_ALLOWLIST).join('\n')).toMatch(/CardSlice\.tsx: unlisted/);
   });
   it('refuses a vacuous scan', () => {
