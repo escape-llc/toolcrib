@@ -15,7 +15,7 @@
  *
  * The per-field factor is unknown to the tests, so every law is factor-free.
  */
-import { SCALE_DOMAINS, SIZE3_STEPS, SIZE5_STEPS, scaleVariables, type ScaleDomain } from '../../theme/scale';
+import { SCALE_DOMAINS, SIZE3_STEPS, SIZE5_STEPS, scaleVariables, fontSizeVariables, type ScaleDomain } from '../../theme/scale';
 import { sliceOf, evalTokens as evalSpaceTokens, tokenize, REM_LITERAL, type SpacingField } from './spacingFields';
 
 export { sliceOf, tokenize, REM_LITERAL };
@@ -135,7 +135,9 @@ export function varsFor(f: ControlField, value: unknown): Record<string, string>
  */
 export function evalVar(_f: ControlField, vars: Record<string, string>, name: string, scale = 1, extra: Record<string, string> = {}): number[] {
   const sib = Object.fromEntries(Object.entries(vars).filter(([k]) => k !== name));
-  return evalSpaceTokens(vars[name], scale, { ...sib, ...extra });
+  // the Text ramp is the ladder variable x a factor (#1238): resolve it against the default master's ladder
+  const ladder = _f.slice === 'text' ? fontSizeVariables(16) : {};
+  return evalSpaceTokens(vars[name], scale, { ...ladder, ...sib, ...extra });
 }
 
 export const UNIT_VAR: Record<ControlDomain, string> = { control: '--ai-unit-control', thickness: '--ai-unit-thickness' };

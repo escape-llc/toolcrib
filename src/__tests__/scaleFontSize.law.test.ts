@@ -18,6 +18,7 @@ import { defaultParameters } from '../theme/defaultParameters';
 import { defaultTypographyState, getTypographyVariables, TypographyThemeSlice } from '../theme/typography';
 import { getTextVariables } from '../components/Text/TextSlice';
 import { CONTROL_FONT_SIZE_VAR } from '../theme/controlSize';
+import { evalCss } from './testUtils/cssCalc';
 
 const RATIOS = { xs: 0.75, sm: 0.8125, md: 0.875, lg: 1, xl: 1.125 } as const;
 /** The ratio times 10000, as integers (ruling 1's table), for float-free reference arithmetic. */
@@ -171,28 +172,37 @@ describe('typography slice (ruling 2)', () => {
   });
 });
 
-describe('Text size ramp (ruling 2: master x ratio x scale factor, applied once, px)', () => {
+describe('Text size ramp (amendment: the ladder variable x scale factor, applied once, evaluated)', () => {
   const SIZES = ['xs', 'sm', 'md', 'lg', 'xl'] as const;
   const tv = (scale: 'sm' | 'md' | 'lg') => getTextVariables({ scale });
-  const px = (scale: 'sm' | 'md' | 'lg') => SIZES.map((s) => tv(scale)[`--ai-text-size-${s}`]);
+  /** Evaluates each Text variable against the ladder emitted for `master` (px numbers). */
+  const px = (scale: 'sm' | 'md' | 'lg', master = 16) =>
+    SIZES.map((s) => evalCss(tv(scale)[`--ai-text-size-${s}`], fontSizeVariables(master)));
+  const close = (xs: number[]) => xs.map((n) => expect.closeTo(n, 9));
 
   it('scale md at the default master 16 is the ladder in px', () => {
-    expect(px('md')).toEqual(['12px', '13px', '14px', '16px', '18px']);
+    expect(px('md')).toEqual(close([12, 13, 14, 16, 18]));
   });
 
   it('scale sm is x0.9 once: sm is 11.7px, not 10.53px and not 13px', () => {
-    expect(px('sm')).toEqual(['10.8px', '11.7px', '12.6px', '14.4px', '16.2px']);
+    expect(px('sm')).toEqual(close([10.8, 11.7, 12.6, 14.4, 16.2]));
   });
 
   it('scale lg is x1.125 once', () => {
-    expect(px('lg')).toEqual(['13.5px', '14.625px', '15.75px', '18px', '20.25px']);
+    expect(px('lg')).toEqual(close([13.5, 14.625, 15.75, 18, 20.25]));
   });
 
-  it('is never rem or calc, and --ai-scale cannot reach it (the function takes no scale)', () => {
+  it('follows the master: at master 20 scale md is 15 / 16.25 / 17.5 / 20 / 22.5 and scale lg md is 19.6875', () => {
+    expect(px('md', 20)).toEqual(close([15, 16.25, 17.5, 20, 22.5]));
+    expect(px('lg', 20)[2]).toBeCloseTo(19.6875, 9);
+  });
+
+  it('is never rem, and --ai-scale cannot reach it (the function takes no scale)', () => {
     for (const sc of ['sm', 'md', 'lg'] as const) {
-      for (const v of px(sc)) {
-        expect(v.endsWith('px')).toBe(true);
-        expect(v.includes('rem') || v.includes('calc')).toBe(false);
+      for (const s of SIZES) {
+        const v = tv(sc)[`--ai-text-size-${s}`];
+        expect(v.includes('rem'), v).toBe(false);
+        expect(v.includes('--ai-scale'), v).toBe(false);
       }
     }
   });

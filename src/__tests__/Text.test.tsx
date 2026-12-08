@@ -5,6 +5,8 @@ import { getTextVariables } from '../components/Text/TextSlice';
 import { Button } from '../components/Form/FormComponents';
 import { StyleDomainProvider } from '../theme/StyleDomainContext';
 import { axe } from './testUtils/axe';
+import { evalCss } from './testUtils/cssCalc';
+import { fontSizeVariables } from '../theme/scale';
 
 describe('Text', () => {
   it('renders a paragraph by default and a span with as="span"', () => {
@@ -67,9 +69,8 @@ describe('Text', () => {
   });
 
   it('scales the whole ramp together', () => {
-    // px contract (#1238): master 16 x ratio(lg = 1) x scale factor (sm 0.9 / md 1 / lg 1.125)
-    const px = (v: string) => parseFloat(v);
-    expect(getTextVariables({ scale: 'md' })['--ai-text-size-lg']).toMatch(/px$/);
+    // #1238: the live ladder (master 16 x ratio(lg = 1)) x scale factor (sm 0.9 / md 1 / lg 1.125), evaluated
+    const px = (v: string) => evalCss(v, fontSizeVariables(16));
     expect(px(getTextVariables({ scale: 'md' })['--ai-text-size-lg'])).toBeCloseTo(16, 9);
     expect(px(getTextVariables({ scale: 'lg' })['--ai-text-size-lg'])).toBeCloseTo(18, 9);
     expect(px(getTextVariables({ scale: 'sm' })['--ai-text-size-lg'])).toBeCloseTo(14.4, 9);
