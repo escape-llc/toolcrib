@@ -1,6 +1,7 @@
 /**
  * Independent evaluator for the CSS subset the scale modes emit (#1206):
- * numbers, an optional `rem` unit, `var(--name)`, `calc()`, `min()` and the
+ * numbers, an optional `rem` or `px` unit (the unit is dropped: the number
+ * is returned as written, so px font sizes read as px), `var(--name)`, `calc()`, `min()` and the
  * four arithmetic operators, per CSS Values and Units Level 4 (calc grammar:
  * `*`/`/` bind tighter than `+`/`-`). Written from the grammar, not from the
  * theme code. A `var()` with no entry in `vars` throws, so an expression that
@@ -86,7 +87,7 @@ class Parser {
       this.close();
       return v;
     }
-    m = /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?(rem)?/i.exec(rest);
+    m = /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?(rem|px)?/i.exec(rest);
     if (m) {
       this.i += m[0].length;
       return parseFloat(m[0]);

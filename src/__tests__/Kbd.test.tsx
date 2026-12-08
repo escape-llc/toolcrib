@@ -29,9 +29,9 @@ describe('Kbd', () => {
 
   it('sizes from the theme text ramp', () => {
     const { rerender } = render(<Kbd>K</Kbd>);
-    expect(screen.getByText('K').style.fontSize).toBe('var(--ai-text-size-sm, 0.8125rem)');
+    expect(screen.getByText('K').style.fontSize).toBe('var(--ai-text-size-sm)');
     rerender(<Kbd size="sm">K</Kbd>);
-    expect(screen.getByText('K').style.fontSize).toBe('var(--ai-text-size-xs, 0.75rem)');
+    expect(screen.getByText('K').style.fontSize).toBe('var(--ai-text-size-xs)');
   });
 
   it('applies a per-instance appearance override as a sparse variable', () => {

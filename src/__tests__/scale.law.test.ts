@@ -203,7 +203,8 @@ describe('scaleInitialValuesCSS (law 6)', () => {
 
   it('has one @property rule per emitted variable, with initial-value equal to the default emission', () => {
     const vars = scaleVariables();
-    const rules = parseRules(scaleInitialValuesCSS());
+    // #1238: the same injection also carries one rule per font-size variable (scaleFontSize.law.test.ts).
+    const rules = parseRules(scaleInitialValuesCSS()).filter((r) => !r.name.startsWith('--ai-font-size-'));
     expect(rules.map((r) => r.name).sort()).toEqual(Object.keys(vars).sort());
     for (const r of rules) expect(r.initial, r.name).toBe(vars[r.name]);
   });

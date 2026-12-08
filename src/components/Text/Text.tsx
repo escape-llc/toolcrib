@@ -5,7 +5,7 @@ import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { type SubthemeName } from '../../theme/subtheme';
 import { resolveColorVariant, type ColorVariant } from '../../theme/colorVariant';
 import { FONT_MONO_FALLBACK } from '../../theme/typography';
-import { TextThemeSlice, TEXT_SIZE_FALLBACK, type TextSize, type TextSliceState } from './TextSlice';
+import { TextThemeSlice, type TextSize, type TextSliceState } from './TextSlice';
 
 /**
  * The elements `<Text>` can render. Deliberately closed: text-level
@@ -94,7 +94,7 @@ export const Text: React.FC<TextProps> = /* @__PURE__ */ Object.assign(({
       {...props}
       style={{
         margin: 0,
-        ...(size ? { fontSize: `var(--ai-text-size-${size}, ${TEXT_SIZE_FALLBACK[size]})` } : {}),
+        ...(size ? { fontSize: `var(--ai-text-size-${size})` } : {}),
         ...(color ? { color } : {}),
         ...(weight ? { fontWeight: WEIGHT_VAR[weight] } : {}),
         ...(mono ? { fontFamily: `var(--ai-font-family-mono, ${FONT_MONO_FALLBACK})` } : {}),

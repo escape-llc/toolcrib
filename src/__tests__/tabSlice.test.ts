@@ -16,7 +16,7 @@ describe('TabThemeSlice Engine', () => {
     });
 
     expect(rems(vars['--ai-tab-padding'])).toEqual([0.5, 0.875]); // old md
-    expect(vars['--ai-tab-font-size']).toBe('0.875rem');
+    expect(vars['--ai-tab-font-size']).toBe('var(--ai-font-size-md)'); // ladder reference (#1238), 14px at the default master
     expect(vars['--ai-tab-active-bg']).toBe('var(--ai-bg-surface, #ffffff)');
     expect(vars['--ai-tab-active-border']).toBe('none');
     expect(vars['--ai-tab-panel-animation']).toContain('ai-fade-in');

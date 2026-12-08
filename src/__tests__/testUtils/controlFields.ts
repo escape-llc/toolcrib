@@ -15,7 +15,7 @@
  *
  * The per-field factor is unknown to the tests, so every law is factor-free.
  */
-import { SCALE_DOMAINS, SIZE3_STEPS, SIZE5_STEPS, scaleVariables, type ScaleDomain } from '../../theme/scale';
+import { SCALE_DOMAINS, SIZE3_STEPS, SIZE5_STEPS, scaleVariables, fontSizeVariables, type ScaleDomain } from '../../theme/scale';
 import { sliceOf, evalTokens as evalSpaceTokens, tokenize, REM_LITERAL, type SpacingField } from './spacingFields';
 
 export { sliceOf, tokenize, REM_LITERAL };
@@ -78,9 +78,9 @@ export const FIELDS: ControlField[] = [
   row('TabSize', 'TabSize', 'tab', 'size', 'S3', false, 'md', 'control', { '--ai-tab-padding': [0.5, 0.875] }),
   row('ViewerNavButtonSize', 'ViewerNavButtonSize', 'viewer', 'navButtonSize', 'S3', false, 'md', 'control', { '--ai-viewer-nav-button-size': [2.75] }),
   row('TooltipSize', 'TooltipSize', 'tooltip', 'size', 'S3', false, 'md', 'control', { '--ai-tooltip-padding': [0.375, 0.625] }),
-  // TextScale: the font-size ramp (typography-owned, ratios of the master font size)
+  // TextScale: the font-size ramp, in px (#1238): default master 16 x ratio (0.75, 0.8125, 0.875, 1, 1.125) at scale md (factor 1)
   row('TextScale', 'TextScale', 'text', 'scale', 'S3', false, 'md', null, {
-    '--ai-text-size-xs': [0.75], '--ai-text-size-sm': [0.8125], '--ai-text-size-md': [0.875], '--ai-text-size-lg': [1], '--ai-text-size-xl': [1.125],
+    '--ai-text-size-xs': [12], '--ai-text-size-sm': [13], '--ai-text-size-md': [14], '--ai-text-size-lg': [16], '--ai-text-size-xl': [18],
   }),
   // thickness domain
   // old default `thin` = 0.0625rem = 0.5 x md(0.125rem) = the xs step, so the default is xs (exact)
@@ -99,9 +99,10 @@ export const FIELDS: ControlField[] = [
   }),
 ];
 
-/** Pre-change TextScale `compact`/`large` factors (the issue maps compact=sm, large=lg) applied to the md ramp. */
+/** TextScale sm/lg factors (the issue maps compact=sm, large=lg) applied to the md ramp. */
 export const TEXT_OLD_FACTOR = { sm: 0.9, lg: 1.125 } as const;
-export const TEXT_RAMP_REM = { xs: 0.75, sm: 0.8125, md: 0.875, lg: 1, xl: 1.125 } as const;
+/** The md Text ramp in px at the default 16px master (master x ratio, computed by hand). */
+export const TEXT_RAMP_PX = { xs: 12, sm: 13, md: 14, lg: 16, xl: 18 } as const;
 
 export function stepsOf(f: ControlField): string[] {
   return [...(f.ladder === 'S5' ? SIZE5_STEPS : SIZE3_STEPS)];
@@ -134,7 +135,9 @@ export function varsFor(f: ControlField, value: unknown): Record<string, string>
  */
 export function evalVar(_f: ControlField, vars: Record<string, string>, name: string, scale = 1, extra: Record<string, string> = {}): number[] {
   const sib = Object.fromEntries(Object.entries(vars).filter(([k]) => k !== name));
-  return evalSpaceTokens(vars[name], scale, { ...sib, ...extra });
+  // the Text ramp is the ladder variable x a factor (#1238): resolve it against the default master's ladder
+  const ladder = _f.slice === 'text' ? fontSizeVariables(16) : {};
+  return evalSpaceTokens(vars[name], scale, { ...ladder, ...sib, ...extra });
 }
 
 export const UNIT_VAR: Record<ControlDomain, string> = { control: '--ai-unit-control', thickness: '--ai-unit-thickness' };
