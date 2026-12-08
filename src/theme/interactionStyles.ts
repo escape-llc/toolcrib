@@ -4,8 +4,11 @@ import { useEffect } from 'react';
 import { injectGlobalStyle } from './injectGlobalStyle';
 import { useTargetDocument } from './targetDocumentContext';
 import { useNonce } from './nonceContext';
+import { resolveSize } from './scale';
 
 const STYLE_ID = 'toolcrib-interaction-styles';
+/** Focus ring width and offset: the thickness `md` step, following `--ai-scale`. */
+const RING = resolveSize('thickness', 'md');
 
 /**
  * Shared user-interaction treatment for every plain "button-like" element in
@@ -156,8 +159,8 @@ export function injectInteractionStyles(targetDocument?: Document, nonce?: strin
     .ai-btn,
     .ai-tab-trigger,
     .ai-focus-ring {
-      outline: var(--ai-focus-ring-width, 0.125rem) solid transparent !important;
-      outline-offset: var(--ai-focus-ring-offset, 0.125rem);
+      outline: ${RING} solid transparent !important;
+      outline-offset: ${RING};
       transition-property: var(--ai-theme-transition-properties, background-color, color, border-color, box-shadow, fill, stroke, outline-color, text-decoration-color), border-radius, transform !important;
       transition-duration: var(--ai-transition-duration-normal, 0.2s) !important;
       transition-timing-function: var(--ai-transition-easing, ease) !important;
@@ -188,7 +191,7 @@ export function injectInteractionStyles(targetDocument?: Document, nonce?: strin
       padding: 0;
     }
     .ai-date-segment[data-focused] {
-      outline: var(--ai-focus-ring-width, 0.125rem) solid var(--ai-focus-ring, #3b82f6);
+      outline: ${RING} solid var(--ai-focus-ring, #3b82f6);
       outline-offset: 0.0625rem;
       border-radius: var(--ai-radius-sm, 0.125rem);
     }

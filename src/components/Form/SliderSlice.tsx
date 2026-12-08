@@ -1,5 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
-import { fieldStep, sizeTokens, SIZE3_STEPS, type Size3 } from '../../theme/scale';
+import { fieldStep, resolveSize, sizeTokens, SIZE3_STEPS, type Size3 } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -57,7 +57,7 @@ const THUMB = 0.5625;
 const ROUND_FACE = 'var(--ai-bg-surface, #ffffff)';
 // A brushed cap: light top edge, surface body, darker bottom — with a primary-coloured line through the middle.
 const capFace = (angle: string) =>
-  `linear-gradient(${angle}, var(--ai-color-primary, #3b82f6) 0 100%) center / ${angle === '90deg' ? '100% 0.125rem' : '0.125rem 100%'} no-repeat, ` +
+  `linear-gradient(${angle}, var(--ai-color-primary, #3b82f6) 0 100%) center / ${angle === '90deg' ? `100% ${resolveSize('thickness', 'md')}` : `${resolveSize('thickness', 'md')} 100%`} no-repeat, ` +
   `linear-gradient(${angle === '90deg' ? '90deg' : '180deg'}, color-mix(in srgb, var(--ai-bg-surface, #ffffff) 80%, var(--ai-text-primary, #000000)) 0%, var(--ai-bg-surface, #ffffff) 45%, var(--ai-bg-container, #f3f4f6) 100%)`;
 
 export function getSliderVariables(state: SliderSliceState = defaultSliderState): SliderCSSVariables {
