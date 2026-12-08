@@ -19,7 +19,7 @@ export function menuPopupStyle(shadowVar: string): CSSProperties {
     minWidth: '11.25rem',
     padding: 'var(--ai-padding-sm, 0.375rem)',
     background: 'var(--ai-bg-surface, #ffffff)',
-    border: '0.0625rem solid var(--ai-border, #e5e7eb)',
+    border: 'thin solid var(--ai-border, #e5e7eb)',
     boxShadow: `var(${shadowVar})`,
     display: 'flex',
     flexDirection: 'column',

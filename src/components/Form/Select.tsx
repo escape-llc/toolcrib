@@ -320,7 +320,7 @@ export const Select: React.FC<SelectProps> = ({
             borderBottomLeftRadius: 'var(--ai-radius-md, 0.375rem)',
             borderBottomRightRadius: 'var(--ai-radius-md, 0.375rem)',
             // The error color when invalid, like Input; it only said so before.
-            border: `0.0625rem solid ${isError ? INVALID_COLOR : 'var(--ai-border, #d1d5db)'}`,
+            border: `thin solid ${isError ? INVALID_COLOR : 'var(--ai-border, #d1d5db)'}`,
             background: 'var(--ai-bg-surface, #ffffff)',
             color: selected ? 'var(--ai-text-primary, #111827)' : 'var(--ai-text-secondary, #6b7280)',
             fontSize: CONTROL_FONT_SIZE_VAR[size],
@@ -367,7 +367,7 @@ export const Select: React.FC<SelectProps> = ({
                 minWidth: 'max(11.25rem, var(--anchor-width))',
                 background: 'var(--ai-bg-surface, #ffffff)',
                 borderRadius: 'var(--ai-radius-md, 0.375rem)',
-                border: '0.0625rem solid var(--ai-border, #e5e7eb)',
+                border: 'thin solid var(--ai-border, #e5e7eb)',
                 boxShadow: 'var(--ai-shadow-md, 0 0.625rem 1.5625rem -0.3125rem rgba(0,0,0,0.15))',
                 overflow: 'hidden',
                 ...selectVars,

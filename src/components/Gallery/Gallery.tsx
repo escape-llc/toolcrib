@@ -99,7 +99,7 @@ export const Gallery: React.FC<GalleryProps> = ({
                 display: 'block',
                 width: '100%',
                 padding: 0,
-                border: '0.0625rem solid var(--ai-border, #e5e7eb)',
+                border: 'thin solid var(--ai-border, #e5e7eb)',
                 borderRadius: 'var(--ai-radius-md, 0.375rem)',
                 overflow: 'hidden',
                 cursor: 'pointer',

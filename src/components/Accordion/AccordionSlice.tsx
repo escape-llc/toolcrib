@@ -1,5 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
-import { fieldStep, spaceTokens, SIZE3_STEPS, SIZE5_STEPS, type Size3, type Size5, type SizeNone } from '../../theme/scale';
+import { fieldStep, sizeTokens, spaceTokens, SIZE3_STEPS, SIZE5_STEPS, type Size3, type Size5, type SizeHairline, type SizeNone } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -10,12 +10,14 @@ declare module '../../theme/sliceStateMap' {
 /** @barrelExport */
 export type AccordionHeaderPadding = Size5;
 export type AccordionItemGap = Size3 | SizeNone;
+export type AccordionBorderWidth = Size5 | SizeNone | SizeHairline;
 export type AccordionVariant = 'bordered' | 'ghost' | 'cards';
 export type AccordionPanelAnimation = 'slide-fade' | 'expand' | 'scale-fade' | 'none';
 
 export interface AccordionSliceState {
   headerPadding: AccordionHeaderPadding;
   itemGap: AccordionItemGap;
+  borderWidth?: AccordionBorderWidth;
   variant: AccordionVariant;
   panelAnimation: AccordionPanelAnimation;
 }
@@ -32,6 +34,7 @@ export interface AccordionCSSVariables extends Record<string, string> {
 export const defaultAccordionState: AccordionSliceState = {
   headerPadding: 'md',
   itemGap: 'sm',
+  borderWidth: 'hairline',
   variant: 'cards',
   panelAnimation: 'slide-fade',
 };
@@ -59,10 +62,11 @@ const closeAnimationMap: Record<AccordionPanelAnimation, string> = {
 };
 
 export function getAccordionVariables(state: AccordionSliceState = defaultAccordionState): AccordionCSSVariables {
-  const { headerPadding, itemGap, variant, panelAnimation = 'slide-fade' } = state;
+  const { headerPadding, itemGap, variant, borderWidth, panelAnimation = 'slide-fade' } = state;
 
   let borderRadius = 'var(--ai-radius-md)';
-  let border = '0.0625rem solid var(--ai-border, #e5e7eb)';
+  const width = sizeTokens('thickness', fieldStep(borderWidth, SIZE5_STEPS, 'hairline', { none: true, hairline: true }), [1]);
+  let border = `${width} solid var(--ai-border, #e5e7eb)`;
 
   if (variant === 'ghost') {
     border = 'none';
@@ -90,6 +94,7 @@ export const AccordionThemeSlice: ThemeSlice<AccordionSliceState, AccordionCSSVa
   fieldVars: {
     headerPadding: ['--ai-accordion-header-padding'],
     itemGap: ['--ai-accordion-item-gap'],
+    borderWidth: ['--ai-accordion-border'],
     variant: ['--ai-accordion-border-radius', '--ai-accordion-border'],
     panelAnimation: ['--ai-accordion-animation', '--ai-accordion-close-animation'],
   },

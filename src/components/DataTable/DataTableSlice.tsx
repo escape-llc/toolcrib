@@ -1,5 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
-import { fieldStep, spaceTokens, resolveSize, SIZE5_STEPS, STEP_MULTIPLIERS, type Size5 } from '../../theme/scale';
+import { fieldStep, spaceTokens, resolveSize, sizeTokens, SIZE5_STEPS, STEP_MULTIPLIERS, type Size5, type SizeHairline, type SizeNone } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -127,9 +127,12 @@ export const DENSITY_SELECTION_HEADER_PADDING_V_PX: Record<TableDensity, number>
   return out;
 })();
 
+export type TableBorderWidth = Size5 | SizeNone | SizeHairline;
+
 export interface TableSliceState {
   density: TableDensity;
   borderStyle: TableBorderStyle;
+  borderWidth?: TableBorderWidth;
   striped: boolean;
 }
 
@@ -137,17 +140,18 @@ export function getTableVariables(state: TableSliceState): Record<string, string
   const step = fieldStep(state.density, SIZE5_STEPS, 'md') as Size5;
   const rowHeight = `calc(var(--ai-unit-space) * var(--ai-scale) * (${ROW_BASE} + ${ROW_SLOPE} * var(--ai-scale-${step})))`;
 
+  const width = sizeTokens('thickness', fieldStep(state.borderWidth, SIZE5_STEPS, 'hairline', { none: true, hairline: true }), [1]);
   let borderCss: string;
   switch (state.borderStyle) {
     case 'grid':
-      borderCss = '0.0625rem solid var(--ai-border, #e5e7eb)';
+      borderCss = `${width} solid var(--ai-border, #e5e7eb)`;
       break;
     case 'none':
       borderCss = 'none';
       break;
     case 'horizontal':
     default:
-      borderCss = '0.0625rem solid var(--ai-border, #e5e7eb)';
+      borderCss = `${width} solid var(--ai-border, #e5e7eb)`;
       break;
   }
 
@@ -167,12 +171,14 @@ export const DataTableThemeSlice: ThemeSlice<TableSliceState> = {
   defaultState: {
     density: 'md',
     borderStyle: 'horizontal',
+    borderWidth: 'hairline',
     striped: true,
   },
   getCSSVariables: (state) => getTableVariables(state),
   fieldVars: {
     density: ['--ai-table-cell-padding', '--ai-table-header-padding', '--ai-table-row-height'],
     borderStyle: ['--ai-table-border'],
+    borderWidth: ['--ai-table-border'],
     striped: ['--ai-table-stripe-bg'],
   },
 };

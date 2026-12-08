@@ -1,5 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
-import { fieldStep, sizeTokens, SIZE3_STEPS, type Size3 } from '../../theme/scale';
+import { fieldStep, sizeTokens, SIZE3_STEPS, SIZE5_STEPS, type Size3, type Size5, type SizeHairline, type SizeNone } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -10,6 +10,7 @@ declare module '../../theme/sliceStateMap' {
 /** @barrelExport */
 export type TabVariant = 'pills' | 'underline' | 'cards' | 'segment';
 export type TabSize = Size3;
+export type TabActiveBorderWidth = Size5 | SizeNone | SizeHairline;
 export type TabPanelTransition = 'fade' | 'scale-fade' | 'none';
 
 export interface TabSliceState {
@@ -17,6 +18,7 @@ export interface TabSliceState {
   size: TabSize;
   activeSubtheme: 'primary' | 'secondary' | 'success' | 'info';
   panelTransition: TabPanelTransition;
+  activeBorderWidth?: TabActiveBorderWidth;
 }
 
 export interface TabCSSVariables extends Record<string, string> {
@@ -35,6 +37,7 @@ export const defaultTabState: TabSliceState = {
   size: 'md',
   activeSubtheme: 'primary',
   panelTransition: 'fade',
+  activeBorderWidth: 'hairline',
 };
 
 const fontSizeMap: Record<TabSize, string> = {
@@ -44,7 +47,7 @@ const fontSizeMap: Record<TabSize, string> = {
 };
 
 export function getTabVariables(state: TabSliceState = defaultTabState): TabCSSVariables {
-  const { variant, size, activeSubtheme, panelTransition } = state;
+  const { variant, size, activeSubtheme, panelTransition, activeBorderWidth } = state;
 
   const step = fieldStep(size, SIZE3_STEPS, 'md') as TabSize;
   const padding = sizeTokens('control', step, [0.25, 0.4375]);
@@ -85,7 +88,8 @@ export function getTabVariables(state: TabSliceState = defaultTabState): TabCSSV
   } else if (variant === 'cards') {
     borderRadius = 'var(--ai-radius-md) var(--ai-radius-md) 0 0';
     activeBg = 'var(--ai-bg-surface, #ffffff)';
-    activeBorder = '0.0625rem solid var(--ai-border, #e5e7eb)';
+    const width = sizeTokens('thickness', fieldStep(activeBorderWidth, SIZE5_STEPS, 'hairline', { none: true, hairline: true }), [1]);
+    activeBorder = `${width} solid var(--ai-border, #e5e7eb)`;
   } else if (variant === 'segment') {
     borderRadius = 'var(--ai-radius-sm)';
     activeBg = 'var(--ai-bg-surface, #ffffff)';
@@ -123,6 +127,7 @@ export const TabThemeSlice: ThemeSlice<TabSliceState, TabCSSVariables> = {
     // activeSubtheme's colour, so either field touches all three.
     variant: ['--ai-tab-border-radius', '--ai-tab-active-bg', '--ai-tab-active-color', '--ai-tab-active-border'],
     activeSubtheme: ['--ai-tab-active-bg', '--ai-tab-active-color', '--ai-tab-active-border'],
+    activeBorderWidth: ['--ai-tab-active-border'],
     size: ['--ai-tab-padding', '--ai-tab-font-size'],
     panelTransition: ['--ai-tab-panel-animation'],
   },

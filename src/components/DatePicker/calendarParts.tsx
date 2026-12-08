@@ -28,7 +28,7 @@ export function fieldGroupStyle(size: ControlSize, cornerOverrides: React.CSSPro
     alignItems: 'center',
     gap: '0.5rem',
     padding: resolveControlPadding(size, 'var(--ai-input-padding)'),
-    border: `0.0625rem solid ${invalid ? INVALID_COLOR : 'var(--ai-border, #d1d5db)'}`,
+    border: `thin solid ${invalid ? INVALID_COLOR : 'var(--ai-border, #d1d5db)'}`,
     borderTopLeftRadius: 'var(--ai-radius-md, 0.375rem)',
     borderTopRightRadius: 'var(--ai-radius-md, 0.375rem)',
     borderBottomLeftRadius: 'var(--ai-radius-md, 0.375rem)',
@@ -193,7 +193,7 @@ export const CalendarMonthGrid: React.FC<{ range?: boolean }> = ({ range = false
               // existing distinction clearer instead of using the same hue
               // for both. The selected date's own background above is
               // untouched -- selection identity stays primary everywhere.
-              border: isToday && !isEndpoint ? '0.0625rem solid var(--ai-color-quaternary, #f97316)' : '0.0625rem solid transparent',
+              border: isToday && !isEndpoint ? 'thin solid var(--ai-color-quaternary, #f97316)' : 'thin solid transparent',
             };
           }}
         />
