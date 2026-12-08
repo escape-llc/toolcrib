@@ -19,7 +19,7 @@ const cfg = { seed: SEED, numRuns: 200 } as const;
 const fieldArb = fc.constantFrom(...FIELDS);
 const scaleArb = fc.double({ min: 0.1, max: 4, noNaN: true, noDefaultInfinity: true });
 const unitArb = fc.double({ min: 0.01, max: 1e6, noNaN: true, noDefaultInfinity: true });
-const pairs = FIELDS.flatMap((f) => Object.entries(f.old).filter(([, v]) => v.kind !== 'free').map(([name, v]) => ({ f, name, v })));
+const pairs = FIELDS.flatMap((f) => Object.entries(f.old).filter(([, v]) => v.kind !== 'unitless').map(([name, v]) => ({ f, name, v })));
 const pairArb = fc.constantFrom(...pairs);
 
 describe('property: value = old default x step multiplier (the formula with the factor fixed at md)', () => {
@@ -82,13 +82,32 @@ describe('property: value = old default x step multiplier (the formula with the 
     );
   });
 
+  it('unitless values (recede step, hover brightness): offset + old part x step multiplier, ignoring --ai-scale and the blur unit', () => {
+    const us = FIELDS.flatMap((f) => Object.entries(f.old).filter(([, v]) => v.kind === 'unitless').map(([name, v]) => ({ f, name, v })));
+    fc.assert(
+      fc.property(fc.constantFrom(...us), fc.nat(), scaleArb, unitArb, ({ f, name, v }, pick, scale, u) => {
+        const values = validValues(f);
+        const step = values[pick % values.length];
+        const value = varsFor(f, step)[name];
+        const got = evalFree(value, scale, scaledUnits(['blur'], u));
+        if (step === 'none') {
+          expect(value).toBe('0');
+          return;
+        }
+        expect(value).not.toMatch(REM_LITERAL);
+        expect(got).toBeCloseTo(v.offset! + (v.free! - v.offset!) * STEP_MULTIPLIERS[step as Size5], 9);
+      }),
+      cfg,
+    );
+  });
+
   it('monotonic: along the ladder no magnitude ever shrinks, at any scale', () => {
     fc.assert(
       fc.property(fieldArb, scaleArb, (f, scale) => {
         for (const [name, v] of Object.entries(f.old)) {
-          if (v.kind === 'free') {
+          if (v.kind === 'unitless') {
             const nums = STEPS.map((s) => evalFree(varsFor(f, s)[name], scale));
-            for (let i = 1; i < nums.length; i++) expect(nums[i]).toBeGreaterThanOrEqual(nums[i - 1] - 1e-12);
+            for (let i = 1; i < nums.length; i++) expect(nums[i]).toBeGreaterThan(nums[i - 1]);
             continue;
           }
           const seq = STEPS.map((s) => parseChecked(varsFor(f, s)[name], v, scale));

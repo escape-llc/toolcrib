@@ -30,10 +30,11 @@ export { sliceOf, REM_LITERAL, tokenize, topLevelExprs };
  *    alphas are on the alpha unit; `none` is the bare word `none`;
  *  - `length`: one blur-unit length; `none` is a bare `0`;
  *  - `alpha`: one alpha-unit number inside a colour; there is no `none`;
- *  - `free`: a unitless number whose unit the issue does not name (flagged); only
- *    md-exactness, ordering and the no-rem rule are asserted.
+ *  - `unitless`: a plain number (arbiter rulings on #1212): `offset + calc(var(--ai-unit-alpha)
+ *    * var(--ai-scale-<step>) * f)`, no `--ai-scale`, no clamp, no rem; `none` (where opted in)
+ *    is a bare `0`. The recede step (offset 0) and the chart hover brightness (offset 1).
  */
-export type VarKind = 'shadow' | 'length' | 'alpha' | 'free';
+export type VarKind = 'shadow' | 'length' | 'alpha' | 'unitless';
 
 export interface IntensityVar {
   kind: VarKind;
@@ -41,8 +42,10 @@ export interface IntensityVar {
   lengths: number[];
   /** Colour alpha tokens of the old default value, in textual order. */
   alphas: number[];
-  /** The old default value when the variable is `free` (a plain number). */
+  /** The old default value when the variable is `unitless` (a plain number). */
   free?: number;
+  /** The constant the step-scaled part is added to (`unitless` only). */
+  offset?: number;
 }
 
 export interface IntensityField {
@@ -67,7 +70,7 @@ export interface IntensityField {
 const shadow = (lengths: number[], alphas: number[]): IntensityVar => ({ kind: 'shadow', lengths, alphas });
 const length = (n: number): IntensityVar => ({ kind: 'length', lengths: [n], alphas: [] });
 const alpha = (n: number): IntensityVar => ({ kind: 'alpha', lengths: [], alphas: [n] });
-const free = (n: number): IntensityVar => ({ kind: 'free', lengths: [], alphas: [], free: n });
+const unitless = (n: number, offset: number): IntensityVar => ({ kind: 'unitless', lengths: [], alphas: [], free: n, offset });
 
 const MENU_SHADOW = shadow([0.625, 1.5625, -0.3125], [0.15]);
 const MENU_OTHER = ['elevated: 0 1.25rem 2.5rem -0.5rem rgba(0,0,0,0.28)'];
@@ -90,16 +93,12 @@ export const FIELDS: IntensityField[] = [
   S('ModalBackdropBlur', 'modal', 'backdropBlur', true, { '--ai-modal-backdrop-blur': length(0.1875) }, ['heavy: 0.5rem']),
   S('AlertDialogBackdropBlur', 'alertdialog', 'backdropBlur', true, { '--ai-alertdialog-backdrop-blur': length(0.1875) }, ['heavy: 0.5rem']),
   S('DrawerBackdrop', 'drawer', 'backdropBlur', true, { '--ai-drawer-backdrop-blur': length(0.125) }, ['heavy: 0.5rem']),
-  S('ModalNestedRecede', 'modal', 'nestedRecede', true, { '--ai-modal-nested-scale-step': length(0.04) }, ['strong: 0.08'],
-    'The old value is a unitless scale fraction read by `calc(1 - var(--ai-modal-nested-scale-step) * n)` (Modal.tsx). A blur-unit expression is a <length> '
-    + '(rem), and `1 - <length> * n` is invalid CSS. Asserted here only as the issue states it (blur domain); the arbiter must rule on the unit.'),
+  S('ModalNestedRecede', 'modal', 'nestedRecede', true, { '--ai-modal-nested-scale-step': unitless(0.04, 0) }, ['strong: 0.08']),
   S('ScrollAreaEdgeFade', 'scrollArea', 'edgeFade', true, { '--ai-scrollarea-fade-size': length(1.5) }, ['strong: 3rem', 'none: 0px']),
   // emphasis, Size3 (old subtle | bold)
   S('ChartHoverEmphasis', 'chart', 'hoverEmphasis', false,
-    { '--ai-chart-hover-ring-width': length(0.125), '--ai-chart-hover-brightness': free(1.1) },
-    ['bold: ring 0.1875rem, brightness 1.2'],
-    'The ring width is read as a blur-unit length (the issue lists the field under the blur batch). The brightness is a unitless filter multiplier (1.1 = 1 + 0.1) '
-    + 'whose unit and formula the issue does not give; asserted only as md-exact, strictly increasing, no rem.'),
+    { '--ai-chart-hover-ring-width': length(0.125), '--ai-chart-hover-brightness': unitless(1.1, 1) },
+    ['bold: ring 0.1875rem, brightness 1.2']),
   // overlay darkness, Size3 (alpha unit; old light | normal | dark; the old default normal becomes md)
   S('ModalOverlayDarkness', 'modal', 'overlayDarkness', false, { '--ai-modal-overlay-bg': alpha(0.5) }, ['light: 0.3', 'dark: 0.7']),
   S('AlertDialogOverlayDarkness', 'alertdialog', 'overlayDarkness', false, { '--ai-alertdialog-overlay-bg': alpha(0.5) }, ['light: 0.3', 'dark: 0.7']),
@@ -163,7 +162,7 @@ export function parseChecked(value: string, v: IntensityVar, scale = 1, extra: R
   return p;
 }
 
-/** A `free` variable's value as one number. */
+/** A `unitless` variable's value as one number (the offset included). */
 export function evalFree(value: string, scale = 1, extra: Record<string, string> = {}): number {
   return evalCss(value, { ...scaleVariables(scale), ...extra });
 }

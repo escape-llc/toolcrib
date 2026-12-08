@@ -39,8 +39,7 @@ import type { ScrollAreaEdgeFade } from '../components/ScrollArea/ScrollAreaSlic
 
 const SCALES = [0.5, 0.75, 1, 1.5, 2, 3];
 const ROOT = path.resolve(__dirname, '..');
-const MEASURED = ALL_VARS.filter((x) => x.v.kind !== 'free');
-const RATIO_SCALE_FREE = 'free';
+const MEASURED = ALL_VARS.filter((x) => x.v.kind !== 'unitless');
 
 /** Mutual assignability: `true` exactly when A and B are the same set of values. */
 type Eq<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
@@ -134,7 +133,7 @@ describe('ruling 1: the default is md, and the default state at scale 1 equals t
     });
   }
 
-  for (const { f, name, v } of ALL_VARS.filter((x) => x.v.kind === 'free')) {
+  for (const { f, name, v } of ALL_VARS.filter((x) => x.v.kind === 'unitless')) {
     it(`${f.name} ${name}: the default state at scale 1 equals the old default number`, () => {
       expect(evalFree(varsFor(f, 'md')[name])).toBeCloseTo(v.free!, 9);
     });
@@ -236,11 +235,35 @@ describe('ruling 2: lengths and alphas are calc/min expressions over the scale v
     });
   }
 
-  for (const { f, name } of ALL_VARS.filter((x) => x.v.kind === 'free')) {
-    it(`${f.name} ${name} [${RATIO_SCALE_FREE}]: no rem literal and strictly increasing along the ladder (its unit is not named by the issue)`, () => {
-      const seq = STEPS.map((s) => varsFor(f, s)[name]);
-      for (const v of seq) expect(v).not.toMatch(REM_LITERAL);
-      const nums = seq.map((v) => evalFree(v));
+  // arbiter rulings on #1212: unitless values are offset + calc(unit-alpha x step x f), no --ai-scale, no rem
+  for (const { f, name, v } of ALL_VARS.filter((x) => x.v.kind === 'unitless')) {
+    const off = v.offset!;
+    const delta = (value: string, scale = 1, extra: Record<string, string> = {}) => evalFree(value, scale, extra) - off;
+    it(`${f.name} ${name} [unitless]: cites the alpha unit and its step, never --ai-scale, the blur unit or a rem literal`, () => {
+      for (const step of STEPS) {
+        const value = varsFor(f, step)[name];
+        expect(value, `${step}`).not.toMatch(REM_LITERAL);
+        expect(value, `${step} alpha unit`).toContain('var(--ai-unit-alpha)');
+        expect(value, `${step} step`).toContain(`var(--ai-scale-${step})`);
+        expect(value, `${step} is not a size: no --ai-scale`).not.toMatch(/var\(--ai-scale\)/);
+        expect(value, `${step} no blur unit`).not.toContain('--ai-unit-blur');
+        expect(value, `${step} no clamp (it is not a colour alpha)`).not.toContain('min(');
+        for (const other of OTHER_UNITS) expect(value, `${step} no ${other}`).not.toContain(`--ai-unit-${other}`);
+      }
+    });
+    it(`${f.name} ${name} [unitless]: ratio law on the step-scaled part, invariant under --ai-scale, scaled by the alpha unit only`, () => {
+      const md = delta(varsFor(f, 'md')[name]);
+      expect(md, 'md part').toBeCloseTo(v.free! - off, 9);
+      for (const step of STEPS) {
+        const value = varsFor(f, step)[name];
+        expect(delta(value) / md, `${step} ratio`).toBeCloseTo(STEP_MULTIPLIERS[step as Size5], 9);
+        for (const k of SCALES) expect(delta(value, k), `${step} @${k}`).toBeCloseTo(delta(value), 12);
+        expect(delta(value, 1, scaledUnits(['alpha'], 2)), `${step} alpha unit x2`).toBeCloseTo(delta(value) * 2, 9);
+        expect(delta(value, 1, scaledUnits(['blur', ...OTHER_UNITS], 2)), `${step} other units x2`).toBeCloseTo(delta(value), 12);
+      }
+    });
+    it(`${f.name} ${name} [unitless]: strictly increasing along the ladder`, () => {
+      const nums = STEPS.map((s) => evalFree(varsFor(f, s)[name]));
       for (let i = 1; i < nums.length; i++) expect(nums[i], `${name} ${STEPS[i]}`).toBeGreaterThan(nums[i - 1]);
     });
   }
@@ -485,8 +508,9 @@ describe('ladder sanity (guards the oracle itself)', () => {
     }
   });
 
-  it('flagged fields are reported to the arbiter (kept visible here so the flag cannot be dropped silently)', () => {
-    const flagged: IntensityField[] = FIELDS.filter((f) => f.flag);
-    expect(flagged.map((f) => f.name)).toEqual(['ModalNestedRecede', 'ChartHoverEmphasis']);
+  it('the two unitless variables are the recede step (offset 0) and the chart hover brightness (offset 1), by arbiter ruling', () => {
+    const u: IntensityField[] = FIELDS.filter((f) => Object.values(f.old).some((v) => v.kind === 'unitless'));
+    expect(u.map((f) => f.name)).toEqual(['ModalNestedRecede', 'ChartHoverEmphasis']);
+    expect(ALL_VARS.filter((x) => x.v.kind === 'unitless').map((x) => [x.v.free, x.v.offset])).toEqual([[0.04, 0], [1.1, 1]]);
   });
 });
