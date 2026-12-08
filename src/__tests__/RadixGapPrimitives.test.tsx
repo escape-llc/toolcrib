@@ -57,7 +57,7 @@ describe('HoverCard Component', () => {
         content={<span>Preview</span>}
         openDelay={0}
         closeDelay={0}
-        overrides={{ shadowDepth: 'lg', borderStyle: 'borderless' }}
+        overrides={{ shadowDepth: 'lg', borderStyle: 'none' }}
       >
         <a href="#profile">@jane</a>
       </HoverCard>

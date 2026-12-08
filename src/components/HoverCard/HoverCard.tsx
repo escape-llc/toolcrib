@@ -13,7 +13,7 @@ import { AIErrorBoundary } from '../ErrorBoundary/AIErrorBoundary';
 import { HoverCardThemeSlice, type HoverCardSliceState } from './HoverCardSlice';
 import { ANCHORED_POP, OVERLAY_ARROW_CLASS, OverlayCSP, useAnchoredBoundary, useOverlayAnimations, useOverlayArrowStyles, useOverlayLayer } from '../Overlay/baseui/overlayLayer';
 
-const BORDER = 'var(--ai-hovercard-border, 0.0625rem solid var(--ai-border, #e5e7eb))';
+const BORDER = 'var(--ai-hovercard-border)';
 
 /**
  * Props for the `<HoverCard>` hover-triggered preview card. `data-*` attributes land on the card (the popup), not the trigger.
