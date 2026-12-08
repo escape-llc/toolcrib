@@ -396,3 +396,49 @@ describe('Law B scanner self-tests (seeded counter-examples built in memory)', (
     expect(() => scanFiles(ts, [])).toThrow(/zero/);
   });
 });
+
+describe('degraded scanners are caught by the seeded sources (the self-tests discriminate)', () => {
+  const seed = `// 0.5rem comment\nconst a = '0rem'; const b = 'translateY(-0.125rem)'; const c = \`\${w}0.25rem\`;`;
+  const expected = { '0rem': 1, '-0.125rem': 1, '0.25rem': 1 };
+
+  it('the real Law B scanner gives the expected counts on the seed', () => {
+    expect(scanRemLiterals(ts, seed, 'x.tsx')).toEqual(expected);
+  });
+  it('a whole-text regex scanner (comments count) gets the seed wrong', () => {
+    const naive: Record<string, number> = {};
+    for (const m of seed.matchAll(/\d*\.?\d+rem/g)) naive[m[0]] = (naive[m[0]] ?? 0) + 1;
+    expect(naive).not.toEqual(expected);
+  });
+  it('a scanner that excludes 0rem gets the seed wrong', () => {
+    const real = scanRemLiterals(ts, seed, 'x.tsx');
+    delete real['0rem'];
+    expect(real).not.toEqual(expected);
+  });
+  it('a scanner that drops the minus sign gets the seed wrong', () => {
+    const naive: Record<string, number> = {};
+    for (const k of Object.keys(expected)) { const t = k.replace('-', ''); naive[t] = (naive[t] ?? 0) + 1; }
+    expect(naive).not.toEqual(expected);
+  });
+  it('a checker that ignores counts would pass a seed the real checker fails', () => {
+    const actual = { 'x.tsx': { '1rem': 2 } };
+    const allow = [a('x.tsx', '1rem', 1, 'typography', 'r')];
+    expect(checkRemLaw(actual, allow)).not.toEqual([]);
+  });
+
+  it('a Law A census that only reads inline unions would miss the alias seed; the real one sees it', () => {
+    const src = `type V = 'x' | 'y';\nexport interface FooSliceState { v: V; w: 'a' | 'b' }`;
+    const real = censusOfSources(ts, { 'a.ts': src });
+    expect(checkLadderLaw(real, [])).toHaveLength(2);
+    const inlineOnly = /v:\s*'/.test(src); // an inline-only reader sees no enum on `v`
+    expect(inlineOnly).toBe(false);
+  });
+  it('a ladder check that only looks for md/none would wrongly pass the banana seed; the real one does not', () => {
+    const members = ['sm', 'md', 'lg', 'xl', 'banana'];
+    expect(members.includes('md')).toBe(true);
+    expect(ladderOf(members)).toBeNull();
+  });
+  it('a register check that ignores stale entries would pass a seed the real checker fails', () => {
+    const c = censusOfSources(ts, { 'a.ts': `export interface FooSliceState { m: 'a' | 'b' }` });
+    expect(checkLadderLaw(c, [r('FooSliceState.m', 'kind', 'ok'), r('FooSliceState.gone', 'kind', 'ok')])).not.toEqual([]);
+  });
+});
