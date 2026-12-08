@@ -51,6 +51,27 @@ Each step names its actor and the gate that lets you leave it. Leave a progress 
 
 A pinned test records what the code does today rather than what a contract demands. They are wanted: they catch regressions of behaviour that is currently right. They are labelled, not pre-verified, and a wrong pinned value is corrected like any other test when other work refutes it. Because they are derived from the code, they are evidence of change, never of correctness: they do not set a `LAWS.md` Coverage entry and a mutation score earned by them is not a claim the behaviour is right.
 
+### Unknown is a value (three-valued evaluation)
+
+Every evaluation in this procedure is **T** (established), **F** (refuted) or **U** (unknown), and a U is never silently reported as T. Combine them with Kleene's strong connectives: an AND is F if any input is F, T only if every input is T, and U otherwise; NOT U is U. One failure decides regardless of unknowns, and one unknown stops a result being T.
+
+| Evaluation | T | F | U |
+|---|---|---|---|
+| Contract value | has an outside source | contradicted by its source | unsourced |
+| Contract as a whole | every value T | any value F | any value U (tier U) |
+| A test | passes and checks something | fails | vacuous, skipped, timed out, flaky, or an unhandled error |
+| Mutant | killed | survived and not equivalent | equivalent but not proven so, or timed out |
+| `LAWS.md` Coverage | covered by a law test | not covered | covered only by example |
+| Third-agent verdict | proof holds | proof fails | cannot be verified |
+| Merge gate | every gate T | any gate F | any gate U (blocks, like F) |
+
+Consequences:
+- Report a mutation score as an interval: the lower bound counts every U mutant as a miss, the upper counts it as caught. The equivalence audit is the act of turning a U into a T or an F.
+- A vacuous test is U, not a pass.
+- A dispute may end in U ("cannot be verified yet"). That goes to the owner with what would settle it; it is not resolved by default in either direction.
+- Evidence is weighed by its value: an F from a reproduced run outweighs any number of U, and an agent's unreproduced claim is U until the arbiter reproduces it.
+- This is a reporting convention, not tooling: a table and an AND rule.
+
 ### Why these rules (error vocabulary)
 
 Treat the suite as a detector for "is this code wrong?". A *Type I* error is a false alarm (a test fails though the code is right); a *Type II* error is a miss. A suite derived from the code has misses that are correlated with the code's own mistakes; an independent suite's misses are omissions, which mutation testing lists. So independence guards the correlated miss, the gap-fill guards the omission, and labelling and the over-specification check manage the false alarm. The contract is the one place where errors stay correlated, hence the sourced values and the multi-view review at step 0.
@@ -64,7 +85,7 @@ Owner rulings; specification section numbers (WAI-ARIA, WCAG, CSS); real capture
 ## Disputes are settled on proof
 - When an implementer disputes a test, or a test author wants to change a test after implementation began, each side states its proof: a spec section, a rule, an owner ruling, an oracle, or a concrete failing case — **never "the code does this"**.
 - If the other side agrees on the proof (e.g. plain arithmetic shows the test's own oracle is wrong), the test author fixes it; no further step.
-- For a real disagreement, or anything touching safety, a rule or an oracle: a **third agent** (neither author nor implementer, read-only) is given both proofs and the docs — not either side's conclusion — verifies the facts each side relies on, and recommends a ruling with its reason. The arbiter decides, writes the ruling into the doc, and logs it for the owner.
+- For a real disagreement, or anything touching safety, a rule or an oracle: a **third agent** (neither author nor implementer, read-only) is given both proofs and the docs — not either side's conclusion — verifies the facts each side relies on, and recommends a ruling with its reason. The arbiter decides, writes the ruling into the doc, and logs it for the owner. A claim nobody has reproduced is unknown, not established (see "Unknown is a value"): if the third agent cannot verify a side's proof, the answer is U, and it goes to the owner with what would settle it.
 - A failing test means the code or the doc is wrong: say which. Never bend a test to the code without saying why.
 
 ## Hygiene learned the hard way
