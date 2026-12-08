@@ -91,7 +91,7 @@ function injectUIGroupStyles(targetDocument?: Document, nonce?: string) {
       border-bottom-right-radius: var(--toolcrib-group-radius, 0.375rem) !important;
     }
     .toolcrib-group[data-ai-orientation="horizontal"] > *:not(:first-child) {
-      margin-left: var(--ai-uigroup-overlap, -0.0625rem);
+      margin-left: var(--ai-uigroup-overlap);
     }
 
     .toolcrib-group[data-ai-orientation="vertical"] {
@@ -112,7 +112,7 @@ function injectUIGroupStyles(targetDocument?: Document, nonce?: string) {
       border-bottom-right-radius: var(--toolcrib-group-radius, 0.375rem) !important;
     }
     .toolcrib-group[data-ai-orientation="vertical"] > *:not(:first-child) {
-      margin-top: var(--ai-uigroup-overlap, -0.0625rem);
+      margin-top: var(--ai-uigroup-overlap);
     }
     `,
     targetDocument,

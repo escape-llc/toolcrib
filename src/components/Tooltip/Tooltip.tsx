@@ -166,7 +166,7 @@ export const Tooltip = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwa
                 // Plain layout constant, like Modal's maxWidth: 90vw -- a long
                 // content string wraps instead of running on as one line.
                 maxWidth: '20rem',
-                padding: 'var(--ai-tooltip-padding, 0.375rem 0.75rem)',
+                padding: 'var(--ai-tooltip-padding)',
                 fontSize: 'var(--ai-tooltip-font-size, 0.75rem)',
                 fontWeight: 'var(--ai-font-weight-semibold, 600)',
                 borderRadius: 'var(--ai-tooltip-border-radius, var(--ai-radius-md, 0.375rem))',

@@ -172,7 +172,7 @@ export const OTPField: React.FC<OTPFieldProps> = ({
               fontVariantNumeric: 'tabular-nums',
               color: 'var(--ai-text-primary, #111827)',
               background: disabled ? 'var(--ai-bg-container, #f3f4f6)' : 'var(--ai-bg-surface, #ffffff)',
-              border: `var(--ai-input-border-width, 0.0625rem) solid ${isError ? INVALID_COLOR : 'var(--ai-border, #d1d5db)'}`,
+              border: `var(--ai-input-border-width) solid ${isError ? INVALID_COLOR : 'var(--ai-border, #d1d5db)'}`,
               borderRadius: 'var(--ai-radius-md, 0.375rem)',
             }}
           />

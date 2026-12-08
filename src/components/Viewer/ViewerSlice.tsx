@@ -1,4 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
+import { fieldStep, sizeTokens, SIZE3_STEPS, type Size3 } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -7,7 +8,7 @@ declare module '../../theme/sliceStateMap' {
 }
 
 /** @barrelExport */
-export type ViewerNavButtonSize = 'sm' | 'md' | 'lg';
+export type ViewerNavButtonSize = Size3;
 export type ViewerCaptionStyle = 'plain' | 'contrast';
 
 export interface ViewerSliceState {
@@ -27,16 +28,10 @@ export const defaultViewerState: ViewerSliceState = {
   captionStyle: 'plain',
 };
 
-const navButtonSizeMap: Record<ViewerNavButtonSize, string> = {
-  sm: '2rem',
-  md: '2.75rem',
-  lg: '3.5rem',
-};
-
 export function getViewerVariables(state: ViewerSliceState = defaultViewerState): ViewerCSSVariables {
   const isContrast = state.captionStyle === 'contrast';
   return {
-    '--ai-viewer-nav-button-size': navButtonSizeMap[state.navButtonSize] || navButtonSizeMap.md,
+    '--ai-viewer-nav-button-size': sizeTokens('control', fieldStep(state.navButtonSize, SIZE3_STEPS, 'md'), [1.375]),
     '--ai-viewer-caption-bg': isContrast ? 'rgba(0, 0, 0, 0.75)' : 'transparent',
     '--ai-viewer-caption-color': isContrast ? '#ffffff' : 'var(--ai-text-primary, #111827)',
   };

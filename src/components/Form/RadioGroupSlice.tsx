@@ -1,5 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
-import { fieldStep, spaceTokens, SIZE5_STEPS, type Size5 } from '../../theme/scale';
+import { fieldStep, sizeTokens, spaceTokens, SIZE3_STEPS, SIZE5_STEPS, type Size3, type Size5 } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -9,7 +9,7 @@ declare module '../../theme/sliceStateMap' {
 
 /** @barrelExport */
 export type RadioGroupGap = Size5;
-export type RadioGroupDotSize = 'sm' | 'md' | 'lg';
+export type RadioGroupDotSize = Size3;
 
 export interface RadioGroupSliceState {
   gap: RadioGroupGap;
@@ -28,20 +28,14 @@ export const defaultRadioGroupState: RadioGroupSliceState = {
   dotSize: 'md',
 };
 
-const dotSizeMap: Record<RadioGroupDotSize, { outer: string; inner: string }> = {
-  sm: { outer: '0.875rem', inner: '0.375rem' },
-  md: { outer: '1.125rem', inner: '0.5rem' },
-  lg: { outer: '1.375rem', inner: '0.625rem' },
-};
-
 export function getRadioGroupVariables(state: RadioGroupSliceState = defaultRadioGroupState): RadioGroupCSSVariables {
   const gap = fieldStep(state.gap, SIZE5_STEPS, 'md');
-  const dot = dotSizeMap[state.dotSize] || dotSizeMap.md;
+  const dot = fieldStep(state.dotSize, SIZE3_STEPS, 'md');
   return {
     '--ai-radiogroup-gap-horizontal': spaceTokens(gap, [2.5]),
     '--ai-radiogroup-gap-vertical': spaceTokens(gap, [1.25]),
-    '--ai-radiogroup-dot-size': dot.outer,
-    '--ai-radiogroup-dot-inner-size': dot.inner,
+    '--ai-radiogroup-dot-size': sizeTokens('control', dot, [0.5625]),
+    '--ai-radiogroup-dot-inner-size': sizeTokens('control', dot, [0.25]),
   };
 }
 

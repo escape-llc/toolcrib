@@ -1,4 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
+import { fieldStep, sizeTokens, SIZE3_STEPS, type Size3, type SizeNone } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -7,7 +8,7 @@ declare module '../../theme/sliceStateMap' {
 }
 
 /** @barrelExport */
-export type UIGroupOverlap = 'thin' | 'normal';
+export type UIGroupOverlap = Size3 | SizeNone;
 
 export interface UIGroupSliceState {
   overlap: UIGroupOverlap;
@@ -18,17 +19,14 @@ export interface UIGroupCSSVariables extends Record<string, string> {
 }
 
 export const defaultUIGroupState: UIGroupSliceState = {
-  overlap: 'thin',
-};
-
-const overlapMap: Record<UIGroupOverlap, string> = {
-  thin: '-0.0625rem',
-  normal: '-0.125rem',
+  // The old default (-0.0625rem) is the ladder's xs, which Size3 lacks: sm
+  // (-0.09375rem) is the one documented drift in the default rendering.
+  overlap: 'sm',
 };
 
 export function getUIGroupVariables(state: UIGroupSliceState = defaultUIGroupState): UIGroupCSSVariables {
   return {
-    '--ai-uigroup-overlap': overlapMap[state.overlap] || overlapMap.thin,
+    '--ai-uigroup-overlap': sizeTokens('thickness', fieldStep(state.overlap, SIZE3_STEPS, 'sm', { none: true }), [-1]),
   };
 }
 

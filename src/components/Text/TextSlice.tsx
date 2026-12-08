@@ -1,4 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
+import { fieldStep, SIZE3_STEPS, type Size3 } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -9,7 +10,7 @@ declare module '../../theme/sliceStateMap' {
 /** @barrelExport */
 export type TextSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 /** @barrelExport */
-export type TextScale = 'compact' | 'normal' | 'large';
+export type TextScale = Size3;
 
 export interface TextSliceState {
   /** How big the whole `<Text>` size ramp runs, relative to the master font size. */
@@ -25,7 +26,7 @@ export interface TextCSSVariables extends Record<string, string> {
 }
 
 export const defaultTextState: TextSliceState = {
-  scale: 'normal',
+  scale: 'md',
 };
 
 // rem, so the whole ramp already tracks the Typography slice's master font
@@ -33,10 +34,10 @@ export const defaultTextState: TextSliceState = {
 // steps are the sizes the demo had been hand-typing (0.75/0.8125/0.875rem
 // secondary text, 1rem body).
 const SIZE_REM: Record<TextSize, number> = { xs: 0.75, sm: 0.8125, md: 0.875, lg: 1, xl: 1.125 };
-const SCALE_FACTOR: Record<TextScale, number> = { compact: 0.9, normal: 1, large: 1.125 };
+const SCALE_FACTOR: Record<TextScale, number> = { sm: 0.9, md: 1, lg: 1.125 };
 
 export function getTextVariables(state: TextSliceState = defaultTextState): TextCSSVariables {
-  const factor = SCALE_FACTOR[state.scale] ?? 1;
+  const factor = SCALE_FACTOR[fieldStep(state.scale, SIZE3_STEPS, 'md') as TextScale];
   const size = (s: TextSize) => `${+(SIZE_REM[s] * factor).toFixed(4)}rem`;
   return {
     '--ai-text-size-xs': size('xs'),

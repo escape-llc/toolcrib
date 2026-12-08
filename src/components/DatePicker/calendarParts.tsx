@@ -169,8 +169,8 @@ export const CalendarMonthGrid: React.FC<{ range?: boolean }> = ({ range = false
             const isEndpoint = isSelected && (!range || isSelectionStart || isSelectionEnd);
             const isInSpan = range && isSelected && !isEndpoint;
             return {
-              width: 'var(--ai-datepicker-cell-size, 2.25rem)',
-              height: 'var(--ai-datepicker-cell-size, 2.25rem)',
+              width: 'var(--ai-datepicker-cell-size)',
+              height: 'var(--ai-datepicker-cell-size)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',

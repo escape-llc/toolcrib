@@ -706,7 +706,7 @@ export const Input = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forward
     borderBottomLeftRadius: cornerOverrides.borderBottomLeftRadius ?? currentRadius,
     borderBottomRightRadius: cornerOverrides.borderBottomRightRadius ?? currentRadius,
   };
-  const borderStyle = `var(--ai-input-border-width, 0.0625rem) solid ${isError ? INVALID_COLOR : 'var(--ai-border, #d1d5db)'}`;
+  const borderStyle = `var(--ai-input-border-width) solid ${isError ? INVALID_COLOR : 'var(--ai-border, #d1d5db)'}`;
   const basePadding = resolveControlPadding(size, 'var(--ai-input-padding)');
   // 'sans' emits no fontFamily at all, so today's font is untouched.
   const fontStyle: React.CSSProperties = font === 'mono' ? { fontFamily: MONO_FONT_FAMILY } : {};
@@ -997,8 +997,8 @@ export const Checkbox = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forw
         className="ai-focus-ring"
         style={{
           all: 'unset',
-          width: 'var(--ai-togglecontrol-checkbox-size, 1.125rem)',
-          height: 'var(--ai-togglecontrol-checkbox-size, 1.125rem)',
+          width: 'var(--ai-togglecontrol-checkbox-size)',
+          height: 'var(--ai-togglecontrol-checkbox-size)',
           // Explicit per-corner longhands, always all four -- lets
           // cornerOverrides below (a `<UIGroup>` member) win on just the
           // corners it names. See Button's own identical comment on why
@@ -1121,8 +1121,8 @@ export const Switch = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwar
         className="ai-focus-ring"
         style={{
           all: 'unset',
-          width: 'var(--ai-togglecontrol-switch-width, 2.375rem)',
-          height: 'var(--ai-togglecontrol-switch-height, 1.25rem)',
+          width: 'var(--ai-togglecontrol-switch-width)',
+          height: 'var(--ai-togglecontrol-switch-height)',
           // Explicit per-corner longhands, always all four -- see
           // Checkbox's own identical comment just above in this file for
           // why (a `<UIGroup>` member's cornerOverrides needs to win on
@@ -1153,8 +1153,8 @@ export const Switch = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwar
         <BaseSwitch.Thumb
           style={{
             display: 'block',
-            width: 'var(--ai-togglecontrol-switch-thumb-size, 1rem)',
-            height: 'var(--ai-togglecontrol-switch-thumb-size, 1rem)',
+            width: 'var(--ai-togglecontrol-switch-thumb-size)',
+            height: 'var(--ai-togglecontrol-switch-thumb-size)',
             borderRadius: '50%',
             background: '#ffffff',
             // Travel distance is computed alongside width/height in the
@@ -1162,8 +1162,8 @@ export const Switch = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwar
             // separately — see ToggleControlSlice.ts's own comment on why
             // that matters once the size is themeable.
             transform: checked
-              ? 'translateX(var(--ai-togglecontrol-switch-thumb-travel, 1.25rem))'
-              : 'translateX(var(--ai-togglecontrol-switch-thumb-inset, 0.125rem))',
+              ? 'translateX(var(--ai-togglecontrol-switch-thumb-travel))'
+              : 'translateX(var(--ai-togglecontrol-switch-thumb-inset))',
             // No shared class on this element (it's BaseSwitch.Thumb,
             // not .Root) -- no collision, so this transition genuinely
             // applies, just needed the floored duration token (issue #411).
@@ -1350,7 +1350,7 @@ export const Textarea = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forw
         width: '100%',
         padding: resolveControlPadding(size, 'var(--ai-input-padding)'),
         borderRadius: resolveRadius(cornerRadiusMode, 'md'),
-        border: `var(--ai-input-border-width, 0.0625rem) solid ${isError ? INVALID_COLOR : 'var(--ai-border, #d1d5db)'}`,
+        border: `var(--ai-input-border-width) solid ${isError ? INVALID_COLOR : 'var(--ai-border, #d1d5db)'}`,
         background: 'var(--ai-bg-surface, #ffffff)',
         color: 'var(--ai-text-primary, #111827)',
         fontSize: CONTROL_FONT_SIZE_VAR[size],

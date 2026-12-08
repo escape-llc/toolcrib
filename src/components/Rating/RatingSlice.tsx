@@ -1,5 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
-import { fieldStep, spaceTokens, SIZE5_STEPS, type Size5 } from '../../theme/scale';
+import { fieldStep, sizeTokens, spaceTokens, SIZE3_STEPS, SIZE5_STEPS, type Size3, type Size5 } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -8,7 +8,7 @@ declare module '../../theme/sliceStateMap' {
 }
 
 /** @barrelExport */
-export type RatingIconSize = 'sm' | 'md' | 'lg';
+export type RatingIconSize = Size3;
 export type RatingGap = Size5;
 
 export interface RatingSliceState {
@@ -26,15 +26,9 @@ export const defaultRatingState: RatingSliceState = {
   gap: 'sm',
 };
 
-const iconSizeMap: Record<RatingIconSize, string> = {
-  sm: '1rem',
-  md: '1.375rem',
-  lg: '1.75rem',
-};
-
 export function getRatingVariables(state: RatingSliceState = defaultRatingState): RatingCSSVariables {
   return {
-    '--ai-rating-icon-size': iconSizeMap[state.iconSize] || iconSizeMap.md,
+    '--ai-rating-icon-size': sizeTokens('control', fieldStep(state.iconSize, SIZE3_STEPS, 'md'), [0.6875]),
     '--ai-rating-gap': spaceTokens(fieldStep(state.gap, SIZE5_STEPS, 'sm'), [0.5]),
   };
 }

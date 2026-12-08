@@ -243,8 +243,8 @@ const RadioGroupOption: React.FC<RadioGroupOptionProps> = ({ value, label, disab
         className="ai-focus-ring"
         style={{
           all: 'unset',
-          width: 'var(--ai-radiogroup-dot-size, 1.125rem)',
-          height: 'var(--ai-radiogroup-dot-size, 1.125rem)',
+          width: 'var(--ai-radiogroup-dot-size)',
+          height: 'var(--ai-radiogroup-dot-size)',
           borderRadius: '50%',
           border: `0.125rem solid ${ctx.invalid ? INVALID_COLOR : isChecked ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-border, #d1d5db)'}`,
           background: 'var(--ai-bg-surface, #ffffff)',
@@ -277,8 +277,8 @@ const RadioGroupOption: React.FC<RadioGroupOptionProps> = ({ value, label, disab
         >
           <div
             style={{
-              width: 'var(--ai-radiogroup-dot-inner-size, 0.5rem)',
-              height: 'var(--ai-radiogroup-dot-inner-size, 0.5rem)',
+              width: 'var(--ai-radiogroup-dot-inner-size)',
+              height: 'var(--ai-radiogroup-dot-inner-size)',
               borderRadius: '50%',
               background: 'var(--ai-color-primary, #3b82f6)',
             }}

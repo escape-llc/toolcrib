@@ -1,4 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
+import { fieldStep, sizeTokens, SIZE5_STEPS, type Size5, type SizeNone } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -7,7 +8,7 @@ declare module '../../theme/sliceStateMap' {
 }
 
 /** @barrelExport */
-export type SeparatorThickness = 'thin' | 'normal' | 'thick';
+export type SeparatorThickness = Size5 | SizeNone;
 
 export interface SeparatorSliceState {
   thickness: SeparatorThickness;
@@ -18,18 +19,12 @@ export interface SeparatorCSSVariables extends Record<string, string> {
 }
 
 export const defaultSeparatorState: SeparatorSliceState = {
-  thickness: 'thin',
-};
-
-const thicknessMap: Record<SeparatorThickness, string> = {
-  thin: '0.0625rem',
-  normal: '0.125rem',
-  thick: '0.1875rem',
+  thickness: 'xs',
 };
 
 export function getSeparatorVariables(state: SeparatorSliceState = defaultSeparatorState): SeparatorCSSVariables {
   return {
-    '--ai-separator-thickness': thicknessMap[state.thickness] || thicknessMap.thin,
+    '--ai-separator-thickness': sizeTokens('thickness', fieldStep(state.thickness, SIZE5_STEPS, 'xs', { none: true }), [1]),
   };
 }
 

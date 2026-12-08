@@ -181,8 +181,8 @@ export const Stepper: React.FC<StepperProps> = ({
               >
                 <span
                   style={{
-                    width: 'var(--ai-stepper-indicator-size, 1.875rem)',
-                    height: 'var(--ai-stepper-indicator-size, 1.875rem)',
+                    width: 'var(--ai-stepper-indicator-size)',
+                    height: 'var(--ai-stepper-indicator-size)',
                     borderRadius: '999rem',
                     display: 'flex',
                     alignItems: 'center',
