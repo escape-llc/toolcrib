@@ -24,7 +24,7 @@ test('a Modal recedes while a nested dialog is open, and restores after (#738)',
 
   await page.getByRole('button', { name: 'Open Nested Modal' }).click();
   await expect(page.getByRole('dialog', { name: 'Nested Confirmation' })).toBeVisible();
-  // Default 'subtle' step: one level down is scale(0.96).
+  // Default 'md' step (the old 'subtle' default, #1212): one level down is scale(0.96).
   await expect.poll(() => scaleOf(outer)).toBeCloseTo(0.96, 3);
 
   await page.keyboard.press('Escape'); // closes the inner dialog only

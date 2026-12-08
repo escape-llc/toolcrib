@@ -1,5 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
-import { fieldStep, spaceTokens, SIZE5_STEPS, type Size5, type SizeNone } from '../../theme/scale';
+import { fieldStep, resolveSize, spaceTokens, SIZE3_STEPS, SIZE5_STEPS, type Size3, type Size5, type SizeNone } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -10,7 +10,7 @@ declare module '../../theme/sliceStateMap' {
 /** @barrelExport */
 export type DrawerWidth = 'sm' | 'md' | 'lg' | '25vw' | '33vw' | '50vw' | '75vw' | 'full';
 export type DrawerPosition = 'right' | 'left' | 'top' | 'bottom';
-export type DrawerBackdrop = 'none' | 'subtle' | 'heavy';
+export type DrawerBackdrop = Size3 | SizeNone;
 export type DrawerHeaderMargin = Size5 | SizeNone;
 
 export interface DrawerSliceState {
@@ -34,7 +34,7 @@ export interface DrawerCSSVariables extends Record<string, string> {
 export const defaultDrawerState: DrawerSliceState = {
   width: 'md',
   position: 'right',
-  backdropBlur: 'subtle',
+  backdropBlur: 'md',
   headerMargin: 'none',
   detached: false,
 };
@@ -50,14 +50,9 @@ const widthMap: Record<DrawerWidth, string> = {
   full: '100vw',
 };
 
-const blurMap: Record<DrawerBackdrop, string> = {
-  none: '0rem',
-  subtle: '0.125rem',
-  heavy: '0.5rem',
-};
-
 export function getDrawerVariables(state: DrawerSliceState = defaultDrawerState): DrawerCSSVariables {
-  const { width, backdropBlur } = state;
+  const { width } = state;
+  const blur = fieldStep(state.backdropBlur, SIZE3_STEPS, 'md', { none: true });
   const detached = state.detached === true;
   const step = fieldStep(state.headerMargin, SIZE5_STEPS, 'none', { none: true });
   // A detached header always floats inset: an unset margin falls back to `md`.
@@ -69,7 +64,7 @@ export function getDrawerVariables(state: DrawerSliceState = defaultDrawerState)
     '--ai-drawer-width': widthMap[width] || widthMap.md,
     '--ai-drawer-duration': 'var(--ai-transition-duration-normal, 250ms)',
     '--ai-drawer-easing': 'var(--ai-transition-easing, cubic-bezier(0.4, 0, 0.2, 1))',
-    '--ai-drawer-backdrop-blur': blurMap[backdropBlur] || blurMap.subtle,
+    '--ai-drawer-backdrop-blur': resolveSize('blur', blur, 0.25),
     '--ai-drawer-header-margin': margin,
     '--ai-drawer-header-border-radius': detached ? 'var(--ai-radius-md)' : '0',
   };

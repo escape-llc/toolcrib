@@ -114,20 +114,18 @@ describe('ruling 6: each field\'s Theme Editor control offers exactly its ladder
 });
 
 describe('ruling 3 + 4: ThemeProvider paints the slice output and falls back for unknown values', () => {
-  it('each field at each valid value paints exactly the slice variables on :root', () => {
-    for (const f of FIELDS) {
-      for (const v of validValues(f)) {
-        const { unmount } = render(
-          <ThemeProvider initialSliceStates={{ [f.slice]: { [f.key]: v } } as never}><div>x</div></ThemeProvider>,
-        );
-        const want = varsFor(f, v);
-        for (const name of Object.keys(f.old)) {
-          expect(rootVar(name), `${f.slice}.${f.key}=${v} ${name}`).toBe(want[name]);
-          expect(rootVar(name), `${f.slice}.${f.key}=${v} ${name} is not a rem literal`).not.toMatch(REM_LITERAL);
-        }
-        unmount();
-        document.documentElement.removeAttribute('style');
+  it.each(FIELDS.map((f) => [`${f.slice}.${f.key}`, f] as const))('%s at each valid value paints exactly the slice variables on :root', (_label, f) => {
+    for (const v of validValues(f)) {
+      const { unmount } = render(
+        <ThemeProvider initialSliceStates={{ [f.slice]: { [f.key]: v } } as never}><div>x</div></ThemeProvider>,
+      );
+      const want = varsFor(f, v);
+      for (const name of Object.keys(f.old)) {
+        expect(rootVar(name), `${f.slice}.${f.key}=${v} ${name}`).toBe(want[name]);
+        expect(rootVar(name), `${f.slice}.${f.key}=${v} ${name} is not a rem literal`).not.toMatch(REM_LITERAL);
       }
+      unmount();
+      document.documentElement.removeAttribute('style');
     }
   });
 
@@ -184,15 +182,13 @@ describe('ruling 7: SSR output (LAWS.md T33)', () => {
     }
   });
 
-  it('server and client agree on every field variable at every valid value', () => {
-    for (const f of FIELDS) {
-      for (const v of validValues(f)) {
-        const server = parseRootVars(computeServerThemeCSS({}, { [f.slice]: { [f.key]: v } } as never).rootVariablesCSS);
-        const { unmount } = render(<ThemeProvider initialSliceStates={{ [f.slice]: { [f.key]: v } } as never}><div>x</div></ThemeProvider>);
-        for (const name of Object.keys(f.old)) expect(rootVar(name), `${f.slice}.${f.key}=${v} ${name}`).toBe(server[name]);
-        unmount();
-        document.documentElement.removeAttribute('style');
-      }
+  it.each(FIELDS.map((f) => [`${f.slice}.${f.key}`, f] as const))('%s: server and client agree on every field variable at every valid value', (_label, f) => {
+    for (const v of validValues(f)) {
+      const server = parseRootVars(computeServerThemeCSS({}, { [f.slice]: { [f.key]: v } } as never).rootVariablesCSS);
+      const { unmount } = render(<ThemeProvider initialSliceStates={{ [f.slice]: { [f.key]: v } } as never}><div>x</div></ThemeProvider>);
+      for (const name of Object.keys(f.old)) expect(rootVar(name), `${f.slice}.${f.key}=${v} ${name}`).toBe(server[name]);
+      unmount();
+      document.documentElement.removeAttribute('style');
     }
   });
 

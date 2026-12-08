@@ -273,7 +273,7 @@ const ToastView: React.FC<{ toast: BaseToastObject; anchor: ToastAnchor; stackOf
         color: 'var(--ai-text-primary, #111827)',
         border: `0.0625rem solid ${soft.border}`,
         borderLeft: `var(--ai-toast-accent-width, 0.3125rem) solid ${outline.color}`,
-        boxShadow: 'var(--ai-toast-shadow, 0 0.625rem 0.9375rem -0.1875rem rgba(0,0,0,0.12), 0 0.25rem 0.375rem -0.125rem rgba(0,0,0,0.06))',
+        boxShadow: 'var(--ai-toast-shadow)',
         minWidth: '17.5rem',
         maxWidth: '26.25rem',
         outline: 'none',

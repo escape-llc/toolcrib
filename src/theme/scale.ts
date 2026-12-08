@@ -104,6 +104,35 @@ export function sizeTokens(domain: ScaleDomain, step: Size5 | SizeNone, factors:
   return factors.map((f) => resolveSize(domain, step, f)).join(' ');
 }
 
+/**
+ * A box-shadow of black layers `[y, blur, spread, alpha]`: offsets and sizes are
+ * factors of the blur unit, each alpha a factor of the alpha unit (clamped to 1).
+ * `'none'` is the bare word `none`.
+ */
+export function shadowValue(
+  step: Size5 | SizeNone,
+  layers: ReadonlyArray<readonly [y: number, blur: number, spread: number, alpha: number]>,
+): string {
+  if (step === 'none') return 'none';
+  return layers
+    .map(([y, blur, spread, alpha]) =>
+      `0 ${resolveSize('blur', step, y)} ${resolveSize('blur', step, blur)} ${resolveSize('blur', step, spread)} rgba(0, 0, 0, ${resolveSize('alpha', step, alpha)})`,
+    )
+    .join(', ');
+}
+
+/**
+ * A plain number on the alpha unit (no `--ai-scale`, no clamp): `offset` plus
+ * the step-scaled part, e.g. a brightness `1 + ...` or a recede amount. `'none'`
+ * is a bare `0`.
+ */
+export function unitlessValue(step: Size5 | SizeNone, factor: number, offset = 0): string {
+  if (step === 'none') return '0';
+  const s = (SIZE5_STEPS as readonly string[]).includes(step) ? step : 'md';
+  const part = `var(--ai-unit-alpha) * var(--ai-scale-${s}) * ${factor}`;
+  return offset === 0 ? `calc(${part})` : `calc(${offset} + ${part})`;
+}
+
 /** The CSS custom properties for a given scale (default scale when missing or invalid). */
 export function scaleVariables(scale?: number): Record<string, string> {
   const valid = typeof scale === 'number' && Number.isFinite(scale) && scale > 0;

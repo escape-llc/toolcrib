@@ -149,7 +149,7 @@ export const Drawer: React.FC<DrawerProps> = ({
               ...VIEWPORT_EDGES,
               zIndex,
               background: 'rgba(0, 0, 0, 0.4)',
-              backdropFilter: 'blur(var(--ai-drawer-backdrop-blur, 0.125rem))',
+              backdropFilter: 'blur(var(--ai-drawer-backdrop-blur))',
             }}
           />
           <BaseDialog.Popup

@@ -1,4 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
+import { fieldStep, resolveSize, shadowValue, unitlessValue, SIZE3_STEPS, type Size3, type SizeNone } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -8,8 +9,8 @@ declare module '../../theme/sliceStateMap' {
 
 /** @barrelExport */
 export type ChartGridStyle = 'visible' | 'hidden';
-export type ChartTooltipShadow = 'subtle' | 'elevated';
-export type ChartHoverEmphasis = 'subtle' | 'bold';
+export type ChartTooltipShadow = Size3 | SizeNone;
+export type ChartHoverEmphasis = Size3;
 
 export interface ChartSliceState {
   gridStyle: ChartGridStyle;
@@ -26,31 +27,18 @@ export interface ChartCSSVariables extends Record<string, string> {
 
 export const defaultChartState: ChartSliceState = {
   gridStyle: 'visible',
-  tooltipShadow: 'subtle',
-  hoverEmphasis: 'subtle',
-};
-
-const tooltipShadowMap: Record<ChartTooltipShadow, string> = {
-  subtle: '0 0.25rem 0.75rem -0.125rem rgba(0, 0, 0, 0.15)',
-  elevated: '0 0.75rem 1.5rem -0.25rem rgba(0, 0, 0, 0.28)',
-};
-
-const hoverBrightnessMap: Record<ChartHoverEmphasis, string> = {
-  subtle: '1.1',
-  bold: '1.2',
-};
-
-const hoverRingWidthMap: Record<ChartHoverEmphasis, string> = {
-  subtle: '0.125rem',
-  bold: '0.1875rem',
+  tooltipShadow: 'md',
+  hoverEmphasis: 'md',
 };
 
 export function getChartVariables(state: ChartSliceState = defaultChartState): ChartCSSVariables {
+  const shadow = fieldStep(state.tooltipShadow, SIZE3_STEPS, 'md', { none: true });
+  const emphasis = fieldStep(state.hoverEmphasis, SIZE3_STEPS, 'md');
   return {
     '--ai-chart-grid-opacity': state.gridStyle === 'hidden' ? '0' : '1',
-    '--ai-chart-tooltip-shadow': tooltipShadowMap[state.tooltipShadow] || tooltipShadowMap.subtle,
-    '--ai-chart-hover-brightness': hoverBrightnessMap[state.hoverEmphasis] || hoverBrightnessMap.subtle,
-    '--ai-chart-hover-ring-width': hoverRingWidthMap[state.hoverEmphasis] || hoverRingWidthMap.subtle,
+    '--ai-chart-tooltip-shadow': shadowValue(shadow, [[0.5, 1.5, -0.25, 0.3]]),
+    '--ai-chart-hover-brightness': unitlessValue(emphasis, 0.2, 1),
+    '--ai-chart-hover-ring-width': resolveSize('blur', emphasis, 0.25),
   };
 }
 

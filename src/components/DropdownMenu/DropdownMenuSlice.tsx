@@ -1,5 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
-import { fieldStep, spaceTokens, SIZE3_STEPS, type Size3 } from '../../theme/scale';
+import { fieldStep, shadowValue, spaceTokens, SIZE3_STEPS, type Size3, type SizeNone } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -8,7 +8,7 @@ declare module '../../theme/sliceStateMap' {
 }
 
 /** @barrelExport */
-export type DropdownMenuShadowDepth = 'subtle' | 'elevated';
+export type DropdownMenuShadowDepth = Size3 | SizeNone;
 export type DropdownMenuItemDensity = Size3;
 
 export interface DropdownMenuSliceState {
@@ -22,18 +22,13 @@ export interface DropdownMenuCSSVariables extends Record<string, string> {
 }
 
 export const defaultDropdownMenuState: DropdownMenuSliceState = {
-  shadowDepth: 'subtle',
+  shadowDepth: 'md',
   itemDensity: 'md',
-};
-
-const shadowMap: Record<DropdownMenuShadowDepth, string> = {
-  subtle: '0 0.625rem 1.5625rem -0.3125rem rgba(0,0,0,0.15)',
-  elevated: '0 1.25rem 2.5rem -0.5rem rgba(0,0,0,0.28)',
 };
 
 export function getDropdownMenuVariables(state: DropdownMenuSliceState = defaultDropdownMenuState): DropdownMenuCSSVariables {
   return {
-    '--ai-dropdownmenu-shadow': shadowMap[state.shadowDepth] || shadowMap.subtle,
+    '--ai-dropdownmenu-shadow': shadowValue(fieldStep(state.shadowDepth, SIZE3_STEPS, 'md', { none: true }), [[1.25, 3.125, -0.625, 0.3]]),
     '--ai-dropdownmenu-item-padding': spaceTokens(fieldStep(state.itemDensity, SIZE3_STEPS, 'md'), [0.875, 1.5]),
   };
 }

@@ -1,4 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
+import { fieldStep, resolveSize, SIZE3_STEPS, type Size3, type SizeNone } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -8,8 +9,8 @@ declare module '../../theme/sliceStateMap' {
 
 /** Same shape as ModalSlice — AlertDialog is structurally the same overlay, kept as its own slice per the one-slice-per-component convention rather than sharing Modal's. */
 /** @barrelExport */
-export type AlertDialogBackdropBlur = 'none' | 'subtle' | 'heavy';
-export type AlertDialogOverlayDarkness = 'light' | 'normal' | 'dark';
+export type AlertDialogBackdropBlur = Size3 | SizeNone;
+export type AlertDialogOverlayDarkness = Size3;
 
 export interface AlertDialogSliceState {
   backdropBlur: AlertDialogBackdropBlur;
@@ -22,26 +23,16 @@ export interface AlertDialogCSSVariables extends Record<string, string> {
 }
 
 export const defaultAlertDialogState: AlertDialogSliceState = {
-  backdropBlur: 'subtle',
-  overlayDarkness: 'normal',
-};
-
-const blurMap: Record<AlertDialogBackdropBlur, string> = {
-  none: '0rem',
-  subtle: '0.1875rem',
-  heavy: '0.5rem',
-};
-
-const overlayMap: Record<AlertDialogOverlayDarkness, string> = {
-  light: 'rgba(0, 0, 0, 0.3)',
-  normal: 'rgba(0, 0, 0, 0.5)',
-  dark: 'rgba(0, 0, 0, 0.7)',
+  backdropBlur: 'md',
+  overlayDarkness: 'md',
 };
 
 export function getAlertDialogVariables(state: AlertDialogSliceState = defaultAlertDialogState): AlertDialogCSSVariables {
+  const blur = fieldStep(state.backdropBlur, SIZE3_STEPS, 'md', { none: true });
+  const dark = fieldStep(state.overlayDarkness, SIZE3_STEPS, 'md');
   return {
-    '--ai-alertdialog-backdrop-blur': blurMap[state.backdropBlur] || blurMap.subtle,
-    '--ai-alertdialog-overlay-bg': overlayMap[state.overlayDarkness] || overlayMap.normal,
+    '--ai-alertdialog-backdrop-blur': resolveSize('blur', blur, 0.375),
+    '--ai-alertdialog-overlay-bg': `rgba(0, 0, 0, ${resolveSize('alpha', dark, 1)})`,
   };
 }
 
