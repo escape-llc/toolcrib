@@ -164,7 +164,7 @@ const PopupRoot: React.FC<PopupProps> = ({
               className="ai-focus-ring ai-popup-content"
               style={{
                 background: 'var(--ai-bg-surface, #ffffff)',
-                border: 'var(--ai-popup-border, 0.0625rem solid var(--ai-border, #e5e7eb))',
+                border: 'var(--ai-popup-border)',
                 boxShadow: 'var(--ai-popup-shadow)',
                 padding: 'var(--ai-padding-lg, 0.75rem)',
                 minWidth: '11.25rem',
