@@ -215,7 +215,7 @@ export const CheckboxGroup: React.FC<CheckboxGroupProps> = ({
               <span
                 id={helperId}
                 style={{
-                  fontSize: 'var(--ai-text-size-xs, 0.75rem)',
+                  fontSize: 'var(--ai-text-size-xs)',
                   color: 'var(--ai-text-secondary, #6b7280)',
                   marginTop: '0.125rem',
                   // Aligns under the label text: box width + the label's gap.

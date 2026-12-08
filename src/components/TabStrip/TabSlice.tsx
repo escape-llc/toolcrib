@@ -41,9 +41,9 @@ export const defaultTabState: TabSliceState = {
 };
 
 const fontSizeMap: Record<TabSize, string> = {
-  sm: '0.75rem',
-  md: '0.875rem',
-  lg: '1rem',
+  sm: 'var(--ai-font-size-xs)',
+  md: 'var(--ai-font-size-md)',
+  lg: 'var(--ai-font-size-lg)',
 };
 
 export function getTabVariables(state: TabSliceState = defaultTabState): TabCSSVariables {

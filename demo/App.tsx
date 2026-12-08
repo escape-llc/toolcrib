@@ -111,6 +111,7 @@ import {
   ScaleLegend,
   useAdaptiveSize,
   SPLITTER_HANDLE_SIZE_REM,
+  fontDegrees,
   RouterAdapterProvider,
   useRouterBridge,
   type RouterAdapter,
@@ -3046,6 +3047,23 @@ export const App: React.FC = () => {
             </Card>
           </StyleDomainProvider>
         </Grid>
+      ),
+    },
+    {
+      id: 'font-size',
+      title: 'Font size ladder',
+      summary: <>One master font size drives a five-step ladder (<code>--ai-font-size-xs</code> to <code>-xl</code>); the Text ramp and the control sizes are read from it. Every row below comes from <code>fontDegrees</code> at the current master font size.</>,
+      parts: ['FONT_RATIOS', 'fontSizeVariables', 'fontDegrees', 'masterFontSize'],
+      demo: (
+        <VStack gap="sm">
+          {fontDegrees(typographyState.masterFontSize).map((row) => (
+            <div key={row.name} style={{ display: 'flex', gap: 'var(--ai-space-md)', alignItems: 'baseline' }}>
+              <code>{row.name}</code>
+              <strong>{row.px}</strong>
+              <span style={{ fontSize: `var(${row.name})` }}>{row.sample}</span>
+            </div>
+          ))}
+        </VStack>
       ),
     },
     {

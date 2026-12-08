@@ -42,6 +42,58 @@ export const STEP_MULTIPLIERS: Record<Size5, number> = {
   xl: 2,
 };
 
+/**
+ * The font ladder: each step's font size as a fraction of the master font size
+ * (px). The ONLY table holding these numerals; `--ai-scale` does not scale fonts.
+ */
+export const FONT_RATIOS: Record<Size5, number> = {
+  xs: 0.75,
+  sm: 0.8125,
+  md: 0.875,
+  lg: 1,
+  xl: 1.125,
+};
+
+/** `master x ratio` as a plain px length: at most 4 decimals, trailing zeros trimmed. */
+function fontPx(master: number, ratio: number): string {
+  return `${Number((master * ratio).toFixed(4))}px`;
+}
+
+/** `--ai-font-size-<step>` for a master font size in px, as plain px strings. */
+export function fontSizeVariables(master: number): Record<string, string> {
+  const vars: Record<string, string> = {};
+  for (const [step, ratio] of Object.entries(FONT_RATIOS)) vars[`--ai-font-size-${step}`] = fontPx(master, ratio);
+  return vars;
+}
+
+/** One row of the font-size listing: a ladder step, a Text size or a control size. */
+export interface FontDegree {
+  group: 'Ladder' | 'Text' | 'Control';
+  name: string;
+  px: string;
+  sample: string;
+}
+
+/**
+ * Every font size the theme emits for a master font size, read live from
+ * `FONT_RATIOS`: the ladder steps, the Text sizes (default text scale) and the
+ * control sizes (`sm`/`md`/`lg` are ladder `xs`/`md`/`lg`).
+ */
+export function fontDegrees(master: number): FontDegree[] {
+  const rows: FontDegree[] = [];
+  for (const [step, ratio] of Object.entries(FONT_RATIOS)) {
+    rows.push({ group: 'Ladder', name: `--ai-font-size-${step}`, px: fontPx(master, ratio), sample: `Ladder ${step}` });
+  }
+  for (const [step, ratio] of Object.entries(FONT_RATIOS)) {
+    rows.push({ group: 'Text', name: `--ai-text-size-${step}`, px: fontPx(master, ratio), sample: `Text ${step}` });
+  }
+  const control: Record<Size3, Size5> = { sm: 'xs', md: 'md', lg: 'lg' };
+  for (const [size, step] of Object.entries(control)) {
+    rows.push({ group: 'Control', name: `--ai-control-font-size-${size}`, px: fontPx(master, FONT_RATIOS[step]), sample: `Control ${size}` });
+  }
+  return rows;
+}
+
 export const SCALE_DOMAINS = ['space', 'control', 'thickness', 'blur', 'alpha', 'radius'] as const;
 export type ScaleDomain = (typeof SCALE_DOMAINS)[number];
 
@@ -181,7 +233,7 @@ export function scaleVariables(scale?: number): Record<string, string> {
  * emission: the single fallback, so no component writes `var(--x, literal)`.
  */
 export function scaleInitialValuesCSS(): string {
-  const vars = scaleVariables();
+  const vars = { ...scaleVariables(), ...fontSizeVariables(defaultParameters.masterFontSize) };
   return Object.entries(vars)
     .map(([name, value]) => {
       const numeric =
