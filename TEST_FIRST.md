@@ -11,12 +11,44 @@ Goal: no self-affirming tests. A test proves something only if its expected answ
 - **Implementer**: a different subagent that makes those tests pass **without editing them**.
 - **Third agent**: a fresh, read-only subagent used to advise on disputes (below).
 
-## Sequence for new work
-1. Settle the proposal (a doc of what will be built, normally the GitHub issue), with owner rulings for anything that is a design choice.
-2. Test author writes tests from the proposal alone and **shows they fail for the right reason** (the missing behaviour, not a setup error). It reports each test with the source of its expected value, and any API choices it had to make (names, fields, signatures). Designing the API in tests is fine.
-3. Arbiter reviews the tests: are the expected values from outside the code? Are the API choices acceptable? Resolve ambiguities the test author flagged *before* the implementer starts, and put the resolution in the implementer's brief.
-4. Implementer makes them pass without editing any test (including helpers and fixtures). If it thinks a test is wrong, it stops and reports its **proof**.
-5. Arbiter merges after the full checks, then moves the proposal text into the as-built doc. In this repo the full checks are `npx tsc`, `npm run lint`, `npm test`, `cd cli && npm test` when `cli/` is touched, `cd mcp && npm test` when `mcp/` is touched, the `check-*` generators (`node scripts/build-engine.js check --all`), and the Playwright e2e suite.
+## Tier (tick one at step 0)
+
+- [ ] **F, formulaic:** the contract states exact values or formulas, the code is small and regular, and no real-browser or parser behaviour decides correctness.
+- [ ] **U, uncertain:** values left open, behaviour depends on a real browser, a parser or the file system, or an earlier change in this area was wrong.
+
+The tier switches step 5b on or off. The arbiter may change it, with a reason in the issue. (Why two tiers: a measured comparison of independent, conventional and gap-filled suites found the methods converge on tight formulaic contracts and diverge on parsing and browser behaviour.)
+
+## Sequence for new work (checklist)
+
+Each step names its actor and the gate that lets you leave it. Leave a progress comment on the issue after every step (what was done, where the artifact is), so a resumed or replaced agent knows where things stand.
+
+0. **Contract and laws** (arbiter). Write it as the issue: fields, exact defaults, fallbacks, out-of-scope rulings, tier, with owner rulings for anything that is a design choice. Then consult `LAWS.md`: read the section for each area the change touches, and search the register for every file, function and exported name the change affects. List the applicable laws in the issue by ID (`Laws: T03, C10`). For each, say whether the change preserves it, narrows it or changes it; a changed law needs an owner ruling and a register edit. Also list any new law the change introduces (a mathematical object, an invariant, a standard it must follow). If no law applies, say "Laws: none apply" and name the sections checked. *Gate:* every checkable claim verified against current source; every design choice has a ruling; the `Laws:` line is present.
+1. **Author the tests** (test author). From the contract and exported interfaces only; never open the implementation. First, independently re-read the `LAWS.md` sections for the touched areas and report any applicable law the arbiter's list missed. Write a law-style test (property or exhaustive, never only examples) for every listed law, and cite its ID in the test name or header. **Show each test fails for the right reason** (the missing behaviour, not a setup error). Report the source of each expected value, any API choices (names, fields, signatures; designing the API in tests is fine), any suspected contract error, and any listed law that cannot be tested as a law (and why). *Gate:* committed and pushed; helpers throw on an empty parse (no vacuous pass); every listed law has a test citing its ID.
+2. **Review the tests** (arbiter). Are the expected values from outside the code? Are the API choices acceptable? Rule on every flag, including laws the author added or could not test, and confirm every ID on the `Laws:` line is cited by a test. *Gate:* each flag has a recorded ruling, included in the implementer's brief.
+3. **Implement** (implementer). Make the tests pass without editing any test, helper or fixture. If it thinks a test is wrong, it stops and reports its **proof**. List every guess, and every existing test that now fails. *Gate:* new tests pass; `tsc`, lint and the generators are clean.
+4. **Update existing tests** (test role). Update stale tests, e2e and demo, with expected values computed from formulas, not copied from output; fix defects in the new tests. A browser-visible change is measured in a real browser before a test is changed. *Gate:* full suite passes twice with zero failures and zero unhandled errors.
+5. **Verify** (arbiter, own runs, quiet machine). Pull; `npx tsc`; `npm run lint`; `node scripts/build-engine.js check --all`; `cd cli && npm test` when `cli/` is touched; `cd mcp && npm test` when `mcp/` is touched; the full suite; the Playwright e2e suite; two mutation proofs (break the code in two places, confirm the tests fail, restore). An agent's reported numbers are not evidence until reproduced. *Gate:* all green; both proofs fail the tests; the restored tree passes.
+   - 5b. **Gap-fill** (tier U; optional on F). Run mutation testing on the changed files. A tests-only agent may only add tests: it kills each survivor, or labels it equivalent or out-of-contract. Tests that pin current output go in `*.pinned.test.*` files and fail with the prefix "pinned behaviour: confirm the change was intended"; values are evaluated inside each `it` (a value computed at file scope is not attributed to the test by per-test coverage). *Gate:* every survivor classified, and the arbiter has audited the equivalent labels. The score is reported, not gated.
+6. **CI** (arbiter). Open the PR (`Closes #N`). *Gate:* required checks green on the final head. Read a red check; root-cause timeouts and flakes instead of retrying or raising a limit.
+7. **Review** (arbiter). Read the automated review. Verify each finding against source; fix confirmed ones (back to 3 or 4); answer false ones with a tagged resolution reply. *Gate:* every finding resolved on the thread.
+8. **Merge** (arbiter). Merge, remove the worktree and branch, close the issue, move the proposal text into the as-built doc. In the same PR, update `LAWS.md`: set the Coverage column for every law the change tested, add the new laws from step 0 (with their source outside the code), and open a backlog entry for any law covered only by example. *Gate for merging:* the register edit is in the PR; a law whose coverage changed without a register edit blocks the merge.
+
+### Loops (where to return to)
+
+- **Contract defect or ambiguity** (raised at 1, 2 or 3): the arbiter rules (the owner for design choices), amends the issue, and returns to the step that raised it. Neither side resolves it alone.
+- **Disputed test** (raised at 3 or 4): see "Disputes are settled on proof" below. Return to the step that raised it.
+- **Suspended** (owner instruction or a rate limit): note the step and any uncommitted work in the issue. Resume at the same step, and treat work from before the suspension as unreviewed.
+
+### Standing rules
+
+1. One agent per working tree; agents commit only their own paths; no stash across worktrees.
+2. The implementer never edits a test; the test role never edits source.
+3. A failing check is root-caused: read the log, name the cause, fix the cause.
+4. Every step leaves an artifact (a commit, a report, or a recorded ruling). A step with no artifact has not been completed.
+
+### Pinned tests
+
+A pinned test records what the code does today rather than what a contract demands. They are wanted: they catch regressions of behaviour that is currently right. They are labelled, not pre-verified, and a wrong pinned value is corrected like any other test when other work refutes it.
 
 ## Existing code
 Gets tests from a non-author, written from the as-built doc and the exported interface, never the implementation. A failing test there is a finding: keep it failing, report the counterexample, and fix the code (or the doc) through the normal flow.
