@@ -60,18 +60,18 @@ describe('Text', () => {
   });
 
   it('applies a per-instance scale override as sparse size variables', () => {
-    render(<Text data-testid="t" size="md" overrides={{ scale: 'large' }}>x</Text>);
+    render(<Text data-testid="t" size="md" overrides={{ scale: 'lg' }}>x</Text>);
     const el = screen.getByTestId('t');
-    expect(el.style.getPropertyValue('--ai-text-size-md')).toBe(getTextVariables({ scale: 'large' })['--ai-text-size-md']);
+    expect(el.style.getPropertyValue('--ai-text-size-md')).toBe(getTextVariables({ scale: 'lg' })['--ai-text-size-md']);
     expect(el.style.getPropertyValue('--ai-font-family-mono')).toBe('');
   });
 
   it('scales the whole ramp together', () => {
-    const normal = getTextVariables({ scale: 'normal' });
-    const large = getTextVariables({ scale: 'large' });
-    expect(normal['--ai-text-size-lg']).toBe('1rem');
-    expect(large['--ai-text-size-lg']).toBe('1.125rem');
-    expect(getTextVariables({ scale: 'compact' })['--ai-text-size-lg']).toBe('0.9rem');
+    // md is the old normal ramp; sm is the old compact (0.9x) and lg the old large (1.125x) ramp (#1210)
+    const rem = (v: string) => parseFloat(v);
+    expect(rem(getTextVariables({ scale: 'md' })['--ai-text-size-lg'])).toBeCloseTo(1, 9);
+    expect(rem(getTextVariables({ scale: 'lg' })['--ai-text-size-lg'])).toBeCloseTo(1.125, 9);
+    expect(rem(getTextVariables({ scale: 'sm' })['--ai-text-size-lg'])).toBeCloseTo(0.9, 9);
   });
 
   // Compile-time contract: tsc fails this file if any of these becomes legal.

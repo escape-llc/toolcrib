@@ -1,4 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
+import { fieldStep, sizeTokens, SIZE3_STEPS, type Size3 } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -7,7 +8,7 @@ declare module '../../theme/sliceStateMap' {
 }
 
 /** @barrelExport */
-export type StepperSize = 'sm' | 'md' | 'lg';
+export type StepperSize = Size3;
 
 export type StepperTransition = 'slide' | 'fade' | 'none';
 
@@ -38,18 +39,15 @@ const transitionMap: Record<StepperTransition, { forward: string; backward: stri
   none: { forward: 'none', backward: 'none' },
 };
 
-const sizeMap: Record<StepperSize, { indicator: string; font: string }> = {
-  sm: { indicator: '1.5rem', font: '0.75rem' },
-  md: { indicator: '1.875rem', font: '0.875rem' },
-  lg: { indicator: '2.25rem', font: '1rem' },
-};
+// Font sizes are typography-owned, so they stay per-step values, not box sizes.
+const fontMap: Record<StepperSize, string> = { sm: '0.75rem', md: '0.875rem', lg: '1rem' };
 
 export function getStepperVariables(state: StepperSliceState = defaultStepperState): StepperCSSVariables {
-  const values = sizeMap[state.size] || sizeMap.md;
+  const step = fieldStep(state.size, SIZE3_STEPS, 'md') as StepperSize;
   const transition = transitionMap[state.stepTransition] ?? transitionMap.slide;
   return {
-    '--ai-stepper-indicator-size': values.indicator,
-    '--ai-stepper-font-size': values.font,
+    '--ai-stepper-indicator-size': sizeTokens('control', step, [0.9375]),
+    '--ai-stepper-font-size': fontMap[step],
     '--ai-stepper-enter-forward': transition.forward,
     '--ai-stepper-enter-backward': transition.backward,
   };

@@ -187,7 +187,7 @@ const ToolbarButton = /* @__PURE__ */ React.forwardRef<HTMLButtonElement, Button
  */
 const ToolbarSeparator: React.FC<ToolbarSeparatorProps> = props => {
   const orientation = useContext(ToolbarOrientationContext);
-  const thickness = 'var(--ai-separator-thickness, 0.0625rem)';
+  const thickness = 'var(--ai-separator-thickness)';
   return (
     <BaseToolbar.Separator
       {...pickDataAttributes(props)}

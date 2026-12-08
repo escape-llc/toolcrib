@@ -205,8 +205,8 @@ export const Carousel: React.FC<CarouselProps> = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            width: 'var(--ai-carousel-arrow-size, 2.75rem)',
-            height: 'var(--ai-carousel-arrow-size, 2.75rem)',
+            width: 'var(--ai-carousel-arrow-size)',
+            height: 'var(--ai-carousel-arrow-size)',
             borderRadius: '50%',
             background: 'var(--ai-bg-surface, #ffffff)',
             border: '0.0625rem solid var(--ai-border, #d1d5db)',
@@ -228,7 +228,7 @@ export const Carousel: React.FC<CarouselProps> = ({
         <VisuallyHidden>{strings.currentSlide(selectedIndex + 1, slides.length)}</VisuallyHidden>
       </div>
       <div ref={emblaRef} style={{ overflow: 'hidden', width: '100%' }}>
-        <div style={{ display: 'flex', gap: 'var(--ai-carousel-slide-gap, 1rem)' }}>
+        <div style={{ display: 'flex', gap: 'var(--ai-carousel-slide-gap)' }}>
           {slides.map((slide, slideIndex) => {
             const offscreen = slideIndex !== selectedIndex;
             return (
@@ -283,8 +283,8 @@ export const Carousel: React.FC<CarouselProps> = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            width: 'var(--ai-carousel-arrow-size, 2.75rem)',
-            height: 'var(--ai-carousel-arrow-size, 2.75rem)',
+            width: 'var(--ai-carousel-arrow-size)',
+            height: 'var(--ai-carousel-arrow-size)',
             borderRadius: '50%',
             background: 'var(--ai-bg-surface, #ffffff)',
             border: '0.0625rem solid var(--ai-border, #d1d5db)',
@@ -313,8 +313,8 @@ export const Carousel: React.FC<CarouselProps> = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            width: 'var(--ai-carousel-arrow-size, 2.75rem)',
-            height: 'var(--ai-carousel-arrow-size, 2.75rem)',
+            width: 'var(--ai-carousel-arrow-size)',
+            height: 'var(--ai-carousel-arrow-size)',
             borderRadius: '50%',
             background: 'var(--ai-bg-surface, #ffffff)',
             border: '0.0625rem solid var(--ai-border, #d1d5db)',
@@ -356,8 +356,8 @@ export const Carousel: React.FC<CarouselProps> = ({
               onKeyDown={event => onDotKeyDown(event, index)}
               className="ai-btn ai-focus-ring"
               style={{
-                width: 'var(--ai-carousel-dot-size, 0.5rem)',
-                height: 'var(--ai-carousel-dot-size, 0.5rem)',
+                width: 'var(--ai-carousel-dot-size)',
+                height: 'var(--ai-carousel-dot-size)',
                 padding: 0,
                 borderRadius: '50%',
                 border: 'none',

@@ -1,4 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
+import { fieldStep, sizeTokens, SIZE3_STEPS, type Size3 } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -8,7 +9,7 @@ declare module '../../theme/sliceStateMap' {
 
 /** @barrelExport */
 export type TabVariant = 'pills' | 'underline' | 'cards' | 'segment';
-export type TabSize = 'sm' | 'md' | 'lg';
+export type TabSize = Size3;
 export type TabPanelTransition = 'fade' | 'scale-fade' | 'none';
 
 export interface TabSliceState {
@@ -36,12 +37,6 @@ export const defaultTabState: TabSliceState = {
   panelTransition: 'fade',
 };
 
-const paddingMap: Record<TabSize, string> = {
-  sm: '0.25rem 0.625rem',
-  md: '0.5rem 0.875rem',
-  lg: '0.625rem 1.25rem',
-};
-
 const fontSizeMap: Record<TabSize, string> = {
   sm: '0.75rem',
   md: '0.875rem',
@@ -51,8 +46,9 @@ const fontSizeMap: Record<TabSize, string> = {
 export function getTabVariables(state: TabSliceState = defaultTabState): TabCSSVariables {
   const { variant, size, activeSubtheme, panelTransition } = state;
 
-  const padding = paddingMap[size] || paddingMap.md;
-  const fontSize = fontSizeMap[size] || fontSizeMap.md;
+  const step = fieldStep(size, SIZE3_STEPS, 'md') as TabSize;
+  const padding = sizeTokens('control', step, [0.25, 0.4375]);
+  const fontSize = fontSizeMap[step];
 
   let activeColor = 'var(--ai-color-primary, #3b82f6)';
   if (activeSubtheme === 'secondary') activeColor = 'var(--ai-color-secondary, #64748b)';

@@ -1,4 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
+import { fieldStep, sizeTokens, SIZE3_STEPS, type Size3 } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -7,7 +8,7 @@ declare module '../../theme/sliceStateMap' {
 }
 
 /** @barrelExport */
-export type DatePickerCellSize = 'sm' | 'md' | 'lg';
+export type DatePickerCellSize = Size3;
 
 export interface DatePickerSliceState {
   cellSize: DatePickerCellSize;
@@ -22,17 +23,11 @@ export const defaultDatePickerState: DatePickerSliceState = {
   cellSize: 'md',
 };
 
-const cellSizeMap: Record<DatePickerCellSize, { cell: string; padding: string }> = {
-  sm: { cell: '1.75rem', padding: '0.5rem' },
-  md: { cell: '2.25rem', padding: '0.75rem' },
-  lg: { cell: '2.75rem', padding: '1rem' },
-};
-
 export function getDatePickerVariables(state: DatePickerSliceState = defaultDatePickerState): DatePickerCSSVariables {
-  const values = cellSizeMap[state.cellSize] || cellSizeMap.md;
+  const step = fieldStep(state.cellSize, SIZE3_STEPS, 'md');
   return {
-    '--ai-datepicker-cell-size': values.cell,
-    '--ai-datepicker-popover-padding': values.padding,
+    '--ai-datepicker-cell-size': sizeTokens('control', step, [1.125]),
+    '--ai-datepicker-popover-padding': sizeTokens('control', step, [0.375]),
   };
 }
 

@@ -32,7 +32,7 @@ export const Separator: React.FC<SeparatorProps> = ({
   ...rest
 }) => {
   const separatorVars = getSparseVariables(SeparatorThemeSlice, overrides ?? {});
-  const thickness = 'var(--ai-separator-thickness, 0.0625rem)';
+  const thickness = 'var(--ai-separator-thickness)';
 
   // A plain element, not a library primitive (#702): Base UI's Separator is
   // always role="separator" with no decorative mode, and there's nothing

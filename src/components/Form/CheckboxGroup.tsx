@@ -188,8 +188,8 @@ export const CheckboxGroup: React.FC<CheckboxGroupProps> = ({
                 className="ai-focus-ring"
                 style={{
                   all: 'unset',
-                  width: 'var(--ai-togglecontrol-checkbox-size, 1.125rem)',
-                  height: 'var(--ai-togglecontrol-checkbox-size, 1.125rem)',
+                  width: 'var(--ai-togglecontrol-checkbox-size)',
+                  height: 'var(--ai-togglecontrol-checkbox-size)',
                   borderRadius: 'var(--ai-radius-sm, 0.25rem)',
                   border: `0.0625rem solid ${isError ? INVALID_COLOR : isChecked ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-border, #d1d5db)'}`,
                   background: isChecked ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-bg-surface, #ffffff)',
@@ -219,7 +219,7 @@ export const CheckboxGroup: React.FC<CheckboxGroupProps> = ({
                   color: 'var(--ai-text-secondary, #6b7280)',
                   marginTop: '0.125rem',
                   // Aligns under the label text: box width + the label's gap.
-                  paddingLeft: 'calc(var(--ai-togglecontrol-checkbox-size, 1.125rem) + 0.5rem)',
+                  paddingLeft: 'calc(var(--ai-togglecontrol-checkbox-size) + 0.5rem)',
                 }}
               >
                 {opt.helperText}

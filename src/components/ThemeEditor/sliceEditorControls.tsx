@@ -174,11 +174,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           label="Date Picker Grid Cell Size"
           value={state.cellSize}
           onChange={val => onChange({ ...state, cellSize: val as DatePickerCellSize })}
-          options={[
-            { label: 'Small', value: 'sm' },
-            { label: 'Medium', value: 'md' },
-            { label: 'Large', value: 'lg' },
-          ]}
+          options={SIZE3_OPTIONS}
         />
   ),
   accordion: (state: AccordionSliceState, onChange: (next: AccordionSliceState) => void) => (
@@ -246,21 +242,13 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             label="Carousel Arrow Size"
             value={state.arrowSize}
             onChange={val => onChange({ ...state, arrowSize: val as CarouselArrowSize })}
-            options={[
-              { label: 'Small (2rem)', value: 'sm' },
-              { label: 'Medium (2.75rem)', value: 'md' },
-              { label: 'Large (3.5rem)', value: 'lg' },
-            ]}
+            options={SIZE3_OPTIONS}
           />
           <FieldRow
             label="Carousel Dot Size"
             value={state.dotSize}
             onChange={val => onChange({ ...state, dotSize: val as CarouselDotSize })}
-            options={[
-              { label: 'Small (0.375rem)', value: 'sm' },
-              { label: 'Medium (0.5rem)', value: 'md' },
-              { label: 'Large (0.75rem)', value: 'lg' },
-            ]}
+            options={SIZE3_OPTIONS}
           />
           <FieldRow
             label="Carousel Active Dot Colour"
@@ -276,12 +264,8 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           <FieldRow
             label="Carousel Slide Gap"
             value={state.slideGap}
-            onChange={val => onChange({ ...state, slideGap: val as 'sm' | 'md' | 'lg' })}
-            options={[
-              { label: 'Small (0.5rem)', value: 'sm' },
-              { label: 'Medium (1rem)', value: 'md' },
-              { label: 'Large (1.5rem)', value: 'lg' },
-            ]}
+            onChange={val => onChange({ ...state, slideGap: val as CarouselSliceState['slideGap'] })}
+            options={SIZE3_OPTIONS}
           />
         </div>
   ),
@@ -426,11 +410,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             label="Scrollbar Width"
             value={state.thumbWidth}
             onChange={val => onChange({ ...state, thumbWidth: val as ScrollbarWidth })}
-            options={[
-              { label: 'Thin (0.375rem)', value: 'thin' },
-              { label: 'Normal (0.5rem)', value: 'normal' },
-              { label: 'Thick (0.75rem)', value: 'thick' },
-            ]}
+            options={SIZE3_OPTIONS}
           />
       <FieldRow
             label="Edge Fade"
@@ -450,11 +430,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             label="Rating Icon Size"
             value={state.iconSize}
             onChange={val => onChange({ ...state, iconSize: val as RatingIconSize })}
-            options={[
-              { label: 'Small (1rem)', value: 'sm' },
-              { label: 'Medium (1.375rem)', value: 'md' },
-              { label: 'Large (1.75rem)', value: 'lg' },
-            ]}
+            options={SIZE3_OPTIONS}
           />
           <FieldRow
             label="Rating Icon Gap"
@@ -489,11 +465,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           label="Separator Thickness"
           value={state.thickness}
           onChange={val => onChange({ ...state, thickness: val as SeparatorThickness })}
-          options={[
-            { label: 'Thin (0.0625rem)', value: 'thin' },
-            { label: 'Normal (0.125rem)', value: 'normal' },
-            { label: 'Thick (0.1875rem)', value: 'thick' },
-          ]}
+          options={SIZE5_NONE_OPTIONS}
         />
   ),
   text: (state: TextSliceState, onChange: (next: TextSliceState) => void) => (
@@ -502,11 +474,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           tooltip="Scales every <Text> size step together, relative to the master font size"
           value={state.scale}
           onChange={val => onChange({ ...state, scale: val as TextScale })}
-          options={[
-            { label: 'Compact (90%)', value: 'compact' },
-            { label: 'Normal', value: 'normal' },
-            { label: 'Large (112.5%)', value: 'large' },
-          ]}
+          options={SIZE3_OPTIONS}
         />
   ),
   vumeter: (state: VuMeterSliceState, onChange: (next: VuMeterSliceState) => void) => (
@@ -630,11 +598,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             label="Tab Density & Size"
             value={state.size}
             onChange={val => onChange({ ...state, size: val as TabSize })}
-            options={[
-              { label: 'Small (Compact Padding & 12px Font)', value: 'sm' },
-              { label: 'Medium (Standard Padding & 14px Font)', value: 'md' },
-              { label: 'Large (Spacious Padding & 16px Font)', value: 'lg' },
-            ]}
+            options={SIZE3_OPTIONS}
           />
           <FieldRow
             label="Tab Panel Switch Animation"
@@ -696,11 +660,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             label="Stepper Indicator Size"
             value={state.size}
             onChange={val => onChange({ ...state, size: val as StepperSize })}
-            options={[
-              { label: 'Small', value: 'sm' },
-              { label: 'Medium', value: 'md' },
-              { label: 'Large', value: 'lg' },
-            ]}
+            options={SIZE3_OPTIONS}
           />
       <FieldRow
             label="Step Transition"
@@ -814,11 +774,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             label="Input & Textarea Border Width"
             value={state.borderWidth}
             onChange={val => onChange({ ...state, borderWidth: val as InputBorderWidth })}
-            options={[
-              { label: 'Thin (0.0625rem)', value: 'thin' },
-              { label: 'Normal (0.125rem)', value: 'normal' },
-              { label: 'Thick (0.1875rem)', value: 'thick' },
-            ]}
+            options={SIZE5_NONE_OPTIONS}
           />
         </div>
   ),
@@ -842,11 +798,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             label="Radio Dot Size"
             value={state.dotSize}
             onChange={val => onChange({ ...state, dotSize: val as RadioGroupDotSize })}
-            options={[
-              { label: 'Small', value: 'sm' },
-              { label: 'Medium', value: 'md' },
-              { label: 'Large', value: 'lg' },
-            ]}
+            options={SIZE3_OPTIONS}
           />
         </div>
   ),
@@ -894,21 +846,13 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             label="Slider Track Height"
             value={state.trackHeight}
             onChange={val => onChange({ ...state, trackHeight: val as SliderTrackHeight })}
-            options={[
-              { label: 'Thin (0.25rem)', value: 'thin' },
-              { label: 'Normal (0.375rem)', value: 'normal' },
-              { label: 'Thick (0.5rem)', value: 'thick' },
-            ]}
+            options={SIZE3_OPTIONS}
           />
           <FieldRow
             label="Slider Thumb Size"
             value={state.thumbSize}
             onChange={val => onChange({ ...state, thumbSize: val as SliderThumbSize })}
-            options={[
-              { label: 'Small', value: 'sm' },
-              { label: 'Medium', value: 'md' },
-              { label: 'Large', value: 'lg' },
-            ]}
+            options={SIZE3_OPTIONS}
           />
           <FieldRow
             label="Slider Thumb Shape"
@@ -936,11 +880,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           label="Checkbox & Switch Size"
           value={state.size}
           onChange={val => onChange({ ...state, size: val as ToggleControlSize })}
-          options={[
-            { label: 'Small', value: 'sm' },
-            { label: 'Medium', value: 'md' },
-            { label: 'Large', value: 'lg' },
-          ]}
+          options={SIZE3_OPTIONS}
         />
   ),
   viewer: (state: ViewerSliceState, onChange: (next: ViewerSliceState) => void) => (
@@ -949,11 +889,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             label="Viewer Nav Button Size"
             value={state.navButtonSize}
             onChange={val => onChange({ ...state, navButtonSize: val as ViewerNavButtonSize })}
-            options={[
-              { label: 'Small (2rem)', value: 'sm' },
-              { label: 'Medium (2.75rem)', value: 'md' },
-              { label: 'Large (3.5rem)', value: 'lg' },
-            ]}
+            options={SIZE3_OPTIONS}
           />
           <FieldRow
             label="Viewer Caption Style"
@@ -973,10 +909,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           tooltip="Global only — this shared, singleton stylesheet has no per-instance scoping to override"
           value={state.overlap}
           onChange={val => onChange({ ...state, overlap: val as UIGroupOverlap })}
-          options={[
-            { label: 'Thin (-0.0625rem)', value: 'thin' },
-            { label: 'Normal (-0.125rem)', value: 'normal' },
-          ]}
+          options={SIZE3_NONE_OPTIONS}
         />
   ),
   tree: (state: TreeSliceState, onChange: (next: TreeSliceState) => void) => (
@@ -1011,10 +944,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             label="Tooltip Size"
             value={state.size}
             onChange={val => onChange({ ...state, size: val as TooltipSize })}
-            options={[
-              { label: 'Small (Compact Padding & Font)', value: 'sm' },
-              { label: 'Medium (Standard Padding & Font)', value: 'md' },
-            ]}
+            options={SIZE3_OPTIONS}
           />
         </div>
   ),

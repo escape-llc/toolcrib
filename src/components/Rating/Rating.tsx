@@ -116,9 +116,9 @@ export const Rating: React.FC<RatingProps> = ({
   };
 
   const iconStyle: React.CSSProperties = {
-    width: 'var(--ai-rating-icon-size, 1.375rem)',
-    height: 'var(--ai-rating-icon-size, 1.375rem)',
-    fontSize: 'var(--ai-rating-icon-size, 1.375rem)',
+    width: 'var(--ai-rating-icon-size)',
+    height: 'var(--ai-rating-icon-size)',
+    fontSize: 'var(--ai-rating-icon-size)',
     lineHeight: 1,
     display: 'flex',
     alignItems: 'center',

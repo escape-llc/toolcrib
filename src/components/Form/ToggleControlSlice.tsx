@@ -1,4 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
+import { fieldStep, sizeTokens, SIZE3_STEPS, type Size3 } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -8,7 +9,7 @@ declare module '../../theme/sliceStateMap' {
 
 /** Shared by `<Checkbox>` and `<Switch>` — both are small bounded toggle controls sized off the same scale. */
 /** @barrelExport */
-export type ToggleControlSize = 'sm' | 'md' | 'lg';
+export type ToggleControlSize = Size3;
 
 export interface ToggleControlSliceState {
   size: ToggleControlSize;
@@ -27,33 +28,23 @@ export const defaultToggleControlState: ToggleControlSliceState = {
   size: 'md',
 };
 
-const checkboxSizeMap: Record<ToggleControlSize, string> = {
-  sm: '0.875rem',
-  md: '1.125rem',
-  lg: '1.375rem',
-};
-
-// width/height/thumb are rem numbers (not pre-formatted strings) here
-// specifically so the thumb's travel distance — how far it slides on
-// check — can be *computed* from them (trackWidth - thumb - 2*inset)
-// instead of hardcoded separately and silently going out of sync with
-// whichever size the width/height actually resolve to.
-const switchSizeMap: Record<ToggleControlSize, { width: number; height: number; thumb: number; inset: number }> = {
-  sm: { width: 2, height: 1.0625, thumb: 0.8125, inset: 0.125 },
-  md: { width: 2.375, height: 1.25, thumb: 1, inset: 0.125 },
-  lg: { width: 2.75, height: 1.5, thumb: 1.25, inset: 0.125 },
-};
+// Factors of the control unit (2rem) at md; every step scales them all by the
+// same ladder multiplier, so the geometry holds on every step. The thumb's
+// travel is *computed* from the others (width - thumb - 2*inset) instead of
+// authored separately, so it can never drift out of sync with them.
+const CHECKBOX = 0.5625;
+const SWITCH = { width: 1.1875, height: 0.625, thumb: 0.5, inset: 0.0625 };
 
 export function getToggleControlVariables(state: ToggleControlSliceState = defaultToggleControlState): ToggleControlCSSVariables {
-  const s = switchSizeMap[state.size] || switchSizeMap.md;
-  const travel = s.width - s.thumb - s.inset * 2;
+  const step = fieldStep(state.size, SIZE3_STEPS, 'md');
+  const travel = SWITCH.width - SWITCH.thumb - SWITCH.inset * 2;
   return {
-    '--ai-togglecontrol-checkbox-size': checkboxSizeMap[state.size] || checkboxSizeMap.md,
-    '--ai-togglecontrol-switch-width': `${s.width}rem`,
-    '--ai-togglecontrol-switch-height': `${s.height}rem`,
-    '--ai-togglecontrol-switch-thumb-size': `${s.thumb}rem`,
-    '--ai-togglecontrol-switch-thumb-inset': `${s.inset}rem`,
-    '--ai-togglecontrol-switch-thumb-travel': `${travel}rem`,
+    '--ai-togglecontrol-checkbox-size': sizeTokens('control', step, [CHECKBOX]),
+    '--ai-togglecontrol-switch-width': sizeTokens('control', step, [SWITCH.width]),
+    '--ai-togglecontrol-switch-height': sizeTokens('control', step, [SWITCH.height]),
+    '--ai-togglecontrol-switch-thumb-size': sizeTokens('control', step, [SWITCH.thumb]),
+    '--ai-togglecontrol-switch-thumb-inset': sizeTokens('control', step, [SWITCH.inset]),
+    '--ai-togglecontrol-switch-thumb-travel': sizeTokens('control', step, [travel]),
   };
 }
 

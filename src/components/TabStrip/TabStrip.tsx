@@ -232,7 +232,7 @@ const TabStripRoot: React.FC<TabStripProps> = ({ id: groupId, items, activeId: c
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '0.5rem',
-                  padding: 'var(--ai-tab-padding, 0.4375rem 0.875rem)',
+                  padding: 'var(--ai-tab-padding)',
                   fontSize: 'var(--ai-tab-font-size, 0.875rem)',
                   // Deliberately the SAME weight regardless of active state
                   // — background fill + color already signal which tab is

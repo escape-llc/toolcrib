@@ -1,4 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
+import { fieldStep, sizeTokens, SIZE3_STEPS, type Size3 } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -8,7 +9,7 @@ declare module '../../theme/sliceStateMap' {
 
 /** @barrelExport */
 export type TooltipTheme = 'dark' | 'light' | 'accent';
-export type TooltipSize = 'sm' | 'md';
+export type TooltipSize = Size3;
 
 export interface TooltipSliceState {
   theme: TooltipTheme;
@@ -29,7 +30,8 @@ export const defaultTooltipState: TooltipSliceState = {
 };
 
 export function getTooltipVariables(state: TooltipSliceState = defaultTooltipState): TooltipCSSVariables {
-  const { theme, size } = state;
+  const { theme } = state;
+  const step = fieldStep(state.size, SIZE3_STEPS, 'md');
 
   let bg = '#111827';
   let color = '#ffffff';
@@ -47,8 +49,10 @@ export function getTooltipVariables(state: TooltipSliceState = defaultTooltipSta
     color = 'var(--ai-color-accent-text, #ffffff)';
   }
 
-  const padding = size === 'sm' ? '0.25rem 0.5rem' : '0.375rem 0.625rem';
-  const fontSize = size === 'sm' ? '0.75rem' : '0.8125rem';
+  // Padding is a box size on the control unit; the font size is typography-owned
+  // (lg keeps the md face so only the box grows).
+  const padding = sizeTokens('control', step, [0.1875, 0.3125]);
+  const fontSize = step === 'sm' ? '0.75rem' : '0.8125rem';
 
   return {
     '--ai-tooltip-bg': bg,

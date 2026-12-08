@@ -122,7 +122,7 @@ export const ScrollArea: React.FC<ScrollAreaProps> = ({
             userSelect: 'none',
             touchAction: 'none',
             padding: '0.125rem',
-            width: 'var(--ai-scrollarea-thumb-size, 0.5rem)',
+            width: 'var(--ai-scrollarea-thumb-size)',
             background: 'transparent',
             transition: 'background var(--ai-transition-duration-fast, 160ms) var(--ai-transition-easing, ease)',
           }}
@@ -146,7 +146,7 @@ export const ScrollArea: React.FC<ScrollAreaProps> = ({
             userSelect: 'none',
             touchAction: 'none',
             padding: '0.125rem',
-            height: 'var(--ai-scrollarea-thumb-size, 0.5rem)',
+            height: 'var(--ai-scrollarea-thumb-size)',
             background: 'transparent',
             transition: 'background var(--ai-transition-duration-fast, 160ms) var(--ai-transition-easing, ease)',
           }}

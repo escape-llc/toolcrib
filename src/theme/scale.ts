@@ -92,8 +92,16 @@ export function fieldStep(
  * so the token count never changes.
  */
 export function spaceTokens(step: Size5 | SizeNone, factors: readonly number[]): string {
+  return sizeTokens('space', step, factors);
+}
+
+/**
+ * Like `spaceTokens`, for any length domain (`control`, `thickness`, ...): one
+ * factor per whitespace-separated token; `'none'` is a bare `0` per token.
+ */
+export function sizeTokens(domain: ScaleDomain, step: Size5 | SizeNone, factors: readonly number[]): string {
   if (step === 'none') return factors.map(() => '0').join(' ');
-  return factors.map((f) => resolveSize('space', step, f)).join(' ');
+  return factors.map((f) => resolveSize(domain, step, f)).join(' ');
 }
 
 /** The CSS custom properties for a given scale (default scale when missing or invalid). */

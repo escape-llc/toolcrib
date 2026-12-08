@@ -1,4 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
+import { fieldStep, sizeTokens, SIZE3_STEPS, type Size3 } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -7,8 +8,8 @@ declare module '../../theme/sliceStateMap' {
 }
 
 /** @barrelExport */
-export type SliderTrackHeight = 'thin' | 'normal' | 'thick';
-export type SliderThumbSize = 'sm' | 'md' | 'lg';
+export type SliderTrackHeight = Size3;
+export type SliderThumbSize = Size3;
 /**
  * `round`: the classic circular thumb. `cap`: a flat fader cap with a centre
  * line (a mixing-desk look) — narrower than it is tall across the track, so
@@ -42,23 +43,16 @@ export interface SliderCSSVariables extends Record<string, string> {
 }
 
 export const defaultSliderState: SliderSliceState = {
-  trackHeight: 'normal',
+  trackHeight: 'md',
   thumbSize: 'md',
   thumbShape: 'round',
   detents: false,
 };
 
-const trackHeightMap: Record<SliderTrackHeight, string> = {
-  thin: '0.25rem',
-  normal: '0.375rem',
-  thick: '0.5rem',
-};
-
-const thumbSizeMap: Record<SliderThumbSize, string> = {
-  sm: '0.875rem',
-  md: '1.125rem',
-  lg: '1.375rem',
-};
+// The thumb is 1.125rem at md (0.5625 of the control unit); the flat cap is 0.6x
+// of it wide and 1.2x tall. Each dimension is its own scaled length, not a
+// reference to --ai-slider-thumb-size, so a size override re-emits all three.
+const THUMB = 0.5625;
 
 const ROUND_FACE = 'var(--ai-bg-surface, #ffffff)';
 // A brushed cap: light top edge, surface body, darker bottom — with a primary-coloured line through the middle.
@@ -67,13 +61,13 @@ const capFace = (angle: string) =>
   `linear-gradient(${angle === '90deg' ? '90deg' : '180deg'}, color-mix(in srgb, var(--ai-bg-surface, #ffffff) 80%, var(--ai-text-primary, #000000)) 0%, var(--ai-bg-surface, #ffffff) 45%, var(--ai-bg-container, #f3f4f6) 100%)`;
 
 export function getSliderVariables(state: SliderSliceState = defaultSliderState): SliderCSSVariables {
-  const size = thumbSizeMap[state.thumbSize] || thumbSizeMap.md;
+  const step = fieldStep(state.thumbSize, SIZE3_STEPS, 'md');
   const cap = state.thumbShape === 'cap';
   return {
-    '--ai-slider-track-height': trackHeightMap[state.trackHeight] || trackHeightMap.normal,
-    '--ai-slider-thumb-size': size,
-    '--ai-slider-thumb-width': cap ? `calc(${size} * 0.6)` : size,
-    '--ai-slider-thumb-height': cap ? `calc(${size} * 1.2)` : size,
+    '--ai-slider-track-height': sizeTokens('thickness', fieldStep(state.trackHeight, SIZE3_STEPS, 'md'), [3]),
+    '--ai-slider-thumb-size': sizeTokens('control', step, [THUMB]),
+    '--ai-slider-thumb-width': sizeTokens('control', step, [cap ? THUMB * 0.6 : THUMB]),
+    '--ai-slider-thumb-height': sizeTokens('control', step, [cap ? THUMB * 1.2 : THUMB]),
     '--ai-slider-thumb-radius': cap ? 'var(--ai-radius-sm)' : '50%',
     '--ai-slider-thumb-face': cap ? capFace('180deg') : ROUND_FACE,
     '--ai-slider-thumb-face-vertical': cap ? capFace('90deg') : ROUND_FACE,

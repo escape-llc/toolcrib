@@ -1,4 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
+import { fieldStep, sizeTokens, SIZE3_STEPS, type Size3 } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -7,7 +8,7 @@ declare module '../../theme/sliceStateMap' {
 }
 
 /** @barrelExport */
-export type ScrollbarWidth = 'thin' | 'normal' | 'thick';
+export type ScrollbarWidth = Size3;
 
 /** @barrelExport */
 export type ScrollAreaEdgeFade = 'none' | 'subtle' | 'strong';
@@ -24,14 +25,8 @@ export interface ScrollAreaCSSVariables extends Record<string, string> {
 }
 
 export const defaultScrollAreaState: ScrollAreaSliceState = {
-  thumbWidth: 'normal',
+  thumbWidth: 'md',
   edgeFade: 'subtle',
-};
-
-const widthMap: Record<ScrollbarWidth, string> = {
-  thin: '0.375rem',
-  normal: '0.5rem',
-  thick: '0.75rem',
 };
 
 // 'none' is a 0px fade rather than a separate code path: the mask's
@@ -44,7 +39,7 @@ const fadeMap: Record<ScrollAreaEdgeFade, string> = {
 
 export function getScrollAreaVariables(state: ScrollAreaSliceState = defaultScrollAreaState): ScrollAreaCSSVariables {
   return {
-    '--ai-scrollarea-thumb-size': widthMap[state.thumbWidth] || widthMap.normal,
+    '--ai-scrollarea-thumb-size': sizeTokens('thickness', fieldStep(state.thumbWidth, SIZE3_STEPS, 'md'), [4]),
     '--ai-scrollarea-fade-size': fadeMap[state.edgeFade] ?? fadeMap.subtle,
   };
 }

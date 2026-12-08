@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { getTabVariables, TabThemeSlice } from '../components/TabStrip/TabSlice';
+import { scaleVariables } from '../theme/scale';
+import { evalCss } from './testUtils/cssCalc';
+
+const rems = (value: string) => value.split(/ (?=calc\()/).map((t) => evalCss(t, scaleVariables()));
 
 describe('TabThemeSlice Engine', () => {
   it('generates correct CSS variables for pills variant', () => {
@@ -10,7 +14,7 @@ describe('TabThemeSlice Engine', () => {
       panelTransition: 'fade',
     });
 
-    expect(vars['--ai-tab-padding']).toBe('0.5rem 0.875rem');
+    expect(rems(vars['--ai-tab-padding'])).toEqual([0.5, 0.875]); // old md
     expect(vars['--ai-tab-font-size']).toBe('0.875rem');
     expect(vars['--ai-tab-active-bg']).toBe('var(--ai-bg-surface, #ffffff)');
     expect(vars['--ai-tab-active-border']).toBe('none');
@@ -25,7 +29,7 @@ describe('TabThemeSlice Engine', () => {
       panelTransition: 'scale-fade',
     });
 
-    expect(vars['--ai-tab-padding']).toBe('0.625rem 1.25rem');
+    expect(rems(vars['--ai-tab-padding'])).toEqual([0.5 * 1.5, 0.875 * 1.5]); // lg is 1.5x md on the ladder
     expect(vars['--ai-tab-active-bg']).toBe('transparent');
     expect(vars['--ai-tab-active-border']).toContain('var(--ai-subtheme-success');
     expect(vars['--ai-tab-panel-animation']).toContain('ai-scale-in');
