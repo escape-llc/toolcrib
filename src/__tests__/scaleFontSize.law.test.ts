@@ -1,0 +1,266 @@
+/**
+ * Issue #1238 (campaign #1202): the font-size step. Pure laws over the contract's rulings 1-4.
+ *
+ * Oracles outside the code, per law:
+ *  - ratios: ruling 1's table (0.75, 0.8125, 0.875, 1, 1.125 of master over xs..xl).
+ *  - px values: decimal arithmetic written out by hand (16 x 0.875 = 14; 20 x 0.875 = 17.5;
+ *    16 x 0.8125 x 0.9 = 11.7), plus an integer-arithmetic reference (ratio x 10000 as an integer,
+ *    so no binary float is involved) for a sweep of whole-px masters.
+ *  - @property: the CSS Properties and Values API (`<length>` syntax, `initial-value`), as scale.law.test.ts.
+ *
+ * API choices made here, from the contract text: `FONT_RATIOS` is a `Record<Size5, number>`;
+ * `fontSizeVariables(master: number): Record<string, string>`; `defaultParameters.masterFontSize: number`.
+ * `fontDegrees(master)` row shape is not specified: see scaleFontSize.degrees below, which is shape-tolerant.
+ */
+import { describe, it, expect, afterEach, vi } from 'vitest';
+import { FONT_RATIOS, SIZE5_STEPS, fontSizeVariables, scaleVariables, scaleInitialValuesCSS } from '../theme/scale';
+import { defaultParameters } from '../theme/defaultParameters';
+import { defaultTypographyState, getTypographyVariables, TypographyThemeSlice } from '../theme/typography';
+import { getTextVariables } from '../components/Text/TextSlice';
+import { CONTROL_FONT_SIZE_VAR } from '../theme/controlSize';
+
+const RATIOS = { xs: 0.75, sm: 0.8125, md: 0.875, lg: 1, xl: 1.125 } as const;
+/** The ratio times 10000, as integers (ruling 1's table), for float-free reference arithmetic. */
+const RATIO_X10000 = { xs: 7500, sm: 8125, md: 8750, lg: 10000, xl: 11250 } as const;
+const NAME = (s: string) => `--ai-font-size-${s}`;
+
+const typo = (masterFontSize: number) => ({ ...defaultTypographyState, masterFontSize });
+
+describe('FONT_RATIOS (ruling 1: one ratio table)', () => {
+  it('is exactly the ruled table over the Size5 steps', () => {
+    expect({ ...FONT_RATIOS }).toEqual(RATIOS);
+    expect(Object.keys(FONT_RATIOS)).toEqual([...SIZE5_STEPS]);
+  });
+});
+
+describe('fontSizeVariables (ruling 1)', () => {
+  it('emits exactly the five --ai-font-size-<step> names', () => {
+    expect(Object.keys(fontSizeVariables(16)).sort()).toEqual(SIZE5_STEPS.map(NAME).sort());
+  });
+
+  it('master 16 gives the exact px strings (md is 14px)', () => {
+    expect(fontSizeVariables(16)).toEqual({
+      '--ai-font-size-xs': '12px',
+      '--ai-font-size-sm': '13px',
+      '--ai-font-size-md': '14px',
+      '--ai-font-size-lg': '16px',
+      '--ai-font-size-xl': '18px',
+    });
+  });
+
+  it('master 20 gives the exact px strings (md is 17.5px): the master drives every step', () => {
+    expect(fontSizeVariables(20)).toEqual({
+      '--ai-font-size-xs': '15px',
+      '--ai-font-size-sm': '16.25px',
+      '--ai-font-size-md': '17.5px',
+      '--ai-font-size-lg': '20px',
+      '--ai-font-size-xl': '22.5px',
+    });
+  });
+
+  it('master 13 keeps four decimals where needed (10.5625px) and trims trailing zeros', () => {
+    expect(fontSizeVariables(13)).toEqual({
+      '--ai-font-size-xs': '9.75px',
+      '--ai-font-size-sm': '10.5625px',
+      '--ai-font-size-md': '11.375px',
+      '--ai-font-size-lg': '13px',
+      '--ai-font-size-xl': '14.625px',
+    });
+  });
+
+  it('master 14.6 has no float noise (decimal arithmetic: 14.6 x 0.875 is exactly 12.775)', () => {
+    expect(fontSizeVariables(14.6)).toEqual({
+      '--ai-font-size-xs': '10.95px',
+      '--ai-font-size-sm': '11.8625px',
+      '--ai-font-size-md': '12.775px',
+      '--ai-font-size-lg': '14.6px',
+      '--ai-font-size-xl': '16.425px',
+    });
+  });
+
+  it('matches an integer-arithmetic reference for every whole master from 6 to 72, in a plain px format', () => {
+    for (let m = 6; m <= 72; m++) {
+      const vars = fontSizeVariables(m);
+      for (const s of SIZE5_STEPS) {
+        const expected = `${(m * RATIO_X10000[s]) / 10000}px`;
+        expect(vars[NAME(s)], `${NAME(s)} at ${m}`).toBe(expected);
+        const v = vars[NAME(s)];
+        expect(v.endsWith('px')).toBe(true);
+        const num = v.slice(0, -2);
+        const frac = num.includes('.') ? num.split('.')[1] : '';
+        expect(frac.length, `${v} decimals`).toBeLessThanOrEqual(4);
+        expect(frac.endsWith('0'), `${v} trailing zero`).toBe(false);
+        expect(/^[0-9]+(\.[0-9]+)?$/.test(num), `${v} plain number`).toBe(true);
+      }
+    }
+  });
+
+  it('is plain px, never a calc() or var() expression', () => {
+    for (const m of [12, 16, 20, 14.6]) {
+      for (const v of Object.values(fontSizeVariables(m))) {
+        expect(v.includes('calc')).toBe(false);
+        expect(v.includes('var(')).toBe(false);
+        expect(v.includes('rem')).toBe(false);
+      }
+    }
+  });
+
+  it('--ai-scale does not scale fonts: no scale variable is a font variable, and the function takes only the master', () => {
+    for (const scale of [0.5, 1, 2, 3]) {
+      for (const k of Object.keys(scaleVariables(scale))) expect(k.startsWith('--ai-font-size-'), k).toBe(false);
+    }
+    expect(fontSizeVariables.length).toBe(1);
+    expect(scaleVariables(2)['--ai-scale']).toBe('2');
+    expect(fontSizeVariables(16)).toEqual(fontSizeVariables(16));
+  });
+});
+
+describe('defaultParameters.masterFontSize (ruling 4: one source for the default master)', () => {
+  it('is 16', () => {
+    expect(defaultParameters.masterFontSize).toBe(16);
+  });
+
+  it('defaultTypographyState reads it (no second 16)', () => {
+    expect(defaultTypographyState.masterFontSize).toBe(defaultParameters.masterFontSize);
+  });
+});
+
+describe('typography slice (ruling 2)', () => {
+  it('--ai-control-font-size-sm/md/lg are the ladder xs/md/lg at several masters', () => {
+    for (const m of [12, 13, 14.6, 16, 20, 24]) {
+      const vars = getTypographyVariables(typo(m));
+      const ladder = fontSizeVariables(m);
+      expect(vars['--ai-control-font-size-sm'], `sm at ${m}`).toBe(ladder[NAME('xs')]);
+      expect(vars['--ai-control-font-size-md'], `md at ${m}`).toBe(ladder[NAME('md')]);
+      expect(vars['--ai-control-font-size-lg'], `lg at ${m}`).toBe(ladder[NAME('lg')]);
+    }
+  });
+
+  it('control sizes at master 16 and 20 are the exact px (12/14/16 and 15/17.5/20)', () => {
+    const a = getTypographyVariables(typo(16));
+    expect([a['--ai-control-font-size-sm'], a['--ai-control-font-size-md'], a['--ai-control-font-size-lg']]).toEqual(['12px', '14px', '16px']);
+    const b = getTypographyVariables(typo(20));
+    expect([b['--ai-control-font-size-sm'], b['--ai-control-font-size-md'], b['--ai-control-font-size-lg']]).toEqual(['15px', '17.5px', '20px']);
+  });
+
+  it('emits the ladder variables itself, equal to fontSizeVariables(master)', () => {
+    for (const m of [16, 20, 14.6]) expect(getTypographyVariables(typo(m))).toMatchObject(fontSizeVariables(m));
+  });
+
+  it('masterFontSize fieldVars include every ladder variable and keep the existing four', () => {
+    const fv = TypographyThemeSlice.fieldVars?.masterFontSize ?? [];
+    for (const s of SIZE5_STEPS) expect(fv, NAME(s)).toContain(NAME(s));
+    for (const n of ['--ai-master-font-size', '--ai-control-font-size-sm', '--ai-control-font-size-md', '--ai-control-font-size-lg']) {
+      expect(fv, n).toContain(n);
+    }
+  });
+
+  it('every variable a fieldVars entry names is one the slice emits', () => {
+    const emitted = Object.keys(getTypographyVariables(typo(16)));
+    for (const names of Object.values(TypographyThemeSlice.fieldVars ?? {})) {
+      for (const n of names as string[]) expect(emitted, n).toContain(n);
+    }
+  });
+
+  it('CONTROL_FONT_SIZE_VAR still points at the control variables', () => {
+    expect(CONTROL_FONT_SIZE_VAR).toEqual({
+      sm: 'var(--ai-control-font-size-sm)',
+      md: 'var(--ai-control-font-size-md)',
+      lg: 'var(--ai-control-font-size-lg)',
+    });
+  });
+});
+
+describe('Text size ramp (ruling 2: master x ratio x scale factor, applied once, px)', () => {
+  const SIZES = ['xs', 'sm', 'md', 'lg', 'xl'] as const;
+  const tv = (scale: 'sm' | 'md' | 'lg') => getTextVariables({ scale });
+  const px = (scale: 'sm' | 'md' | 'lg') => SIZES.map((s) => tv(scale)[`--ai-text-size-${s}`]);
+
+  it('scale md at the default master 16 is the ladder in px', () => {
+    expect(px('md')).toEqual(['12px', '13px', '14px', '16px', '18px']);
+  });
+
+  it('scale sm is x0.9 once: sm is 11.7px, not 10.53px and not 13px', () => {
+    expect(px('sm')).toEqual(['10.8px', '11.7px', '12.6px', '14.4px', '16.2px']);
+  });
+
+  it('scale lg is x1.125 once', () => {
+    expect(px('lg')).toEqual(['13.5px', '14.625px', '15.75px', '18px', '20.25px']);
+  });
+
+  it('is never rem or calc, and --ai-scale cannot reach it (the function takes no scale)', () => {
+    for (const sc of ['sm', 'md', 'lg'] as const) {
+      for (const v of px(sc)) {
+        expect(v.endsWith('px')).toBe(true);
+        expect(v.includes('rem') || v.includes('calc')).toBe(false);
+      }
+    }
+  });
+});
+
+describe('@property rules for the font variables (ruling 4)', () => {
+  interface Rule { name: string; syntax: string; inherits: string; initial: string }
+  function parseRules(css: string): Rule[] {
+    const rules: Rule[] = [];
+    for (const chunk of css.split('@property ').slice(1)) {
+      const name = chunk.slice(0, chunk.indexOf('{')).trim();
+      const body = chunk.slice(chunk.indexOf('{') + 1, chunk.indexOf('}'));
+      const get = (k: string) => {
+        const at = body.indexOf(`${k}:`);
+        if (at < 0) return '';
+        const rest = body.slice(at + k.length + 1);
+        return rest.slice(0, rest.indexOf(';') < 0 ? undefined : rest.indexOf(';')).trim();
+      };
+      rules.push({ name, syntax: get('syntax').replace(/['"]/g, ''), inherits: get('inherits'), initial: get('initial-value') });
+    }
+    return rules;
+  }
+
+  afterEach(() => {
+    vi.doUnmock('../theme/defaultParameters');
+    vi.resetModules();
+  });
+
+  it('every font variable has one rule: <length>, inherits, initial equal to the default-master emission', () => {
+    const rules = parseRules(scaleInitialValuesCSS());
+    const expected = fontSizeVariables(defaultParameters.masterFontSize);
+    for (const name of Object.keys(expected)) {
+      const mine = rules.filter((r) => r.name === name);
+      expect(mine, name).toHaveLength(1);
+      expect(mine[0].syntax, name).toBe('<length>');
+      expect(mine[0].inherits, name).toBe('true');
+      expect(mine[0].initial, name).toBe(expected[name]);
+    }
+    expect(rules.filter((r) => r.name.startsWith('--ai-font-size-'))).toHaveLength(5);
+  });
+
+  it('the default-master initial values are the 16px ladder', () => {
+    const initial = Object.fromEntries(parseRules(scaleInitialValuesCSS()).map((r) => [r.name, r.initial]));
+    expect(initial[NAME('md')]).toBe('14px');
+    expect(initial[NAME('xs')]).toBe('12px');
+  });
+
+  it('--ai-master-font-size itself gets no @property rule', () => {
+    expect(parseRules(scaleInitialValuesCSS()).some((r) => r.name === '--ai-master-font-size')).toBe(false);
+  });
+
+  it('the scale rules are still present and still one per scale variable', () => {
+    const names = parseRules(scaleInitialValuesCSS()).map((r) => r.name);
+    for (const k of Object.keys(scaleVariables())) expect(names, k).toContain(k);
+  });
+
+  it('the initial values are derived from the default master, not hard-coded: a default master of 18 gives md 15.75px', async () => {
+    vi.resetModules();
+    vi.doMock('../theme/defaultParameters', async () => {
+      const actual = await vi.importActual<typeof import('../theme/defaultParameters')>('../theme/defaultParameters');
+      return { ...actual, defaultParameters: { ...actual.defaultParameters, masterFontSize: 18 } };
+    });
+    const scale = await import('../theme/scale');
+    const typography = await import('../theme/typography');
+    const initial = Object.fromEntries(parseRules(scale.scaleInitialValuesCSS()).map((r) => [r.name, r.initial]));
+    expect(initial[NAME('xs')]).toBe('13.5px');
+    expect(initial[NAME('md')]).toBe('15.75px');
+    expect(initial[NAME('lg')]).toBe('18px');
+    expect(typography.defaultTypographyState.masterFontSize).toBe(18);
+  });
+});

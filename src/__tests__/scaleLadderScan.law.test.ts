@@ -83,7 +83,6 @@ const NOT_ON_A_LADDER: RegisterEntry[] = [
 const a = (file: string, literal: string, count: number, category: (typeof CATEGORIES_B)[number], reason: string): AllowEntry => ({
   file, literal, count, category, reason,
 });
-const TYPO = 'literal rem font-size map; typography-owned, conversion is a separate ticket (U ruling)';
 const GLOBAL = 'global token in src/theme';
 
 const REM_ALLOWLIST: AllowEntry[] = [
@@ -99,14 +98,8 @@ const REM_ALLOWLIST: AllowEntry[] = [
   // #1232: the Kbd, Toast, Slider and Tab kind-depth entries are deleted; those sites resolve
   // through the thickness ladder (Kbd `flat` is the keyword `thin`).
 
-  a('components/Stepper/StepperSlice.tsx', '0.75rem', 1, 'typography', TYPO),
-  a('components/Stepper/StepperSlice.tsx', '0.875rem', 1, 'typography', TYPO),
-  a('components/Stepper/StepperSlice.tsx', '1rem', 1, 'typography', TYPO),
-  a('components/TabStrip/TabSlice.tsx', '0.75rem', 1, 'typography', TYPO),
-  a('components/TabStrip/TabSlice.tsx', '0.875rem', 1, 'typography', TYPO),
-  a('components/TabStrip/TabSlice.tsx', '1rem', 1, 'typography', TYPO),
-  a('components/Tooltip/TooltipSlice.tsx', '0.75rem', 1, 'typography', TYPO),
-  a('components/Tooltip/TooltipSlice.tsx', '0.8125rem', 1, 'typography', TYPO),
+  // #1238: the eight `typography` entries (Stepper, Tab, Tooltip font sizes) are deleted; those
+  // slices emit var(--ai-font-size-<step>) from the ladder.
 
   // src/theme global tokens. The issue's table names the files and what each holds but gives no
   // counts; the counts here come from running the scan (see the report), not from the issue.
@@ -348,10 +341,20 @@ describe('Law B on the real source: no new literal rem in a slice or a theme fil
     expect(checkRemLaw(actual, REM_ALLOWLIST)).toEqual([]);
   });
 
-  it('the seeded sites from the issue are really there, typography literals included (misreading 7)', () => {
+  it('the seeded sites from the issue are really there (misreading 7)', () => {
     expect(actual['components/Avatar/AvatarSlice.tsx']['0rem']).toBe(1); // misreading 4: 0rem is listed
-    expect(actual['components/Stepper/StepperSlice.tsx']).toEqual({ '0.75rem': 1, '0.875rem': 1, '1rem': 1 });
     expect(actual['theme/viewport.ts']['0rem']).toBe(4);
+  });
+  // #1238: the typography literals are converted to ladder references, so the three slices hold
+  // no rem literal at all and no `typography` entry is left in the allowlist.
+  it('the Stepper, Tab and Tooltip slices hold no font-size rem literal and the eight typography entries are gone', () => {
+    expect(actual['components/Stepper/StepperSlice.tsx']).toBeUndefined();
+    expect(actual['components/TabStrip/TabSlice.tsx']).toBeUndefined();
+    expect(actual['components/Tooltip/TooltipSlice.tsx']).toBeUndefined();
+    expect(REM_ALLOWLIST.filter((e) => e.category === 'typography')).toEqual([]);
+    for (const f of ['components/Stepper/StepperSlice.tsx', 'components/TabStrip/TabSlice.tsx', 'components/Tooltip/TooltipSlice.tsx']) {
+      expect(REM_ALLOWLIST.some((e) => e.file === f), `${f} allowlist`).toBe(false);
+    }
   });
 
   // #1228: the five converted sites no longer hold the literal; Kbd's `flat` is not a hairline site and stays.
@@ -691,5 +694,137 @@ describe('Law C scanner and allowlist self-tests (seeded counter-examples built 
   });
   it('refuses a vacuous scan', () => {
     expect(() => scanFiles(ts, [])).toThrow(/zero/);
+  });
+});
+
+// ------------------------------------------------------------------- Law D (#1238)
+//
+// "One ratio table": the font ladder's ratio numerals 0.75, 0.8125 and 0.875 are authored once, in
+// `FONT_RATIOS` in scale.ts. `1.125` is not scanned (it is also the Text `scale` factor).
+//
+// Scope (reported to the arbiter): ruling 5 says "no non-test file under src/theme/** or
+// src/components/**", but the ~125 component-body `fontSize` literals (#1229, out of scope by ruling 7)
+// and unrelated numeric factors (a 0.875 space factor in several Slice files, padding.ts) hold those
+// numerals today, so a literal repo-wide zero cannot hold. This reading applies the zero to every
+// file the contract says carries or carried the ratio data (the seeded three, the three converted
+// slices, Text.tsx and Kbd.tsx) and pins the exact count for the one NUMERIC numeral that is unique
+// to the font ladder (0.8125) across all of theme/ and components/.
+const LAW_D_NUMERALS = ['0.75', '0.8125', '0.875'] as const;
+
+/** Numeral tokens in code: NumericLiteral nodes, and (strings: true) bounded occurrences inside string / template / JSX text. Comments never count. */
+function scanLawD(tsApi: ReturnType<typeof loadTs>, text: string, fileName: string, strings: boolean): Record<string, number> {
+  const kind = fileName.endsWith('x') ? tsApi.ScriptKind.TSX : tsApi.ScriptKind.TS;
+  const sf = tsApi.createSourceFile(fileName, text, tsApi.ScriptTarget.Latest, true, kind);
+  const K = tsApi.SyntaxKind;
+  const textKinds = new Set([K.StringLiteral, K.NoSubstitutionTemplateLiteral, K.TemplateHead, K.TemplateMiddle, K.TemplateTail, K.JsxText]);
+  const out: Record<string, number> = {};
+  const bump = (k: string) => { out[k] = (out[k] ?? 0) + 1; };
+  const isDigit = (c: string | undefined) => c !== undefined && c >= '0' && c <= '9';
+  const visit = (n: any) => {
+    if (n.kind === K.NumericLiteral && (LAW_D_NUMERALS as readonly string[]).includes(n.text)) bump(n.text);
+    if (strings && textKinds.has(n.kind)) {
+      const s: string = n.getText(sf);
+      for (const num of LAW_D_NUMERALS) {
+        let at = s.indexOf(num);
+        while (at >= 0) {
+          const before = s[at - 1];
+          const after = s[at + num.length];
+          if (!isDigit(before) && before !== '.' && !isDigit(after)) bump(num);
+          at = s.indexOf(num, at + 1);
+        }
+      }
+    }
+    tsApi.forEachChild(n, visit);
+  };
+  visit(sf);
+  return out;
+}
+
+function walkSrc(dir: string, out: string[] = []): string[] {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) {
+      if (e.name === '__tests__' || e.name === 'node_modules') continue;
+      walkSrc(p, out);
+    } else if (/\.(ts|tsx)$/.test(e.name) && !/\.d\.ts$|\.test\.(ts|tsx)$/.test(e.name)) out.push(p);
+  }
+  return out;
+}
+
+const SRC_DIR = path.join(REPO_ROOT, 'src');
+const LAW_D_ZERO_FILES = [
+  'theme/typography.tsx',
+  'components/Text/TextSlice.tsx',
+  'theme/controlSize.ts',
+  'components/Stepper/StepperSlice.tsx',
+  'components/TabStrip/TabSlice.tsx',
+  'components/Tooltip/TooltipSlice.tsx',
+  'components/Text/Text.tsx',
+  'components/Kbd/Kbd.tsx',
+];
+const readSrc = (relPath: string) => fs.readFileSync(path.join(SRC_DIR, relPath), 'utf8');
+const total = (c: Record<string, number>) => Object.values(c).reduce((s, n) => s + n, 0);
+
+describe('Law D on the real source: the ratio numerals are authored once, in scale.ts (#1238)', () => {
+  it('the scanned files exist', () => {
+    for (const f of [...LAW_D_ZERO_FILES, 'theme/scale.ts']) expect(fs.existsSync(path.join(SRC_DIR, f)), f).toBe(true);
+  });
+
+  for (const f of LAW_D_ZERO_FILES) {
+    it(`${f} holds none of 0.75, 0.8125, 0.875 (numeric or in a string)`, () => {
+      expect(scanLawD(ts, readSrc(f), f, true)).toEqual({});
+    });
+  }
+
+  it('scale.ts holds the table once: 0.8125 and 0.875 exactly once each, 0.75 exactly twice (FONT_RATIOS.xs plus STEP_MULTIPLIERS.sm)', () => {
+    expect(scanLawD(ts, readSrc('theme/scale.ts'), 'scale.ts', true)).toEqual({ '0.75': 2, '0.8125': 1, '0.875': 1 });
+  });
+
+  it('the numeric token 0.8125 appears exactly once under theme/ and components/, in scale.ts (a second table fails)', () => {
+    const where: Record<string, number> = {};
+    for (const f of walkSrc(path.join(SRC_DIR, 'theme')).concat(walkSrc(path.join(SRC_DIR, 'components')))) {
+      const n = scanLawD(ts, fs.readFileSync(f, 'utf8'), f, false)['0.8125'] ?? 0;
+      if (n) where[rel(f)] = n;
+    }
+    expect(where).toEqual({ 'theme/scale.ts': 1 });
+  });
+
+  it('the dead identifiers SIZE_REM, TEXT_SIZE_FALLBACK and CONTROL_FONT_SIZE_RATIO appear nowhere in src or demo', () => {
+    const files = [...walkSrc(SRC_DIR), ...walkSrc(path.join(REPO_ROOT, 'demo'))];
+    expect(files.length).toBeGreaterThan(100);
+    const hits: string[] = [];
+    for (const f of files) {
+      const text = fs.readFileSync(f, 'utf8');
+      for (const id of ['SIZE_REM', 'TEXT_SIZE_FALLBACK', 'CONTROL_FONT_SIZE_RATIO']) if (text.includes(id)) hits.push(`${path.relative(REPO_ROOT, f)}: ${id}`);
+    }
+    expect(hits).toEqual([]);
+  });
+
+  // Seeded drift: a literal appended to the REAL source text of each file must be caught.
+  for (const f of ['theme/typography.tsx', 'components/Text/TextSlice.tsx', 'theme/controlSize.ts']) {
+    for (const [label, seed] of [['numeric', 'export const __seed = 0.875;'], ['string rem', "export const __seed = '0.8125rem';"]] as const) {
+      it(`a seeded ${label} literal in ${f} fails the zero rule`, () => {
+        const seeded = `${readSrc(f)}\n${seed}\n`;
+        expect(total(scanLawD(ts, seeded, f, true))).toBeGreaterThan(0);
+      });
+    }
+  }
+  it('a seeded second 0.8125 table in a different file fails the exactly-once rule', () => {
+    const second = scanLawD(ts, 'const r = { sm: 0.8125 };', 'x.ts', false)['0.8125'];
+    expect(second).toBe(1);
+    expect({ 'theme/scale.ts': 1, 'theme/typography.tsx': second }).not.toEqual({ 'theme/scale.ts': 1 });
+  });
+});
+
+describe('Law D scanner self-tests (seeded counter-examples built in memory)', () => {
+  it('counts a numeric literal and a bounded numeral in a string, template (across a hole) and JSX text', () => {
+    expect(scanLawD(ts, 'const a = 0.75; const b = "0.875rem"; const c = `x ${y} 0.8125rem`;', 'x.ts', true)).toEqual({ '0.75': 1, '0.875': 1, '0.8125': 1 });
+    expect(scanLawD(ts, 'const a = <p title="0.75rem">0.875rem</p>;', 'x.tsx', true)).toEqual({ '0.75': 1, '0.875': 1 });
+  });
+  it('does not count a comment, a longer number or an adjacent digit', () => {
+    expect(scanLawD(ts, '// 0.75\n/* 0.875 */\nconst a = 10.75; const b = "10.875rem 0.7551 0.87"; const c = 0.755;', 'x.ts', true)).toEqual({});
+  });
+  it('a numeric-only scan ignores strings', () => {
+    expect(scanLawD(ts, 'const b = "0.75rem"; const a = 0.75;', 'x.ts', false)).toEqual({ '0.75': 1 });
   });
 });
