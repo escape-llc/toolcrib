@@ -9,7 +9,7 @@
  * state key names are the ones the slices have today (`shadowDepth`, `tooltipShadow`,
  * `backdropBlur`, `nestedRecede`, `edgeFade`, `hoverEmphasis`, `overlayDarkness`).
  */
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import { render, renderHook, screen, fireEvent, within, act } from '@testing-library/react';
 import { useState, type ReactNode } from 'react';
 import { ThemeProvider, useTheme, TOOLCRIB_RESPONSIVE_STYLE_ID, TOOLCRIB_SCALE_STYLE_ID } from '../theme/themeContext';
@@ -158,6 +158,16 @@ describe('ruling 3 + 4: ThemeProvider paints the slice output and falls back for
 });
 
 describe('ruling 3: a component override reaches the element as the slice variables', () => {
+  // jsdom has no Element.getAnimations, which Base UI's ScrollAreaViewport
+  // calls from a timer once settleOverlay() has let it run. Scoped stub,
+  // restored after each test (as Presence.test.tsx does); no errors are swallowed.
+  const proto = HTMLElement.prototype as { getAnimations?: () => Animation[] };
+  const original = proto.getAnimations;
+  beforeEach(() => { proto.getAnimations = () => []; });
+  afterEach(() => {
+    if (original) proto.getAnimations = original;
+    else delete proto.getAnimations;
+  });
   const carrier = (container: HTMLElement, name: string) => [...container.querySelectorAll<HTMLElement>('*')].find((e) => e.style.getPropertyValue(name));
 
   it('<ScrollArea overrides={{ edgeFade }}> carries only the fade variable, evaluated by the scale', async () => {
