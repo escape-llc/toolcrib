@@ -14,6 +14,7 @@ describe('Component Slices Engine (Accordion, Card, Tooltip)', () => {
   it('generates correct Accordion variables for header padding, item gap, and panel animation', () => {
     const vars = getAccordionVariables({
       headerPadding: 'sm',
+      borderWidth: 'hairline',
       itemGap: 'lg',
       variant: 'cards',
       panelAnimation: 'slide-fade',
@@ -36,7 +37,7 @@ describe('Component Slices Engine (Accordion, Card, Tooltip)', () => {
   ] as const)(
     'panelAnimation=%s: open and close use the same duration/easing (a mismatch is what let a real height-collapse discrete snap slip through undetected), and "none" genuinely closes instantly too',
     (panelAnimation, expectedOpen, expectedClose) => {
-      const vars = getAccordionVariables({ headerPadding: 'md', itemGap: 'sm', variant: 'cards', panelAnimation });
+      const vars = getAccordionVariables({ headerPadding: 'md', borderWidth: 'hairline', itemGap: 'sm', variant: 'cards', panelAnimation });
       expect(vars['--ai-accordion-animation']).toBe(expectedOpen);
       expect(vars['--ai-accordion-close-animation']).toBe(expectedClose);
     }
@@ -46,6 +47,7 @@ describe('Component Slices Engine (Accordion, Card, Tooltip)', () => {
     const vars = getCardVariables({
       padding: 'lg',
       headerStyle: 'subtle-bg',
+      headerBorderWidth: 'hairline',
     });
 
     // Old md (normal) was 1.25rem 1.5rem; lg is 1.5x md on the ladder (#1208).

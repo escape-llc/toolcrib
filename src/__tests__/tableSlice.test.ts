@@ -17,6 +17,7 @@ describe('DataTable Theme Slice Engine', () => {
       density: 'md',
       borderStyle: 'horizontal',
       striped: true,
+      borderWidth: 'hairline',
     });
 
     // Pre-change normal: cell 0.375rem 0.75rem, header 0.5rem 1rem (6/12, 8/16 px).
@@ -30,6 +31,7 @@ describe('DataTable Theme Slice Engine', () => {
       density: 'sm',
       borderStyle: 'grid',
       striped: false,
+      borderWidth: 'hairline',
     });
 
     // sm is 0.75x the md padding on the ladder.
@@ -48,7 +50,7 @@ describe('DataTable Theme Slice Engine', () => {
   // CSS row height it's supposed to match can silently drift apart again.
   it('--ai-table-row-height equals DENSITY_ROW_HEIGHT_PX for every density, at scale 1 and a 16px root font-size', () => {
     SIZE5_STEPS.forEach((density: TableDensity) => {
-      const vars = getTableVariables({ density, borderStyle: 'horizontal', striped: true });
+      const vars = getTableVariables({ density, borderStyle: 'horizontal', striped: true, borderWidth: 'hairline' });
       expect(px(vars['--ai-table-row-height'])).toBeCloseTo(DENSITY_ROW_HEIGHT_PX[density], 9);
     });
   });
@@ -76,7 +78,7 @@ describe('DataTable Theme Slice Engine', () => {
   it('every density\'s row height comfortably fits a 14px/1.5-line-height cell plus its own vertical padding', () => {
     const TEXT_LINE_HEIGHT_PX = 21; // 14px font-size * 1.5 default --ai-line-height
     SIZE5_STEPS.forEach((density: TableDensity) => {
-      const vars = getTableVariables({ density, borderStyle: 'horizontal', striped: true });
+      const vars = getTableVariables({ density, borderStyle: 'horizontal', striped: true, borderWidth: 'hairline' });
       const rowHeightPx = px(vars['--ai-table-row-height']);
       const verticalPaddingPx = pxTokens(vars['--ai-table-cell-padding'])[0];
       expect(rowHeightPx, density).toBeGreaterThanOrEqual(TEXT_LINE_HEIGHT_PX + 2 * verticalPaddingPx);
