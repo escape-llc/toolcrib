@@ -78,7 +78,7 @@ const FIELDS = [
 ] as const;
 
 describe.each(FIELDS)('Theme Editor, $slice.id: the $field control', ({ slice, field }) => {
-  const defaults = slice.defaultState as Rec;
+  const defaults = slice.defaultState as unknown as Rec;
   const hits = () => probe(slice.id, defaults).result.filter((r) => r.key === field);
 
   it('is one Select for the field', () => {
@@ -114,7 +114,7 @@ describe.each(FIELDS)('Theme Editor, $slice.id: the $field control', ({ slice, f
 
 describe("opt-in is not wider than the four sites: Input's border width control offers no hairline", () => {
   it('Input & Textarea border width: none and the five steps only', () => {
-    const { result } = probe(InputThemeSlice.id, InputThemeSlice.defaultState as Rec);
+    const { result } = probe(InputThemeSlice.id, InputThemeSlice.defaultState as unknown as Rec);
     const bw = result.filter((r) => r.key === 'borderWidth');
     expect(bw).toHaveLength(1);
     expect([...bw[0].values].sort()).toEqual(['lg', 'md', 'none', 'sm', 'xl', 'xs']);

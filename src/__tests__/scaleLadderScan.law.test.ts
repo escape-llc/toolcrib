@@ -19,7 +19,7 @@
  * Law C (new): every `0.0625rem` literal in a non-test .ts/.tsx under src/components, comments
  * stripped, template literals and `${}` holes survived, is on an exact-count allowlist (arbiter
  * ruling): a literal is converted to the CSS keyword `thin` iff it is a border or outline width;
- * the 24 others (padding, shadows, rings, gradient stops, calc offsets, an element's width) are
+ * the 26 others (padding, shadows, rings, gradient stops, calc offsets, an element's width) are
  * `non-border-length` entries, plus KbdSlice `flat` as kind-depth. They leave the list under #1229.
  *
  * Oracles: the issue's registers and rulings (#1221 body plus "Amendments after step 0b");
@@ -531,6 +531,7 @@ const LAW_C_ALLOWLIST: LawCEntry[] = [
   nb('components/Badge/Badge.tsx', 1, 'padding'),
   nb('components/Card/Card.tsx', 1, 'shadow spread'),
   nb('components/Carousel/Carousel.tsx', 3, 'shadow'),
+  nb('components/Chart/ChartLegend.tsx', 1, 'borderRadius: a radius, not a border width'),
   nb('components/Chart/ChartTooltip.tsx', 1, 'padding'),
   nb('components/DatePicker/calendarFormBinding.ts', 1, 'ring (box-shadow)'),
   nb('components/DropdownMenu/menuParts.tsx', 1, 'divider height'),
@@ -542,6 +543,7 @@ const LAW_C_ALLOWLIST: LawCEntry[] = [
   nb('components/Listbox/Listbox.tsx', 1, 'ring (box-shadow)'),
   nb('components/shared/ChoiceSeparator.tsx', 1, 'element width, not a border width'),
   nb('components/Toast/Toast.tsx', 1, 'padding fallback'),
+  nb('components/ToggleGroup/ToggleGroup.tsx', 1, 'inner-radius calc offset; thin is invalid inside calc()'),
   nb('components/Viewer/ViewerContent.tsx', 2, 'shadow'),
   nb('components/VuMeter/VuMeter.tsx', 2, 'calc offsets'),
   { file: 'components/Kbd/KbdSlice.tsx', count: 1, category: 'kind-depth', reason: 'flat key edge (`flat`), not a hairline site' },
@@ -592,26 +594,26 @@ describe('Law C on the real source: every 0.0625rem under src/components is allo
     expect(rels.some((f) => !f.startsWith('components/'))).toBe(false);
   });
 
-  it('the allowlist is well formed: 16 non-border-length entries plus KbdSlice `flat` as kind-depth, 25 literals in all', () => {
-    expect(LAW_C_ALLOWLIST.filter((e) => e.category === 'non-border-length')).toHaveLength(16);
+  it('the allowlist is well formed: 18 non-border-length entries plus KbdSlice `flat` as kind-depth, 27 literals in all', () => {
+    expect(LAW_C_ALLOWLIST.filter((e) => e.category === 'non-border-length')).toHaveLength(18);
     expect(LAW_C_ALLOWLIST.filter((e) => e.category === 'kind-depth')).toEqual([expect.objectContaining({ file: 'components/Kbd/KbdSlice.tsx', count: 1 })]);
-    expect(LAW_C_ALLOWLIST.reduce((n, e) => n + e.count, 0)).toBe(25);
+    expect(LAW_C_ALLOWLIST.reduce((n, e) => n + e.count, 0)).toBe(27);
   });
 
   it('holds: every 0.0625rem is allowlisted at its exact count, nothing stale', () => {
     expect(checkLawC(actual, LAW_C_ALLOWLIST)).toEqual([]);
   });
 
-  it('the total across components is exactly the allowlisted 25 (no border or outline width is left as a literal)', () => {
+  it('the total across components is exactly the allowlisted 27 (no border or outline width is left as a literal)', () => {
     const total = Object.values(actual).reduce((n, c) => n + hairlineCount(c), 0);
-    expect(total).toBe(25);
+    expect(total).toBe(27);
   });
 
   it('the files that hold only border widths hold none: they were converted to thin, not allowlisted', () => {
     for (const f of [
       'components/Accordion/Accordion.tsx', 'components/Accordion/AccordionSlice.tsx', 'components/Card/CardSlice.tsx', 'components/DataTable/DataTable.tsx',
       'components/DataTable/DataTableSlice.tsx', 'components/TabStrip/TabSlice.tsx', 'components/TabStrip/TabStrip.tsx', 'components/Layout/Block.tsx',
-      'components/ToggleGroup/ToggleGroup.tsx', 'components/DatePicker/calendarParts.tsx', 'components/AppShell/AppShell.tsx', 'components/Overlay/Modal.tsx',
+      'components/DatePicker/calendarParts.tsx', 'components/AppShell/AppShell.tsx', 'components/Overlay/Modal.tsx',
       'components/Overlay/Drawer.tsx', 'components/AlertDialog/AlertDialog.tsx', 'components/Alert/Alert.tsx', 'components/Form/Select.tsx',
     ]) expect(hairlineCount(actual[f] ?? {}), f).toBe(0);
   });
