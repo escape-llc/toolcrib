@@ -65,7 +65,8 @@ describe('Component Slices Engine (Accordion, Card, Tooltip)', () => {
 
     expect(vars['--ai-tooltip-bg']).toBe('var(--ai-color-accent, #8b5cf6)');
     expect(vars['--ai-tooltip-color']).toBe('var(--ai-color-accent-text, #ffffff)');
-    expect(vars['--ai-tooltip-padding']).toBe('0.25rem 0.5rem');
+    // Old md was 0.375rem 0.625rem; sm is 0.75x md on the ladder (#1210).
+    expect(pxTokens(vars['--ai-tooltip-padding'])).toEqual([6 * 0.75, 10 * 0.75]);
   });
 
   it('exports correct slice IDs and metadata', () => {

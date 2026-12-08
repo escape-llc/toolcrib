@@ -4,6 +4,11 @@ import { Slider } from '../components/Form/Slider';
 import { RangeSlider } from '../components/Form/RangeSlider';
 import { SliderThemeSlice, defaultSliderState, getSliderVariables } from '../components/Form/SliderSlice';
 import { getSparseVariables } from '../theme/slice';
+import { scaleVariables } from '../theme/scale';
+import { evalCss } from './testUtils/cssCalc';
+
+/** A slice variable as a rem number, resolved over the scale variables and its siblings. */
+const rem = (vars: Record<string, string>, name: string) => evalCss(vars[name], { ...scaleVariables(), ...vars });
 
 // Detent ticks are a repeating-linear-gradient on the track (the element that
 // carries the track-height variable); find it from the thumb.
@@ -18,16 +23,17 @@ describe('SliderSlice thumbShape and detents', () => {
   it('defaults are unchanged: round thumb, no detents', () => {
     const vars = getSliderVariables(defaultSliderState);
     expect(vars['--ai-slider-thumb-radius']).toBe('50%');
-    expect(vars['--ai-slider-thumb-width']).toBe('1.125rem');
-    expect(vars['--ai-slider-thumb-height']).toBe('1.125rem');
+    // old md thumb was 1.125rem; the scale expression evaluates to it at scale 1 (#1210)
+    expect(rem(vars, '--ai-slider-thumb-width')).toBeCloseTo(1.125, 9);
+    expect(rem(vars, '--ai-slider-thumb-height')).toBeCloseTo(1.125, 9);
     expect(vars['--ai-slider-thumb-face']).toBe('var(--ai-bg-surface, #ffffff)');
     expect(vars['--ai-slider-detents']).toBe('transparent');
   });
 
   it('cap emits a narrower, taller thumb with a centre line in rem', () => {
     const vars = getSliderVariables({ ...defaultSliderState, thumbShape: 'cap' });
-    expect(vars['--ai-slider-thumb-width']).toBe('calc(1.125rem * 0.6)');
-    expect(vars['--ai-slider-thumb-height']).toBe('calc(1.125rem * 1.2)');
+    expect(rem(vars, '--ai-slider-thumb-width')).toBeCloseTo(1.125 * 0.6, 9);
+    expect(rem(vars, '--ai-slider-thumb-height')).toBeCloseTo(1.125 * 1.2, 9);
     expect(vars['--ai-slider-thumb-face']).toContain('0.125rem');
     expect(vars['--ai-slider-thumb-face-vertical']).toContain('0.125rem');
     expect(JSON.stringify(vars)).not.toMatch(/\d(px)\b/);
@@ -58,7 +64,7 @@ describe('Slider / RangeSlider orientation', () => {
     expect(root.style.height).toBe('100%');
     expect(root.style.width).toBe('');
     const track = trackOf(thumb);
-    expect(track.style.width).toBe('var(--ai-slider-track-height, 0.375rem)');
+    expect(track.style.width).toBe('var(--ai-slider-track-height)');
     expect(track.style.height).toBe('');
   });
 
@@ -69,7 +75,7 @@ describe('Slider / RangeSlider orientation', () => {
     thumbs.forEach(t => expect(t).toHaveAttribute('aria-orientation', 'vertical'));
     const root = Array.from(container.querySelectorAll<HTMLElement>('[style]')).find(n => n.style.opacity === '1')!;
     expect(root.style.height).toBe('100%');
-    expect(trackOf(thumbs[0]).style.width).toBe('var(--ai-slider-track-height, 0.375rem)');
+    expect(trackOf(thumbs[0]).style.width).toBe('var(--ai-slider-track-height)');
   });
 
   it('a RangeSlider is horizontal by default', () => {

@@ -88,7 +88,7 @@ describe('ThemeEditor', () => {
     fireEvent.click(screen.getByText(/💬 Tooltip/));
 
     expect(screen.getByText('Dark (Default)')).toBeInTheDocument();
-    expect(screen.getByText('Medium (Standard Padding & Font)')).toBeInTheDocument();
+    expect(screen.getByText('md')).toBeInTheDocument(); // size default; labels are step names (#1210)
   });
 
   it('regression: FieldRow labels are associated with their Select via a matching htmlFor/id (previously unassociated)', () => {
@@ -142,7 +142,7 @@ describe('ThemeEditor', () => {
       fireEvent.click(screen.getByText(/Data Display/));
       fireEvent.click(screen.getByText(/Carousel/));
 
-      expect(screen.getByText('Medium (2.75rem)')).toBeInTheDocument(); // arrowSize default
+      expect(screen.getAllByText('md')).toHaveLength(3); // arrowSize, dotSize and slideGap defaults; labels are step names (#1210)
       expect(screen.getByText('Primary')).toBeInTheDocument(); // dotActiveSubtheme default
     });
 

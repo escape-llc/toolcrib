@@ -160,13 +160,14 @@ describe('ScrollArea Component', () => {
 
   it('applies a thumbWidth override as a scoped CSS custom property', async () => {
     const { container } = render(
-      <ScrollArea overrides={{ thumbWidth: 'thick' }}>
+      <ScrollArea overrides={{ thumbWidth: 'lg' }}>
         <div>content</div>
       </ScrollArea>
     );
     await settleOverlay();
     const root = container.firstElementChild as HTMLElement;
-    expect(root.style.getPropertyValue('--ai-scrollarea-thumb-size')).toBe('0.75rem');
+    // old normal (md) was 0.5rem; lg is 1.5x md on the ladder (#1210)
+    expect(evalCss(root.style.getPropertyValue('--ai-scrollarea-thumb-size'), scaleVariables())).toBeCloseTo(0.5 * 1.5, 9);
   });
 
   it('applies maxHeight to the root, falling back to 100% when omitted', async () => {

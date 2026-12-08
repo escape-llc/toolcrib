@@ -68,7 +68,7 @@ function probe(id: string) {
       const combo = screen.getAllByRole('combobox')[i];
       if (!screen.queryByRole('listbox')) fireEvent.click(combo);
       const opts = within(screen.getByRole('listbox')).getAllByRole('option');
-      if (j === 0) labels = opts.map((o) => (o.textContent ?? '').trim());
+      if (j === 0) labels = opts.map((o) => (o.textContent ?? '').replace(/✓\s*$/, '').trim()); // the selected-item glyph is not part of the label
       if (j >= opts.length) {
         fireEvent.keyDown(screen.getByRole('listbox'), { key: 'Escape' });
         break;
