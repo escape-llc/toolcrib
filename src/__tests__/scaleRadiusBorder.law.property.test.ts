@@ -102,7 +102,12 @@ describe('property: border width', () => {
   });
 
   it('md at scale 1 is the old 0.0625rem', () => {
-    fc.assert(fc.property(borderArb, (b) => expect(borderWidth(borderOf(b, 'md'))).toBeCloseTo(OLD_BORDER_REM, 12)), cfg);
+    fc.assert(
+      fc.property(borderArb, (b) => {
+        expect(borderWidth(borderOf(b, 'md'))).toBeCloseTo(OLD_BORDER_REM, 12);
+      }),
+      cfg,
+    );
   });
 
   it('none is the bare word, anything else is three tokens', () => {

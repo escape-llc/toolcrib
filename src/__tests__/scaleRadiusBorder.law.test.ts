@@ -222,6 +222,14 @@ describe('Progress radius: unknown and legacy values fall back to the field defa
     expect(radiusOfRaw({ round: false, trackRadius: 'rounded' })).toBe(resolveSize('radius', 'md', 1));
   });
 
+  it("a non-boolean round ('true', 0, null, ...) falls back to the default true (arbiter ruling)", () => {
+    const want = radiusOf({ round: true, trackRadius: 'md' });
+    for (const bad of ['true', 'false', '', 0, 1, null, {}, [], NaN]) {
+      expect(radiusOf({ round: bad, trackRadius: 'xl' }), JSON.stringify(bad)).toBe(want);
+      expect(radiusOfRaw({ round: bad, trackRadius: 'none' }), JSON.stringify(bad)).toBe(want);
+    }
+  });
+
   it('an undefined round falls back to the default true', () => {
     expect(radiusOf({ round: undefined, trackRadius: 'xl' })).toBe(radiusOf({ round: true, trackRadius: 'md' }));
     expect(radiusOfRaw({ round: undefined })).toBe(radiusOf({ round: true, trackRadius: 'md' }));
