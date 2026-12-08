@@ -132,7 +132,7 @@ export type TableBorderWidth = Size5 | SizeNone | SizeHairline;
 export interface TableSliceState {
   density: TableDensity;
   borderStyle: TableBorderStyle;
-  borderWidth?: TableBorderWidth;
+  borderWidth: TableBorderWidth;
   striped: boolean;
 }
 

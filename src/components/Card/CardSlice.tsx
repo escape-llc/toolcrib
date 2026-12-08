@@ -15,7 +15,7 @@ export type CardHeaderStyle = 'flush' | 'bordered' | 'subtle-bg';
 export interface CardSliceState {
   padding: CardPadding;
   headerStyle: CardHeaderStyle;
-  headerBorderWidth?: CardHeaderBorderWidth;
+  headerBorderWidth: CardHeaderBorderWidth;
 }
 
 export interface CardCSSVariables extends Record<string, string> {

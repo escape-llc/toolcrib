@@ -216,12 +216,12 @@ export interface ToggleGroupProps
 }
 
 const GROUP_RADIUS = 'var(--ai-radius-md, 0.375rem)';
+// `thin` is invalid inside calc(), so the inner-radius offset below is 0.0625rem, the rendered `thin` width at the default root size.
 const GROUP_BORDER_WIDTH = 'thin';
 /**
  * An option's fill sits inside the root's border, so its corner radius is the root's minus the border.
- * `thin` is not valid inside `calc()`, so the subtraction uses the 1px every browser renders `thin` as.
  */
-const OPTION_INNER_RADIUS = `calc(${GROUP_RADIUS} - 1px)`;
+const OPTION_INNER_RADIUS = `calc(${GROUP_RADIUS} - 0.0625rem)`;
 
 /**
  * @manifest Connected button set for single or multiple selection, data-driven

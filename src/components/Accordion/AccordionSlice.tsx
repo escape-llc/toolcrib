@@ -17,7 +17,7 @@ export type AccordionPanelAnimation = 'slide-fade' | 'expand' | 'scale-fade' | '
 export interface AccordionSliceState {
   headerPadding: AccordionHeaderPadding;
   itemGap: AccordionItemGap;
-  borderWidth?: AccordionBorderWidth;
+  borderWidth: AccordionBorderWidth;
   variant: AccordionVariant;
   panelAnimation: AccordionPanelAnimation;
 }

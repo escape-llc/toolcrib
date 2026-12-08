@@ -188,7 +188,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           />
           <FieldRow
             label="Accordion Item Border Width"
-            value={state.borderWidth ?? 'hairline'}
+            value={state.borderWidth}
             onChange={val => onChange({ ...state, borderWidth: val as AccordionBorderWidth })}
             options={BORDER_WIDTH_OPTIONS}
           />
@@ -285,7 +285,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           />
           <FieldRow
             label="Table Border Width"
-            value={state.borderWidth ?? 'hairline'}
+            value={state.borderWidth}
             onChange={val => onChange({ ...state, borderWidth: val as TableBorderWidth })}
             options={BORDER_WIDTH_OPTIONS}
           />
@@ -312,7 +312,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           />
           <FieldRow
             label="Card Header Border Width"
-            value={state.headerBorderWidth ?? 'hairline'}
+            value={state.headerBorderWidth}
             onChange={val => onChange({ ...state, headerBorderWidth: val as CardHeaderBorderWidth })}
             options={BORDER_WIDTH_OPTIONS}
           />
@@ -592,7 +592,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           />
           <FieldRow
             label="Cards Tab Active Border Width"
-            value={state.activeBorderWidth ?? 'hairline'}
+            value={state.activeBorderWidth}
             onChange={val => onChange({ ...state, activeBorderWidth: val as TabActiveBorderWidth })}
             options={BORDER_WIDTH_OPTIONS}
           />

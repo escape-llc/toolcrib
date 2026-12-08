@@ -18,7 +18,7 @@ export interface TabSliceState {
   size: TabSize;
   activeSubtheme: 'primary' | 'secondary' | 'success' | 'info';
   panelTransition: TabPanelTransition;
-  activeBorderWidth?: TabActiveBorderWidth;
+  activeBorderWidth: TabActiveBorderWidth;
 }
 
 export interface TabCSSVariables extends Record<string, string> {
