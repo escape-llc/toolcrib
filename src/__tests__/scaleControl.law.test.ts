@@ -25,7 +25,7 @@ import { getSparseVariables } from '../theme/slice';
 import { STEP_MULTIPLIERS, SIZE5_STEPS, SIZE3_STEPS, scaleVariables, resolveSize, type Size5, type Size3, type SizeNone } from '../theme/scale';
 import { stripComments } from './testUtils/cssCalc';
 import {
-  FIELDS, SLICE_IDS, TEXT_OLD_FACTOR, TEXT_RAMP_REM, UNIT_VAR, OTHER_DOMAINS, doubleUnits, stepsOf, validValues, unknownValues,
+  FIELDS, SLICE_IDS, TEXT_OLD_FACTOR, TEXT_RAMP_PX, UNIT_VAR, OTHER_DOMAINS, doubleUnits, stepsOf, validValues, unknownValues,
   sliceOf, varsFor, evalVar, REM_LITERAL, type ControlField,
 } from './testUtils/controlFields';
 import type { CarouselArrowSize, CarouselDotSize, CarouselSliceState } from '../components/Carousel/CarouselSlice';
@@ -291,27 +291,27 @@ describe('ruling 2: derived dimensions stay consistent on every step', () => {
 
 describe('ruling 1/3: TextScale maps compact/normal/large onto sm/md/lg without moving the font ramp', () => {
   const sizeVars = Object.keys(TEXT.old);
-  const rem = (step: string, name: string) => evalVar(TEXT, varsFor(TEXT, step), name)[0];
+  // px values (#1238): master 16 x ratio x scale factor
+  const px = (step: string, name: string) => evalVar(TEXT, varsFor(TEXT, step), name)[0];
 
-  it('md is the old normal ramp exactly, and the ramp is ordered xs < sm < md < lg < xl', () => {
-    const seq = sizeVars.map((n) => rem('md', n));
-    expect(seq).toEqual(Object.values(TEXT_RAMP_REM).map((x) => expect.closeTo(x, 9)));
+  it('md is the master x ratio ramp exactly in px, and the ramp is ordered xs < sm < md < lg < xl', () => {
+    const seq = sizeVars.map((n) => px('md', n));
+    expect(seq).toEqual(Object.values(TEXT_RAMP_PX).map((x) => expect.closeTo(x, 9)));
     for (let i = 1; i < seq.length; i++) expect(seq[i]).toBeGreaterThan(seq[i - 1]);
   });
 
-  it('sm is the old compact ramp and lg is the old large ramp (the issue maps compact=sm, large=lg)', () => {
-    const rampKeys = Object.keys(TEXT_RAMP_REM) as Array<keyof typeof TEXT_RAMP_REM>;
+  it('sm is the md ramp x 0.9 and lg is the md ramp x 1.125 (the issue maps compact=sm, large=lg)', () => {
+    const rampKeys = Object.keys(TEXT_RAMP_PX) as Array<keyof typeof TEXT_RAMP_PX>;
     sizeVars.forEach((name, i) => {
-      // the old table rounded to four decimals
-      expect(rem('sm', name), `sm ${name}`).toBeCloseTo(TEXT_RAMP_REM[rampKeys[i]] * TEXT_OLD_FACTOR.sm, 3);
-      expect(rem('lg', name), `lg ${name}`).toBeCloseTo(TEXT_RAMP_REM[rampKeys[i]] * TEXT_OLD_FACTOR.lg, 3);
+      expect(px('sm', name), `sm ${name}`).toBeCloseTo(TEXT_RAMP_PX[rampKeys[i]] * TEXT_OLD_FACTOR.sm, 3);
+      expect(px('lg', name), `lg ${name}`).toBeCloseTo(TEXT_RAMP_PX[rampKeys[i]] * TEXT_OLD_FACTOR.lg, 3);
     });
   });
 
   it('every variable grows strictly sm < md < lg', () => {
     for (const name of sizeVars) {
-      expect(rem('md', name)).toBeGreaterThan(rem('sm', name));
-      expect(rem('lg', name)).toBeGreaterThan(rem('md', name));
+      expect(px('md', name)).toBeGreaterThan(px('sm', name));
+      expect(px('lg', name)).toBeGreaterThan(px('md', name));
     }
   });
 });

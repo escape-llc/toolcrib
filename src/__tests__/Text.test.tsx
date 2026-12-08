@@ -34,7 +34,7 @@ describe('Text', () => {
       </Text>
     );
     const el = screen.getByTestId('t');
-    expect(el.style.fontSize).toBe('var(--ai-text-size-sm, 0.8125rem)');
+    expect(el.style.fontSize).toBe('var(--ai-text-size-sm)');
     expect(el.style.color).toBe('var(--ai-text-secondary, #6b7280)');
     expect(el.style.fontWeight).toBe('var(--ai-font-weight-semibold, 600)');
     expect(el.style.fontFamily).toContain('var(--ai-font-family-mono');
@@ -67,11 +67,12 @@ describe('Text', () => {
   });
 
   it('scales the whole ramp together', () => {
-    // md is the old normal ramp; sm is the old compact (0.9x) and lg the old large (1.125x) ramp (#1210)
-    const rem = (v: string) => parseFloat(v);
-    expect(rem(getTextVariables({ scale: 'md' })['--ai-text-size-lg'])).toBeCloseTo(1, 9);
-    expect(rem(getTextVariables({ scale: 'lg' })['--ai-text-size-lg'])).toBeCloseTo(1.125, 9);
-    expect(rem(getTextVariables({ scale: 'sm' })['--ai-text-size-lg'])).toBeCloseTo(0.9, 9);
+    // px contract (#1238): master 16 x ratio(lg = 1) x scale factor (sm 0.9 / md 1 / lg 1.125)
+    const px = (v: string) => parseFloat(v);
+    expect(getTextVariables({ scale: 'md' })['--ai-text-size-lg']).toMatch(/px$/);
+    expect(px(getTextVariables({ scale: 'md' })['--ai-text-size-lg'])).toBeCloseTo(16, 9);
+    expect(px(getTextVariables({ scale: 'lg' })['--ai-text-size-lg'])).toBeCloseTo(18, 9);
+    expect(px(getTextVariables({ scale: 'sm' })['--ai-text-size-lg'])).toBeCloseTo(14.4, 9);
   });
 
   // Compile-time contract: tsc fails this file if any of these becomes legal.

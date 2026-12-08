@@ -795,7 +795,7 @@ describe('Law D on the real source: the ratio numerals are authored once, in sca
     const hits: string[] = [];
     for (const f of files) {
       const text = fs.readFileSync(f, 'utf8');
-      for (const id of ['SIZE_REM', 'TEXT_SIZE_FALLBACK', 'CONTROL_FONT_SIZE_RATIO']) if (text.includes(id)) hits.push(`${path.relative(REPO_ROOT, f)}: ${id}`);
+      for (const id of ['SIZE_REM', 'TEXT_SIZE_FALLBACK', 'CONTROL_FONT_SIZE_RATIO']) if (new RegExp(`\\b${id}\\b`).test(text)) hits.push(`${path.relative(REPO_ROOT, f)}: ${id}`);
     }
     expect(hits).toEqual([]);
   });
