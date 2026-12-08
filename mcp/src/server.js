@@ -1,7 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { resolveVendoredRoot, readLockInfo } from './lib/localInstall.js';
 import { checkCompatibility } from './lib/compatibility.js';
 import { loadTestSource } from './lib/testSource.js';
@@ -34,13 +34,26 @@ const errorText = (value) => ({ content: [{ type: 'text', text: value }], isErro
  * fixture's own computed fingerprint instead of real production content.
  */
 export function buildServer({ root, parserMap } = {}) {
-  const candidateRoot = root ? root.replace(/[/\\]+$/, '') : resolveVendoredRoot(process.cwd());
-  const vendoredRoot = candidateRoot && existsSync(join(candidateRoot, '.toolcrib-lock.json')) ? candidateRoot : null;
-  if (!vendoredRoot) {
-    const looked = root ? candidateRoot : `walking up from ${process.cwd()}`;
-    throw new Error(
-      `toolcrib-mcp: could not find a vendored toolcrib install (looked for toolcrib/.toolcrib-lock.json, ${root ? `at ${looked}` : looked}). Pass --root <path> to point at it explicitly.`
-    );
+  let vendoredRoot;
+  if (root) {
+    // --root may be the vendored directory itself or the project root that
+    // contains toolcrib/; the direct path wins when both exist.
+    const direct = resolve(root.replace(/[/\\]+$/, '') || root);
+    const nested = join(direct, 'toolcrib');
+    if (existsSync(join(direct, '.toolcrib-lock.json'))) vendoredRoot = direct;
+    else if (existsSync(join(nested, '.toolcrib-lock.json'))) vendoredRoot = nested;
+    else {
+      throw new Error(
+        `toolcrib-mcp: could not find a vendored toolcrib install (looked for ${join(direct, '.toolcrib-lock.json')} and ${join(nested, '.toolcrib-lock.json')}). Pass --root <path> to point at it explicitly.`
+      );
+    }
+  } else {
+    vendoredRoot = resolveVendoredRoot(process.cwd());
+    if (!vendoredRoot) {
+      throw new Error(
+        `toolcrib-mcp: could not find a vendored toolcrib install (looked for toolcrib/.toolcrib-lock.json, walking up from ${process.cwd()}). Pass --root <path> to point at it explicitly.`
+      );
+    }
   }
 
   let lock = readLockInfo(vendoredRoot);
@@ -73,7 +86,7 @@ export function buildServer({ root, parserMap } = {}) {
    */
   function refreshIfStale() {
     const currentLock = readLockInfo(vendoredRoot);
-    if (currentLock?.version === lock?.version) return;
+    if (currentLock?.version === lock?.version && currentLock?.testsVersion === lock?.testsVersion) return;
     try {
       const nextCompat = checkCompatibility(vendoredRoot, parserMap);
       const nextManifestIndex = nextCompat.parsers.loadManifestIndex(vendoredRoot);
@@ -276,7 +289,12 @@ export function buildServer({ root, parserMap } = {}) {
       } catch (err) {
         return errorText(`Could not read ${packageJsonPath}: ${err.message}`);
       }
-      const patch = testSource.computeDevDependenciesPatch(packageJsonContent);
+      let patch;
+      try {
+        patch = testSource.computeDevDependenciesPatch(packageJsonContent);
+      } catch (err) {
+        return errorText(err.message);
+      }
       if (patch === null) {
         return text('Every declared peer dependency is already present in package.json — nothing to propose.');
       }

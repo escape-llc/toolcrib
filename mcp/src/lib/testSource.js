@@ -104,11 +104,13 @@ export function loadTestSource(vendoredRoot) {
       const peerDependencies = config?.peerDependencies;
       if (!peerDependencies || Object.keys(peerDependencies).length === 0) return null;
 
+      const hasBom = packageJsonContent.charCodeAt(0) === 0xfeff;
+      const body = hasBom ? packageJsonContent.slice(1) : packageJsonContent;
       let pkg;
       try {
-        pkg = JSON.parse(packageJsonContent);
-      } catch {
-        return null;
+        pkg = JSON.parse(body);
+      } catch (err) {
+        throw new Error(`package.json is not valid JSON: ${err.message}`);
       }
 
       const existing = { ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}) };
@@ -120,7 +122,9 @@ export function loadTestSource(vendoredRoot) {
       for (const [name, range] of toAdd) {
         proposed.devDependencies[name] = range;
       }
-      const proposedContent = JSON.stringify(proposed, null, 2) + '\n';
+      const eol = body.includes('\r\n') ? '\r\n' : '\n';
+      let proposedContent = JSON.stringify(proposed, null, 2).replace(/\n/g, eol) + eol;
+      if (hasBom) proposedContent = '﻿' + proposedContent;
 
       return createTwoFilesPatch(
         'a/package.json',
