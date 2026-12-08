@@ -71,6 +71,18 @@ const EXTENDING_TOOLCRIB_FINGERPRINT = '1a785380ca9ea171a3da5fc205215b0daa17a0b4
 const APP_SPECIFIC_SLICES_FINGERPRINT = '49ad8f67c5da1f4cf996c17ac19bd7c9a15eb31098f4df36eeaef1205c59db0d';
 
 /**
+ * The sixth, added 2026-12-08 (issue #1221, campaign #1202 phase 3): CORE.md
+ * gained a "### Sizing scale" subsection under Theme Slices. Verified against
+ * the real, regenerated ai-docs/: removing only that heading line from a copy
+ * yields the previous (fifth) fingerprint, so the heading set differs by
+ * exactly that one added heading, none removed or renamed. loadManifestIndex,
+ * loadCoreDoc and loadExamples all parse the repo's ai-docs/, and loadCoreDoc
+ * lists the new section and returns its content via getSection. The same
+ * parser set handles it.
+ */
+const SIZING_SCALE_FINGERPRINT = '10e71aa8e47c2c86cdd059f3cca19329c4d81aaf39c2e07fa76ee0178221ad7c';
+
+/**
  * Maps a known schema fingerprint to the loader functions verified to
  * parse it correctly. Every real toolcrib release through v0.13.0 shares
  * `LEGACY_FINGERPRINT`; v0.14.0 introduced real, verified drift (see
@@ -93,6 +105,7 @@ export const PARSER_MAP = new Map([
   [VERIFIED_GUARANTEES_FINGERPRINT, { loadManifestIndex, loadCoreDoc, loadExamples }],
   [EXTENDING_TOOLCRIB_FINGERPRINT, { loadManifestIndex, loadCoreDoc, loadExamples }],
   [APP_SPECIFIC_SLICES_FINGERPRINT, { loadManifestIndex, loadCoreDoc, loadExamples }],
+  [SIZING_SCALE_FINGERPRINT, { loadManifestIndex, loadCoreDoc, loadExamples }],
 ]);
 
 /**
