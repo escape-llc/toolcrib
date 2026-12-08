@@ -1,5 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
-import { fieldStep, shadowValue, SIZE3_STEPS, type Size3, type SizeNone } from '../../theme/scale';
+import { fieldStep, resolveSize, shadowValue, SIZE3_STEPS, type Size3, type Size5, type SizeNone } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -9,7 +9,7 @@ declare module '../../theme/sliceStateMap' {
 
 /** @barrelExport */
 export type PopupShadowDepth = Size3 | SizeNone;
-export type PopupBorderStyle = 'bordered' | 'borderless';
+export type PopupBorderStyle = Size3 | SizeNone;
 
 export interface PopupSliceState {
   shadowDepth: PopupShadowDepth;
@@ -23,13 +23,18 @@ export interface PopupCSSVariables extends Record<string, string> {
 
 export const defaultPopupState: PopupSliceState = {
   shadowDepth: 'md',
-  borderStyle: 'bordered',
+  borderStyle: 'md',
 };
+
+function borderValue(step: Size5 | SizeNone): string {
+  if (step === 'none') return 'none';
+  return `${resolveSize('thickness', step, 0.5)} solid var(--ai-border, #e5e7eb)`;
+}
 
 export function getPopupVariables(state: PopupSliceState = defaultPopupState): PopupCSSVariables {
   return {
     '--ai-popup-shadow': shadowValue(fieldStep(state.shadowDepth, SIZE3_STEPS, 'md', { none: true }), [[1.25, 3.125, -0.625, 0.3]]),
-    '--ai-popup-border': state.borderStyle === 'borderless' ? 'none' : '0.0625rem solid var(--ai-border, #e5e7eb)',
+    '--ai-popup-border': borderValue(fieldStep(state.borderStyle, SIZE3_STEPS, 'md', { none: true })),
   };
 }
 

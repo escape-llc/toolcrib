@@ -157,7 +157,7 @@ export const Meter: React.FC<MeterProps> = ({
           width: '100%',
           height: SIZE_HEIGHT[size],
           // Shares Progress's track shape, so the two read as one family.
-          borderRadius: 'var(--ai-progress-radius, 0.625rem)',
+          borderRadius: 'var(--ai-progress-radius)',
           background: 'var(--ai-bg-container, #f3f4f6)',
         }}
       >

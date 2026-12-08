@@ -374,10 +374,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             label="Hover Card Border Style"
             value={state.borderStyle}
             onChange={val => onChange({ ...state, borderStyle: val as HoverCardBorderStyle })}
-            options={[
-              { label: 'Bordered', value: 'bordered' },
-              { label: 'Borderless', value: 'borderless' },
-            ]}
+            options={SIZE3_NONE_OPTIONS}
           />
         </div>
   ),
@@ -414,16 +411,19 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
         </div>
   ),
   progress: (state: ProgressSliceState, onChange: (next: ProgressSliceState) => void) => (
-    <FieldRow
-          label="Progress Bar Track Shape"
-          value={state.trackRadius}
-          onChange={val => onChange({ ...state, trackRadius: val as ProgressTrackRadius })}
-          options={[
-            { label: 'Sharp (0rem)', value: 'sharp' },
-            { label: 'Rounded', value: 'rounded' },
-            { label: 'Pill (Full Rounding)', value: 'pill' },
-          ]}
-        />
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+      <FieldRow
+        label="Progress Bar Track Radius"
+        value={state.trackRadius}
+        onChange={val => onChange({ ...state, trackRadius: val as ProgressTrackRadius })}
+        options={SIZE5_NONE_OPTIONS}
+      />
+      <Switch
+        label="Round"
+        checked={state.round !== false}
+        onChange={round => onChange({ ...state, round })}
+      />
+    </div>
   ),
   sidebar: (state: SidebarSliceState, onChange: (next: SidebarSliceState) => void) => (
     <FieldRow
@@ -593,10 +593,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             label="Popup Border Style"
             value={state.borderStyle}
             onChange={val => onChange({ ...state, borderStyle: val as PopupBorderStyle })}
-            options={[
-              { label: 'Bordered', value: 'bordered' },
-              { label: 'Borderless', value: 'borderless' },
-            ]}
+            options={SIZE3_NONE_OPTIONS}
           />
         </div>
   ),
