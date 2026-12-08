@@ -21,6 +21,7 @@ import type { ReactElement } from 'react';
 import { Modal } from '../components/Overlay/Modal';
 import { Drawer } from '../components/Overlay/Drawer';
 import { AlertDialog } from '../components/AlertDialog/AlertDialog';
+import { Kbd } from '../components/Kbd/Kbd';
 import { Alert } from '../components/Alert/Alert';
 import { Badge } from '../components/Badge/Badge';
 import { Select } from '../components/Form/Select';
@@ -92,7 +93,6 @@ const CASES: Case[] = [
     name: 'ToggleGroup (option border)',
     ui: () => <ToggleGroup name="align" type="single" defaultValue="a" options={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]} onChange={vi.fn()} />,
   },
-  { name: 'ChoiceSeparator (divider width)', ui: () => <ChoiceSeparator /> },
   { name: 'TabStrip (frame border)', ui: () => <TabStrip id="t" items={[{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }]} activeId="a" onChange={vi.fn()} /> },
   {
     name: 'Accordion (item border fallback, panel divider)',
@@ -123,8 +123,8 @@ describe.each(CASES)('$name', (c) => {
     expect(await renderIt()).toMatch(THIN_VALUE);
   });
 
-  it('`0.0625rem` appears nowhere in the rendered inline styles or stylesheets', async () => {
-    expect(await renderIt()).not.toMatch(/0\.0625rem/);
+  it('no border or outline width in the rendered styles is `0.0625rem` (non-border uses are ruled separately)', async () => {
+    expect(await renderIt()).not.toMatch(/(?:border|outline)[\w-]*:\s*[^;"]*0\.0625rem/);
   });
 
   it('the sentinel word `hairline` is never emitted as CSS', async () => {
@@ -165,10 +165,25 @@ describe('specific elements carry the keyword, not just somewhere on the page', 
     expect(el.style.borderTopWidth).toBe('thin');
   });
 
-  it('ChoiceSeparator: the divider width falls back to `thin` when its variable is unset', () => {
+  it('ChoiceSeparator: its width is an element width, not a border width, so it stays 0.0625rem (ruled), never thin', () => {
     const { container } = render(<ChoiceSeparator />);
     const el = container.querySelector('[data-ai-choice-separator]') as HTMLElement;
-    expect(el.getAttribute('style')).toMatch(/width:\s*var\(--ai-choice-separator-width,\s*thin\)/);
+    expect(el.getAttribute('style')).toMatch(/width:\s*var\(--ai-choice-separator-width,\s*0\.0625rem\)/);
+    expect(el.getAttribute('style')).not.toMatch(/thin/);
+  });
+
+  it('Kbd: the two border lengths are `thin`, the bottom-width variable is untouched, the padding stays 0.0625rem', () => {
+    render(<Kbd>Esc</Kbd>);
+    const key = screen.getByText('Esc');
+    expect(key.style.borderWidth).toBe('thin thin var(--ai-kbd-border-bottom-width, 0.125rem)');
+    expect(key.style.padding).toBe('0.0625rem 0.375rem');
+  });
+
+  it('Card: the shadow spread is not a border width and stays literal (-0.0625rem), while its borders are thin', () => {
+    render(<Card data-testid="c"><Card.Header>H</Card.Header><Card.Content>B</Card.Content></Card>);
+    const html = pageOutput();
+    expect(html).toMatch(/box-shadow:[^;"]*-0\.0625rem/);
+    expect(html).toMatch(THIN_VALUE);
   });
 
   it('Alert root: border is `thin solid ...`', () => {

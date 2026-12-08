@@ -16,9 +16,11 @@
  *
  * #1228 amendments: Law A's ladder is Size5 or Size3, each alone, plus 'none', plus
  * 'hairline', or plus both (exact set equality). Law B loses its five hairline entries.
- * Law C (new): no `0.0625rem` literal in any non-test .ts/.tsx under src/components, comments
- * stripped, template literals and `${}` holes survived; the only exception is KbdSlice.tsx
- * `flat` (kind-depth), exactly once. A hairline is the CSS keyword `thin` (owner, 2026-12-08).
+ * Law C (new): every `0.0625rem` literal in a non-test .ts/.tsx under src/components, comments
+ * stripped, template literals and `${}` holes survived, is on an exact-count allowlist (arbiter
+ * ruling): a literal is converted to the CSS keyword `thin` iff it is a border or outline width;
+ * the 24 others (padding, shadows, rings, gradient stops, calc offsets, an element's width) are
+ * `non-border-length` entries, plus KbdSlice `flat` as kind-depth. They leave the list under #1229.
  *
  * Oracles: the issue's registers and rulings (#1221 body plus "Amendments after step 0b");
  * what an enum field is comes from TypeScript's own type information. The register and the
@@ -514,30 +516,66 @@ describe('degraded scanners are caught by the seeded sources (the self-tests dis
 
 /** Both signs count: `-0.0625rem` is still a 0.0625rem literal. */
 const HAIRLINE_REM = ['0.0625rem', '-0.0625rem'] as const;
-/** The one allowed site, exactly once: Kbd's `flat` key edge, which stays kind-depth. */
-const LAW_C_ALLOWED: Record<string, number> = { 'components/Kbd/KbdSlice.tsx': 1 };
+
+interface LawCEntry { file: string; count: number; category: string; reason: string }
+const LAW_C_CATEGORIES = ['non-border-length', 'kind-depth'] as const;
+const nb = (file: string, count: number, reason: string): LawCEntry => ({ file, count, category: 'non-border-length', reason });
+
+/**
+ * Arbiter ruling on #1228: a literal becomes `thin` iff it is a border or outline width.
+ * Every other 0.0625rem (padding, shadow spread, ring, gradient stop, calc offset, an element's
+ * own width/height) is allowlisted here at an exact count; they belong to #1229 and leave this
+ * list when that ticket converts them. Counts are the arbiter's, from source at main fb8f90d.
+ */
+const LAW_C_ALLOWLIST: LawCEntry[] = [
+  nb('components/Badge/Badge.tsx', 1, 'padding'),
+  nb('components/Card/Card.tsx', 1, 'shadow spread'),
+  nb('components/Carousel/Carousel.tsx', 3, 'shadow'),
+  nb('components/Chart/ChartTooltip.tsx', 1, 'padding'),
+  nb('components/DatePicker/calendarFormBinding.ts', 1, 'ring (box-shadow)'),
+  nb('components/DropdownMenu/menuParts.tsx', 1, 'divider height'),
+  nb('components/Filmstrip/Filmstrip.tsx', 2, 'shadow'),
+  nb('components/Form/Combobox.tsx', 1, 'ring (box-shadow)'),
+  nb('components/Form/FormComponents.tsx', 1, 'shadow'),
+  nb('components/Form/sliderStyles.ts', 4, 'gradient stops, calc, shadow'),
+  nb('components/Kbd/Kbd.tsx', 1, 'padding (its borderWidth converts to thin)'),
+  nb('components/Listbox/Listbox.tsx', 1, 'ring (box-shadow)'),
+  nb('components/shared/ChoiceSeparator.tsx', 1, 'element width, not a border width'),
+  nb('components/Toast/Toast.tsx', 1, 'padding fallback'),
+  nb('components/Viewer/ViewerContent.tsx', 2, 'shadow'),
+  nb('components/VuMeter/VuMeter.tsx', 2, 'calc offsets'),
+  { file: 'components/Kbd/KbdSlice.tsx', count: 1, category: 'kind-depth', reason: 'flat key edge (`flat`), not a hairline site' },
+];
 
 function hairlineCount(counts: Record<string, number>): number {
   return HAIRLINE_REM.reduce((n, k) => n + (counts[k] ?? 0), 0);
 }
 
 /** Every problem Law C finds in a scan result; empty means it holds. */
-function checkLawC(actual: Record<string, Record<string, number>>, allowed: Record<string, number>): string[] {
+function checkLawC(actual: Record<string, Record<string, number>>, allow: readonly LawCEntry[]): string[] {
   const problems: string[] = [];
+  const byFile = new Map<string, LawCEntry>();
+  for (const e of allow) {
+    if (byFile.has(e.file)) problems.push(`duplicate allowlist entry ${e.file}`);
+    byFile.set(e.file, e);
+    if (!(LAW_C_CATEGORIES as readonly string[]).includes(e.category)) problems.push(`${e.file}: unknown category '${e.category}'`);
+    if (typeof e.reason !== 'string' || e.reason.trim() === '') problems.push(`${e.file}: empty reason`);
+    if (!Number.isInteger(e.count) || e.count < 1) problems.push(`${e.file}: count must be a positive integer`);
+  }
   for (const [file, counts] of Object.entries(actual)) {
     const n = hairlineCount(counts);
     if (n === 0) continue;
-    const ok = allowed[file];
-    if (ok === undefined) problems.push(`${file}: ${n} literal 0.0625rem, none allowed`);
-    else if (ok !== n) problems.push(`${file}: ${n} literal 0.0625rem, exactly ${ok} allowed`);
+    const e = byFile.get(file);
+    if (!e) problems.push(`${file}: unlisted, ${n} literal 0.0625rem`);
+    else if (e.count !== n) problems.push(`${file}: ${n} literal 0.0625rem, allowlist says ${e.count}`);
   }
-  for (const [file, ok] of Object.entries(allowed)) {
-    if (hairlineCount(actual[file] ?? {}) === 0) problems.push(`${file}: stale exception, expected ${ok}`);
+  for (const e of allow) {
+    if (hairlineCount(actual[e.file] ?? {}) === 0) problems.push(`${e.file}: stale allowlist entry (expected ${e.count})`);
   }
   return problems;
 }
 
-describe('Law C on the real source: no 0.0625rem literal under src/components (a hairline is `thin`)', () => {
+describe('Law C on the real source: every 0.0625rem under src/components is allowlisted at its exact count (a border or outline width is `thin`)', () => {
   const files = lawCFiles();
   const actual = scanFiles(ts, files);
 
@@ -548,62 +586,95 @@ describe('Law C on the real source: no 0.0625rem literal under src/components (a
       'components/Alert/Alert.tsx', 'components/Badge/Badge.tsx', 'components/Carousel/Carousel.tsx', 'components/Form/Select.tsx',
       'components/Form/Combobox.tsx', 'components/Layout/Block.tsx', 'components/ToggleGroup/ToggleGroup.tsx', 'components/shared/ChoiceSeparator.tsx',
       'components/TabStrip/TabStrip.tsx', 'components/Accordion/Accordion.tsx', 'components/Card/Card.tsx', 'components/Form/sliderStyles.ts',
-      'components/Accordion/AccordionSlice.tsx', 'components/Kbd/KbdSlice.tsx',
+      'components/Accordion/AccordionSlice.tsx', 'components/Kbd/KbdSlice.tsx', 'components/DatePicker/calendarParts.tsx', 'components/AppShell/AppShell.tsx',
     ]) expect(rels, f).toContain(f);
     expect(rels.some((f) => /\.test\.tsx?$|\.d\.ts$|__tests__/.test(f))).toBe(false);
     expect(rels.some((f) => !f.startsWith('components/'))).toBe(false);
   });
 
-  it('holds: the only 0.0625rem under src/components is KbdSlice.tsx `flat`, exactly once', () => {
-    expect(checkLawC(actual, LAW_C_ALLOWED)).toEqual([]);
+  it('the allowlist is well formed: 16 non-border-length entries plus KbdSlice `flat` as kind-depth, 25 literals in all', () => {
+    expect(LAW_C_ALLOWLIST.filter((e) => e.category === 'non-border-length')).toHaveLength(16);
+    expect(LAW_C_ALLOWLIST.filter((e) => e.category === 'kind-depth')).toEqual([expect.objectContaining({ file: 'components/Kbd/KbdSlice.tsx', count: 1 })]);
+    expect(LAW_C_ALLOWLIST.reduce((n, e) => n + e.count, 0)).toBe(25);
   });
 
-  it('the one allowed literal really is the `flat` key edge in KbdSlice.tsx', () => {
-    const src = fs.readFileSync(path.join(REPO_ROOT, 'src', 'components', 'Kbd', 'KbdSlice.tsx'), 'utf8');
-    expect(src).toMatch(/flat:\s*'0\.0625rem'/);
-    expect(hairlineCount(actual['components/Kbd/KbdSlice.tsx'] ?? {})).toBe(1);
+  it('holds: every 0.0625rem is allowlisted at its exact count, nothing stale', () => {
+    expect(checkLawC(actual, LAW_C_ALLOWLIST)).toEqual([]);
   });
 
-  it('the total across components is exactly the one allowed literal', () => {
+  it('the total across components is exactly the allowlisted 25 (no border or outline width is left as a literal)', () => {
     const total = Object.values(actual).reduce((n, c) => n + hairlineCount(c), 0);
-    expect(total).toBe(1);
+    expect(total).toBe(25);
+  });
+
+  it('the files that hold only border widths hold none: they were converted to thin, not allowlisted', () => {
+    for (const f of [
+      'components/Accordion/Accordion.tsx', 'components/Accordion/AccordionSlice.tsx', 'components/Card/CardSlice.tsx', 'components/DataTable/DataTable.tsx',
+      'components/DataTable/DataTableSlice.tsx', 'components/TabStrip/TabSlice.tsx', 'components/TabStrip/TabStrip.tsx', 'components/Layout/Block.tsx',
+      'components/ToggleGroup/ToggleGroup.tsx', 'components/DatePicker/calendarParts.tsx', 'components/AppShell/AppShell.tsx', 'components/Overlay/Modal.tsx',
+      'components/Overlay/Drawer.tsx', 'components/AlertDialog/AlertDialog.tsx', 'components/Alert/Alert.tsx', 'components/Form/Select.tsx',
+    ]) expect(hairlineCount(actual[f] ?? {}), f).toBe(0);
+  });
+
+  it('the allowlisted literals are the ruled non-border cases: Kbd.tsx keeps only its padding, ChoiceSeparator its width, Kbd flat stays', () => {
+    const kbd = fs.readFileSync(path.join(REPO_ROOT, 'src', 'components', 'Kbd', 'Kbd.tsx'), 'utf8');
+    expect(kbd).toMatch(/padding:\s*'0\.0625rem 0\.375rem'/);
+    expect(hairlineCount(actual['components/Kbd/Kbd.tsx'] ?? {})).toBe(1);
+    const sep = fs.readFileSync(path.join(REPO_ROOT, 'src', 'components', 'shared', 'ChoiceSeparator.tsx'), 'utf8');
+    expect(sep).toMatch(/width:\s*'var\(--ai-choice-separator-width,\s*0\.0625rem\)'/);
+    const flat = fs.readFileSync(path.join(REPO_ROOT, 'src', 'components', 'Kbd', 'KbdSlice.tsx'), 'utf8');
+    expect(flat).toMatch(/flat:\s*'0\.0625rem'/);
   });
 });
 
-describe('Law C scanner self-tests (seeded counter-examples built in memory)', () => {
+describe('Law C scanner and allowlist self-tests (seeded counter-examples built in memory)', () => {
   const scanC = (code: string, file = 'x.tsx') => ({ 'components/X/X.tsx': scanRemLiterals(ts, code, file) });
+  const FIXTURE: LawCEntry[] = [nb('components/X/X.tsx', 1, 'a fixture')];
 
-  it('a plain string literal 0.0625rem is caught', () => {
-    expect(checkLawC(scanC(`const a = { border: '0.0625rem solid red' };`), {})).toHaveLength(1);
+  it('a plain string literal 0.0625rem is caught when nothing is allowlisted', () => {
+    expect(checkLawC(scanC(`const a = { border: '0.0625rem solid red' };`), [])).toHaveLength(1);
   });
   it('one inside a template literal, with a ${} hole before and after, is caught', () => {
-    expect(checkLawC(scanC('const a = `${w} 0.0625rem solid ${c}`; const b = `calc(${x} - 0.0625rem)`;'), {})).toEqual([
+    expect(checkLawC(scanC('const a = `${w} 0.0625rem solid ${c}`; const b = `calc(${x} - 0.0625rem)`;'), [])).toEqual([
       expect.stringContaining('2 literal 0.0625rem'),
     ]);
   });
   it('a negative -0.0625rem (a box-shadow spread) and a var() fallback are caught', () => {
-    expect(checkLawC(scanC(`const a = '0 0 -0.0625rem red'; const b = 'var(--x, 0.0625rem)';`), {})).toEqual([expect.stringContaining('2 literal')]);
+    expect(checkLawC(scanC(`const a = '0 0 -0.0625rem red'; const b = 'var(--x, 0.0625rem)';`), [])).toEqual([expect.stringContaining('2 literal')]);
   });
   it('a negative control: a comment-only occurrence does not count (line, block, JSDoc)', () => {
     const code = `// 0.0625rem in a line comment\n/* 0.0625rem in a block */\n/** 0.0625rem in jsdoc */\nconst a = 'thin solid red'; // 0.0625rem trailing`;
-    expect(checkLawC(scanC(code), {})).toEqual([]);
+    expect(checkLawC(scanC(code), [])).toEqual([]);
   });
   it('JSX attribute and text occurrences are caught', () => {
-    expect(checkLawC(scanC(`const el = <div title="0.0625rem">x</div>;`), {})).toHaveLength(1);
+    expect(checkLawC(scanC(`const el = <div title="0.0625rem">x</div>;`), [])).toHaveLength(1);
   });
   it('the keyword `thin` and other rem values are not violations', () => {
-    expect(checkLawC(scanC(`const a = 'thin solid red'; const b = '0.125rem'; const c = '0.06250rem';`), {})).toEqual([]);
+    expect(checkLawC(scanC(`const a = 'thin solid red'; const b = '0.125rem'; const c = '0.06250rem';`), [])).toEqual([]);
   });
-  it('an unlisted file is reported; the allowed file at a wrong count (one more, none) is reported', () => {
-    const one = { 'components/Kbd/KbdSlice.tsx': { '0.0625rem': 1 } };
-    const two = { 'components/Kbd/KbdSlice.tsx': { '0.0625rem': 2 } };
-    expect(checkLawC(one, LAW_C_ALLOWED)).toEqual([]);
-    expect(checkLawC(two, LAW_C_ALLOWED).join('\n')).toMatch(/KbdSlice\.tsx: 2 literal 0\.0625rem, exactly 1 allowed/);
-    expect(checkLawC({}, LAW_C_ALLOWED).join('\n')).toMatch(/KbdSlice\.tsx: stale exception/);
-    expect(checkLawC({ ...one, 'components/Card/CardSlice.tsx': { '0.0625rem': 1 } }, LAW_C_ALLOWED).join('\n')).toMatch(/CardSlice\.tsx: 1 literal 0\.0625rem, none allowed/);
+  it('the exact count passes; one more or one fewer is reported (wrong count)', () => {
+    expect(checkLawC(scanC(`const a = '0.0625rem';`), FIXTURE)).toEqual([]);
+    expect(checkLawC(scanC(`const a = '0.0625rem'; const b = '0.0625rem';`), FIXTURE).join('\n')).toMatch(/X\.tsx: 2 literal 0\.0625rem, allowlist says 1/);
+    expect(checkLawC(scanC(`const a = '0.0625rem'; const b = '0.0625rem';`), [nb('components/X/X.tsx', 3, 'r')]).join('\n')).toMatch(/allowlist says 3/);
   });
-  it('another file never inherits the Kbd exception, and Kbd.tsx (not the slice) has none', () => {
-    expect(checkLawC({ 'components/Kbd/Kbd.tsx': { '0.0625rem': 1 }, ...{ 'components/Kbd/KbdSlice.tsx': { '0.0625rem': 1 } } }, LAW_C_ALLOWED).join('\n')).toMatch(/Kbd\.tsx: 1 literal/);
+  it('a file that is not allowlisted is reported (unlisted file), and an entry never covers another file', () => {
+    const two = { ...scanC(`const a = '0.0625rem';`), 'components/Y/Y.tsx': { '0.0625rem': 1 } };
+    expect(checkLawC(two, FIXTURE).join('\n')).toMatch(/Y\.tsx: unlisted/);
+  });
+  it('a stale entry (the file has none left, or is gone) is reported', () => {
+    expect(checkLawC(scanC(`const a = 'thin solid red';`), FIXTURE).join('\n')).toMatch(/X\.tsx: stale allowlist entry/);
+    expect(checkLawC({}, FIXTURE).join('\n')).toMatch(/stale/);
+  });
+  it('a malformed entry is reported: unknown category, empty reason, bad count, duplicate', () => {
+    const actual = scanC(`const a = '0.0625rem';`);
+    expect(checkLawC(actual, [{ ...FIXTURE[0], category: 'hairline' }]).join('\n')).toMatch(/unknown category/);
+    expect(checkLawC(actual, [{ ...FIXTURE[0], reason: ' ' }]).join('\n')).toMatch(/empty reason/);
+    expect(checkLawC(actual, [{ ...FIXTURE[0], count: 0 }]).join('\n')).toMatch(/count must be/);
+    expect(checkLawC(actual, [...FIXTURE, ...FIXTURE]).join('\n')).toMatch(/duplicate/);
+  });
+  it('against the real allowlist: Kbd.tsx at 2 (the old borderWidth lengths not converted) is reported, as is a new literal in a slice', () => {
+    expect(checkLawC({ 'components/Kbd/Kbd.tsx': { '0.0625rem': 3 }, 'components/Kbd/KbdSlice.tsx': { '0.0625rem': 1 } }, LAW_C_ALLOWLIST).join('\n')).toMatch(/Kbd\.tsx: 3 literal 0\.0625rem, allowlist says 1/);
+    expect(checkLawC({ 'components/Card/CardSlice.tsx': { '0.0625rem': 1 } }, LAW_C_ALLOWLIST).join('\n')).toMatch(/CardSlice\.tsx: unlisted/);
   });
   it('refuses a vacuous scan', () => {
     expect(() => scanFiles(ts, [])).toThrow(/zero/);
