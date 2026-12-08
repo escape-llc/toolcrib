@@ -109,10 +109,10 @@ describe('loadTestSource — computeDevDependenciesPatch', () => {
     expect(testSource.computeDevDependenciesPatch('{}')).toBe(null);
   });
 
-  it('returns null rather than throwing on malformed package.json content', () => {
+  it('throws (issue #1200 ruling 3) rather than returning null on malformed package.json content', () => {
     const built = buildFakeProject({ withTests: true });
     projectRoot = built.projectRoot;
     const testSource = loadTestSource(built.vendoredRoot);
-    expect(testSource.computeDevDependenciesPatch('not json')).toBe(null);
+    expect(() => testSource.computeDevDependenciesPatch('not json')).toThrow(/^package\.json is not valid JSON:/);
   });
 });
