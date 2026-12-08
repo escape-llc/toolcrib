@@ -11,6 +11,7 @@ describe('TabThemeSlice Engine', () => {
       variant: 'pills',
       size: 'md',
       activeSubtheme: 'primary',
+      activeBorderWidth: 'hairline',
       panelTransition: 'fade',
     });
 
@@ -26,6 +27,7 @@ describe('TabThemeSlice Engine', () => {
       variant: 'underline',
       size: 'lg',
       activeSubtheme: 'success',
+      activeBorderWidth: 'hairline',
       panelTransition: 'scale-fade',
     });
 
@@ -40,12 +42,13 @@ describe('TabThemeSlice Engine', () => {
       variant: 'cards',
       size: 'sm',
       activeSubtheme: 'secondary',
+      activeBorderWidth: 'hairline',
       panelTransition: 'none',
     });
 
     expect(vars['--ai-tab-border-radius']).toContain('0 0');
     expect(vars['--ai-tab-active-bg']).toBe('var(--ai-bg-surface, #ffffff)');
-    expect(vars['--ai-tab-active-border']).toBe('0.0625rem solid var(--ai-border, #e5e7eb)');
+    expect(vars['--ai-tab-active-border']).toBe('thin solid var(--ai-border, #e5e7eb)');
     expect(vars['--ai-tab-active-color']).toBe('var(--ai-color-secondary-readable, #334155)');
     expect(vars['--ai-tab-panel-animation']).toBe('none');
   });
@@ -55,6 +58,7 @@ describe('TabThemeSlice Engine', () => {
       variant: 'segment',
       size: 'md',
       activeSubtheme: 'info',
+      activeBorderWidth: 'hairline',
       panelTransition: 'fade',
     });
 

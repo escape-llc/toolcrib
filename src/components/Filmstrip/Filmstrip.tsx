@@ -181,7 +181,7 @@ export const Filmstrip: React.FC<FilmstripProps> = ({
             height: '1.75rem',
             borderRadius: 'var(--ai-radius-md, 0.375rem)',
             background: 'var(--ai-bg-surface, #ffffff)',
-            border: '0.0625rem solid var(--ai-border, #d1d5db)',
+            border: 'thin solid var(--ai-border, #d1d5db)',
             color: 'var(--ai-text-primary, #111827)',
             cursor: canScrollLeft ? 'pointer' : 'not-allowed',
             opacity: canScrollLeft ? 1 : 0.4,
@@ -245,7 +245,7 @@ export const Filmstrip: React.FC<FilmstripProps> = ({
                 borderRadius: 'var(--ai-tab-border-radius, var(--ai-radius-md, 0.375rem))',
                 border: isActive
                   ? `0.125rem solid var(--ai-tab-active-color, var(--ai-color-primary, #3b82f6))`
-                  : '0.0625rem solid var(--ai-border, #d1d5db)',
+                  : 'thin solid var(--ai-border, #d1d5db)',
                 cursor: item.disabled ? 'not-allowed' : 'pointer',
                 opacity: item.disabled ? 0.5 : 1,
                 // No inline transition -- .ai-btn's own shared rule
@@ -278,7 +278,7 @@ export const Filmstrip: React.FC<FilmstripProps> = ({
             height: '1.75rem',
             borderRadius: 'var(--ai-radius-md, 0.375rem)',
             background: 'var(--ai-bg-surface, #ffffff)',
-            border: '0.0625rem solid var(--ai-border, #d1d5db)',
+            border: 'thin solid var(--ai-border, #d1d5db)',
             color: 'var(--ai-text-primary, #111827)',
             cursor: canScrollRight ? 'pointer' : 'not-allowed',
             opacity: canScrollRight ? 1 : 0.4,

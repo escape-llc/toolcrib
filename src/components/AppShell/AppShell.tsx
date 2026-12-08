@@ -149,7 +149,7 @@ const AppShellHeader: React.FC<AppShellHeaderProps> = ({ children, paddingMode, 
       style={{
         padding: paddingMode ? resolvePadding(paddingMode, 'lg') : 'var(--ai-appshell-header-padding)',
         background: 'var(--ai-bg-surface)',
-        borderBottom: '0.0625rem solid var(--ai-border)',
+        borderBottom: 'thin solid var(--ai-border)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -214,8 +214,8 @@ const AppShellSidebar: React.FC<AppShellSidebarProps> = ({ children, paddingMode
         overflowX: 'hidden',
         overflowY: 'auto',
         background: 'var(--ai-bg-surface)',
-        borderRight: position === 'left' ? '0.0625rem solid var(--ai-border)' : undefined,
-        borderLeft: position === 'right' ? '0.0625rem solid var(--ai-border)' : undefined,
+        borderRight: position === 'left' ? 'thin solid var(--ai-border)' : undefined,
+        borderLeft: position === 'right' ? 'thin solid var(--ai-border)' : undefined,
         // Horizontal padding drops to 0 while collapsed, regardless of
         // paddingMode -- the aside's own content-box width has to equal
         // SIDEBAR_COLLAPSED_WIDTH exactly, matching the fixed collapsed

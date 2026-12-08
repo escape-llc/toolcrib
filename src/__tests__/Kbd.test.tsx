@@ -10,7 +10,7 @@ describe('Kbd', () => {
     const key = screen.getByText('Esc');
     expect(key.tagName).toBe('KBD');
     expect(key.style.fontFamily).toContain('var(--ai-font-family-mono');
-    expect(key.style.borderWidth).toBe('0.0625rem 0.0625rem var(--ai-kbd-border-bottom-width, 0.125rem)');
+    expect(key.style.borderWidth).toBe('thin thin var(--ai-kbd-border-bottom-width, 0.125rem)');
   });
 
   it('renders a combination as nested <kbd>s joined by +', () => {

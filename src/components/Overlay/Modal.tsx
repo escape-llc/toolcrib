@@ -197,7 +197,7 @@ const ModalRoot: React.FC<ModalProps> = ({
               style={{
                 background: 'var(--ai-bg-surface, #ffffff)',
                 borderRadius: 'var(--ai-radius-lg, 0.75rem)',
-                border: '0.0625rem solid var(--ai-border, #e5e7eb)',
+                border: 'thin solid var(--ai-border, #e5e7eb)',
                 boxShadow: 'var(--ai-shadow-lg, 0 1.5625rem 3.125rem -0.75rem rgba(0, 0, 0, 0.3))',
                 width,
                 height,
@@ -230,7 +230,7 @@ const ModalHeader: React.FC<ModalSectionProps> = ({ children, ...rest }) => (
     {...pickDataAttributes(rest)}
     style={{
       padding: 'var(--ai-padding-xl, 1rem 1.5rem)',
-      borderBottom: '0.0625rem solid var(--ai-border, #e5e7eb)',
+      borderBottom: 'thin solid var(--ai-border, #e5e7eb)',
       fontWeight: 'var(--ai-font-weight-bold, 700)',
       fontSize: '1.25rem',
       color: 'var(--ai-text-primary, #111827)',
@@ -261,7 +261,7 @@ const ModalFooter: React.FC<ModalSectionProps> = ({ children, ...rest }) => (
     {...pickDataAttributes(rest)}
     style={{
       padding: 'var(--ai-padding-xl, 1rem 1.5rem)',
-      borderTop: '0.0625rem solid var(--ai-border, #e5e7eb)',
+      borderTop: 'thin solid var(--ai-border, #e5e7eb)',
       background: 'var(--ai-bg-container, #f9fafb)',
       display: 'flex',
       alignItems: 'center',

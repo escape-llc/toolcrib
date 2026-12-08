@@ -271,7 +271,7 @@ const ToastView: React.FC<{ toast: BaseToastObject; anchor: ToastAnchor; stackOf
         borderRadius: 'var(--ai-radius-lg, 0.5rem)',
         background: `linear-gradient(135deg, ${soft.background} 0%, var(--ai-bg-surface, #ffffff) 100%)`,
         color: 'var(--ai-text-primary, #111827)',
-        border: `0.0625rem solid ${soft.border}`,
+        border: `thin solid ${soft.border}`,
         borderLeft: `var(--ai-toast-accent-width, 0.3125rem) solid ${outline.color}`,
         boxShadow: 'var(--ai-toast-shadow)',
         minWidth: '17.5rem',
@@ -327,7 +327,7 @@ const ToastView: React.FC<{ toast: BaseToastObject; anchor: ToastAnchor; stackOf
                   act.onClick();
                   actions.dismissToast(item.id, 'action');
                 }}
-                style={{ padding: 'var(--ai-padding-xs, 0.25rem 0.625rem)', borderRadius: 'var(--ai-radius-sm, 0.25rem)', border: `0.0625rem solid ${outline.color}`, background: 'transparent', color: outline.color, fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)', cursor: 'pointer', ['--ai-btn-bg' as string]: 'transparent' }}
+                style={{ padding: 'var(--ai-padding-xs, 0.25rem 0.625rem)', borderRadius: 'var(--ai-radius-sm, 0.25rem)', border: `thin solid ${outline.color}`, background: 'transparent', color: outline.color, fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)', cursor: 'pointer', ['--ai-btn-bg' as string]: 'transparent' }}
               >
                 {act.label}
               </button>

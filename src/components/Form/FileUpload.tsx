@@ -389,7 +389,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
                   alignItems: 'center',
                   gap: '0.625rem',
                   padding: '0.5rem',
-                  border: '0.0625rem solid var(--ai-border, #e5e7eb)',
+                  border: 'thin solid var(--ai-border, #e5e7eb)',
                   borderRadius: 'var(--ai-radius-md, 0.375rem)',
                   background: 'var(--ai-bg-surface, #ffffff)',
                 }}

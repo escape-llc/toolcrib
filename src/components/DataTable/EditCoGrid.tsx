@@ -437,7 +437,7 @@ function EditCoGridRow<T extends Record<string, any>>({
           style={{
             display: 'table-row',
             boxShadow: isPaired ? 'inset 0.25rem 0 0 0 var(--ai-color-quaternary, #a855f7)' : 'none',
-            borderBottom: '0.0625rem solid var(--ai-border, #f3f4f6)',
+            borderBottom: 'thin solid var(--ai-border, #f3f4f6)',
           }}
         >
           {columns.map(col => {

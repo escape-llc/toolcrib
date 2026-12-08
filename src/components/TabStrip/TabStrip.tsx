@@ -140,7 +140,7 @@ const TabStripRoot: React.FC<TabStripProps> = ({ id: groupId, items, activeId: c
         alignItems: 'center',
         background: 'var(--ai-bg-container, #f9fafb)',
         borderRadius: 'var(--ai-radius-lg, 0.5rem)',
-        border: '0.0625rem solid var(--ai-border, #e5e7eb)',
+        border: 'thin solid var(--ai-border, #e5e7eb)',
         // Vertical padding only -- horizontal breathing room now lives on
         // the scrollable <BaseTabs.List> below instead, so the scroll
         // buttons can sit flush against the frame's own left/right edges
@@ -170,7 +170,7 @@ const TabStripRoot: React.FC<TabStripProps> = ({ id: groupId, items, activeId: c
             borderRadius: 'var(--ai-radius-lg, 0.5rem) 0 0 var(--ai-radius-lg, 0.5rem)',
             background: 'transparent',
             borderWidth: 0,
-            borderRight: '0.0625rem solid var(--ai-border, #d1d5db)',
+            borderRight: 'thin solid var(--ai-border, #d1d5db)',
             color: 'var(--ai-text-primary, #111827)',
             cursor: 'pointer',
             fontSize: '0.75rem',
@@ -318,7 +318,7 @@ const TabStripRoot: React.FC<TabStripProps> = ({ id: groupId, items, activeId: c
             borderRadius: '0 var(--ai-radius-lg, 0.5rem) var(--ai-radius-lg, 0.5rem) 0',
             background: 'transparent',
             borderWidth: 0,
-            borderLeft: '0.0625rem solid var(--ai-border, #d1d5db)',
+            borderLeft: 'thin solid var(--ai-border, #d1d5db)',
             color: 'var(--ai-text-primary, #111827)',
             cursor: 'pointer',
             fontSize: '0.75rem',

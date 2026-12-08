@@ -12,6 +12,12 @@ export type Size5 = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 export type Size3 = 'sm' | 'md' | 'lg';
 /** @barrelExport */
 export type SizeNone = 'none';
+/**
+ * A hairline is the implementation-defined border width (CSS `thin`), not a step:
+ * it is not on the scale and never multiplied.
+ * @barrelExport
+ */
+export type SizeHairline = 'hairline';
 
 /** Five-step ladder, ascending. */
 export const SIZE5_STEPS: readonly Size5[] = ['xs', 'sm', 'md', 'lg', 'xl'];
@@ -58,10 +64,11 @@ export const SPACE_X_RATIO = '2';
 export function normalizeSize(
   value: unknown,
   ladder: readonly string[],
-  opts?: { none?: boolean },
+  opts?: { none?: boolean; hairline?: boolean },
 ): string {
   if (typeof value !== 'string') return 'md';
   if (value === 'none') return opts?.none === true ? 'none' : 'md';
+  if (value === 'hairline') return opts?.hairline === true ? 'hairline' : 'md';
   return ladder.includes(value) ? value : 'md';
 }
 
@@ -70,8 +77,9 @@ export function normalizeSize(
  * variables. `'none'` is exactly `'0'`; an unknown step falls back to `md`.
  * `alpha` ignores the global scale and is clamped to 1.
  */
-export function resolveSize(domain: ScaleDomain, step: Size5 | SizeNone, factor = 1): string {
+export function resolveSize(domain: ScaleDomain, step: Size5 | SizeNone | SizeHairline, factor = 1): string {
   if (step === 'none') return '0';
+  if (step === 'hairline') return 'thin';
   const s = (SIZE5_STEPS as readonly string[]).includes(step) ? step : 'md';
   if (domain === 'alpha') {
     return `min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-${s}) * ${factor}))`;
@@ -88,10 +96,23 @@ export function fieldStep(
   value: unknown,
   ladder: readonly string[],
   def: Size5 | SizeNone,
-  opts?: { none?: boolean },
-): Size5 | SizeNone {
+  opts?: { none?: boolean; hairline?: false },
+): Size5 | SizeNone;
+export function fieldStep(
+  value: unknown,
+  ladder: readonly string[],
+  def: Size5 | SizeNone | SizeHairline,
+  opts: { none?: boolean; hairline: true },
+): Size5 | SizeNone | SizeHairline;
+export function fieldStep(
+  value: unknown,
+  ladder: readonly string[],
+  def: Size5 | SizeNone | SizeHairline,
+  opts?: { none?: boolean; hairline?: boolean },
+): Size5 | SizeNone | SizeHairline {
   if (typeof value !== 'string') return def;
   if (value === 'none') return opts?.none === true ? 'none' : def;
+  if (value === 'hairline') return opts?.hairline === true ? 'hairline' : def;
   return ladder.includes(value) ? (value as Size5) : def;
 }
 
@@ -108,8 +129,9 @@ export function spaceTokens(step: Size5 | SizeNone, factors: readonly number[]):
  * Like `spaceTokens`, for any length domain (`control`, `thickness`, ...): one
  * factor per whitespace-separated token; `'none'` is a bare `0` per token.
  */
-export function sizeTokens(domain: ScaleDomain, step: Size5 | SizeNone, factors: readonly number[]): string {
+export function sizeTokens(domain: ScaleDomain, step: Size5 | SizeNone | SizeHairline, factors: readonly number[]): string {
   if (step === 'none') return factors.map(() => '0').join(' ');
+  if (step === 'hairline') return factors.map(() => 'thin').join(' ');
   return factors.map((f) => resolveSize(domain, step, f)).join(' ');
 }
 

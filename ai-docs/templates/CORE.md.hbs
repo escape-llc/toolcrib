@@ -338,6 +338,7 @@ Every size a slice exposes (padding, gap, control height, border width, radius, 
 - `Size5` is the five-step ladder: `xs`, `sm`, `md`, `lg`, `xl`.
 - `Size3` is the three-step ladder: `sm`, `md`, `lg`.
 - `none` is a real zero, not a step. A field accepts it only if its type opts in (for example `Size5 | 'none'`).
+- `hairline` is the implementation-defined border width (the CSS keyword `thin`, 1px in practice). It is not a step and it is not on the scale: it is never multiplied by `--ai-scale`. A field accepts it only if its type opts in (for example `Size5 | 'none' | 'hairline'`).
 - `md` is the identity step: a field left at `md` reproduces the toolkit's default size exactly.
 - `--ai-scale` is the single global multiplier. Every size resolves through it, so changing that one variable (or the theme's scale setting) resizes the whole UI at once.
 

@@ -49,7 +49,7 @@ function keyCapStyle(size: KbdSize): CSSProperties {
     background: 'var(--ai-bg-container, #f3f4f6)',
     borderStyle: 'solid',
     borderColor: 'var(--ai-border, #e5e7eb)',
-    borderWidth: '0.0625rem 0.0625rem var(--ai-kbd-border-bottom-width, 0.125rem)',
+    borderWidth: 'thin thin var(--ai-kbd-border-bottom-width, 0.125rem)',
     borderRadius: 'var(--ai-radius-sm, 0.25rem)',
   };
 }

@@ -144,7 +144,7 @@ export const VuMeter: React.FC<VuMeterProps> = ({
         boxSizing: 'border-box',
         minHeight: '1.75rem',
         padding: framed ? (sm ? '0 0.35rem' : '0 0.5rem') : 0,
-        border: framed ? '0.0625rem solid var(--ai-border)' : 0,
+        border: framed ? 'thin solid var(--ai-border)' : 0,
         borderRadius: 'var(--ai-radius-md)',
         background: 'transparent',
         fontSize: 'var(--ai-text-size-xs)',

@@ -180,7 +180,7 @@ export const Drawer: React.FC<DrawerProps> = ({
                 padding: 'var(--ai-padding-lg, 1rem 1.25rem)',
                 margin: 'var(--ai-drawer-header-margin, 0)',
                 borderRadius: 'var(--ai-drawer-header-border-radius, 0)',
-                borderBottom: '0.0625rem solid var(--ai-border, #e5e7eb)',
+                borderBottom: 'thin solid var(--ai-border, #e5e7eb)',
                 background: 'var(--ai-bg-surface, #ffffff)',
               }}
             >

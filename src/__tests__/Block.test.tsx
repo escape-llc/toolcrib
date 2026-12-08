@@ -42,8 +42,8 @@ describe('Block', () => {
   it('only renders a border when border is true', () => {
     render(<Block data-testid="block" border>x</Block>);
     const block = screen.getByTestId('block');
-    expect(block.style.borderTopWidth).toBe('0.0625rem');
-    expect(block.style.borderInlineStartWidth).toBe('0.0625rem');
+    expect(block.style.borderTopWidth).toBe('thin');
+    expect(block.style.borderInlineStartWidth).toBe('thin');
     expect(block.style.borderTopStyle).toBe('solid');
     expect(block.style.borderTopColor).toBe('var(--ai-border, #e5e7eb)');
   });
@@ -73,7 +73,7 @@ describe('Block', () => {
     const block = screen.getByTestId('block');
     expect(block.style.background).toBe('var(--ai-subtheme-success-bg)');
     expect(block.style.color).toBe('var(--ai-subtheme-success-text)');
-    expect(block.style.borderTopWidth).toBe('0.0625rem');
+    expect(block.style.borderTopWidth).toBe('thin');
     expect(block.style.borderTopColor).toBe('var(--ai-subtheme-success-border)');
     expect(block.style.borderInlineStartColor).toBe('var(--ai-subtheme-success-border)');
   });
@@ -104,9 +104,9 @@ describe('Block', () => {
       render(<Block data-testid="block" subtheme="error" edge border>x</Block>);
       const block = screen.getByTestId('block');
       expect(block.style.borderInlineStartWidth).toBe('0.25rem');
-      expect(block.style.borderTopWidth).toBe('0.0625rem');
-      expect(block.style.borderBottomWidth).toBe('0.0625rem');
-      expect(block.style.borderInlineEndWidth).toBe('0.0625rem');
+      expect(block.style.borderTopWidth).toBe('thin');
+      expect(block.style.borderBottomWidth).toBe('thin');
+      expect(block.style.borderInlineEndWidth).toBe('thin');
       expect(block.style.borderTopColor).toBe('var(--ai-subtheme-error-border)');
     });
 

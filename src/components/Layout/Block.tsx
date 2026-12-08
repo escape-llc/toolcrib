@@ -56,7 +56,7 @@ export interface BlockProps extends StyleFreeAttributes<HTMLDivElement> {
   appearance?: Appearance;
 }
 
-const BORDER_HAIRLINE = '0.0625rem';
+const BORDER_HAIRLINE = 'thin';
 const BORDER_EDGE = '0.25rem';
 
 const BACKGROUND_VAR: Record<BlockBackground, string> = {

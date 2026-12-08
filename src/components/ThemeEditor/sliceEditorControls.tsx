@@ -33,11 +33,11 @@ import { type AppShellSliceState, type AppShellDensity } from '../AppShell/AppSh
 import { type AvatarSliceState, type AvatarShape } from '../Avatar/AvatarSlice';
 import { type CollapsibleSliceState, type CollapsiblePadding } from '../Collapsible/CollapsibleSlice';
 import { type DatePickerSliceState, type DatePickerCellSize } from '../DatePicker/DatePickerSlice';
-import { type AccordionSliceState, type AccordionHeaderPadding, type AccordionItemGap, type AccordionPanelAnimation } from '../Accordion/AccordionSlice';
+import { type AccordionSliceState, type AccordionHeaderPadding, type AccordionItemGap, type AccordionBorderWidth, type AccordionPanelAnimation } from '../Accordion/AccordionSlice';
 import { type ChartSliceState, type ChartGridStyle, type ChartTooltipShadow, type ChartHoverEmphasis } from '../Chart/ChartSlice';
 import { type CarouselSliceState, type CarouselArrowSize, type CarouselDotSize, type CarouselDotSubtheme } from '../Carousel/CarouselSlice';
-import { type TableSliceState, type TableDensity, type TableBorderStyle } from '../DataTable/DataTableSlice';
-import { type CardSliceState, type CardPadding, type CardHeaderStyle } from '../Card/CardSlice';
+import { type TableSliceState, type TableDensity, type TableBorderStyle, type TableBorderWidth } from '../DataTable/DataTableSlice';
+import { type CardSliceState, type CardPadding, type CardHeaderStyle, type CardHeaderBorderWidth } from '../Card/CardSlice';
 import { type CommandPaletteSliceState, type CommandPaletteItemDensity } from '../CommandPalette/CommandPaletteSlice';
 import { type BreadcrumbSliceState, type BreadcrumbGap } from '../Breadcrumb/BreadcrumbSlice';
 import { type DropdownMenuSliceState, type DropdownMenuShadowDepth, type DropdownMenuItemDensity } from '../DropdownMenu/DropdownMenuSlice';
@@ -53,7 +53,7 @@ import { type KbdSliceState, type KbdAppearance } from '../Kbd/KbdSlice';
 import { type VuMeterSliceState, VUMETER_THICKNESS_MIN, VUMETER_THICKNESS_MAX } from '../VuMeter/VuMeterSlice';
 import { type GallerySliceState, type GalleryThumbnailAspectRatio } from '../Gallery/GallerySlice';
 import { type DrawerSliceState, type DrawerWidth, type DrawerHeaderMargin, type DrawerBackdrop } from '../Overlay/DrawerSlice';
-import { type TabSliceState, type TabVariant, type TabSize, type TabPanelTransition } from '../TabStrip/TabSlice';
+import { type TabSliceState, type TabVariant, type TabSize, type TabActiveBorderWidth, type TabPanelTransition } from '../TabStrip/TabSlice';
 import { type PopupSliceState, type PopupShadowDepth, type PopupBorderStyle } from '../Overlay/PopupSlice';
 import { type ButtonSliceState, type ButtonFontWeight, type ButtonIconGap } from '../Form/ButtonSlice';
 import { type StepperSliceState, type StepperSize, type StepperTransition } from '../Stepper/StepperSlice';
@@ -92,6 +92,9 @@ const NONE_OPTION = { label: 'none', value: 'none' };
 /** Fields that opted into a real zero. */
 const SIZE5_NONE_OPTIONS = [NONE_OPTION, ...SIZE5_OPTIONS];
 const SIZE3_NONE_OPTIONS = [NONE_OPTION, ...SIZE3_OPTIONS];
+/** A border width that opted into the hairline: the implementation-defined width, not a step. */
+const HAIRLINE_OPTION = { label: 'hairline (thin)', value: 'hairline' };
+const BORDER_WIDTH_OPTIONS = [HAIRLINE_OPTION, ...SIZE5_NONE_OPTIONS];
 
 /** The VuMeter slice's control: a labelled slider, the label tied to the slider by id like FieldRow does for its select. */
 function VuMeterThicknessControl({ state, onChange }: { state: VuMeterSliceState; onChange: (next: VuMeterSliceState) => void }) {
@@ -184,6 +187,12 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             options={SIZE3_NONE_OPTIONS}
           />
           <FieldRow
+            label="Accordion Item Border Width"
+            value={state.borderWidth}
+            onChange={val => onChange({ ...state, borderWidth: val as AccordionBorderWidth })}
+            options={BORDER_WIDTH_OPTIONS}
+          />
+          <FieldRow
             label="Panel Transition & Animation Preset"
             value={state.panelAnimation}
             onChange={val => onChange({ ...state, panelAnimation: val as AccordionPanelAnimation })}
@@ -274,6 +283,12 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
               { label: 'No Borders (Borderless)', value: 'none' },
             ]}
           />
+          <FieldRow
+            label="Table Border Width"
+            value={state.borderWidth}
+            onChange={val => onChange({ ...state, borderWidth: val as TableBorderWidth })}
+            options={BORDER_WIDTH_OPTIONS}
+          />
         </div>
   ),
   card: (state: CardSliceState, onChange: (next: CardSliceState) => void) => (
@@ -294,6 +309,12 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
               { label: 'Bordered (Bottom Border)', value: 'bordered' },
               { label: 'Subtle Background (Tinted Header)', value: 'subtle-bg' },
             ]}
+          />
+          <FieldRow
+            label="Card Header Border Width"
+            value={state.headerBorderWidth}
+            onChange={val => onChange({ ...state, headerBorderWidth: val as CardHeaderBorderWidth })}
+            options={BORDER_WIDTH_OPTIONS}
           />
         </div>
   ),
@@ -568,6 +589,12 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             value={state.size}
             onChange={val => onChange({ ...state, size: val as TabSize })}
             options={SIZE3_OPTIONS}
+          />
+          <FieldRow
+            label="Cards Tab Active Border Width"
+            value={state.activeBorderWidth}
+            onChange={val => onChange({ ...state, activeBorderWidth: val as TabActiveBorderWidth })}
+            options={BORDER_WIDTH_OPTIONS}
           />
           <FieldRow
             label="Tab Panel Switch Animation"

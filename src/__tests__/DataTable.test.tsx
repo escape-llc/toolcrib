@@ -502,7 +502,7 @@ describe('DataTable Virtualized Component', () => {
 
     const flaggedRow = screen.getByText('Item 1').closest('tr') as HTMLElement;
     expect(flaggedRow.style.backgroundColor).toBe('var(--ai-subtheme-error-bg)');
-    expect(flaggedRow.style.borderBottom).toBe('0.0625rem dashed var(--ai-subtheme-error-border)');
+    expect(flaggedRow.style.borderBottom).toBe('thin dashed var(--ai-subtheme-error-border)');
 
     const plainRow = screen.getByText('Item 2').closest('tr') as HTMLElement;
     expect(plainRow.style.backgroundColor).not.toBe('var(--ai-subtheme-error-bg)');
@@ -542,7 +542,7 @@ describe('DataTable Virtualized Component', () => {
     expect(flaggedRow.style.backgroundColor).toBe('rebeccapurple');
     // border/color weren't set in the slice, so they fall back to the
     // row's normal unflagged appearance rather than to any preset.
-    expect(flaggedRow.style.borderBottom).toBe('0.0625rem solid var(--ai-border, #f3f4f6)');
+    expect(flaggedRow.style.borderBottom).toBe('thin solid var(--ai-border, #f3f4f6)');
 
     const flaggedCell = screen.getByText('Item 1');
     expect(flaggedCell.style.color).toBe('var(--ai-text-primary, #111827)');

@@ -218,7 +218,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           item. The first result is highlighted after every change. */}
       <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, ...paletteVars }}>
         <Autocomplete inputValue={query} onInputChange={setQuery}>
-          <TextField aria-label={strings.label} style={{ padding: 'var(--ai-padding-lg, 0.875rem)', borderBottom: '0.0625rem solid var(--ai-border, #e5e7eb)' }}>
+          <TextField aria-label={strings.label} style={{ padding: 'var(--ai-padding-lg, 0.875rem)', borderBottom: 'thin solid var(--ai-border, #e5e7eb)' }}>
             <Input
               autoFocus
               placeholder={placeholder}

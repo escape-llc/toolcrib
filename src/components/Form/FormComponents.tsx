@@ -423,7 +423,7 @@ export const Button = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwar
       // asks of a control boundary.
       return {
         background: 'transparent',
-        border: `0.0625rem solid ${subthemeColors ? subthemeColors.main : 'var(--ai-border, #d1d5db)'}`,
+        border: `thin solid ${subthemeColors ? subthemeColors.main : 'var(--ai-border, #d1d5db)'}`,
         color: subthemeColors ? subthemeColors.color : 'var(--ai-text-primary, #111827)',
       };
     } else if (variant === 'ghost') {
@@ -1008,7 +1008,7 @@ export const Checkbox = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forw
           borderTopRightRadius: 'var(--ai-radius-sm, 0.25rem)',
           borderBottomLeftRadius: 'var(--ai-radius-sm, 0.25rem)',
           borderBottomRightRadius: 'var(--ai-radius-sm, 0.25rem)',
-          border: `0.0625rem solid ${isError ? INVALID_COLOR : checked ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-border, #d1d5db)'}`,
+          border: `thin solid ${isError ? INVALID_COLOR : checked ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-border, #d1d5db)'}`,
           background: checked ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-bg-surface, #ffffff)',
           display: 'flex',
           alignItems: 'center',

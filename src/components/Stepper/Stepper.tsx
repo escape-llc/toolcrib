@@ -239,7 +239,7 @@ export const Stepper: React.FC<StepperProps> = ({
           className="ai-btn"
           style={{
             padding: 'var(--ai-padding-md, 0.5rem 1rem)',
-            border: '0.0625rem solid var(--ai-border, #d1d5db)',
+            border: 'thin solid var(--ai-border, #d1d5db)',
             background: 'var(--ai-bg-surface, #ffffff)',
             borderRadius: 'var(--ai-radius-md, 0.375rem)',
             cursor: activeIndex === 0 ? 'not-allowed' : 'pointer',

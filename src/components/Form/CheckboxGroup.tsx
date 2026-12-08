@@ -191,7 +191,7 @@ export const CheckboxGroup: React.FC<CheckboxGroupProps> = ({
                   width: 'var(--ai-togglecontrol-checkbox-size)',
                   height: 'var(--ai-togglecontrol-checkbox-size)',
                   borderRadius: 'var(--ai-radius-sm, 0.25rem)',
-                  border: `0.0625rem solid ${isError ? INVALID_COLOR : isChecked ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-border, #d1d5db)'}`,
+                  border: `thin solid ${isError ? INVALID_COLOR : isChecked ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-border, #d1d5db)'}`,
                   background: isChecked ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-bg-surface, #ffffff)',
                   display: 'flex',
                   alignItems: 'center',

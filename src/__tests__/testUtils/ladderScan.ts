@@ -65,6 +65,13 @@ export function lawBFiles(): string[] {
   return files;
 }
 
+/** Files Law C scans (#1228): every non-test .ts/.tsx source file under src/components, slices included. */
+export function lawCFiles(): string[] {
+  const files = walk(path.join(SRC, 'components')).filter(isSourceFile);
+  if (files.length === 0) throw new Error('Law C found zero files: vacuous scan refused.');
+  return files;
+}
+
 // ------------------------------------------------------------------- Law A
 
 export function createProgram(ts: TsApi, rootFiles: string[]) {
@@ -125,12 +132,28 @@ export const SIZE5 = ['xs', 'sm', 'md', 'lg', 'xl'];
 export const SIZE3 = ['sm', 'md', 'lg'];
 const eqSet = (a: string[], b: string[]) => a.length === b.length && [...a].sort().every((v, i) => v === [...b].sort()[i]);
 
-/** Which ladder a resolved literal set is exactly equal to, or null. */
-export function ladderOf(members: string[]): 'Size5' | 'Size3' | 'Size5|none' | 'Size3|none' | null {
-  if (eqSet(members, SIZE5)) return 'Size5';
-  if (eqSet(members, SIZE3)) return 'Size3';
-  if (eqSet(members, [...SIZE5, 'none'])) return 'Size5|none';
-  if (eqSet(members, [...SIZE3, 'none'])) return 'Size3|none';
+export type LadderName =
+  | 'Size5' | 'Size3'
+  | 'Size5|none' | 'Size3|none'
+  | 'Size5|hairline' | 'Size3|hairline'
+  | 'Size5|none|hairline' | 'Size3|none|hairline';
+
+/**
+ * Which ladder a resolved literal set is exactly equal to, or null (#1228): Size5, Size3,
+ * each alone, plus 'none', plus 'hairline', or plus both. Set equality, nothing looser.
+ */
+export function ladderOf(members: string[]): LadderName | null {
+  const sets: Array<[LadderName, string[]]> = [
+    ['Size5', SIZE5],
+    ['Size3', SIZE3],
+    ['Size5|none', [...SIZE5, 'none']],
+    ['Size3|none', [...SIZE3, 'none']],
+    ['Size5|hairline', [...SIZE5, 'hairline']],
+    ['Size3|hairline', [...SIZE3, 'hairline']],
+    ['Size5|none|hairline', [...SIZE5, 'none', 'hairline']],
+    ['Size3|none|hairline', [...SIZE3, 'none', 'hairline']],
+  ];
+  for (const [name, set] of sets) if (eqSet(members, set)) return name;
   return null;
 }
 
