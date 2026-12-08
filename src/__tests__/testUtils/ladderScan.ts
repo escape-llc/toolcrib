@@ -22,7 +22,6 @@ import path from 'node:path';
 export const REPO_ROOT = path.resolve(__dirname, '..', '..', '..');
 const SRC = path.join(REPO_ROOT, 'src');
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type TsApi = any;
 
 export function loadTs(): TsApi {
