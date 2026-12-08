@@ -122,21 +122,13 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             label="Alert Dialog Backdrop Blur"
             value={state.backdropBlur}
             onChange={val => onChange({ ...state, backdropBlur: val as AlertDialogBackdropBlur })}
-            options={[
-              { label: 'None', value: 'none' },
-              { label: 'Subtle (0.1875rem)', value: 'subtle' },
-              { label: 'Heavy (0.5rem)', value: 'heavy' },
-            ]}
+            options={SIZE3_NONE_OPTIONS}
           />
           <FieldRow
             label="Alert Dialog Overlay Darkness"
             value={state.overlayDarkness}
             onChange={val => onChange({ ...state, overlayDarkness: val as AlertDialogOverlayDarkness })}
-            options={[
-              { label: 'Light (30% Black)', value: 'light' },
-              { label: 'Normal (50% Black)', value: 'normal' },
-              { label: 'Dark (70% Black)', value: 'dark' },
-            ]}
+            options={SIZE3_OPTIONS}
           />
         </div>
   ),
@@ -219,20 +211,14 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             label="Chart Tooltip Shadow"
             value={state.tooltipShadow}
             onChange={val => onChange({ ...state, tooltipShadow: val as ChartTooltipShadow })}
-            options={[
-              { label: 'Subtle', value: 'subtle' },
-              { label: 'Elevated', value: 'elevated' },
-            ]}
+            options={SIZE3_NONE_OPTIONS}
           />
           <FieldRow
             label="Chart Hover Emphasis"
             tooltip="How strongly a bar or slice lifts (brightness + ring width) on hover/focus"
             value={state.hoverEmphasis}
             onChange={val => onChange({ ...state, hoverEmphasis: val as ChartHoverEmphasis })}
-            options={[
-              { label: 'Subtle', value: 'subtle' },
-              { label: 'Bold', value: 'bold' },
-            ]}
+            options={SIZE3_OPTIONS}
           />
         </div>
   ),
@@ -350,10 +336,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             label="Dropdown Menu Shadow Depth"
             value={state.shadowDepth}
             onChange={val => onChange({ ...state, shadowDepth: val as DropdownMenuShadowDepth })}
-            options={[
-              { label: 'Subtle', value: 'subtle' },
-              { label: 'Elevated', value: 'elevated' },
-            ]}
+            options={SIZE3_NONE_OPTIONS}
           />
           <FieldRow
             label="Dropdown Menu Item Density"
@@ -369,10 +352,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             label="Context Menu Shadow Depth"
             value={state.shadowDepth}
             onChange={val => onChange({ ...state, shadowDepth: val as ContextMenuShadowDepth })}
-            options={[
-              { label: 'Subtle', value: 'subtle' },
-              { label: 'Elevated', value: 'elevated' },
-            ]}
+            options={SIZE3_NONE_OPTIONS}
           />
           <FieldRow
             label="Context Menu Item Density"
@@ -388,10 +368,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             label="Hover Card Shadow Depth"
             value={state.shadowDepth}
             onChange={val => onChange({ ...state, shadowDepth: val as HoverCardShadowDepth })}
-            options={[
-              { label: 'Subtle', value: 'subtle' },
-              { label: 'Elevated', value: 'elevated' },
-            ]}
+            options={SIZE3_NONE_OPTIONS}
           />
           <FieldRow
             label="Hover Card Border Style"
@@ -416,11 +393,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             label="Edge Fade"
             value={state.edgeFade}
             onChange={val => onChange({ ...state, edgeFade: val as ScrollAreaEdgeFade })}
-            options={[
-              { label: 'None', value: 'none' },
-              { label: 'Subtle (1.5rem)', value: 'subtle' },
-              { label: 'Strong (3rem)', value: 'strong' },
-            ]}
+            options={SIZE3_NONE_OPTIONS}
           />
     </>
   ),
@@ -537,11 +510,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             label="Backdrop Glassmorphism Blur"
             value={state.backdropBlur}
             onChange={val => onChange({ ...state, backdropBlur: val as DrawerBackdrop })}
-            options={[
-              { label: 'Subtle Blur (2px)', value: 'subtle' },
-              { label: 'Heavy Glass Blur (8px)', value: 'heavy' },
-              { label: 'None (Solid Backdrop)', value: 'none' },
-            ]}
+            options={SIZE3_NONE_OPTIONS}
           />
         </div>
   ),
@@ -618,10 +587,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             label="Popup Shadow Depth"
             value={state.shadowDepth}
             onChange={val => onChange({ ...state, shadowDepth: val as PopupShadowDepth })}
-            options={[
-              { label: 'Subtle', value: 'subtle' },
-              { label: 'Elevated', value: 'elevated' },
-            ]}
+            options={SIZE3_NONE_OPTIONS}
           />
           <FieldRow
             label="Popup Border Style"
@@ -680,31 +646,19 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             label="Modal Backdrop Blur"
             value={state.backdropBlur}
             onChange={val => onChange({ ...state, backdropBlur: val as ModalBackdropBlur })}
-            options={[
-              { label: 'None', value: 'none' },
-              { label: 'Subtle (0.1875rem)', value: 'subtle' },
-              { label: 'Heavy (0.5rem)', value: 'heavy' },
-            ]}
+            options={SIZE3_NONE_OPTIONS}
           />
           <FieldRow
             label="Modal Overlay Darkness"
             value={state.overlayDarkness}
             onChange={val => onChange({ ...state, overlayDarkness: val as ModalOverlayDarkness })}
-            options={[
-              { label: 'Light (30% Black)', value: 'light' },
-              { label: 'Normal (50% Black)', value: 'normal' },
-              { label: 'Dark (70% Black)', value: 'dark' },
-            ]}
+            options={SIZE3_OPTIONS}
           />
           <FieldRow
             label="Recede Behind a Nested Dialog"
             value={state.nestedRecede}
             onChange={val => onChange({ ...state, nestedRecede: val as ModalNestedRecede })}
-            options={[
-              { label: 'None', value: 'none' },
-              { label: 'Subtle (4% per level)', value: 'subtle' },
-              { label: 'Strong (8% per level)', value: 'strong' },
-            ]}
+            options={SIZE3_NONE_OPTIONS}
           />
         </div>
   ),
@@ -730,10 +684,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             label="Toast Shadow Depth"
             value={state.shadowDepth}
             onChange={val => onChange({ ...state, shadowDepth: val as ToastShadowDepth })}
-            options={[
-              { label: 'Subtle', value: 'subtle' },
-              { label: 'Elevated', value: 'elevated' },
-            ]}
+            options={SIZE3_NONE_OPTIONS}
           />
           <FieldRow
             label="Toast Accent Style"

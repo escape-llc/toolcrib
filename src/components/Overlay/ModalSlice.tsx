@@ -1,4 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
+import { fieldStep, resolveSize, unitlessValue, SIZE3_STEPS, type Size3, type SizeNone } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -7,9 +8,9 @@ declare module '../../theme/sliceStateMap' {
 }
 
 /** @barrelExport */
-export type ModalBackdropBlur = 'none' | 'subtle' | 'heavy';
-export type ModalOverlayDarkness = 'light' | 'normal' | 'dark';
-export type ModalNestedRecede = 'none' | 'subtle' | 'strong';
+export type ModalBackdropBlur = Size3 | SizeNone;
+export type ModalOverlayDarkness = Size3;
+export type ModalNestedRecede = Size3 | SizeNone;
 
 export interface ModalSliceState {
   backdropBlur: ModalBackdropBlur;
@@ -25,35 +26,20 @@ export interface ModalCSSVariables extends Record<string, string> {
 }
 
 export const defaultModalState: ModalSliceState = {
-  backdropBlur: 'subtle',
-  overlayDarkness: 'normal',
-  nestedRecede: 'subtle',
-};
-
-// Scale lost per open child dialog: scale(1 - step * --nested-dialogs).
-const recedeMap: Record<ModalNestedRecede, string> = {
-  none: '0',
-  subtle: '0.04',
-  strong: '0.08',
-};
-
-const blurMap: Record<ModalBackdropBlur, string> = {
-  none: '0rem',
-  subtle: '0.1875rem',
-  heavy: '0.5rem',
-};
-
-const overlayMap: Record<ModalOverlayDarkness, string> = {
-  light: 'rgba(0, 0, 0, 0.3)',
-  normal: 'rgba(0, 0, 0, 0.5)',
-  dark: 'rgba(0, 0, 0, 0.7)',
+  backdropBlur: 'md',
+  overlayDarkness: 'md',
+  nestedRecede: 'md',
 };
 
 export function getModalVariables(state: ModalSliceState = defaultModalState): ModalCSSVariables {
+  const blur = fieldStep(state.backdropBlur, SIZE3_STEPS, 'md', { none: true });
+  const dark = fieldStep(state.overlayDarkness, SIZE3_STEPS, 'md');
+  const recede = fieldStep(state.nestedRecede, SIZE3_STEPS, 'md', { none: true });
   return {
-    '--ai-modal-backdrop-blur': blurMap[state.backdropBlur] || blurMap.subtle,
-    '--ai-modal-overlay-bg': overlayMap[state.overlayDarkness] || overlayMap.normal,
-    '--ai-modal-nested-scale-step': recedeMap[state.nestedRecede] ?? recedeMap.subtle,
+    '--ai-modal-backdrop-blur': resolveSize('blur', blur, 0.375),
+    '--ai-modal-overlay-bg': `rgba(0, 0, 0, ${resolveSize('alpha', dark, 1)})`,
+    // Scale lost per open child dialog: scale(1 - step * --nested-dialogs).
+    '--ai-modal-nested-scale-step': unitlessValue(recede, 0.08),
   };
 }
 

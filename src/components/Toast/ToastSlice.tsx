@@ -1,4 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
+import { fieldStep, shadowValue, SIZE3_STEPS, type Size3, type SizeNone } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -7,7 +8,7 @@ declare module '../../theme/sliceStateMap' {
 }
 
 /** @barrelExport */
-export type ToastShadowDepth = 'subtle' | 'elevated';
+export type ToastShadowDepth = Size3 | SizeNone;
 export type ToastAccentStyle = 'stripe' | 'border-only';
 
 export interface ToastSliceState {
@@ -21,18 +22,16 @@ export interface ToastCSSVariables extends Record<string, string> {
 }
 
 export const defaultToastState: ToastSliceState = {
-  shadowDepth: 'subtle',
+  shadowDepth: 'md',
   accentStyle: 'stripe',
-};
-
-const shadowMap: Record<ToastShadowDepth, string> = {
-  subtle: '0 0.625rem 0.9375rem -0.1875rem rgba(0,0,0,0.12), 0 0.25rem 0.375rem -0.125rem rgba(0,0,0,0.06)',
-  elevated: '0 1.25rem 1.875rem -0.375rem rgba(0,0,0,0.22), 0 0.5rem 0.75rem -0.25rem rgba(0,0,0,0.12)',
 };
 
 export function getToastVariables(state: ToastSliceState = defaultToastState): ToastCSSVariables {
   return {
-    '--ai-toast-shadow': shadowMap[state.shadowDepth] || shadowMap.subtle,
+    '--ai-toast-shadow': shadowValue(fieldStep(state.shadowDepth, SIZE3_STEPS, 'md', { none: true }), [
+      [1.25, 1.875, -0.375, 0.24],
+      [0.5, 0.75, -0.25, 0.12],
+    ]),
     '--ai-toast-accent-width': state.accentStyle === 'stripe' ? '0.3125rem' : '0rem',
   };
 }

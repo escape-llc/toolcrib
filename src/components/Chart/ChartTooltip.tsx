@@ -40,7 +40,7 @@ export function ChartTooltip({
         border: '1px solid var(--ai-border)',
         borderRadius: 'var(--ai-radius-sm, 0.375rem)',
         padding: '0.5rem 0.625rem',
-        boxShadow: 'var(--ai-chart-tooltip-shadow, 0 0.25rem 0.75rem -0.125rem rgba(0, 0, 0, 0.15))',
+        boxShadow: 'var(--ai-chart-tooltip-shadow)',
         pointerEvents: 'none',
         minWidth: '8rem',
       }}

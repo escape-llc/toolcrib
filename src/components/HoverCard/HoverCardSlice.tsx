@@ -1,4 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
+import { fieldStep, shadowValue, SIZE3_STEPS, type Size3, type SizeNone } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -7,7 +8,7 @@ declare module '../../theme/sliceStateMap' {
 }
 
 /** @barrelExport */
-export type HoverCardShadowDepth = 'subtle' | 'elevated';
+export type HoverCardShadowDepth = Size3 | SizeNone;
 export type HoverCardBorderStyle = 'bordered' | 'borderless';
 
 export interface HoverCardSliceState {
@@ -21,18 +22,13 @@ export interface HoverCardCSSVariables extends Record<string, string> {
 }
 
 export const defaultHoverCardState: HoverCardSliceState = {
-  shadowDepth: 'subtle',
+  shadowDepth: 'md',
   borderStyle: 'bordered',
-};
-
-const shadowMap: Record<HoverCardShadowDepth, string> = {
-  subtle: '0 0.625rem 1.5625rem -0.3125rem rgba(0,0,0,0.15)',
-  elevated: '0 1.25rem 2.5rem -0.5rem rgba(0,0,0,0.28)',
 };
 
 export function getHoverCardVariables(state: HoverCardSliceState = defaultHoverCardState): HoverCardCSSVariables {
   return {
-    '--ai-hovercard-shadow': shadowMap[state.shadowDepth] || shadowMap.subtle,
+    '--ai-hovercard-shadow': shadowValue(fieldStep(state.shadowDepth, SIZE3_STEPS, 'md', { none: true }), [[1.25, 3.125, -0.625, 0.3]]),
     '--ai-hovercard-border': state.borderStyle === 'borderless' ? 'none' : '0.0625rem solid var(--ai-border, #e5e7eb)',
   };
 }

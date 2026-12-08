@@ -32,7 +32,7 @@ import { injectGlobalStyle } from '../../theme/injectGlobalStyle';
 // enter/exit keyframes and any transform the popup gets later.
 const NESTED_RECEDE_CSS = `
 .ai-modal-content { transition: scale var(--ai-transition-duration-normal, 220ms) var(--ai-transition-easing, ease); }
-.ai-modal-content[data-nested-dialog-open] { scale: calc(1 - var(--ai-modal-nested-scale-step, 0.04) * var(--nested-dialogs, 1)); }
+.ai-modal-content[data-nested-dialog-open] { scale: calc(1 - var(--ai-modal-nested-scale-step) * var(--nested-dialogs, 1)); }
 `;
 
 /**
@@ -172,8 +172,8 @@ const ModalRoot: React.FC<ModalProps> = ({
               position: 'fixed',
               ...VIEWPORT_EDGES,
               zIndex,
-              background: 'var(--ai-modal-overlay-bg, rgba(0, 0, 0, 0.5))',
-              backdropFilter: 'blur(var(--ai-modal-backdrop-blur, 0.1875rem))',
+              background: 'var(--ai-modal-overlay-bg)',
+              backdropFilter: 'blur(var(--ai-modal-backdrop-blur))',
               ...modalVars,
             }}
           />

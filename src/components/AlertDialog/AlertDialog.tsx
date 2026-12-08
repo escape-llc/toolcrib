@@ -146,8 +146,8 @@ const AlertDialogRoot: React.FC<AlertDialogProps> = ({
               position: 'fixed',
               ...VIEWPORT_EDGES,
               zIndex,
-              background: 'var(--ai-alertdialog-overlay-bg, rgba(0, 0, 0, 0.5))',
-              backdropFilter: 'blur(var(--ai-alertdialog-backdrop-blur, 0.1875rem))',
+              background: 'var(--ai-alertdialog-overlay-bg)',
+              backdropFilter: 'blur(var(--ai-alertdialog-backdrop-blur))',
               ...alertDialogVars,
             }}
           />

@@ -38,7 +38,7 @@ const SCROLLBAR_CLASS = 'ai-scrollarea-scrollbar';
 // fade where there's nothing more to see, growing in as you scroll away.
 // 'none' sets the fade size to 0px, which collapses the stops to the edges.
 const fadeGradient = (direction: 'bottom' | 'right', axis: 'x' | 'y') => {
-  const fade = (edge: 'start' | 'end') => `min(var(--ai-scrollarea-fade-size, 1.5rem), var(--scroll-area-overflow-${axis}-${edge}, 0px))`;
+  const fade = (edge: 'start' | 'end') => `min(var(--ai-scrollarea-fade-size), var(--scroll-area-overflow-${axis}-${edge}, 0px))`;
   return `linear-gradient(to ${direction}, transparent, #000 ${fade('start')}, #000 calc(100% - ${fade('end')}), transparent)`;
 };
 const FADE_Y = /* @__PURE__ */ fadeGradient('bottom', 'y');

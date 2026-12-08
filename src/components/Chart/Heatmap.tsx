@@ -119,8 +119,8 @@ export const Heatmap: React.FC<HeatmapProps> = ({
                   style={
                     isHovered
                       ? ({
-                          strokeWidth: 'var(--ai-chart-hover-ring-width, 0.125rem)',
-                          filter: 'brightness(var(--ai-chart-hover-brightness, 1.1))',
+                          strokeWidth: 'var(--ai-chart-hover-ring-width)',
+                          filter: 'brightness(var(--ai-chart-hover-brightness))',
                         } as React.CSSProperties)
                       : undefined
                   }
