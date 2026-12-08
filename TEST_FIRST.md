@@ -53,7 +53,7 @@ A pinned test records what the code does today rather than what a contract deman
 
 ### Unknown is a value (three-valued evaluation)
 
-Every evaluation in this procedure is **T** (established), **F** (refuted) or **U** (unknown), and a U is never silently reported as T. Combine them with Kleene's strong connectives: an AND is F if any input is F, T only if every input is T, and U otherwise; NOT U is U. One failure decides regardless of unknowns, and one unknown stops a result being T.
+Every evaluation in this procedure is **T** (established), **F** (refuted) or **U** (unknown), and a U is never silently reported as T. Combine them with Kleene's strong connectives, on the ordering T > U > F: AND is the minimum and OR the maximum of its inputs, and NOT swaps T and F and leaves U alone. So an AND is F if any input is F, T only if every input is T, and U otherwise; NOT U is U. One failure decides regardless of unknowns, and one unknown stops a result being T.
 
 | Evaluation | T | F | U |
 |---|---|---|---|
