@@ -18,7 +18,16 @@ export const SIZE5_STEPS: readonly Size5[] = ['xs', 'sm', 'md', 'lg', 'xl'];
 /** Three-step ladder, ascending; a subset of `SIZE5_STEPS`. */
 export const SIZE3_STEPS: readonly Size3[] = ['sm', 'md', 'lg'];
 
-/** Unitless multiplier per step. `md` is the identity step. */
+/**
+ * Unitless multiplier per step. `md` is the identity step.
+ *
+ * The steps are not uniform in difference (+0.25, +0.25, +0.5, +0.5) on purpose.
+ * Size is judged by ratio, so they approximate a geometric ladder over 0.5 to 2
+ * (a constant ratio of about 1.414: 0.5, 0.707, 1, 1.414, 2), rounded to readable
+ * numbers; neighbouring ratios are 1.5x or 1.33x. A uniform-difference ladder
+ * (0.5 to 1.5) would cut the top end's range. Owner ruling 2026-12-08: keep these
+ * values. `Size3` (`sm`, `md`, `lg`) is a subset of this ladder.
+ */
 export const STEP_MULTIPLIERS: Record<Size5, number> = {
   xs: 0.5,
   sm: 0.75,
