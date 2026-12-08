@@ -4,7 +4,7 @@ import { Slider } from '../components/Form/Slider';
 import { RangeSlider } from '../components/Form/RangeSlider';
 import { SliderThemeSlice, defaultSliderState, getSliderVariables } from '../components/Form/SliderSlice';
 import { getSparseVariables } from '../theme/slice';
-import { scaleVariables } from '../theme/scale';
+import { scaleVariables, resolveSize } from '../theme/scale';
 import { evalCss } from './testUtils/cssCalc';
 
 /** A slice variable as a rem number, resolved over the scale variables and its siblings. */
@@ -34,8 +34,9 @@ describe('SliderSlice thumbShape and detents', () => {
     const vars = getSliderVariables({ ...defaultSliderState, thumbShape: 'cap' });
     expect(rem(vars, '--ai-slider-thumb-width')).toBeCloseTo(1.125 * 0.6, 9);
     expect(rem(vars, '--ai-slider-thumb-height')).toBeCloseTo(1.125 * 1.2, 9);
-    expect(vars['--ai-slider-thumb-face']).toContain('0.125rem');
-    expect(vars['--ai-slider-thumb-face-vertical']).toContain('0.125rem');
+    const t = resolveSize('thickness', 'md');
+    expect(vars['--ai-slider-thumb-face']).toContain(`${t} 100%`);
+    expect(vars['--ai-slider-thumb-face-vertical']).toContain(`100% ${t}`);
     expect(JSON.stringify(vars)).not.toMatch(/\d(px)\b/);
   });
 

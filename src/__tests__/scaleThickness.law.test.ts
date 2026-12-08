@@ -92,11 +92,13 @@ describe('Slider cap face: thickness md calc in background-size, both orientatio
   const cap = getSliderVariables({ ...defaultSliderState, thumbShape: 'cap' } as never);
   const faceH = cap['--ai-slider-thumb-face'];
   const faceV = cap['--ai-slider-thumb-face-vertical'];
-  it('the horizontal face sizes the line as `100% <thickness md>`', () => {
-    expect(faceH).toContain(`center / 100% ${T_MD} no-repeat`);
+  it('the face (horizontal slider, narrow tall cap) sizes the centre line as `<thickness md> 100%`', () => {
+    expect(faceH).toContain('180deg');
+    expect(faceH).toContain(`center / ${T_MD} 100% no-repeat`);
   });
-  it('the vertical face sizes the line as `<thickness md> 100%`', () => {
-    expect(faceV).toContain(`center / ${T_MD} 100% no-repeat`);
+  it('the vertical face sizes the centre line as `100% <thickness md>`', () => {
+    expect(faceV).toContain('90deg');
+    expect(faceV).toContain(`center / 100% ${T_MD} no-repeat`);
   });
   it('neither face holds the 0.125rem literal, and `thin` never appears (invalid in background-size)', () => {
     for (const f of [faceH, faceV]) {
@@ -170,8 +172,9 @@ describe('focus ring: width and offset are the thickness md calc, with no variab
   it('Combobox.tsx writes the ring from the same expression and no provider-only ring variable', () => {
     const src = read('components/Form/Combobox.tsx');
     expect(src).not.toMatch(/--ai-focus-ring-(width|offset)/);
-    expect(src).toMatch(/outline:[^\n]*--ai-unit-thickness\) \* var\(--ai-scale\) \* var\(--ai-scale-md\)[^\n]*solid transparent/);
-    expect(src).toMatch(/outline-offset:[^\n]*--ai-unit-thickness\) \* var\(--ai-scale\) \* var\(--ai-scale-md\)/);
+    expect(src).toMatch(/outline:[^\n]*resolveSize\('thickness', 'md'\)[^\n]*solid transparent/);
+    expect(src).toMatch(/outline-offset:[^\n]*resolveSize\('thickness', 'md'\)/);
+    expect(src).not.toMatch(/outline(-offset)?:[^\n]*\d*\.?\d+rem/);
   });
   it('interactionStyles.ts source never names the two variables', () => {
     expect(code('theme/interactionStyles.ts')).not.toMatch(/--ai-focus-ring-(width|offset)/);
