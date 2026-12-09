@@ -204,7 +204,7 @@ describe('extentCSS: the always-on stylesheet that owns the tiers (the browser, 
 
   it('the block variable is overridden in every tier, from the vh table, not the vw one (both axes per tier)', () => {
     for (const t of parseExtentCSS(css).tiers) {
-      expect(Object.keys(t.vars).sort()).toEqual([BLOCK_VAR, INLINE_VAR]);
+      expect(Object.keys(t.vars).sort()).toEqual([INLINE_VAR, BLOCK_VAR]);
       expect(t.vars[INLINE_VAR]).toMatch(/^\d+(\.\d+)?vw$/);
       expect(t.vars[BLOCK_VAR]).toMatch(/^\d+(\.\d+)?vh$/);
     }
@@ -212,7 +212,7 @@ describe('extentCSS: the always-on stylesheet that owns the tiers (the browser, 
 
   it('declares nothing else and sets no custom property from JS-only state (no scale, no step, no drawer variable)', () => {
     const all = css.match(/--[\w-]+(?=\s*:)/g) ?? [];
-    expect([...new Set(all)].sort()).toEqual([BLOCK_VAR, INLINE_VAR]);
+    expect([...new Set(all)].sort()).toEqual([INLINE_VAR, BLOCK_VAR]);
   });
 
   // The checker must discriminate: each frozen misreading, seeded into the real output, is caught.

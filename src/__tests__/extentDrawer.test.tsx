@@ -205,7 +205,7 @@ interface Call { prev: Rec; next: Rec }
 
 function Host({ defaults, log }: { defaults: Rec; log: Call[] }): ReactNode {
   const [s, setS] = useState<Rec>({ ...defaults });
-  return <>{SLICE_EDITOR_CONTROLS.drawer(s as never, (n: never) => { log.push({ prev: s, next: n as Rec }); setS(n as Rec); })}</>;
+  return <>{SLICE_EDITOR_CONTROLS.drawer(s as never, (n: any) => { log.push({ prev: s, next: n as Rec }); setS(n as Rec); })}</>;
 }
 
 describe('Theme Editor: the Drawer control shows an extent ladder and a fill toggle, not the old width', () => {
@@ -250,8 +250,9 @@ describe('Theme Editor: the Drawer control shows an extent ladder and a fill tog
     const fill = toggles.find((t) => /fill/i.test(t.getAttribute('aria-label') ?? '') || /fill/i.test(t.closest('label')?.textContent ?? '') || /fill/i.test(t.parentElement?.textContent ?? ''));
     expect(fill, 'a fill toggle is present').toBeTruthy();
     fireEvent.click(fill!);
-    expect(log.at(-1)!.next.fill).toBe(true);
-    expect(log.at(-1)!.next).not.toHaveProperty('width');
+    const last = log[log.length - 1];
+    expect(last.next.fill).toBe(true);
+    expect(last.next).not.toHaveProperty('width');
   });
 
   it('the control no longer offers the old width options', () => {
