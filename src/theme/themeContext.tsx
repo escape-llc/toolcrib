@@ -46,7 +46,7 @@ import {
   TOOLCRIB_SCROLLBAR_CSS,
 } from './serverThemeCSS';
 import { ensureThemeSlicesRegistered } from './registerThemeSlices';
-import { scaleVariables, scaleInitialValuesCSS } from './scale';
+import { scaleVariables, scaleInitialValuesCSS, extentCSS } from './scale';
 
 // useLayoutEffect where a DOM exists, useEffect under server rendering
 // (where neither runs, but useLayoutEffect warns) -- for the csp-nonce meta
@@ -119,6 +119,9 @@ export const TOOLCRIB_SCROLLBAR_STYLE_ID = 'toolcrib-scrollbar';
 
 /** @barrelExport */
 export const TOOLCRIB_SCALE_STYLE_ID = 'toolcrib-scale';
+
+/** @barrelExport */
+export const TOOLCRIB_EXTENT_STYLE_ID = 'toolcrib-extent';
 
 const ThemeContext = /* @__PURE__ */ createContext<ThemeContextType | undefined>(undefined);
 
@@ -380,6 +383,12 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
   // landed still resolves to the default scale.
   useIsomorphicLayoutEffect(() => {
     injectGlobalStyle(TOOLCRIB_SCALE_STYLE_ID, scaleInitialValuesCSS(), targetDocument, nonce);
+  }, [targetDocument, nonce]);
+
+  // The extent tiers (scale.ts's extentCSS): always on, never inline, so the
+  // browser's media queries pick the tier.
+  useIsomorphicLayoutEffect(() => {
+    injectGlobalStyle(TOOLCRIB_EXTENT_STYLE_ID, extentCSS(), targetDocument, nonce);
   }, [targetDocument, nonce]);
 
   // The sole injection point for the shared entrance/exit @keyframes

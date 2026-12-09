@@ -52,7 +52,7 @@ import { type TextSliceState, type TextScale } from '../Text/TextSlice';
 import { type KbdSliceState, type KbdAppearance } from '../Kbd/KbdSlice';
 import { type VuMeterSliceState, VUMETER_THICKNESS_MIN, VUMETER_THICKNESS_MAX } from '../VuMeter/VuMeterSlice';
 import { type GallerySliceState, type GalleryThumbnailAspectRatio } from '../Gallery/GallerySlice';
-import { type DrawerSliceState, type DrawerWidth, type DrawerHeaderMargin, type DrawerBackdrop } from '../Overlay/DrawerSlice';
+import { type DrawerSliceState, type DrawerHeaderMargin, type DrawerBackdrop } from '../Overlay/DrawerSlice';
 import { type TabSliceState, type TabVariant, type TabSize, type TabActiveBorderWidth, type TabPanelTransition } from '../TabStrip/TabSlice';
 import { type PopupSliceState, type PopupShadowDepth, type PopupBorderStyle } from '../Overlay/PopupSlice';
 import { type ButtonSliceState, type ButtonFontWeight, type ButtonIconGap } from '../Form/ButtonSlice';
@@ -77,7 +77,8 @@ import { type AnimationSliceState, type AnimationPreset } from '../../theme/anim
 import { type LivingColorSliceState, type LivingColorEnabled } from '../../theme/livingColor';
 import { type TypographySliceState, type FontFamilyPreset, type MonoFamilyPreset } from '../../theme/typography';
 import { type ViewportSliceState, type ViewportMode } from '../../theme/viewport';
-import { Switch } from '../Form/FormComponents';
+import { Switch, Checkbox } from '../Form/FormComponents';
+import { type Size5 } from '../../theme/scale';
 
 /** The ladder options of every scale-driven field, labelled by step name. */
 const SIZE5_OPTIONS = [
@@ -501,20 +502,16 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
   drawer: (state: DrawerSliceState, onChange: (next: DrawerSliceState) => void) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <FieldRow
-            label="Drawer Panel Width"
-            tooltip="Configures default width for Drawer panels"
-            value={state.width}
-            onChange={val => onChange({ ...state, width: val as DrawerWidth })}
-            options={[
-              { label: 'Small (20rem / 320px)', value: 'sm' },
-              { label: 'Medium (26rem / 416px)', value: 'md' },
-              { label: 'Large (36rem / 576px)', value: 'lg' },
-              { label: 'Quarter Screen (25vw)', value: '25vw' },
-              { label: 'Third Screen (33vw)', value: '33vw' },
-              { label: 'Half Screen (50vw)', value: '50vw' },
-              { label: 'Three-Quarters (75vw)', value: '75vw' },
-              { label: 'Full Screen (100vw)', value: 'full' },
-            ]}
+            label="Drawer Panel Extent"
+            tooltip="How much of the screen a Drawer panel takes on its own axis; shrinks as the screen grows"
+            value={state.extent}
+            onChange={val => onChange({ ...state, extent: val as Size5 })}
+            options={SIZE5_OPTIONS}
+          />
+          <Checkbox
+            label="Fill the screen"
+            checked={state.fill === true}
+            onChange={fill => onChange({ ...state, fill })}
           />
           <FieldRow
             label="Drawer Header Margin"

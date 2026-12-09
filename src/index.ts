@@ -138,7 +138,6 @@ export * from './components/Meter/Meter';
 export * from './components/NumberField/NumberField';
 export * from './components/OTPField/OTPField';
 export * from './components/Overlay/Drawer';
-export * from './components/Overlay/DrawerSlice';
 export * from './components/Overlay/Modal';
 export * from './components/Overlay/ModalSlice';
 export * from './components/Overlay/Popup';

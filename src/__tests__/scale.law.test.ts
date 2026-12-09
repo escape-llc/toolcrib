@@ -204,7 +204,10 @@ describe('scaleInitialValuesCSS (law 6)', () => {
   it('has one @property rule per emitted variable, with initial-value equal to the default emission', () => {
     const vars = scaleVariables();
     // #1238: the same injection also carries one rule per font-size variable (scaleFontSize.law.test.ts).
-    const rules = parseRules(scaleInitialValuesCSS()).filter((r) => !r.name.startsWith('--ai-font-size-'));
+    // #1240: and one per extent variable, which come from the extent table (extent.law.test.ts), not scaleVariables.
+    const all = parseRules(scaleInitialValuesCSS());
+    expect(all.filter((r) => r.name.startsWith('--ai-unit-extent')).map((r) => r.name).sort()).toEqual(['--ai-unit-extent', '--ai-unit-extent-block']);
+    const rules = all.filter((r) => !r.name.startsWith('--ai-font-size-') && !r.name.startsWith('--ai-unit-extent'));
     expect(rules.map((r) => r.name).sort()).toEqual(Object.keys(vars).sort());
     for (const r of rules) expect(r.initial, r.name).toBe(vars[r.name]);
   });
