@@ -64,7 +64,7 @@
         },
         "overrides": {
           "type": "Partial<AvatarSliceState>",
-          "description": "Per-instance override for the avatar's shape."
+          "description": "Per-instance override for the avatar's corner radius (`radius`, `round`)."
         }
       },
       "category": "Data Display",

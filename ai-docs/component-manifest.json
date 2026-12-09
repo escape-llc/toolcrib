@@ -381,7 +381,7 @@
       },
       {
         "id": "avatar",
-        "name": "🖼️ Avatar Shape"
+        "name": "🖼️ Avatar Radius"
       },
       {
         "id": "toggle",
@@ -1194,7 +1194,7 @@
         },
         "overrides": {
           "type": "Partial<AvatarSliceState>",
-          "description": "Per-instance override for the avatar's shape."
+          "description": "Per-instance override for the avatar's corner radius (`radius`, `round`)."
         }
       },
       "category": "Data Display",
