@@ -1,5 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
-import { fieldStep, spaceTokens, resolveSize, sizeTokens, SIZE5_STEPS, STEP_MULTIPLIERS, type Size5, type SizeHairline, type SizeNone } from '../../theme/scale';
+import { fieldStep, spaceTokens, resolveSize, sizeTokens, SIZE5_STEPS, STEP_KITS, normalizeStepFactors, type Size5, type SizeHairline, type SizeNone } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -42,50 +42,6 @@ const UNIT_PX = 8;
 const TEXT_LINE_HEIGHT_PX = 21;
 const CONTENT_VERTICAL_SAFETY_PX = 2;
 
-function byStep(fn: (multiplier: number) => number): Record<TableDensity, number> {
-  const out = {} as Record<TableDensity, number>;
-  for (const s of SIZE5_STEPS) out[s] = fn(STEP_MULTIPLIERS[s]);
-  return out;
-}
-
-const CELL_PADDING_V_PX = byStep((m) => Math.round(UNIT_PX * CELL_PADDING_FACTORS[0] * m));
-
-/**
- * Each density's real row height in pixels at scale 1: the number
- * `--ai-table-row-height` evaluates to, and `<DataTable>`'s default
- * `itemHeight` (issue #339). Never below text line + safety + 2x the density's
- * own vertical cell padding, enforced by `Math.max` so a retuned constant cannot
- * reintroduce the content-clipping bug a shared multiplier once caused.
- */
-export const DENSITY_ROW_HEIGHT_PX: Record<TableDensity, number> = byStep((m) =>
-  Math.max(
-    Math.round(UNIT_PX * (ROW_BASE + ROW_SLOPE * m)),
-    TEXT_LINE_HEIGHT_PX + CONTENT_VERTICAL_SAFETY_PX + 2 * Math.round(UNIT_PX * CELL_PADDING_FACTORS[0] * m),
-  ),
-);
-
-/**
- * The `<thead>`'s real height in px, computed algebraically (text line plus the
- * density's header padding) instead of measured live: a live `ResizeObserver`
- * measurement once caused an infinite render loop through
- * `computeAutoPageSize`'s `resetKey`.
- */
-export const DENSITY_HEADER_HEIGHT_PX: Record<TableDensity, number> = byStep(
-  (m) => TEXT_LINE_HEIGHT_PX + 2 * Math.round(UNIT_PX * SELECTION_HEADER_PADDING_FACTOR * m),
-);
-
-/**
- * The header row is as tall as its tallest cell, and that is the selection
- * checkbox column's: a 12px (1.5 units) vertical padding at `md`, which is what
- * the default header rendered before the scale. It scales with the ladder.
- */
-/** The selection column's header vertical padding as a scale expression, per density. */
-export const DENSITY_SELECTION_HEADER_PADDING_V: Record<TableDensity, string> = (() => {
-  const out = {} as Record<TableDensity, string>;
-  for (const s of SIZE5_STEPS) out[s] = resolveSize('space', s, SELECTION_HEADER_PADDING_FACTOR);
-  return out;
-})();
-
 /**
  * `rowCommands`' action buttons target 28px but never exceed what the density's
  * own per-row content budget allows (row height minus its vertical cell
@@ -94,36 +50,81 @@ export const DENSITY_SELECTION_HEADER_PADDING_V: Record<TableDensity, string> = 
  * deliberate safety margin.
  */
 const ROW_COMMAND_BUTTON_TARGET_PX = 28;
-export const DENSITY_ROW_COMMAND_BUTTON_PX: Record<TableDensity, number> = (() => {
-  const out = {} as Record<TableDensity, number>;
-  for (const s of SIZE5_STEPS) {
-    out[s] = Math.min(ROW_COMMAND_BUTTON_TARGET_PX, DENSITY_ROW_HEIGHT_PX[s] - 2 * CELL_PADDING_V_PX[s] - 2);
-  }
-  return out;
-})();
 
 /**
  * The selection checkbox column's vertical padding flexes (the checkbox's own
  * size is a shared cross-component theme constant that must not change per
  * density), derived from each density's real budget so it can never drift from
- * the row and header heights above. `SELECTION_CHECKBOX_SIZE_PX` mirrors
+ * the row and header heights. `SELECTION_CHECKBOX_SIZE_PX` mirrors
  * `--ai-togglecontrol-checkbox-size`'s default (1.125rem); the trailing `- 1`
  * is a safety margin and `Math.max(2, ...)` keeps it positive.
  */
 const SELECTION_CHECKBOX_SIZE_PX = 18;
 const SELECTION_PADDING_SAFETY_PX = 1;
-export const DENSITY_SELECTION_CELL_PADDING_V_PX: Record<TableDensity, number> = (() => {
-  const out = {} as Record<TableDensity, number>;
-  for (const s of SIZE5_STEPS) {
-    out[s] = Math.max(2, Math.floor((DENSITY_ROW_HEIGHT_PX[s] - SELECTION_CHECKBOX_SIZE_PX) / 2) - SELECTION_PADDING_SAFETY_PX);
-  }
-  return out;
-})();
-export const DENSITY_SELECTION_HEADER_PADDING_V_PX: Record<TableDensity, number> = (() => {
-  const out = {} as Record<TableDensity, number>;
-  for (const s of SIZE5_STEPS) {
-    out[s] = Math.max(2, Math.floor((DENSITY_HEADER_HEIGHT_PX[s] - SELECTION_CHECKBOX_SIZE_PX) / 2) - SELECTION_PADDING_SAFETY_PX);
-  }
+
+/** The JS px layout numbers the virtualization math needs, per density. */
+export interface DensityMetrics {
+  /** Each density's real row height in px at scale 1: what `--ai-table-row-height` evaluates to (issue #339). */
+  rowHeightPx: Record<TableDensity, number>;
+  /** The `<thead>`'s real height in px, computed algebraically (a live measurement once caused a render loop). */
+  headerHeightPx: Record<TableDensity, number>;
+  /** The selection checkbox column's vertical cell padding in px. */
+  selectionCellPaddingVPx: Record<TableDensity, number>;
+  /** The selection column's header vertical padding in px. */
+  selectionHeaderPaddingVPx: Record<TableDensity, number>;
+  /** The row command button size in px. */
+  rowCommandButtonPx: Record<TableDensity, number>;
+}
+
+/**
+ * Every JS px layout number as a pure function of the step factors (any input is
+ * normalized, so the default kit stands in for a missing or bad one). The row
+ * height is never below text line + safety + 2x the density's own vertical cell
+ * padding, enforced by `Math.max` so a retuned constant cannot reintroduce the
+ * content-clipping bug a shared multiplier once caused.
+ */
+export function densityMetrics(input: unknown): DensityMetrics {
+  const factors = normalizeStepFactors(input);
+  const byStep = (fn: (m: number, s: TableDensity) => number): Record<TableDensity, number> => {
+    const out = {} as Record<TableDensity, number>;
+    for (const s of SIZE5_STEPS) out[s] = fn(factors[s], s);
+    return out;
+  };
+  const cellPaddingV = byStep((m) => Math.round(UNIT_PX * CELL_PADDING_FACTORS[0] * m));
+  const rowHeightPx = byStep((m, s) =>
+    Math.max(Math.round(UNIT_PX * (ROW_BASE + ROW_SLOPE * m)), TEXT_LINE_HEIGHT_PX + CONTENT_VERTICAL_SAFETY_PX + 2 * cellPaddingV[s]),
+  );
+  const headerHeightPx = byStep((m) => TEXT_LINE_HEIGHT_PX + 2 * Math.round(UNIT_PX * SELECTION_HEADER_PADDING_FACTOR * m));
+  return {
+    rowHeightPx,
+    headerHeightPx,
+    selectionCellPaddingVPx: byStep((_m, s) =>
+      Math.max(2, Math.floor((rowHeightPx[s] - SELECTION_CHECKBOX_SIZE_PX) / 2) - SELECTION_PADDING_SAFETY_PX),
+    ),
+    selectionHeaderPaddingVPx: byStep((_m, s) =>
+      Math.max(2, Math.floor((headerHeightPx[s] - SELECTION_CHECKBOX_SIZE_PX) / 2) - SELECTION_PADDING_SAFETY_PX),
+    ),
+    rowCommandButtonPx: byStep((_m, s) => Math.min(ROW_COMMAND_BUTTON_TARGET_PX, rowHeightPx[s] - 2 * cellPaddingV[s] - 2)),
+  };
+}
+
+const DEFAULT_DENSITY_METRICS = densityMetrics(STEP_KITS.default);
+
+/** The default kit's row heights (see `densityMetrics`); never a live value. */
+export const DENSITY_ROW_HEIGHT_PX: Record<TableDensity, number> = DEFAULT_DENSITY_METRICS.rowHeightPx;
+/** The default kit's header heights (see `densityMetrics`); never a live value. */
+export const DENSITY_HEADER_HEIGHT_PX: Record<TableDensity, number> = DEFAULT_DENSITY_METRICS.headerHeightPx;
+/** The default kit's row command button sizes (see `densityMetrics`); never a live value. */
+export const DENSITY_ROW_COMMAND_BUTTON_PX: Record<TableDensity, number> = DEFAULT_DENSITY_METRICS.rowCommandButtonPx;
+/** The default kit's selection cell padding (see `densityMetrics`); never a live value. */
+export const DENSITY_SELECTION_CELL_PADDING_V_PX: Record<TableDensity, number> = DEFAULT_DENSITY_METRICS.selectionCellPaddingVPx;
+/** The default kit's selection header padding (see `densityMetrics`); never a live value. */
+export const DENSITY_SELECTION_HEADER_PADDING_V_PX: Record<TableDensity, number> = DEFAULT_DENSITY_METRICS.selectionHeaderPaddingVPx;
+
+/** The selection column's header vertical padding as a scale expression, per density. */
+export const DENSITY_SELECTION_HEADER_PADDING_V: Record<TableDensity, string> = (() => {
+  const out = {} as Record<TableDensity, string>;
+  for (const s of SIZE5_STEPS) out[s] = resolveSize('space', s, SELECTION_HEADER_PADDING_FACTOR);
   return out;
 })();
 

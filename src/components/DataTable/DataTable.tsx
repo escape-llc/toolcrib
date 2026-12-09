@@ -32,7 +32,8 @@ import { useStableId } from '../shared/useStableId';
 import { usePagination } from '../shared/usePagination';
 import { aiBus } from '../../eventBus/eventBus';
 import { useAIEvent } from '../../eventBus/useAIEvent';
-import { DataTableThemeSlice, type TableSliceState, type TableDensity, DENSITY_ROW_HEIGHT_PX, DENSITY_ROW_COMMAND_BUTTON_PX, DENSITY_HEADER_HEIGHT_PX, DENSITY_SELECTION_CELL_PADDING_V_PX, DENSITY_SELECTION_HEADER_PADDING_V } from './DataTableSlice';
+import { DataTableThemeSlice, type TableSliceState, type TableDensity, densityMetrics, DENSITY_SELECTION_HEADER_PADDING_V } from './DataTableSlice';
+import { useStepFactors } from '../../theme/stepFactorsContext';
 import { columnsToCsv, downloadCsvFile } from './csvExport';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 import { useTableSort } from './useTableSort';
@@ -932,7 +933,11 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
     DataTableThemeSlice.defaultState.density,
   ) as TableDensity;
   const mergedOverrides = densityFeatureActive ? { ...overrides, density: liveDensity } : overrides;
-  const itemHeight = explicitItemHeight ?? DENSITY_ROW_HEIGHT_PX[effectiveDensity];
+  // The JS px layout numbers follow the live step factors from the theme (the default
+  // kit with no provider), so a kit change re-lays the table out.
+  const stepFactors = useStepFactors();
+  const metrics = useMemo(() => densityMetrics(stepFactors), [stepFactors]);
+  const itemHeight = explicitItemHeight ?? metrics.rowHeightPx[effectiveDensity];
   // rowCommands' own action buttons must fit within THIS density's real
   // per-row content budget -- see DENSITY_ROW_COMMAND_BUTTON_PX's own
   // comment (DataTableSlice.tsx) for the real, screenshot-confirmed
@@ -940,7 +945,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
   // row height, not density-derived) has no matching per-density budget of
   // its own, so it keeps the original, unscaled 28px rather than guessing
   // at a fit against a row height this table didn't choose.
-  const rowCommandButtonSizePx = explicitItemHeight ? 28 : DENSITY_ROW_COMMAND_BUTTON_PX[effectiveDensity];
+  const rowCommandButtonSizePx = explicitItemHeight ? 28 : metrics.rowCommandButtonPx[effectiveDensity];
   const { vars } = useSliceOverrides(DataTableThemeSlice, mergedOverrides);
   // Row-level borders below are set directly in JS (not through
   // --ai-table-border, which only reaches the cells' borderRight — see that
@@ -1103,7 +1108,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
   // Math.max/`TEXT_LINE_HEIGHT_PX`-plus-padding approach
   // `DENSITY_ROW_HEIGHT_PX` itself already uses -- sidesteps the whole
   // feedback path structurally rather than trying to dampen it.
-  const headerHeight = DENSITY_HEADER_HEIGHT_PX[effectiveDensity];
+  const headerHeight = metrics.headerHeightPx[effectiveDensity];
 
   // defaultPageSize="auto" / the dropdown's own "Auto" option (issue #364,
   // #419): reuses the exact same live measurement that already drives
@@ -1688,7 +1693,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
         tabIndex={isFocusedCell(gridRow, 0) ? 0 : -1}
         className="ai-focus-ring"
         style={{
-          padding: `${DENSITY_SELECTION_CELL_PADDING_V_PX[effectiveDensity]}px 0.5rem`,
+          padding: `${metrics.selectionCellPaddingVPx[effectiveDensity]}px 0.5rem`,
           // Pinned like a loaded row's selection cell, so the column doesn't
           // scroll away on these rows while staying fixed on loaded ones.
           ...(selectionColumnPinned ? { position: 'sticky', left: 0, zIndex: 1, background: pinnedBackground } : {}),
@@ -3224,7 +3229,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                             // above for why the standard text-column padding
                             // renders a plain checkbox noticeably wider than
                             // it needs to be.
-                            padding: `${DENSITY_SELECTION_CELL_PADDING_V_PX[effectiveDensity]}px 0.5rem`,
+                            padding: `${metrics.selectionCellPaddingVPx[effectiveDensity]}px 0.5rem`,
                             // Always the row's first cell when rendered at
                             // all -- carries the left accent bar as well as
                             // the top/bottom frame caps (see this row's own

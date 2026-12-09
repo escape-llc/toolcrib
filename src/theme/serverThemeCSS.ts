@@ -285,7 +285,7 @@ export function computeServerThemeCSS(
     shadow: parameters.shadowMode,
     ...(sliceStates as ToolcribSliceStates),
   }, { palette, isDarkMode: parameters.isDarkMode });
-  const cssVariables = { ...baseVars, ...sliceVars, ...scaleVariables(parameters.scale) };
+  const cssVariables = { ...baseVars, ...sliceVars, ...scaleVariables(parameters.scale, parameters.stepFactors) };
 
   // Same exclusion as the provider's own injection effect: a variable
   // family under responsive control lives in the @media-guarded stylesheet

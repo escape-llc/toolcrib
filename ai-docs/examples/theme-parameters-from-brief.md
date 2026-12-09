@@ -23,6 +23,7 @@ interface ThemeParameters {
   cornerRadiusMode: CornerRadiusMode | ResponsiveModeConfig<CornerRadiusMode>;
   isDarkMode: boolean;
   scale?: number;
+  stepFactors?: StepFactors;
 }
 ```
 
@@ -36,6 +37,7 @@ interface ThemeParameters {
 - **`cornerRadiusMode`** — Corner rounding: 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' (or a responsive per-breakpoint config).
 - **`isDarkMode`** — Whether the generated palette targets a dark or light surface -- also gates which direction ensureWCAGContrast nudges text toward.
 - **`scale`** — Global size multiplier (--ai-scale, default 1) applied to every scale-resolved size; a missing, non-finite or non-positive value falls back to the default.
+- **`stepFactors`** — Per-step size factors { xs, sm, lg, xl } (md is always 1), each inside its band on a 0.05 grid; a missing or invalid factor falls back per step to the default kit (named kits: default, tight, wide, linear, min, max).
 
 `baseColor` is the only color you ever specify by hand — every other
 color in the generated palette (secondary, subthemes, text/border/bg
