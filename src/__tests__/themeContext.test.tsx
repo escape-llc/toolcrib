@@ -119,13 +119,13 @@ describe('ThemeProvider initialSliceStates', () => {
   it('seeds multiple slices from one prop, merging each with its own defaults', () => {
     const { result } = renderHook(() => useTheme(), {
       wrapper: ({ children }) => (
-        <ThemeProvider initialSliceStates={{ drawer: { width: 'lg' }, accordion: { variant: 'bordered' } }}>
+        <ThemeProvider initialSliceStates={{ drawer: { extent: 'lg' }, accordion: { variant: 'bordered' } }}>
           {children}
         </ThemeProvider>
       ),
     });
 
-    expect(result.current.sliceStates.drawer.width).toBe('lg');
+    expect(result.current.sliceStates.drawer.extent).toBe('lg');
     // Fields not named in the override still fall back to the slice's own default.
     expect(result.current.sliceStates.drawer.position).toBe('right');
     expect(result.current.sliceStates.accordion.variant).toBe('bordered');
@@ -134,7 +134,7 @@ describe('ThemeProvider initialSliceStates', () => {
   it('leaves every slice at its own default when initialSliceStates is omitted', () => {
     const { result } = renderHook(() => useTheme(), { wrapper: ThemeProvider });
 
-    expect(result.current.sliceStates.drawer.width).toBe('md');
+    expect(result.current.sliceStates.drawer.extent).toBe('md');
     expect(result.current.sliceStates.accordion.variant).toBe('cards');
   });
 });
@@ -150,10 +150,10 @@ describe('ThemeProvider setSliceState', () => {
     const { result } = renderHook(() => useTheme(), { wrapper: ThemeProvider });
 
     act(() => {
-      result.current.setSliceState('drawer', { width: 'lg' });
+      result.current.setSliceState('drawer', { extent: 'lg' });
     });
 
-    expect(result.current.sliceStates.drawer.width).toBe('lg');
+    expect(result.current.sliceStates.drawer.extent).toBe('lg');
     // Untouched fields on the same slice survive the patch.
     expect(result.current.sliceStates.drawer.position).toBe('right');
     // A different slice is completely unaffected.

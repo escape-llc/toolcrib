@@ -337,7 +337,7 @@ describe('ruling 5: zero rem literals for these fields in the touched slice file
   // carries a rem value in these files is a leftover sizer.
   const KEEP: Record<string, string[]> = {
     Card: ['0.0625rem solid var(--ai-border, #e5e7eb)'],
-    Overlay: ['20rem', '26rem', '36rem', '0rem', '0.125rem', '0.5rem'],
+    Overlay: ['0rem', '0.125rem', '0.5rem'], // #1240: the 20/26/36rem width presets are gone
     Accordion: ['0.0625rem solid var(--ai-border, #e5e7eb)'],
     Form: ['0.875rem', '0.375rem', '1.125rem', '0.5rem', '1.375rem', '0.625rem', '0.0625rem', '0.125rem', '0.1875rem'],
     Rating: ['1rem', '1.375rem', '1.75rem'],

@@ -48,7 +48,7 @@ const NOT_ON_A_LADDER: RegisterEntry[] = [
   r('ButtonSliceState.fontWeight', 'css-passthrough', 'CSS font-weight keyword passed through, not a size'),
   r('LabelSliceState.weight', 'css-passthrough', 'CSS font-weight keyword passed through, not a size'),
   r('GallerySliceState.thumbnailAspectRatio', 'css-passthrough', 'aspect-ratio keyword, not a size'),
-  r('DrawerSliceState.width', 'css-passthrough', 'mixed presets plus viewport-width lengths, not one ladder'),
+  // #1240: DrawerSliceState.width is deleted; `extent` is a Size5 ladder field and passes Law A with no entry.
   r('DrawerSliceState.position', 'css-passthrough', 'screen edge, a placement not a size'),
   // The issue says `DataTableSlice.borderStyle`; the interface in DataTableSlice.tsx is named TableSliceState.
   r('TableSliceState.borderStyle', 'css-passthrough', 'grid / horizontal / none line layout, not a size'),
@@ -91,9 +91,7 @@ const REM_ALLOWLIST: AllowEntry[] = [
   a('components/Avatar/AvatarSlice.tsx', '0rem', 1, 'shape', 'square shape: zero radius literal'),
 
   a('components/CommandPalette/CommandPaletteSlice.tsx', '21.875rem', 1, 'passthrough', 'free CSS max-height'),
-  a('components/Overlay/DrawerSlice.tsx', '20rem', 1, 'passthrough', 'width preset'),
-  a('components/Overlay/DrawerSlice.tsx', '26rem', 1, 'passthrough', 'width preset'),
-  a('components/Overlay/DrawerSlice.tsx', '36rem', 1, 'passthrough', 'width preset'),
+  // #1240: the three Drawer width-preset entries (20rem, 26rem, 36rem) are deleted; the width is the extent domain.
 
   // #1232: the Kbd, Toast, Slider and Tab kind-depth entries are deleted; those sites resolve
   // through the thickness ladder (Kbd `flat` is the keyword `thin`).
@@ -131,8 +129,8 @@ describe('Law A on the real source: every enum field is on a ladder or declared 
     expect(census.interfaces.get('TabSliceState')!.fields.get('variant')!.members).toEqual(['cards', 'pills', 'segment', 'underline']);
   });
 
-  it('the register is exactly the issue\'s corrected list (27 entries) with valid categories and reasons', () => {
-    expect(NOT_ON_A_LADDER).toHaveLength(27);
+  it('the register is exactly the issue\'s corrected list (26 entries after #1240 drops DrawerSliceState.width) with valid categories and reasons', () => {
+    expect(NOT_ON_A_LADDER).toHaveLength(26);
     for (const e of NOT_ON_A_LADDER) {
       expect(CATEGORIES_A as readonly string[]).toContain(e.category);
       expect(e.reason.trim().length).toBeGreaterThan(0);
@@ -169,10 +167,15 @@ describe('Law A on the real source: every enum field is on a ladder or declared 
     expect(carriers.sort()).toEqual(HAIRLINE_FIELDS.map(([i, f]) => `${i}.${f}`).sort());
   });
 
-  it('DrawerSliceState.width (a mixed union) resolves as an enum that is NOT on a ladder', () => {
-    const m = census.interfaces.get('DrawerSliceState')!.fields.get('width')!.members!;
-    expect(m).toContain('full');
-    expect(ladderOf(m)).toBeNull();
+  // #1240: the mixed `width` union is gone; the Drawer's size is a Size5 `extent`, on the ladder by the rule.
+  it('DrawerSliceState has no width field, and extent is exactly Size5, on the ladder without a register entry', () => {
+    const fields = census.interfaces.get('DrawerSliceState')!.fields;
+    expect(fields.has('width')).toBe(false);
+    expect(ladderOf(fields.get('extent')!.members!)).toBe('Size5');
+    expect(NOT_ON_A_LADDER.some((e) => e.key === 'DrawerSliceState.extent' || e.key === 'DrawerSliceState.width')).toBe(false);
+  });
+  it('the Drawer slice holds no rem literal at all (its widths are the extent domain)', () => {
+    expect(scanFiles(ts, [path.join(REPO_ROOT, 'src', 'components', 'Overlay', 'DrawerSlice.tsx')])).toEqual({});
   });
 
   // Seeded drift against the real census: each mutation of the register must be caught.
