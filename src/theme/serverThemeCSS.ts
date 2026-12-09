@@ -6,7 +6,7 @@ import {
 import { type ShadowMode } from './shadow';
 import { defaultParameters } from './defaultParameters';
 import { globalThemeSliceRegistry } from './slice';
-import { scaleVariables } from './scale';
+import { scaleVariables, extentCSS } from './scale';
 import { type ToolcribSliceStateMap, type ToolcribSliceStates } from './sliceStateMap';
 import {
   type ResponsiveThemeInput,
@@ -43,6 +43,8 @@ export interface ServerThemeCSS {
   rootVariablesCSS: string;
   /** Render as `<style id={TOOLCRIB_RESPONSIVE_STYLE_ID}>`, or omit entirely when `null` (matches the client's `removeGlobalStyle` branch, which runs when nothing is under responsive control). */
   responsiveCSS: string | null;
+  /** Render as `<style id={TOOLCRIB_EXTENT_STYLE_ID}>`, always: the viewport-relative extent tiers (`:root` base plus `@media` blocks). */
+  extentCSS: string;
   /** Render as `<style id={TOOLCRIB_TYPOGRAPHY_BASE_STYLE_ID}>`. */
   typographyCSS: string;
   /** Render as `<style id={TOOLCRIB_LINK_STYLE_ID}>`. */
@@ -299,6 +301,7 @@ export function computeServerThemeCSS(
   return {
     rootVariablesCSS: `:root {\n${rootDeclarations}\n}`,
     responsiveCSS: Object.keys(responsiveInput).length === 0 ? null : generateResponsiveCSS(responsiveInput),
+    extentCSS: extentCSS(),
     typographyCSS: TOOLCRIB_TYPOGRAPHY_BASE_CSS,
     linkCSS: TOOLCRIB_LINK_CSS,
     keyframesCSS: TOOLCRIB_SHARED_KEYFRAMES_CSS,

@@ -123,9 +123,9 @@ export const Drawer: React.FC<DrawerProps> = ({
       case 'left':
         return { top: VIEWPORT_INSET.top, left: VIEWPORT_INSET.left, bottom: VIEWPORT_INSET.bottom, width: resolvedWidth, maxWidth, borderTopRightRadius: r, borderBottomRightRadius: r };
       case 'top':
-        return { top: VIEWPORT_INSET.top, left: VIEWPORT_INSET.left, right: VIEWPORT_INSET.right, height: '20rem', maxHeight, borderBottomLeftRadius: r, borderBottomRightRadius: r };
+        return { top: VIEWPORT_INSET.top, left: VIEWPORT_INSET.left, right: VIEWPORT_INSET.right, height: 'var(--ai-drawer-height)', maxHeight, borderBottomLeftRadius: r, borderBottomRightRadius: r };
       case 'bottom':
-        return { bottom: VIEWPORT_INSET.bottom, left: VIEWPORT_INSET.left, right: VIEWPORT_INSET.right, height: '20rem', maxHeight, borderTopLeftRadius: r, borderTopRightRadius: r };
+        return { bottom: VIEWPORT_INSET.bottom, left: VIEWPORT_INSET.left, right: VIEWPORT_INSET.right, height: 'var(--ai-drawer-height)', maxHeight, borderTopLeftRadius: r, borderTopRightRadius: r };
       case 'right':
       default:
         return { top: VIEWPORT_INSET.top, right: VIEWPORT_INSET.right, bottom: VIEWPORT_INSET.bottom, width: resolvedWidth, maxWidth, borderTopLeftRadius: r, borderBottomLeftRadius: r };

@@ -1,4 +1,5 @@
 import { defaultParameters } from './defaultParameters';
+import { BREAKPOINTS, BREAKPOINT_ORDER, type Breakpoint } from './responsive';
 
 /**
  * The unified size scale (issue #1204, campaign #1202). The ONLY place sizing
@@ -106,6 +107,40 @@ export const SCALE_UNITS: Record<ScaleDomain, string> = {
   alpha: '0.5',
   radius: '0.375rem',
 };
+
+/**
+ * The extent domain: viewport-relative lengths, a sibling of the rem domains (not a member of
+ * `SCALE_DOMAINS`). `EXTENT_UNITS` is the inline axis in vw, `EXTENT_UNITS_BLOCK` the block axis
+ * in vh; one value for `base` and one per breakpoint tier. The ONLY tables holding these
+ * numbers. Tunable data: wider screens ask for a smaller share.
+ */
+export const EXTENT_UNITS: Record<'base' | Breakpoint, number> = { base: 85, sm: 60, md: 45, lg: 35, xl: 30 };
+/** The block-axis (vh) counterpart of `EXTENT_UNITS`. */
+export const EXTENT_UNITS_BLOCK: Record<'base' | Breakpoint, number> = { base: 50, sm: 45, md: 40, lg: 35, xl: 30 };
+
+/**
+ * An extent as a CSS length: the unit (per tier, from `extentCSS`) times the global scale times
+ * the step, capped at the viewport on that axis.
+ */
+export function resolveExtent(step: Size5, axis: 'inline' | 'block'): string {
+  const s = (SIZE5_STEPS as readonly string[]).includes(step) ? step : 'md';
+  return axis === 'inline'
+    ? `min(100vw, calc(var(--ai-unit-extent) * var(--ai-scale) * var(--ai-scale-${s})))`
+    : `min(100vh, calc(var(--ai-unit-extent-block) * var(--ai-scale) * var(--ai-scale-${s})))`;
+}
+
+/**
+ * The always-on extent stylesheet: `:root` for the base row, then one mobile-first
+ * `@media (min-width)` block per tier. Never inline, so the browser picks the tier.
+ */
+export function extentCSS(): string {
+  const decls = (t: 'base' | Breakpoint) =>
+    `  --ai-unit-extent: ${EXTENT_UNITS[t]}vw;\n  --ai-unit-extent-block: ${EXTENT_UNITS_BLOCK[t]}vh;`;
+  const blocks = BREAKPOINT_ORDER.map(
+    (bp) => `@media (min-width: ${BREAKPOINTS[bp]}px) {\n  :root {\n${decls(bp).replace(/^ {2}/gm, '    ')}\n  }\n}`,
+  );
+  return [`:root {\n${decls('base')}\n}`, ...blocks].join('\n');
+}
 
 /** Inline-to-block ratio of two-value paddings (`--ai-space-x-ratio`, unitless). */
 export const SPACE_X_RATIO = '2';
@@ -233,7 +268,12 @@ export function scaleVariables(scale?: number): Record<string, string> {
  * emission: the single fallback, so no component writes `var(--x, literal)`.
  */
 export function scaleInitialValuesCSS(): string {
-  const vars = { ...scaleVariables(), ...fontSizeVariables(defaultParameters.masterFontSize) };
+  const vars = {
+    ...scaleVariables(),
+    ...fontSizeVariables(defaultParameters.masterFontSize),
+    '--ai-unit-extent': `${EXTENT_UNITS.base}vw`,
+    '--ai-unit-extent-block': `${EXTENT_UNITS_BLOCK.base}vh`,
+  };
   return Object.entries(vars)
     .map(([name, value]) => {
       const numeric =
