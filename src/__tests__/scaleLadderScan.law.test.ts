@@ -779,8 +779,17 @@ describe('Law D on the real source: the ratio numerals are authored once, in sca
     });
   }
 
-  it('scale.ts holds the table once: 0.8125 and 0.875 exactly once each, 0.75 exactly twice (FONT_RATIOS.xs plus STEP_MULTIPLIERS.sm)', () => {
-    expect(scanLawD(ts, readSrc('theme/scale.ts'), 'scale.ts', true)).toEqual({ '0.75': 2, '0.8125': 1, '0.875': 1 });
+  it('scale.ts holds the font table once: 0.8125 and 0.875 exactly once each, 0.75 exactly once (FONT_RATIOS.xs; the step multipliers live in stepKits.ts)', () => {
+    expect(scanLawD(ts, readSrc('theme/scale.ts'), 'scale.ts', true)).toEqual({ '0.75': 1, '0.8125': 1, '0.875': 1 });
+  });
+
+  it('the step-multiplier table (lg: 1.5 / xl: 2) is authored only in theme/stepKits.ts, in no other src/theme or src/components file', () => {
+    const tableShape = /\blg:\s*1\.5\b[^}]*\bxl:\s*2\b/s;
+    const where: string[] = [];
+    for (const f of walkSrc(path.join(SRC_DIR, 'theme')).concat(walkSrc(path.join(SRC_DIR, 'components')))) {
+      if (tableShape.test(fs.readFileSync(f, 'utf8'))) where.push(rel(f));
+    }
+    expect(where).toEqual(['theme/stepKits.ts']);
   });
 
   it('the numeric token 0.8125 appears exactly once under theme/ and components/, in scale.ts (a second table fails)', () => {

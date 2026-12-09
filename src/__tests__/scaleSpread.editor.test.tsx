@@ -17,6 +17,7 @@
  * keyboard: ArrowRight moves a slider by exactly its step. Option text is compared lower-cased,
  * since the contract fixes the names, not their capitalisation.
  */
+import { useEffect } from 'react';
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, screen, fireEvent, within, act } from '@testing-library/react';
 import { ThemeProvider, useTheme } from '../theme/themeContext';
@@ -40,7 +41,12 @@ const rootVar = (n: string) => document.documentElement.style.getPropertyValue(n
 
 let live: ReturnType<typeof useTheme> | undefined;
 const Probe = () => {
-  live = useTheme();
+  const theme = useTheme();
+  // Captured in an effect (not during render) so the lint rule against render-time global writes holds;
+  // effects flush inside RTL's render/act, so assertions read the committed theme.
+  useEffect(() => {
+    live = theme;
+  });
   return null;
 };
 
