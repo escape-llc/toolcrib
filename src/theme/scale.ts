@@ -38,7 +38,7 @@ export const SIZE3_STEPS: readonly Size3[] = ['sm', 'md', 'lg'];
  * (0.5 to 1.5) would cut the top end's range. Owner ruling 2026-12-08: keep these
  * values. `Size3` (`sm`, `md`, `lg`) is a subset of this ladder.
  */
-export const STEP_MULTIPLIERS: Record<Size5, number> = { ...STEP_KITS.default, md: 1 };
+export const STEP_MULTIPLIERS: Record<Size5, number> = /* @__PURE__ */ Object.assign({}, STEP_KITS.default, { md: 1 });
 
 /**
  * The font ladder: each step's font size as a fraction of the master font size

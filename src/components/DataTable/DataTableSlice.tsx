@@ -108,18 +108,20 @@ export function densityMetrics(input: unknown): DensityMetrics {
   };
 }
 
-const DEFAULT_DENSITY_METRICS = densityMetrics(STEP_KITS.default);
+// One annotated call per export, not a shared const read by property: a property read on a
+// retained const is not droppable, so it kept the whole table in an unused barrel.
+const defaultMetric = <K extends keyof DensityMetrics>(key: K): DensityMetrics[K] => densityMetrics(STEP_KITS.default)[key];
 
 /** The default kit's row heights (see `densityMetrics`); never a live value. */
-export const DENSITY_ROW_HEIGHT_PX: Record<TableDensity, number> = DEFAULT_DENSITY_METRICS.rowHeightPx;
+export const DENSITY_ROW_HEIGHT_PX: Record<TableDensity, number> = /* @__PURE__ */ defaultMetric('rowHeightPx');
 /** The default kit's header heights (see `densityMetrics`); never a live value. */
-export const DENSITY_HEADER_HEIGHT_PX: Record<TableDensity, number> = DEFAULT_DENSITY_METRICS.headerHeightPx;
+export const DENSITY_HEADER_HEIGHT_PX: Record<TableDensity, number> = /* @__PURE__ */ defaultMetric('headerHeightPx');
 /** The default kit's row command button sizes (see `densityMetrics`); never a live value. */
-export const DENSITY_ROW_COMMAND_BUTTON_PX: Record<TableDensity, number> = DEFAULT_DENSITY_METRICS.rowCommandButtonPx;
+export const DENSITY_ROW_COMMAND_BUTTON_PX: Record<TableDensity, number> = /* @__PURE__ */ defaultMetric('rowCommandButtonPx');
 /** The default kit's selection cell padding (see `densityMetrics`); never a live value. */
-export const DENSITY_SELECTION_CELL_PADDING_V_PX: Record<TableDensity, number> = DEFAULT_DENSITY_METRICS.selectionCellPaddingVPx;
+export const DENSITY_SELECTION_CELL_PADDING_V_PX: Record<TableDensity, number> = /* @__PURE__ */ defaultMetric('selectionCellPaddingVPx');
 /** The default kit's selection header padding (see `densityMetrics`); never a live value. */
-export const DENSITY_SELECTION_HEADER_PADDING_V_PX: Record<TableDensity, number> = DEFAULT_DENSITY_METRICS.selectionHeaderPaddingVPx;
+export const DENSITY_SELECTION_HEADER_PADDING_V_PX: Record<TableDensity, number> = /* @__PURE__ */ defaultMetric('selectionHeaderPaddingVPx');
 
 /** The selection column's header vertical padding as a scale expression, per density. */
 export const DENSITY_SELECTION_HEADER_PADDING_V: Record<TableDensity, string> = (() => {
