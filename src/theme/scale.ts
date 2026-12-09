@@ -1,4 +1,7 @@
 import { defaultParameters } from './defaultParameters';
+import { STEP_KITS, normalizeStepFactors } from './stepKits';
+
+export { STEP_BANDS, STEP_GRID, STEP_KITS, STEP_DECIMALS, normalizeStepFactors, stepFactorsMatchKit, toStepFactors, type StepFactors, type StepFactorKey } from './stepKits';
 import { BREAKPOINTS, BREAKPOINT_ORDER, type Breakpoint } from './responsive';
 
 /**
@@ -35,13 +38,7 @@ export const SIZE3_STEPS: readonly Size3[] = ['sm', 'md', 'lg'];
  * (0.5 to 1.5) would cut the top end's range. Owner ruling 2026-12-08: keep these
  * values. `Size3` (`sm`, `md`, `lg`) is a subset of this ladder.
  */
-export const STEP_MULTIPLIERS: Record<Size5, number> = {
-  xs: 0.5,
-  sm: 0.75,
-  md: 1,
-  lg: 1.5,
-  xl: 2,
-};
+export const STEP_MULTIPLIERS: Record<Size5, number> = /* @__PURE__ */ Object.assign({}, STEP_KITS.default, { md: 1 });
 
 /**
  * The font ladder: each step's font size as a fraction of the master font size
@@ -252,12 +249,13 @@ export function unitlessValue(step: Size5 | SizeNone, factor: number, offset = 0
 }
 
 /** The CSS custom properties for a given scale (default scale when missing or invalid). */
-export function scaleVariables(scale?: number): Record<string, string> {
+export function scaleVariables(scale?: number, stepFactors?: unknown): Record<string, string> {
   const valid = typeof scale === 'number' && Number.isFinite(scale) && scale > 0;
   const vars: Record<string, string> = {
     '--ai-scale': String(valid ? scale : defaultParameters.scale),
   };
-  for (const s of SIZE5_STEPS) vars[`--ai-scale-${s}`] = String(STEP_MULTIPLIERS[s]);
+  const factors = normalizeStepFactors(stepFactors);
+  for (const s of SIZE5_STEPS) vars[`--ai-scale-${s}`] = String(factors[s]);
   for (const d of SCALE_DOMAINS) vars[`--ai-unit-${d}`] = SCALE_UNITS[d];
   vars['--ai-space-x-ratio'] = SPACE_X_RATIO;
   return vars;

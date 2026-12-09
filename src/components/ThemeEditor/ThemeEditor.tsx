@@ -27,6 +27,7 @@ import { Popup } from '../Overlay/Popup';
 import { type SquareCornerOption } from '../Card/Card';
 import { Grid } from '../Layout/Grid';
 import { defaultParameters } from '../../theme/defaultParameters';
+import { STEP_BANDS, STEP_GRID, STEP_DECIMALS, STEP_KITS, toStepFactors, stepFactorsMatchKit, type StepFactors } from '../../theme/scale';
 import { FieldRow } from './ThemeEditorFieldRow';
 import { SLICE_EDITOR_CONTROLS } from './sliceEditorControls';
 
@@ -40,6 +41,13 @@ const SIZE5_OPTIONS = [
   { label: 'Extra large', value: 'xl' },
 ];
 const SIZE3_OPTIONS = SIZE5_OPTIONS.filter(o => o.value !== 'xs' && o.value !== 'xl');
+
+const STEP_SLIDER_KEYS = ['xs', 'sm', 'lg', 'xl'] as const;
+/** The kit names in `STEP_KITS` order; `custom` (last, disabled, a display state only) is added while no kit matches. */
+const KIT_OPTIONS_FOR = (custom: boolean) => [
+  ...Object.keys(STEP_KITS).map(name => ({ label: name, value: name })),
+  ...(custom ? [{ label: 'custom', value: 'custom', disabled: true }] : []),
+];
 
 /** Per-command switches for the Save & Load Themes header toolbar — see `ThemeEditorProps.themeManagement`. */
 export interface ThemeManagementOptions {
@@ -154,10 +162,15 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
     setCornerRadiusMode,
     setShadowMode,
     setScale,
+    setStepFactors,
     sliceStates,
     setSliceState,
     toggleDarkMode,
   } = useTheme();
+
+  // Display state computed from the normalized factors: the first kit they equal exactly, else custom.
+  const factors = toStepFactors(parameters.stepFactors);
+  const kitName = (Object.keys(STEP_KITS) as Array<keyof typeof STEP_KITS>).find(name => stepFactorsMatchKit(factors, STEP_KITS[name]));
 
   // Every registered slice except the 6 handled by hand-written JSX in the
   // Global section above, grouped by category and sorted alphabetically by
@@ -442,6 +455,33 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
           aria-label="Scale"
         />
       </div>
+      {/* Step spread: a named kit or four band sliders; every edit is normalized before dispatch. */}
+      <FieldRow
+        label="Step Spread"
+        tooltip="How far each size step (xs, sm, lg, xl) departs from md. md is always 1."
+        value={kitName ?? 'custom'}
+        onChange={val => {
+          const kit = (STEP_KITS as Record<string, StepFactors>)[val];
+          if (kit) setStepFactors(toStepFactors(kit));
+        }}
+        options={KIT_OPTIONS_FOR(kitName === undefined)}
+      />
+      {STEP_SLIDER_KEYS.map(key => (
+        <div key={key} style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
+            <span>{`Step ${key}`}</span>
+            <span>{factors[key].toFixed(STEP_DECIMALS)}</span>
+          </div>
+          <Slider
+            min={STEP_BANDS[key].min}
+            max={STEP_BANDS[key].max}
+            step={STEP_GRID}
+            value={factors[key]}
+            onChange={val => setStepFactors(toStepFactors({ ...factors, [key]: val }))}
+            aria-label={`Step ${key} factor`}
+          />
+        </div>
+      ))}
     </div>
   );
 

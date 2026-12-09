@@ -23,6 +23,7 @@ export * from './theme/serverThemeCSS';
 export * from './theme/shadow';
 export * from './theme/slice';
 export * from './theme/sliceStateMap';
+export * from './theme/stepFactorsContext';
 export * from './theme/subtheme';
 export * from './theme/targetDocumentContext';
 export * from './theme/themeContext';

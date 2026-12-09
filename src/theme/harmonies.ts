@@ -19,6 +19,7 @@ import { type MarginMode, getMarginVariables } from './margin';
 import { type CornerRadiusMode, getRadiusVariables } from './radius';
 import { type ResponsiveModeConfig } from './responsive';
 import { defaultParameters } from './defaultParameters';
+import { type StepFactors } from './stepKits';
 
 /** @barrelExport */
 export type HarmonyMode =
@@ -112,6 +113,8 @@ export interface ThemeParameters {
   isDarkMode: boolean;
   /** Global size multiplier (`--ai-scale`); missing or invalid falls back to `defaultParameters.scale`. */
   scale?: number;
+  /** Per-step size factors (xs, sm, lg, xl; md is always 1); missing or invalid falls back per step to the default kit (`stepKits.ts`). */
+  stepFactors?: StepFactors;
 }
 
 /** @barrelExport */

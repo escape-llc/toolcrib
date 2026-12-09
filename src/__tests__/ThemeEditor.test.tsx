@@ -409,12 +409,14 @@ describe('ThemeEditor', () => {
       fireEvent.click(screen.getByText(/Density, Spacing & Elevation/));
 
       const combos = screen.getAllByRole('combobox');
-      expect(combos.length).toBe(4);
+      // Four FieldRow selects plus the 'Step Spread' kit select next to the Scale slider (#1242).
+      expect(combos.length).toBe(5);
       for (const combo of combos) {
         fireEvent.click(combo);
         const listbox = screen.getByRole('listbox');
         const options = within(listbox).getAllByRole('option');
-        const target = options.find(opt => opt.getAttribute('aria-selected') !== 'true') ?? options[0];
+        // `custom` is disabled (and absent while a kit matches), so never pick a disabled option.
+        const target = options.find(opt => opt.getAttribute('aria-selected') !== 'true' && opt.getAttribute('aria-disabled') !== 'true') ?? options[0];
         const targetLabel = target.textContent ?? '';
         fireEvent.click(target);
         expect(combo.textContent).toContain(targetLabel);
