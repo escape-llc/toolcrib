@@ -24,7 +24,7 @@ export interface AvatarProps extends DataAttributes {
    * long before showing its fallback, for no benefit.
    */
   fallbackDelayMs?: number;
-  /** Per-instance override for the avatar's shape. */
+  /** Per-instance override for the avatar's corner radius (`radius`, `round`). */
   overrides?: Partial<AvatarSliceState>;
 }
 

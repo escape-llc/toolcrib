@@ -30,7 +30,7 @@ import { FieldRow } from './ThemeEditorFieldRow';
 import { Slider } from '../Form/Slider';
 import { type AlertDialogSliceState, type AlertDialogBackdropBlur, type AlertDialogOverlayDarkness } from '../AlertDialog/AlertDialogSlice';
 import { type AppShellSliceState, type AppShellDensity } from '../AppShell/AppShellSlice';
-import { type AvatarSliceState, type AvatarShape } from '../Avatar/AvatarSlice';
+import { type AvatarSliceState, type AvatarRadius } from '../Avatar/AvatarSlice';
 import { type CollapsibleSliceState, type CollapsiblePadding } from '../Collapsible/CollapsibleSlice';
 import { type DatePickerSliceState, type DatePickerCellSize } from '../DatePicker/DatePickerSlice';
 import { type AccordionSliceState, type AccordionHeaderPadding, type AccordionItemGap, type AccordionBorderWidth, type AccordionPanelAnimation } from '../Accordion/AccordionSlice';
@@ -146,16 +146,19 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
         />
   ),
   avatar: (state: AvatarSliceState, onChange: (next: AvatarSliceState) => void) => (
-    <FieldRow
-          label="Avatar Shape"
-          value={state.shape}
-          onChange={val => onChange({ ...state, shape: val as AvatarShape })}
-          options={[
-            { label: 'Circle', value: 'circle' },
-            { label: 'Rounded Square', value: 'rounded-square' },
-            { label: 'Square', value: 'square' },
-          ]}
-        />
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+      <Switch
+        label="Round"
+        checked={state.round !== false}
+        onChange={round => onChange({ ...state, round })}
+      />
+      <FieldRow
+        label="Avatar Radius"
+        value={state.radius}
+        onChange={val => onChange({ ...state, radius: val as AvatarRadius })}
+        options={SIZE5_NONE_OPTIONS}
+      />
+    </div>
   ),
   collapsible: (state: CollapsibleSliceState, onChange: (next: CollapsibleSliceState) => void) => (
     <FieldRow

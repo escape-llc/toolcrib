@@ -60,7 +60,6 @@ const NOT_ON_A_LADDER: RegisterEntry[] = [
   r('ViewerSliceState.captionStyle', 'kind', 'caption treatment kind'),
   r('ToastSliceState.accentStyle', 'kind', 'stripe or border-only kind'),
   r('SliderSliceState.thumbShape', 'kind', 'cap or round shape kind'),
-  r('AvatarSliceState.shape', 'kind', 'circle, rounded-square or square shape kind'),
   r('ChartSliceState.gridStyle', 'kind', 'grid visible or hidden'),
   r('LivingColorSliceState.enabled', 'kind', 'on or off switch'),
 
@@ -88,7 +87,7 @@ const GLOBAL = 'global token in src/theme';
 const REM_ALLOWLIST: AllowEntry[] = [
   // #1228: the five hairline entries (Accordion, Card, DataTable x2, TabSlice) are deleted; those
   // sites emit the CSS keyword `thin` through a ladder field that opts in to 'hairline'.
-  a('components/Avatar/AvatarSlice.tsx', '0rem', 1, 'shape', 'square shape: zero radius literal'),
+  // #1244: Avatar's `0rem` square-shape literal is deleted; `radius` is a ladder and `round` a boolean.
 
   a('components/CommandPalette/CommandPaletteSlice.tsx', '21.875rem', 1, 'passthrough', 'free CSS max-height'),
   // #1240: the three Drawer width-preset entries (20rem, 26rem, 36rem) are deleted; the width is the extent domain.
@@ -129,8 +128,8 @@ describe('Law A on the real source: every enum field is on a ladder or declared 
     expect(census.interfaces.get('TabSliceState')!.fields.get('variant')!.members).toEqual(['cards', 'pills', 'segment', 'underline']);
   });
 
-  it('the register is exactly the issue\'s corrected list (26 entries after #1240 drops DrawerSliceState.width) with valid categories and reasons', () => {
-    expect(NOT_ON_A_LADDER).toHaveLength(26);
+  it('the register is exactly the issue\'s corrected list (25 entries after #1244 drops AvatarSliceState.shape) with valid categories and reasons', () => {
+    expect(NOT_ON_A_LADDER).toHaveLength(25);
     for (const e of NOT_ON_A_LADDER) {
       expect(CATEGORIES_A as readonly string[]).toContain(e.category);
       expect(e.reason.trim().length).toBeGreaterThan(0);
@@ -180,16 +179,16 @@ describe('Law A on the real source: every enum field is on a ladder or declared 
 
   // Seeded drift against the real census: each mutation of the register must be caught.
   it('fails when a register entry is removed (an unregistered enum field)', () => {
-    const without = NOT_ON_A_LADDER.filter((e) => e.key !== 'AvatarSliceState.shape');
-    expect(checkLadderLaw(census, without).join('\n')).toMatch(/AvatarSliceState\.shape.*neither on a ladder nor in NOT_ON_A_LADDER/);
+    const without = NOT_ON_A_LADDER.filter((e) => e.key !== 'SliderSliceState.thumbShape');
+    expect(checkLadderLaw(census, without).join('\n')).toMatch(/SliderSliceState\.thumbShape.*neither on a ladder nor in NOT_ON_A_LADDER/);
   });
   it('fails for an entry whose interface no longer exists (misreading 3, whole-interface case)', () => {
     const bad = [...NOT_ON_A_LADDER, r('GoneSliceState.x', 'kind', 'was removed')];
     expect(checkLadderLaw(census, bad).join('\n')).toMatch(/GoneSliceState\.x.*stale/);
   });
   it('fails for an entry whose field no longer exists on a surviving interface (misreading 3)', () => {
-    const bad = [...NOT_ON_A_LADDER, r('AvatarSliceState.renamedField', 'kind', 'was renamed')];
-    expect(checkLadderLaw(census, bad).join('\n')).toMatch(/AvatarSliceState\.renamedField.*stale/);
+    const bad = [...NOT_ON_A_LADDER, r('SliderSliceState.renamedField', 'kind', 'was renamed')];
+    expect(checkLadderLaw(census, bad).join('\n')).toMatch(/SliderSliceState\.renamedField.*stale/);
   });
   it('fails for an entry whose field is now on a ladder (misreading 3, moved case)', () => {
     const bad = [...NOT_ON_A_LADDER, r('CardSliceState.padding', 'kind', 'padding is a Size5 | none ladder')];
@@ -202,11 +201,12 @@ describe('Law A on the real source: every enum field is on a ladder or declared 
     }
   });
   it('fails for a missing, empty or unknown category and for an empty or blank reason (misreading 7)', () => {
-    const base = NOT_ON_A_LADDER.filter((e) => e.key !== 'AvatarSliceState.shape');
-    expect(checkLadderLaw(census, [...base, { key: 'AvatarSliceState.shape', category: 'whatever', reason: 'x' }]).join('\n')).toMatch(/unknown category/);
-    expect(checkLadderLaw(census, [...base, { key: 'AvatarSliceState.shape', category: '', reason: 'x' }]).join('\n')).toMatch(/unknown category/);
-    expect(checkLadderLaw(census, [...base, { key: 'AvatarSliceState.shape', category: 'kind', reason: '' }]).join('\n')).toMatch(/empty reason/);
-    expect(checkLadderLaw(census, [...base, { key: 'AvatarSliceState.shape', category: 'kind', reason: '   ' }]).join('\n')).toMatch(/empty reason/);
+    const k = 'SliderSliceState.thumbShape';
+    const base = NOT_ON_A_LADDER.filter((e) => e.key !== k);
+    expect(checkLadderLaw(census, [...base, { key: k, category: 'whatever', reason: 'x' }]).join('\n')).toMatch(/unknown category/);
+    expect(checkLadderLaw(census, [...base, { key: k, category: '', reason: 'x' }]).join('\n')).toMatch(/unknown category/);
+    expect(checkLadderLaw(census, [...base, { key: k, category: 'kind', reason: '' }]).join('\n')).toMatch(/empty reason/);
+    expect(checkLadderLaw(census, [...base, { key: k, category: 'kind', reason: '   ' }]).join('\n')).toMatch(/empty reason/);
   });
   it('fails for a duplicate register key', () => {
     expect(checkLadderLaw(census, [...NOT_ON_A_LADDER, NOT_ON_A_LADDER[0]]).join('\n')).toMatch(/duplicate/);
@@ -345,8 +345,11 @@ describe('Law B on the real source: no new literal rem in a slice or a theme fil
   });
 
   it('the seeded sites from the issue are really there (misreading 7)', () => {
-    expect(actual['components/Avatar/AvatarSlice.tsx']['0rem']).toBe(1); // misreading 4: 0rem is listed
-    expect(actual['theme/viewport.ts']['0rem']).toBe(4);
+    expect(actual['theme/viewport.ts']['0rem']).toBe(4); // misreading 4: 0rem is listed
+    expect(actual['components/CommandPalette/CommandPaletteSlice.tsx']['21.875rem']).toBe(1);
+    // #1244: Avatar's round shape is one `50%` constant, not a rem literal.
+    expect(actual['components/Avatar/AvatarSlice.tsx']).toBeUndefined();
+    expect(REM_ALLOWLIST.some((e) => e.file === 'components/Avatar/AvatarSlice.tsx')).toBe(false);
   });
   // #1238: the typography literals are converted to ladder references, so the three slices hold
   // no rem literal at all and no `typography` entry is left in the allowlist.
@@ -391,8 +394,8 @@ describe('Law B on the real source: no new literal rem in a slice or a theme fil
 
   // Seeded drift against the real scan.
   it('fails when a real literal loses its allowlist entry (misreading 5: no whole-file pass)', () => {
-    const without = REM_ALLOWLIST.filter((e) => !(e.file === 'components/Avatar/AvatarSlice.tsx' && e.literal === '0rem'));
-    expect(checkRemLaw(actual, without).join('\n')).toMatch(/AvatarSlice\.tsx: unlisted literal 0rem/);
+    const without = REM_ALLOWLIST.filter((e) => !(e.file === 'components/CommandPalette/CommandPaletteSlice.tsx' && e.literal === '21.875rem'));
+    expect(checkRemLaw(actual, without).join('\n')).toMatch(/CommandPaletteSlice\.tsx: unlisted literal 21\.875rem/);
   });
   it('fails when the allowlisted count is off by one in either direction', () => {
     const up = REM_ALLOWLIST.map((e) => (e.file === 'theme/viewport.ts' ? { ...e, count: e.count + 1 } : e));
