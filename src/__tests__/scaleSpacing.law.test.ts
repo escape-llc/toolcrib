@@ -336,12 +336,12 @@ describe('ruling 5: zero rem literals for these fields in the touched slice file
   // (widths, blur, borders, icon/dot sizes, shadows, a free CSS length). Anything else that
   // carries a rem value in these files is a leftover sizer.
   const KEEP: Record<string, string[]> = {
-    Card: ['0.0625rem solid var(--ai-border, #e5e7eb)'],
+    Card: ['0.0625rem solid var(--ai-color-border, #e5e7eb)'],
     Overlay: ['0rem', '0.125rem', '0.5rem'], // #1240: the 20/26/36rem width presets are gone
-    Accordion: ['0.0625rem solid var(--ai-border, #e5e7eb)'],
+    Accordion: ['0.0625rem solid var(--ai-color-border, #e5e7eb)'],
     Form: ['0.875rem', '0.375rem', '1.125rem', '0.5rem', '1.375rem', '0.625rem', '0.0625rem', '0.125rem', '0.1875rem'],
     Rating: ['1rem', '1.375rem', '1.75rem'],
-    DataTable: ['0.0625rem solid var(--ai-border, #e5e7eb)'],
+    DataTable: ['0.0625rem solid var(--ai-color-border, #e5e7eb)'],
     CommandPalette: ['21.875rem'],
     ContextMenu: ['0 0.625rem 1.5625rem -0.3125rem rgba(0,0,0,0.15)', '0 1.25rem 2.5rem -0.5rem rgba(0,0,0,0.28)'],
     DropdownMenu: ['0 0.625rem 1.5625rem -0.3125rem rgba(0,0,0,0.15)', '0 1.25rem 2.5rem -0.5rem rgba(0,0,0,0.28)'],

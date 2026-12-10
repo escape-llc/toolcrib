@@ -49,11 +49,11 @@ function injectAccordionStyles(targetDocument?: Document, nonce?: string): void 
       animation: var(--ai-accordion-close-animation, ai-accordion-slide-up 0.25s cubic-bezier(0.16, 1, 0.3, 1));
     }
     .ai-accordion-trigger:hover {
-      background: var(--ai-bg-surface, #ffffff) !important;
+      background: var(--ai-color-surface, #ffffff) !important;
       color: var(--ai-color-primary-readable, #1e3a8a) !important;
     }
     .ai-accordion-chevron {
-      transition: transform var(--ai-transition-duration-normal, 0.22s) var(--ai-transition-easing, cubic-bezier(0.16, 1, 0.3, 1));
+      transition: transform var(--ai-duration-normal, 0.22s) var(--ai-easing, cubic-bezier(0.16, 1, 0.3, 1));
       display: inline-block;
     }
     .ai-accordion-trigger[data-panel-open] .ai-accordion-chevron {
@@ -165,8 +165,8 @@ export const Accordion: React.FC<AccordionProps> = ({
           disabled={item.disabled}
           style={{
             borderRadius: 'var(--ai-accordion-border-radius, var(--ai-radius-md))',
-            border: 'var(--ai-accordion-border, thin solid var(--ai-border, #e5e7eb))',
-            background: 'var(--ai-bg-surface, #ffffff)',
+            border: 'var(--ai-accordion-border, thin solid var(--ai-color-border, #e5e7eb))',
+            background: 'var(--ai-color-surface, #ffffff)',
             overflow: 'hidden',
           }}
         >
@@ -183,14 +183,14 @@ export const Accordion: React.FC<AccordionProps> = ({
                 justifyContent: 'space-between',
                 fontWeight: 'var(--ai-font-weight-semibold, 600)',
                 fontSize: '0.9rem',
-                color: 'var(--ai-text-primary, #111827)',
+                color: 'var(--ai-color-text, #111827)',
                 cursor: item.disabled ? 'not-allowed' : 'pointer',
-                background: 'var(--ai-bg-container, #f9fafb)',
-                transition: 'background var(--ai-transition-duration-fast, 0.15s) var(--ai-transition-easing, ease), color var(--ai-transition-duration-fast, 0.15s) var(--ai-transition-easing, ease)',
+                background: 'var(--ai-color-surface-container, #f9fafb)',
+                transition: 'background var(--ai-duration-fast, 0.15s) var(--ai-easing, ease), color var(--ai-duration-fast, 0.15s) var(--ai-easing, ease)',
               }}
             >
               <span>{item.title}</span>
-              <span className="ai-accordion-chevron" style={{ fontSize: '0.75rem', color: 'var(--ai-text-secondary, #6b7280)' }}>▼</span>
+              <span className="ai-accordion-chevron" style={{ fontSize: '0.75rem', color: 'var(--ai-color-text-muted, #6b7280)' }}>▼</span>
             </BaseAccordion.Trigger>
           </BaseAccordion.Header>
 
@@ -224,8 +224,8 @@ export const Accordion: React.FC<AccordionProps> = ({
               style={{
                 padding: 'var(--ai-padding-xl)',
                 fontSize: '0.875rem',
-                color: 'var(--ai-text-primary, #111827)',
-                borderTop: 'thin solid var(--ai-border, #e5e7eb)',
+                color: 'var(--ai-color-text, #111827)',
+                borderTop: 'thin solid var(--ai-color-border, #e5e7eb)',
               }}
             >
               {item.content}

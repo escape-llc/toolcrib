@@ -44,7 +44,7 @@ export const Label: React.FC<LabelProps> = ({ children, overrides, onMouseDown, 
         gap: 'var(--ai-label-gap)',
         cursor: 'pointer',
         fontSize: '0.875rem',
-        color: 'var(--ai-text-primary, #111827)',
+        color: 'var(--ai-color-text, #111827)',
         fontWeight: 'var(--ai-label-weight, 400)',
         ...labelVars,
       }}

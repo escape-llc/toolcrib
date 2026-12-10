@@ -88,7 +88,7 @@ const STEPPER_STYLE: React.CSSProperties = {
   padding: 0,
   border: 'none',
   background: 'transparent',
-  color: 'var(--ai-text-secondary, #6b7280)',
+  color: 'var(--ai-color-text-muted, #6b7280)',
   cursor: 'pointer',
 };
 
@@ -182,7 +182,7 @@ export const NumberField: React.FC<NumberFieldProps> = ({
         style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem', width: '100%' }}
       >
         {label && (
-          <Label style={{ display: 'block', fontSize: CONTROL_FONT_SIZE_VAR[size], fontWeight: 'var(--ai-font-weight-semibold, 600)', color: 'var(--ai-text-primary, #111827)' }}>
+          <Label style={{ display: 'block', fontSize: CONTROL_FONT_SIZE_VAR[size], fontWeight: 'var(--ai-font-weight-semibold, 600)', color: 'var(--ai-color-text, #111827)' }}>
             {label}
           </Label>
         )}
@@ -193,12 +193,12 @@ export const NumberField: React.FC<NumberFieldProps> = ({
             alignItems: 'stretch',
             boxSizing: 'border-box',
             width: '100%',
-            border: `var(--ai-input-border-width) solid ${isError ? INVALID_COLOR : 'var(--ai-border, #d1d5db)'}`,
+            border: `var(--ai-input-border-width) solid ${isError ? INVALID_COLOR : 'var(--ai-color-border, #d1d5db)'}`,
             borderTopLeftRadius: 'var(--ai-radius-md)',
             borderTopRightRadius: 'var(--ai-radius-md)',
             borderBottomLeftRadius: 'var(--ai-radius-md)',
             borderBottomRightRadius: 'var(--ai-radius-md)',
-            background: isDisabled ? 'var(--ai-bg-container, #f3f4f6)' : 'var(--ai-bg-surface, #ffffff)',
+            background: isDisabled ? 'var(--ai-color-surface-container, #f3f4f6)' : 'var(--ai-color-surface, #ffffff)',
             overflow: 'hidden',
             cursor: isDisabled ? 'not-allowed' : undefined,
             opacity: isDisabled ? 0.6 : undefined,
@@ -222,7 +222,7 @@ export const NumberField: React.FC<NumberFieldProps> = ({
               background: 'transparent',
               fontSize: CONTROL_FONT_SIZE_VAR[size],
               fontFamily: 'inherit',
-              color: 'var(--ai-text-primary, #111827)',
+              color: 'var(--ai-color-text, #111827)',
               textAlign: 'center',
               fontVariantNumeric: 'tabular-nums',
             }}

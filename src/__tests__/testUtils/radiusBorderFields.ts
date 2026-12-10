@@ -8,7 +8,7 @@
  *  - field names, state keys, ladders, defaults and the exact formulas are the
  *    issue's contract (#1214);
  *  - the OLD default values are `0.625rem` (Progress `pill`) and
- *    `0.0625rem solid var(--ai-border, #e5e7eb)` (HoverCard/Popup `bordered`),
+ *    `0.0625rem solid var(--ai-color-border, #e5e7eb)` (HoverCard/Popup `bordered`),
  *    stated in the issue. They are used for "defaults reproduce the old value
  *    exactly at scale 1" and for nothing else;
  *  - output variable names: `--ai-progress-radius` is the variable the Progress
@@ -49,8 +49,8 @@ export const BORDER_STEPS: readonly string[] = [...SIZE3_STEPS];
 export const BORDER_VALUES: string[] = ['none', ...SIZE3_STEPS];
 export const BORDER_LEGACY = ['bordered', 'borderless'];
 /** Old `bordered` value, exactly. */
-export const OLD_BORDER = '0.0625rem solid var(--ai-border, #e5e7eb)';
-export const BORDER_TAIL = 'solid var(--ai-border, #e5e7eb)';
+export const OLD_BORDER = '0.0625rem solid var(--ai-color-border, #e5e7eb)';
+export const BORDER_TAIL = 'solid var(--ai-color-border, #e5e7eb)';
 /** Thickness unit 0.125rem x 0.5 = the old 0.0625rem at scale 1, md. */
 export const BORDER_FACTOR = 0.5;
 export const OLD_BORDER_REM = 0.0625;
@@ -118,15 +118,15 @@ export function evalLength(expr: string, scale = 1, extra: Record<string, string
 
 /**
  * Evaluates a border value's width token at a scale. Throws unless the value is
- * `<one length expression> solid var(--ai-border, #e5e7eb)`: three top-level
+ * `<one length expression> solid var(--ai-color-border, #e5e7eb)`: three top-level
  * tokens, the first a calc over the scale variables (so an unmigrated rem literal
  * cannot pass a law by having nothing to evaluate).
  */
 export function borderWidth(value: string, scale = 1, extra: Record<string, string> = {}): number {
   const toks = tokenize(value);
-  // `var(--ai-border, #e5e7eb)` contains a space; tokenize keeps it whole because it is inside parens
-  if (toks.length !== 3 || toks[1] !== 'solid' || toks[2] !== 'var(--ai-border, #e5e7eb)') {
-    throw new Error(`expected '<width> solid var(--ai-border, #e5e7eb)', got: ${value}`);
+  // `var(--ai-color-border, #e5e7eb)` contains a space; tokenize keeps it whole because it is inside parens
+  if (toks.length !== 3 || toks[1] !== 'solid' || toks[2] !== 'var(--ai-color-border, #e5e7eb)') {
+    throw new Error(`expected '<width> solid var(--ai-color-border, #e5e7eb)', got: ${value}`);
   }
   const exprs = topLevelExprs(toks[0]);
   if (exprs.length !== 1 || exprs[0] !== toks[0]) throw new Error(`width must be a single calc() expression, got: ${toks[0]}`);

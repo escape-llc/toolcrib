@@ -87,7 +87,7 @@ function worstPair(named: Array<[string, string]>, vision: Vision) {
 function namedColors(mode: HarmonyMode, b: HSVColor, dark: boolean): Array<[string, string]> {
   const { palette, get } = render(b, mode, dark);
   return [
-    ...Object.keys(palette.subThemes).map((n): [string, string] => [`subtheme ${n}`, get(`--ai-subtheme-${n}`)]),
+    ...Object.keys(palette.subThemes).map((n): [string, string] => [`subtheme ${n}`, get(`--ai-color-${n}`)]),
     ...ROLES.map((r): [string, string] => [`role ${r}`, get(`--ai-color-${r}`)]),
   ];
 }
@@ -151,13 +151,13 @@ describe.each(CVD_MODES)('LAWS.md T38: %s harmony mode', (mode, vision) => {
           expect(names.length).toBeGreaterThanOrEqual(4);
           // Surfaces, text and onMain are derived in CSS now (#1185): evaluate the emitted
           // expressions and measure the 8-bit paint.
-          const surface = paint('--ai-bg-surface');
-          const container = paint('--ai-bg-container');
+          const surface = paint('--ai-color-surface');
+          const container = paint('--ai-color-surface-container');
           for (const n of names) {
-            const main = paint(`--ai-subtheme-${n}`);
-            const text = paint(`--ai-subtheme-${n}-text`);
-            const bg = paint(`--ai-subtheme-${n}-bg`);
-            const onMain = paint(`--ai-subtheme-${n}-on-main`);
+            const main = paint(`--ai-color-${n}`);
+            const text = paint(`--ai-color-${n}-text`);
+            const bg = paint(`--ai-color-${n}-bg`);
+            const onMain = paint(`--ai-color-on-${n}`);
             const ctx = `${mode} dark=${dark} base=${JSON.stringify(b)} ${n}`;
             expect(contrast(main, surface), `${ctx} main on bgSurface`).toBeGreaterThanOrEqual(3);
             expect(contrast(onMain, main), `${ctx} onMain on main`).toBeGreaterThanOrEqual(4.5);
@@ -178,7 +178,7 @@ describe('LAWS.md T38: the law iterates palette.subThemes, not a hand list', () 
       const names = Object.keys(palette.subThemes);
       for (const known of ['error', 'success', 'warning', 'info']) expect(names, mode).toContain(known);
       for (const n of names) {
-        for (const suffix of ['', '-bg', '-text', '-on-main']) expect(vars[`--ai-subtheme-${n}${suffix}`], `${mode} ${n}${suffix}`).toBeTruthy();
+        for (const name of [`--ai-color-${n}`, `--ai-color-${n}-bg`, `--ai-color-${n}-text`, `--ai-color-on-${n}`]) expect(vars[name], `${mode} ${name}`).toBeTruthy();
       }
     }
   });
@@ -196,7 +196,7 @@ describe('LAWS.md T38: the five original harmony modes are unchanged (pinned pre
     const { get } = render({ h: +m[1], s: +m[2], v: +m[3] }, m[4] as HarmonyMode, dark);
     const actual: string[] = ROLES.map((r) => get(`--ai-color-${r}`));
     for (const n of ['error', 'success', 'warning', 'info']) {
-      for (const k of ['', '-bg', '-border']) actual.push(get(`--ai-subtheme-${n}${k}`));
+      for (const k of ['', '-bg', '-border']) actual.push(get(`--ai-color-${n}${k}`));
     }
     // The pins were recorded with `-text` and `-on-main` too; those two are derived in CSS
     // now (#1185) and are covered by derivedContrast.property.test.ts, so compare the

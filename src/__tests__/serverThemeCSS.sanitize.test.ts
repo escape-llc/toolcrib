@@ -40,7 +40,7 @@ describe('computeServerThemeCSS -- rootVariablesCSS is safe to render into a <st
   it('leaves every generated default declaration in place', () => {
     const css = computeServerThemeCSS().rootVariablesCSS;
     expect(css).toContain('--ai-color-primary:');
-    expect(css).toContain('--ai-font-family:');
+    expect(css).toContain('--ai-font-sans:');
     expect(css.split('\n').filter((l) => l.trim().startsWith('--')).length).toBeGreaterThan(200);
   });
 });

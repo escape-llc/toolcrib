@@ -12,7 +12,7 @@ export interface ChartTooltipRow {
  * not part of the public manifest. Values lead (bold); labels follow
  * (regular weight) — the legend's hierarchy inverted, since here the
  * reader already has the series and wants the number. Both use
- * `--ai-text-primary`, not a secondary/muted tone: at tooltip scale
+ * `--ai-color-text`, not a secondary/muted tone: at tooltip scale
  * (0.75rem) a muted label reads as low-contrast rather than "secondary
  * emphasis," so weight alone carries the distinction. Series identity
  * rides a short stroke beside each row, not a filled swatch.
@@ -36,8 +36,8 @@ export function ChartTooltip({
       applyPositionStyle
       role="tooltip"
       style={{
-        background: 'var(--ai-bg-surface)',
-        border: '1px solid var(--ai-border)',
+        background: 'var(--ai-color-surface)',
+        border: '1px solid var(--ai-color-border)',
         borderRadius: 'var(--ai-radius-sm)',
         padding: '0.5rem 0.625rem',
         boxShadow: 'var(--ai-chart-tooltip-shadow)',
@@ -46,7 +46,7 @@ export function ChartTooltip({
       }}
     >
       {title && (
-        <div style={{ fontWeight: 'var(--ai-font-weight-semibold, 600)', fontSize: '0.8125rem', color: 'var(--ai-text-primary)', marginBottom: '0.25rem' }}>
+        <div style={{ fontWeight: 'var(--ai-font-weight-semibold, 600)', fontSize: '0.8125rem', color: 'var(--ai-color-text)', marginBottom: '0.25rem' }}>
           {title}
         </div>
       )}
@@ -55,8 +55,8 @@ export function ChartTooltip({
           {row.color && (
             <span aria-hidden="true" style={{ display: 'inline-block', width: '0.75rem', height: '0.125rem', background: row.color, flexShrink: 0 }} />
           )}
-          <span style={{ fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-normal, 400)', color: 'var(--ai-text-primary)' }}>{row.label}</span>
-          <strong style={{ fontSize: '0.8125rem', color: 'var(--ai-text-primary)', marginLeft: 'auto', whiteSpace: 'nowrap' }}>{row.value}</strong>
+          <span style={{ fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-normal, 400)', color: 'var(--ai-color-text)' }}>{row.label}</span>
+          <strong style={{ fontSize: '0.8125rem', color: 'var(--ai-color-text)', marginLeft: 'auto', whiteSpace: 'nowrap' }}>{row.value}</strong>
         </div>
       ))}
     </TooltipWithBounds>

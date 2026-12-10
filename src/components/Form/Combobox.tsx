@@ -54,7 +54,7 @@ const COMBOBOX_CHIP_REMOVE_STYLE_ID = 'toolcrib-combobox-chip-remove-focus';
 // background -- by default var(--ai-color-primary) (a selected chip is
 // persistent bucket-1 identity per AGENTS.md's color-buckets taxonomy), or
 // whatever `chipColor` (issue #426) resolves for that specific chip. The
-// shared `.ai-focus-ring` mechanism's own ring color (--ai-focus-ring) is
+// shared `.ai-focus-ring` mechanism's own ring color (--ai-color-focus-ring) is
 // primary-hued by design (focus rings stay primary-anchored everywhere, so
 // "this is keyboard-focused" reads as one consistent signal) -- so applying
 // it here would produce a ring with almost no contrast against a default
@@ -62,12 +62,12 @@ const COMBOBOX_CHIP_REMOVE_STYLE_ID = 'toolcrib-combobox-chip-remove-focus';
 //
 // `currentColor`, not a fixed token: the button inherits its chip's own
 // text color, which resolveColorVariant already picks as the readable
-// color for that chip's background (--ai-color-primary-text for the
+// color for that chip's background (--ai-color-on-primary for the
 // default solid primary chip -- pickReadableTextColor's WCAG-checked value,
-// harmonies.ts -- or a subtheme's -on-main/-text, etc.). The ring therefore
+// harmonies.ts -- or a subtheme's --ai-color-on-<name>, etc.). The ring therefore
 // contrasts against whichever background its own chip actually has, per
 // chip, with no per-color lookup here. #425's original version hardcoded
-// --ai-color-primary-text, correct only while every chip was primary.
+// --ai-color-on-primary, correct only while every chip was primary.
 function injectComboboxChipRemoveStyles(targetDocument?: Document, nonce?: string): void {
   injectGlobalStyle(
     COMBOBOX_CHIP_REMOVE_STYLE_ID,
@@ -75,7 +75,7 @@ function injectComboboxChipRemoveStyles(targetDocument?: Document, nonce?: strin
     .ai-combobox-chip-remove {
       outline: ${resolveSize('thickness', 'md')} solid transparent;
       outline-offset: ${resolveSize('thickness', 'md')};
-      transition: outline-color var(--ai-transition-duration-normal, 0.2s) var(--ai-transition-easing, ease);
+      transition: outline-color var(--ai-duration-normal, 0.2s) var(--ai-easing, ease);
     }
     .ai-combobox-chip-remove:focus-visible {
       outline-color: currentColor;
@@ -552,8 +552,8 @@ export const Combobox: React.FC<ComboboxProps> = ({
             borderBottomLeftRadius: 'var(--ai-radius-md)',
             borderBottomRightRadius: 'var(--ai-radius-md)',
             // The error color when invalid, like Input; it only said so before.
-            border: `thin solid ${isError ? INVALID_COLOR : 'var(--ai-border, #d1d5db)'}`,
-            background: 'var(--ai-bg-surface, #ffffff)',
+            border: `thin solid ${isError ? INVALID_COLOR : 'var(--ai-color-border, #d1d5db)'}`,
+            background: 'var(--ai-color-surface, #ffffff)',
             boxSizing: 'border-box',
             cursor: disabled ? 'not-allowed' : 'text',
             opacity: disabled ? 0.6 : 1,
@@ -578,7 +578,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
               }) ?? {
                 background: 'var(--ai-color-primary, #3b82f6)',
                 border: 'var(--ai-color-primary, #3b82f6)',
-                color: 'var(--ai-color-primary-text, #ffffff)',
+                color: 'var(--ai-color-on-primary, #ffffff)',
               };
               return (
               <span
@@ -703,7 +703,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
               border: 'none',
               outline: 'none',
               background: 'transparent',
-              color: 'var(--ai-text-primary, #111827)',
+              color: 'var(--ai-color-text, #111827)',
               fontSize: CONTROL_FONT_SIZE_VAR[size],
               padding: 0,
               cursor: disabled ? 'not-allowed' : 'text',
@@ -739,11 +739,11 @@ export const Combobox: React.FC<ComboboxProps> = ({
                 // stray, disconnected glyph rather than a real "clear all"
                 // control, easy to mistake for a rendering glitch
                 // (reported directly, from a real screenshot).
-                background: 'var(--ai-bg-container, #f3f4f6)',
+                background: 'var(--ai-color-surface-container, #f3f4f6)',
                 border: 'none',
                 borderRadius: 'var(--ai-radius-xl)',
                 cursor: 'pointer',
-                color: 'var(--ai-text-secondary, #6b7280)',
+                color: 'var(--ai-color-text-muted, #6b7280)',
                 fontSize: '0.6875rem',
                 lineHeight: 1,
                 padding: 0,
@@ -790,8 +790,8 @@ export const Combobox: React.FC<ComboboxProps> = ({
             display: 'flex',
             flexDirection: 'column',
             width: 'var(--anchor-width)',
-            background: 'var(--ai-bg-surface, #ffffff)',
-            border: 'thin solid var(--ai-border, #e5e7eb)',
+            background: 'var(--ai-color-surface, #ffffff)',
+            border: 'thin solid var(--ai-color-border, #e5e7eb)',
             boxShadow: 'var(--ai-shadow-md)',
             overflow: 'hidden',
             ...squaring.popupCornerStyle,

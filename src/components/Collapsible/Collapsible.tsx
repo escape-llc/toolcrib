@@ -146,26 +146,26 @@ export const Collapsible: React.FC<CollapsibleProps> = ({
           boxSizing: 'border-box',
           padding: 'var(--ai-collapsible-header-padding)',
           borderRadius: 'var(--ai-radius-md)',
-          background: 'var(--ai-bg-container, #f9fafb)',
+          background: 'var(--ai-color-surface-container, #f9fafb)',
           fontWeight: 'var(--ai-font-weight-semibold, 600)',
           fontSize: '0.9rem',
-          color: 'var(--ai-text-primary, #111827)',
+          color: 'var(--ai-color-text, #111827)',
           cursor: disabled ? 'not-allowed' : 'pointer',
           opacity: disabled ? 0.6 : 1,
           // No inline transition here -- .ai-btn's own shared rule
           // (interactionStyles.ts) already covers background-color and
           // is !important, so this component's own attempt would be
           // silently discarded outright, not just redundant (issue #411).
-          ['--ai-btn-bg' as string]: 'var(--ai-bg-container, #f9fafb)',
+          ['--ai-btn-bg' as string]: 'var(--ai-color-surface-container, #f9fafb)',
         }}
       >
         <span>{trigger}</span>
         <span
           style={{
             fontSize: '0.75rem',
-            color: 'var(--ai-text-secondary, #6b7280)',
+            color: 'var(--ai-color-text-muted, #6b7280)',
             transform: isOpen ? 'rotate(180deg)' : 'none',
-            transition: 'transform var(--ai-transition-duration-fast, 0.15s) var(--ai-transition-easing, ease)',
+            transition: 'transform var(--ai-duration-fast, 0.15s) var(--ai-easing, ease)',
           }}
         >
           ▼
@@ -190,7 +190,7 @@ export const Collapsible: React.FC<CollapsibleProps> = ({
           style={{
             padding: 'var(--ai-collapsible-content-padding)',
             fontSize: '0.875rem',
-            color: 'var(--ai-text-primary, #111827)',
+            color: 'var(--ai-color-text, #111827)',
           }}
         >
           {children}

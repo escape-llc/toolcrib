@@ -116,7 +116,7 @@ export interface ThemeParameters {
   scale?: number;
   /** Per-step size factors (xs, sm, lg, xl; md is always 1); missing or invalid falls back per step to the default kit (`stepKits.ts`). */
   stepFactors?: StepFactors;
-  /** How far apart the surface level backgrounds (`--ai-surface-0` to `-3`) are; missing or invalid falls back to `defaultParameters.surfaceContrast`. */
+  /** How far apart the surface level backgrounds (`--ai-color-surface-0` to `-3`) are; missing or invalid falls back to `defaultParameters.surfaceContrast`. */
   surfaceContrast?: Size3;
 }
 
@@ -128,7 +128,7 @@ export interface SubThemeColorGroup {
   /**
    * The starting color of this subtheme's text shade (its anchor hue, a very
    * dark tint in light mode and a very light one in dark mode). Not itself
-   * guaranteed to be readable: `--ai-subtheme-<name>-text` is derived from it in
+   * guaranteed to be readable: `--ai-color-<name>-text` is derived from it in
    * CSS (see `paletteToCSSVariables`), scaled until it reaches 4.5:1 against `bg`.
    */
   textSeed: HSVColor;
@@ -148,7 +148,7 @@ export interface GeneratedPalette {
   /**
    * `primary`'s own hue, nudged for WCAG AA (4.5:1) against `bgSurface` --
    * for text/icons *in* the identity color on a neutral surface (a "soft"-
-   * appearance Badge/Tab label, e.g.), as opposed to `--ai-color-primary-text`,
+   * appearance Badge/Tab label, e.g.), as opposed to `--ai-color-on-primary`,
    * which is for content sitting *on top of* a `primary`-filled background.
    * Distinct from `primary` itself, which stays exactly the harmony-derived
    * hue with no contrast adjustment, since it's also used as a border/fill
@@ -176,8 +176,8 @@ export interface GeneratedPalette {
  * Guarantees, measured on the colors as rendered (after the browser's
  * rounding): `main` is at least 3:1 against `bgSurface`, and at least one of
  * pure black or pure white reaches 4.5:1 on it (the emitted
- * `--ai-subtheme-<name>-on-main` picks the better one in CSS). The group's text
- * (`--ai-subtheme-<name>-text`, 4.5:1 against `bg`) is also derived in CSS, from
+ * `--ai-color-on-<name>` picks the better one in CSS). The group's text
+ * (`--ai-color-<name>-text`, 4.5:1 against `bg`) is also derived in CSS, from
  * `textSeed`. `border` is decorative and carries no contrast guarantee. Use it from an app-specific `ThemeSlice` to
  * derive a semantic color group from one hue, passing `palette.base`,
  * `palette.bgSurface` and `isDarkMode` from the `ThemeSliceContext`.
@@ -198,7 +198,7 @@ export function generateMonochromaticSubTheme(
   let main = ensureRenderedWCAGContrast(rawMain, bgSurface, 3.0, isDarkMode);
   // The text/icon color for content filled directly on top of `main` (e.g. a
   // solid badge) is picked in CSS: pure black or white, whichever contrasts
-  // more (`--ai-subtheme-<name>-on-main`).
+  // more (`--ai-color-on-<name>`).
   //
   // On a mid-luminance `main` neither black nor white reaches 4.5:1 as
   // rendered (the CSS pick only guarantees ~4.58:1 in exact color, and
@@ -225,7 +225,7 @@ export function generateMonochromaticSubTheme(
     ? normalizeHSV({ h: anchorHue, s: Math.min(40, carriedS * 0.4), v: 18 })
     : normalizeHSV({ h: anchorHue, s: Math.min(25, carriedS * 0.25), v: 96 });
 
-  // The text shade is solved against `bg` (via --ai-lum-subtheme-<name>-bg) --
+  // The text shade is solved against `bg` (via --ai-lum-<name>-bg) --
   // the surface it actually sits on in a subtheme, and the lower-contrast of
   // the two (it is darker than bgSurface in light mode, lighter in dark mode).
 
@@ -480,7 +480,7 @@ const CHART_SERIES_DARK: Record<string, string> = {
 type Tone = { s: number; v: number };
 
 // The starting tones of primary and secondary neutral text, shared by
-// --ai-text-primary/-secondary and the surface level texts.
+// --ai-color-text/-muted and the surface level texts.
 const TEXT_TONE_PRIMARY: Record<'light' | 'dark', Tone> = { light: { s: 20, v: 12 }, dark: { s: 4, v: 96 } };
 const TEXT_TONE_SECONDARY: Record<'light' | 'dark', Tone> = { light: { s: 15, v: 45 }, dark: { s: 10, v: 72 } };
 
@@ -522,21 +522,21 @@ function surfaceVariables(
   // Static string literals on purpose: the manifest scanner reads names from source text.
   return {
     '--ai-lum-surface-0': s0.lum,
-    '--ai-surface-0': s0.bg,
-    '--ai-surface-0-text': s0.text,
-    '--ai-surface-0-text-muted': s0.muted,
+    '--ai-color-surface-0': s0.bg,
+    '--ai-color-on-surface-0': s0.text,
+    '--ai-color-on-surface-0-muted': s0.muted,
     '--ai-lum-surface-1': s1.lum,
-    '--ai-surface-1': s1.bg,
-    '--ai-surface-1-text': s1.text,
-    '--ai-surface-1-text-muted': s1.muted,
+    '--ai-color-surface-1': s1.bg,
+    '--ai-color-on-surface-1': s1.text,
+    '--ai-color-on-surface-1-muted': s1.muted,
     '--ai-lum-surface-2': s2.lum,
-    '--ai-surface-2': s2.bg,
-    '--ai-surface-2-text': s2.text,
-    '--ai-surface-2-text-muted': s2.muted,
+    '--ai-color-surface-2': s2.bg,
+    '--ai-color-on-surface-2': s2.text,
+    '--ai-color-on-surface-2-muted': s2.muted,
     '--ai-lum-surface-3': s3.lum,
-    '--ai-surface-3': s3.bg,
-    '--ai-surface-3-text': s3.text,
-    '--ai-surface-3-text-muted': s3.muted,
+    '--ai-color-surface-3': s3.bg,
+    '--ai-color-on-surface-3': s3.text,
+    '--ai-color-on-surface-3-muted': s3.muted,
   };
 }
 
@@ -580,71 +580,71 @@ export function paletteToCSSVariables(
     // solves are CSS expressions over rendered-luminance numbers handed over
     // below (CSS cannot read one color's luminance into another's expression).
     '--ai-hue-base': String(Math.round(palette.base.h)),
-    '--ai-lum-bg-container': lumValue(getRenderedLuminance(palette.bgContainer)),
-    '--ai-lum-subtheme-error-bg': lumValue(getRenderedLuminance(palette.subThemes.error.bg)),
-    '--ai-lum-subtheme-success-bg': lumValue(getRenderedLuminance(palette.subThemes.success.bg)),
-    '--ai-lum-subtheme-warning-bg': lumValue(getRenderedLuminance(palette.subThemes.warning.bg)),
-    '--ai-lum-subtheme-info-bg': lumValue(getRenderedLuminance(palette.subThemes.info.bg)),
+    '--ai-lum-surface-container': lumValue(getRenderedLuminance(palette.bgContainer)),
+    '--ai-lum-error-bg': lumValue(getRenderedLuminance(palette.subThemes.error.bg)),
+    '--ai-lum-success-bg': lumValue(getRenderedLuminance(palette.subThemes.success.bg)),
+    '--ai-lum-warning-bg': lumValue(getRenderedLuminance(palette.subThemes.warning.bg)),
+    '--ai-lum-info-bg': lumValue(getRenderedLuminance(palette.subThemes.info.bg)),
 
     '--ai-color-base': hsvToCSS(palette.base),
     '--ai-color-primary': hsvToCSS(palette.primary),
-    '--ai-color-primary-text': blackOrWhiteOn('var(--ai-color-primary)', lumValue(getRenderedLuminance(palette.primary))),
+    '--ai-color-on-primary': blackOrWhiteOn('var(--ai-color-primary)', lumValue(getRenderedLuminance(palette.primary))),
     '--ai-color-primary-readable': hsvToCSS(palette.primaryReadable),
     '--ai-color-secondary': hsvToCSS(palette.secondary),
-    '--ai-color-secondary-text': blackOrWhiteOn('var(--ai-color-secondary)', lumValue(getRenderedLuminance(palette.secondary))),
+    '--ai-color-on-secondary': blackOrWhiteOn('var(--ai-color-secondary)', lumValue(getRenderedLuminance(palette.secondary))),
     '--ai-color-secondary-readable': hsvToCSS(palette.secondaryReadable),
     '--ai-color-accent': hsvToCSS(palette.accent),
-    '--ai-color-accent-text': blackOrWhiteOn('var(--ai-color-accent)', lumValue(getRenderedLuminance(palette.accent))),
+    '--ai-color-on-accent': blackOrWhiteOn('var(--ai-color-accent)', lumValue(getRenderedLuminance(palette.accent))),
     '--ai-color-quaternary': hsvToCSS(palette.quaternary),
-    '--ai-color-quaternary-text': blackOrWhiteOn('var(--ai-color-quaternary)', lumValue(getRenderedLuminance(palette.quaternary))),
+    '--ai-color-on-quaternary': blackOrWhiteOn('var(--ai-color-quaternary)', lumValue(getRenderedLuminance(palette.quaternary))),
 
-    '--ai-bg-primary': hueLeaf(isDarkMode ? { s: 25, v: 6 } : { s: 4, v: 98 }),
-    '--ai-bg-surface': hueLeaf(isDarkMode ? { s: 20, v: 11 } : { s: 6, v: 100 }),
-    '--ai-bg-container': hueLeaf(isDarkMode ? { s: 18, v: 16 } : { s: 8, v: 94 }),
+    '--ai-color-bg': hueLeaf(isDarkMode ? { s: 25, v: 6 } : { s: 4, v: 98 }),
+    '--ai-color-surface': hueLeaf(isDarkMode ? { s: 20, v: 11 } : { s: 6, v: 100 }),
+    '--ai-color-surface-container': hueLeaf(isDarkMode ? { s: 18, v: 16 } : { s: 8, v: 94 }),
 
-    '--ai-text-primary': hueLeaf(TEXT_TONE_PRIMARY[isDarkMode ? 'dark' : 'light']),
+    '--ai-color-text': hueLeaf(TEXT_TONE_PRIMARY[isDarkMode ? 'dark' : 'light']),
     // Solved against bgContainer, the darkest (dark mode) / lightest (light
     // mode) of the three surfaces relative to this text's tone, so passing
     // there guarantees the other two surfaces clear the same ratio too.
-    '--ai-text-secondary': solveContrast(
+    '--ai-color-text-muted': solveContrast(
       isDarkMode,
       hueLeaf(TEXT_TONE_SECONDARY[isDarkMode ? 'dark' : 'light']),
-      'var(--ai-lum-bg-container)',
+      'var(--ai-lum-surface-container)',
       solveRatio(4.5)
     ),
     ...surfaceVariables(palette.base.h, hueLeaf, isDarkMode, surfaceContrast),
-    '--ai-border': hueLeaf(isDarkMode ? { s: 25, v: 22 } : { s: 12, v: 85 }),
-    '--ai-focus-ring': hsvToCSS(palette.focusRing),
+    '--ai-color-border': hueLeaf(isDarkMode ? { s: 25, v: 22 } : { s: 12, v: 85 }),
+    '--ai-color-focus-ring': hsvToCSS(palette.focusRing),
     // Issue #353 -- the thumb is a neutral, grabbable gray tinted with the
     // base hue, more visible than the border; the track is exactly a recessed
     // container surface, so it reuses bgContainer rather than a tone of its own.
-    '--ai-scrollbar-thumb': hueLeaf(isDarkMode ? { s: 20, v: 35 } : { s: 15, v: 70 }),
-    '--ai-scrollbar-track': 'var(--ai-bg-container)',
+    '--ai-color-scrollbar-thumb': hueLeaf(isDarkMode ? { s: 20, v: 35 } : { s: 15, v: 70 }),
+    '--ai-color-scrollbar-track': 'var(--ai-color-surface-container)',
 
     // Subthemes (Monochromatic schemes carrying base SV with WCAG compliance)
-    '--ai-subtheme-error': hsvToCSS(palette.subThemes.error.main),
-    '--ai-subtheme-error-bg': hsvToCSS(palette.subThemes.error.bg),
-    '--ai-subtheme-error-border': hsvToCSS(palette.subThemes.error.border),
-    '--ai-subtheme-error-text': solveContrast(isDarkMode, hsvToCSS(palette.subThemes.error.textSeed), 'var(--ai-lum-subtheme-error-bg)', solveRatio(4.5)),
-    '--ai-subtheme-error-on-main': blackOrWhiteOn('var(--ai-subtheme-error)', lumValue(getRenderedLuminance(palette.subThemes.error.main))),
+    '--ai-color-error': hsvToCSS(palette.subThemes.error.main),
+    '--ai-color-error-bg': hsvToCSS(palette.subThemes.error.bg),
+    '--ai-color-error-border': hsvToCSS(palette.subThemes.error.border),
+    '--ai-color-error-text': solveContrast(isDarkMode, hsvToCSS(palette.subThemes.error.textSeed), 'var(--ai-lum-error-bg)', solveRatio(4.5)),
+    '--ai-color-on-error': blackOrWhiteOn('var(--ai-color-error)', lumValue(getRenderedLuminance(palette.subThemes.error.main))),
 
-    '--ai-subtheme-success': hsvToCSS(palette.subThemes.success.main),
-    '--ai-subtheme-success-bg': hsvToCSS(palette.subThemes.success.bg),
-    '--ai-subtheme-success-border': hsvToCSS(palette.subThemes.success.border),
-    '--ai-subtheme-success-text': solveContrast(isDarkMode, hsvToCSS(palette.subThemes.success.textSeed), 'var(--ai-lum-subtheme-success-bg)', solveRatio(4.5)),
-    '--ai-subtheme-success-on-main': blackOrWhiteOn('var(--ai-subtheme-success)', lumValue(getRenderedLuminance(palette.subThemes.success.main))),
+    '--ai-color-success': hsvToCSS(palette.subThemes.success.main),
+    '--ai-color-success-bg': hsvToCSS(palette.subThemes.success.bg),
+    '--ai-color-success-border': hsvToCSS(palette.subThemes.success.border),
+    '--ai-color-success-text': solveContrast(isDarkMode, hsvToCSS(palette.subThemes.success.textSeed), 'var(--ai-lum-success-bg)', solveRatio(4.5)),
+    '--ai-color-on-success': blackOrWhiteOn('var(--ai-color-success)', lumValue(getRenderedLuminance(palette.subThemes.success.main))),
 
-    '--ai-subtheme-warning': hsvToCSS(palette.subThemes.warning.main),
-    '--ai-subtheme-warning-bg': hsvToCSS(palette.subThemes.warning.bg),
-    '--ai-subtheme-warning-border': hsvToCSS(palette.subThemes.warning.border),
-    '--ai-subtheme-warning-text': solveContrast(isDarkMode, hsvToCSS(palette.subThemes.warning.textSeed), 'var(--ai-lum-subtheme-warning-bg)', solveRatio(4.5)),
-    '--ai-subtheme-warning-on-main': blackOrWhiteOn('var(--ai-subtheme-warning)', lumValue(getRenderedLuminance(palette.subThemes.warning.main))),
+    '--ai-color-warning': hsvToCSS(palette.subThemes.warning.main),
+    '--ai-color-warning-bg': hsvToCSS(palette.subThemes.warning.bg),
+    '--ai-color-warning-border': hsvToCSS(palette.subThemes.warning.border),
+    '--ai-color-warning-text': solveContrast(isDarkMode, hsvToCSS(palette.subThemes.warning.textSeed), 'var(--ai-lum-warning-bg)', solveRatio(4.5)),
+    '--ai-color-on-warning': blackOrWhiteOn('var(--ai-color-warning)', lumValue(getRenderedLuminance(palette.subThemes.warning.main))),
 
-    '--ai-subtheme-info': hsvToCSS(palette.subThemes.info.main),
-    '--ai-subtheme-info-bg': hsvToCSS(palette.subThemes.info.bg),
-    '--ai-subtheme-info-border': hsvToCSS(palette.subThemes.info.border),
-    '--ai-subtheme-info-text': solveContrast(isDarkMode, hsvToCSS(palette.subThemes.info.textSeed), 'var(--ai-lum-subtheme-info-bg)', solveRatio(4.5)),
-    '--ai-subtheme-info-on-main': blackOrWhiteOn('var(--ai-subtheme-info)', lumValue(getRenderedLuminance(palette.subThemes.info.main))),
+    '--ai-color-info': hsvToCSS(palette.subThemes.info.main),
+    '--ai-color-info-bg': hsvToCSS(palette.subThemes.info.bg),
+    '--ai-color-info-border': hsvToCSS(palette.subThemes.info.border),
+    '--ai-color-info-text': solveContrast(isDarkMode, hsvToCSS(palette.subThemes.info.textSeed), 'var(--ai-lum-info-bg)', solveRatio(4.5)),
+    '--ai-color-on-info': blackOrWhiteOn('var(--ai-color-info)', lumValue(getRenderedLuminance(palette.subThemes.info.main))),
 
     ...chartSeriesVars,
   };

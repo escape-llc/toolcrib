@@ -112,7 +112,7 @@ export const Tooltip = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwa
   const boundary = useAnchoredBoundary();
   useOverlayArrowStyles();
   useOverlayAnimations('toolcrib-tooltip-animations-baseui', [
-    { className: 'ai-tooltip-content', ...ANCHORED_POP, timing: 'var(--ai-transition-duration-fast, 120ms) var(--ai-transition-easing, ease)' },
+    { className: 'ai-tooltip-content', ...ANCHORED_POP, timing: 'var(--ai-duration-fast, 120ms) var(--ai-easing, ease)' },
   ]);
   const nonce = useNonce();
   const targetDocument = useTargetDocument();
@@ -170,8 +170,8 @@ export const Tooltip = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwa
                 fontSize: 'var(--ai-tooltip-font-size, 0.75rem)',
                 fontWeight: 'var(--ai-font-weight-semibold, 600)',
                 borderRadius: 'var(--ai-tooltip-border-radius, var(--ai-radius-md))',
-                background: 'var(--ai-tooltip-bg, var(--ai-text-primary, #111827))',
-                color: 'var(--ai-tooltip-color, var(--ai-bg-surface, #ffffff))',
+                background: 'var(--ai-tooltip-bg, var(--ai-color-text, #111827))',
+                color: 'var(--ai-tooltip-color, var(--ai-color-surface, #ffffff))',
                 boxShadow: 'var(--ai-shadow-sm)',
                 userSelect: 'none',
                 pointerEvents: 'none',
@@ -184,7 +184,7 @@ export const Tooltip = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwa
               {content}
               <BaseTooltip.Arrow
                 className={OVERLAY_ARROW_CLASS}
-                style={{ ['--ai-arrow-bg' as string]: 'var(--ai-tooltip-bg, var(--ai-text-primary, #111827))' }}
+                style={{ ['--ai-arrow-bg' as string]: 'var(--ai-tooltip-bg, var(--ai-color-text, #111827))' }}
               />
             </BaseTooltip.Popup>
           </BaseTooltip.Positioner>

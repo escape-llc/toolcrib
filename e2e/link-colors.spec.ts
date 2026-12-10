@@ -82,7 +82,7 @@ test('a plain hand-written <a> with no class picks up the exact same ambient lin
   expect(plainAnchorColor).toBe(linkColor);
 });
 
-test('variant="secondary" resolves to a real, different color than the default primary link — the per-instance --ai-link-color override actually takes effect', async ({ page }) => {
+test('variant="secondary" resolves to a real, different color than the default primary link — the per-instance --ai-color-link override actually takes effect', async ({ page }) => {
   await page.goto('/');
   await gotoTab(page, 'Catalog', 'Link');
 

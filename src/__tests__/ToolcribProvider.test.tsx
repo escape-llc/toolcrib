@@ -34,7 +34,7 @@ describe('ToolcribProvider', () => {
       </ToolcribProvider>
     );
 
-    expect(document.documentElement.style.getPropertyValue('--ai-master-font-size')).not.toBe('');
+    expect(document.documentElement.style.getPropertyValue('--ai-font-size-base')).not.toBe('');
   });
 
   it('provides both useTheme() and useToast() to descendants, and renders toasts without a separate <ToastContainer>', () => {

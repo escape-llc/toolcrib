@@ -60,9 +60,9 @@ const BORDER_HAIRLINE = 'thin';
 const BORDER_EDGE = '0.25rem';
 
 const BACKGROUND_VAR: Record<BlockBackground, string> = {
-  surface: 'var(--ai-bg-surface, #ffffff)',
-  container: 'var(--ai-bg-container, #f3f4f6)',
-  primary: 'var(--ai-bg-primary, #ffffff)',
+  surface: 'var(--ai-color-surface, #ffffff)',
+  container: 'var(--ai-color-surface-container, #f3f4f6)',
+  primary: 'var(--ai-color-bg, #ffffff)',
   transparent: 'transparent',
 };
 
@@ -89,7 +89,7 @@ export const Block: React.FC<BlockProps> = ({
   // `edge` is ignored without a resolved subtheme, same rule as the subtheme
   // colouring of `border`.
   const edgeActive = edge && subthemeColors !== null;
-  const borderColor = subthemeColors?.border ?? 'var(--ai-border, #e5e7eb)';
+  const borderColor = subthemeColors?.border ?? 'var(--ai-color-border, #e5e7eb)';
   // Longhands only, never the `border` shorthand: toggling `edge`/`border`
   // across renders must not mix a shorthand with a sometimes-present
   // longhand (React warns "Removing a style property during rerender").
@@ -117,7 +117,7 @@ export const Block: React.FC<BlockProps> = ({
       style={{
         boxSizing: 'border-box',
         background: subthemeColors?.background ?? BACKGROUND_VAR[background],
-        color: subthemeColors?.color ?? 'var(--ai-text-primary, #111827)',
+        color: subthemeColors?.color ?? 'var(--ai-color-text, #111827)',
         ...(padding !== 'none' ? { padding: resolvePadding(paddingMode, padding) } : {}),
         ...(radius !== 'none' ? { borderRadius: resolveRadius(cornerRadiusMode, radius) } : {}),
         ...borderStyles,

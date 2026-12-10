@@ -75,7 +75,7 @@ const isLiveDemo = (d: EntryDemo) => d !== undefined && d !== null && !isSeeAlso
 
 /** The live demo's frame: a rule above sets it off from the description; the tinted Spec Sheet card sets it off from what follows. */
 const DEMO_FRAME_STYLE: React.CSSProperties = {
-  borderTop: '0.0625rem solid var(--ai-border)',
+  borderTop: '0.0625rem solid var(--ai-color-border)',
   padding: '0.75rem 0',
 };
 
@@ -139,11 +139,11 @@ function tileState(demos: Record<string, EntryDemo>, featured: Record<string, st
 const TILE_STYLE: Record<TileState, React.CSSProperties> = {
   // Accent, not primary: primary already means "link" and "selected" all
   // over the page, and a featured tile is neither.
-  featured: { background: 'var(--ai-bg-surface, #ffffff)', border: '0.125rem solid var(--ai-color-accent, #8b5cf6)', color: 'var(--ai-text-primary, #111827)' },
-  demo: { background: 'var(--ai-bg-surface, #ffffff)', border: '0.0625rem solid var(--ai-border, #d1d5db)', color: 'var(--ai-text-primary, #111827)' },
-  via: { background: 'var(--ai-bg-surface, #ffffff)', border: '0.0625rem dashed var(--ai-border, #d1d5db)', color: 'var(--ai-text-primary, #111827)' },
-  frame: { background: 'transparent', border: '0.0625rem dashed var(--ai-border, #d1d5db)', color: 'var(--ai-text-secondary, #6b7280)' },
-  missing: { background: 'transparent', border: '0.125rem dashed var(--ai-subtheme-warning, #f59e0b)', color: 'var(--ai-text-secondary, #6b7280)' },
+  featured: { background: 'var(--ai-color-surface, #ffffff)', border: '0.125rem solid var(--ai-color-accent, #8b5cf6)', color: 'var(--ai-color-text, #111827)' },
+  demo: { background: 'var(--ai-color-surface, #ffffff)', border: '0.0625rem solid var(--ai-color-border, #d1d5db)', color: 'var(--ai-color-text, #111827)' },
+  via: { background: 'var(--ai-color-surface, #ffffff)', border: '0.0625rem dashed var(--ai-color-border, #d1d5db)', color: 'var(--ai-color-text, #111827)' },
+  frame: { background: 'transparent', border: '0.0625rem dashed var(--ai-color-border, #d1d5db)', color: 'var(--ai-color-text-muted, #6b7280)' },
+  missing: { background: 'transparent', border: '0.125rem dashed var(--ai-color-warning, #f59e0b)', color: 'var(--ai-color-text-muted, #6b7280)' },
 };
 
 const TILE_HINT: Record<TileState, string> = {
@@ -295,7 +295,7 @@ function ShadowBoard({ demos, featured, lastVisited }: { demos: Record<string, E
           </Text>
           {groups.map(({ category, items }) => (
             <div key={category}>
-              <h3 style={{ margin: 0, fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold)', color: 'var(--ai-text-secondary)' }}>
+              <h3 style={{ margin: 0, fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold)', color: 'var(--ai-color-text-muted)' }}>
                 {CATEGORY_CODE[category]} · {category}
               </h3>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(8.5rem, 1fr))', gap: '0.375rem', marginTop: '0.375rem' }}>
@@ -329,7 +329,7 @@ function ShadowBoard({ demos, featured, lastVisited }: { demos: Record<string, E
   );
 }
 
-const codeStyle: React.CSSProperties = { fontFamily: 'var(--ai-font-family-mono)', fontSize: '0.8125rem' };
+const codeStyle: React.CSSProperties = { fontFamily: 'var(--ai-font-mono)', fontSize: '0.8125rem' };
 
 /** Manifest prose is Markdown-flavored JSDoc: render its `backtick` spans as real inline code instead of literal backticks. */
 function md(text: string): ReactNode {
@@ -424,7 +424,7 @@ function SpecTable({ caption, columns, rows }: { caption: string; columns: strin
           <Text as="span" size="xs" weight="semibold" tone="secondary">{caption}</Text>
         </caption>
         <thead>
-          <tr style={{ borderBottom: '0.0625rem solid var(--ai-border)' }}>
+          <tr style={{ borderBottom: '0.0625rem solid var(--ai-color-border)' }}>
             {columns.map((col, i) => (
               <th key={col} scope="col" style={{ textAlign: 'left', padding: pad(i) }}>{col}</th>
             ))}
@@ -432,14 +432,14 @@ function SpecTable({ caption, columns, rows }: { caption: string; columns: strin
         </thead>
         <tbody>
           {rows.map(row => (
-            <tr key={row.key} style={{ borderBottom: '0.0625rem solid var(--ai-border)', verticalAlign: 'top' }}>
+            <tr key={row.key} style={{ borderBottom: '0.0625rem solid var(--ai-color-border)', verticalAlign: 'top' }}>
               {row.cells.map((cell, i) => (
                 <td
                   key={i}
                   style={{
                     padding: pad(i),
                     ...(i === 0 ? { whiteSpace: 'nowrap' } : {}),
-                    ...(i === last ? { color: 'var(--ai-text-secondary)' } : {}),
+                    ...(i === last ? { color: 'var(--ai-color-text-muted)' } : {}),
                   }}
                 >
                   {cell}
@@ -471,7 +471,7 @@ function Blueprint({ source }: { source?: string }) {
           tabIndex={0}
           role="region"
           aria-label="Blueprint"
-          style={{ margin: 0, maxHeight: '28rem', overflow: 'auto', padding: '0.75rem', background: 'var(--ai-bg-container)', borderRadius: 'var(--ai-radius-sm)' }}
+          style={{ margin: 0, maxHeight: '28rem', overflow: 'auto', padding: '0.75rem', background: 'var(--ai-color-surface-container)', borderRadius: 'var(--ai-radius-sm)' }}
         >
           <code style={{ ...codeStyle, fontSize: '0.75rem' }}>{source}</code>
         </pre>
@@ -586,7 +586,7 @@ function CatalogCard({ component, bin, demo }: { component: ManifestComponent; b
         <Card.Header>
           <h4 style={{ margin: 0, fontSize: '1rem', flexShrink: 0 }}>Spec Sheet</h4>
           {/* The import line (the pick ticket), right-aligned in the header (Card.Header is a space-between flex row). Wraps rather than scrolls: a horizontally-scrollable <code> is a scroll region with no keyboard access (axe: scrollable-region-focusable) -- Form's grouped import is long enough to trigger it. */}
-          <code style={{ ...codeStyle, marginLeft: '1rem', minWidth: 0, textAlign: 'right', padding: '0.25rem 0.5rem', background: 'var(--ai-bg-container)', borderRadius: 'var(--ai-radius-sm)', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{c.import}</code>
+          <code style={{ ...codeStyle, marginLeft: '1rem', minWidth: 0, textAlign: 'right', padding: '0.25rem 0.5rem', background: 'var(--ai-color-surface-container)', borderRadius: 'var(--ai-radius-sm)', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{c.import}</code>
         </Card.Header>
         <Card.Content>
           <VStack gap="sm">

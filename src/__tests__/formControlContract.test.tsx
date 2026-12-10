@@ -418,7 +418,7 @@ describe('declared states', () => {
         // itself (not the error message below it) is painted in the error color.
         const painted = Array.from(container.querySelectorAll<HTMLElement>('[style]'))
           .filter(el => !el.closest('[data-ai-testid^="form-field-error-region"]'))
-          .some(el => el.getAttribute('style')!.includes('--ai-subtheme-error'));
+          .some(el => el.getAttribute('style')!.includes('--ai-color-error'));
         expect(painted).toBe(true);
         break;
       }

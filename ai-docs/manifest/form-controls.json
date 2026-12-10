@@ -794,7 +794,7 @@
         "font": {
           "type": "'sans' | 'mono'",
           "default": "'sans'",
-          "description": "Typeface. `'mono'` uses the theme's monospace token (`--ai-font-family-mono`), for identifiers, codes and similar; `'sans'` leaves the control's usual font."
+          "description": "Typeface. `'mono'` uses the theme's monospace token (`--ai-font-mono`), for identifiers, codes and similar; `'sans'` leaves the control's usual font."
         }
       },
       "states": [
@@ -1778,7 +1778,7 @@
         "font": {
           "type": "'sans' | 'mono'",
           "default": "'sans'",
-          "description": "Typeface. `'mono'` uses the theme's monospace token (`--ai-font-family-mono`), for JSON, code and similar; `'sans'` leaves the control's usual font."
+          "description": "Typeface. `'mono'` uses the theme's monospace token (`--ai-font-mono`), for JSON, code and similar; `'sans'` leaves the control's usual font."
         },
         "autosize": {
           "type": "boolean",

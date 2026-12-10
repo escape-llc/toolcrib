@@ -23,7 +23,7 @@ describe('DataTable Theme Slice Engine', () => {
     // Pre-change normal: cell 0.375rem 0.75rem, header 0.5rem 1rem (6/12, 8/16 px).
     expect(pxTokens(vars['--ai-table-cell-padding'])).toEqual([6, 12]);
     expect(pxTokens(vars['--ai-table-header-padding'])).toEqual([8, 16]);
-    expect(vars['--ai-table-stripe-bg']).toBe('var(--ai-bg-container, #f9fafb)');
+    expect(vars['--ai-table-stripe-bg']).toBe('var(--ai-color-surface-container, #f9fafb)');
   });
 
   it('generates correct CSS variables for sm table density (the old compact)', () => {

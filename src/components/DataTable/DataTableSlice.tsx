@@ -147,14 +147,14 @@ export function getTableVariables(state: TableSliceState): Record<string, string
   let borderCss: string;
   switch (state.borderStyle) {
     case 'grid':
-      borderCss = `${width} solid var(--ai-border, #e5e7eb)`;
+      borderCss = `${width} solid var(--ai-color-border, #e5e7eb)`;
       break;
     case 'none':
       borderCss = 'none';
       break;
     case 'horizontal':
     default:
-      borderCss = `${width} solid var(--ai-border, #e5e7eb)`;
+      borderCss = `${width} solid var(--ai-color-border, #e5e7eb)`;
       break;
   }
 
@@ -163,7 +163,7 @@ export function getTableVariables(state: TableSliceState): Record<string, string
     '--ai-table-header-padding': spaceTokens(step, HEADER_PADDING_FACTORS),
     '--ai-table-row-height': rowHeight,
     '--ai-table-border': borderCss,
-    '--ai-table-stripe-bg': state.striped ? 'var(--ai-bg-container, #f9fafb)' : 'transparent',
+    '--ai-table-stripe-bg': state.striped ? 'var(--ai-color-surface-container, #f9fafb)' : 'transparent',
   };
 }
 

@@ -4,16 +4,16 @@ import { getTypographyVariables, defaultTypographyState } from '../theme/typogra
 
 describe('CONTROL_FONT_SIZE_VAR', () => {
   it('references the typography engine\'s CSS variables, with no literal fallback (the registered variable is the single source)', () => {
-    expect(CONTROL_FONT_SIZE_VAR.sm).toBe('var(--ai-control-font-size-sm)');
-    expect(CONTROL_FONT_SIZE_VAR.md).toBe('var(--ai-control-font-size-md)');
-    expect(CONTROL_FONT_SIZE_VAR.lg).toBe('var(--ai-control-font-size-lg)');
+    expect(CONTROL_FONT_SIZE_VAR.sm).toBe('var(--ai-font-size-control-sm)');
+    expect(CONTROL_FONT_SIZE_VAR.md).toBe('var(--ai-font-size-control-md)');
+    expect(CONTROL_FONT_SIZE_VAR.lg).toBe('var(--ai-font-size-control-lg)');
   });
 
   it('fallbacks match what the typography engine actually emits at the default 16px master size', () => {
     const vars = getTypographyVariables(defaultTypographyState);
-    expect(vars['--ai-control-font-size-sm']).toBe('12px');
-    expect(vars['--ai-control-font-size-md']).toBe('14px');
-    expect(vars['--ai-control-font-size-lg']).toBe('16px');
+    expect(vars['--ai-font-size-control-sm']).toBe('12px');
+    expect(vars['--ai-font-size-control-md']).toBe('14px');
+    expect(vars['--ai-font-size-control-lg']).toBe('16px');
   });
 });
 

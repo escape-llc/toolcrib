@@ -68,7 +68,7 @@ export interface ServerThemeCSS {
  * effect in `./themeContext`, which imports it back from here.
  * @barrelExport
  */
-export const TOOLCRIB_TYPOGRAPHY_BASE_CSS = `:root { font-family: var(--ai-font-family, Inter, system-ui, Avenir, Helvetica, Arial, sans-serif); font-size: var(--ai-master-font-size, 16px); line-height: var(--ai-line-height, 1.5); color: var(--ai-text-primary, #111827); }`;
+export const TOOLCRIB_TYPOGRAPHY_BASE_CSS = `:root { font-family: var(--ai-font-sans, Inter, system-ui, Avenir, Helvetica, Arial, sans-serif); font-size: var(--ai-font-size-base, 16px); line-height: var(--ai-line-height, 1.5); color: var(--ai-color-text, #111827); }`;
 
 /**
  * Ambient link/`:visited` colouring for every `<a>` in a consumer's app —
@@ -88,7 +88,7 @@ export const TOOLCRIB_TYPOGRAPHY_BASE_CSS = `:root { font-family: var(--ai-font-
  * already uses for Badge/Toast's own "identity color as safe text on a
  * neutral surface" case (colorVariant.ts) — reused here, not reinvented.
  *
- * `--ai-link-color`/`--ai-link-visited-color` are the per-instance escape
+ * `--ai-color-link`/`--ai-color-link-visited` are the per-instance escape
  * hatch `<Link>` itself sets *inline* (never the `color` property directly)
  * to override just this rule's resolved value — `:visited` can only ever be
  * styled from a real stylesheet rule (never inline `style`, never read back
@@ -103,8 +103,8 @@ export const TOOLCRIB_TYPOGRAPHY_BASE_CSS = `:root { font-family: var(--ai-font-
  * own injection effect in `./themeContext`, which imports it back from here.
  * @barrelExport
  */
-export const TOOLCRIB_LINK_CSS = `a, .ai-link { color: var(--ai-link-color, var(--ai-color-primary-readable, #1e3a8a)); }
-a:visited, .ai-link:visited { color: var(--ai-link-visited-color, var(--ai-color-secondary-readable, #334155)); }`;
+export const TOOLCRIB_LINK_CSS = `a, .ai-link { color: var(--ai-color-link, var(--ai-color-primary-readable, #1e3a8a)); }
+a:visited, .ai-link:visited { color: var(--ai-color-link-visited, var(--ai-color-secondary-readable, #334155)); }`;
 
 /**
  * Makes a theme/dark-mode/subtheme switch fade smoothly instead of cutting
@@ -128,7 +128,7 @@ a:visited, .ai-link:visited { color: var(--ai-link-visited-color, var(--ai-color
  * or `box-shadow` removed because it's already busy for a different purpose)
  * without having to restate the duration/easing too.
  *
- * Deliberately reuses `--ai-transition-duration-normal`/`--ai-transition-easing`
+ * Deliberately reuses `--ai-duration-normal`/`--ai-easing`
  * (`animation.tsx`) rather than inventing parallel variables — both are
  * already CSS-variable-driven, already user-configurable via the Theme
  * Editor's Motion/Physics preset, and already collapse to `0s`/`linear`
@@ -147,8 +147,8 @@ a:visited, .ai-link:visited { color: var(--ai-link-visited-color, var(--ai-color
  */
 export const TOOLCRIB_THEME_TRANSITIONS_CSS = `:where(*) {
   transition-property: var(--ai-theme-transition-properties, background-color, color, border-color, box-shadow, fill, stroke, outline-color, text-decoration-color);
-  transition-duration: var(--ai-transition-duration-normal, 0.2s);
-  transition-timing-function: var(--ai-transition-easing, ease);
+  transition-duration: var(--ai-duration-normal, 0.2s);
+  transition-timing-function: var(--ai-easing, ease);
 }`;
 
 /**
@@ -156,7 +156,7 @@ export const TOOLCRIB_THEME_TRANSITIONS_CSS = `:where(*) {
  * property (issue #353) -- an AI generating fresh CSS rarely thinks to style
  * scrollbars at all, so a themed dark UI commonly ships with the browser's
  * default light native scrollbar, a visible, common tell for "uncontrolled
- * generation." `--ai-scrollbar-thumb`/`--ai-scrollbar-track` (`harmonies.ts`)
+ * generation." `--ai-color-scrollbar-thumb`/`--ai-color-scrollbar-track` (`harmonies.ts`)
  * already react to light/dark mode automatically, the same as every other
  * palette-derived variable.
  *
@@ -188,7 +188,7 @@ export const TOOLCRIB_THEME_TRANSITIONS_CSS = `:where(*) {
  * @barrelExport
  */
 export const TOOLCRIB_SCROLLBAR_CSS = `:root {
-  scrollbar-color: var(--ai-scrollbar-thumb, #9ca3af) var(--ai-scrollbar-track, #f3f4f6);
+  scrollbar-color: var(--ai-color-scrollbar-thumb, #9ca3af) var(--ai-color-scrollbar-track, #f3f4f6);
 }`;
 
 // Defined in ./defaultParameters (so harmonies.ts can use it without an

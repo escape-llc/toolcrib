@@ -416,7 +416,7 @@ describe('ruling 2: zero rem literals for these fields in the touched slice file
     { file: 'ScrollArea/ScrollAreaSlice.tsx', keep: ['1.5rem', '3rem'] },
     { file: 'Separator/SeparatorSlice.tsx', keep: [] },
     { file: 'Stepper/StepperSlice.tsx', keep: [] },
-    { file: 'TabStrip/TabSlice.tsx', keep: ['0.0625rem solid var(--ai-border, #e5e7eb)'] },
+    { file: 'TabStrip/TabSlice.tsx', keep: ['0.0625rem solid var(--ai-color-border, #e5e7eb)'] },
     { file: 'Tooltip/TooltipSlice.tsx', keep: [] },
     { file: 'UIGroup/UIGroupSlice.tsx', keep: [] },
     { file: 'Viewer/ViewerSlice.tsx', keep: [] },

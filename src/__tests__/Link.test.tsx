@@ -19,11 +19,11 @@ describe('Link', () => {
     expect(link.className).toContain('ai-focus-ring');
   });
 
-  it('sets no --ai-link-color override for the default "primary" variant — relies on TOOLCRIB_LINK_CSS\'s own fallback chain', () => {
+  it('sets no --ai-color-link override for the default "primary" variant — relies on TOOLCRIB_LINK_CSS\'s own fallback chain', () => {
     render(<Link href="/docs">Docs</Link>);
     const link = screen.getByText('Docs');
-    expect(link.style.getPropertyValue('--ai-link-color')).toBe('');
-    expect(link.style.getPropertyValue('--ai-link-visited-color')).toBe('');
+    expect(link.style.getPropertyValue('--ai-color-link')).toBe('');
+    expect(link.style.getPropertyValue('--ai-color-link-visited')).toBe('');
   });
 
   it('variant="secondary" overrides both link and visited color via CSS custom properties, not the color property directly (a plain color write would permanently defeat the :visited rule)', () => {
@@ -33,8 +33,8 @@ describe('Link', () => {
       </Link>
     );
     const link = screen.getByText('Docs');
-    expect(link.style.getPropertyValue('--ai-link-color')).toBe('var(--ai-color-secondary-readable)');
-    expect(link.style.getPropertyValue('--ai-link-visited-color')).toBe('var(--ai-color-primary-readable)');
+    expect(link.style.getPropertyValue('--ai-color-link')).toBe('var(--ai-color-secondary-readable)');
+    expect(link.style.getPropertyValue('--ai-color-link-visited')).toBe('var(--ai-color-primary-readable)');
     expect(link.style.color).toBe('');
   });
 
@@ -45,8 +45,8 @@ describe('Link', () => {
       </Link>
     );
     const link = screen.getByText('Delete account');
-    expect(link.style.getPropertyValue('--ai-link-color')).toBe('var(--ai-subtheme-error-text)');
-    expect(link.style.getPropertyValue('--ai-link-visited-color')).toBe('var(--ai-subtheme-error-text)');
+    expect(link.style.getPropertyValue('--ai-color-link')).toBe('var(--ai-color-error-text)');
+    expect(link.style.getPropertyValue('--ai-color-link-visited')).toBe('var(--ai-color-error-text)');
   });
 
   it('subtheme wins over variant when both are set', () => {
@@ -56,7 +56,7 @@ describe('Link', () => {
       </Link>
     );
     const link = screen.getByText('Delete account');
-    expect(link.style.getPropertyValue('--ai-link-color')).toBe('var(--ai-subtheme-error-text)');
+    expect(link.style.getPropertyValue('--ai-color-link')).toBe('var(--ai-color-error-text)');
   });
 
   it('auto-applies rel="noopener noreferrer" for target="_blank" (reverse-tabnabbing protection) when the caller sets no rel of their own', () => {

@@ -43,7 +43,7 @@ export const Spinner: React.FC<SpinnerProps> = ({ size = 'md', subtheme: instanc
         width: diameter,
         height: diameter,
         borderRadius: '999rem',
-        border: '0.1875rem solid var(--ai-bg-container, #e5e7eb)',
+        border: '0.1875rem solid var(--ai-color-surface-container, #e5e7eb)',
         borderTopColor: subthemeColors ? subthemeColors.main : 'var(--ai-color-primary, #3b82f6)',
         animation: 'ai-spin 0.8s linear infinite',
       }}

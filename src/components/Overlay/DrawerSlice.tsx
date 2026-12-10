@@ -56,8 +56,8 @@ export function getDrawerVariables(state: DrawerSliceState = defaultDrawerState)
   return {
     '--ai-drawer-width': fill ? '100vw' : resolveExtent(extent, 'inline'),
     '--ai-drawer-height': fill ? '100vh' : resolveExtent(extent, 'block'),
-    '--ai-drawer-duration': 'var(--ai-transition-duration-normal, 250ms)',
-    '--ai-drawer-easing': 'var(--ai-transition-easing, cubic-bezier(0.4, 0, 0.2, 1))',
+    '--ai-drawer-duration': 'var(--ai-duration-normal, 250ms)',
+    '--ai-drawer-easing': 'var(--ai-easing, cubic-bezier(0.4, 0, 0.2, 1))',
     '--ai-drawer-backdrop-blur': resolveSize('blur', blur, 0.25),
     '--ai-drawer-header-margin': margin,
     '--ai-drawer-header-border-radius': detached ? 'var(--ai-radius-md)' : '0',

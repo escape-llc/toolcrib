@@ -106,7 +106,7 @@ export const DROPDOWN_COLLISION = { fallbackAxisSide: 'none' } as const;
 /** The enter/exit pair for anchored popups: a fade plus a small scale, from the anchor (#735). */
 export const ANCHORED_POP = { enter: 'ai-pop-in', exit: 'ai-pop-out', fromAnchor: true } as const;
 
-const TIMING = 'var(--ai-transition-duration-normal, 0.2s) var(--ai-transition-easing, ease)';
+const TIMING = 'var(--ai-duration-normal, 0.2s) var(--ai-easing, ease)';
 const list = (names: string | string[], timing = TIMING, fill = '') => (Array.isArray(names) ? names : [names]).map(n => `${n} ${timing}${fill}`).join(', ');
 
 /** Class for a Base UI `*.Arrow` part styled by `useOverlayArrowStyles`. */

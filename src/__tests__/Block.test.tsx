@@ -22,9 +22,9 @@ describe('Block', () => {
   });
 
   const BACKGROUND_TOKENS = {
-    surface: 'var(--ai-bg-surface, #ffffff)',
-    container: 'var(--ai-bg-container, #f3f4f6)',
-    primary: 'var(--ai-bg-primary, #ffffff)',
+    surface: 'var(--ai-color-surface, #ffffff)',
+    container: 'var(--ai-color-surface-container, #f3f4f6)',
+    primary: 'var(--ai-color-bg, #ffffff)',
   } as const;
 
   it.each(Object.keys(BACKGROUND_TOKENS) as (keyof typeof BACKGROUND_TOKENS)[])('resolves the %s background token', bg => {
@@ -45,7 +45,7 @@ describe('Block', () => {
     expect(block.style.borderTopWidth).toBe('thin');
     expect(block.style.borderInlineStartWidth).toBe('thin');
     expect(block.style.borderTopStyle).toBe('solid');
-    expect(block.style.borderTopColor).toBe('var(--ai-border, #e5e7eb)');
+    expect(block.style.borderTopColor).toBe('var(--ai-color-border, #e5e7eb)');
   });
 
   // Issue #647: Block used to be the one exception to "no toolcrib component
@@ -71,11 +71,11 @@ describe('Block', () => {
       </Block>
     );
     const block = screen.getByTestId('block');
-    expect(block.style.background).toBe('var(--ai-subtheme-success-bg)');
-    expect(block.style.color).toBe('var(--ai-subtheme-success-text)');
+    expect(block.style.background).toBe('var(--ai-color-success-bg)');
+    expect(block.style.color).toBe('var(--ai-color-success-text)');
     expect(block.style.borderTopWidth).toBe('thin');
-    expect(block.style.borderTopColor).toBe('var(--ai-subtheme-success-border)');
-    expect(block.style.borderInlineStartColor).toBe('var(--ai-subtheme-success-border)');
+    expect(block.style.borderTopColor).toBe('var(--ai-color-success-border)');
+    expect(block.style.borderInlineStartColor).toBe('var(--ai-color-success-border)');
   });
 
   it('does not color a border that was never requested, even with a subtheme resolved', () => {
@@ -95,7 +95,7 @@ describe('Block', () => {
       const block = screen.getByTestId('block');
       expect(block.style.borderInlineStartWidth).toBe('0.25rem');
       expect(block.style.borderInlineStartStyle).toBe('solid');
-      expect(block.style.borderInlineStartColor).toBe('var(--ai-subtheme-warning-border)');
+      expect(block.style.borderInlineStartColor).toBe('var(--ai-color-warning-border)');
       expect(block.style.borderTopWidth).toBe('0px');
       expect(block.style.borderInlineEndWidth).toBe('0px');
     });
@@ -107,7 +107,7 @@ describe('Block', () => {
       expect(block.style.borderTopWidth).toBe('thin');
       expect(block.style.borderBottomWidth).toBe('thin');
       expect(block.style.borderInlineEndWidth).toBe('thin');
-      expect(block.style.borderTopColor).toBe('var(--ai-subtheme-error-border)');
+      expect(block.style.borderTopColor).toBe('var(--ai-color-error-border)');
     });
 
     it('without a resolved subtheme draws nothing', () => {
@@ -138,7 +138,7 @@ describe('Block', () => {
         <Block data-testid="block">x</Block>
       </StyleDomainProvider>
     );
-    expect(screen.getByTestId('block').style.background).toBe('var(--ai-subtheme-warning-bg)');
+    expect(screen.getByTestId('block').style.background).toBe('var(--ai-color-warning-bg)');
   });
 
   it('instance subtheme wins over the style domain', () => {
@@ -147,7 +147,7 @@ describe('Block', () => {
         <Block data-testid="block" subtheme="error">x</Block>
       </StyleDomainProvider>
     );
-    expect(screen.getByTestId('block').style.background).toBe('var(--ai-subtheme-error-bg)');
+    expect(screen.getByTestId('block').style.background).toBe('var(--ai-color-error-bg)');
   });
 
   it('appearance="solid" fills the block instead of the default soft tint', () => {
@@ -157,7 +157,7 @@ describe('Block', () => {
       </Block>
     );
     const block = screen.getByTestId('block');
-    expect(block.style.background).toBe('var(--ai-subtheme-info)');
-    expect(block.style.color).toBe('var(--ai-subtheme-info-on-main)');
+    expect(block.style.background).toBe('var(--ai-color-info)');
+    expect(block.style.color).toBe('var(--ai-color-on-info)');
   });
 });

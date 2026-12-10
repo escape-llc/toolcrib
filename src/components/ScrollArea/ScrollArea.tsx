@@ -50,7 +50,7 @@ const FADE_X = /* @__PURE__ */ fadeGradient('right', 'x');
 // to CSS. `auto` is visible whenever it's mounted, i.e. whenever there's
 // overflow; `always` is also kept mounted without overflow (keepMounted).
 const SCROLLBAR_CSS = `
-.${SCROLLBAR_CLASS} { transition: opacity var(--ai-transition-duration-fast, 160ms) var(--ai-transition-easing, ease); }
+.${SCROLLBAR_CLASS} { transition: opacity var(--ai-duration-fast, 160ms) var(--ai-easing, ease); }
 .${SCROLLBAR_CLASS}[data-ai-visibility="hover"]:not([data-hovering]):not([data-scrolling]),
 .${SCROLLBAR_CLASS}[data-ai-visibility="scroll"]:not([data-scrolling]) { opacity: 0; }
 `;
@@ -124,13 +124,13 @@ export const ScrollArea: React.FC<ScrollAreaProps> = ({
             padding: '0.125rem',
             width: 'var(--ai-scrollarea-thumb-size)',
             background: 'transparent',
-            transition: 'background var(--ai-transition-duration-fast, 160ms) var(--ai-transition-easing, ease)',
+            transition: 'background var(--ai-duration-fast, 160ms) var(--ai-easing, ease)',
           }}
         >
           <BaseScrollArea.Thumb
             style={{
               flex: 1,
-              background: 'var(--ai-border, #d1d5db)',
+              background: 'var(--ai-color-border, #d1d5db)',
               borderRadius: 'var(--ai-radius-xl)',
               position: 'relative',
             }}
@@ -148,7 +148,7 @@ export const ScrollArea: React.FC<ScrollAreaProps> = ({
             padding: '0.125rem',
             height: 'var(--ai-scrollarea-thumb-size)',
             background: 'transparent',
-            transition: 'background var(--ai-transition-duration-fast, 160ms) var(--ai-transition-easing, ease)',
+            transition: 'background var(--ai-duration-fast, 160ms) var(--ai-easing, ease)',
           }}
         >
           {/* No `flex: 1` here: in this row scrollbar it grew the thumb along
@@ -156,7 +156,7 @@ export const ScrollArea: React.FC<ScrollAreaProps> = ({
               default stretch already fills the track's height. */}
           <BaseScrollArea.Thumb
             style={{
-              background: 'var(--ai-border, #d1d5db)',
+              background: 'var(--ai-color-border, #d1d5db)',
               borderRadius: 'var(--ai-radius-xl)',
               position: 'relative',
             }}
@@ -164,7 +164,7 @@ export const ScrollArea: React.FC<ScrollAreaProps> = ({
         </BaseScrollArea.Scrollbar>
       )}
       {orientation === 'both' && (
-        <BaseScrollArea.Corner style={{ background: 'var(--ai-bg-container, #f3f4f6)' }} />
+        <BaseScrollArea.Corner style={{ background: 'var(--ai-color-surface-container, #f3f4f6)' }} />
       )}
     </BaseScrollArea.Root>
     </OverlayCSP>

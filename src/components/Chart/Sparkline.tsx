@@ -52,7 +52,7 @@ export const Sparkline: React.FC<SparklineProps> = ({ values, width = 80, height
         data={values}
         x={(_, i) => xScale(i)}
         y={d => yScale(d)}
-        stroke="var(--ai-text-secondary)"
+        stroke="var(--ai-color-text-muted)"
         strokeWidth={1.5}
         strokeLinecap="round"
         strokeLinejoin="round"

@@ -17,7 +17,7 @@ describe('TabThemeSlice Engine', () => {
 
     expect(rems(vars['--ai-tab-padding'])).toEqual([0.5, 0.875]); // old md
     expect(vars['--ai-tab-font-size']).toBe('var(--ai-font-size-md)'); // ladder reference (#1238), 14px at the default master
-    expect(vars['--ai-tab-active-bg']).toBe('var(--ai-bg-surface, #ffffff)');
+    expect(vars['--ai-tab-active-bg']).toBe('var(--ai-color-surface, #ffffff)');
     expect(vars['--ai-tab-active-border']).toBe('none');
     expect(vars['--ai-tab-panel-animation']).toContain('ai-fade-in');
   });
@@ -33,7 +33,7 @@ describe('TabThemeSlice Engine', () => {
 
     expect(rems(vars['--ai-tab-padding'])).toEqual([0.5 * 1.5, 0.875 * 1.5]); // lg is 1.5x md on the ladder
     expect(vars['--ai-tab-active-bg']).toBe('transparent');
-    expect(vars['--ai-tab-active-border']).toContain('var(--ai-subtheme-success');
+    expect(vars['--ai-tab-active-border']).toContain('var(--ai-color-success');
     expect(vars['--ai-tab-panel-animation']).toContain('ai-scale-in');
   });
 
@@ -47,8 +47,8 @@ describe('TabThemeSlice Engine', () => {
     });
 
     expect(vars['--ai-tab-border-radius']).toContain('0 0');
-    expect(vars['--ai-tab-active-bg']).toBe('var(--ai-bg-surface, #ffffff)');
-    expect(vars['--ai-tab-active-border']).toBe('thin solid var(--ai-border, #e5e7eb)');
+    expect(vars['--ai-tab-active-bg']).toBe('var(--ai-color-surface, #ffffff)');
+    expect(vars['--ai-tab-active-border']).toBe('thin solid var(--ai-color-border, #e5e7eb)');
     expect(vars['--ai-tab-active-color']).toBe('var(--ai-color-secondary-readable, #334155)');
     expect(vars['--ai-tab-panel-animation']).toBe('none');
   });
@@ -63,9 +63,9 @@ describe('TabThemeSlice Engine', () => {
     });
 
     expect(vars['--ai-tab-border-radius']).toBe('var(--ai-radius-sm)');
-    expect(vars['--ai-tab-active-bg']).toBe('var(--ai-bg-surface, #ffffff)');
+    expect(vars['--ai-tab-active-bg']).toBe('var(--ai-color-surface, #ffffff)');
     expect(vars['--ai-tab-active-border']).toBe('none');
-    expect(vars['--ai-tab-active-color']).toBe('var(--ai-subtheme-info-text, #075985)');
+    expect(vars['--ai-tab-active-color']).toBe('var(--ai-color-info-text, #075985)');
   });
 
   it('exports correct ThemeSlice metadata', () => {

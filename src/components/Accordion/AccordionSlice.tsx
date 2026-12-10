@@ -66,7 +66,7 @@ export function getAccordionVariables(state: AccordionSliceState = defaultAccord
 
   let borderRadius = 'var(--ai-radius-md)';
   const width = sizeTokens('thickness', fieldStep(borderWidth, SIZE5_STEPS, 'hairline', { none: true, hairline: true }), [1]);
-  let border = `${width} solid var(--ai-border, #e5e7eb)`;
+  let border = `${width} solid var(--ai-color-border, #e5e7eb)`;
 
   if (variant === 'ghost') {
     border = 'none';

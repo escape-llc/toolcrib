@@ -107,8 +107,8 @@ describe('ThemeProvider drives the font variables from the master (ruling 1, 2)'
   it('initialSliceStates masterFontSize 20 gives md 17.5px and control md 17.5px', () => {
     render(<ThemeProvider initialSliceStates={{ typography: { masterFontSize: 20 } }}><div>x</div></ThemeProvider>);
     expect(rootVar(NAME('md'))).toBe('17.5px');
-    expect(rootVar('--ai-control-font-size-md')).toBe('17.5px');
-    expect(rootVar('--ai-control-font-size-sm')).toBe('15px');
+    expect(rootVar('--ai-font-size-control-md')).toBe('17.5px');
+    expect(rootVar('--ai-font-size-control-sm')).toBe('15px');
   });
 
   it('changing the master at runtime updates the ladder; changing --ai-scale does not touch any font variable', () => {
@@ -116,11 +116,11 @@ describe('ThemeProvider drives the font variables from the master (ruling 1, 2)'
     act(() => { result.current.setSliceState('typography', { masterFontSize: 20 }); });
     for (const [name, value] of Object.entries(fontSizeVariables(20))) expect(rootVar(name), name).toBe(value);
     const before = Object.fromEntries(SIZE5_STEPS.map((s) => [NAME(s), rootVar(NAME(s))]));
-    const ctl = rootVar('--ai-control-font-size-md');
+    const ctl = rootVar('--ai-font-size-control-md');
     act(() => { result.current.setScale(2); });
     expect(rootVar('--ai-scale')).toBe('2');
     for (const s of SIZE5_STEPS) expect(rootVar(NAME(s)), NAME(s)).toBe(before[NAME(s)]);
-    expect(rootVar('--ai-control-font-size-md')).toBe(ctl);
+    expect(rootVar('--ai-font-size-control-md')).toBe(ctl);
   });
 });
 

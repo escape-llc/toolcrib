@@ -83,7 +83,7 @@ export const HoverCard: React.FC<HoverCardProps> = ({
               {...pickDataAttributes(rest)}
               className="ai-focus-ring ai-hovercard-content"
               style={{
-                background: 'var(--ai-bg-surface, #ffffff)',
+                background: 'var(--ai-color-surface, #ffffff)',
                 border: BORDER,
                 boxShadow: 'var(--ai-hovercard-shadow)',
                 borderRadius: 'var(--ai-radius-md)',
@@ -99,7 +99,7 @@ export const HoverCard: React.FC<HoverCardProps> = ({
               <AIErrorBoundary componentName="HoverCard">{content}</AIErrorBoundary>
               <PreviewCard.Arrow
                 className={OVERLAY_ARROW_CLASS}
-                style={{ ['--ai-arrow-bg' as string]: 'var(--ai-bg-surface, #ffffff)', ['--ai-arrow-border' as string]: BORDER }}
+                style={{ ['--ai-arrow-bg' as string]: 'var(--ai-color-surface, #ffffff)', ['--ai-arrow-border' as string]: BORDER }}
               />
             </PreviewCard.Popup>
           </PreviewCard.Positioner>

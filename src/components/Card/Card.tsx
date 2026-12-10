@@ -158,12 +158,12 @@ const CardRoot: React.FC<CardProps> = ({ children, layout = 'default', squareCor
       {...props}
       data-ai-layout-auto={isAuto && domainInfo ? 'true' : 'false'}
       style={{
-        background: 'var(--ai-bg-surface, #ffffff)',
+        background: 'var(--ai-color-surface, #ffffff)',
         borderTopLeftRadius: cornerOverrides.borderTopLeftRadius ?? radius,
         borderTopRightRadius: cornerOverrides.borderTopRightRadius ?? radius,
         borderBottomLeftRadius: cornerOverrides.borderBottomLeftRadius ?? radius,
         borderBottomRightRadius: cornerOverrides.borderBottomRightRadius ?? radius,
-        border: `thin solid ${subthemeColors ? subthemeColors.border : 'var(--ai-border, #e5e7eb)'}`,
+        border: `thin solid ${subthemeColors ? subthemeColors.border : 'var(--ai-color-border, #e5e7eb)'}`,
         boxShadow: 'var(--ai-shadow-sm)',
         overflow: 'hidden',
         display: 'flex',
@@ -190,10 +190,10 @@ const CardHeader: React.FC<CardHeaderProps> = ({ children, paddingMode, ...props
       style={{
         padding: paddingMode ? resolvePadding(paddingMode, 'lg') : 'var(--ai-card-header-padding)',
         background: 'var(--ai-card-header-bg, transparent)',
-        borderBottom: 'var(--ai-card-header-border, thin solid var(--ai-border, #e5e7eb))',
+        borderBottom: 'var(--ai-card-header-border, thin solid var(--ai-color-border, #e5e7eb))',
         fontWeight: 'var(--ai-font-weight-bold, 700)',
         fontSize: '1.125rem',
-        color: 'var(--ai-text-primary, #111827)',
+        color: 'var(--ai-color-text, #111827)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -211,7 +211,7 @@ const CardContent: React.FC<CardContentProps> = ({ children, paddingMode, layout
       {...props}
       style={{
         padding: paddingMode ? resolvePadding(paddingMode, 'lg') : 'var(--ai-card-padding)',
-        color: 'var(--ai-text-primary, #111827)',
+        color: 'var(--ai-color-text, #111827)',
         fontSize: '0.875rem',
         lineHeight: 'var(--ai-line-height, 1.6)',
         flex: 1,
@@ -234,8 +234,8 @@ const CardFooter: React.FC<CardFooterProps> = ({ children, paddingMode, ...props
       {...props}
       style={{
         padding: resolvePadding(paddingMode, 'md'),
-        borderTop: 'thin solid var(--ai-border, #e5e7eb)',
-        background: 'var(--ai-bg-container, #f9fafb)',
+        borderTop: 'thin solid var(--ai-color-border, #e5e7eb)',
+        background: 'var(--ai-color-surface-container, #f9fafb)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',

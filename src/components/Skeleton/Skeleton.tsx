@@ -40,12 +40,12 @@ export const Skeleton: React.FC<SkeletonProps> = ({ shape = 'text', width, heigh
         height: resolvedHeight,
         borderRadius,
         // A moving gradient sweeping across a flat base colour, not a
-        // pulsing opacity -- the base colour comes from --ai-bg-container,
-        // the sweep highlight from --ai-bg-surface, so the shimmer already
+        // pulsing opacity -- the base colour comes from --ai-color-surface-container,
+        // the sweep highlight from --ai-color-surface, so the shimmer already
         // matches whatever surface/container contrast the active theme
         // resolves, light or dark, with no colour of its own to override.
         background:
-          'linear-gradient(90deg, var(--ai-bg-container, #e5e7eb) 25%, var(--ai-bg-surface, #f3f4f6) 50%, var(--ai-bg-container, #e5e7eb) 75%)',
+          'linear-gradient(90deg, var(--ai-color-surface-container, #e5e7eb) 25%, var(--ai-color-surface, #f3f4f6) 50%, var(--ai-color-surface-container, #e5e7eb) 75%)',
         backgroundSize: '200% 100%',
         animation: 'ai-skeleton-shimmer 1.5s ease-in-out infinite',
       }}

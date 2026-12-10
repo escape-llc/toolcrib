@@ -40,15 +40,15 @@ function keyCapStyle(size: KbdSize): CSSProperties {
     boxSizing: 'border-box',
     minWidth: '1.6em',
     padding: '0.0625rem 0.375rem',
-    fontFamily: `var(--ai-font-family-mono, ${FONT_MONO_FALLBACK})`,
+    fontFamily: `var(--ai-font-mono, ${FONT_MONO_FALLBACK})`,
     fontSize: FONT_SIZE[size],
     lineHeight: 1.4,
     textAlign: 'center',
     whiteSpace: 'nowrap',
-    color: 'var(--ai-text-primary, #111827)',
-    background: 'var(--ai-bg-container, #f3f4f6)',
+    color: 'var(--ai-color-text, #111827)',
+    background: 'var(--ai-color-surface-container, #f3f4f6)',
     borderStyle: 'solid',
-    borderColor: 'var(--ai-border, #e5e7eb)',
+    borderColor: 'var(--ai-color-border, #e5e7eb)',
     borderWidth: 'thin thin var(--ai-kbd-border-bottom-width, 0.125rem)',
     borderRadius: 'var(--ai-radius-sm)',
   };
@@ -71,7 +71,7 @@ export const Kbd: React.FC<KbdProps> = /* @__PURE__ */ Object.assign(({ children
       <kbd {...props} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', font: 'inherit', ...vars }}>
         {keys.map((k, i) => (
           <React.Fragment key={`${k}-${i}`}>
-            {i > 0 && <span style={{ color: 'var(--ai-text-secondary, #6b7280)', fontSize: FONT_SIZE[size] }}>+</span>}
+            {i > 0 && <span style={{ color: 'var(--ai-color-text-muted, #6b7280)', fontSize: FONT_SIZE[size] }}>+</span>}
             <kbd style={keyCapStyle(size)}>{k}</kbd>
           </React.Fragment>
         ))}

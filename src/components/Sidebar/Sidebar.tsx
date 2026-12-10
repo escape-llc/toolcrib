@@ -128,7 +128,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           alignSelf: collapsed ? 'center' : 'flex-end',
           padding: '0.375rem',
           marginBottom: '0.5rem',
-          color: 'var(--ai-text-secondary, #6b7280)',
+          color: 'var(--ai-color-text-muted, #6b7280)',
           borderRadius: 'var(--ai-radius-sm)',
         }}
       >
@@ -174,7 +174,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   textDecoration: 'none',
                   fontSize: '0.875rem',
                   fontWeight: isActive ? 'var(--ai-font-weight-semibold, 600)' : 'var(--ai-font-weight-normal, 400)',
-                  // `--ai-subtheme-info-text`, not `--ai-color-primary` -- the
+                  // `--ai-color-info-text`, not `--ai-color-primary` -- the
                   // latter is the raw, non-contrast-checked hue (see
                   // colorVariant.ts's own comment on why identity colors'
                   // "soft" text is deliberately unverified) and paired with
@@ -183,8 +183,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   // WCAG-contrast-checked counterpart harmonies.ts already
                   // generates specifically to sit on `-info-bg`, the same
                   // pairing ThemeEditor.tsx already uses.
-                  color: isActive ? 'var(--ai-subtheme-info-text)' : 'var(--ai-text-primary, #111827)',
-                  background: isActive ? 'var(--ai-subtheme-info-bg, rgba(59, 130, 246, 0.1))' : 'transparent',
+                  color: isActive ? 'var(--ai-color-info-text)' : 'var(--ai-color-text, #111827)',
+                  background: isActive ? 'var(--ai-color-info-bg, rgba(59, 130, 246, 0.1))' : 'transparent',
                   cursor: item.disabled ? 'not-allowed' : 'pointer',
                   opacity: item.disabled ? 0.5 : 1,
                 }}

@@ -40,7 +40,7 @@ describe('Color Harmonies Engine', () => {
     const vars = paletteToCSSVariables(palette);
 
     expect(vars['--ai-color-primary']).toBeDefined();
-    expect(vars['--ai-subtheme-error']).toBeDefined();
+    expect(vars['--ai-color-error']).toBeDefined();
   });
 
   it('emits a fixed 8-slot chart categorical palette, independent of harmony mode', () => {
@@ -66,26 +66,26 @@ describe('Color Harmonies Engine', () => {
     expect(lightVars['--ai-chart-series-1']).not.toBe(darkVars['--ai-chart-series-1']);
   });
 
-  // Issue #353: --ai-scrollbar-thumb/--ai-scrollbar-track react to
+  // Issue #353: --ai-color-scrollbar-thumb/--ai-color-scrollbar-track react to
   // light/dark mode automatically, the same as every other palette-derived
   // variable -- no separate scrollbar-specific mode toggle needed.
-  it('derives --ai-scrollbar-thumb/--ai-scrollbar-track from the palette, reacting to light/dark mode', () => {
+  it('derives --ai-color-scrollbar-thumb/--ai-color-scrollbar-track from the palette, reacting to light/dark mode', () => {
     const lightPalette = generateHarmonyPalette({ ...baseParams, isDarkMode: false });
     const darkPalette = generateHarmonyPalette({ ...baseParams, isDarkMode: true });
     const lightVars = paletteToCSSVariables(lightPalette, 'md', 'md', 'md', false);
     const darkVars = paletteToCSSVariables(darkPalette, 'md', 'md', 'md', true);
 
-    expect(lightVars['--ai-scrollbar-thumb']).toBeDefined();
-    expect(lightVars['--ai-scrollbar-track']).toBeDefined();
+    expect(lightVars['--ai-color-scrollbar-thumb']).toBeDefined();
+    expect(lightVars['--ai-color-scrollbar-track']).toBeDefined();
     // Derived in CSS now (#1185), so compare what each variable paints, not its text.
     const paint = (vars: Record<string, string>, name: string) => paintCss(vars[name], vars);
-    expect(paint(lightVars, '--ai-scrollbar-thumb')).not.toEqual(paint(darkVars, '--ai-scrollbar-thumb'));
-    expect(paint(lightVars, '--ai-scrollbar-track')).not.toEqual(paint(darkVars, '--ai-scrollbar-track'));
+    expect(paint(lightVars, '--ai-color-scrollbar-thumb')).not.toEqual(paint(darkVars, '--ai-color-scrollbar-thumb'));
+    expect(paint(lightVars, '--ai-color-scrollbar-track')).not.toEqual(paint(darkVars, '--ai-color-scrollbar-track'));
     // The track reuses bgContainer directly -- not a separate computation
     // that could silently drift from it.
-    expect(lightVars['--ai-scrollbar-track']).toBe('var(--ai-bg-container)');
-    expect(darkVars['--ai-scrollbar-track']).toBe('var(--ai-bg-container)');
-    expect(paint(lightVars, '--ai-scrollbar-track')).toEqual(paint(lightVars, '--ai-bg-container'));
-    expect(paint(darkVars, '--ai-scrollbar-track')).toEqual(paint(darkVars, '--ai-bg-container'));
+    expect(lightVars['--ai-color-scrollbar-track']).toBe('var(--ai-color-surface-container)');
+    expect(darkVars['--ai-color-scrollbar-track']).toBe('var(--ai-color-surface-container)');
+    expect(paint(lightVars, '--ai-color-scrollbar-track')).toEqual(paint(lightVars, '--ai-color-surface-container'));
+    expect(paint(darkVars, '--ai-color-scrollbar-track')).toEqual(paint(darkVars, '--ai-color-surface-container'));
   });
 });

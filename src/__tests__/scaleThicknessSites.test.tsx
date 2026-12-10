@@ -24,7 +24,7 @@ describe('the interaction stylesheet writes the focus ring from thickness md', (
     expect(c).toContain(`outline-offset: ${T_MD};`);
   });
   it('the visible ring rule uses the same width expression', () => {
-    expect(css()).toContain(`outline: ${T_MD} solid var(--ai-focus-ring, #3b82f6);`);
+    expect(css()).toContain(`outline: ${T_MD} solid var(--ai-color-focus-ring, #3b82f6);`);
   });
   it('no provider-only ring variable is read, and no 0.125rem ring fallback remains', () => {
     const c = css();
@@ -59,7 +59,7 @@ describe('through the ThemeProvider: the variables reach :root and no ring width
     render(<ThemeProvider><div>x</div></ThemeProvider>);
     expect(rootVar('--ai-focus-ring-width')).toBe('');
     expect(rootVar('--ai-focus-ring-offset')).toBe('');
-    expect(rootVar('--ai-focus-ring')).not.toBe('');
+    expect(rootVar('--ai-color-focus-ring')).not.toBe('');
   });
   it('the underline Tab theme emits the md calc independent of activeBorderWidth', () => {
     render(<ThemeProvider initialSliceStates={{ tab: { variant: 'underline', activeBorderWidth: 'lg' } } as never}><div>x</div></ThemeProvider>);

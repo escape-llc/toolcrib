@@ -56,7 +56,7 @@ export function sliderTrackStyle(invalid: boolean, orientation: SliderOrientatio
     // Longhands only, and backgroundImage always set: a `background` shorthand
     // plus a sometimes-present `backgroundImage` makes React warn (and can
     // leave a stale image) when detents toggle on a live slider.
-    backgroundColor: 'var(--ai-border, #d1d5db)',
+    backgroundColor: 'var(--ai-color-border, #d1d5db)',
     backgroundImage: ticks ?? 'none',
     position: 'relative',
     flexGrow: 1,
@@ -87,7 +87,7 @@ export function sliderThumbStyle(disabled: boolean, orientation: SliderOrientati
     boxSizing: 'border-box',
     width: vertical ? 'var(--ai-slider-thumb-height)' : 'var(--ai-slider-thumb-width)',
     height: vertical ? 'var(--ai-slider-thumb-width)' : 'var(--ai-slider-thumb-height)',
-    background: vertical ? 'var(--ai-slider-thumb-face-vertical, var(--ai-bg-surface, #ffffff))' : 'var(--ai-slider-thumb-face, var(--ai-bg-surface, #ffffff))',
+    background: vertical ? 'var(--ai-slider-thumb-face-vertical, var(--ai-color-surface, #ffffff))' : 'var(--ai-slider-thumb-face, var(--ai-color-surface, #ffffff))',
     border: '0.125rem solid var(--ai-color-primary, #3b82f6)',
     borderRadius: 'var(--ai-slider-thumb-radius, 50%)',
     boxShadow: 'var(--ai-shadow-sm)',

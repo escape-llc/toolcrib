@@ -58,7 +58,7 @@ export const Fieldset: React.FC<FieldsetProps> = ({ legend, children, disabled, 
             marginBottom: '0.5rem',
             fontSize: '0.9375rem',
             fontWeight: 600,
-            color: isDisabled ? 'var(--ai-text-secondary, #4b5563)' : 'var(--ai-text-primary, #111827)',
+            color: isDisabled ? 'var(--ai-color-text-muted, #4b5563)' : 'var(--ai-color-text, #111827)',
           }}
         >
           {legend}

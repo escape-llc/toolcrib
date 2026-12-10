@@ -13,7 +13,7 @@ describe('Badge', () => {
   it('renders a neutral appearance with no subtheme', () => {
     render(<Badge>Neutral</Badge>);
     const badge = screen.getByText('Neutral');
-    expect(badge.style.background).toBe('var(--ai-bg-container, #f3f4f6)');
+    expect(badge.style.background).toBe('var(--ai-color-surface-container, #f3f4f6)');
   });
 
   it.each(['error', 'success', 'warning', 'info'] as const)(
@@ -21,8 +21,8 @@ describe('Badge', () => {
     subtheme => {
       render(<Badge subtheme={subtheme}>{subtheme}</Badge>);
       const badge = screen.getByText(subtheme);
-      expect(badge.style.background).toBe(`var(--ai-subtheme-${subtheme}-bg)`);
-      expect(badge.style.color).toBe(`var(--ai-subtheme-${subtheme}-text)`);
+      expect(badge.style.background).toBe(`var(--ai-color-${subtheme}-bg)`);
+      expect(badge.style.color).toBe(`var(--ai-color-${subtheme}-text)`);
     }
   );
 
@@ -48,21 +48,21 @@ describe('Badge', () => {
   it('subtheme wins over variant when both are set', () => {
     render(<Badge subtheme="success" variant="secondary">Both</Badge>);
     const badge = screen.getByText('Both');
-    expect(badge.style.background).toBe('var(--ai-subtheme-success-bg)');
+    expect(badge.style.background).toBe('var(--ai-color-success-bg)');
   });
 
   it('appearance="solid" fills the badge instead of the default soft tint', () => {
     render(<Badge subtheme="error" appearance="solid">Failed</Badge>);
     const badge = screen.getByText('Failed');
-    expect(badge.style.background).toBe('var(--ai-subtheme-error)');
-    expect(badge.style.color).toBe('var(--ai-subtheme-error-on-main)');
+    expect(badge.style.background).toBe('var(--ai-color-error)');
+    expect(badge.style.color).toBe('var(--ai-color-on-error)');
   });
 
   it('appearance="outline" renders a hollow badge — transparent background, colored border, readable-on-surface text', () => {
     render(<Badge subtheme="info" appearance="outline">Draft</Badge>);
     const badge = screen.getByText('Draft');
     expect(badge.style.backgroundColor).toBe('transparent');
-    expect(badge.style.border).toContain('var(--ai-subtheme-info)');
-    expect(badge.style.color).toBe('var(--ai-subtheme-info-text)');
+    expect(badge.style.border).toContain('var(--ai-color-info)');
+    expect(badge.style.color).toBe('var(--ai-color-info-text)');
   });
 });

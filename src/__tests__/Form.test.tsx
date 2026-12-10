@@ -925,7 +925,7 @@ describe('Form & Zod Validation Engine', () => {
 
     it('renders the lg size styling', () => {
       render(<Button size="lg">Large</Button>);
-      expect(screen.getByText('Large').style.fontSize).toBe('var(--ai-control-font-size-lg)');
+      expect(screen.getByText('Large').style.fontSize).toBe('var(--ai-font-size-control-lg)');
     });
 
     // #1057: `main` is tuned as a fill (3:1), so text on a neutral surface uses
@@ -933,9 +933,9 @@ describe('Form & Zod Validation Engine', () => {
     it.each(['error', 'success', 'warning', 'info'] as const)('paints outline and ghost text with the %s subtheme text role', (name) => {
       render(<><Button variant="outline" subtheme={name}>Outline</Button><Button variant="ghost" subtheme={name}>Ghost</Button></>);
       const outline = screen.getByText('Outline');
-      expect(outline.style.color).toBe(`var(--ai-subtheme-${name}-text)`);
-      expect(outline.style.border).toContain(`var(--ai-subtheme-${name})`);
-      expect(screen.getByText('Ghost').style.color).toBe(`var(--ai-subtheme-${name}-text)`);
+      expect(outline.style.color).toBe(`var(--ai-color-${name}-text)`);
+      expect(outline.style.border).toContain(`var(--ai-color-${name})`);
+      expect(screen.getByText('Ghost').style.color).toBe(`var(--ai-color-${name}-text)`);
     });
   });
 
@@ -1164,7 +1164,7 @@ describe('Form & Zod Validation Engine', () => {
       fireEvent.blur(input);
       fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
       await waitFor(() => expect(input.getAttribute('aria-invalid')).toBe('true'));
-      expect(input.closest('[data-ai-input-group]')!.getAttribute('style')).toContain('var(--ai-subtheme-error');
+      expect(input.closest('[data-ai-input-group]')!.getAttribute('style')).toContain('var(--ai-color-error');
     });
 
     it('has no axe violations with sections and a password toggle', async () => {
@@ -1348,8 +1348,8 @@ describe('font prop on Input and Textarea (issue #969)', () => {
         <Input aria-label="grouped" font="mono" leadingSection="$" />
       </>
     );
-    expect(screen.getByLabelText('plain').style.fontFamily).toContain('var(--ai-font-family-mono');
-    expect(screen.getByLabelText('grouped').style.fontFamily).toContain('var(--ai-font-family-mono');
+    expect(screen.getByLabelText('plain').style.fontFamily).toContain('var(--ai-font-mono');
+    expect(screen.getByLabelText('grouped').style.fontFamily).toContain('var(--ai-font-mono');
   });
 
   it('Input font="sans" (default) emits no fontFamily', () => {
@@ -1371,7 +1371,7 @@ describe('font prop on Input and Textarea (issue #969)', () => {
         <Textarea aria-label="sans" font="sans" />
       </>
     );
-    expect(screen.getByLabelText('mono').style.fontFamily).toContain('var(--ai-font-family-mono');
+    expect(screen.getByLabelText('mono').style.fontFamily).toContain('var(--ai-font-mono');
     expect(screen.getByLabelText('default').style.fontFamily).toBe('inherit');
     expect(screen.getByLabelText('sans').style.fontFamily).toBe('inherit');
   });

@@ -61,7 +61,7 @@ describe('ThemeProvider emits the surface tokens', () => {
       const vars = t.result.current.cssVariables;
       const hue = Number(need(vars, '--ai-hue-base'));
       for (const n of LEVELS) {
-        expect(paintCss(need(vars, `--ai-surface-${n}`), vars), `level ${n}`).toEqual(paintHSV(hue, BACKGROUNDS[surfaceContrast][mode][n]));
+        expect(paintCss(need(vars, `--ai-color-surface-${n}`), vars), `level ${n}`).toEqual(paintHSV(hue, BACKGROUNDS[surfaceContrast][mode][n]));
       }
       expect(contrastOf(t.result)).toBe(surfaceContrast);
       t.unmount();

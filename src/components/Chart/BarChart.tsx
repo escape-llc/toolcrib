@@ -108,7 +108,7 @@ export const BarChart: React.FC<BarChartProps> = ({
                 x2={innerWidth}
                 y1={valueScale(tick)}
                 y2={valueScale(tick)}
-                stroke="var(--ai-border)"
+                stroke="var(--ai-color-border)"
                 strokeWidth={1}
               />
             ))}
@@ -139,7 +139,7 @@ export const BarChart: React.FC<BarChartProps> = ({
                       radius={4}
                       top
                       fill={color}
-                      stroke={isHovered ? 'var(--ai-bg-surface)' : 'none'}
+                      stroke={isHovered ? 'var(--ai-color-surface)' : 'none'}
                       style={
                         isHovered
                           ? ({
@@ -169,16 +169,16 @@ export const BarChart: React.FC<BarChartProps> = ({
           <AxisBottom
             top={innerHeight}
             scale={categoryScale}
-            stroke="var(--ai-border)"
-            tickStroke="var(--ai-border)"
-            tickLabelProps={() => ({ fill: 'var(--ai-text-secondary)', fontSize: 11, textAnchor: 'middle' })}
+            stroke="var(--ai-color-border)"
+            tickStroke="var(--ai-color-border)"
+            tickLabelProps={() => ({ fill: 'var(--ai-color-text-muted)', fontSize: 11, textAnchor: 'middle' })}
           />
           <AxisLeft
             scale={valueScale}
             numTicks={5}
-            stroke="var(--ai-border)"
-            tickStroke="var(--ai-border)"
-            tickLabelProps={() => ({ fill: 'var(--ai-text-secondary)', fontSize: 11, textAnchor: 'end', dx: -4, dy: 4 })}
+            stroke="var(--ai-color-border)"
+            tickStroke="var(--ai-color-border)"
+            tickLabelProps={() => ({ fill: 'var(--ai-color-text-muted)', fontSize: 11, textAnchor: 'end', dx: -4, dy: 4 })}
           />
         </Group>
       </svg>

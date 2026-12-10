@@ -141,7 +141,7 @@ export const Rating: React.FC<RatingProps> = ({
           // content the way clip-path on a wrapping box is.
           const fillFraction = Math.max(0, Math.min(1, value - i));
           return (
-            <span key={i} style={{ ...iconStyle, position: 'relative', color: 'var(--ai-border, #d1d5db)' }}>
+            <span key={i} style={{ ...iconStyle, position: 'relative', color: 'var(--ai-color-border, #d1d5db)' }}>
               <span aria-hidden="true">{icon ?? DEFAULT_ICON}</span>
               {fillFraction > 0 && (
                 <span
@@ -193,7 +193,7 @@ export const Rating: React.FC<RatingProps> = ({
               ...iconStyle,
               cursor: disabled ? 'not-allowed' : 'pointer',
               opacity: disabled ? 0.5 : 1,
-              color: isFilled ? 'var(--ai-color-primary, #3b82f6)' : isError ? INVALID_COLOR : 'var(--ai-border, #d1d5db)',
+              color: isFilled ? 'var(--ai-color-primary, #3b82f6)' : isError ? INVALID_COLOR : 'var(--ai-color-border, #d1d5db)',
               // No inline transition -- .ai-focus-ring's own shared rule
               // (interactionStyles.ts) already covers color and is
               // !important, so this (like the `all: 'unset'` above) would

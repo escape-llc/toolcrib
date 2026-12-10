@@ -8,7 +8,7 @@ export const MODES = ['light', 'dark'] as const;
 export type Mode = (typeof MODES)[number];
 export const LEVELS = [0, 1, 2, 3] as const;
 
-export const SURFACE_NAMES = LEVELS.flatMap((n) => [`--ai-surface-${n}`, `--ai-surface-${n}-text`, `--ai-surface-${n}-text-muted`]);
+export const SURFACE_NAMES = LEVELS.flatMap((n) => [`--ai-color-surface-${n}`, `--ai-color-on-surface-${n}`, `--ai-color-on-surface-${n}-muted`]);
 
 type SV = readonly [number, number];
 /** The contract's table: HSV saturation/value for levels 0, 1, 2, 3. */
@@ -18,7 +18,7 @@ export const BACKGROUNDS: Record<Contrast, Record<Mode, readonly SV[]>> = {
   lg: { light: [[4, 99], [8, 93], [12, 87], [16, 81]], dark: [[25, 6], [22, 13], [20, 20], [18, 27]] },
 };
 
-/** The contract's starting tones: `--ai-text-primary`'s and `--ai-text-secondary`'s. */
+/** The contract's starting tones: `--ai-color-text`'s and `--ai-color-text-muted`'s. */
 export const PRIMARY_TONE: Record<Mode, SV> = { light: [20, 12], dark: [4, 96] };
 export const MUTED_TONE: Record<Mode, SV> = { light: [15, 45], dark: [10, 72] };
 

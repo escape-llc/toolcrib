@@ -12,17 +12,17 @@ describe('Typography Theme Slice Engine', () => {
   it('generates the system font stack and px font size by default', () => {
     const vars = getTypographyVariables({ fontFamily: 'system', monoFamily: 'system', masterFontSize: 16, baseLineHeight: 1.5 });
 
-    expect(vars['--ai-font-family']).toBe('Inter, system-ui, Avenir, Helvetica, Arial, sans-serif');
-    expect(vars['--ai-master-font-size']).toBe('16px');
+    expect(vars['--ai-font-sans']).toBe('Inter, system-ui, Avenir, Helvetica, Arial, sans-serif');
+    expect(vars['--ai-font-size-base']).toBe('16px');
   });
 
   it('switches to the serif and monospace stacks', () => {
-    expect(getTypographyVariables({ fontFamily: 'serif', monoFamily: 'system', masterFontSize: 16, baseLineHeight: 1.5 })['--ai-font-family']).toContain('Georgia');
-    expect(getTypographyVariables({ fontFamily: 'monospace', monoFamily: 'system', masterFontSize: 16, baseLineHeight: 1.5 })['--ai-font-family']).toContain('Consolas');
+    expect(getTypographyVariables({ fontFamily: 'serif', monoFamily: 'system', masterFontSize: 16, baseLineHeight: 1.5 })['--ai-font-sans']).toContain('Georgia');
+    expect(getTypographyVariables({ fontFamily: 'monospace', monoFamily: 'system', masterFontSize: 16, baseLineHeight: 1.5 })['--ai-font-sans']).toContain('Consolas');
   });
 
-  it('scales --ai-master-font-size with the raw px number', () => {
-    expect(getTypographyVariables({ fontFamily: 'system', monoFamily: 'system', masterFontSize: 20, baseLineHeight: 1.5 })['--ai-master-font-size']).toBe('20px');
+  it('scales --ai-font-size-base with the raw px number', () => {
+    expect(getTypographyVariables({ fontFamily: 'system', monoFamily: 'system', masterFontSize: 20, baseLineHeight: 1.5 })['--ai-font-size-base']).toBe('20px');
   });
 
   it('emits --ai-line-height as the raw unitless multiplier, controlling body-text density', () => {
@@ -42,21 +42,21 @@ describe('Typography Theme Slice Engine', () => {
     expect(TypographyThemeSlice.fieldVars?.baseLineHeight).toEqual(['--ai-line-height']);
   });
 
-  it('derives --ai-control-font-size-sm/md/lg as ratios of masterFontSize (75%/87.5%/100%), so every sized control rescales with the one slider', () => {
+  it('derives --ai-font-size-control-sm/md/lg as ratios of masterFontSize (75%/87.5%/100%), so every sized control rescales with the one slider', () => {
     const vars = getTypographyVariables({ fontFamily: 'system', monoFamily: 'system', masterFontSize: 16, baseLineHeight: 1.5 });
-    expect(vars['--ai-control-font-size-sm']).toBe('12px');
-    expect(vars['--ai-control-font-size-md']).toBe('14px');
-    expect(vars['--ai-control-font-size-lg']).toBe('16px');
+    expect(vars['--ai-font-size-control-sm']).toBe('12px');
+    expect(vars['--ai-font-size-control-md']).toBe('14px');
+    expect(vars['--ai-font-size-control-lg']).toBe('16px');
 
     const scaled = getTypographyVariables({ fontFamily: 'system', monoFamily: 'system', masterFontSize: 20, baseLineHeight: 1.5 });
-    expect(scaled['--ai-control-font-size-sm']).toBe('15px');
-    expect(scaled['--ai-control-font-size-md']).toBe('17.5px');
-    expect(scaled['--ai-control-font-size-lg']).toBe('20px');
+    expect(scaled['--ai-font-size-control-sm']).toBe('15px');
+    expect(scaled['--ai-font-size-control-md']).toBe('17.5px');
+    expect(scaled['--ai-font-size-control-lg']).toBe('20px');
   });
 
-  it('emits --ai-font-family-mono for each monoFamily preset, led by the preset font and ending in monospace', () => {
+  it('emits --ai-font-mono for each monoFamily preset, led by the preset font and ending in monospace', () => {
     const mono = (monoFamily: MonoFamilyPreset) =>
-      getTypographyVariables({ ...defaultTypographyState, monoFamily })['--ai-font-family-mono'];
+      getTypographyVariables({ ...defaultTypographyState, monoFamily })['--ai-font-mono'];
     expect(mono('system')).toBe(FONT_MONO_FALLBACK);
     expect(mono('system').startsWith('ui-monospace')).toBe(true);
     expect(mono('cascadia').startsWith('"Cascadia Code"')).toBe(true);
@@ -66,26 +66,26 @@ describe('Typography Theme Slice Engine', () => {
   });
 
   it('the legacy monospace fontFamily preset reuses the same mono stack', () => {
-    expect(getTypographyVariables({ ...defaultTypographyState, fontFamily: 'monospace' })['--ai-font-family']).toBe(FONT_MONO_FALLBACK);
+    expect(getTypographyVariables({ ...defaultTypographyState, fontFamily: 'monospace' })['--ai-font-sans']).toBe(FONT_MONO_FALLBACK);
   });
 
   it('falls back to the default mono stack when persisted state predates monoFamily', () => {
     const { monoFamily: _omit, ...legacy } = defaultTypographyState;
     const vars = getTypographyVariables(legacy as TypographySliceState);
-    expect(vars['--ai-font-family-mono']).toBe(FONT_MONO_FALLBACK);
+    expect(vars['--ai-font-mono']).toBe(FONT_MONO_FALLBACK);
   });
 
-  it('lists --ai-font-family-mono under monoFamily in fieldVars', () => {
+  it('lists --ai-font-mono under monoFamily in fieldVars', () => {
     expect(TypographyThemeSlice.defaultState.monoFamily).toBe('system');
-    expect(TypographyThemeSlice.fieldVars?.monoFamily).toEqual(['--ai-font-family-mono']);
+    expect(TypographyThemeSlice.fieldVars?.monoFamily).toEqual(['--ai-font-mono']);
   });
 
-  it('lists all three control-font-size variables under masterFontSize in fieldVars, alongside --ai-master-font-size itself', () => {
+  it('lists all three control-font-size variables under masterFontSize in fieldVars, alongside --ai-font-size-base itself', () => {
     expect(TypographyThemeSlice.fieldVars?.masterFontSize).toEqual([
-      '--ai-master-font-size',
-      '--ai-control-font-size-sm',
-      '--ai-control-font-size-md',
-      '--ai-control-font-size-lg',
+      '--ai-font-size-base',
+      '--ai-font-size-control-sm',
+      '--ai-font-size-control-md',
+      '--ai-font-size-control-lg',
       '--ai-font-size-xs',
       '--ai-font-size-sm',
       '--ai-font-size-md',

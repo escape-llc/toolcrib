@@ -65,7 +65,7 @@ export const Avatar: React.FC<AvatarProps> = ({
       height: SIZE_DIAMETER[size],
       borderRadius: 'var(--ai-avatar-radius, 50%)',
       overflow: 'hidden',
-      background: 'var(--ai-bg-container, #f3f4f6)',
+      background: 'var(--ai-color-surface-container, #f3f4f6)',
       flexShrink: 0,
       userSelect: 'none',
       ...avatarVars,
@@ -86,8 +86,8 @@ export const Avatar: React.FC<AvatarProps> = ({
         height: '100%',
         fontSize: SIZE_FONT[size],
         fontWeight: 'var(--ai-font-weight-bold, 700)',
-        color: 'var(--ai-text-secondary, #6b7280)',
-        background: 'var(--ai-bg-container, #f3f4f6)',
+        color: 'var(--ai-color-text-muted, #6b7280)',
+        background: 'var(--ai-color-surface-container, #f3f4f6)',
       }}
     >
       {fallback}

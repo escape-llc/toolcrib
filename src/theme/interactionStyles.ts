@@ -20,7 +20,7 @@ const RING = resolveSize('thickness', 'md');
  * - `:hover` — a live `color-mix()` background tint (see this file's
  *   previous incarnation as hoverStyles.ts). Never computed in JS.
  * - `:focus-visible` — a visible ring using the already-generated
- *   `--ai-focus-ring` palette colour. Before this, every interactive
+ *   `--ai-color-focus-ring` palette colour. Before this, every interactive
  *   component in the toolkit set `outline: 'none'` unconditionally with
  *   nothing to replace it — a real keyboard-accessibility gap (WCAG 2.4.7),
  *   not just a missing nicety: a keyboard user tabbing to a `<Button>` saw
@@ -31,7 +31,7 @@ const RING = resolveSize('thickness', 'md');
  *   `outline-style` to be permanently `solid` rather than toggling with
  *   `:focus-visible` itself.
  * - `:active` — a brief press-down feel using the animation slice's own
- *   `--ai-active-transform` token (already computed by animation.ts, was
+ *   `--ai-transform-active` token (already computed by animation.ts, was
  *   sitting unused until now), so it automatically respects the same
  *   Motion/Physics preset and `reducedMotion` setting as everything else.
  *
@@ -101,7 +101,7 @@ const RING = resolveSize('thickness', 'md');
  * corner-squaring shape morph, `:active`'s press-scale below), not general
  * ambient color theming, so they stay present even if a consumer trims the
  * ambient token down for unrelated reasons. One shared duration
- * (`--ai-transition-duration-normal`) for the whole list, not a
+ * (`--ai-duration-normal`) for the whole list, not a
  * per-property split — CSS's own transition-property/-duration positional
  * alignment only works cleanly for statically-known-length lists, and
  * `--ai-theme-transition-properties` resolves to a variable-length list at
@@ -143,7 +143,7 @@ export function injectInteractionStyles(targetDocument?: Document, nonce?: strin
        there's nothing rendered to fade from. Keeping outline-style
        constantly 'solid' and only transitioning its colour is the
        standard fix. Reuses the animation slice's own
-       --ai-transition-duration-normal/--ai-transition-easing -- NOT
+       --ai-duration-normal/--ai-easing -- NOT
        -duration-fast, and confirmed why the hard way: sampled the real
        fade curve live at the fast tier's default 120ms and it had already
        fully interpolated to the ring colour by ~121ms, yet was reported as
@@ -162,14 +162,14 @@ export function injectInteractionStyles(targetDocument?: Document, nonce?: strin
       outline: ${RING} solid transparent !important;
       outline-offset: ${RING};
       transition-property: var(--ai-theme-transition-properties, background-color, color, border-color, box-shadow, fill, stroke, outline-color, text-decoration-color), border-radius, transform !important;
-      transition-duration: var(--ai-transition-duration-normal, 0.2s) !important;
-      transition-timing-function: var(--ai-transition-easing, ease) !important;
+      transition-duration: var(--ai-duration-normal, 0.2s) !important;
+      transition-timing-function: var(--ai-easing, ease) !important;
     }
     .ai-btn:focus-visible,
     .ai-tab-trigger:focus-visible,
     .ai-focus-ring:focus-visible,
     .ai-focus-ring:has(:focus-visible) {
-      outline-color: var(--ai-focus-ring, #3b82f6) !important;
+      outline-color: var(--ai-color-focus-ring, #3b82f6) !important;
     }
 
     /* .ai-date-segment — React Aria's DateSegment drops any \`style\` prop (it
@@ -179,11 +179,11 @@ export function injectInteractionStyles(targetDocument?: Document, nonce?: strin
     .ai-date-segment {
       padding: 0 0.0625rem;
       text-align: end;
-      color: var(--ai-text-primary, #111827);
+      color: var(--ai-color-text, #111827);
       outline: none;
     }
     .ai-date-segment[data-placeholder] {
-      color: var(--ai-text-secondary, #6b7280);
+      color: var(--ai-color-text-muted, #6b7280);
     }
     /* Separators ("/", ":") stay tight; the padding is room for an editable
        segment's focus ring. */
@@ -191,7 +191,7 @@ export function injectInteractionStyles(targetDocument?: Document, nonce?: strin
       padding: 0;
     }
     .ai-date-segment[data-focused] {
-      outline: ${RING} solid var(--ai-focus-ring, #3b82f6);
+      outline: ${RING} solid var(--ai-color-focus-ring, #3b82f6);
       outline-offset: 0.0625rem;
       border-radius: var(--ai-radius-sm);
     }
@@ -202,10 +202,10 @@ export function injectInteractionStyles(targetDocument?: Document, nonce?: strin
        transition-property list (issue #411), so the press-scale this sets
        actually animates instead of snapping. */
     .ai-btn:active:not(:disabled):not([aria-disabled="true"]) {
-      transform: var(--ai-active-transform, scale(0.98));
+      transform: var(--ai-transform-active, scale(0.98));
     }
     .ai-tab-trigger:active:not(:disabled) {
-      transform: var(--ai-active-transform, scale(0.98));
+      transform: var(--ai-transform-active, scale(0.98));
     }
 
     /* .ai-menu-item — none of DropdownMenu.Item/ContextMenu.Item/Select.Item

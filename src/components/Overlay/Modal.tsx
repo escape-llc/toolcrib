@@ -31,7 +31,7 @@ import { injectGlobalStyle } from '../../theme/injectGlobalStyle';
 // individual `scale` property, not `transform`, so it composes with the
 // enter/exit keyframes and any transform the popup gets later.
 const NESTED_RECEDE_CSS = `
-.ai-modal-content { transition: scale var(--ai-transition-duration-normal, 220ms) var(--ai-transition-easing, ease); }
+.ai-modal-content { transition: scale var(--ai-duration-normal, 220ms) var(--ai-easing, ease); }
 .ai-modal-content[data-nested-dialog-open] { scale: calc(1 - var(--ai-modal-nested-scale-step) * var(--nested-dialogs, 1)); }
 `;
 
@@ -195,9 +195,9 @@ const ModalRoot: React.FC<ModalProps> = ({
               data-ai-testid="modal-container"
               className="ai-focus-ring ai-modal-content"
               style={{
-                background: 'var(--ai-bg-surface, #ffffff)',
+                background: 'var(--ai-color-surface, #ffffff)',
                 borderRadius: 'var(--ai-radius-lg)',
-                border: 'thin solid var(--ai-border, #e5e7eb)',
+                border: 'thin solid var(--ai-color-border, #e5e7eb)',
                 boxShadow: 'var(--ai-shadow-lg)',
                 width,
                 height,
@@ -230,10 +230,10 @@ const ModalHeader: React.FC<ModalSectionProps> = ({ children, ...rest }) => (
     {...pickDataAttributes(rest)}
     style={{
       padding: 'var(--ai-padding-xl)',
-      borderBottom: 'thin solid var(--ai-border, #e5e7eb)',
+      borderBottom: 'thin solid var(--ai-color-border, #e5e7eb)',
       fontWeight: 'var(--ai-font-weight-bold, 700)',
       fontSize: '1.25rem',
-      color: 'var(--ai-text-primary, #111827)',
+      color: 'var(--ai-color-text, #111827)',
     }}
   >
     {children}
@@ -246,7 +246,7 @@ const ModalBody: React.FC<ModalSectionProps> = ({ children, ...rest }) => (
     style={{
       padding: 'var(--ai-padding-xl)',
       overflowY: 'auto',
-      color: 'var(--ai-text-primary, #111827)',
+      color: 'var(--ai-color-text, #111827)',
       fontSize: '0.875rem',
       flex: 1,
       minHeight: 0,
@@ -261,8 +261,8 @@ const ModalFooter: React.FC<ModalSectionProps> = ({ children, ...rest }) => (
     {...pickDataAttributes(rest)}
     style={{
       padding: 'var(--ai-padding-xl)',
-      borderTop: 'thin solid var(--ai-border, #e5e7eb)',
-      background: 'var(--ai-bg-container, #f9fafb)',
+      borderTop: 'thin solid var(--ai-color-border, #e5e7eb)',
+      background: 'var(--ai-color-surface-container, #f9fafb)',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'space-between',

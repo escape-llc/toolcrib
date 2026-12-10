@@ -232,7 +232,7 @@ export function useRowSetCrossFade(tableRef: RefObject<HTMLTableElement | null>,
       // 0-2 for exactly this "local stacking order, not a real
       // z-index" shape (see its own README entry).
       zIndex: '1',
-      transition: 'opacity var(--ai-transition-duration-normal, 0.2s) var(--ai-transition-easing, ease)',
+      transition: 'opacity var(--ai-duration-normal, 0.2s) var(--ai-easing, ease)',
     });
 
     parent.insertBefore(snapshot, table.nextSibling);
@@ -262,7 +262,7 @@ export function useRowSetCrossFade(tableRef: RefObject<HTMLTableElement | null>,
     // snapshot's own parent unmounting mid-fade because of a totally
     // different prop change landing in the same window, e.g.) --
     // 2000ms is long enough to never race a real, even consumer-
-    // customized `--ai-transition-duration-normal`.
+    // customized `--ai-duration-normal`.
     const backupTimer = setTimeout(remove, 2000);
 
     // Forces the browser to register the snapshot's starting (opacity:1)
@@ -298,7 +298,7 @@ function stripIds(root: HTMLElement): void {
  * Reads back the theme's OWN already-resolved reduced-motion decision
  * from the live CSS variable, rather than re-deriving it separately in
  * JS (checking the `reducedMotion` slice's 'auto'/'always' values and
- * `matchMedia` independently) -- `--ai-transition-duration-normal`
+ * `matchMedia` independently) -- `--ai-duration-normal`
  * already collapses to `0s` under `reducedMotion: 'always'`/
  * `preset: 'none'` (`animation.tsx`'s own `getAnimationVariables`), so
  * this is the single source of truth every other themed transition in
@@ -320,7 +320,7 @@ function stripIds(root: HTMLElement): void {
  * turning single-match `getByText` queries into multi-match failures.
  */
 function isMotionReduced(el: HTMLElement): boolean {
-  const duration = getComputedStyle(el).getPropertyValue('--ai-transition-duration-normal').trim();
+  const duration = getComputedStyle(el).getPropertyValue('--ai-duration-normal').trim();
   if (duration === '') return true;
   const numeric = parseFloat(duration);
   return Number.isNaN(numeric) ? true : numeric === 0;

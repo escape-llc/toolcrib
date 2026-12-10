@@ -297,7 +297,7 @@ function StatusEditEditor(_context: CellContext<DemoUser>) {
           lineHeight: '0.875rem',
           height: '0.875rem',
           marginTop: '0.125rem',
-          color: error ? 'var(--ai-subtheme-error, #ef4444)' : 'transparent',
+          color: error ? 'var(--ai-color-error, #ef4444)' : 'transparent',
           overflow: 'hidden',
           whiteSpace: 'nowrap',
           textOverflow: 'ellipsis',
@@ -588,7 +588,7 @@ const LiveIframe: React.FC<{ title: string; height: string; children: ReactNode 
         style={{
           width: '100%',
           height,
-          border: '0.0625rem solid var(--ai-border, #e5e7eb)',
+          border: '0.0625rem solid var(--ai-color-border, #e5e7eb)',
           borderRadius: 'var(--ai-radius-md, 0.375rem)',
           display: 'block',
         }}
@@ -750,13 +750,13 @@ const WIREFRAMES: WireframeDef[] = [
                 ]}
               />
               <TabStrip.Panel groupId="live-ide-tabs" value="app">
-                <div style={{ padding: '0.625rem', fontFamily: 'var(--ai-font-family-mono)', fontSize: '0.6875rem', color: 'var(--ai-text-secondary)', lineHeight: 1.8 }}>
+                <div style={{ padding: '0.625rem', fontFamily: 'var(--ai-font-mono)', fontSize: '0.6875rem', color: 'var(--ai-color-text-muted)', lineHeight: 1.8 }}>
                   <div>import React from 'react';</div>
                   <div>export const App = () =&gt; ...</div>
                 </div>
               </TabStrip.Panel>
               <TabStrip.Panel groupId="live-ide-tabs" value="index">
-                <div style={{ padding: '0.625rem', fontFamily: 'var(--ai-font-family-mono)', fontSize: '0.6875rem', color: 'var(--ai-text-secondary)' }}>
+                <div style={{ padding: '0.625rem', fontFamily: 'var(--ai-font-mono)', fontSize: '0.6875rem', color: 'var(--ai-color-text-muted)' }}>
                   <div>export * from './App';</div>
                 </div>
               </TabStrip.Panel>
@@ -775,7 +775,7 @@ const WIREFRAMES: WireframeDef[] = [
         <Splitter.Panel>
           <div style={{ padding: '0.625rem' }}>
             <Text weight="bold" size="xs">Explorer</Text>
-            <div style={{ fontSize: '0.6875rem', color: 'var(--ai-text-secondary)', lineHeight: 1.9 }}>
+            <div style={{ fontSize: '0.6875rem', color: 'var(--ai-color-text-muted)', lineHeight: 1.9 }}>
               📁 src<br />&nbsp;&nbsp;📄 App.tsx<br />&nbsp;&nbsp;📄 index.ts
             </div>
           </div>
@@ -791,9 +791,9 @@ const WIREFRAMES: WireframeDef[] = [
         <Splitter.Panel>
           <TabStrip id="live-diff-left" defaultActiveId="v1" items={[{ id: 'v1', label: 'v1 — App.tsx' }]} />
           <TabStrip.Panel groupId="live-diff-left" value="v1">
-            <div style={{ padding: '0.625rem', fontFamily: 'var(--ai-font-family-mono)', fontSize: '0.6875rem' }}>
+            <div style={{ padding: '0.625rem', fontFamily: 'var(--ai-font-mono)', fontSize: '0.6875rem' }}>
               <Text tone="secondary">import React from 'react';</Text>
-              <div style={{ background: 'var(--ai-subtheme-error-bg)' }}>const OLD = true;</div>
+              <div style={{ background: 'var(--ai-color-error-bg)' }}>const OLD = true;</div>
               <Text tone="secondary">export const App = () =&gt; ...</Text>
             </div>
           </TabStrip.Panel>
@@ -801,9 +801,9 @@ const WIREFRAMES: WireframeDef[] = [
         <Splitter.Panel>
           <TabStrip id="live-diff-right" defaultActiveId="v2" items={[{ id: 'v2', label: 'v2 — App.tsx' }]} />
           <TabStrip.Panel groupId="live-diff-right" value="v2">
-            <div style={{ padding: '0.625rem', fontFamily: 'var(--ai-font-family-mono)', fontSize: '0.6875rem' }}>
+            <div style={{ padding: '0.625rem', fontFamily: 'var(--ai-font-mono)', fontSize: '0.6875rem' }}>
               <Text tone="secondary">import React from 'react';</Text>
-              <div style={{ background: 'var(--ai-subtheme-success-bg)' }}>const NEW = true;</div>
+              <div style={{ background: 'var(--ai-color-success-bg)' }}>const NEW = true;</div>
               <Text tone="secondary">export const App = () =&gt; ...</Text>
             </div>
           </TabStrip.Panel>
@@ -1232,7 +1232,7 @@ export const App: React.FC = () => {
         <Text size="xs" weight="semibold" tone="secondary">Accessible Name for a Decorative Icon (`&lt;AccessibleIcon&gt;`)</Text>
         <HStack gap="sm" align="center">
           <AccessibleIcon label="Verified account">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ai-subtheme-success, #10b981)" strokeWidth="2.5" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ai-color-success, #10b981)" strokeWidth="2.5" aria-hidden="true">
               <path d="M20 6 9 17l-5-5" />
             </svg>
           </AccessibleIcon>
@@ -1248,7 +1248,7 @@ export const App: React.FC = () => {
         <Text size="xs" weight="semibold" tone="secondary">Fixed Width-to-Height Ratio (`&lt;AspectRatio&gt;`)</Text>
         <div style={{ maxWidth: '12rem' }}>
           <AspectRatio ratio={16 / 9}>
-            <div style={{ width: '100%', height: '100%', borderRadius: 'var(--ai-radius-md)', background: 'var(--ai-color-primary, #3b82f6)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--ai-color-primary-text, #fff)', fontSize: '0.75rem' }}>
+            <div style={{ width: '100%', height: '100%', borderRadius: 'var(--ai-radius-md)', background: 'var(--ai-color-primary, #3b82f6)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--ai-color-on-primary, #fff)', fontSize: '0.75rem' }}>
               16:9
             </div>
           </AspectRatio>
@@ -1334,16 +1334,16 @@ export const App: React.FC = () => {
       <VStack gap="md">
         <Text>Responsive grid containers that consume <code>--ai-margin-gap</code> spacing without pixel calculations.</Text>
         <Grid columns={2} gap="md">
-          <div style={{ background: 'var(--ai-bg-container)', padding: '1rem', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontWeight: 'var(--ai-font-weight-semibold)' }}>
+          <div style={{ background: 'var(--ai-color-surface-container)', padding: '1rem', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontWeight: 'var(--ai-font-weight-semibold)' }}>
             Grid Column 1
           </div>
-          <div style={{ background: 'var(--ai-bg-container)', padding: '1rem', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontWeight: 'var(--ai-font-weight-semibold)' }}>
+          <div style={{ background: 'var(--ai-color-surface-container)', padding: '1rem', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontWeight: 'var(--ai-font-weight-semibold)' }}>
             Grid Column 2
           </div>
-          <div style={{ background: 'var(--ai-bg-container)', padding: '1rem', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontWeight: 'var(--ai-font-weight-semibold)' }}>
+          <div style={{ background: 'var(--ai-color-surface-container)', padding: '1rem', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontWeight: 'var(--ai-font-weight-semibold)' }}>
             Grid Column 3
           </div>
-          <div style={{ background: 'var(--ai-bg-container)', padding: '1rem', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontWeight: 'var(--ai-font-weight-semibold)' }}>
+          <div style={{ background: 'var(--ai-color-surface-container)', padding: '1rem', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontWeight: 'var(--ai-font-weight-semibold)' }}>
             Grid Column 4
           </div>
         </Grid>
@@ -1355,7 +1355,7 @@ export const App: React.FC = () => {
       <>
         <VStack gap="md">
           <Text>Toolbars with explicit <code>Left</code>, <code>Center</code>, and <code>Right</code> slots prevent AI from writing ad-hoc flex styles.</Text>
-          <div style={{ background: 'var(--ai-bg-container)', padding: '0.75rem 1rem', borderRadius: 'var(--ai-radius-md)' }}>
+          <div style={{ background: 'var(--ai-color-surface-container)', padding: '0.75rem 1rem', borderRadius: 'var(--ai-radius-md)' }}>
             <Toolbar>
               <Toolbar.Left>
                 <strong>Toolbar Title Left</strong>
@@ -1460,7 +1460,7 @@ export const App: React.FC = () => {
       <VStack gap="sm">
         <Text size="xs" weight="semibold" tone="secondary">Screen-Reader-Only Text (`&lt;VisuallyHidden&gt;`)</Text>
         <HStack gap="sm" align="center">
-          <span aria-hidden="true" style={{ width: '0.5rem', height: '0.5rem', borderRadius: '50%', background: 'var(--ai-subtheme-error, #ef4444)', display: 'inline-block' }} />
+          <span aria-hidden="true" style={{ width: '0.5rem', height: '0.5rem', borderRadius: '50%', background: 'var(--ai-color-error, #ef4444)', display: 'inline-block' }} />
           <Text as="span" size="sm">3</Text>
           <VisuallyHidden>3 unread notifications</VisuallyHidden>
         </HStack>
@@ -1476,11 +1476,11 @@ export const App: React.FC = () => {
             plain wrapper divs, not VStack/HStack — they're
             pure layout primitives with no styled-box
             concept of their own. */}
-        <div style={{ background: 'var(--ai-bg-container)', padding: '1rem', borderRadius: 'var(--ai-radius-md)' }}>
+        <div style={{ background: 'var(--ai-color-surface-container)', padding: '1rem', borderRadius: 'var(--ai-radius-md)' }}>
           <VStack gap="md">
-            <div style={{ background: 'var(--ai-bg-surface)', padding: '0.75rem', borderRadius: 'var(--ai-radius-sm)', fontWeight: 'var(--ai-font-weight-semibold)' }}>VStack Item 1</div>
-            <div style={{ background: 'var(--ai-bg-surface)', padding: '0.75rem', borderRadius: 'var(--ai-radius-sm)', fontWeight: 'var(--ai-font-weight-semibold)' }}>VStack Item 2</div>
-            <div style={{ background: 'var(--ai-bg-surface)', padding: '0.75rem', borderRadius: 'var(--ai-radius-sm)' }}>
+            <div style={{ background: 'var(--ai-color-surface)', padding: '0.75rem', borderRadius: 'var(--ai-radius-sm)', fontWeight: 'var(--ai-font-weight-semibold)' }}>VStack Item 1</div>
+            <div style={{ background: 'var(--ai-color-surface)', padding: '0.75rem', borderRadius: 'var(--ai-radius-sm)', fontWeight: 'var(--ai-font-weight-semibold)' }}>VStack Item 2</div>
+            <div style={{ background: 'var(--ai-color-surface)', padding: '0.75rem', borderRadius: 'var(--ai-radius-sm)' }}>
               <HStack justify="between">
                 <Text as="span" weight="semibold">HStack Left Item</Text>
                 <Button size="sm" variant="primary">HStack Right Action</Button>
@@ -1538,7 +1538,7 @@ export const App: React.FC = () => {
               <Text>
                 When <code>layout="auto"</code> is passed to <code>&lt;Card&gt;</code> and <code>&lt;Card.Content&gt;</code>, the card automatically fills 100% of its parent bounding box and configures flex box layout for child elements.
               </Text>
-              <div style={{ flex: 1, background: 'var(--ai-bg-container)', borderRadius: 'var(--ai-radius-md)', padding: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--ai-text-secondary)', fontWeight: 'var(--ai-font-weight-semibold)' }}>
+              <div style={{ flex: 1, background: 'var(--ai-color-surface-container)', borderRadius: 'var(--ai-radius-md)', padding: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--ai-color-text-muted)', fontWeight: 'var(--ai-font-weight-semibold)' }}>
                 Auto-Filling Bounding Box Area
               </div>
             </VStack>
@@ -1586,14 +1586,14 @@ export const App: React.FC = () => {
             Each row below is wrapped in its own <code>&lt;DeferredContent&gt;</code> — scroll the list and the browser skips layout/paint for rows currently off-screen, resuming automatically as they scroll into view. Best for long lists/grids of many content-sized (not flex-fill) repeated items.
           </Text>
           {/* tabIndex -- rows are plain text, no focusable descendant of their own (axe: scrollable-region-focusable). */}
-          <div tabIndex={0} style={{ height: '11.25rem', overflowY: 'auto', border: '0.0625rem solid var(--ai-border, #e5e7eb)', borderRadius: 'var(--ai-radius-md)' }}>
+          <div tabIndex={0} style={{ height: '11.25rem', overflowY: 'auto', border: '0.0625rem solid var(--ai-color-border, #e5e7eb)', borderRadius: 'var(--ai-radius-md)' }}>
             {Array.from({ length: 40 }, (_, i) => (
               <DeferredContent key={i} estimatedHeight={44}>
                 <div
                   style={{
                     padding: '0.625rem 0.875rem',
-                    borderBottom: '0.0625rem solid var(--ai-border, #f3f4f6)',
-                    background: i % 2 === 0 ? 'transparent' : 'var(--ai-bg-container)',
+                    borderBottom: '0.0625rem solid var(--ai-color-border, #f3f4f6)',
+                    background: i % 2 === 0 ? 'transparent' : 'var(--ai-color-surface-container)',
                     fontSize: '0.8125rem',
                   }}
                 >
@@ -1611,7 +1611,7 @@ export const App: React.FC = () => {
         <ScrollArea maxHeight="8rem" overrides={{ thumbWidth: 'lg' }}>
           <VStack gap="xs">
             {Array.from({ length: 20 }, (_, i) => (
-              <div key={i} style={{ padding: '0.375rem 0.625rem', fontSize: '0.8125rem', borderBottom: '0.0625rem solid var(--ai-border, #f3f4f6)' }}>
+              <div key={i} style={{ padding: '0.375rem 0.625rem', fontSize: '0.8125rem', borderBottom: '0.0625rem solid var(--ai-color-border, #f3f4f6)' }}>
                 Row {i + 1}
               </div>
             ))}
@@ -1621,7 +1621,7 @@ export const App: React.FC = () => {
         <ScrollArea orientation="horizontal" type="always" maxHeight="3rem">
           <HStack gap="sm">
             {Array.from({ length: 30 }, (_, i) => (
-              <div key={i} style={{ flexShrink: 0, padding: '0.375rem 0.625rem', fontSize: '0.8125rem', border: '0.0625rem solid var(--ai-border, #f3f4f6)', borderRadius: 'var(--ai-radius-sm, 0.25rem)' }}>
+              <div key={i} style={{ flexShrink: 0, padding: '0.375rem 0.625rem', fontSize: '0.8125rem', border: '0.0625rem solid var(--ai-color-border, #f3f4f6)', borderRadius: 'var(--ai-radius-sm, 0.25rem)' }}>
                 Item {i + 1}
               </div>
             ))}
@@ -1634,15 +1634,15 @@ export const App: React.FC = () => {
         <Text>
           This page's own left-hand navigation is a real <code>&lt;Sidebar&gt;</code> inside <code>&lt;AppShell.Sidebar&gt;</code> — the same component shown here again in a bounded box, isolated from that live grouping/routing logic, so its own collapse toggle and item states are easier to try in isolation.
         </Text>
-        <div style={{ height: '14rem', border: '0.0625rem solid var(--ai-border, #e5e7eb)', borderRadius: 'var(--ai-radius-md)', overflow: 'hidden', display: 'flex' }}>
+        <div style={{ height: '14rem', border: '0.0625rem solid var(--ai-color-border, #e5e7eb)', borderRadius: 'var(--ai-radius-md)', overflow: 'hidden', display: 'flex' }}>
           <Sidebar
             items={SIDEBAR_ITEMS}
             activeId={sidebarActiveId}
             aria-label="Example navigation"
             onItemClick={id => setSidebarActiveId(id)}
           />
-          <div style={{ flex: 1, padding: '0.75rem', fontSize: '0.8125rem', color: 'var(--ai-text-secondary)' }}>
-            Active: <strong style={{ color: 'var(--ai-text-primary)' }}>{SIDEBAR_ITEMS.find(i => i.id === sidebarActiveId)?.label}</strong>
+          <div style={{ flex: 1, padding: '0.75rem', fontSize: '0.8125rem', color: 'var(--ai-color-text-muted)' }}>
+            Active: <strong style={{ color: 'var(--ai-color-text)' }}>{SIDEBAR_ITEMS.find(i => i.id === sidebarActiveId)?.label}</strong>
           </div>
         </div>
       </VStack>
@@ -1652,7 +1652,7 @@ export const App: React.FC = () => {
         <Text size="sm" tone="secondary">
           Drag the handle, or focus it and use the arrow keys. The live event log at the bottom of this page is the same component in <code>orientation="vertical"</code>.
         </Text>
-        <div style={{ height: '10rem', border: '0.0625rem solid var(--ai-border, #e5e7eb)', borderRadius: 'var(--ai-radius-md)', overflow: 'hidden', display: 'flex' }}>
+        <div style={{ height: '10rem', border: '0.0625rem solid var(--ai-color-border, #e5e7eb)', borderRadius: 'var(--ai-radius-md)', overflow: 'hidden', display: 'flex' }}>
           <Splitter id="catalog-splitter-demo" orientation="horizontal" initialSplit={40}>
             <Splitter.Panel>
               <div style={{ padding: '0.75rem', fontSize: '0.8125rem' }}>Left pane</div>
@@ -1702,7 +1702,7 @@ export const App: React.FC = () => {
             { value: 'delete', label: 'Delete', icon: '🗑️', onClick: () => addToast({ type: 'warning', message: 'Deleted', priority: 'medium' }) },
           ]}
         >
-          <div style={{ padding: '1.25rem', border: '0.0625rem dashed var(--ai-border, #d1d5db)', borderRadius: 'var(--ai-radius-md, 0.375rem)', textAlign: 'center', fontSize: '0.8125rem', color: 'var(--ai-text-secondary)' }}>
+          <div style={{ padding: '1.25rem', border: '0.0625rem dashed var(--ai-color-border, #d1d5db)', borderRadius: 'var(--ai-radius-md, 0.375rem)', textAlign: 'center', fontSize: '0.8125rem', color: 'var(--ai-color-text-muted)' }}>
             Right-click this area
           </div>
         </ContextMenu>
@@ -2386,7 +2386,7 @@ export const App: React.FC = () => {
         <Text>
           Full WAI-ARIA Treeview keyboard nav (arrows, Home/End, type-ahead) comes for free — try clicking an item, then using the arrow keys.
         </Text>
-        <div style={{ height: '14rem', overflowY: 'auto', border: '0.0625rem solid var(--ai-border, #e5e7eb)', borderRadius: 'var(--ai-radius-md)', padding: '0.5rem' }}>
+        <div style={{ height: '14rem', overflowY: 'auto', border: '0.0625rem solid var(--ai-color-border, #e5e7eb)', borderRadius: 'var(--ai-radius-md)', padding: '0.5rem' }}>
           <Tree
             items={TREE_ITEMS}
             defaultExpandedIds={['src', 'components']}
@@ -2716,7 +2716,7 @@ export const App: React.FC = () => {
                 }
               }}
             />
-            <div style={{ background: 'var(--ai-bg-container)', borderRadius: 'var(--ai-radius-md)' }}>
+            <div style={{ background: 'var(--ai-color-surface-container)', borderRadius: 'var(--ai-radius-md)' }}>
               <Listbox
                 id="demo-listbox-team"
                 options={TEAM_MEMBERS.filter(m => m.label.toLowerCase().includes(listboxQuery.toLowerCase()))}
@@ -2738,7 +2738,7 @@ export const App: React.FC = () => {
             <Text size="sm" tone="secondary">
               No keyboard state needed when there's no search box driving it — each click just toggles membership in <code>selectedValues</code>, the shape a "Visible Columns" quick-picker needs.
             </Text>
-            <div style={{ background: 'var(--ai-bg-container)', borderRadius: 'var(--ai-radius-md)' }}>
+            <div style={{ background: 'var(--ai-color-surface-container)', borderRadius: 'var(--ai-radius-md)' }}>
               <Listbox
                 id="demo-listbox-columns"
                 options={TABLE_COLUMN_OPTIONS}
@@ -2998,7 +2998,7 @@ export const App: React.FC = () => {
               style={{
                 padding: 'var(--ai-padding-md, 0.5rem)',
                 borderRadius: 'var(--ai-radius-md, 0.375rem)',
-                color: 'var(--ai-color-primary-text, #ffffff)',
+                color: 'var(--ai-color-on-primary, #ffffff)',
                 textAlign: 'center',
                 fontSize: '0.875rem',
               }}
@@ -3102,10 +3102,10 @@ export const App: React.FC = () => {
             The <code>Form</code> component provides automatic Zod 4 schema validation, field registration, error layout, and touched field tracking without prop-drilling.
           </Text>
           <VStack gap="sm">
-            <div style={{ padding: '0.75rem', background: 'var(--ai-bg-container)', borderRadius: 'var(--ai-radius-sm)' }}>
+            <div style={{ padding: '0.75rem', background: 'var(--ai-color-surface-container)', borderRadius: 'var(--ai-radius-sm)' }}>
               <strong>Strongly-Typed Event Bus:</strong> Form submission and error states automatically emit <code>form:submitted</code> and <code>form:errored</code> events.
             </div>
-            <div style={{ padding: '0.75rem', background: 'var(--ai-bg-container)', borderRadius: 'var(--ai-radius-sm)' }}>
+            <div style={{ padding: '0.75rem', background: 'var(--ai-color-surface-container)', borderRadius: 'var(--ai-radius-sm)' }}>
               <strong>Theme Spacing:</strong> Every <code>&lt;FormField&gt;</code> automatically applies <code>marginBottom: var(--ai-margin-gap)</code>.
             </div>
           </VStack>
@@ -3220,7 +3220,7 @@ export const App: React.FC = () => {
             <Text size="sm" tone="secondary">
               Wraps a subtree so a render error there shows a fallback instead of crashing the whole page — the same boundary <code>Modal</code>/<code>Drawer</code>/<code>AlertDialog</code> already wrap their own content in internally. It also emits <code>error:boundary</code> on the bus (see this card's top-right toast — that subscription is separate from the log panel below, forwarding just this one event as a real app would).
             </Text>
-            <div style={{ background: 'var(--ai-bg-container)', padding: '0.75rem', borderRadius: 'var(--ai-radius-md)' }}>
+            <div style={{ background: 'var(--ai-color-surface-container)', padding: '0.75rem', borderRadius: 'var(--ai-radius-md)' }}>
               <AIErrorBoundary componentName="ShowcaseWidget" fallback={(error, reset) => (
                 <VStack gap="sm">
                   <Text subtheme="error" size="sm">⚠️ {error.message}</Text>
@@ -3335,10 +3335,10 @@ export const App: React.FC = () => {
               alignItems: 'center',
               gap: '0.5rem',
               padding: '0.5rem 0.875rem',
-              background: 'var(--ai-bg-container, #f9fafb)',
-              border: '0.0625rem solid var(--ai-border, #d1d5db)',
+              background: 'var(--ai-color-surface-container, #f9fafb)',
+              border: '0.0625rem solid var(--ai-color-border, #d1d5db)',
               fontSize: '0.875rem',
-              color: 'var(--ai-text-secondary, #6b7280)',
+              color: 'var(--ai-color-text-muted, #6b7280)',
             }}
           >
             <Tooltip content="Current theme base color">
@@ -3350,14 +3350,14 @@ export const App: React.FC = () => {
                   width: '1rem',
                   height: '1rem',
                   borderRadius: 'var(--ai-radius-sm, 0.25rem)',
-                  border: '0.0625rem solid var(--ai-border, #d1d5db)',
+                  border: '0.0625rem solid var(--ai-color-border, #d1d5db)',
                   background: 'var(--ai-color-base)',
                   flexShrink: 0,
                 }}
               />
             </Tooltip>
             <span>
-              Harmony: <strong style={{ color: 'var(--ai-text-primary)' }}>{parameters.harmonyMode}</strong> | Mode: <strong style={{ color: 'var(--ai-text-primary)' }}>{parameters.isDarkMode ? 'Dark 🌙' : 'Light ☀️'}</strong> | Master Font: <strong style={{ color: 'var(--ai-text-primary)' }}>{typographyState.masterFontSize}px</strong>
+              Harmony: <strong style={{ color: 'var(--ai-color-text)' }}>{parameters.harmonyMode}</strong> | Mode: <strong style={{ color: 'var(--ai-color-text)' }}>{parameters.isDarkMode ? 'Dark 🌙' : 'Light ☀️'}</strong> | Master Font: <strong style={{ color: 'var(--ai-color-text)' }}>{typographyState.masterFontSize}px</strong>
             </span>
           </div>
           <Drawer
@@ -3834,10 +3834,10 @@ export const App: React.FC = () => {
                             <Card.Content>
                               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem' }}>
                                 <thead>
-                                  <tr style={{ borderBottom: '0.0625rem solid var(--ai-border)' }}>
-                                    <th style={{ textAlign: 'left', padding: '0.375rem 0', color: 'var(--ai-text-secondary)', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>Source</th>
-                                    <th style={{ textAlign: 'right', padding: '0.375rem 0', color: 'var(--ai-text-secondary)', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>Sessions</th>
-                                    <th style={{ textAlign: 'right', padding: '0.375rem 0', color: 'var(--ai-text-secondary)', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>Share</th>
+                                  <tr style={{ borderBottom: '0.0625rem solid var(--ai-color-border)' }}>
+                                    <th style={{ textAlign: 'left', padding: '0.375rem 0', color: 'var(--ai-color-text-muted)', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>Source</th>
+                                    <th style={{ textAlign: 'right', padding: '0.375rem 0', color: 'var(--ai-color-text-muted)', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>Sessions</th>
+                                    <th style={{ textAlign: 'right', padding: '0.375rem 0', color: 'var(--ai-color-text-muted)', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>Share</th>
                                   </tr>
                                 </thead>
                                 <tbody>
@@ -3850,8 +3850,8 @@ export const App: React.FC = () => {
                                   ].map(row => {
                                     const total = 420 + 210 + 140 + 95 + 60;
                                     return (
-                                      <tr key={row.label} style={{ borderBottom: '0.0625rem solid var(--ai-border)' }}>
-                                        <td style={{ padding: '0.375rem 0', color: 'var(--ai-text-primary)' }}>{row.label}</td>
+                                      <tr key={row.label} style={{ borderBottom: '0.0625rem solid var(--ai-color-border)' }}>
+                                        <td style={{ padding: '0.375rem 0', color: 'var(--ai-color-text)' }}>{row.label}</td>
                                         <td style={{ padding: '0.375rem 0', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{row.value.toLocaleString()}</td>
                                         <td style={{ padding: '0.375rem 0', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{((row.value / total) * 100).toFixed(1)}%</td>
                                       </tr>
@@ -3912,7 +3912,7 @@ export const App: React.FC = () => {
                                     style={{
                                       width: '100%',
                                       height: '11.25rem',
-                                      border: '0.0625rem solid var(--ai-border, #e5e7eb)',
+                                      border: '0.0625rem solid var(--ai-color-border, #e5e7eb)',
                                       borderRadius: 'var(--ai-radius-md, 0.375rem)',
                                       display: 'block',
                                     }}

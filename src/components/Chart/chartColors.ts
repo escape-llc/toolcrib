@@ -24,5 +24,5 @@ export function getSeriesColor(index: number): string {
         `Fold extra series into an "Other" bucket or facet into multiple charts instead of adding more series.`
     );
   }
-  return 'var(--ai-text-secondary)';
+  return 'var(--ai-color-text-muted)';
 }

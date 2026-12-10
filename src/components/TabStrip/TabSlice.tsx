@@ -55,8 +55,8 @@ export function getTabVariables(state: TabSliceState = defaultTabState): TabCSSV
 
   let activeColor = 'var(--ai-color-primary, #3b82f6)';
   if (activeSubtheme === 'secondary') activeColor = 'var(--ai-color-secondary, #64748b)';
-  if (activeSubtheme === 'success') activeColor = 'var(--ai-subtheme-success, #10b981)';
-  if (activeSubtheme === 'info') activeColor = 'var(--ai-subtheme-info, #0284c7)';
+  if (activeSubtheme === 'success') activeColor = 'var(--ai-color-success, #10b981)';
+  if (activeSubtheme === 'info') activeColor = 'var(--ai-color-info, #0284c7)';
 
   // For TEXT specifically -- every variant here renders the active tab's
   // label in `activeColor` sitting on a near-white/neutral surface
@@ -74,11 +74,11 @@ export function getTabVariables(state: TabSliceState = defaultTabState): TabCSSV
   // border isn't held to text contrast rules).
   let activeTextColor = 'var(--ai-color-primary-readable, #1e3a8a)';
   if (activeSubtheme === 'secondary') activeTextColor = 'var(--ai-color-secondary-readable, #334155)';
-  if (activeSubtheme === 'success') activeTextColor = 'var(--ai-subtheme-success-text, #047857)';
-  if (activeSubtheme === 'info') activeTextColor = 'var(--ai-subtheme-info-text, #075985)';
+  if (activeSubtheme === 'success') activeTextColor = 'var(--ai-color-success-text, #047857)';
+  if (activeSubtheme === 'info') activeTextColor = 'var(--ai-color-info-text, #075985)';
 
   let borderRadius = 'var(--ai-radius-md)';
-  let activeBg = 'var(--ai-bg-surface, #ffffff)';
+  let activeBg = 'var(--ai-color-surface, #ffffff)';
   let activeBorder = 'none';
 
   if (variant === 'underline') {
@@ -87,20 +87,20 @@ export function getTabVariables(state: TabSliceState = defaultTabState): TabCSSV
     activeBorder = `${resolveSize('thickness', 'md')} solid ${activeColor}`;
   } else if (variant === 'cards') {
     borderRadius = 'var(--ai-radius-md) var(--ai-radius-md) 0 0';
-    activeBg = 'var(--ai-bg-surface, #ffffff)';
+    activeBg = 'var(--ai-color-surface, #ffffff)';
     const width = sizeTokens('thickness', fieldStep(activeBorderWidth, SIZE5_STEPS, 'hairline', { none: true, hairline: true }), [1]);
-    activeBorder = `${width} solid var(--ai-border, #e5e7eb)`;
+    activeBorder = `${width} solid var(--ai-color-border, #e5e7eb)`;
   } else if (variant === 'segment') {
     borderRadius = 'var(--ai-radius-sm)';
-    activeBg = 'var(--ai-bg-surface, #ffffff)';
+    activeBg = 'var(--ai-color-surface, #ffffff)';
     activeBorder = 'none';
   }
 
   let panelAnimation = 'none';
   if (panelTransition === 'fade') {
-    panelAnimation = 'ai-fade-in var(--ai-transition-duration-normal, 0.22s) var(--ai-transition-easing, ease)';
+    panelAnimation = 'ai-fade-in var(--ai-duration-normal, 0.22s) var(--ai-easing, ease)';
   } else if (panelTransition === 'scale-fade') {
-    panelAnimation = 'ai-scale-in var(--ai-transition-duration-normal, 0.22s) var(--ai-transition-easing, ease)';
+    panelAnimation = 'ai-scale-in var(--ai-duration-normal, 0.22s) var(--ai-easing, ease)';
   }
 
   return {
@@ -110,7 +110,7 @@ export function getTabVariables(state: TabSliceState = defaultTabState): TabCSSV
     '--ai-tab-active-bg': activeBg,
     '--ai-tab-active-color': activeTextColor,
     '--ai-tab-active-border': activeBorder,
-    '--ai-tab-inactive-color': 'var(--ai-text-secondary, #6b7280)',
+    '--ai-tab-inactive-color': 'var(--ai-color-text-muted, #6b7280)',
     '--ai-tab-panel-animation': panelAnimation,
   };
 }

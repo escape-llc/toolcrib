@@ -270,8 +270,8 @@ export const Tree: React.FC<TreeProps> = ({
                 borderRadius: 'var(--ai-radius-sm)',
                 cursor: node.item.disabled ? 'not-allowed' : 'pointer',
                 opacity: node.item.disabled ? 0.5 : 1,
-                background: isSelected ? 'var(--ai-subtheme-info-bg, rgba(59, 130, 246, 0.1))' : 'transparent',
-                color: 'var(--ai-text-primary, #111827)',
+                background: isSelected ? 'var(--ai-color-info-bg, rgba(59, 130, 246, 0.1))' : 'transparent',
+                color: 'var(--ai-color-text, #111827)',
                 fontSize: '0.875rem',
               }}
             >
@@ -287,9 +287,9 @@ export const Tree: React.FC<TreeProps> = ({
                     width: '1rem',
                     flexShrink: 0,
                     justifyContent: 'center',
-                    color: 'var(--ai-text-secondary, #6b7280)',
+                    color: 'var(--ai-color-text-muted, #6b7280)',
                     transform: isExpanded ? 'rotate(90deg)' : 'none',
-                    transition: 'transform var(--ai-transition-duration-fast, 0.15s) var(--ai-transition-easing, ease)',
+                    transition: 'transform var(--ai-duration-fast, 0.15s) var(--ai-easing, ease)',
                   }}
                 >
                   ▶

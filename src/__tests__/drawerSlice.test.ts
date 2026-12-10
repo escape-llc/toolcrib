@@ -21,7 +21,7 @@ describe('DrawerThemeSlice Engine', () => {
     expect(evalCss(vars['--ai-drawer-backdrop-blur'], scaleVariables())).toBeCloseTo(0.125, 9);
     // 'none' is a real zero in every one of the four margin tokens.
     expect(vars['--ai-drawer-header-margin'].split(' ')).toEqual(['0', '0', '0', '0']);
-    expect(vars['--ai-drawer-duration']).toBe('var(--ai-transition-duration-normal, 250ms)');
+    expect(vars['--ai-drawer-duration']).toBe('var(--ai-duration-normal, 250ms)');
   });
 
   it('generates a filled viewport width and detached header margin', () => {

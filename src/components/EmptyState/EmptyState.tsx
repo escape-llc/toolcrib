@@ -52,7 +52,7 @@ const EmptyStateIcon: React.FC<EmptyStateIconProps> = ({ children, ...props }) =
       style={{
         fontSize: '2.5rem',
         lineHeight: 1,
-        color: 'var(--ai-text-secondary, #9ca3af)',
+        color: 'var(--ai-color-text-muted, #9ca3af)',
         marginBottom: '0.5rem',
       }}
     >
@@ -68,7 +68,7 @@ const EmptyStateTitle: React.FC<EmptyStateTitleProps> = ({ children, ...props })
       style={{
         fontWeight: 'var(--ai-font-weight-bold, 700)',
         fontSize: '1rem',
-        color: 'var(--ai-text-primary, #111827)',
+        color: 'var(--ai-color-text, #111827)',
       }}
     >
       {children}
@@ -82,7 +82,7 @@ const EmptyStateDescription: React.FC<EmptyStateDescriptionProps> = ({ children,
       {...props}
       style={{
         fontSize: '0.875rem',
-        color: 'var(--ai-text-secondary, #6b7280)',
+        color: 'var(--ai-color-text-muted, #6b7280)',
         maxWidth: '24rem',
       }}
     >

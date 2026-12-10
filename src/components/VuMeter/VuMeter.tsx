@@ -67,10 +67,10 @@ export interface VuMeterProps extends DataAttributes {
 const PEAK_HOLD_MS = 3000;
 const pct = (x: number) => `${(Math.max(0, Math.min(1, x)) * 100).toFixed(1)}%`;
 const LEVEL_GRADIENT =
-  'linear-gradient(90deg, var(--ai-subtheme-success) 0 70%, var(--ai-subtheme-warning) 70% 88%, var(--ai-subtheme-error) 88%)';
+  'linear-gradient(90deg, var(--ai-color-success) 0 70%, var(--ai-color-warning) 70% 88%, var(--ai-color-error) 88%)';
 const SHARE_FILL = 'color-mix(in srgb, var(--ai-color-primary) 75%, transparent)';
 // The kit's motion tokens, so the Motion preset and reduced motion apply (the duration is 0s under reducedMotion).
-const SMOOTH = 'var(--ai-transition-duration-normal, 0.22s) var(--ai-transition-easing, ease)';
+const SMOOTH = 'var(--ai-duration-normal, 0.22s) var(--ai-easing, ease)';
 
 /**
  * @manifest Live level meter: a scale with peak hold, backlog band, limit mark, alarm LED and readout, framed like a Button
@@ -112,7 +112,7 @@ export const VuMeter: React.FC<VuMeterProps> = ({
   const sm = size === 'sm';
   const thickness = 'var(--ai-vumeter-thickness, 1.75)';
   const scaleHeight = sm ? `min(calc(0.3rem * ${thickness}), 0.9rem)` : `calc(0.55rem * ${thickness})`;
-  const zoneColor = zone === 'error' ? 'var(--ai-subtheme-error-text)' : zone === 'warn' ? 'var(--ai-subtheme-warning-text)' : undefined;
+  const zoneColor = zone === 'error' ? 'var(--ai-color-error-text)' : zone === 'warn' ? 'var(--ai-color-warning-text)' : undefined;
   const { vars } = useSliceOverrides(VuMeterThemeSlice, overrides);
   const strings = useLocaleStrings();
   // The readout carries the units ("1.2k pkt/s"), so it beats a bare percentage. The LED is aria-hidden, so a lit
@@ -144,11 +144,11 @@ export const VuMeter: React.FC<VuMeterProps> = ({
         boxSizing: 'border-box',
         minHeight: '1.75rem',
         padding: framed ? (sm ? '0 0.35rem' : '0 0.5rem') : 0,
-        border: framed ? 'thin solid var(--ai-border)' : 0,
+        border: framed ? 'thin solid var(--ai-color-border)' : 0,
         borderRadius: 'var(--ai-radius-md)',
         background: 'transparent',
         fontSize: 'var(--ai-text-size-xs)',
-        color: 'var(--ai-text-secondary)',
+        color: 'var(--ai-color-text-muted)',
         whiteSpace: 'nowrap',
         opacity: dimmed ? 0.4 : undefined,
         ...vars,
@@ -164,7 +164,7 @@ export const VuMeter: React.FC<VuMeterProps> = ({
             width: fill ? 'auto' : sm ? '2.25rem' : '5.5rem',
             height: scaleHeight,
             borderRadius: '0.125rem',
-            background: 'color-mix(in srgb, var(--ai-text-secondary) 18%, transparent)',
+            background: 'color-mix(in srgb, var(--ai-color-text-muted) 18%, transparent)',
             overflow: 'hidden',
           }}
         >
@@ -189,7 +189,7 @@ export const VuMeter: React.FC<VuMeterProps> = ({
                 bottom: 0,
                 width: '0.125rem',
                 left: `calc(${pct(mark)} - 0.0625rem)`,
-                background: kind === 'share' ? 'var(--ai-text-secondary)' : 'var(--ai-subtheme-warning)',
+                background: kind === 'share' ? 'var(--ai-color-text-muted)' : 'var(--ai-color-warning)',
               }}
             />
           )}
@@ -202,7 +202,7 @@ export const VuMeter: React.FC<VuMeterProps> = ({
                 bottom: 0,
                 width: '0.125rem',
                 left: `calc(${pct(peak)} - 0.0625rem)`,
-                background: 'var(--ai-text-primary)',
+                background: 'var(--ai-color-text)',
                 opacity: 0.8,
                 transition: `left ${SMOOTH}`,
               }}
@@ -217,7 +217,7 @@ export const VuMeter: React.FC<VuMeterProps> = ({
                 right: 0,
                 bottom: 0,
                 height: `calc(${sm ? '0.1rem' : '0.2rem'} * ${thickness})`,
-                background: 'color-mix(in srgb, var(--ai-subtheme-error) 75%, transparent)',
+                background: 'color-mix(in srgb, var(--ai-color-error) 75%, transparent)',
                 transformOrigin: 'left',
                 transform: `scaleX(${Math.max(0, Math.min(1, pressure)).toFixed(3)})`,
                 transition: `transform ${SMOOTH}`,
@@ -236,8 +236,8 @@ export const VuMeter: React.FC<VuMeterProps> = ({
             width: sm ? '0.4rem' : '0.45rem',
             height: sm ? '0.4rem' : '0.45rem',
             borderRadius: '50%',
-            background: led ? 'var(--ai-subtheme-error)' : 'color-mix(in srgb, var(--ai-subtheme-error) 20%, transparent)',
-            boxShadow: led ? '0 0 0.35rem var(--ai-subtheme-error)' : undefined,
+            background: led ? 'var(--ai-color-error)' : 'color-mix(in srgb, var(--ai-color-error) 20%, transparent)',
+            boxShadow: led ? '0 0 0.35rem var(--ai-color-error)' : undefined,
           }}
         />
       )}
@@ -245,7 +245,7 @@ export const VuMeter: React.FC<VuMeterProps> = ({
         <span
           data-ai-vumeter-part="num"
           style={{
-            fontFamily: sm ? 'inherit' : `var(--ai-font-family-mono, ${FONT_MONO_FALLBACK})`,
+            fontFamily: sm ? 'inherit' : `var(--ai-font-mono, ${FONT_MONO_FALLBACK})`,
             fontSize: sm ? '0.6rem' : undefined,
             fontVariantNumeric: 'tabular-nums',
             minWidth: sm ? '3rem' : '4.5rem',

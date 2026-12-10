@@ -232,10 +232,10 @@ describe('ToggleGroup Component', () => {
       );
 
       const root = screen.getByRole('radiogroup');
-      expect(root.style.borderColor).not.toContain('--ai-subtheme-error');
+      expect(root.style.borderColor).not.toContain('--ai-color-error');
       await act(async () => { fireEvent.submit(root.closest('form')!); });
       expect(screen.getByRole('radiogroup')).toHaveAttribute('aria-invalid', 'true');
-      expect(screen.getByRole('radiogroup').getAttribute('style')).toContain('--ai-subtheme-error');
+      expect(screen.getByRole('radiogroup').getAttribute('style')).toContain('--ai-color-error');
     });
   });
 

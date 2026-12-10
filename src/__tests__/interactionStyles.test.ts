@@ -31,9 +31,9 @@ describe('interactionStyles — shared .ai-btn/.ai-tab-trigger/.ai-focus-ring tr
     const base = css.match(/\.ai-date-segment\s*\{([^}]+)\}/)![1];
     expect(base).toContain('padding: 0 0.0625rem');
     expect(base).toContain('text-align: end');
-    expect(base).toContain('color: var(--ai-text-primary');
+    expect(base).toContain('color: var(--ai-color-text');
     const placeholder = css.match(/\.ai-date-segment\[data-placeholder\]\s*\{([^}]+)\}/)![1];
-    expect(placeholder).toContain('color: var(--ai-text-secondary');
+    expect(placeholder).toContain('color: var(--ai-color-text-muted');
   });
 
   it('extends transition-property beyond outline-color to the real visual properties components need', () => {
@@ -66,8 +66,8 @@ describe('interactionStyles — shared .ai-btn/.ai-tab-trigger/.ai-focus-ring tr
     // component's own inline style (e.g. Collapsible/Checkbox/RadioGroup/
     // Rating's `all: 'unset'`), not spread onto every consumer individually.
     expect(baseRule).toMatch(/transition-property:[^;]+!important/);
-    expect(baseRule).toMatch(/transition-duration:\s*var\(--ai-transition-duration-normal,\s*0\.2s\)\s*!important/);
-    expect(baseRule).toMatch(/transition-timing-function:\s*var\(--ai-transition-easing,\s*ease\)\s*!important/);
+    expect(baseRule).toMatch(/transition-duration:\s*var\(--ai-duration-normal,\s*0\.2s\)\s*!important/);
+    expect(baseRule).toMatch(/transition-timing-function:\s*var\(--ai-easing,\s*ease\)\s*!important/);
   });
 
   it('does not regress the pre-existing outline/outline-offset declarations', () => {
@@ -78,14 +78,14 @@ describe('interactionStyles — shared .ai-btn/.ai-tab-trigger/.ai-focus-ring tr
     const ring = resolveSize('thickness', 'md');
     expect(css).toContain(`outline: ${ring} solid transparent !important;`);
     expect(css).toContain(`outline-offset: ${ring};`);
-    expect(css).toMatch(/\.ai-btn:focus-visible,[\s\S]*?outline-color: var\(--ai-focus-ring, #3b82f6\) !important;/);
+    expect(css).toMatch(/\.ai-btn:focus-visible,[\s\S]*?outline-color: var\(--ai-color-focus-ring, #3b82f6\) !important;/);
   });
 
   it('leaves the :active press-scale and .ai-menu-item hover rules untouched', () => {
     injectInteractionStyles(document);
     const css = document.getElementById(STYLE_ID)!.textContent!;
 
-    expect(css).toContain('transform: var(--ai-active-transform, scale(0.98));');
+    expect(css).toContain('transform: var(--ai-transform-active, scale(0.98));');
     expect(css).toContain('.ai-menu-item[data-highlighted]');
   });
 });

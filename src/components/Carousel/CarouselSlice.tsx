@@ -36,8 +36,8 @@ export const defaultCarouselState: CarouselSliceState = {
 export function getCarouselVariables(state: CarouselSliceState = defaultCarouselState): CarouselCSSVariables {
   let dotActiveColor = 'var(--ai-color-primary, #3b82f6)';
   if (state.dotActiveSubtheme === 'secondary') dotActiveColor = 'var(--ai-color-secondary, #64748b)';
-  if (state.dotActiveSubtheme === 'success') dotActiveColor = 'var(--ai-subtheme-success, #10b981)';
-  if (state.dotActiveSubtheme === 'info') dotActiveColor = 'var(--ai-subtheme-info, #0284c7)';
+  if (state.dotActiveSubtheme === 'success') dotActiveColor = 'var(--ai-color-success, #10b981)';
+  if (state.dotActiveSubtheme === 'info') dotActiveColor = 'var(--ai-color-info, #0284c7)';
 
   return {
     '--ai-carousel-arrow-size': sizeTokens('control', fieldStep(state.arrowSize, SIZE3_STEPS, 'md'), [1.375]),

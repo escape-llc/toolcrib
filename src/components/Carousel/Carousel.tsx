@@ -208,12 +208,12 @@ export const Carousel: React.FC<CarouselProps> = ({
             width: 'var(--ai-carousel-arrow-size)',
             height: 'var(--ai-carousel-arrow-size)',
             borderRadius: '50%',
-            background: 'var(--ai-bg-surface, #ffffff)',
-            border: 'thin solid var(--ai-border, #d1d5db)',
-            color: 'var(--ai-text-primary, #111827)',
+            background: 'var(--ai-color-surface, #ffffff)',
+            border: 'thin solid var(--ai-color-border, #d1d5db)',
+            color: 'var(--ai-color-text, #111827)',
             cursor: 'pointer',
             boxShadow: 'var(--ai-shadow-sm)',
-            ['--ai-btn-bg' as string]: 'var(--ai-bg-surface, #ffffff)',
+            ['--ai-btn-bg' as string]: 'var(--ai-color-surface, #ffffff)',
           }}
         >
           <span aria-hidden="true">{userStopped ? '▶' : '⏸'}</span>
@@ -286,13 +286,13 @@ export const Carousel: React.FC<CarouselProps> = ({
             width: 'var(--ai-carousel-arrow-size)',
             height: 'var(--ai-carousel-arrow-size)',
             borderRadius: '50%',
-            background: 'var(--ai-bg-surface, #ffffff)',
-            border: 'thin solid var(--ai-border, #d1d5db)',
-            color: 'var(--ai-text-primary, #111827)',
+            background: 'var(--ai-color-surface, #ffffff)',
+            border: 'thin solid var(--ai-color-border, #d1d5db)',
+            color: 'var(--ai-color-text, #111827)',
             cursor: canScrollPrev ? 'pointer' : 'not-allowed',
             opacity: canScrollPrev ? 1 : 0.4,
             boxShadow: 'var(--ai-shadow-sm)',
-            ['--ai-btn-bg' as string]: 'var(--ai-bg-surface, #ffffff)',
+            ['--ai-btn-bg' as string]: 'var(--ai-color-surface, #ffffff)',
           }}
         >
           ◀
@@ -316,13 +316,13 @@ export const Carousel: React.FC<CarouselProps> = ({
             width: 'var(--ai-carousel-arrow-size)',
             height: 'var(--ai-carousel-arrow-size)',
             borderRadius: '50%',
-            background: 'var(--ai-bg-surface, #ffffff)',
-            border: 'thin solid var(--ai-border, #d1d5db)',
-            color: 'var(--ai-text-primary, #111827)',
+            background: 'var(--ai-color-surface, #ffffff)',
+            border: 'thin solid var(--ai-color-border, #d1d5db)',
+            color: 'var(--ai-color-text, #111827)',
             cursor: canScrollNext ? 'pointer' : 'not-allowed',
             opacity: canScrollNext ? 1 : 0.4,
             boxShadow: 'var(--ai-shadow-sm)',
-            ['--ai-btn-bg' as string]: 'var(--ai-bg-surface, #ffffff)',
+            ['--ai-btn-bg' as string]: 'var(--ai-color-surface, #ffffff)',
           }}
         >
           ▶
@@ -364,12 +364,12 @@ export const Carousel: React.FC<CarouselProps> = ({
                 background:
                   index === selectedIndex
                     ? 'var(--ai-carousel-dot-active-color, var(--ai-color-primary, #3b82f6))'
-                    : 'var(--ai-border, #d1d5db)',
+                    : 'var(--ai-color-border, #d1d5db)',
                 cursor: 'pointer',
                 ['--ai-btn-bg' as string]:
                   index === selectedIndex
                     ? 'var(--ai-carousel-dot-active-color, var(--ai-color-primary, #3b82f6))'
-                    : 'var(--ai-border, #d1d5db)',
+                    : 'var(--ai-color-border, #d1d5db)',
               }}
             />
           ))}

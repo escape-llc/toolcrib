@@ -48,7 +48,7 @@ export function ChartLegend({
               style={{ display: 'inline-block', width: '0.625rem', height: '0.625rem', background: item.color, borderRadius: '0.125rem' }}
             />
           )}
-          <span style={{ fontSize: '0.8125rem', color: 'var(--ai-text-secondary)' }}>{item.label}</span>
+          <span style={{ fontSize: '0.8125rem', color: 'var(--ai-color-text-muted)' }}>{item.label}</span>
         </li>
       ))}
     </ul>

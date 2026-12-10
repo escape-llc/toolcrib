@@ -105,8 +105,8 @@ const AppShellRoot: React.FC<AppShellProps> = ({ children, layout = 'default', o
     display: 'flex',
     flexDirection: 'column',
     overflow: 'hidden',
-    background: 'var(--ai-bg-primary)',
-    color: 'var(--ai-text-primary)',
+    background: 'var(--ai-color-bg)',
+    color: 'var(--ai-color-text)',
     ...appShellVars,
   };
 
@@ -148,8 +148,8 @@ const AppShellHeader: React.FC<AppShellHeaderProps> = ({ children, paddingMode, 
       {...props}
       style={{
         padding: paddingMode ? resolvePadding(paddingMode, 'lg') : 'var(--ai-appshell-header-padding)',
-        background: 'var(--ai-bg-surface)',
-        borderBottom: 'thin solid var(--ai-border)',
+        background: 'var(--ai-color-surface)',
+        borderBottom: 'thin solid var(--ai-color-border)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -213,9 +213,9 @@ const AppShellSidebar: React.FC<AppShellSidebarProps> = ({ children, paddingMode
         transition: 'var(--ai-transition-normal, all 0.2s cubic-bezier(0.4, 0, 0.2, 1))',
         overflowX: 'hidden',
         overflowY: 'auto',
-        background: 'var(--ai-bg-surface)',
-        borderRight: position === 'left' ? 'thin solid var(--ai-border)' : undefined,
-        borderLeft: position === 'right' ? 'thin solid var(--ai-border)' : undefined,
+        background: 'var(--ai-color-surface)',
+        borderRight: position === 'left' ? 'thin solid var(--ai-color-border)' : undefined,
+        borderLeft: position === 'right' ? 'thin solid var(--ai-color-border)' : undefined,
         // Horizontal padding drops to 0 while collapsed, regardless of
         // paddingMode -- the aside's own content-box width has to equal
         // SIDEBAR_COLLAPSED_WIDTH exactly, matching the fixed collapsed

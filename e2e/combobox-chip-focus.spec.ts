@@ -2,12 +2,12 @@ import { test, expect } from '@playwright/test';
 import { gotoTab } from './nav';
 
 // Regression for issue #425: a multi-select chip's remove button sits on
-// var(--ai-color-primary) -- the same hue --ai-focus-ring itself uses
+// var(--ai-color-primary) -- the same hue --ai-color-focus-ring itself uses
 // (focus rings stay primary-anchored everywhere, by design, per this
 // repo's own confirmed ruling) -- so the shared .ai-focus-ring treatment
 // would produce a ring with almost no contrast against its own surface.
 // Fixed with a dedicated class whose ring is `currentColor` -- the chip's
-// own resolved readable text color (--ai-color-primary-text, the
+// own resolved readable text color (--ai-color-on-primary, the
 // WCAG-contrast-checked value, for a default chip; whatever `chipColor`
 // resolves for a recolored one, issue #426). Both chip kinds are checked
 // below: the demo's last chip ("PostgreSQL") uses `chipColor`'s secondary
@@ -43,7 +43,7 @@ test('a chip remove button\'s focus ring has real contrast against its own chip 
     await expect(focused).toHaveAttribute('aria-label', expectedLabel);
 
     // De-flaked (matches issue #413's own fix in interaction-states.spec.ts):
-    // outline-color *transitions* on --ai-transition-duration-normal (220ms
+    // outline-color *transitions* on --ai-duration-normal (220ms
     // floor, issue #411), not a snap, so reading it via a single synchronous
     // page.evaluate() immediately after the keypress races that transition --
     // under real CI scheduling (WebKit specifically) the snapshot can land

@@ -519,7 +519,7 @@ const SplitterRoot: React.FC<SplitterProps> = ({
           // feedback than a persistent selected/checked identity state
           // (which stays primary everywhere else), so a distinct hue here
           // is a deliberate, legible signal rather than arbitrary variety.
-          background: isDragging ? 'var(--ai-color-accent, #8b5cf6)' : 'var(--ai-border, #e5e7eb)',
+          background: isDragging ? 'var(--ai-color-accent, #8b5cf6)' : 'var(--ai-color-border, #e5e7eb)',
           cursor: isVertical ? 'row-resize' : 'col-resize',
           display: 'flex',
           alignItems: 'center',
@@ -538,7 +538,7 @@ const SplitterRoot: React.FC<SplitterProps> = ({
           style={{
             width: isVertical ? '2.5rem' : '0.125rem',
             height: isVertical ? '0.125rem' : '2.5rem',
-            background: 'var(--ai-text-secondary, #9ca3af)',
+            background: 'var(--ai-color-text-muted, #9ca3af)',
             borderRadius: 'var(--ai-radius-sm)',
             pointerEvents: 'none',
           }}

@@ -33,8 +33,8 @@ const VARIANT_LINK_VARS: Record<ColorVariant, CSSProperties> = {
   // completeness/symmetry with 'secondary' below.
   primary: {},
   secondary: {
-    '--ai-link-color': 'var(--ai-color-secondary-readable)',
-    '--ai-link-visited-color': 'var(--ai-color-primary-readable)',
+    '--ai-color-link': 'var(--ai-color-secondary-readable)',
+    '--ai-color-link-visited': 'var(--ai-color-primary-readable)',
   } as CSSProperties,
 };
 
@@ -52,7 +52,7 @@ export const Link = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwardR
 
     const subthemeColors = subtheme ? resolveSubtheme(subtheme) : undefined;
     const colorVars: CSSProperties = subthemeColors
-      ? ({ '--ai-link-color': subthemeColors.color, '--ai-link-visited-color': subthemeColors.color } as CSSProperties)
+      ? ({ '--ai-color-link': subthemeColors.color, '--ai-color-link-visited': subthemeColors.color } as CSSProperties)
       : VARIANT_LINK_VARS[variant];
 
     // target="_blank" without an explicit rel leaves window.opener reachable

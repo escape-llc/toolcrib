@@ -238,7 +238,7 @@ test('overlay content unreachable by the tab sweep has zero automatable WCAG 2.1
   await page.getByRole('button', { name: 'Open Nested Modal' }).click();
   await scanNamed('Modal (nested)');
   await page.keyboard.press('Escape'); // closes the inner modal only
-  // The inner dialog's own exit animation (--ai-transition-duration-normal,
+  // The inner dialog's own exit animation (--ai-duration-normal,
   // 0.2s) has to actually finish -- the dialog's Presence keeps its focus scope
   // mounted until then, and an Escape pressed before that settles gets
   // swallowed rather than reaching the now-topmost outer dialog. Confirmed

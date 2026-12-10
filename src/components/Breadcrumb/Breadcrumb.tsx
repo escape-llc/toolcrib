@@ -104,7 +104,7 @@ const BreadcrumbRoot: React.FC<BreadcrumbProps> = ({ children, separator, overri
         content: (
           <DropdownMenu
             trigger={
-              <button type="button" aria-label={strings.showHiddenItems} className="ai-focus-ring" style={{ all: 'unset', cursor: 'pointer', color: 'var(--ai-text-secondary, #6b7280)' }}>
+              <button type="button" aria-label={strings.showHiddenItems} className="ai-focus-ring" style={{ all: 'unset', cursor: 'pointer', color: 'var(--ai-color-text-muted, #6b7280)' }}>
                 …
               </button>
             }
@@ -125,19 +125,19 @@ const BreadcrumbRoot: React.FC<BreadcrumbProps> = ({ children, separator, overri
       key: crumb.key,
       isLast: crumb.isLast,
       content: crumb.isLast ? (
-        <span {...data} aria-current="page" style={{ color: 'var(--ai-text-primary, #111827)', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
+        <span {...data} aria-current="page" style={{ color: 'var(--ai-color-text, #111827)', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
           {crumb.element.props.children}
         </span>
       ) : !crumb.element.props.href && !crumb.element.props.onClick ? (
         // A grouping crumb with nowhere to go (a category, a section name):
         // plain text, not a link that does nothing when clicked.
-        <span {...data} style={{ color: 'var(--ai-text-secondary, #6b7280)' }}>{crumb.element.props.children}</span>
+        <span {...data} style={{ color: 'var(--ai-color-text-muted, #6b7280)' }}>{crumb.element.props.children}</span>
       ) : (
         <AriaLink
           {...data}
           href={crumb.element.props.href}
           onPress={crumb.element.props.onClick}
-          style={{ color: 'var(--ai-text-secondary, #6b7280)', textDecoration: 'none', cursor: 'pointer' }}
+          style={{ color: 'var(--ai-color-text-muted, #6b7280)', textDecoration: 'none', cursor: 'pointer' }}
         >
           {crumb.element.props.children}
         </AriaLink>
@@ -179,7 +179,7 @@ const BreadcrumbRoot: React.FC<BreadcrumbProps> = ({ children, separator, overri
 const BreadcrumbItem: React.FC<BreadcrumbItemProps> = () => null; // marker only -- Breadcrumb reads props directly off the element, never actually renders this
 
 const BreadcrumbSeparator: React.FC<BreadcrumbSeparatorProps> = ({ children, ...rest }) => (
-  <span {...pickDataAttributes(rest)} aria-hidden="true" style={{ color: 'var(--ai-text-secondary, #9ca3af)', fontSize: '0.75rem' }}>
+  <span {...pickDataAttributes(rest)} aria-hidden="true" style={{ color: 'var(--ai-color-text-muted, #9ca3af)', fontSize: '0.75rem' }}>
     {children ?? '›'}
   </span>
 );
