@@ -168,6 +168,11 @@ Date math (Calendar, DatePicker, TimeField) and NumberField/Slider clamping are 
 | X26 | `auditSegments.js` | `isoWeekNumber` is the ISO 8601 week; segments rotate mod 13; categories partition the manifest | ISO 8601 | example (one date); law for the partition | |
 | X27 | `toon.js` | Parsing the output gives back the rows; delimiters quoted | TOON spec | none (no reader) | |
 | X28 | `exportFormat.js` `yamlScalar` | A rendered scalar round-trips through a YAML 1.2 parser | YAML 1.2 | example | |
+| X29 | `designRefs.js` | Each reference scheme resolves only against its stated source (`law:` data rows of `LAWS.md`, `file:` the tracked list and a real declaration, `kit:` a `KITS.md` slug, and so on) | `design/README.md` scheme table; owner rulings on issue #1258 | example (`scripts/lib/designRefs.test.js`) | |
+| X30 | `designRefs.js` | Design document numbers and numbered section numbers run 1..n with no gaps | `design/README.md`; owner ruling on issue #1258 | example (`scripts/lib/designRefs.test.js`) | |
+| X31 | `designRefs.js` | No design doc contains a denylisted temporal word or phrase, or a `YYYY-MM-DD` date, outside code | `design/README.md` (present tense); owner ruling C2 on issue #1258 | example (`scripts/lib/designRefs.test.js`) | |
+| X32 | `designRefs.js` | `issue:` and `pr:` take positive integers, and online the item exists | `design/README.md`; owner ruling on issue #1258 | example (`scripts/lib/designRefs.test.js`, stub lookup) | |
+| X33 | `designRefs.js` | A letter section ID appears at most once per design doc | `design/README.md`; owner ruling on issue #1258 | example (`scripts/lib/designRefs.test.js`) | |
 
 ## Proposed laws from mathematical structures (added 2026-12-05)
 

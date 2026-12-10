@@ -144,6 +144,15 @@ jobs:
       - name: Check for private-folder references
         run: npm run lint-private-refs
 
+      # design/ docs and KITS.md: reference schemes, section and document
+      # numbering, temporal wording (issue #1258). --online also checks that
+      # every issue:/pr: reference exists (public reads, so the job's
+      # contents:read token is enough).
+      - name: Check design docs
+        run: npm run lint-design-refs -- --online
+        env:
+          GH_TOKEN: ${{ github.token }}
+
       # Builds `import '#toolcrib'` and `import { Button }` through the barrel
       # and fails above a size budget: catches a module-scope side effect
       # (a `Card.Header = ...` assignment, an unannotated `Object.assign`)
