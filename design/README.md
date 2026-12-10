@@ -20,7 +20,7 @@ Each section heading is `## X. Title`, where `X` is the first letter of the titl
 | P | Parts | The pieces and what each owns |
 | F | Flow | How data and control move between the parts |
 | L | Laws | The invariants, as `law:` references into `LAWS.md` |
-| K | Kits | The test kits that apply, as `kit:` references into `KITS.md` |
+| K | Kits | The kits this subsystem owns or relies on, as `kit:` references into `KITS.md` |
 | D | Decisions | Each settled choice and its reason |
 | Q | Questions | Open questions; empty when there are none |
 
@@ -50,8 +50,8 @@ A reference is an inline-code span that starts with a scheme: lowercase letters,
 ## Rules
 
 - **Numbering.** Document numbers and numbered section numbers run 1..n with no gaps. Letter IDs are unique within a document.
-- **Present tense (C2).** A design doc describes the system as it is. It has no editorial history and no dates. The checker rejects these words and phrases outside code: previously, was renamed, no longer, used to, formerly, legacy, old name, now, as-built. It also rejects a `YYYY-MM-DD` date outside code. Text inside an inline-code span or a fenced block is exempt, so a quoted identifier is safe.
-- **Questions drain into Decisions (C3).** A resolved question moves from Q to D in the same change that resolves it. The goal is an empty Q section.
-- **GitHub items by reference only (G).** Cite an issue or pull request with `issue:`/`pr:`. Never restate its title or body, which would drift from the source.
+- **Present tense.** A design doc describes the system as it is. It has no editorial history and no dates. The checker rejects these words and phrases outside code: previously, was renamed, no longer, used to, formerly, legacy, old name, now, as-built. It also rejects a `YYYY-MM-DD` date outside code. Text inside an inline-code span or a fenced block is exempt, so a quoted identifier is safe.
+- **Questions drain into Decisions.** A resolved question moves from Q to D in the same change that resolves it. The goal is an empty Q section.
+- **GitHub items by reference only.** Cite an issue or pull request with `issue:`/`pr:`. Never restate its title or body, which would drift from the source.
 - **No private references.** A design doc or `KITS.md` never mentions the private plans folder.
-- **Kits.** `KITS.md` at the repository root registers test kits by slug; a slug appears once. A design doc's K section only references kits with `kit:<slug>`. The `file:` and `dd:` references in `KITS.md` are checked like those in a design doc.
+- **Kits.** A kit is a lower-level internal pattern (a formula, an emission helper, a test oracle) that new work reuses instead of re-implementing. `KITS.md` at the repository root registers kits by slug; a slug appears once and is never reused, and a retired kit keeps its row, pointing to its replacement. A design doc's K section only references kits with `kit:<slug>`. The `file:` and `dd:` references in `KITS.md` are checked like those in a design doc.
