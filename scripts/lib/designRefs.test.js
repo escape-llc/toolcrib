@@ -198,7 +198,10 @@ describe('file:', () => {
     expect(rules(runBody('`file:src/theme/missing.ts`'))).toEqual(['unresolved-ref']);
   });
   it('fails on a file that exists on disk but is not in the tracked set', () => {
-    const { root, files } = makeRepo({ 'design/DD-0001-theme-engine.md': validDoc('`file:src/theme/scale.ts`') });
+    const { root, files } = makeRepo({
+      'KITS.md': null, // KITS refs would add their own errors once scale.ts is untracked
+      'design/DD-0001-theme-engine.md': validDoc('`file:src/theme/scale.ts`'),
+    });
     const tracked = files.filter((f) => f !== 'src/theme/scale.ts');
     expect(rules(checkDesignDocs({ root, files: tracked }))).toEqual(['unresolved-ref']);
   });
@@ -534,6 +537,7 @@ describe('document numbering', () => {
   });
   it('rejects numbering that does not start at 1', () => {
     const errs = run({
+      'KITS.md': null, // KITS refs to dd:1 would add their own errors
       'design/DD-0001-theme-engine.md': null,
       'design/DD-0002-second.md': validDoc().replace('DD-0001', 'DD-0002'),
     });
@@ -625,14 +629,16 @@ describe('dates', () => {
 // ---------- private plans folder ----------
 
 describe('private plans folder', () => {
-  it('flags a mention of .plans/ in a design doc', () => {
-    expect(rules(runBody('Background is in .plans/theme/notes.md somewhere.'))).toContain('private-ref');
+  // Built at runtime so this file never contains the folder name literally.
+  const PRIVATE = '.' + 'plans/';
+  it('flags a mention of the private folder in a design doc', () => {
+    expect(rules(runBody(`Background is in ${PRIVATE}theme/notes.md somewhere.`))).toContain('private-ref');
   });
   it('flags it inside a code span too', () => {
-    expect(rules(runBody('See `.plans/theme/notes.md`.'))).toContain('private-ref');
+    expect(rules(runBody(`See \`${PRIVATE}theme/notes.md\`.`))).toContain('private-ref');
   });
   it('flags it in KITS.md', () => {
-    const kits = KITS + '| leaky | x | y | .plans/foo.md | `dd:1` |\n';
+    const kits = KITS + '| leaky | x | y | ' + PRIVATE + 'foo.md | `dd:1` |\n';
     const errs = run({ 'KITS.md': kits });
     expect(errs.filter((e) => e.rule === 'private-ref')).toHaveLength(1);
     expect(errs.find((e) => e.rule === 'private-ref').file).toBe('KITS.md');
