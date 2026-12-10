@@ -13,7 +13,7 @@ export type ControlSize = 'sm' | 'md' | 'lg';
  * DatePicker, TimeField, ...) reads from this one table so instances at the
  * same `size` line up height-wise in a `<UIGroup>` row regardless of which
  * component renders each one. Each entry is a bare `var()` with no
- * fallback literal (LAWS.md Z09).
+ * fallback literal; the typography variables come from `ThemeProvider`.
  * @barrelExport
  */
 export const CONTROL_FONT_SIZE_VAR: Record<ControlSize, string> = {
