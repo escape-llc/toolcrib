@@ -1,0 +1,337 @@
+# DD-0001 Theme engine
+
+## S. Scope
+
+### Purpose
+
+The theme engine turns a small set of inputs (a base color in HSV, a harmony mode, dark or light, a global size scale, a handful of per-component slice states) into CSS custom properties and the few stylesheets that read them. Every themed value a component paints with arrives through `var(--ai-...)`; no component computes a color or a size from theme parameters itself.
+
+The engine runs in two places that must agree byte for byte: the client (`component:ThemeEditor` drives it live through `file:src/theme/themeContext.tsx#ThemeProvider`) and the server (`file:src/theme/serverThemeCSS.ts#computeServerThemeCSS`). Both call the same pure functions; neither re-implements the other.
+
+### In scope
+
+- HSV input handling and the color math on it (`file:src/theme/hsv.ts`).
+- The harmony palette and its CSS variable emission (`file:src/theme/harmonies.ts`).
+- Contrast: the JavaScript solvers that pick palette inputs, and the CSS-expression solvers that derive text roles at paint time (`file:src/theme/cssContrast.ts`).
+- Surface levels: four stepped neutral backgrounds with paired texts.
+- The unified size scale and every sizing domain built on it (`file:src/theme/scale.ts`).
+- Theme slices, sparse per-instance overrides, subthemes and style domains.
+- Client emission, server emission, SSR and CSP constraints.
+- The token naming convention and its tiers.
+
+### Out of scope
+
+- Consumer usage rules. Those are in `file:ai-docs/CORE.md` and the files it links; this document describes how the engine is built, not how an app uses it.
+- Component internals. A component's own layout is its own business; this document covers only how it obtains theme values.
+- Contrast domains, cascade layers and per-region surface mode. They are decided in `issue:1252` and described here only when built.
+- The generator pipeline (manifest, docs, barrel) and the test procedure; see `agents:Testing` for the latter.
+
+## P. Parts
+
+### Input and color math
+
+- `file:src/theme/hsv.ts` owns the HSV model (`file:src/theme/hsv.ts#HSVColor`): normalization, hue shift, saturation and value adjustment, HSV to CSS, WCAG luminance and contrast, and the two contrast solvers. HSV is the only color input the engine accepts. Internal math is free to use any space; the solvers work on luminance, and the surface-level and CVD checks use OKLab.
+- `file:src/theme/hsv.ts#normalizeHSV` is the single place hue, saturation and value are clamped and wrapped. Every other function in the file starts from a normalized color.
+- Two solvers, with different jobs:
+  - `file:src/theme/hsv.ts#ensureWCAGContrast` bisects Value (then Saturation) in exact arithmetic. It is the cheap, theoretical solve.
+  - `file:src/theme/hsv.ts#ensureRenderedWCAGContrast` solves against the color as a browser paints it (after `hsl()` rounding and 8-bit channels, via `file:src/theme/hsv.ts#quantizeToCSS`) and accepts several backgrounds at once. Palette inputs that carry a contrast guarantee use this one.
+- `file:src/theme/hsv.ts#mixHSVInSRGB` mirrors `color-mix()` in sRGB so JavaScript can predict a tint the stylesheet paints.
+- `file:src/theme/defaultParameters.ts#defaultParameters` is the one source of fallback values. A missing or invalid parameter resolves to a field of this object, read at call time; no module carries its own default literal. `file:src/theme/defaultParameters.ts#resolveSurfaceContrast` is the pattern.
+
+### Harmony palette
+
+- `file:src/theme/harmonies.ts#generateHarmonyPalette` maps `file:src/theme/harmonies.ts#ThemeParameters` to a `file:src/theme/harmonies.ts#GeneratedPalette`: four hue roles (primary, secondary, accent, quaternary), two readable variants, three base surfaces, a focus ring color, and four subthemes (error, success, warning, info).
+- Eight harmony modes: five geometric (monochromatic, analogous, split-complementary, triadic, tetradic) and three color-vision-deficiency modes. The CVD modes select role hues under a simulated deficiency and nudge each subtheme anchor hue; an unknown mode behaves as `defaultParameters.harmonyMode`.
+- `file:src/theme/harmonies.ts#generateMonochromaticSubTheme` builds one subtheme from an anchor hue and carries the base color's saturation and value. It also serves app-defined slices.
+- The chart series colors are two fixed 8-slot tables, independent of the base color and harmony, so series separation holds for every theme.
+- `file:src/theme/harmonies.ts#paletteToCSSVariables` is the only function that turns a palette into the global variable map. It composes padding, margin and radius variables, the neutral leaves, the surface levels, role fills, subtheme families and the chart series.
+
+### Contrast solvers in CSS
+
+- `file:src/theme/cssContrast.ts` builds CSS expressions, not values. A text role is a relative color, `color(from <seed> srgb-linear ...)`, whose channels are scaled until its luminance reaches the ratio against a background. CSS cannot read one color's luminance into another's expression, so each background's luminance is emitted as a plain number variable and the solve references it.
+- `file:src/theme/cssContrast.ts#solveContrast` darkens in light mode and lightens in dark mode. `file:src/theme/cssContrast.ts#blackOrWhiteOn` picks pure black or pure white by comparing against the crossover luminance, for text that sits on a fill.
+- `file:src/theme/cssContrast.ts#solveRatio` adds `file:src/theme/cssContrast.ts#CONTRAST_MARGIN` to every guaranteed ratio, so 8-bit rounding of the painted result cannot dip below the guarantee. `file:src/theme/cssContrast.ts#lumValue` fixes the luminance number at four decimals; three are not enough to hold the margin.
+- The luminance numbers are the `--ai-lum-*` family, for example `token:--ai-lum-surface-0` and `token:--ai-lum-error-bg`. They are primitives: solves read them, components never do.
+
+### Surface levels
+
+- `token:--ai-color-surface-0` to `token:--ai-color-surface-3` are four neutral backgrounds at the base hue. Level 0 is the page, each deeper level is darker in light mode and lighter in dark mode.
+- Each level has two paired texts, for example `token:--ai-color-on-surface-0` and `token:--ai-color-on-surface-0-muted`, solved in CSS against that level's own `--ai-lum-surface-N`.
+- The separation between levels is the `surfaceContrast` parameter (`sm`, `md`, `lg`), a table of saturation and value pairs per mode (`SURFACE_TONES` in `file:src/theme/harmonies.ts`). A parameter outside the three steps resolves to the default.
+- The bordered-mode neutrals are separate and stay: `token:--ai-color-bg`, `token:--ai-color-surface`, `token:--ai-color-surface-container`. In light mode the card surface is lighter than the page, while level N is darker with depth, so the two sets are not interchangeable.
+- The Theme Editor exposes `surfaceContrast`. No other component paints with a level.
+
+### Scale and sizing domains
+
+- `file:src/theme/scale.ts` is the only file that authors sizing numbers: step factors, per-domain base units, font ratios, extent units. Every size elsewhere resolves through `file:src/theme/scale.ts#resolveSize` into a `calc()` over variables.
+- Ladders: `file:src/theme/scale.ts#Size5` (xs to xl) and `file:src/theme/scale.ts#Size3` (sm, md, lg, a subset). `none` is a bare `0`; `hairline` is the keyword `thin`, never multiplied. `file:src/theme/scale.ts#normalizeSize` and `file:src/theme/scale.ts#fieldStep` collapse an unknown value to a safe step.
+- Domains (`file:src/theme/scale.ts#SCALE_DOMAINS`): space, control, thickness, blur, alpha, radius. A resolved size is unit times `token:--ai-scale` times the step factor times a per-site factor. `alpha` ignores `--ai-scale` and clamps to 1.
+- Step factors: `file:src/theme/stepKits.ts#STEP_KITS` holds named spreads, `file:src/theme/stepKits.ts#normalizeStepFactors` makes any input four in-band, on-grid factors plus `md` equal to 1.
+- Fonts: `file:src/theme/scale.ts#FONT_RATIOS` times the master font size, in px, `--ai-font-size-<step>`. `token:--ai-scale` does not scale fonts. `token:--ai-font-size-control-md` and its siblings map the three control sizes onto ladder steps.
+- Extent: a viewport-relative domain, `file:src/theme/scale.ts#resolveExtent`, capped at `100vw` or `100vh`. `file:src/theme/scale.ts#extentCSS` emits one `:root` rule and one mobile-first `@media (min-width)` block per breakpoint (`file:src/theme/responsive.ts#BREAKPOINTS`), so the stylesheet, not JavaScript, picks the tier. The unit variables are `token:--ai-unit-extent` and `token:--ai-unit-extent-block`.
+- Per-domain emitters: `file:src/theme/padding.ts#getPaddingVariables`, `file:src/theme/margin.ts#getMarginVariables`, `file:src/theme/radius.ts#getRadiusVariables`, `file:src/theme/shadow.ts#getShadowVariables`, and `file:src/theme/controlSize.ts#resolveControlPadding` for sized controls. The four parameter-driven slices (padding, margin, radius, shadow) can take a responsive configuration (`file:src/theme/responsive.ts#generateResponsiveCSS`).
+- Other global families: motion (`file:src/theme/animation.tsx#getAnimationVariables`, for example `token:--ai-duration-normal` and `token:--ai-easing`), typography (`file:src/theme/typography.tsx#getTypographyVariables`, for example `token:--ai-font-sans`), layering (`file:src/theme/zIndex.ts#Z_INDEX`, `file:src/theme/zIndexStack.tsx`), viewport and safe-area insets (`file:src/theme/viewport.ts`).
+
+### Slices, overrides, subthemes, domains
+
+- `file:src/theme/slice.ts#ThemeSlice` is the unit of component theming: an id, a category, a default state, `getCSSVariables`, and optional `fieldVars` (state field to the variables it influences). `file:src/theme/slice.ts#globalThemeSliceRegistry` holds every registered slice; `file:src/theme/registerThemeSlices.ts#ensureThemeSlicesRegistered` populates it lazily and both emission paths call it before reading.
+- Each slice's data stays in its own file and registers eagerly with the registry; only the Theme Editor control for it lives in `file:src/components/ThemeEditor/sliceEditorControls.tsx`, so a consumer that never mounts the editor does not bundle its controls.
+- `file:src/theme/slice.ts#getSparseVariables` computes only the variables a partial state touches, through `fieldVars`. A slice without `fieldVars` returns its full result, which is correct but shadows the global value for fields the caller never named.
+- `file:src/theme/useSliceOverrides.ts#useSliceOverrides` turns a component's `overrides` prop into `{ vars, subtheme }`. The component spreads `vars` into its root `style` after its own properties.
+- `file:src/theme/useSliceOverrides.ts#useResolvedSubtheme` serves components that have a subtheme but no slice. `file:src/theme/subtheme.ts#resolveSubtheme` is the single place that knows a subtheme's variable names.
+- `file:src/theme/StyleDomainContext.tsx#StyleDomainProvider` lets a subtree default to a subtheme. It is React context rather than CSS inheritance because portaled overlays leave the DOM subtree but stay in the React tree. The instance value wins over the domain value.
+- `file:src/theme/SliceContextContext.tsx` supplies the live palette and dark-mode flag to `useSliceOverrides`, so an instance override computes the same colors as `:root`.
+
+### Provider and client emission
+
+- `file:src/theme/themeContext.tsx#ThemeProvider` holds parameters and slice states, computes the palette (memoized), builds `cssVariables` by merging palette variables, slice variables and `scaleVariables`, and writes them to the target document's `<html>` with `style.setProperty`.
+- It also injects, once per document and id, the typography base rule, link rule, theme-transition rule, scrollbar rule, the scale `@property` rules (`token:--ai-scale` and the rest), the extent tiers and the shared keyframes, through `file:src/theme/injectGlobalStyle.ts#injectGlobalStyle`. Responsive CSS can change over the provider's lifetime and uses `file:src/theme/injectGlobalStyle.ts#upsertGlobalStyle`.
+- A variable family under responsive control is excluded from the inline writes, because an inline value beats any stylesheet rule and would disable its own `@media` blocks. It is cleared when it becomes responsive.
+- After each write the provider emits `event:theme:changed` with parameters, palette and variables.
+- `file:src/theme/themePersistence.ts#captureThemeSnapshot` and `file:src/theme/themePersistence.ts#applyThemeSnapshot` round-trip the full theme state; `file:src/theme/themeFileTransfer.ts` moves it through files. Apply validates first and changes nothing on failure.
+- `targetDocument` and `nonce` thread through every injection: a portaled iframe document gets its own variables, and a strict nonce-based `style-src` accepts every tag.
+
+### Server emission
+
+- `file:src/theme/serverThemeCSS.ts#computeServerThemeCSS` is the DOM-free counterpart: given the same `initialParameters` and `initialSliceStates`, it returns separate strings (root variables, responsive, extent, typography, link, keyframes, transitions, living color, scrollbar), each meant for a `<style>` tag under the id the client uses, so hydration finds the tag and does not duplicate it.
+- The module has no `'use client'` directive and must not import `file:src/theme/themeContext.tsx`: a client-marked module makes every export unusable from a Server Component.
+- `rootVariablesCSS` is concatenated text, the only place theme values are joined into markup. A declaration whose name is not a custom property, or whose value contains `<`, `>`, `{`, `}` or `;`, is dropped.
+- SSR emits no `@property` rules. They are client-only, so the first server paint relies on the root variables alone.
+
+### Token naming and tiers
+
+- Namespace: every theme token starts with `--ai-`. Colors are `--ai-color-<role>`; text on a fill or surface is `--ai-color-on-<fill>` (for example `token:--ai-color-on-primary`); status text on a neutral background is `--ai-color-<status>-text` (for example `token:--ai-color-error-text`).
+- Category first, state last: `token:--ai-shadow-hover`, `token:--ai-transform-hover`, `token:--ai-duration-normal`.
+- Tiers:
+  - Primitive: raw palette leaves and luminance numbers (`token:--ai-lum-surface-0`, the shared `token:--ai-hue-base`). Solves read them; app code does not paint with them.
+  - Semantic: a named role (`token:--ai-color-text`, `token:--ai-color-text-muted`, `token:--ai-color-border`, `token:--ai-color-focus-ring`, `token:--ai-color-link`, the surface backgrounds and their texts).
+  - Situational: one usage, for example a state-carrying fill. No token of this tier is emitted.
+- The names are the ones a model with no repository context reaches for most often (probe results are in `issue:1252`). The one deliberate departure is `on-<fill>`, chosen because it cannot be read as text colored by the fill.
+- A manifest-derived list of every variable is `ai-docs/component-manifest.json`'s `themeSystem.cssVariables`; this document references tokens, it does not list them.
+
+## F. Flow
+
+Each stage takes the previous stage's output and guarantees something the next stage depends on. A stage that breaks its guarantee fails a law, not just a test.
+
+### Stage 1: HSV input to normalized color
+
+- Takes: any HSV triple, including NaN, negative or out-of-range parts.
+- Guarantees: hue in `[0, 360)`, saturation and value in `[0, 100]`, never NaN; normalization is idempotent and hue is an angle (`law:T07`, `law:T08`, `law:T09`, `law:T10`).
+- Conversions to RGB, hex and CSS are standard and lose nothing beyond rounding (`law:T01`, `law:T02`, `law:T03`).
+
+### Stage 2: normalized color to palette
+
+- Takes: `ThemeParameters` (base color, harmony mode, hue spread, saturation and darken factors, dark flag, surface contrast).
+- Guarantees: four distinct hue roles for every mode (`law:T21`, `law:T38`); an invalid harmony mode behaves as the default (`law:T37`); the chart series are fixed and separable (`law:T22`); subthemes meet their contrast promises as rendered (`law:T19`, `law:T20`); text roles clear 4.5:1 on the surfaces they sit on (`law:T18`).
+- The luminance and contrast primitives it relies on are monotone and bounded (`law:T04`, `law:T05`, `law:T06`), which is what makes the bisecting solvers exact (`law:T11`, `law:T12`, `law:T13`, `law:T16`).
+
+### Stage 3: palette to CSS variables
+
+- Takes: a `GeneratedPalette`, the resolved padding, margin and radius modes, the dark flag and the surface contrast.
+- Produces: palette colors as literals; contrast-solved roles as CSS expressions over `--ai-lum-*` numbers; neutral leaves as `hsl(var(--ai-hue-base) ...)`.
+- Guarantees: every emitted color is the same color as its HSV (`law:T03`); every surface text clears 4.5:1 on its own level as rendered (`law:T47`); level backgrounds are ordered and distinct (`law:T48`, `law:T49`); `law:T14` holds for black-or-white picks.
+- The emitted names follow the rename isomorphism (`law:R1`), enforced against a frozen oracle (`kit:frozen-oracle`) collected with `kit:theme-emission-collector`.
+
+### Stage 4: variables to the document
+
+- Client: `ThemeProvider` writes each variable to `<html>` inline, skipping responsive-controlled keys, and injects the stylesheets. Server: `computeServerThemeCSS` returns the same variables as `:root` text through the sanitizer, so output is safe to render into a `<style>` tag (`law:T33`).
+- Guarantees: the two paths produce the same variable set for the same input; responsive blocks are `:root` first, then ascending `min-width` blocks (`law:T34`); a snapshot applied to the provider reproduces the captured state (`law:T30`, `law:T31`, `law:T32`).
+- Why inline plus stylesheet: inline writes make updates immediate and exact, while `@media` and `@property` need stylesheet text; the two never carry the same key.
+
+### Stage 5: slice variables
+
+- Takes: slice states merged over each slice's `defaultState`, plus the palette context.
+- Guarantees: `getCSSVariables` is total and never yields an undefined value, even for corrupted state (`law:T28`); `getSparseVariables` returns a subset of the full output with equal values, and every `fieldVars` entry names an emitted variable (`law:T27`). Slice registration order decides collisions: the latest registration wins.
+- Every enum field on a slice state is on a ladder or is registered as a non-ladder field (`law:Z01`); no new literal `rem` lands in a slice or theme file (`law:Z02`).
+
+### Stage 6: component reads
+
+- A component reads theme values only through `var(--ai-...)`, `file:src/theme/scale.ts#resolveSize` and its siblings, `file:src/theme/useSliceOverrides.ts#useSliceOverrides` and `file:src/theme/subtheme.ts#resolveSubtheme`.
+- A read of a radius, padding, margin or shadow token carries no fallback literal (`law:Z09`). The provider is required; the only fallback is the `@property` initial value.
+- Sizes follow the scale laws: `law:Z03` for the formula and ladder, `law:Z04` for hairline, `law:Z05` for fonts, `law:Z06` for extents, `law:Z07` for step spreads, `law:Z08` for the avatar's round mode.
+
+### Live inputs versus precomputed values
+
+Two kinds of variable travel through the stages, and every consumer must respect the difference.
+
+- Live inputs: `token:--ai-scale`, `--ai-scale-<step>` and `--ai-unit-<domain>` (for example `token:--ai-unit-space`). They are initial values meant to change at runtime and are only meaningful inside `calc()`. Nothing resolves or snapshots them. A custom property resolves its `var()` where it is declared, so a token built from a live input has to be redeclared wherever the input can change, or be written at the use site.
+- Precomputed values: every other variable. Palette colors, contrast-solved roles and `--ai-lum-*` numbers are literals the theme emits. Contrast solves do not depend on scale inputs, so redeclaring them under a scope never conflicts with a live input.
+- `@property` rules (`file:src/theme/scale.ts#scaleInitialValuesCSS`) register each scale variable with an initial value equal to its default emission, typed `<number>` or `<length>`. They are injected by the client provider only; the server emits none. Because the initial value is the single fallback, no component writes `var(--x, literal)` for a scale variable.
+
+## L. Laws
+
+Law text lives in `LAWS.md`. One line each on what the law guards here.
+
+### Color engine
+
+- `law:T01`: HSV to RGB is standard, so every later color is built on a correct base.
+- `law:T02`: hex parsing round-trips, so imported colors are exact.
+- `law:T03`: the emitted `hsl()` equals the HSV within rounding.
+- `law:T04`: luminance follows the WCAG formula, the basis of every contrast number.
+- `law:T05`: luminance is monotone in value and saturation, which the bisection solvers need.
+- `law:T06`: contrast ratio is bounded and symmetric.
+- `law:T07`: normalized HSV is always in range and never NaN.
+- `law:T08`: normalization is idempotent and periodic in hue.
+- `law:T09`: hue shifts compose as a circle action.
+- `law:T10`: saturation and value adjustments stay clamped and monotone.
+- `law:T11`: the bisection solver reaches the requested ratio.
+- `law:T12`: when it cannot, it returns the true extreme.
+- `law:T13`: a compliant color is a fixed point and hue is preserved.
+- `law:T14`: black or white text on any fill reaches 4.5:1.
+- `law:T15`: quantizing to CSS precision is idempotent and in range.
+- `law:T16`: the rendered solver holds on painted colors, including several backgrounds.
+- `law:T17`: sRGB mixing matches `color-mix()`.
+
+### Palette and subthemes
+
+- `law:T18`: palette text roles clear 4.5:1 on their surfaces in every mode and harmony.
+- `law:T19`: subtheme text clears 4.5:1 on its surfaces.
+- `law:T20`: subtheme fills clear 3:1 and their on-fill text 4.5:1.
+- `law:T21`: harmony hue geometry matches the named scheme.
+- `law:T22`: chart series stay separable under normal and simulated color vision.
+- `law:T37`: an unknown harmony mode never throws and falls back to the default.
+- `law:T38`: the CVD modes keep roles and subtheme fills pairwise separable under simulation.
+
+### Surface levels
+
+- `law:T47`: surface level texts are readable on their own level.
+- `law:T48`: level backgrounds deepen monotonically in each mode.
+- `law:T49`: adjacent levels differ by a minimum OKLab distance.
+
+### Layering, motion, interaction
+
+- `law:T23`: the z-index tiers form a strict total order.
+- `law:T24`: concurrent stack registrations get distinct depths.
+- `law:T25`: durations are ordered fast, normal, slow for every preset.
+- `law:T26`: reduced motion zeroes every duration.
+- `law:T35`: easing control points stay in range.
+- `law:T36`: the focus ring is visible against adjacent colors.
+
+### Slices, persistence, emission
+
+- `law:T27`: sparse variables are a consistent subset of the full output.
+- `law:T28`: slices are total on corrupted state.
+- `law:T29`: viewport insets are finite, non-negative lengths.
+- `law:T30`: only schema-valid snapshots are accepted, and applying one is atomic.
+- `law:T31`: reading a theme file always settles with a documented outcome.
+- `law:T32`: export then import is the identity.
+- `law:T33`: server root declarations cannot escape a `<style>` tag.
+- `law:T34`: responsive CSS has the right cascade order.
+- `law:R1`: the emitted CSS is the frozen oracle with names replaced, until a change that intentionally alters values.
+
+### Sizing scale
+
+- `law:Z01`: every enum field is on a ladder or registered as not on one.
+- `law:Z02`: literal `rem` outside the scale file is on an exact-count allowlist.
+- `law:Z03`: a size is unit, scale, step and factor, with `md` the identity.
+- `law:Z04`: `hairline` is the keyword `thin`, never multiplied.
+- `law:Z05`: the font ladder is master size times ratio, and the scale does not touch fonts.
+- `law:Z06`: an extent is the viewport-capped product on its own axis.
+- `law:Z07`: step factors are banded, total, idempotent and increasing.
+- `law:Z08`: a round avatar is `50%` regardless of the radius mode.
+- `law:Z09`: reads of the four emitted size families carry no fallback.
+
+## K. Kits
+
+- `kit:theme-emission-collector`: one call gathers everything the theme emits over a fixed input grid; every emission law starts here.
+- `kit:frozen-oracle`: a transition from one emission to another is checked against a snapshot taken from the code before the change, with a pure rename function applied.
+- `kit:surface-level-oracle`: surface-level laws compare against reference values written from the contract's table, never from `src/theme`.
+- `kit:css-evaluators`: test-only evaluators for the subset of CSS the theme emits, so a solved color or a `calc()` is checked as a browser would paint it.
+- `kit:cvd-oracle`: color-vision-deficiency simulation and OKLab distance written from the published matrices, for palette separation laws.
+- `kit:rendered-contrast-solve`: every palette input that carries a contrast promise is solved against the painted color.
+- `kit:css-contrast-solvers`: every contrast-derived text role is a CSS expression over a luminance number, not a JavaScript value.
+- `kit:scale-resolve-size`: every component size resolves through the one formula; nothing authors a size literal.
+- `kit:property-initial-values`: the single fallback for a scale variable is its `@property` initial value.
+- `kit:step-kits`: named step spreads are the only table of step factors, normalized by one function.
+- `kit:sparse-slice-variables`: a per-instance override emits only the variables its fields influence.
+- `kit:theme-slice-registry`: a new component theme axis is one slice file, registered lazily, with its editor control in the consolidated controls file.
+- `kit:subtheme-variables`: subtheme variable names come from one resolver.
+- `kit:global-style-injection`: a rule that inline styles cannot express is injected once per document and id, with the CSP nonce.
+- `kit:ladder-scan`: an AST scan with exact-count allowlists keeps sizing literals from growing.
+
+## D. Decisions
+
+### HSV stays the input; internal math is free
+
+- Decision: the theme accepts HSV only. Contrast solving works on luminance, surface and CVD checks use OKLab, and the CSS solvers work in linear light.
+- Rejected: an OKLCH or OKLab input (a second input model for every consumer to learn, for no gain a user could see in the Theme Editor); HSL input (a different parameterization of the same gamut, with no simpler hue story).
+- Source: `issue:1252`.
+
+### Contrast is a CSS expression over a luminance number
+
+- Decision: contrast-derived text roles are emitted as relative-color expressions (`color(from <seed> srgb-linear ...)`) over `--ai-lum-*` numbers, with `file:src/theme/cssContrast.ts#CONTRAST_MARGIN` added to every ratio.
+- Rejected: solving every role in JavaScript (the role would have to be recomputed and re-emitted whenever a scope changes its background, and could not follow a background that only the stylesheet knows); `color-contrast()` (unshipped); `contrast-color()` (black or white only, already covered by `file:src/theme/cssContrast.ts#blackOrWhiteOn`); style container queries (incomplete support).
+- Source: `issue:1252`.
+
+### Contrast is checked on the painted color
+
+- Decision: palette inputs with a contrast promise use `file:src/theme/hsv.ts#ensureRenderedWCAGContrast`, and every text role is checked against the worst surface it sits on, as rendered.
+- Rejected: exact-arithmetic ratios only (HSL rounding and 8-bit channels cost a few hundredths of a ratio, enough to fail an axe check on a promised 4.5:1); checking a role against one surface (a text role is painted on several).
+- Source: `issue:1252`.
+
+### Tokens follow one tier and naming convention
+
+- Decision: `--ai-color-<role>` for every color token, `--ai-color-on-<fill>` for text on a fill, `--ai-color-<status>-text` for status text on a neutral background, category first and state last for every other family, and the tiers primitive, semantic, situational.
+- Rejected: shadcn-style `background`/`foreground` (no votes in the probe); `<fill>-text` for text on a fill (reads as text colored by the fill; the cause of an undefined-variable defect); a `-text` suffix for both meanings; keeping state-first names (`--ai-hover-shadow`).
+- Source: `issue:1255`, `issue:1252`. The names were chosen by the probe results recorded in `issue:1252`, not by preference.
+
+### Surface levels are neutral tones, not borders
+
+- Decision: depth is expressed by four stepped backgrounds with paired texts, solved in CSS, rather than by outlining each container. The bordered-mode neutrals stay as their own set.
+- Rejected: folding `--ai-color-bg`, `--ai-color-surface` and `--ai-color-surface-container` into levels 0 to 3 (the card surface is lighter than the page in light mode, levels are darker, so the fold would switch every app to the level look); a fixed spacing between levels (`surfaceContrast` lets the Theme Editor tune separation).
+- Source: `issue:1253`, `issue:1252`.
+
+### One scale, one place for sizing numbers
+
+- Decision: every size is `unit x scale x step x factor` over variables, with the numbers authored once in `file:src/theme/scale.ts`. Step factors are a ladder from a named kit (`file:src/theme/stepKits.ts#STEP_KITS`), roughly geometric over 0.5 to 2.
+- Rejected: component-local rem literals (they bypass `--ai-scale`); a uniform-difference ladder (it cuts the top end's range, and size is judged by ratio); numeric spacing names such as `space-1` to `space-16` (the models' choice, but t-shirt steps are the ruled vocabulary).
+- Source: `issue:1202`, `issue:1204`, `issue:1242`.
+
+### No compatibility aliases
+
+- Decision: a renamed token has one name. The previous name is absent from emission and from source, and the rename is checked by an isomorphism law (`law:R1`), not by an alias table.
+- Rejected: emitting both names for a release; a dev-time warning for the absent name. A consumer's agent reads the compile or review diff and updates call sites.
+- Source: `issue:1255`, `agents:Testing`.
+
+### No hard-coded fallback literals
+
+- Decision: a read of a scale, radius, padding, margin or shadow variable has no `var(--x, literal)` fallback. The `@property` initial value is the single fallback, and the provider is required.
+- Rejected: per-site fallback literals (they drift from the default, and a mount-time flash shows the drifted value); a generic fall-back-on-bad-input rule for parameters, ruled only for `harmonyMode` through `file:src/theme/defaultParameters.ts#defaultParameters`.
+- Source: `issue:1246`.
+
+### `light-dark()` is not used
+
+- Decision: dark and light are two emissions chosen by the `isDarkMode` parameter, not one emission with `light-dark()` pairs.
+- Rejected: `light-dark()` (it follows the document's `color-scheme`, not the theme parameter, so a theme in dark mode on a light-scheme page would paint the wrong half; every solve would also carry both branches).
+- Source: `issue:1252`.
+
+### Server and client share the pure functions
+
+- Decision: `ThemeProvider` and `computeServerThemeCSS` call the same functions on the same inputs, and the server module stays free of `'use client'`.
+- Rejected: a separate server implementation (it drifts); a client-only provider with a post-hydration flash.
+- Source: `issue:1252`.
+
+### Slice editor UI is separate from slice data
+
+- Decision: a slice's variables stay in its own file and register eagerly; its editor control is in `file:src/components/ThemeEditor/sliceEditorControls.tsx`.
+- Rejected: a render function on the slice (every slice file would import the editor's field components, and an app that imports one component would bundle every control).
+- Source: `issue:1252`.
+
+### Sizing domains are data, not code branches
+
+- Decision: a new sizing axis adds a domain to `file:src/theme/scale.ts#SCALE_DOMAINS` and a unit to `file:src/theme/scale.ts#SCALE_UNITS`; `file:src/theme/scale.ts#resolveSize` needs no new branch except `alpha`.
+- Rejected: per-component scale helpers (they hide literals from the ladder scan).
+- Source: `issue:1202`.
+
+## Q. Questions
+
+- Should the portaled overlay level (popups, menus, modals) take one fixed surface level regardless of where the trigger sits, or the level of the nearest ancestor? See `issue:1252#7597291256`.
+- Should forced-colors mode turn contrast domains off, and what does each token resolve to when it does? See `issue:1252#7597291256`.
+- Which content do the tones not cover (images, gradients, translucent backgrounds), and does an app-registered surface stay a flat opaque color? See `issue:1252#7597291256`.
+- Should component bodies follow `--ai-scale`, or only slice-owned values, given about 770 literal `rem` sites that bypass it? See `issue:1229`.
+- Should the adjust functions accept negative factors, and what do they return when they do? See `issue:1175`.
+- Which slice fields lack `fieldVars` coverage, and should a missing entry be a build failure rather than an over-shadowing fallback? See `issue:1175`.
+- What bound and which discontinuity list define Lipschitz continuity of the palette in the base color (T43)? See `issue:1175`.
+- Does simulating color-vision deficiency twice equal simulating once, within a stated tolerance, once clamping is accounted for (T44)? See `issue:1175`.
+- What remains of the CVD palette review points after the CVD harmony modes? See `issue:1175`.
+- Which runtime lists mirror a theme union without a type-level equality check (T46 gaps: Theme Editor selector options, the generated-docs mode list)? See `issue:1175`.
