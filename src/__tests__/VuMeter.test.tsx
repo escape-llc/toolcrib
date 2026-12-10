@@ -92,15 +92,15 @@ describe('VuMeter motion, font and slice plumbing', () => {
     const { container } = render(<VuMeter label="L" level={0.5} live holdPeak pressure={0.3} />);
     for (const p of ['fill', 'peak', 'pressure']) {
       const t = part(container, p)!.style.transition;
-      expect(t).toContain('--ai-transition-duration-normal');
-      expect(t).toContain('--ai-transition-easing');
+      expect(t).toContain('--ai-duration-normal');
+      expect(t).toContain('--ai-easing');
       expect(t).not.toContain('0.35s');
     }
   });
 
   it('reads the readout font from the Typography slice mono variable', () => {
     const { container } = render(<VuMeter label="L" level={0.5} value="1" />);
-    expect(part(container, 'num')!.style.fontFamily).toBe(`var(--ai-font-family-mono, ${FONT_MONO_FALLBACK})`);
+    expect(part(container, 'num')!.style.fontFamily).toBe(`var(--ai-font-mono, ${FONT_MONO_FALLBACK})`);
   });
 
   it('resolves its slice through useSliceOverrides, so a style domain does not break it', () => {

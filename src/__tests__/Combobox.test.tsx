@@ -296,7 +296,7 @@ describe('Combobox Component — multiple mode', () => {
   });
 
   // Issue #425: the chip remove button sits on var(--ai-color-primary) --
-  // the same hue --ai-focus-ring itself uses (focus rings stay
+  // the same hue --ai-color-focus-ring itself uses (focus rings stay
   // primary-anchored everywhere, by design), so the shared .ai-focus-ring
   // treatment would have almost no contrast against its own surface here.
   // A dedicated class whose ring is `currentColor` (the chip's own
@@ -322,7 +322,7 @@ describe('Combobox Component — multiple mode', () => {
           chipColor={v => (v === 'admin' ? { subtheme: 'error' } : undefined)} />
       );
       expect(chip('editor').style.background).toBe('var(--ai-color-primary, #3b82f6)');
-      expect(chip('editor').style.color).toBe('var(--ai-color-primary-text, #ffffff)');
+      expect(chip('editor').style.color).toBe('var(--ai-color-on-primary, #ffffff)');
     });
 
     it('colors each chip from its own value, defaulting to the solid appearance', () => {
@@ -330,10 +330,10 @@ describe('Combobox Component — multiple mode', () => {
         <Combobox multiple defaultValue={['admin', 'editor']} options={options} onChange={vi.fn()}
           chipColor={v => (v === 'admin' ? { subtheme: 'error' } : { variant: 'secondary' })} />
       );
-      expect(chip('admin').style.background).toBe('var(--ai-subtheme-error)');
-      expect(chip('admin').style.color).toBe('var(--ai-subtheme-error-on-main)');
+      expect(chip('admin').style.background).toBe('var(--ai-color-error)');
+      expect(chip('admin').style.color).toBe('var(--ai-color-on-error)');
       expect(chip('editor').style.background).toBe('var(--ai-color-secondary)');
-      expect(chip('editor').style.color).toBe('var(--ai-color-secondary-text)');
+      expect(chip('editor').style.color).toBe('var(--ai-color-on-secondary)');
     });
 
     it('honors an explicit appearance, drawing its edge without a layout-shifting border', () => {
@@ -342,8 +342,8 @@ describe('Combobox Component — multiple mode', () => {
           chipColor={() => ({ subtheme: 'success', appearance: 'outline' })} />
       );
       expect(chip('admin').style.backgroundColor).toBe('transparent');
-      expect(chip('admin').style.color).toBe('var(--ai-subtheme-success-text)');
-      expect(chip('admin').style.boxShadow).toContain('var(--ai-subtheme-success)');
+      expect(chip('admin').style.color).toBe('var(--ai-color-success-text)');
+      expect(chip('admin').style.boxShadow).toContain('var(--ai-color-success)');
       expect(chip('admin').style.border).toBe('');
     });
 
@@ -351,7 +351,7 @@ describe('Combobox Component — multiple mode', () => {
       const chipColor = vi.fn(() => ({ subtheme: 'warning' as const }));
       render(<Combobox multiple defaultValue={['not-an-option']} options={options} onChange={vi.fn()} chipColor={chipColor} />);
       expect(chipColor).toHaveBeenCalledWith('not-an-option');
-      expect(chip('not-an-option').style.background).toBe('var(--ai-subtheme-warning)');
+      expect(chip('not-an-option').style.background).toBe('var(--ai-color-warning)');
     });
   });
 

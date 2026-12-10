@@ -10,9 +10,9 @@ describe('Animation & Transition Theme Slice Engine', () => {
       reducedMotion: 'never',
     });
 
-    expect(vars['--ai-transition-duration-normal']).toBe('220ms');
-    expect(vars['--ai-transition-easing']).toBe('cubic-bezier(0.4, 0, 0.2, 1)');
-    expect(vars['--ai-hover-transform']).toBe('translateY(-0.125rem) scale(1.01)');
+    expect(vars['--ai-duration-normal']).toBe('220ms');
+    expect(vars['--ai-easing']).toBe('cubic-bezier(0.4, 0, 0.2, 1)');
+    expect(vars['--ai-transform-hover']).toBe('translateY(-0.125rem) scale(1.01)');
   });
 
   it('generates spring cubic-bezier easing for spring preset', () => {
@@ -23,8 +23,8 @@ describe('Animation & Transition Theme Slice Engine', () => {
       reducedMotion: 'never',
     });
 
-    expect(vars['--ai-transition-duration-normal']).toBe('300ms');
-    expect(vars['--ai-transition-easing']).toBe('cubic-bezier(0.34, 1.56, 0.64, 1)');
+    expect(vars['--ai-duration-normal']).toBe('300ms');
+    expect(vars['--ai-easing']).toBe('cubic-bezier(0.34, 1.56, 0.64, 1)');
   });
 
   it('collapses all transitions to 0s when reducedMotion is set to always', () => {
@@ -35,9 +35,9 @@ describe('Animation & Transition Theme Slice Engine', () => {
       reducedMotion: 'always',
     });
 
-    expect(vars['--ai-transition-duration-normal']).toBe('0s');
+    expect(vars['--ai-duration-normal']).toBe('0s');
     expect(vars['--ai-transition-fast']).toBe('none');
-    expect(vars['--ai-hover-transform']).toBe('none');
+    expect(vars['--ai-transform-hover']).toBe('none');
   });
 
   it('floors every duration tier at a minimum perceptible value, while keeping the three tiers distinguishable from each other', () => {
@@ -57,18 +57,18 @@ describe('Animation & Transition Theme Slice Engine', () => {
       reducedMotion: 'never',
     });
 
-    expect(vars['--ai-transition-duration-fast']).toBe('150ms');
-    expect(vars['--ai-transition-duration-normal']).toBe('220ms');
-    expect(vars['--ai-transition-duration-slow']).toBe('300ms');
+    expect(vars['--ai-duration-fast']).toBe('150ms');
+    expect(vars['--ai-duration-normal']).toBe('220ms');
+    expect(vars['--ai-duration-slow']).toBe('300ms');
   });
 
   it.each(['subtle', 'smooth', 'snappy', 'spring'] as const)(
     'keeps fast < normal < slow strictly ordered for %s at the slowest allowed speed (worst case for the floor)',
     preset => {
       const vars = getAnimationVariables({ preset, speed: 0.5, enableHoverEffects: true, reducedMotion: 'never' });
-      const fast = parseInt(vars['--ai-transition-duration-fast'], 10);
-      const normal = parseInt(vars['--ai-transition-duration-normal'], 10);
-      const slow = parseInt(vars['--ai-transition-duration-slow'], 10);
+      const fast = parseInt(vars['--ai-duration-fast'], 10);
+      const normal = parseInt(vars['--ai-duration-normal'], 10);
+      const slow = parseInt(vars['--ai-duration-slow'], 10);
       expect(fast).toBeLessThan(normal);
       expect(normal).toBeLessThan(slow);
     }
@@ -79,10 +79,10 @@ describe('Animation & Transition Theme Slice Engine', () => {
     // zero motion, not a speed the floor should second-guess -- confirm
     // both still collapse to a real 0s, not the 150ms floor.
     const none = getAnimationVariables({ preset: 'none', speed: 1.0, enableHoverEffects: true, reducedMotion: 'never' });
-    expect(none['--ai-transition-duration-normal']).toBe('0s');
+    expect(none['--ai-duration-normal']).toBe('0s');
 
     const reduced = getAnimationVariables({ preset: 'smooth', speed: 1.0, enableHoverEffects: true, reducedMotion: 'always' });
-    expect(reduced['--ai-transition-duration-normal']).toBe('0s');
+    expect(reduced['--ai-duration-normal']).toBe('0s');
   });
 
   it('exports correct ThemeSlice metadata', () => {

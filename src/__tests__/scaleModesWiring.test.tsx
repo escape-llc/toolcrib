@@ -239,7 +239,8 @@ describe('SSR output (ruling 8, LAWS.md T33)', () => {
       // --ai-radius-full is a kind (always fully round), exempt by name from the no-literal check (#1246)
       const full = lines.filter((l) => /--ai-radius-full:/.test(l));
       expect(full, step).toEqual(['  --ai-radius-full: 999rem;']);
-      for (const line of lines.filter((l) => /--ai-(padding|margin|radius|shadow)-/.test(l) && !/--ai-radius-full:/.test(l))) {
+      // --ai-shadow-hover is the hover interaction token, not a shadow ladder step, so it is exempt from the rem check too.
+      for (const line of lines.filter((l) => /--ai-(padding|margin|radius|shadow)-/.test(l) && !/--ai-radius-full:/.test(l) && !/--ai-shadow-hover:/.test(l))) {
         expect(line, `${step}: ${line}`).not.toMatch(/\d\s*rem\b/);
       }
     }

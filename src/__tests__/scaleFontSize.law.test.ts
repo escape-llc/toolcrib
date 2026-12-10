@@ -127,21 +127,21 @@ describe('defaultParameters.masterFontSize (ruling 4: one source for the default
 });
 
 describe('typography slice (ruling 2)', () => {
-  it('--ai-control-font-size-sm/md/lg are the ladder xs/md/lg at several masters', () => {
+  it('--ai-font-size-control-sm/md/lg are the ladder xs/md/lg at several masters', () => {
     for (const m of [12, 13, 14.6, 16, 20, 24]) {
       const vars = getTypographyVariables(typo(m));
       const ladder = fontSizeVariables(m);
-      expect(vars['--ai-control-font-size-sm'], `sm at ${m}`).toBe(ladder[NAME('xs')]);
-      expect(vars['--ai-control-font-size-md'], `md at ${m}`).toBe(ladder[NAME('md')]);
-      expect(vars['--ai-control-font-size-lg'], `lg at ${m}`).toBe(ladder[NAME('lg')]);
+      expect(vars['--ai-font-size-control-sm'], `sm at ${m}`).toBe(ladder[NAME('xs')]);
+      expect(vars['--ai-font-size-control-md'], `md at ${m}`).toBe(ladder[NAME('md')]);
+      expect(vars['--ai-font-size-control-lg'], `lg at ${m}`).toBe(ladder[NAME('lg')]);
     }
   });
 
   it('control sizes at master 16 and 20 are the exact px (12/14/16 and 15/17.5/20)', () => {
     const a = getTypographyVariables(typo(16));
-    expect([a['--ai-control-font-size-sm'], a['--ai-control-font-size-md'], a['--ai-control-font-size-lg']]).toEqual(['12px', '14px', '16px']);
+    expect([a['--ai-font-size-control-sm'], a['--ai-font-size-control-md'], a['--ai-font-size-control-lg']]).toEqual(['12px', '14px', '16px']);
     const b = getTypographyVariables(typo(20));
-    expect([b['--ai-control-font-size-sm'], b['--ai-control-font-size-md'], b['--ai-control-font-size-lg']]).toEqual(['15px', '17.5px', '20px']);
+    expect([b['--ai-font-size-control-sm'], b['--ai-font-size-control-md'], b['--ai-font-size-control-lg']]).toEqual(['15px', '17.5px', '20px']);
   });
 
   it('emits the ladder variables itself, equal to fontSizeVariables(master)', () => {
@@ -151,7 +151,7 @@ describe('typography slice (ruling 2)', () => {
   it('masterFontSize fieldVars include every ladder variable and keep the existing four', () => {
     const fv = TypographyThemeSlice.fieldVars?.masterFontSize ?? [];
     for (const s of SIZE5_STEPS) expect(fv, NAME(s)).toContain(NAME(s));
-    for (const n of ['--ai-master-font-size', '--ai-control-font-size-sm', '--ai-control-font-size-md', '--ai-control-font-size-lg']) {
+    for (const n of ['--ai-font-size-base', '--ai-font-size-control-sm', '--ai-font-size-control-md', '--ai-font-size-control-lg']) {
       expect(fv, n).toContain(n);
     }
   });
@@ -165,9 +165,9 @@ describe('typography slice (ruling 2)', () => {
 
   it('CONTROL_FONT_SIZE_VAR still points at the control variables', () => {
     expect(CONTROL_FONT_SIZE_VAR).toEqual({
-      sm: 'var(--ai-control-font-size-sm)',
-      md: 'var(--ai-control-font-size-md)',
-      lg: 'var(--ai-control-font-size-lg)',
+      sm: 'var(--ai-font-size-control-sm)',
+      md: 'var(--ai-font-size-control-md)',
+      lg: 'var(--ai-font-size-control-lg)',
     });
   });
 });
@@ -250,8 +250,8 @@ describe('@property rules for the font variables (ruling 4)', () => {
     expect(initial[NAME('xs')]).toBe('12px');
   });
 
-  it('--ai-master-font-size itself gets no @property rule', () => {
-    expect(parseRules(scaleInitialValuesCSS()).some((r) => r.name === '--ai-master-font-size')).toBe(false);
+  it('--ai-font-size-base itself gets no @property rule', () => {
+    expect(parseRules(scaleInitialValuesCSS()).some((r) => r.name === '--ai-font-size-base')).toBe(false);
   });
 
   it('the scale rules are still present and still one per scale variable', () => {

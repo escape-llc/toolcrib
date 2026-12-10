@@ -51,7 +51,7 @@ test.describe('DataTable pagination cross-fade (issue #517)', () => {
     // mid-fade -- same established pattern as the density suite's own
     // identical need.
     await page.evaluate(() => {
-      document.documentElement.style.setProperty('--ai-transition-duration-normal', '1s');
+      document.documentElement.style.setProperty('--ai-duration-normal', '1s');
     });
 
     await dataTable(page).getByRole('button', { name: 'Next page' }).click();
@@ -60,7 +60,7 @@ test.describe('DataTable pagination cross-fade (issue #517)', () => {
     await expect(inertTable).toHaveAttribute('aria-hidden', 'true');
 
     await page.evaluate(() => {
-      document.documentElement.style.removeProperty('--ai-transition-duration-normal');
+      document.documentElement.style.removeProperty('--ai-duration-normal');
     });
   });
 

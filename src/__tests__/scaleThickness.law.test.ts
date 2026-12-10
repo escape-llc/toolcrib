@@ -134,7 +134,7 @@ describe('Tab underline: thickness md inside the border shorthand, independent o
     expect(active('hairline')).not.toMatch(/\bthin\b|0\.125rem/);
   });
   it('the other variants are unchanged: cards follows activeBorderWidth, pills and segment are none', () => {
-    expect(active('hairline', 'cards')).toBe('thin solid var(--ai-border, #e5e7eb)');
+    expect(active('hairline', 'cards')).toBe('thin solid var(--ai-color-border, #e5e7eb)');
     expect(active('pills', 'pills')).toBe('none');
     expect(active('none', 'segment')).toBe('none');
   });
@@ -151,7 +151,7 @@ describe('focus ring: width and offset are the thickness md calc, with no variab
     }
   });
   it('the ring colour variable is still emitted (only width and offset went)', () => {
-    expect(lightVars['--ai-focus-ring']).toBeTruthy();
+    expect(lightVars['--ai-color-focus-ring']).toBeTruthy();
   });
   it('harmonies.ts source never names the two variables, and holds no 0.125rem literal', () => {
     const src = code('theme/harmonies.ts');
@@ -215,6 +215,6 @@ describe('scope kept: the slice-variable fallbacks and other sites are untouched
     expect(read('theme/interactionStyles.ts')).toContain('border-radius: var(--ai-radius-sm);');
   });
   it('the focus-ring colour variable is still the ring colour (only the width and offset moved)', () => {
-    expect(read('theme/interactionStyles.ts')).toContain('var(--ai-focus-ring, #3b82f6)');
+    expect(read('theme/interactionStyles.ts')).toContain('var(--ai-color-focus-ring, #3b82f6)');
   });
 });

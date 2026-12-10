@@ -94,7 +94,7 @@ describe('RangeCalendar', () => {
       expect(getDayCell(container, endpoint).style.background).toContain('--ai-color-primary');
     }
     for (const between of [11, 12]) {
-      expect(getDayCell(container, between).style.background).toContain('--ai-bg-container');
+      expect(getDayCell(container, between).style.background).toContain('--ai-color-surface-container');
     }
     expect(getDayCell(container, 14).style.backgroundColor).toBe('transparent');
   });

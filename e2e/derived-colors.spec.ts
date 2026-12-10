@@ -17,18 +17,18 @@ import { paint8, paintCss, type RGB8 } from '../src/__tests__/testUtils/cssEval'
 const SUBTHEMES = ['error', 'success', 'warning', 'info'] as const;
 const ROLES = ['primary', 'secondary', 'accent', 'quaternary'] as const;
 const DERIVED = [
-  '--ai-bg-primary',
-  '--ai-bg-surface',
-  '--ai-bg-container',
-  '--ai-text-primary',
-  '--ai-text-secondary',
-  '--ai-border',
-  '--ai-scrollbar-thumb',
-  '--ai-scrollbar-track',
-  ...ROLES.map((r) => `--ai-color-${r}-text`),
-  ...SUBTHEMES.flatMap((n) => [`--ai-subtheme-${n}-on-main`, `--ai-subtheme-${n}-text`]),
+  '--ai-color-bg',
+  '--ai-color-surface',
+  '--ai-color-surface-container',
+  '--ai-color-text',
+  '--ai-color-text-muted',
+  '--ai-color-border',
+  '--ai-color-scrollbar-thumb',
+  '--ai-color-scrollbar-track',
+  ...ROLES.map((r) => `--ai-color-on-${r}`),
+  ...SUBTHEMES.flatMap((n) => [`--ai-color-on-${n}`, `--ai-color-${n}-text`]),
   // Surface levels (#1253): backgrounds and their solved texts, at the default surfaceContrast.
-  ...[0, 1, 2, 3].flatMap((n) => [`--ai-surface-${n}`, `--ai-surface-${n}-text`, `--ai-surface-${n}-text-muted`]),
+  ...[0, 1, 2, 3].flatMap((n) => [`--ai-color-surface-${n}`, `--ai-color-on-surface-${n}`, `--ai-color-on-surface-${n}-muted`]),
 ];
 
 // Chromium serializes a computed relative color as `rgb(...)` or `color(srgb r g b)`

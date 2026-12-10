@@ -2,7 +2,7 @@
  * Issue #1214 (phase 2D), property laws over generated inputs, fixed seed 20261214.
  * Oracles: the issue's formulas (round: radius unit x scale x md x F with F fixed by
  * "scale 1 is 0.625rem"; flat: resolveSize('radius', step, 1); border: thickness unit
- * x scale x step x 0.5 solid var(--ai-border, ...)), its fallback ruling (unknown or
+ * x scale x step x 0.5 solid var(--ai-color-border, ...)), its fallback ruling (unknown or
  * legacy -> field default, never throw), LAWS.md T33 (CSS Syntax 3 / HTML raw-text),
  * and the old default values stated in the issue.
  */

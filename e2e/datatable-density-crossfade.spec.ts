@@ -63,7 +63,7 @@ test.describe('DataTable density cross-fade (issue #499)', () => {
     // longer, still-real duration set directly via the Theme Editor's
     // own mechanism is more reliable than trying to pause/resume).
     await page.evaluate(() => {
-      document.documentElement.style.setProperty('--ai-transition-duration-normal', '1s');
+      document.documentElement.style.setProperty('--ai-duration-normal', '1s');
     });
 
     await dataTable(page).getByRole('radio', { name: 'Compact' }).click();
@@ -79,7 +79,7 @@ test.describe('DataTable density cross-fade (issue #499)', () => {
     await expect(inertTable).toHaveAttribute('aria-hidden', 'true');
 
     await page.evaluate(() => {
-      document.documentElement.style.removeProperty('--ai-transition-duration-normal');
+      document.documentElement.style.removeProperty('--ai-duration-normal');
     });
     await dataTable(page).getByRole('radio', { name: 'Normal' }).click();
   });

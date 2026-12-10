@@ -29,7 +29,7 @@ describe('ThemeProvider targetDocument', () => {
       </ThemeProvider>
     );
 
-    expect(document.documentElement.style.getPropertyValue('--ai-master-font-size')).not.toBe('');
+    expect(document.documentElement.style.getPropertyValue('--ai-font-size-base')).not.toBe('');
   });
 
   // Regression: targetDocument didn't exist — the effect always wrote to
@@ -47,8 +47,8 @@ describe('ThemeProvider targetDocument', () => {
       </ThemeProvider>
     );
 
-    expect(otherDoc.documentElement.style.getPropertyValue('--ai-master-font-size')).not.toBe('');
-    expect(document.documentElement.style.getPropertyValue('--ai-master-font-size')).toBe('');
+    expect(otherDoc.documentElement.style.getPropertyValue('--ai-font-size-base')).not.toBe('');
+    expect(document.documentElement.style.getPropertyValue('--ai-font-size-base')).toBe('');
   });
 });
 
@@ -167,7 +167,7 @@ describe('ThemeProvider setSliceState', () => {
 // hydration — closing the flash-of-unstyled-content gap the client-only
 // injection effects leave otherwise.
 describe('computeServerThemeCSS', () => {
-  it('produces the same --ai-master-font-size a real mounted ThemeProvider injects, for default parameters', () => {
+  it('produces the same --ai-font-size-base a real mounted ThemeProvider injects, for default parameters', () => {
     const { rootVariablesCSS } = computeServerThemeCSS();
 
     render(
@@ -175,11 +175,11 @@ describe('computeServerThemeCSS', () => {
         <div>content</div>
       </ThemeProvider>
     );
-    const mounted = document.documentElement.style.getPropertyValue('--ai-master-font-size');
+    const mounted = document.documentElement.style.getPropertyValue('--ai-font-size-base');
     document.documentElement.removeAttribute('style');
 
     expect(mounted).not.toBe('');
-    expect(rootVariablesCSS).toContain(`--ai-master-font-size: ${mounted};`);
+    expect(rootVariablesCSS).toContain(`--ai-font-size-base: ${mounted};`);
   });
 
   it('reflects a custom baseColor, matching generateHarmonyPalette called directly', () => {
@@ -243,7 +243,7 @@ describe('computeServerThemeCSS', () => {
 
   // Issue #353: scrollbarCSS applies the modern scrollbar-color property
   // ambiently at :root, referencing the palette-derived
-  // --ai-scrollbar-thumb/--ai-scrollbar-track variables (both already
+  // --ai-color-scrollbar-thumb/--ai-color-scrollbar-track variables (both already
   // present in rootVariablesCSS, same as every other palette variable).
   // Deliberately does NOT also set scrollbar-width -- Gemini's PR review
   // correctly flagged an earlier `scrollbar-width: thin` here as a real,
@@ -255,10 +255,10 @@ describe('computeServerThemeCSS', () => {
     const { rootVariablesCSS, scrollbarCSS } = computeServerThemeCSS();
 
     expect(scrollbarCSS).toContain(':root');
-    expect(scrollbarCSS).toContain('scrollbar-color: var(--ai-scrollbar-thumb');
+    expect(scrollbarCSS).toContain('scrollbar-color: var(--ai-color-scrollbar-thumb');
     expect(scrollbarCSS).not.toContain('scrollbar-width');
-    expect(rootVariablesCSS).toMatch(/--ai-scrollbar-thumb:/);
-    expect(rootVariablesCSS).toMatch(/--ai-scrollbar-track:/);
+    expect(rootVariablesCSS).toMatch(/--ai-color-scrollbar-thumb:/);
+    expect(rootVariablesCSS).toMatch(/--ai-color-scrollbar-track:/);
   });
 });
 

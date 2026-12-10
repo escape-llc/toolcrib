@@ -52,7 +52,7 @@ describe('Component Slices Engine (Accordion, Card, Tooltip)', () => {
 
     // Old md (normal) was 1.25rem 1.5rem; lg is 1.5x md on the ladder (#1208).
     expect(pxTokens(vars['--ai-card-padding'])).toEqual([20 * 1.5, 24 * 1.5]);
-    expect(vars['--ai-card-header-bg']).toBe('var(--ai-bg-container, #f9fafb)');
+    expect(vars['--ai-card-header-bg']).toBe('var(--ai-color-surface-container, #f9fafb)');
   });
 
   // Regression for issue #402: theme: 'accent' used to resolve to
@@ -66,7 +66,7 @@ describe('Component Slices Engine (Accordion, Card, Tooltip)', () => {
     });
 
     expect(vars['--ai-tooltip-bg']).toBe('var(--ai-color-accent, #8b5cf6)');
-    expect(vars['--ai-tooltip-color']).toBe('var(--ai-color-accent-text, #ffffff)');
+    expect(vars['--ai-tooltip-color']).toBe('var(--ai-color-on-accent, #ffffff)');
     // Old md was 0.375rem 0.625rem; sm is 0.75x md on the ladder (#1210).
     expect(pxTokens(vars['--ai-tooltip-padding'])).toEqual([6 * 0.75, 10 * 0.75]);
   });

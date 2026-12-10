@@ -62,7 +62,7 @@ describe('scanner self-tests (seeded counter-examples built in memory)', () => {
     expect(scanSource(`const a = 'var(--ai-radius-md)'; const b = 'calc(var(--ai-padding-md) * 2)';`)).toEqual([]);
   });
   it('does NOT flag a non-family token with a fallback', () => {
-    expect(scanSource(`const a = 'var(--ai-border, #ccc)'; const b = 'var(--ai-bg-container, #f3f4f6)';`)).toEqual([]);
+    expect(scanSource(`const a = 'var(--ai-color-border, #ccc)'; const b = 'var(--ai-color-surface-container, #f3f4f6)';`)).toEqual([]);
   });
   it('does NOT flag a slice variable that merely shares a word', () => {
     expect(scanSource(`const a = 'var(--ai-drawer-width, 20rem)'; const b = 'var(--ai-tab-border-radius, 0.25rem)';`)).toEqual([]);

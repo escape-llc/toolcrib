@@ -13,7 +13,7 @@ describe('getSeriesColor', () => {
 
   it('never generates a 9th hue -- falls back to a muted token past slot 7', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    expect(getSeriesColor(8)).toBe('var(--ai-text-secondary)');
+    expect(getSeriesColor(8)).toBe('var(--ai-color-text-muted)');
     expect(warn).toHaveBeenCalledTimes(1);
     warn.mockRestore();
   });

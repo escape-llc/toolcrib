@@ -46,7 +46,7 @@ test('real keyboard Tab navigation shows a :focus-visible ring on the first .ai-
   // unconditionally 'solid' now -- see interactionStyles.ts's own comment);
   // outline-color actually being the real ring colour, not transparent, is
   // what proves the ring is genuinely visible here. outline-color
-  // *transitions* on --ai-transition-duration-normal (220ms floor, issue
+  // *transitions* on --ai-duration-normal (220ms floor, issue
   // #411), not a snap, so this can't be read synchronously in the loop
   // above.
   //
@@ -145,7 +145,7 @@ test('the focused date segment shows its own focus indicator', async ({ page }) 
   await expect(month).toHaveCSS('outline-style', 'none');
 });
 
-test(':active applies the animation slice\'s --ai-active-transform press feedback', async ({ page }) => {
+test(':active applies the animation slice\'s --ai-transform-active press feedback', async ({ page }) => {
   await page.goto('/');
 
   const anyButton = page.locator('button.ai-btn').first();

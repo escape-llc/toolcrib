@@ -155,9 +155,9 @@ describe('Textarea character count', () => {
     render(<Textarea showCount maxLength={4} aria-label="n" />);
     const ta = screen.getByRole('textbox');
     type(ta, 'abc');
-    expect(screen.getByText('3 / 4').style.color).not.toContain('--ai-subtheme-error');
+    expect(screen.getByText('3 / 4').style.color).not.toContain('--ai-color-error');
     type(ta, 'abcd');
-    expect(screen.getByText('4 / 4').style.color).toContain('--ai-subtheme-error');
+    expect(screen.getByText('4 / 4').style.color).toContain('--ai-color-error');
   });
 
   it('counts the initial value, and reset restores the count', () => {

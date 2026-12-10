@@ -7,7 +7,7 @@
  * evaluator in testUtils/cssCalc.ts (CSS Values 4 `calc()`):
  *   round true : calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * F), F such that scale 1 = 0.625rem
  *   round false: resolveSize('radius', step, 1); none = bare 0
- *   border     : calc(var(--ai-unit-thickness) * var(--ai-scale) * var(--ai-scale-<step>) * 0.5) solid var(--ai-border, #e5e7eb); none = the bare word
+ *   border     : calc(var(--ai-unit-thickness) * var(--ai-scale) * var(--ai-scale-<step>) * 0.5) solid var(--ai-color-border, #e5e7eb); none = the bare word
  * and the old DEFAULT values (0.625rem; 0.0625rem solid ...) as the regression
  * oracle for "defaults reproduce the old value exactly" and for nothing else.
  * Old non-default values drift by ruling and are never asserted.
@@ -385,7 +385,7 @@ describe('zero rem literals for the migrated fields in the touched slice files',
 
   it('the scan can fail (self-test of the literal finder)', () => {
     expect(remLiterals("const a = { md: '0.625rem' };")).toEqual(['0.625rem']);
-    expect(remLiterals("const b = '0.0625rem solid var(--ai-border, #e5e7eb)';")).toEqual(['0.0625rem solid var(--ai-border, #e5e7eb)']);
+    expect(remLiterals("const b = '0.0625rem solid var(--ai-color-border, #e5e7eb)';")).toEqual(['0.0625rem solid var(--ai-color-border, #e5e7eb)']);
     expect(remLiterals('const p = `${s.width}rem`;')).toEqual(['${s.width}rem']);
     expect(remLiterals("// '1rem' in a comment\nconst a = 'calc(var(--ai-unit-radius) * 1)';")).toEqual([]);
     expect(remLiterals("const g = '0rem'; const s = '1.5rem';").filter((l) => !kept(l, ['0rem']))).toEqual(['1.5rem']);
@@ -440,7 +440,7 @@ describe('the components that read these variables carry no rem fallback', () =>
     const hits = fallbacks("borderRadius: 'var(--ai-progress-radius, 0.625rem)'");
     expect(hits).toEqual(['var(--ai-progress-radius, 0.625rem)']);
     expect(REM_LITERAL.test(hits[0])).toBe(true);
-    expect(fallbacks("border: 'var(--ai-popup-border, 0.0625rem solid var(--ai-border, #e5e7eb))'")).toHaveLength(1);
+    expect(fallbacks("border: 'var(--ai-popup-border, 0.0625rem solid var(--ai-color-border, #e5e7eb))'")).toHaveLength(1);
     expect(fallbacks("borderRadius: 'var(--ai-progress-radius)'")).toEqual([]);
   });
 });
@@ -455,7 +455,7 @@ describe('oracle sanity (guards the fixture itself)', () => {
     // 0.375 x 1.5 x lg 1.5 x 1 = 0.84375 ; thickness 0.125 x 2 x xl-less lg 1.5 x 0.5 = 0.1875
     expect(evalLength(resolveSize('radius', 'lg', 1), 1.5)).toBeCloseTo(0.84375, 12);
     expect(borderWidth(borderExpected('lg'), 2)).toBeCloseTo(0.1875, 12);
-    expect(() => borderWidth('0.0625rem solid var(--ai-border, #e5e7eb)')).toThrow();
+    expect(() => borderWidth('0.0625rem solid var(--ai-color-border, #e5e7eb)')).toThrow();
     expect(() => borderWidth('none')).toThrow();
   });
 

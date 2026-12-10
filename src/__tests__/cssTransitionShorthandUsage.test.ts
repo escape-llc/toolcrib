@@ -21,7 +21,7 @@ import path from 'node:path';
  * way both real instances were.
  *
  * `animation:`/`transition-delay:` are unaffected and deliberately excluded
- * — `--ai-transition-duration-*`/`--ai-transition-easing` fragments (a
+ * — `--ai-duration-*`/`--ai-easing` fragments (a
  * different pair of variables) are *meant* to be combined with a leading
  * keyframe name for `animation:`, so a prefix there is correct, not a bug.
  */
@@ -52,7 +52,7 @@ const TRANSITION_VALUE_RE = /(?<![\w-])transition\s*:\s*(['"`])((?:(?!\1)[\s\S])
 // not by the shared "--ai-transition-" prefix every variable in this
 // family happens to start with. A plain `value.includes('var(--ai-transition-')`
 // substring check (the original version of this test) also matched
-// `--ai-transition-duration-fast`/`--ai-transition-easing` -- the DIFFERENT,
+// `--ai-duration-fast`/`--ai-easing` -- the DIFFERENT,
 // fragment pair this test's own doc comment above already says is fine to
 // prefix -- producing 8 false-positive failures the moment real code
 // started using that established, correct pattern (issue #411). `(?=[,)])`

@@ -36,9 +36,9 @@ function render(h: number, mode: Mode, contrast: Contrast): Rendered {
   const vars = server({ baseColor: { ...defaultParameters.baseColor, h }, isDarkMode: mode === 'dark', surfaceContrast: contrast });
   const paint = (n: string) => paintCss(need(vars, n), vars);
   const levels = LEVELS.map((n) => ({
-    bg: paint(`--ai-surface-${n}`),
-    text: paint(`--ai-surface-${n}-text`),
-    muted: paint(`--ai-surface-${n}-text-muted`),
+    bg: paint(`--ai-color-surface-${n}`),
+    text: paint(`--ai-color-on-surface-${n}`),
+    muted: paint(`--ai-color-on-surface-${n}-muted`),
   }));
   return { ctx: `h=${h} ${mode} ${contrast}`, hue: Number(need(vars, '--ai-hue-base')), vars, levels };
 }
@@ -72,7 +72,7 @@ describe.each(TABLE)('surface backgrounds are the contract table: %s %s', (contr
   it('the hue is carried by --ai-hue-base, like the other neutral tones', () => {
     const { vars, hue } = render(123, mode, contrast);
     expect(hue).toBe(123);
-    for (const n of LEVELS) expect(need(vars, `--ai-surface-${n}`)).toContain('var(--ai-hue-base)');
+    for (const n of LEVELS) expect(need(vars, `--ai-color-surface-${n}`)).toContain('var(--ai-hue-base)');
   });
 });
 
@@ -170,11 +170,11 @@ describe('surface tokens under arbitrary theme parameters', () => {
         const mode: Mode = p.isDarkMode ? 'dark' : 'light';
         const hue = Number(need(vars, '--ai-hue-base'));
         for (const n of LEVELS) {
-          const bg = paintCss(need(vars, `--ai-surface-${n}`), vars);
+          const bg = paintCss(need(vars, `--ai-color-surface-${n}`), vars);
           expect(bg).toEqual(paintHSV(hue, BACKGROUNDS[p.surfaceContrast][mode][n]));
-          for (const suffix of ['text', 'text-muted']) {
-            const c = paintCss(need(vars, `--ai-surface-${n}-${suffix}`), vars);
-            expect(ratio(c, bg), `level ${n} ${suffix} ${JSON.stringify(p)}`).toBeGreaterThanOrEqual(4.5);
+          for (const name of [`--ai-color-on-surface-${n}`, `--ai-color-on-surface-${n}-muted`]) {
+            const c = paintCss(need(vars, name), vars);
+            expect(ratio(c, bg), `level ${n} ${name} ${JSON.stringify(p)}`).toBeGreaterThanOrEqual(4.5);
           }
         }
       }),

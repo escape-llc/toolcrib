@@ -37,14 +37,14 @@ describe('Text', () => {
     );
     const el = screen.getByTestId('t');
     expect(el.style.fontSize).toBe('var(--ai-text-size-sm)');
-    expect(el.style.color).toBe('var(--ai-text-secondary, #6b7280)');
+    expect(el.style.color).toBe('var(--ai-color-text-muted, #6b7280)');
     expect(el.style.fontWeight).toBe('var(--ai-font-weight-semibold, 600)');
-    expect(el.style.fontFamily).toContain('var(--ai-font-family-mono');
+    expect(el.style.fontFamily).toContain('var(--ai-font-mono');
   });
 
   it('colors text with a subtheme, which wins over tone', () => {
     render(<Text data-testid="t" subtheme="error" tone="secondary">x</Text>);
-    expect(screen.getByTestId('t').style.color).toBe('var(--ai-subtheme-error-text)');
+    expect(screen.getByTestId('t').style.color).toBe('var(--ai-color-error-text)');
   });
 
   it('takes its subtheme from the nearest StyleDomainProvider', () => {
@@ -53,7 +53,7 @@ describe('Text', () => {
         <Text data-testid="t">x</Text>
       </StyleDomainProvider>
     );
-    expect(screen.getByTestId('t').style.color).toBe('var(--ai-subtheme-success-text)');
+    expect(screen.getByTestId('t').style.color).toBe('var(--ai-color-success-text)');
   });
 
   it('colors text with an identity variant', () => {
@@ -65,7 +65,7 @@ describe('Text', () => {
     render(<Text data-testid="t" size="md" overrides={{ scale: 'lg' }}>x</Text>);
     const el = screen.getByTestId('t');
     expect(el.style.getPropertyValue('--ai-text-size-md')).toBe(getTextVariables({ scale: 'lg' })['--ai-text-size-md']);
-    expect(el.style.getPropertyValue('--ai-font-family-mono')).toBe('');
+    expect(el.style.getPropertyValue('--ai-font-mono')).toBe('');
   });
 
   it('scales the whole ramp together', () => {

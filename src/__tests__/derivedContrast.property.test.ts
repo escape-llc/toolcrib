@@ -60,20 +60,20 @@ describe('emitted derived variables: shape', () => {
     for (const dark of [false, true]) {
       const { vars } = render(defaultParameters.baseColor, mode, dark);
       expect(vars['--ai-hue-base'], '--ai-hue-base').toMatch(/^\d+$/);
-      expect(vars['--ai-lum-bg-container'], '--ai-lum-bg-container').toMatch(/^\d(\.\d{4})$/);
-      for (const n of SUBTHEMES) expect(vars[`--ai-lum-subtheme-${n}-bg`], `lum ${n}`).toMatch(/^\d(\.\d{4})$/);
+      expect(vars['--ai-lum-surface-container'], '--ai-lum-surface-container').toMatch(/^\d(\.\d{4})$/);
+      for (const n of SUBTHEMES) expect(vars[`--ai-lum-${n}-bg`], `lum ${n}`).toMatch(/^\d(\.\d{4})$/);
 
       // Hue-substituted leaves (ruling 4): hsl(var(--ai-hue-base) S% L%).
-      for (const k of ['--ai-bg-primary', '--ai-bg-surface', '--ai-bg-container', '--ai-text-primary', '--ai-border', '--ai-scrollbar-thumb']) {
+      for (const k of ['--ai-color-bg', '--ai-color-surface', '--ai-color-surface-container', '--ai-color-text', '--ai-color-border', '--ai-color-scrollbar-thumb']) {
         expect(vars[k], k).toMatch(/^hsl\(\s*var\(--ai-hue-base\)\s+\d+%\s+\d+%\s*\)$/);
       }
-      expect(vars['--ai-scrollbar-track']).toBe('var(--ai-bg-container)');
+      expect(vars['--ai-color-scrollbar-track']).toBe('var(--ai-color-surface-container)');
 
       // Contrast solves are relative-color expressions, not hsl()/rgb()/hex literals.
       const solved = [
-        '--ai-text-secondary',
-        ...ROLES.map((r) => `--ai-color-${r}-text`),
-        ...SUBTHEMES.flatMap((n) => [`--ai-subtheme-${n}-on-main`, `--ai-subtheme-${n}-text`]),
+        '--ai-color-text-muted',
+        ...ROLES.map((r) => `--ai-color-on-${r}`),
+        ...SUBTHEMES.flatMap((n) => [`--ai-color-on-${n}`, `--ai-color-${n}-text`]),
       ];
       for (const k of solved) {
         expect(vars[k], k).toBeDefined();
@@ -82,7 +82,7 @@ describe('emitted derived variables: shape', () => {
       }
 
       // What stays in JS stays a literal.
-      for (const k of ['--ai-color-primary', '--ai-color-primary-readable', '--ai-subtheme-error', '--ai-subtheme-error-bg']) {
+      for (const k of ['--ai-color-primary', '--ai-color-primary-readable', '--ai-color-error', '--ai-color-error-bg']) {
         expect(vars[k], k).toMatch(/^hsl\(\d+, \d+%, \d+%\)$/);
       }
     }
@@ -111,26 +111,26 @@ describe.each(MODES)('derived contrast guarantees as rendered: %s', (mode) => {
       fc.property(base, (b) => {
         const { paint } = render(b, mode, dark);
         const ctx = `${mode} dark=${dark} base=${JSON.stringify(b)}`;
-        const container = paint('--ai-bg-container');
-        const surface = paint('--ai-bg-surface');
+        const container = paint('--ai-color-surface-container');
+        const surface = paint('--ai-color-surface');
 
         // SC 1.4.3: secondary text on the darkest/lightest of the three surfaces.
-        expect(wcagRatio8(paint('--ai-text-secondary'), container), `${ctx} text-secondary`).toBeGreaterThanOrEqual(4.5);
+        expect(wcagRatio8(paint('--ai-color-text-muted'), container), `${ctx} text-secondary`).toBeGreaterThanOrEqual(4.5);
 
         // Text painted on each filled identity color: black or white, >= 4.5, and the better of the two.
         for (const r of ROLES) {
           const fill = paint(`--ai-color-${r}`);
-          const text = paint(`--ai-color-${r}-text`);
+          const text = paint(`--ai-color-on-${r}`);
           expect(isBlackOrWhite(text), `${ctx} ${r}-text is black or white`).toBe(true);
           expect(wcagRatio8(text, fill), `${ctx} ${r}-text on ${r}`).toBeGreaterThanOrEqual(4.5);
           expect(wcagRatio8(text, fill), `${ctx} ${r}-text is the better extreme`).toBeGreaterThanOrEqual(bestExtreme(fill) - 5e-3);
         }
 
         for (const n of SUBTHEMES) {
-          const main = paint(`--ai-subtheme-${n}`);
-          const onMain = paint(`--ai-subtheme-${n}-on-main`);
-          const text = paint(`--ai-subtheme-${n}-text`);
-          const bg = paint(`--ai-subtheme-${n}-bg`);
+          const main = paint(`--ai-color-${n}`);
+          const onMain = paint(`--ai-color-on-${n}`);
+          const text = paint(`--ai-color-${n}-text`);
+          const bg = paint(`--ai-color-${n}-bg`);
           expect(isBlackOrWhite(onMain), `${ctx} ${n} on-main is black or white`).toBe(true);
           expect(wcagRatio8(onMain, main), `${ctx} ${n} on-main on main`).toBeGreaterThanOrEqual(4.5);
           expect(wcagRatio8(onMain, main), `${ctx} ${n} on-main is the better extreme`).toBeGreaterThanOrEqual(bestExtreme(main) - 5e-3);
@@ -147,12 +147,12 @@ describe.each(MODES)('derived contrast guarantees as rendered: %s', (mode) => {
 describe.each(MODES)('numeric variables and leaf colors: %s', (mode) => {
   // Pre-change recipes (S, V in HSV percent) for each hue-substituted leaf.
   const leafRecipe = (dark: boolean): Record<string, [number, number]> => ({
-    '--ai-bg-primary': dark ? [25, 6] : [4, 98],
-    '--ai-bg-surface': dark ? [20, 11] : [6, 100],
-    '--ai-bg-container': dark ? [18, 16] : [8, 94],
-    '--ai-text-primary': dark ? [4, 96] : [20, 12],
-    '--ai-border': dark ? [25, 22] : [12, 85],
-    '--ai-scrollbar-thumb': dark ? [20, 35] : [15, 70],
+    '--ai-color-bg': dark ? [25, 6] : [4, 98],
+    '--ai-color-surface': dark ? [20, 11] : [6, 100],
+    '--ai-color-surface-container': dark ? [18, 16] : [8, 94],
+    '--ai-color-text': dark ? [4, 96] : [20, 12],
+    '--ai-color-border': dark ? [25, 22] : [12, 85],
+    '--ai-color-scrollbar-thumb': dark ? [20, 35] : [15, 70],
   });
 
   it.each([false, true])('isDarkMode=%s', (dark) => {
@@ -164,9 +164,9 @@ describe.each(MODES)('numeric variables and leaf colors: %s', (mode) => {
         expect(vars['--ai-hue-base'], `${ctx} hue`).toBe(String(Math.round(palette.base.h)));
 
         // Numbers are the WCAG luminance of the 8-bit paint of the background, to 4 decimals.
-        expect(vars['--ai-lum-bg-container'], `${ctx} lum container`).toBe(wcagLuminance8(paint('--ai-bg-container')).toFixed(4));
+        expect(vars['--ai-lum-surface-container'], `${ctx} lum container`).toBe(wcagLuminance8(paint('--ai-color-surface-container')).toFixed(4));
         for (const n of SUBTHEMES) {
-          expect(vars[`--ai-lum-subtheme-${n}-bg`], `${ctx} lum ${n}`).toBe(wcagLuminance8(paint(`--ai-subtheme-${n}-bg`)).toFixed(4));
+          expect(vars[`--ai-lum-${n}-bg`], `${ctx} lum ${n}`).toBe(wcagLuminance8(paint(`--ai-color-${n}-bg`)).toFixed(4));
         }
 
         // Leaves paint exactly what hsvToCSS gave for the same HSV.
@@ -174,7 +174,7 @@ describe.each(MODES)('numeric variables and leaf colors: %s', (mode) => {
           const before = paintCss(hsvToCSS({ h: palette.base.h, s, v }));
           expect(paint(name), `${ctx} ${name}`).toEqual(before);
         }
-        expect(paint('--ai-scrollbar-track'), `${ctx} track`).toEqual(paint('--ai-bg-container'));
+        expect(paint('--ai-color-scrollbar-track'), `${ctx} track`).toEqual(paint('--ai-color-surface-container'));
       }),
       { numRuns: 300 }
     );
@@ -195,16 +195,16 @@ describe('unreachable backgrounds degrade, they do not break', () => {
       const lum = wcagLuminance8(paintCss(bg));
       const synthetic: Record<string, string> = {
         ...vars,
-        '--ai-bg-container': bg,
-        '--ai-lum-bg-container': lum.toFixed(4),
+        '--ai-color-surface-container': bg,
+        '--ai-lum-surface-container': lum.toFixed(4),
       };
       for (const n of SUBTHEMES) {
-        synthetic[`--ai-subtheme-${n}-bg`] = bg;
-        synthetic[`--ai-lum-subtheme-${n}-bg`] = lum.toFixed(4);
+        synthetic[`--ai-color-${n}-bg`] = bg;
+        synthetic[`--ai-lum-${n}-bg`] = lum.toFixed(4);
       }
       const results: Array<[string, RGB8]> = [
-        ['--ai-text-secondary', paintCss(vars['--ai-text-secondary'], synthetic)],
-        ...SUBTHEMES.map((n): [string, RGB8] => [`--ai-subtheme-${n}-text`, paintCss(vars[`--ai-subtheme-${n}-text`], synthetic)]),
+        ['--ai-color-text-muted', paintCss(vars['--ai-color-text-muted'], synthetic)],
+        ...SUBTHEMES.map((n): [string, RGB8] => [`--ai-color-${n}-text`, paintCss(vars[`--ai-color-${n}-text`], synthetic)]),
       ];
       const reachable = dark ? lum <= 0.15 : lum >= 0.2;
       const unreachable = dark ? lum >= 0.19 : lum <= 0.17;

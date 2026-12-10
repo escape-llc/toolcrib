@@ -7,7 +7,7 @@
  *   Card header border (`--ai-card-header-border`)           CardSliceState.headerBorderWidth
  *   DataTable borders x2 (`--ai-table-border`, one string)   TableSliceState.borderWidth  (shared)
  *   Tab ACTIVE border, `cards` variant (`--ai-tab-active-border`)  TabSliceState.activeBorderWidth
- * The default state emits exactly `thin solid var(--ai-border, #e5e7eb)` (colour half
+ * The default state emits exactly `thin solid var(--ai-color-border, #e5e7eb)` (colour half
  * unchanged); a thickness step emits the thickness calc in place of `thin`; `none` emits the
  * zero width the way InputSlice's `none` does; an unknown or legacy stored value is the field
  * default (`hairline`). The field names are U (the contract's proposal); if one is renamed
@@ -26,7 +26,7 @@ import { DataTableThemeSlice } from '../components/DataTable/DataTableSlice';
 import { TabThemeSlice } from '../components/TabStrip/TabSlice';
 import { InputThemeSlice, getInputVariables } from '../components/Form/InputSlice';
 
-const COLOR = 'var(--ai-border, #e5e7eb)';
+const COLOR = 'var(--ai-color-border, #e5e7eb)';
 const THIN = `thin solid ${COLOR}`;
 const ZERO = `0 solid ${COLOR}`;
 const calcFor = (step: string) => `calc(var(--ai-unit-thickness) * var(--ai-scale) * var(--ai-scale-${step}) * 1) solid ${COLOR}`;
@@ -56,7 +56,7 @@ describe.each(SITES)('$name', (site) => {
     expect(site.slice.defaultState[site.field]).toBe('hairline');
   });
 
-  it('the default state emits exactly `thin solid var(--ai-border, #e5e7eb)` (the keyword, not the word hairline, not 0.0625rem)', () => {
+  it('the default state emits exactly `thin solid var(--ai-color-border, #e5e7eb)` (the keyword, not the word hairline, not 0.0625rem)', () => {
     expect(emit(site, site.shown)).toBe(THIN);
     expect(emit(site, { ...site.shown, [site.field]: 'hairline' })).toBe(THIN);
   });

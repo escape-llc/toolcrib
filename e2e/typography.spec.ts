@@ -1,23 +1,23 @@
 import { test, expect } from '@playwright/test';
 
 // Covers TypographyThemeSlice end-to-end — switching Font Family in the
-// Theme Editor actually reaches --ai-font-family on :root and from there
+// Theme Editor actually reaches --ai-font-sans on :root and from there
 // the real computed font on document.body. Not about CSS mechanics jsdom
 // can't do (computed font-family resolution works fine in jsdom) — this is
 // here because it's the one full round-trip test for the slice this turn
 // added, and the other e2e specs already need a live browser anyway.
 
-test('switching Font Family in the Theme Editor updates --ai-font-family and the real computed font', async ({ page }) => {
+test('switching Font Family in the Theme Editor updates --ai-font-sans and the real computed font', async ({ page }) => {
   await page.goto('/');
   // ThemeProvider applies its CSS variables from a plain useEffect, which
   // React schedules after the initial paint rather than synchronously --
   // a real race against reading state this soon after goto(), narrow
   // enough that Chromium's own load-event timing never exposed it but
   // WebKit's does. Wait for the variable to actually be populated first.
-  await page.waitForFunction(() => getComputedStyle(document.documentElement).getPropertyValue('--ai-font-family').trim() !== '');
+  await page.waitForFunction(() => getComputedStyle(document.documentElement).getPropertyValue('--ai-font-sans').trim() !== '');
 
   const before = await page.evaluate(() => ({
-    varValue: getComputedStyle(document.documentElement).getPropertyValue('--ai-font-family').trim(),
+    varValue: getComputedStyle(document.documentElement).getPropertyValue('--ai-font-sans').trim(),
     bodyFont: getComputedStyle(document.body).fontFamily,
   }));
   expect(before.varValue).toContain('Inter');
@@ -29,7 +29,7 @@ test('switching Font Family in the Theme Editor updates --ai-font-family and the
   await page.getByText('Monospace (SF Mono / Consolas)').click();
 
   const after = await page.evaluate(() => ({
-    varValue: getComputedStyle(document.documentElement).getPropertyValue('--ai-font-family').trim(),
+    varValue: getComputedStyle(document.documentElement).getPropertyValue('--ai-font-sans').trim(),
     bodyFont: getComputedStyle(document.body).fontFamily,
   }));
   expect(after.varValue).toContain('Consolas');
@@ -43,7 +43,7 @@ test('switching Font Family in the Theme Editor updates --ai-font-family and the
 // the fix). A jsdom test could only ever assert the variable's string
 // value, which is exactly what looked fine while this was broken — real
 // computed font-size resolution is what actually catches it.
-test("changing Master Font Size updates --ai-master-font-size and the real computed root font-size", async ({ page }) => {
+test("changing Master Font Size updates --ai-font-size-base and the real computed root font-size", async ({ page }) => {
   await page.goto('/');
 
   const before = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
@@ -61,7 +61,7 @@ test("changing Master Font Size updates --ai-master-font-size and the real compu
   for (let i = 0; i < 8; i++) await page.keyboard.press('ArrowRight'); // 16px -> 24px (max)
 
   const after = await page.evaluate(() => ({
-    varValue: getComputedStyle(document.documentElement).getPropertyValue('--ai-master-font-size').trim(),
+    varValue: getComputedStyle(document.documentElement).getPropertyValue('--ai-font-size-base').trim(),
     rootFontSize: parseFloat(getComputedStyle(document.documentElement).fontSize),
   }));
   expect(after.varValue).toBe('24px');

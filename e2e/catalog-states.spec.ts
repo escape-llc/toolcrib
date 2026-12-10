@@ -48,7 +48,7 @@ test.describe('Catalog states taxonomy', () => {
       await expect(states.locator('[aria-invalid="true"]').first()).toBeAttached();
       const paints = (card: string) => states.locator(`[data-catalog-state-card="${card}"]`).evaluate(root => {
         const probe = document.createElement('span');
-        probe.style.color = 'var(--ai-subtheme-error, #ef4444)';
+        probe.style.color = 'var(--ai-color-error, #ef4444)';
         root.appendChild(probe);
         const error = getComputedStyle(probe).color;
         probe.remove();

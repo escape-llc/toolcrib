@@ -31,7 +31,7 @@ describe('LAWS.md T20: subtheme main/onMain contrast as rendered', () => {
         expect(getRenderedContrastRatio(sub.main, p.bgSurface), 'main on bgSurface (SC 1.4.11)').toBeGreaterThanOrEqual(3);
         // onMain is derived in CSS now (#1185) as the better of pure black / pure white on
         // `main`, so the JS side's remaining duty is to leave `main` where one of the two
-        // reaches 4.5:1 (SC 1.4.3). The emitted --ai-subtheme-<n>-on-main is measured below
+        // reaches 4.5:1 (SC 1.4.3). The emitted --ai-color-on-<n> is measured below
         // and in derivedContrast.property.test.ts.
         const white: HSVColor = { h: 0, s: 0, v: 100 };
         const black: HSVColor = { h: 0, s: 0, v: 0 };
@@ -53,7 +53,7 @@ describe('LAWS.md T20: subtheme main/onMain contrast as rendered', () => {
           const sub = p.subThemes[name];
           expect(getRenderedContrastRatio(sub.main, p.bgSurface), `${name} main on bgSurface`).toBeGreaterThanOrEqual(3);
           // onMain is derived in CSS now (#1185): measure the emitted variable as painted.
-          expect(wcagRatio8(paint(`--ai-subtheme-${name}-on-main`), paint(`--ai-subtheme-${name}`)), `${name} onMain on main`).toBeGreaterThanOrEqual(4.5);
+          expect(wcagRatio8(paint(`--ai-color-on-${name}`), paint(`--ai-color-${name}`)), `${name} onMain on main`).toBeGreaterThanOrEqual(4.5);
         }
       }),
       { numRuns: 1000, seed: SEED }

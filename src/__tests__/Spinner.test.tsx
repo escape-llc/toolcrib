@@ -21,7 +21,7 @@ describe('Spinner', () => {
     subtheme => {
       render(<Spinner subtheme={subtheme} />);
       const spinner = screen.getByRole('status');
-      expect(spinner.style.borderTopColor).toBe(`var(--ai-subtheme-${subtheme})`);
+      expect(spinner.style.borderTopColor).toBe(`var(--ai-color-${subtheme})`);
     }
   );
 

@@ -89,7 +89,7 @@ describe('generated palette: text roles clear 4.5:1 as rendered, on the darkest 
         // textSecondary is derived in CSS now (#1185): measure the emitted variable as painted.
         const vars = paletteToCSSVariables(p, 'md', 'md', 'md', isDarkMode);
         const paint = (name: string) => paintCss(vars[name], vars);
-        expect(wcagRatio8(paint('--ai-text-secondary'), paint('--ai-bg-container'))).toBeGreaterThanOrEqual(4.5);
+        expect(wcagRatio8(paint('--ai-color-text-muted'), paint('--ai-color-surface-container'))).toBeGreaterThanOrEqual(4.5);
         expect(getRenderedContrastRatio(p.primaryReadable, p.bgContainer)).toBeGreaterThanOrEqual(4.5);
         expect(getRenderedContrastRatio(p.secondaryReadable, p.bgContainer)).toBeGreaterThanOrEqual(4.5);
         // colorVariant.ts's soft appearance paints 12% of the identity color over the surface
@@ -121,8 +121,8 @@ describe('generated palette: every subtheme text role is readable under outline/
         const hoverTint = (fg: RGB8, surface: RGB8): RGB8 =>
           fg.map((c, i) => Math.round(0.12 * c + 0.88 * surface[i])) as RGB8;
         for (const name of names) {
-          const text = paint(`--ai-subtheme-${name}-text`);
-          const surfaces = [paint('--ai-bg-surface'), paint('--ai-bg-container'), paint(`--ai-subtheme-${name}-bg`)];
+          const text = paint(`--ai-color-${name}-text`);
+          const surfaces = [paint('--ai-color-surface'), paint('--ai-color-surface-container'), paint(`--ai-color-${name}-bg`)];
           for (const surface of surfaces) {
             expect(wcagRatio8(text, surface), `${name} text on surface`).toBeGreaterThanOrEqual(4.5);
             expect(wcagRatio8(text, hoverTint(text, surface)), `${name} text on hover tint`).toBeGreaterThanOrEqual(4.5);

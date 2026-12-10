@@ -501,11 +501,11 @@ describe('DataTable Virtualized Component', () => {
     );
 
     const flaggedRow = screen.getByText('Item 1').closest('tr') as HTMLElement;
-    expect(flaggedRow.style.backgroundColor).toBe('var(--ai-subtheme-error-bg)');
-    expect(flaggedRow.style.borderBottom).toBe('thin dashed var(--ai-subtheme-error-border)');
+    expect(flaggedRow.style.backgroundColor).toBe('var(--ai-color-error-bg)');
+    expect(flaggedRow.style.borderBottom).toBe('thin dashed var(--ai-color-error-border)');
 
     const plainRow = screen.getByText('Item 2').closest('tr') as HTMLElement;
-    expect(plainRow.style.backgroundColor).not.toBe('var(--ai-subtheme-error-bg)');
+    expect(plainRow.style.backgroundColor).not.toBe('var(--ai-color-error-bg)');
   });
 
   it('suppresses the flagged-row border when overrides disable table borders', () => {
@@ -521,7 +521,7 @@ describe('DataTable Virtualized Component', () => {
 
     const flaggedRow = screen.getByText('Item 1').closest('tr') as HTMLElement;
     // Still tinted...
-    expect(flaggedRow.style.backgroundColor).toBe('var(--ai-subtheme-error-bg)');
+    expect(flaggedRow.style.backgroundColor).toBe('var(--ai-color-error-bg)');
     // ...but the dashed border a 'none' borderStyle should suppress is gone.
     // (jsdom normalizes the `border-bottom: none` shorthand rather than
     // echoing the literal string back, so check the longhand style instead.)
@@ -542,10 +542,10 @@ describe('DataTable Virtualized Component', () => {
     expect(flaggedRow.style.backgroundColor).toBe('rebeccapurple');
     // border/color weren't set in the slice, so they fall back to the
     // row's normal unflagged appearance rather than to any preset.
-    expect(flaggedRow.style.borderBottom).toBe('thin solid var(--ai-border, #f3f4f6)');
+    expect(flaggedRow.style.borderBottom).toBe('thin solid var(--ai-color-border, #f3f4f6)');
 
     const flaggedCell = screen.getByText('Item 1');
-    expect(flaggedCell.style.color).toBe('var(--ai-text-primary, #111827)');
+    expect(flaggedCell.style.color).toBe('var(--ai-color-text, #111827)');
   });
 
   it('does not let a stale in-flight scroll frame stomp the reset when sorting mid-scroll', async () => {
@@ -1327,13 +1327,13 @@ describe('DataTable Virtualized Component', () => {
       );
       const row1 = screen.getByText('Item 1').closest('tr') as HTMLElement;
       const firstCell = row1.querySelector('td') as HTMLElement; // the selection checkbox <td>
-      expect(row1.style.backgroundColor).toBe('var(--ai-subtheme-error-bg)');
+      expect(row1.style.backgroundColor).toBe('var(--ai-color-error-bg)');
       expect(firstCell.style.boxShadow).toBe('none');
 
       fireEvent.click(screen.getByLabelText('Select row 1'));
 
       // The row's own subtheme background is completely unchanged.
-      expect(row1.style.backgroundColor).toBe('var(--ai-subtheme-error-bg)');
+      expect(row1.style.backgroundColor).toBe('var(--ai-color-error-bg)');
       // The first cell (the selection <td>, always first when rendered)
       // now carries a left accent bar AND both top/bottom frame caps --
       // an isolated selected row with no selected neighbor gets a full
@@ -1897,7 +1897,7 @@ describe('DataTable Virtualized Component', () => {
   // that fades out on top of the live table (which re-renders normally,
   // immediately, at the new density underneath) -- see that hook's own
   // comment for the full reasoning, including why this needs a JS-level
-  // read of `--ai-transition-duration-normal` rather than relying on
+  // read of `--ai-duration-normal` rather than relying on
   // the CSS variable's own collapse-to-0s (the mechanism itself must be
   // skipped under reduced motion, not merely animate at 0 duration).
   //
@@ -1911,7 +1911,7 @@ describe('DataTable Virtualized Component', () => {
   // Playwright e2e test covers the actual visual fade
   // (e2e/datatable-density-crossfade.spec.ts).
   describe('regression coverage: density change cross-fades the row set instead of slamming (issue #499)', () => {
-    // useDensityCrossFade defaults an UNRESOLVED --ai-transition-duration-normal
+    // useDensityCrossFade defaults an UNRESOLVED --ai-duration-normal
     // to "reduced motion" (skip the clone mechanism entirely) specifically
     // so the many OTHER density tests above -- none of which mount a real
     // ThemeProvider, so the variable is never set -- don't spuriously
@@ -1920,7 +1920,7 @@ describe('DataTable Virtualized Component', () => {
     // resolution) is what actually activates it here.
     function setRealTransitionDuration(container: HTMLElement, value = '0.2s') {
       const table = container.querySelector('table')!;
-      table.style.setProperty('--ai-transition-duration-normal', value);
+      table.style.setProperty('--ai-duration-normal', value);
     }
 
     it('inserts an inert, aria-hidden snapshot clone of the outgoing table when density changes with a real transition duration in effect', () => {
@@ -1966,7 +1966,7 @@ describe('DataTable Virtualized Component', () => {
       expect(container.querySelectorAll('table').length).toBe(1);
     });
 
-    it('does not clone anything when --ai-transition-duration-normal resolves to 0s (reduced motion)', () => {
+    it('does not clone anything when --ai-duration-normal resolves to 0s (reduced motion)', () => {
       const { container } = render(
         <DataTable data={testData} columns={testColumns} defaultPageSize={10} densitySelector overrides={{ density: 'md' }} />
       );
@@ -1996,7 +1996,7 @@ describe('DataTable Virtualized Component', () => {
   describe('regression coverage: pagination change cross-fades the row set, restoring focus when rowKey remounts it (issue #517)', () => {
     function setRealTransitionDuration(container: HTMLElement, value = '0.2s') {
       const table = container.querySelector('table')!;
-      table.style.setProperty('--ai-transition-duration-normal', value);
+      table.style.setProperty('--ai-duration-normal', value);
     }
 
     it('inserts an inert, aria-hidden snapshot clone of the outgoing page when the page changes', () => {
@@ -2543,8 +2543,8 @@ describe('DataTable Virtualized Component', () => {
       render(<DataTable data={[]} columns={testColumns} emptyState={<span>Nothing here yet</span>} />);
       const wrapper = screen.getByText('Nothing here yet').parentElement as HTMLElement;
       expect(wrapper.style.animation).toContain('ai-scale-in');
-      expect(wrapper.style.animation).toContain('var(--ai-transition-duration-normal, 200ms)');
-      expect(wrapper.style.animation).toContain('var(--ai-transition-easing, ease)');
+      expect(wrapper.style.animation).toContain('var(--ai-duration-normal, 200ms)');
+      expect(wrapper.style.animation).toContain('var(--ai-easing, ease)');
     });
 
     // Regression: reported directly -- clicking "Load Data" from the
@@ -2567,8 +2567,8 @@ describe('DataTable Virtualized Component', () => {
 
       const row = screen.getByText('Item 1').closest('tr') as HTMLElement;
       expect(row.style.animation).toContain('ai-fade-in');
-      expect(row.style.animation).toContain('var(--ai-transition-duration-normal, 200ms)');
-      expect(row.style.animation).toContain('var(--ai-transition-easing, ease)');
+      expect(row.style.animation).toContain('var(--ai-duration-normal, 200ms)');
+      expect(row.style.animation).toContain('var(--ai-easing, ease)');
     });
 
     // The animation only ever applies on an actual empty->populated
