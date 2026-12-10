@@ -26,14 +26,14 @@ export interface ScaleLegendProps extends DataAttributes {
 export function ScaleLegend({ min, max, formatValue = (v: number) => String(v), width = 160, ...rest }: ScaleLegendProps) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-      <span style={{ fontSize: '0.75rem', color: 'var(--ai-text-secondary)' }}>{formatValue(min)}</span>
+      <span style={{ fontSize: '0.75rem', color: 'var(--ai-color-text-muted)' }}>{formatValue(min)}</span>
       <div
         {...pickDataAttributes(rest)}
         role="img"
         aria-label={`Scale from ${formatValue(min)} to ${formatValue(max)}`}
         style={{ width, height: '0.625rem', borderRadius: '0.25rem', background: SEQUENTIAL_GRADIENT_CSS }}
       />
-      <span style={{ fontSize: '0.75rem', color: 'var(--ai-text-secondary)' }}>{formatValue(max)}</span>
+      <span style={{ fontSize: '0.75rem', color: 'var(--ai-color-text-muted)' }}>{formatValue(max)}</span>
     </div>
   );
 }

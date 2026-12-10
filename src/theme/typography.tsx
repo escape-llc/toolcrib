@@ -16,7 +16,7 @@ export type MonoFamilyPreset = 'system' | 'cascadia' | 'fira' | 'courier';
 
 export interface TypographySliceState {
   fontFamily: FontFamilyPreset;
-  /** Monospace stack behind `--ai-font-family-mono`, read by `<Text mono>`, `<Kbd>`, `<VuMeter>` and `font="mono"` on `<Input>`/`<Textarea>`. */
+  /** Monospace stack behind `--ai-font-mono`, read by `<Text mono>`, `<Kbd>`, `<VuMeter>` and `font="mono"` on `<Input>`/`<Textarea>`. */
   monoFamily: MonoFamilyPreset;
   /** Base font size in px — controls all rem-based scaling throughout the toolkit. */
   masterFontSize: number;
@@ -32,13 +32,13 @@ export interface TypographySliceState {
 }
 
 export interface TypographyCSSVariables extends Record<string, string> {
-  '--ai-font-family': string;
-  '--ai-font-family-mono': string;
-  '--ai-master-font-size': string;
+  '--ai-font-sans': string;
+  '--ai-font-mono': string;
+  '--ai-font-size-base': string;
   '--ai-line-height': string;
-  '--ai-control-font-size-sm': string;
-  '--ai-control-font-size-md': string;
-  '--ai-control-font-size-lg': string;
+  '--ai-font-size-control-sm': string;
+  '--ai-font-size-control-md': string;
+  '--ai-font-size-control-lg': string;
   '--ai-font-size-xs': string;
   '--ai-font-size-sm': string;
   '--ai-font-size-md': string;
@@ -70,7 +70,7 @@ const SYSTEM_MONO_STACK = 'ui-monospace, "SF Mono", "Cascadia Code", "Fira Code"
 
 /**
  * The 'system' monospace stack, the fallback every reader of
- * `--ai-font-family-mono` passes to `var()` so it still resolves outside a
+ * `--ai-font-mono` passes to `var()` so it still resolves outside a
  * mounted provider.
  * @barrelExport
  */
@@ -92,14 +92,14 @@ const monoFamilyMap: Record<MonoFamilyPreset, string> = {
 export function getTypographyVariables(state: TypographySliceState = defaultTypographyState): TypographyCSSVariables {
   const ladder = fontSizeVariables(state.masterFontSize);
   return {
-    '--ai-font-family': fontFamilyMap[state.fontFamily] || fontFamilyMap.system,
+    '--ai-font-sans': fontFamilyMap[state.fontFamily] || fontFamilyMap.system,
     // A persisted/imported state saved before `monoFamily` existed falls back to the default.
-    '--ai-font-family-mono': monoFamilyMap[state.monoFamily] || monoFamilyMap.system,
-    '--ai-master-font-size': `${state.masterFontSize}px`,
+    '--ai-font-mono': monoFamilyMap[state.monoFamily] || monoFamilyMap.system,
+    '--ai-font-size-base': `${state.masterFontSize}px`,
     '--ai-line-height': `${state.baseLineHeight}`,
-    '--ai-control-font-size-sm': ladder['--ai-font-size-xs'],
-    '--ai-control-font-size-md': ladder['--ai-font-size-md'],
-    '--ai-control-font-size-lg': ladder['--ai-font-size-lg'],
+    '--ai-font-size-control-sm': ladder['--ai-font-size-xs'],
+    '--ai-font-size-control-md': ladder['--ai-font-size-md'],
+    '--ai-font-size-control-lg': ladder['--ai-font-size-lg'],
     '--ai-font-size-xs': ladder['--ai-font-size-xs'],
     '--ai-font-size-sm': ladder['--ai-font-size-sm'],
     '--ai-font-size-md': ladder['--ai-font-size-md'],
@@ -115,13 +115,13 @@ export const TypographyThemeSlice: ThemeSlice<TypographySliceState, TypographyCS
   defaultState: defaultTypographyState,
   getCSSVariables: getTypographyVariables,
   fieldVars: {
-    fontFamily: ['--ai-font-family'],
-    monoFamily: ['--ai-font-family-mono'],
+    fontFamily: ['--ai-font-sans'],
+    monoFamily: ['--ai-font-mono'],
     masterFontSize: [
-      '--ai-master-font-size',
-      '--ai-control-font-size-sm',
-      '--ai-control-font-size-md',
-      '--ai-control-font-size-lg',
+      '--ai-font-size-base',
+      '--ai-font-size-control-sm',
+      '--ai-font-size-control-md',
+      '--ai-font-size-control-lg',
       ...SIZE5_STEPS.map((s) => `--ai-font-size-${s}`),
     ],
     baseLineHeight: ['--ai-line-height'],

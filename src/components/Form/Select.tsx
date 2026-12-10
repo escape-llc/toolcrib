@@ -320,16 +320,16 @@ export const Select: React.FC<SelectProps> = ({
             borderBottomLeftRadius: 'var(--ai-radius-md)',
             borderBottomRightRadius: 'var(--ai-radius-md)',
             // The error color when invalid, like Input; it only said so before.
-            border: `thin solid ${isError ? INVALID_COLOR : 'var(--ai-border, #d1d5db)'}`,
-            background: 'var(--ai-bg-surface, #ffffff)',
-            color: selected ? 'var(--ai-text-primary, #111827)' : 'var(--ai-text-secondary, #6b7280)',
+            border: `thin solid ${isError ? INVALID_COLOR : 'var(--ai-color-border, #d1d5db)'}`,
+            background: 'var(--ai-color-surface, #ffffff)',
+            color: selected ? 'var(--ai-color-text, #111827)' : 'var(--ai-color-text-muted, #6b7280)',
             fontSize: CONTROL_FONT_SIZE_VAR[size],
             textAlign: 'left',
             outline: 'none',
             boxSizing: 'border-box',
             cursor: disabled ? 'not-allowed' : 'pointer',
             opacity: disabled ? 0.6 : 1,
-            ['--ai-btn-bg' as string]: 'var(--ai-bg-surface, #ffffff)',
+            ['--ai-btn-bg' as string]: 'var(--ai-color-surface, #ffffff)',
             ...selectVars,
             ...cornerOverrides,
           }}
@@ -337,7 +337,7 @@ export const Select: React.FC<SelectProps> = ({
           <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {selected ? selected.label : placeholder}
           </span>
-          <span aria-hidden="true" style={{ color: 'var(--ai-text-secondary, #6b7280)', fontSize: '0.75rem' }}>
+          <span aria-hidden="true" style={{ color: 'var(--ai-color-text-muted, #6b7280)', fontSize: '0.75rem' }}>
             ▼
           </span>
         </button>
@@ -365,9 +365,9 @@ export const Select: React.FC<SelectProps> = ({
                 display: 'flex',
                 flexDirection: 'column',
                 minWidth: 'max(11.25rem, var(--anchor-width))',
-                background: 'var(--ai-bg-surface, #ffffff)',
+                background: 'var(--ai-color-surface, #ffffff)',
                 borderRadius: 'var(--ai-radius-md)',
-                border: 'thin solid var(--ai-border, #e5e7eb)',
+                border: 'thin solid var(--ai-color-border, #e5e7eb)',
                 boxShadow: 'var(--ai-shadow-md)',
                 overflow: 'hidden',
                 ...selectVars,

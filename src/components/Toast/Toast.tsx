@@ -54,9 +54,9 @@ function injectToastAnimations(targetDocument?: Document, nonce?: string) {
       to { transform: var(--toast-transform-base, ) translateY(var(--stack-offset, 0px)) translateX(150%); opacity: 0; }
     }
     .ai-toast-root {
-      animation: toolcrib-toast-slide-in var(--ai-transition-duration-normal, 220ms) var(--ai-transition-easing, cubic-bezier(0.4, 0, 0.2, 1));
+      animation: toolcrib-toast-slide-in var(--ai-duration-normal, 220ms) var(--ai-easing, cubic-bezier(0.4, 0, 0.2, 1));
       transform: var(--toast-transform-base, ) translateY(var(--stack-offset, 0px));
-      transition: outline-color var(--ai-transition-duration-normal, 0.2s) var(--ai-transition-easing, ease), transform var(--ai-toast-stack-duration, 260ms) var(--ai-transition-easing, cubic-bezier(0.4, 0, 0.2, 1)) !important;
+      transition: outline-color var(--ai-duration-normal, 0.2s) var(--ai-easing, ease), transform var(--ai-toast-stack-duration, 260ms) var(--ai-easing, cubic-bezier(0.4, 0, 0.2, 1)) !important;
     }
     .ai-toast-root[data-swiping] {
       transform: var(--toast-transform-base, ) translateY(var(--stack-offset, 0px)) translateX(var(--toast-swipe-movement-x, 0px));
@@ -269,8 +269,8 @@ const ToastView: React.FC<{ toast: BaseToastObject; anchor: ToastAnchor; stackOf
         ['--stack-offset' as string]: `${anchor.startsWith('bottom') ? -stackOffset : stackOffset}px`,
         ...(anchor.endsWith('center') ? { ['--toast-transform-base' as string]: 'translateX(-50%)' } : {}),
         borderRadius: 'var(--ai-radius-lg)',
-        background: `linear-gradient(135deg, ${soft.background} 0%, var(--ai-bg-surface, #ffffff) 100%)`,
-        color: 'var(--ai-text-primary, #111827)',
+        background: `linear-gradient(135deg, ${soft.background} 0%, var(--ai-color-surface, #ffffff) 100%)`,
+        color: 'var(--ai-color-text, #111827)',
         border: `thin solid ${soft.border}`,
         borderLeft: `var(--ai-toast-accent-width, 0.3125rem) solid ${outline.color}`,
         boxShadow: 'var(--ai-toast-shadow)',
@@ -286,7 +286,7 @@ const ToastView: React.FC<{ toast: BaseToastObject; anchor: ToastAnchor; stackOf
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
               {item.title && <BaseToast.Title style={{ fontWeight: 'var(--ai-font-weight-semibold, 600)', fontSize: '0.9rem' }}>{item.title}</BaseToast.Title>}
               {item.sticky && !item.loading && (
-                <span style={{ fontSize: '0.6875rem', padding: 'var(--ai-padding-xs)', borderRadius: 'var(--ai-radius-sm)', background: 'var(--ai-subtheme-error-bg)', color: 'var(--ai-subtheme-error-text)', fontWeight: 'var(--ai-font-weight-bold, 700)' }}>📌 Sticky</span>
+                <span style={{ fontSize: '0.6875rem', padding: 'var(--ai-padding-xs)', borderRadius: 'var(--ai-radius-sm)', background: 'var(--ai-color-error-bg)', color: 'var(--ai-color-error-text)', fontWeight: 'var(--ai-font-weight-bold, 700)' }}>📌 Sticky</span>
               )}
             </div>
             <BaseToast.Description render={<div />} style={{ fontSize: '0.875rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -310,7 +310,7 @@ const ToastView: React.FC<{ toast: BaseToastObject; anchor: ToastAnchor; stackOf
             aria-label={strings.dismissToast}
             onClick={() => actions.dismissToast(item.id, 'user')}
             className="ai-btn"
-            style={{ background: 'transparent', border: 'none', color: 'var(--ai-text-secondary, #6b7280)', cursor: 'pointer', fontSize: '1rem', padding: 'var(--ai-padding-xs)', ['--ai-btn-bg' as string]: 'transparent' }}
+            style={{ background: 'transparent', border: 'none', color: 'var(--ai-color-text-muted, #6b7280)', cursor: 'pointer', fontSize: '1rem', padding: 'var(--ai-padding-xs)', ['--ai-btn-bg' as string]: 'transparent' }}
           >
             ×
           </BaseToast.Close>

@@ -1,7 +1,7 @@
 /* font-family/font-size/line-height/color are deliberately not set here
    anymore — the library now self-injects `:root { font-family:
-   var(--ai-font-family, ...); font-size: var(--ai-master-font-size, ...);
-   line-height: var(--ai-line-height, ...); color: var(--ai-text-primary,
+   var(--ai-font-sans, ...); font-size: var(--ai-font-size-base, ...);
+   line-height: var(--ai-line-height, ...); color: var(--ai-color-text,
    ...); }` itself (see ThemeProvider's own effect in
    src/theme/themeContext.tsx), since all four are what actually make the
    toolkit's typography/text-color theming (and font-size's own
@@ -23,8 +23,8 @@ html, body, #root {
 }
 
 body {
-  background-color: var(--ai-bg-primary, #f3f4f6);
-  color: var(--ai-text-primary, #111827);
+  background-color: var(--ai-color-bg, #f3f4f6);
+  color: var(--ai-color-text, #111827);
   transition: var(--ai-transition-normal, background-color 0.2s ease, color 0.2s ease);
 }
 
@@ -88,5 +88,5 @@ a:focus-visible {
    the control nested inside it (DatePicker's calendar button). */
 [data-demo-state="focused"] .ai-focus-ring:not(.ai-focus-ring .ai-focus-ring),
 [data-demo-state="focused"] .ai-btn {
-  outline-color: var(--ai-focus-ring, #3b82f6) !important;
+  outline-color: var(--ai-color-focus-ring, #3b82f6) !important;
 }

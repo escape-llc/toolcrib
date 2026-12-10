@@ -130,9 +130,9 @@ export const Toggle: React.FC<ToggleProps> = ({
         gap: 'var(--ai-toggle-gap)',
         padding: resolveControlPadding(size, 'var(--ai-toggle-padding)'),
         borderRadius: 'var(--ai-radius-md)',
-        border: `thin solid ${isPressed ? 'var(--ai-color-primary, #3b82f6)' : binding.isError ? INVALID_COLOR : 'var(--ai-border, #d1d5db)'}`,
+        border: `thin solid ${isPressed ? 'var(--ai-color-primary, #3b82f6)' : binding.isError ? INVALID_COLOR : 'var(--ai-color-border, #d1d5db)'}`,
         background: isPressed ? 'var(--ai-color-primary, #3b82f6)' : 'transparent',
-        color: isPressed ? 'var(--ai-color-primary-text, #ffffff)' : 'var(--ai-text-primary, #111827)',
+        color: isPressed ? 'var(--ai-color-on-primary, #ffffff)' : 'var(--ai-color-text, #111827)',
         fontSize: CONTROL_FONT_SIZE_VAR[size],
         fontWeight: 'var(--ai-font-weight-semibold, 600)',
         cursor: disabled ? 'not-allowed' : 'pointer',
@@ -322,8 +322,8 @@ export const ToggleGroup: React.FC<ToggleGroupProps> = ({
         alignItems: 'stretch',
         borderWidth: GROUP_BORDER_WIDTH,
         borderStyle: 'solid',
-        borderColor: binding.isError ? INVALID_COLOR : 'var(--ai-border, #d1d5db)',
-        background: 'var(--ai-bg-surface, #ffffff)',
+        borderColor: binding.isError ? INVALID_COLOR : 'var(--ai-color-border, #d1d5db)',
+        background: 'var(--ai-color-surface, #ffffff)',
         ...rootCorners,
       }}
     >
@@ -359,8 +359,8 @@ export const ToggleGroup: React.FC<ToggleGroupProps> = ({
                 borderBottomLeftRadius: isFirst ? innerRadius('borderBottomLeftRadius') : 0,
                 borderTopRightRadius: isLast ? innerRadius('borderTopRightRadius') : 0,
                 borderBottomRightRadius: isLast ? innerRadius('borderBottomRightRadius') : 0,
-                background: selected ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-bg-surface, #ffffff)',
-                color: selected ? 'var(--ai-color-primary-text, #ffffff)' : 'var(--ai-text-primary, #111827)',
+                background: selected ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-color-surface, #ffffff)',
+                color: selected ? 'var(--ai-color-on-primary, #ffffff)' : 'var(--ai-color-text, #111827)',
                 fontSize: CONTROL_FONT_SIZE_VAR[size],
                 fontWeight: 'var(--ai-font-weight-semibold, 600)',
                 cursor: itemDisabled ? 'not-allowed' : 'pointer',
@@ -371,7 +371,7 @@ export const ToggleGroup: React.FC<ToggleGroupProps> = ({
                 // would be silently discarded outright, not just redundant
                 // (issue #411).
                 outline: 'none',
-                ['--ai-btn-bg' as string]: selected ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-bg-surface, #ffffff)',
+                ['--ai-btn-bg' as string]: selected ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-color-surface, #ffffff)',
                 ...toggleGroupVars,
               }}
             >

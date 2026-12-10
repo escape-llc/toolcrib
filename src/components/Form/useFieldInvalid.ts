@@ -18,5 +18,5 @@ export function useFieldInvalid(name: string | undefined, ariaInvalid?: boolean 
   return name && formContext ? !!formContext.touched[name] && !!formContext.errors[name] : false;
 }
 
-/** The `--ai-subtheme-error` color every invalid control paints its border/indicator with. */
-export const INVALID_COLOR = 'var(--ai-subtheme-error, #ef4444)';
+/** The `--ai-color-error` color every invalid control paints its border/indicator with. */
+export const INVALID_COLOR = 'var(--ai-color-error, #ef4444)';

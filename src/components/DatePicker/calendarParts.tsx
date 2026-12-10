@@ -28,12 +28,12 @@ export function fieldGroupStyle(size: ControlSize, cornerOverrides: React.CSSPro
     alignItems: 'center',
     gap: '0.5rem',
     padding: resolveControlPadding(size, 'var(--ai-input-padding)'),
-    border: `thin solid ${invalid ? INVALID_COLOR : 'var(--ai-border, #d1d5db)'}`,
+    border: `thin solid ${invalid ? INVALID_COLOR : 'var(--ai-color-border, #d1d5db)'}`,
     borderTopLeftRadius: 'var(--ai-radius-md)',
     borderTopRightRadius: 'var(--ai-radius-md)',
     borderBottomLeftRadius: 'var(--ai-radius-md)',
     borderBottomRightRadius: 'var(--ai-radius-md)',
-    background: 'var(--ai-bg-surface, #ffffff)',
+    background: 'var(--ai-color-surface, #ffffff)',
     width: 'fit-content',
     ...cornerOverrides,
   };
@@ -70,7 +70,7 @@ export const CalendarPopupTrigger: React.FC = () => (
       // user tabbing here saw no focus indicator at all -- indistinguishable
       // from "Tab doesn't reach it," which is exactly how it was reported.
       className="ai-focus-ring"
-      style={{ all: 'unset', cursor: 'pointer', color: 'var(--ai-text-secondary, #6b7280)', display: 'flex' }}
+      style={{ all: 'unset', cursor: 'pointer', color: 'var(--ai-color-text-muted, #6b7280)', display: 'flex' }}
       // Issue #501: this button relies on the browser's own native
       // Enter/Space -> click translation to open the calendar (via the
       // Trigger's onClick) -- there's no explicit click handler here at all.
@@ -118,7 +118,7 @@ const NAV_BUTTON_STYLE: React.CSSProperties = {
   cursor: 'pointer',
   padding: '0.25rem 0.5rem',
   borderRadius: 'var(--ai-radius-sm)',
-  color: 'var(--ai-text-secondary, #6b7280)',
+  color: 'var(--ai-color-text-muted, #6b7280)',
 };
 
 /** Previous/next month buttons around the month heading. */
@@ -129,7 +129,7 @@ export const CalendarNav: React.FC<{ size: ControlSize }> = ({ size }) => {
       <Button slot="previous" className="ai-btn" aria-label={strings.previousMonth} style={NAV_BUTTON_STYLE}>
         ◀
       </Button>
-      <CalendarHeading style={{ fontWeight: 'var(--ai-font-weight-semibold, 600)', fontSize: CONTROL_FONT_SIZE_VAR[size], color: 'var(--ai-text-primary, #111827)' }} />
+      <CalendarHeading style={{ fontWeight: 'var(--ai-font-weight-semibold, 600)', fontSize: CONTROL_FONT_SIZE_VAR[size], color: 'var(--ai-color-text, #111827)' }} />
       <Button slot="next" className="ai-btn" aria-label={strings.nextMonth} style={NAV_BUTTON_STYLE}>
         ▶
       </Button>
@@ -149,7 +149,7 @@ export const CalendarMonthGrid: React.FC<{ range?: boolean }> = ({ range = false
     <CalendarGridHeader>
       {day => (
         <CalendarHeaderCell
-          style={{ fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)', color: 'var(--ai-text-secondary, #6b7280)', padding: '0.25rem' }}
+          style={{ fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)', color: 'var(--ai-color-text-muted, #6b7280)', padding: '0.25rem' }}
         >
           {day}
         </CalendarHeaderCell>
@@ -179,14 +179,11 @@ export const CalendarMonthGrid: React.FC<{ range?: boolean }> = ({ range = false
               cursor: cellDisabled || isUnavailable ? 'not-allowed' : 'pointer',
               opacity: isOutsideMonth ? 0.35 : cellDisabled ? 0.4 : 1,
               textDecoration: isUnavailable ? 'line-through' : 'none',
-              background: isEndpoint ? 'var(--ai-color-primary, #3b82f6)' : isInSpan ? 'var(--ai-bg-container, #f3f4f6)' : 'transparent',
-              // --ai-color-on-primary was never actually a real variable
-              // (paletteToCSSVariables only ever defined
-              // --ai-color-primary-text) -- this always fell back to its
-              // hardcoded #ffffff default, silently skipping the theme's
-              // real WCAG-computed text color for a bright/high-luminance
-              // primary hue. Fixed to the real variable.
-              color: isEndpoint ? 'var(--ai-color-primary-text, #ffffff)' : 'var(--ai-text-primary, #111827)',
+              background: isEndpoint ? 'var(--ai-color-primary, #3b82f6)' : isInSpan ? 'var(--ai-color-surface-container, #f3f4f6)' : 'transparent',
+              // --ai-color-on-primary is the theme's WCAG-computed text color
+              // on the primary fill (paletteToCSSVariables emits it); the
+              // #ffffff is only the fallback outside a mounted provider.
+              color: isEndpoint ? 'var(--ai-color-on-primary, #ffffff)' : 'var(--ai-color-text, #111827)',
               // Issue #402: quaternary, not primary, for "today" -- "today"
               // and "selected" are already two different concepts (a ring
               // vs. a fill); giving them two distinct colors makes that

@@ -118,14 +118,14 @@ export class AIErrorBoundary extends Component<AIErrorBoundaryProps, AIErrorBoun
           style={{
             padding: 'var(--ai-padding-xl)',
             textAlign: 'center',
-            color: 'var(--ai-subtheme-error, #ef4444)',
+            color: 'var(--ai-color-error, #ef4444)',
             fontSize: '0.875rem',
           }}
         >
           <div style={{ fontWeight: 'var(--ai-font-weight-bold, 700)', marginBottom: '0.5rem' }}>
             ⚠️ Something went wrong
           </div>
-          <div style={{ color: 'var(--ai-text-secondary, #6b7280)', marginBottom: '1rem' }}>
+          <div style={{ color: 'var(--ai-color-text-muted, #6b7280)', marginBottom: '1rem' }}>
             {this.state.error.message}
           </div>
           <Button onClick={this.reset} variant="outline" size="sm">

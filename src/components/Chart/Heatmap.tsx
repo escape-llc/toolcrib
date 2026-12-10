@@ -115,7 +115,7 @@ export const Heatmap: React.FC<HeatmapProps> = ({
                   height={cellH}
                   rx={2}
                   fill={cellColor(value)}
-                  stroke={isHovered ? 'var(--ai-bg-surface)' : 'none'}
+                  stroke={isHovered ? 'var(--ai-color-surface)' : 'none'}
                   style={
                     isHovered
                       ? ({
@@ -144,15 +144,15 @@ export const Heatmap: React.FC<HeatmapProps> = ({
           <AxisBottom
             top={innerHeight}
             scale={columnScale}
-            stroke="var(--ai-border)"
-            tickStroke="var(--ai-border)"
-            tickLabelProps={() => ({ fill: 'var(--ai-text-secondary)', fontSize: 11, textAnchor: 'middle' })}
+            stroke="var(--ai-color-border)"
+            tickStroke="var(--ai-color-border)"
+            tickLabelProps={() => ({ fill: 'var(--ai-color-text-muted)', fontSize: 11, textAnchor: 'middle' })}
           />
           <AxisLeft
             scale={rowScale}
-            stroke="var(--ai-border)"
-            tickStroke="var(--ai-border)"
-            tickLabelProps={() => ({ fill: 'var(--ai-text-secondary)', fontSize: 11, textAnchor: 'end', dx: -4, dy: 4 })}
+            stroke="var(--ai-color-border)"
+            tickStroke="var(--ai-color-border)"
+            tickLabelProps={() => ({ fill: 'var(--ai-color-text-muted)', fontSize: 11, textAnchor: 'end', dx: -4, dy: 4 })}
           />
         </Group>
       </svg>

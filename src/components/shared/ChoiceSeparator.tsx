@@ -27,10 +27,10 @@ export const ChoiceSeparator: React.FC<ChoiceSeparatorProps> = ({ hidden = false
       width: 'var(--ai-choice-separator-width, 0.0625rem)',
       height: '1.125rem',
       margin: `0 ${gap}`,
-      // --ai-text-secondary, not --ai-border: at real size a --ai-border
+      // --ai-color-text-muted, not --ai-color-border: at real size a --ai-color-border
       // divider all but disappears against the surface, and the point of
       // these dividers is that adjacent options read as separate.
-      background: 'var(--ai-choice-separator, var(--ai-text-secondary, #6b7280))',
+      background: 'var(--ai-choice-separator, var(--ai-color-text-muted, #6b7280))',
       opacity: hidden ? 0 : 1,
     }}
   />

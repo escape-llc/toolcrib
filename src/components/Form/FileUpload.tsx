@@ -334,8 +334,8 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           // persistent selected/checked identity color, so it reuses the
           // same accent role Splitter's own drag-handle just adopted for
           // the identical reason.
-          border: `0.125rem dashed ${isDragOver ? 'var(--ai-color-accent, #8b5cf6)' : isError ? INVALID_COLOR : 'var(--ai-border, #d1d5db)'}`,
-          background: isDragOver ? 'color-mix(in srgb, var(--ai-color-accent, #8b5cf6) 8%, transparent)' : 'var(--ai-bg-container, #f9fafb)',
+          border: `0.125rem dashed ${isDragOver ? 'var(--ai-color-accent, #8b5cf6)' : isError ? INVALID_COLOR : 'var(--ai-color-border, #d1d5db)'}`,
+          background: isDragOver ? 'color-mix(in srgb, var(--ai-color-accent, #8b5cf6) 8%, transparent)' : 'var(--ai-color-surface-container, #f9fafb)',
           boxSizing: 'border-box',
           cursor: disabled ? 'not-allowed' : 'pointer',
           opacity: disabled ? 0.6 : 1,
@@ -361,18 +361,18 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           }}
           style={{ display: 'none' }}
         />
-        <span style={{ fontSize: CONTROL_FONT_SIZE_VAR[size], color: 'var(--ai-text-primary, #111827)' }}>
+        <span style={{ fontSize: CONTROL_FONT_SIZE_VAR[size], color: 'var(--ai-color-text, #111827)' }}>
           Drag and drop {multiple ? 'files' : 'a file'} here, or click to browse
         </span>
         {accept && (
-          <span style={{ fontSize: '0.75rem', color: 'var(--ai-text-secondary, #6b7280)' }}>Accepted: {accept}</span>
+          <span style={{ fontSize: '0.75rem', color: 'var(--ai-color-text-muted, #6b7280)' }}>Accepted: {accept}</span>
         )}
       </div>
 
       {rejections.length > 0 && (
         <div style={{ marginTop: '0.5rem', display: 'flex', flexDirection: 'column', gap: '0.125rem' }}>
           {rejections.map((r, i) => (
-            <span key={i} style={{ fontSize: '0.75rem', color: 'var(--ai-subtheme-error, #ef4444)' }}>{r}</span>
+            <span key={i} style={{ fontSize: '0.75rem', color: 'var(--ai-color-error, #ef4444)' }}>{r}</span>
           ))}
         </div>
       )}
@@ -389,9 +389,9 @@ export const FileUpload: React.FC<FileUploadProps> = ({
                   alignItems: 'center',
                   gap: '0.625rem',
                   padding: '0.5rem',
-                  border: 'thin solid var(--ai-border, #e5e7eb)',
+                  border: 'thin solid var(--ai-color-border, #e5e7eb)',
                   borderRadius: 'var(--ai-radius-md)',
-                  background: 'var(--ai-bg-surface, #ffffff)',
+                  background: 'var(--ai-color-surface, #ffffff)',
                 }}
               >
                 {previewUrl && (
@@ -402,10 +402,10 @@ export const FileUpload: React.FC<FileUploadProps> = ({
                   </div>
                 )}
                 <div style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-                  <span style={{ fontSize: '0.8125rem', color: 'var(--ai-text-primary, #111827)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <span style={{ fontSize: '0.8125rem', color: 'var(--ai-color-text, #111827)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {item.file.name}
                   </span>
-                  <span style={{ fontSize: '0.6875rem', color: 'var(--ai-text-secondary, #6b7280)' }}>
+                  <span style={{ fontSize: '0.6875rem', color: 'var(--ai-color-text-muted, #6b7280)' }}>
                     {formatBytes(item.file.size)}
                     {item.status === 'error' && ` · ${item.error}`}
                   </span>

@@ -79,7 +79,7 @@ const Harness: React.FC = () => {
       <iframe
         ref={iframeRef}
         title="Overlay frame"
-        style={{ width: '40rem', height: '25rem', border: '0.0625rem solid var(--ai-border, #e5e7eb)' }}
+        style={{ width: '40rem', height: '25rem', border: '0.0625rem solid var(--ai-color-border, #e5e7eb)' }}
       />
       {mountDoc &&
         createPortal(

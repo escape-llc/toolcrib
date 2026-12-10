@@ -5,7 +5,7 @@ export type ControlSize = 'sm' | 'md' | 'lg';
 
 /**
  * The standardized fontSize for a given `size`, owned by the Typography
- * theme engine (`--ai-control-font-size-sm/md/lg`, `src/theme/typography.tsx`
+ * theme engine (`--ai-font-size-control-sm/md/lg`, `src/theme/typography.tsx`
  * — ratios of `masterFontSize`, not an independent value) rather than a
  * hardcoded literal here — moving the Theme Editor's Master Font Size
  * slider rescales every sized control's font together. Every sized
@@ -19,9 +19,9 @@ export type ControlSize = 'sm' | 'md' | 'lg';
  * @barrelExport
  */
 export const CONTROL_FONT_SIZE_VAR: Record<ControlSize, string> = {
-  sm: 'var(--ai-control-font-size-sm)',
-  md: 'var(--ai-control-font-size-md)',
-  lg: 'var(--ai-control-font-size-lg)',
+  sm: 'var(--ai-font-size-control-sm)',
+  md: 'var(--ai-font-size-control-md)',
+  lg: 'var(--ai-font-size-control-lg)',
 };
 
 /**

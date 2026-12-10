@@ -292,7 +292,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
   const appearanceContent = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
       {/* Light / Dark Mode Toggle */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 'var(--ai-padding-lg)', background: 'var(--ai-bg-container, #f9fafb)', borderRadius: 'var(--ai-radius-sm)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 'var(--ai-padding-lg)', background: 'var(--ai-color-surface-container, #f9fafb)', borderRadius: 'var(--ai-radius-sm)' }}>
         <span style={{ fontWeight: 'var(--ai-font-weight-semibold, 600)', fontSize: '0.875rem' }}>Mode Appearance</span>
         <Button size="sm" variant="outline" onClick={toggleDarkMode}>
           {parameters.isDarkMode ? '🌙 Dark Mode' : '☀️ Light Mode'}
@@ -301,7 +301,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
 
       <FieldRow
         label="Surface contrast"
-        tooltip="How far apart the surface level backgrounds (--ai-surface-0 to -3) are."
+        tooltip="How far apart the surface level backgrounds (--ai-color-surface-0 to -3) are."
         value={parameters.surfaceContrast}
         onChange={val => setSurfaceContrast(val as Size3)}
         options={SURFACE_CONTRAST_OPTIONS}
@@ -558,7 +558,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
           be visually confirmed as producing 4 genuinely DISTINCT colors,
           not just an abstract expectation. */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-        <div style={{ fontSize: '0.75rem', color: 'var(--ai-text-secondary, #6b7280)' }}>
+        <div style={{ fontSize: '0.75rem', color: 'var(--ai-color-text-muted, #6b7280)' }}>
           Harmony palette preview — the 4 hue-derived color roles the controls above compute.
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
@@ -576,7 +576,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
               style={{
                 padding: 'var(--ai-padding-md)',
                 background: `var(--ai-color-${role})`,
-                color: `var(--ai-color-${role}-text)`,
+                color: `var(--ai-color-on-${role})`,
                 borderRadius: 'var(--ai-radius-sm)',
                 textAlign: 'center',
               }}
@@ -588,7 +588,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
                   getComputedStyle read of the live variable would show.
                   No opacity here (Gemini-caught, real) -- this text sits on
                   a dynamic, user-configurable background using the SAME
-                  `--ai-color-{role}-text` variable as the label above,
+                  `--ai-color-on-{role}` variable as the label above,
                   already computed via pickReadableTextColor specifically to
                   guarantee contrast against that exact background; blending
                   it toward its own background via opacity would silently
@@ -606,20 +606,20 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
 
   const subthemeContent = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-      <div style={{ fontSize: '0.75rem', color: 'var(--ai-text-secondary, #6b7280)' }}>
+      <div style={{ fontSize: '0.75rem', color: 'var(--ai-color-text-muted, #6b7280)' }}>
         Monochromatic sub-schemes anchored off Red (0°), Green (140°), Amber (38°), and Blue (210°) carrying base SV axes with WCAG contrast ratios.
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', marginTop: '0.25rem' }}>
-        <div style={{ padding: 'var(--ai-padding-md)', background: 'var(--ai-subtheme-error-bg)', color: 'var(--ai-subtheme-error-text)', border: 'thin solid var(--ai-subtheme-error-border)', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
+        <div style={{ padding: 'var(--ai-padding-md)', background: 'var(--ai-color-error-bg)', color: 'var(--ai-color-error-text)', border: 'thin solid var(--ai-color-error-border)', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
           Error Subtheme
         </div>
-        <div style={{ padding: 'var(--ai-padding-md)', background: 'var(--ai-subtheme-success-bg)', color: 'var(--ai-subtheme-success-text)', border: 'thin solid var(--ai-subtheme-success-border)', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
+        <div style={{ padding: 'var(--ai-padding-md)', background: 'var(--ai-color-success-bg)', color: 'var(--ai-color-success-text)', border: 'thin solid var(--ai-color-success-border)', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
           Success Subtheme
         </div>
-        <div style={{ padding: 'var(--ai-padding-md)', background: 'var(--ai-subtheme-warning-bg)', color: 'var(--ai-subtheme-warning-text)', border: 'thin solid var(--ai-subtheme-warning-border)', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
+        <div style={{ padding: 'var(--ai-padding-md)', background: 'var(--ai-color-warning-bg)', color: 'var(--ai-color-warning-text)', border: 'thin solid var(--ai-color-warning-border)', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
           Warning Subtheme
         </div>
-        <div style={{ padding: 'var(--ai-padding-md)', background: 'var(--ai-subtheme-info-bg)', color: 'var(--ai-subtheme-info-text)', border: 'thin solid var(--ai-subtheme-info-border)', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
+        <div style={{ padding: 'var(--ai-padding-md)', background: 'var(--ai-color-info-bg)', color: 'var(--ai-color-info-text)', border: 'thin solid var(--ai-color-info-border)', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
           Info Subtheme
         </div>
       </div>
@@ -783,7 +783,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
 
       {showLibrary && savedThemes.length > 0 && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.375rem', alignItems: 'center' }}>
-          <span style={{ fontSize: '0.75rem', color: 'var(--ai-text-secondary, #6b7280)' }}>Saved:</span>
+          <span style={{ fontSize: '0.75rem', color: 'var(--ai-color-text-muted, #6b7280)' }}>Saved:</span>
           {savedThemes.map(entry => (
             <UIGroup key={entry.id}>
               <Button size="sm" variant="ghost" onClick={() => handleLoadSavedTheme(entry.id)}>
@@ -803,7 +803,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
       )}
 
       {importError && (
-        <span style={{ fontSize: '0.75rem', color: 'var(--ai-subtheme-error, #ef4444)' }}>{importError}</span>
+        <span style={{ fontSize: '0.75rem', color: 'var(--ai-color-error, #ef4444)' }}>{importError}</span>
       )}
     </>
   );
@@ -825,7 +825,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
             flexDirection: 'column',
             gap: '0.625rem',
             paddingBottom: '0.875rem',
-            borderBottom: 'thin solid var(--ai-border, #e5e7eb)',
+            borderBottom: 'thin solid var(--ai-color-border, #e5e7eb)',
           }}
         >
           {themeManagementSlot ?? defaultThemeManagementContent}

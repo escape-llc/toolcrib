@@ -164,7 +164,7 @@ export const TimeField: React.FC<TimeFieldProps> = ({
         aria-labelledby={!label ? ariaLabelledBy ?? (!ariaLabel ? fieldCtx.labelId : undefined) : undefined}
       >
         {label && (
-          <Label style={{ display: 'block', fontSize: CONTROL_FONT_SIZE_VAR[size], fontWeight: 'var(--ai-font-weight-semibold, 600)', marginBottom: '0.375rem', color: 'var(--ai-text-primary, #111827)' }}>
+          <Label style={{ display: 'block', fontSize: CONTROL_FONT_SIZE_VAR[size], fontWeight: 'var(--ai-font-weight-semibold, 600)', marginBottom: '0.375rem', color: 'var(--ai-color-text, #111827)' }}>
             {label}
           </Label>
         )}
@@ -174,14 +174,14 @@ export const TimeField: React.FC<TimeFieldProps> = ({
           style={{
             display: 'flex',
             padding: resolveControlPadding(size, 'var(--ai-input-padding)'),
-            border: `thin solid ${isError ? INVALID_COLOR : 'var(--ai-border, #d1d5db)'}`,
+            border: `thin solid ${isError ? INVALID_COLOR : 'var(--ai-color-border, #d1d5db)'}`,
             borderTopLeftRadius: 'var(--ai-radius-md)',
             borderTopRightRadius: 'var(--ai-radius-md)',
             borderBottomLeftRadius: 'var(--ai-radius-md)',
             borderBottomRightRadius: 'var(--ai-radius-md)',
-            background: isDisabled ? 'var(--ai-bg-container, #f3f4f6)' : 'var(--ai-bg-surface, #ffffff)',
+            background: isDisabled ? 'var(--ai-color-surface-container, #f3f4f6)' : 'var(--ai-color-surface, #ffffff)',
             fontSize: CONTROL_FONT_SIZE_VAR[size],
-            color: 'var(--ai-text-primary, #111827)',
+            color: 'var(--ai-color-text, #111827)',
             width: 'fit-content',
             cursor: isDisabled ? 'not-allowed' : undefined,
             opacity: isDisabled ? 0.6 : undefined,

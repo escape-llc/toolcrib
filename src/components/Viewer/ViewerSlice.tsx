@@ -33,7 +33,7 @@ export function getViewerVariables(state: ViewerSliceState = defaultViewerState)
   return {
     '--ai-viewer-nav-button-size': sizeTokens('control', fieldStep(state.navButtonSize, SIZE3_STEPS, 'md'), [1.375]),
     '--ai-viewer-caption-bg': isContrast ? 'rgba(0, 0, 0, 0.75)' : 'transparent',
-    '--ai-viewer-caption-color': isContrast ? '#ffffff' : 'var(--ai-text-primary, #111827)',
+    '--ai-viewer-caption-color': isContrast ? '#ffffff' : 'var(--ai-color-text, #111827)',
   };
 }
 

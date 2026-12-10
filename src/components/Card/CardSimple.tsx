@@ -57,7 +57,7 @@ export const CardSimple: React.FC<CardSimpleProps> = /* @__PURE__ */ Object.assi
               style={{
                 fontWeight: 'var(--ai-font-weight-normal, 400)',
                 fontSize: '0.8125rem',
-                color: 'var(--ai-text-secondary, #6b7280)',
+                color: 'var(--ai-color-text-muted, #6b7280)',
                 marginLeft: '0.75rem',
               }}
             >

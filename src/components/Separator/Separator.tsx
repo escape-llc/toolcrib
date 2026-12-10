@@ -46,8 +46,8 @@ export const Separator: React.FC<SeparatorProps> = ({
       aria-orientation={!decorative && orientation === 'vertical' ? 'vertical' : undefined}
       style={
         orientation === 'horizontal'
-          ? { width: '100%', height: thickness, background: 'var(--ai-border, #e5e7eb)', border: 'none', flexShrink: 0, ...separatorVars }
-          : { width: thickness, height: '100%', background: 'var(--ai-border, #e5e7eb)', border: 'none', flexShrink: 0, ...separatorVars }
+          ? { width: '100%', height: thickness, background: 'var(--ai-color-border, #e5e7eb)', border: 'none', flexShrink: 0, ...separatorVars }
+          : { width: thickness, height: '100%', background: 'var(--ai-color-border, #e5e7eb)', border: 'none', flexShrink: 0, ...separatorVars }
       }
     />
   );

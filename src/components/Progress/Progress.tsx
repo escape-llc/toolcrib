@@ -78,7 +78,7 @@ export const Progress: React.FC<ProgressProps> = ({
         width: '100%',
         height: SIZE_HEIGHT[size],
         borderRadius: 'var(--ai-progress-radius)',
-        background: 'var(--ai-bg-container, #f3f4f6)',
+        background: 'var(--ai-color-surface-container, #f3f4f6)',
         ...progressVars,
       }}
     >

@@ -37,8 +37,8 @@ export function getTooltipVariables(state: TooltipSliceState = defaultTooltipSta
   let color = '#ffffff';
 
   if (theme === 'light') {
-    bg = 'var(--ai-bg-surface, #ffffff)';
-    color = 'var(--ai-text-primary, #111827)';
+    bg = 'var(--ai-color-surface, #ffffff)';
+    color = 'var(--ai-color-text, #111827)';
   } else if (theme === 'accent') {
     // Issue #402: this was wired to --ai-color-primary despite being named
     // (and labeled in the editor below) "accent" -- a self-documented
@@ -46,7 +46,7 @@ export function getTooltipVariables(state: TooltipSliceState = defaultTooltipSta
     // parenthetical admitted. Now genuinely resolves to the harmony
     // palette's accent role.
     bg = 'var(--ai-color-accent, #8b5cf6)';
-    color = 'var(--ai-color-accent-text, #ffffff)';
+    color = 'var(--ai-color-on-accent, #ffffff)';
   }
 
   // Padding is a box size on the control unit; the font size is typography-owned

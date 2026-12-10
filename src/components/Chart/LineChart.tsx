@@ -146,7 +146,7 @@ export const LineChart: React.FC<LineChartProps> = ({
         <Group left={MARGIN.left} top={MARGIN.top}>
           <g aria-hidden="true" style={{ opacity: 'var(--ai-chart-grid-opacity, 1)' } as React.CSSProperties}>
             {yScale.ticks(5).map((tick, i) => (
-              <line key={i} x1={0} x2={innerWidth} y1={yScale(tick)} y2={yScale(tick)} stroke="var(--ai-border)" strokeWidth={1} />
+              <line key={i} x1={0} x2={innerWidth} y1={yScale(tick)} y2={yScale(tick)} stroke="var(--ai-color-border)" strokeWidth={1} />
             ))}
           </g>
           {hoveredIndex !== undefined && (
@@ -156,7 +156,7 @@ export const LineChart: React.FC<LineChartProps> = ({
               x2={xScale(categories[hoveredIndex])}
               y1={0}
               y2={innerHeight}
-              stroke="var(--ai-text-secondary)"
+              stroke="var(--ai-color-text-muted)"
               strokeWidth={1}
             />
           )}
@@ -203,7 +203,7 @@ export const LineChart: React.FC<LineChartProps> = ({
                     cy={topY(hoveredIndex)}
                     r={4}
                     fill={color}
-                    stroke="var(--ai-bg-surface)"
+                    stroke="var(--ai-color-surface)"
                     strokeWidth={2}
                   />
                 )}
@@ -228,16 +228,16 @@ export const LineChart: React.FC<LineChartProps> = ({
           <AxisBottom
             top={innerHeight}
             scale={xScale}
-            stroke="var(--ai-border)"
-            tickStroke="var(--ai-border)"
-            tickLabelProps={() => ({ fill: 'var(--ai-text-secondary)', fontSize: 11, textAnchor: 'middle' })}
+            stroke="var(--ai-color-border)"
+            tickStroke="var(--ai-color-border)"
+            tickLabelProps={() => ({ fill: 'var(--ai-color-text-muted)', fontSize: 11, textAnchor: 'middle' })}
           />
           <AxisLeft
             scale={yScale}
             numTicks={5}
-            stroke="var(--ai-border)"
-            tickStroke="var(--ai-border)"
-            tickLabelProps={() => ({ fill: 'var(--ai-text-secondary)', fontSize: 11, textAnchor: 'end', dx: -4, dy: 4 })}
+            stroke="var(--ai-color-border)"
+            tickStroke="var(--ai-color-border)"
+            tickLabelProps={() => ({ fill: 'var(--ai-color-text-muted)', fontSize: 11, textAnchor: 'end', dx: -4, dy: 4 })}
           />
         </Group>
       </svg>

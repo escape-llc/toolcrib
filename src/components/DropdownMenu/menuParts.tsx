@@ -18,8 +18,8 @@ export function menuPopupStyle(shadowVar: string): CSSProperties {
   return {
     minWidth: '11.25rem',
     padding: 'var(--ai-padding-sm)',
-    background: 'var(--ai-bg-surface, #ffffff)',
-    border: 'thin solid var(--ai-border, #e5e7eb)',
+    background: 'var(--ai-color-surface, #ffffff)',
+    border: 'thin solid var(--ai-color-border, #e5e7eb)',
     boxShadow: `var(${shadowVar})`,
     display: 'flex',
     flexDirection: 'column',
@@ -45,17 +45,17 @@ export function menuItemStyle(disabled: boolean | undefined, paddingVar: string)
     fontSize: '0.875rem',
     fontWeight: 'var(--ai-font-weight-medium, 500)',
     borderRadius: 'var(--ai-radius-sm)',
-    color: 'var(--ai-text-primary, #111827)',
+    color: 'var(--ai-color-text, #111827)',
     cursor: disabled ? 'not-allowed' : 'pointer',
     opacity: disabled ? 0.5 : 1,
     outline: 'none',
-    transition: 'background var(--ai-transition-duration-fast, 0.15s) var(--ai-transition-easing, ease)',
+    transition: 'background var(--ai-duration-fast, 0.15s) var(--ai-easing, ease)',
   };
 }
 
 const SEPARATOR_STYLE: CSSProperties = {
   height: '0.0625rem',
-  background: 'var(--ai-border, #e5e7eb)',
+  background: 'var(--ai-color-border, #e5e7eb)',
   margin: '0.25rem 0',
 };
 

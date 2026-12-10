@@ -90,7 +90,7 @@ const DateRangeFieldAndCalendar: React.FC<{ overrides?: Partial<DatePickerSliceS
         // The ring goes on the bordered field, not the picker's full-width root.
         <Group className={focusRingClassName} style={fieldGroupStyle(size, cornerOverrides, state.isInvalid)}>
           <DateSegments size={size} slot="start" />
-          <span aria-hidden="true" style={{ color: 'var(--ai-text-secondary, #6b7280)', fontSize: CONTROL_FONT_SIZE_VAR[size] }}>
+          <span aria-hidden="true" style={{ color: 'var(--ai-color-text-muted, #6b7280)', fontSize: CONTROL_FONT_SIZE_VAR[size] }}>
             –
           </span>
           <DateSegments size={size} slot="end" />
@@ -206,7 +206,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
         style={isDisabled ? { opacity: 0.6, cursor: 'not-allowed' } : undefined}
       >
         {label && (
-          <Label style={{ display: 'block', fontSize: CONTROL_FONT_SIZE_VAR[size], fontWeight: 'var(--ai-font-weight-semibold, 600)', marginBottom: '0.375rem', color: 'var(--ai-text-primary, #111827)' }}>
+          <Label style={{ display: 'block', fontSize: CONTROL_FONT_SIZE_VAR[size], fontWeight: 'var(--ai-font-weight-semibold, 600)', marginBottom: '0.375rem', color: 'var(--ai-color-text, #111827)' }}>
             {label}
           </Label>
         )}

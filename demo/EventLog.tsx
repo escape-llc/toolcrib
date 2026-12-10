@@ -184,9 +184,9 @@ export function EventLogList({ collapsed }: { collapsed: boolean }) {
     // permanently -- it's back at 0 the moment the panel isn't collapsed) is
     // the fix, not removing tabIndex outright, since the region genuinely
     // does need to be reachable whenever it's actually usable.
-    <div tabIndex={collapsed ? -1 : 0} data-ai-testid="event-log-list" style={{ background: 'var(--ai-bg-container)', color: 'var(--ai-text-primary)', padding: '0.5rem 0.75rem', borderRadius: 'var(--ai-radius-md, 0.375rem)', fontFamily: 'var(--ai-font-family-mono)', fontSize: '0.8rem', height: '100%', overflowY: 'auto' }}>
+    <div tabIndex={collapsed ? -1 : 0} data-ai-testid="event-log-list" style={{ background: 'var(--ai-color-surface-container)', color: 'var(--ai-color-text)', padding: '0.5rem 0.75rem', borderRadius: 'var(--ai-radius-md, 0.375rem)', fontFamily: 'var(--ai-font-mono)', fontSize: '0.8rem', height: '100%', overflowY: 'auto' }}>
       {logs.length === 0 ? (
-        <div style={{ color: 'var(--ai-text-secondary)' }}>Listening for events on aiBus... (Drag the separator bar to resize)</div>
+        <div style={{ color: 'var(--ai-color-text-muted)' }}>Listening for events on aiBus... (Drag the separator bar to resize)</div>
       ) : (
         logs.map(log => {
           const isLongPayload = log.payload.length > EVENT_LOG_PAYLOAD_ELIDE_LENGTH;

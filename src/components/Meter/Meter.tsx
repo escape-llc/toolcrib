@@ -139,14 +139,14 @@ export const Meter: React.FC<MeterProps> = ({
       {(label || showValue) && (
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem' }}>
           {label ? (
-            <BaseMeter.Label style={{ color: 'var(--ai-text-secondary, #4b5563)', fontSize: '0.875rem' }}>
+            <BaseMeter.Label style={{ color: 'var(--ai-color-text-muted, #4b5563)', fontSize: '0.875rem' }}>
               {label}
             </BaseMeter.Label>
           ) : (
             <span />
           )}
           {showValue && (
-            <BaseMeter.Value style={{ color: 'var(--ai-text-primary, #111827)', fontSize: '0.875rem' }} />
+            <BaseMeter.Value style={{ color: 'var(--ai-color-text, #111827)', fontSize: '0.875rem' }} />
           )}
         </div>
       )}
@@ -158,7 +158,7 @@ export const Meter: React.FC<MeterProps> = ({
           height: SIZE_HEIGHT[size],
           // Shares Progress's track shape, so the two read as one family.
           borderRadius: 'var(--ai-progress-radius)',
-          background: 'var(--ai-bg-container, #f3f4f6)',
+          background: 'var(--ai-color-surface-container, #f3f4f6)',
         }}
       >
         <BaseMeter.Indicator

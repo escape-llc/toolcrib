@@ -989,7 +989,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <FieldRow
             label="Font Family"
-            tooltip="Sets --ai-font-family, consumed anywhere a component uses fontFamily: 'inherit' up to :root"
+            tooltip="Sets --ai-font-sans, consumed anywhere a component uses fontFamily: 'inherit' up to :root"
             value={state.fontFamily}
             onChange={val => onChange({ ...state, fontFamily: val as FontFamilyPreset })}
             options={[
@@ -1000,7 +1000,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           />
           <FieldRow
             label="Monospace Font"
-            tooltip="Sets --ai-font-family-mono, read by <Text mono>, <Kbd>, <VuMeter> and font='mono' on <Input>/<Textarea>"
+            tooltip="Sets --ai-font-mono, read by <Text mono>, <Kbd>, <VuMeter> and font='mono' on <Input>/<Textarea>"
             value={state.monoFamily ?? 'system'}
             onChange={val => onChange({ ...state, monoFamily: val as MonoFamilyPreset })}
             options={[

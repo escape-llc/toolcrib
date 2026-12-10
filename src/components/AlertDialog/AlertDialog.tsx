@@ -168,9 +168,9 @@ const AlertDialogRoot: React.FC<AlertDialogProps> = ({
               data-ai-testid="alertdialog-container"
               className="ai-focus-ring ai-alertdialog-content"
               style={{
-                background: 'var(--ai-bg-surface, #ffffff)',
+                background: 'var(--ai-color-surface, #ffffff)',
                 borderRadius: 'var(--ai-radius-lg)',
-                border: 'thin solid var(--ai-border, #e5e7eb)',
+                border: 'thin solid var(--ai-color-border, #e5e7eb)',
                 boxShadow: 'var(--ai-shadow-lg)',
                 width,
                 maxWidth: `calc(90 * (100vw - ${VIEWPORT_INSET.left} - ${VIEWPORT_INSET.right}) / 100)`,
@@ -200,10 +200,10 @@ const AlertDialogHeader: React.FC<AlertDialogSectionProps> = ({ children, ...res
     {...pickDataAttributes(rest)}
     style={{
       padding: 'var(--ai-padding-xl)',
-      borderBottom: 'thin solid var(--ai-border, #e5e7eb)',
+      borderBottom: 'thin solid var(--ai-color-border, #e5e7eb)',
       fontWeight: 'var(--ai-font-weight-bold, 700)',
       fontSize: '1.125rem',
-      color: 'var(--ai-text-primary, #111827)',
+      color: 'var(--ai-color-text, #111827)',
     }}
   >
     {children}
@@ -216,7 +216,7 @@ const AlertDialogBody: React.FC<AlertDialogSectionProps> = ({ children, ...rest 
     style={{
       padding: 'var(--ai-padding-xl)',
       overflowY: 'auto',
-      color: 'var(--ai-text-primary, #111827)',
+      color: 'var(--ai-color-text, #111827)',
       fontSize: '0.875rem',
       flex: 1,
       minHeight: 0,
@@ -231,8 +231,8 @@ const AlertDialogFooter: React.FC<AlertDialogSectionProps> = ({ children, ...res
     {...pickDataAttributes(rest)}
     style={{
       padding: 'var(--ai-padding-xl)',
-      borderTop: 'thin solid var(--ai-border, #e5e7eb)',
-      background: 'var(--ai-bg-container, #f9fafb)',
+      borderTop: 'thin solid var(--ai-color-border, #e5e7eb)',
+      background: 'var(--ai-color-surface-container, #f9fafb)',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'space-between',

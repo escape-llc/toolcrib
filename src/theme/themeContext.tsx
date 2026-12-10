@@ -308,10 +308,10 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     upsertGlobalStyle(TOOLCRIB_RESPONSIVE_STYLE_ID, generateResponsiveCSS(responsiveInput), doc, nonce);
   }, [responsiveInput, targetDocument, nonce]);
 
-  // `--ai-font-family`/`--ai-master-font-size`/`--ai-text-primary` above are
+  // `--ai-font-sans`/`--ai-font-size-base`/`--ai-color-text` above are
   // written as CSS custom properties on :root, but a custom property alone
-  // does nothing — nothing actually *uses* `var(--ai-font-family)`/
-  // `var(--ai-master-font-size)` as a real `font-family`/`font-size` unless
+  // does nothing — nothing actually *uses* `var(--ai-font-sans)`/
+  // `var(--ai-font-size-base)` as a real `font-family`/`font-size` unless
   // some rule references it. That rule used to live only in the demo app's
   // own index.css; a real consumer got the variables updating correctly
   // (visible via devtools) with zero visual effect anywhere, including on

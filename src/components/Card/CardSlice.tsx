@@ -40,12 +40,12 @@ export function getCardVariables(state: CardSliceState = defaultCardState): Card
 
   let headerBg = 'transparent';
   const width = sizeTokens('thickness', fieldStep(headerBorderWidth, SIZE5_STEPS, 'hairline', { none: true, hairline: true }), [1]);
-  let headerBorder = `${width} solid var(--ai-border, #e5e7eb)`;
+  let headerBorder = `${width} solid var(--ai-color-border, #e5e7eb)`;
 
   if (headerStyle === 'flush') {
     headerBorder = 'none';
   } else if (headerStyle === 'subtle-bg') {
-    headerBg = 'var(--ai-bg-container, #f9fafb)';
+    headerBg = 'var(--ai-color-surface-container, #f9fafb)';
   }
 
   return {

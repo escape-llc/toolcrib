@@ -193,8 +193,8 @@ const ToolbarSeparator: React.FC<ToolbarSeparatorProps> = props => {
       {...pickDataAttributes(props)}
       style={
         orientation === 'vertical'
-          ? { height: thickness, width: '100%', background: 'var(--ai-border, #e5e7eb)', margin: '0.125rem 0', flexShrink: 0 }
-          : { width: thickness, alignSelf: 'stretch', background: 'var(--ai-border, #e5e7eb)', margin: '0 0.125rem', flexShrink: 0 }
+          ? { height: thickness, width: '100%', background: 'var(--ai-color-border, #e5e7eb)', margin: '0.125rem 0', flexShrink: 0 }
+          : { width: thickness, alignSelf: 'stretch', background: 'var(--ai-color-border, #e5e7eb)', margin: '0 0.125rem', flexShrink: 0 }
       }
     />
   );

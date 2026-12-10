@@ -29,7 +29,7 @@ export const defaultPopupState: PopupSliceState = {
 /** Border shorthand: the bare word none, else half the thickness unit at the step. */
 function borderValue(step: Size5 | SizeNone): string {
   if (step === 'none') return 'none';
-  return `${resolveSize('thickness', step, 0.5)} solid var(--ai-border, #e5e7eb)`;
+  return `${resolveSize('thickness', step, 0.5)} solid var(--ai-color-border, #e5e7eb)`;
 }
 
 export function getPopupVariables(state: PopupSliceState = defaultPopupState): PopupCSSVariables {

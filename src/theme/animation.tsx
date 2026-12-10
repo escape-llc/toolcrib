@@ -18,16 +18,16 @@ export interface AnimationSliceState {
 }
 
 export interface AnimationCSSVariables extends Record<string, string> {
-  '--ai-transition-duration-fast': string;
-  '--ai-transition-duration-normal': string;
-  '--ai-transition-duration-slow': string;
-  '--ai-transition-easing': string;
+  '--ai-duration-fast': string;
+  '--ai-duration-normal': string;
+  '--ai-duration-slow': string;
+  '--ai-easing': string;
   '--ai-transition-fast': string;
   '--ai-transition-normal': string;
   '--ai-transition-slow': string;
-  '--ai-hover-transform': string;
-  '--ai-active-transform': string;
-  '--ai-hover-shadow': string;
+  '--ai-transform-hover': string;
+  '--ai-transform-active': string;
+  '--ai-shadow-hover': string;
 }
 
 export const defaultAnimationState: AnimationSliceState = {
@@ -91,16 +91,16 @@ export function getAnimationVariables(state: AnimationSliceState = defaultAnimat
 
   if (preset === 'none' || reducedMotion === 'always') {
     return {
-      '--ai-transition-duration-fast': '0s',
-      '--ai-transition-duration-normal': '0s',
-      '--ai-transition-duration-slow': '0s',
-      '--ai-transition-easing': 'linear',
+      '--ai-duration-fast': '0s',
+      '--ai-duration-normal': '0s',
+      '--ai-duration-slow': '0s',
+      '--ai-easing': 'linear',
       '--ai-transition-fast': 'none',
       '--ai-transition-normal': 'none',
       '--ai-transition-slow': 'none',
-      '--ai-hover-transform': 'none',
-      '--ai-active-transform': 'none',
-      '--ai-hover-shadow': 'none',
+      '--ai-transform-hover': 'none',
+      '--ai-transform-active': 'none',
+      '--ai-shadow-hover': 'none',
     };
   }
 
@@ -124,16 +124,16 @@ export function getAnimationVariables(state: AnimationSliceState = defaultAnimat
   const hoverShadow = enableHoverEffects ? '0 0.5rem 1rem -0.25rem rgba(0, 0, 0, 0.12)' : 'none';
 
   return {
-    '--ai-transition-duration-fast': durFast,
-    '--ai-transition-duration-normal': durNormal,
-    '--ai-transition-duration-slow': durSlow,
-    '--ai-transition-easing': easing,
+    '--ai-duration-fast': durFast,
+    '--ai-duration-normal': durNormal,
+    '--ai-duration-slow': durSlow,
+    '--ai-easing': easing,
     '--ai-transition-fast': transitionFast,
     '--ai-transition-normal': transitionNormal,
     '--ai-transition-slow': transitionSlow,
-    '--ai-hover-transform': hoverTransform,
-    '--ai-active-transform': activeTransform,
-    '--ai-hover-shadow': hoverShadow,
+    '--ai-transform-hover': hoverTransform,
+    '--ai-transform-active': activeTransform,
+    '--ai-shadow-hover': hoverShadow,
   };
 }
 

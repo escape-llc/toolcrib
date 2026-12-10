@@ -118,7 +118,7 @@ export const PieChart: React.FC<PieChartProps> = ({
                     key={arc.data.label}
                     d={pie.path(arc) ?? undefined}
                     fill={color}
-                    stroke={isHovered ? 'var(--ai-bg-surface)' : 'none'}
+                    stroke={isHovered ? 'var(--ai-color-surface)' : 'none'}
                     style={
                       isHovered
                         ? ({

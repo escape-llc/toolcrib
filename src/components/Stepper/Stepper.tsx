@@ -18,10 +18,10 @@ import { StepperThemeSlice, type StepperSliceState } from './StepperSlice';
 // horizontal list, left = back, none on first render), on the panel's
 // first render too, so a keyframe keyed on it plays as the new step mounts.
 // The animation shorthands come from the slice (slide/fade/none) and time
-// on --ai-transition-duration-normal, which is 0s under reduced motion.
+// on --ai-duration-normal, which is 0s under reduced motion.
 const PANEL_CLASS = 'ai-stepper-panel';
 // Without a slice value (no ThemeProvider), still time on the motion tokens.
-const FALLBACK_TIMING = 'var(--ai-transition-duration-normal, 0.22s) var(--ai-transition-easing, ease)';
+const FALLBACK_TIMING = 'var(--ai-duration-normal, 0.22s) var(--ai-easing, ease)';
 const STEPPER_CSS = `
 @keyframes ai-stepper-slide-from-right { from { opacity: 0; transform: translateX(1.5rem); } to { opacity: 1; transform: none; } }
 @keyframes ai-stepper-slide-from-left { from { opacity: 0; transform: translateX(-1.5rem); } to { opacity: 1; transform: none; } }
@@ -190,12 +190,11 @@ export const Stepper: React.FC<StepperProps> = ({
                     fontSize: 'var(--ai-stepper-font-size, 0.875rem)',
                     fontWeight: 'var(--ai-font-weight-semibold, 600)',
                     flexShrink: 0,
-                    background: isActive || isCompleted ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-bg-container, #f3f4f6)',
-                    // --ai-color-on-primary was never a real variable (see
-                    // Calendar.tsx's identical fix) -- was always silently
-                    // falling back to a hardcoded #ffffff instead of the
-                    // theme's real WCAG-computed primary text color.
-                    color: isActive || isCompleted ? 'var(--ai-color-primary-text, #ffffff)' : 'var(--ai-text-secondary, #6b7280)',
+                    background: isActive || isCompleted ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-color-surface-container, #f3f4f6)',
+                    // --ai-color-on-primary is the theme's WCAG-computed text
+                    // color on the primary fill; the #ffffff is only the
+                    // fallback outside a mounted provider.
+                    color: isActive || isCompleted ? 'var(--ai-color-on-primary, #ffffff)' : 'var(--ai-color-text-muted, #6b7280)',
                   }}
                 >
                   {isCompleted ? '✓' : index + 1}
@@ -204,7 +203,7 @@ export const Stepper: React.FC<StepperProps> = ({
                   style={{
                     fontSize: 'var(--ai-stepper-font-size, 0.875rem)',
                     fontWeight: isActive ? 'var(--ai-font-weight-semibold, 600)' : 'var(--ai-font-weight-normal, 400)',
-                    color: isActive ? 'var(--ai-text-primary, #111827)' : 'var(--ai-text-secondary, #6b7280)',
+                    color: isActive ? 'var(--ai-color-text, #111827)' : 'var(--ai-color-text-muted, #6b7280)',
                   }}
                 >
                   {step.label}
@@ -216,7 +215,7 @@ export const Stepper: React.FC<StepperProps> = ({
                     flex: 1,
                     height: '0.125rem',
                     margin: '0 0.75rem',
-                    background: index < maxReachableIndex ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-border, #e5e7eb)',
+                    background: index < maxReachableIndex ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-color-border, #e5e7eb)',
                   }}
                 />
               )}
@@ -239,8 +238,8 @@ export const Stepper: React.FC<StepperProps> = ({
           className="ai-btn"
           style={{
             padding: 'var(--ai-padding-md)',
-            border: 'thin solid var(--ai-border, #d1d5db)',
-            background: 'var(--ai-bg-surface, #ffffff)',
+            border: 'thin solid var(--ai-color-border, #d1d5db)',
+            background: 'var(--ai-color-surface, #ffffff)',
             borderRadius: 'var(--ai-radius-md)',
             cursor: activeIndex === 0 ? 'not-allowed' : 'pointer',
             opacity: activeIndex === 0 ? 0.5 : 1,
@@ -252,7 +251,7 @@ export const Stepper: React.FC<StepperProps> = ({
             // `!important`. Without it, hover replaced this button's real
             // background with a tint mixed into the transparent fallback
             // instead of this button's own actual color.
-            ['--ai-btn-bg' as string]: 'var(--ai-bg-surface, #ffffff)',
+            ['--ai-btn-bg' as string]: 'var(--ai-color-surface, #ffffff)',
           }}
         >
           {strings.back}
@@ -266,7 +265,7 @@ export const Stepper: React.FC<StepperProps> = ({
             padding: 'var(--ai-padding-md)',
             border: 'none',
             background: 'var(--ai-color-primary, #3b82f6)',
-            color: 'var(--ai-color-primary-text, #ffffff)',
+            color: 'var(--ai-color-on-primary, #ffffff)',
             borderRadius: 'var(--ai-radius-md)',
             cursor: canAdvance ? 'pointer' : 'not-allowed',
             opacity: canAdvance ? 1 : 0.5,

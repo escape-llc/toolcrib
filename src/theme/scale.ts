@@ -87,7 +87,7 @@ export function fontDegrees(master: number): FontDegree[] {
   }
   const control: Record<Size3, Size5> = { sm: 'xs', md: 'md', lg: 'lg' };
   for (const [size, step] of Object.entries(control)) {
-    rows.push({ group: 'Control', name: `--ai-control-font-size-${size}`, px: fontPx(master, FONT_RATIOS[step]), sample: `Control ${size}` });
+    rows.push({ group: 'Control', name: `--ai-font-size-control-${size}`, px: fontPx(master, FONT_RATIOS[step]), sample: `Control ${size}` });
   }
   return rows;
 }
