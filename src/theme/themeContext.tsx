@@ -47,7 +47,8 @@ import {
 } from './serverThemeCSS';
 import { ensureThemeSlicesRegistered } from './registerThemeSlices';
 import { StepFactorsContext } from './stepFactorsContext';
-import { scaleVariables, scaleInitialValuesCSS, extentCSS, toStepFactors, type StepFactors } from './scale';
+import { scaleVariables, scaleInitialValuesCSS, extentCSS, toStepFactors, type StepFactors, type Size3 } from './scale';
+import { resolveSurfaceContrast } from './defaultParameters';
 
 // useLayoutEffect where a DOM exists, useEffect under server rendering
 // (where neither runs, but useLayoutEffect warns) -- for the csp-nonce meta
@@ -56,7 +57,7 @@ const useIsomorphicLayoutEffect = typeof document !== 'undefined' ? useLayoutEff
 
 /** @barrelExport */
 export interface ThemeContextType {
-  parameters: ThemeParameters & { shadowMode?: ShadowMode; stepFactors: StepFactors };
+  parameters: ThemeParameters & { shadowMode?: ShadowMode; stepFactors: StepFactors; surfaceContrast: Size3 };
   /**
    * Every registered slice's live, complete state, keyed by the slice's own
    * `id` -- `sliceStates.drawer`, `sliceStates.accordion`, etc. Replaces
@@ -83,6 +84,8 @@ export interface ThemeContextType {
   setScale: (scale: number) => void;
   /** Sets the per-step size factors (xs, sm, lg, xl); the input is normalized (bad factors fall back per step to the default kit). */
   setStepFactors: (factors: StepFactors) => void;
+  /** Sets the surface level contrast (`sm`, `md`, `lg`); an invalid value resolves to the default. */
+  setSurfaceContrast: (contrast: Size3) => void;
   /**
    * Replaces the 28 separately-named `set<X>State` setters. Generic over
    * `id`, but not over `any`: `K` is inferred from the literal `id` passed
@@ -184,10 +187,11 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
   targetDocument,
   nonce,
 }) => {
-  const [parameters, setParameters] = useState<ThemeParameters & { shadowMode?: ShadowMode; stepFactors: StepFactors }>({
+  const [parameters, setParameters] = useState<ThemeContextType['parameters']>({
     ...defaultParameters,
     ...initialParameters,
     stepFactors: toStepFactors(initialParameters?.stepFactors),
+    surfaceContrast: resolveSurfaceContrast(initialParameters?.surfaceContrast),
   });
 
   // One state object for every registered slice except the four
@@ -252,7 +256,8 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
       resolvedPaddingMode,
       resolvedCornerRadiusMode,
       resolvedMarginMode,
-      parameters.isDarkMode
+      parameters.isDarkMode,
+      parameters.surfaceContrast
     );
     const sliceVars = globalThemeSliceRegistry.computeAllVariables({
       padding: resolvedPaddingMode,
@@ -432,6 +437,8 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
       scale: Number.isFinite(scale) && scale > 0 ? scale : defaultParameters.scale,
     }));
   const setStepFactors = (factors: StepFactors) => setParameters(p => ({ ...p, stepFactors: toStepFactors(factors) }));
+  const setSurfaceContrast = (contrast: Size3) =>
+    setParameters(p => ({ ...p, surfaceContrast: resolveSurfaceContrast(contrast) }));
 
   // Immutable by construction -- both the outer object and the touched
   // slice's own value are replaced, never mutated in place. This matters
@@ -470,6 +477,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     setShadowMode,
     setScale,
     setStepFactors,
+    setSurfaceContrast,
     setSliceState,
     toggleDarkMode,
     setDarkMode,

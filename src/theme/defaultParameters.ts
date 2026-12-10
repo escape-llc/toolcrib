@@ -1,6 +1,7 @@
 import { type ThemeParameters } from './harmonies';
 import { type ShadowMode } from './shadow';
 import { STEP_KITS, type StepFactors } from './stepKits';
+import { type Size3 } from './scale';
 
 // Lives in its own module (re-exported from ./serverThemeCSS, where it has
 // always been importable) so that harmonies.ts can read
@@ -13,7 +14,7 @@ import { STEP_KITS, type StepFactors } from './stepKits';
 // ./serverThemeCSS) so the client component and the SSR function can never
 // drift out of sync with each other -- see computeServerThemeCSS's own doc
 // comment.
-export const defaultParameters: ThemeParameters & { shadowMode: ShadowMode; scale: number; masterFontSize: number; stepFactors: StepFactors } = {
+export const defaultParameters: ThemeParameters & { shadowMode: ShadowMode; scale: number; masterFontSize: number; stepFactors: StepFactors; surfaceContrast: Size3 } = {
   // Matches presetThemes.ts's 'tailwind' preset — Tailwind CSS's blue-500
   // (#3b82f6) converted to HSV, light mode. Not derived from that preset
   // programmatically (see presetThemes.ts's header comment: presets are
@@ -32,4 +33,10 @@ export const defaultParameters: ThemeParameters & { shadowMode: ShadowMode; scal
   scale: 1,
   stepFactors: STEP_KITS.default,
   masterFontSize: 16,
+  surfaceContrast: 'md',
 };
+
+/** `value` when it is a surface contrast step, else `defaultParameters.surfaceContrast` (read at call time). */
+export function resolveSurfaceContrast(value: unknown): Size3 {
+  return value === 'sm' || value === 'md' || value === 'lg' ? value : defaultParameters.surfaceContrast;
+}
