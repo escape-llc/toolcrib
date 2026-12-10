@@ -57,7 +57,7 @@ export function useCalendarFormBinding<V>(propName: string | undefined, seed: V 
       formContext!.setFieldTouched(fieldName, true);
     },
     /** A ring in the error color around the grid: no layout shift, unlike a border. */
-    invalidStyle: isError ? { boxShadow: `0 0 0 0.0625rem ${INVALID_COLOR}`, borderRadius: 'var(--ai-radius-md, 0.375rem)' } : {},
+    invalidStyle: isError ? { boxShadow: `0 0 0 0.0625rem ${INVALID_COLOR}`, borderRadius: 'var(--ai-radius-md)' } : {},
     describedBy,
   };
 }

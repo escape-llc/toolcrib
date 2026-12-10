@@ -45,7 +45,7 @@ export const Badge: React.FC<BadgeProps> = ({ subtheme: instanceSubtheme, varian
         display: 'inline-flex',
         alignItems: 'center',
         ...SIZE_STYLES[size],
-        borderRadius: 'var(--ai-radius-full, 999rem)',
+        borderRadius: 'var(--ai-radius-full)',
         fontWeight: 'var(--ai-font-weight-semibold, 600)',
         lineHeight: 1.4,
         whiteSpace: 'nowrap',

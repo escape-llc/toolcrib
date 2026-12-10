@@ -100,7 +100,7 @@ export const Gallery: React.FC<GalleryProps> = ({
                 width: '100%',
                 padding: 0,
                 border: 'thin solid var(--ai-border, #e5e7eb)',
-                borderRadius: 'var(--ai-radius-md, 0.375rem)',
+                borderRadius: 'var(--ai-radius-md)',
                 overflow: 'hidden',
                 cursor: 'pointer',
                 ['--ai-btn-bg' as string]: 'transparent',

@@ -37,7 +37,7 @@ const EmptyStateRoot: React.FC<EmptyStateProps> = ({ children, ...props }) => {
         justifyContent: 'center',
         textAlign: 'center',
         gap: '0.5rem',
-        padding: 'var(--ai-padding-lg, 2.5rem 1.5rem)',
+        padding: 'var(--ai-padding-lg)',
       }}
     >
       {children}

@@ -359,7 +359,7 @@
         },
         "borderRadius": {
           "type": "string",
-          "default": "'var(--ai-radius-md, 0.375rem)'",
+          "default": "'var(--ai-radius-md)'",
           "description": "Override border radius for the outer corners."
         }
       },

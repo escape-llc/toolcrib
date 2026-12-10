@@ -188,7 +188,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         padding: 'var(--ai-commandpalette-item-padding)',
         fontSize: '0.875rem',
         fontWeight: 'var(--ai-font-weight-medium, 500)',
-        borderRadius: 'var(--ai-radius-sm, 0.25rem)',
+        borderRadius: 'var(--ai-radius-sm)',
         color: 'var(--ai-text-primary, #111827)',
         cursor: 'pointer',
         outline: 'none',
@@ -218,7 +218,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           item. The first result is highlighted after every change. */}
       <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, ...paletteVars }}>
         <Autocomplete inputValue={query} onInputChange={setQuery}>
-          <TextField aria-label={strings.label} style={{ padding: 'var(--ai-padding-lg, 0.875rem)', borderBottom: 'thin solid var(--ai-border, #e5e7eb)' }}>
+          <TextField aria-label={strings.label} style={{ padding: 'var(--ai-padding-lg)', borderBottom: 'thin solid var(--ai-border, #e5e7eb)' }}>
             <Input
               autoFocus
               placeholder={placeholder}
@@ -252,7 +252,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           <Menu
             aria-label={strings.commands}
             renderEmptyState={() => (
-              <div style={{ padding: 'var(--ai-padding-lg, 1.25rem)', textAlign: 'center', color: 'var(--ai-text-secondary, #6b7280)', fontSize: '0.875rem' }}>
+              <div style={{ padding: 'var(--ai-padding-lg)', textAlign: 'center', color: 'var(--ai-text-secondary, #6b7280)', fontSize: '0.875rem' }}>
                 {emptyMessage}
               </div>
             )}
@@ -260,7 +260,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               display: 'flex',
               flexDirection: 'column',
               gap: '0.125rem',
-              padding: 'var(--ai-padding-sm, 0.375rem)',
+              padding: 'var(--ai-padding-sm)',
               outline: 'none',
             }}
           >

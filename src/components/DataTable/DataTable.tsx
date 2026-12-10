@@ -797,7 +797,7 @@ const DENSITY_OPTION_NAME = { sm: 'compact', md: 'normal', lg: 'spacious' } as c
 
 function paginationNavButtonStyle(disabled: boolean): React.CSSProperties {
   return {
-    padding: 'var(--ai-padding-xs, 0.25rem 0.5rem)',
+    padding: 'var(--ai-padding-xs)',
     border: 'thin solid var(--ai-border, #d1d5db)',
     background: 'var(--ai-bg-surface, #ffffff)',
     color: 'var(--ai-text-primary, #111827)',
@@ -2192,7 +2192,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
           style={{
             width: '0.125rem',
             height: '100%',
-            borderRadius: 'var(--ai-radius-sm, 0.25rem)',
+            borderRadius: 'var(--ai-radius-sm)',
             // Issue #402: accent, not primary, once actually resizing --
             // same reasoning as Splitter's own drag-handle and
             // FileUpload's dropzone: a momentary active-resize highlight,
@@ -2211,7 +2211,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
         display: 'flex',
         flexDirection: 'column',
         border: 'thin solid var(--ai-border, #e5e7eb)',
-        borderRadius: 'var(--ai-radius-lg, 0.5rem)',
+        borderRadius: 'var(--ai-radius-lg)',
         overflow: 'hidden',
         background: 'var(--ai-bg-surface, #ffffff)',
         fontFamily: 'inherit',
@@ -2248,9 +2248,9 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                     width: '100%',
                     maxWidth: '20rem',
                     boxSizing: 'border-box',
-                    padding: 'var(--ai-padding-xs, 0.375rem 0.625rem)',
+                    padding: 'var(--ai-padding-xs)',
                     border: 'thin solid var(--ai-border, #d1d5db)',
-                    borderRadius: 'var(--ai-radius-md, 0.375rem)',
+                    borderRadius: 'var(--ai-radius-md)',
                     fontSize: '0.875rem',
                     background: 'var(--ai-bg-surface, #ffffff)',
                     color: 'var(--ai-text-primary, #111827)',
@@ -2448,7 +2448,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                         className="ai-focus-ring"
                         style={{
                           ...menuPopupStyle('--ai-shadow-md'),
-                          borderRadius: 'var(--ai-radius-md, 0.375rem)',
+                          borderRadius: 'var(--ai-radius-md)',
                         }}
                       >
                         {/*
@@ -2732,7 +2732,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                         all: 'unset',
                         width: '1.125rem',
                         height: '1.125rem',
-                        borderRadius: 'var(--ai-radius-sm, 0.25rem)',
+                        borderRadius: 'var(--ai-radius-sm)',
                         border: `thin solid ${allOnPageSelected || someOnPageSelected ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-border, #d1d5db)'}`,
                         background: allOnPageSelected || someOnPageSelected ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-bg-surface, #ffffff)',
                         display: 'flex',
@@ -2920,7 +2920,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                                 fontWeight: 'var(--ai-font-weight-bold, 700)',
                                 color: 'var(--ai-color-primary-text, #ffffff)',
                                 background: 'var(--ai-color-primary, #3b82f6)',
-                                borderRadius: 'var(--ai-radius-xl, 999px)',
+                                borderRadius: 'var(--ai-radius-xl)',
                                 minWidth: '1rem',
                                 height: '1rem',
                                 display: 'inline-flex',
@@ -3300,7 +3300,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                                 all: 'unset',
                                 width: '1.125rem',
                                 height: '1.125rem',
-                                borderRadius: 'var(--ai-radius-sm, 0.25rem)',
+                                borderRadius: 'var(--ai-radius-sm)',
                                 border: `thin solid ${isRowSelected ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-border, #d1d5db)'}`,
                                 background: isRowSelected ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-bg-surface, #ffffff)',
                                 display: 'flex',
@@ -3483,7 +3483,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                                     justifyContent: 'center',
                                     width: `${rowCommandButtonSizePx}px`,
                                     height: `${rowCommandButtonSizePx}px`,
-                                    borderRadius: 'var(--ai-radius-sm, 0.25rem)',
+                                    borderRadius: 'var(--ai-radius-sm)',
                                     // isDisabled -- direct visual feedback
                                     // ("when a row is in edit, do not hide
                                     // the edit command, just disable it to
@@ -3577,7 +3577,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          padding: 'var(--ai-padding-md, 0.625rem 1rem)',
+          padding: 'var(--ai-padding-md)',
           borderTop: 'thin solid var(--ai-border, #e5e7eb)',
           background: 'var(--ai-bg-container, #f9fafb)',
           fontSize: '0.875rem',
@@ -3633,7 +3633,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
               }}
               className="ai-btn"
               style={{
-                padding: 'var(--ai-padding-xs, 0.25rem 0.5rem)',
+                padding: 'var(--ai-padding-xs)',
                 border: 'thin solid var(--ai-border, #d1d5db)',
                 background: 'var(--ai-bg-surface, #ffffff)',
                 color: 'var(--ai-text-primary, #111827)',
@@ -3678,7 +3678,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
 
             <span
               style={{
-                padding: 'var(--ai-padding-xs, 0.25rem 0.5rem)',
+                padding: 'var(--ai-padding-xs)',
                 border: 'thin solid var(--ai-border, #d1d5db)',
                 background: 'var(--ai-bg-surface, #ffffff)',
                 fontSize: '0.75rem',

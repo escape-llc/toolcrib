@@ -63,7 +63,7 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
               className={`ai-focus-ring ${MENU_POPUP_CLASS}`}
               style={{
                 ...menuPopupStyle('--ai-contextmenu-shadow'),
-                borderRadius: 'var(--ai-radius-md, 0.375rem)',
+                borderRadius: 'var(--ai-radius-md)',
                 ...menuVars,
               }}
             >

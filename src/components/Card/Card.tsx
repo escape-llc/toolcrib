@@ -140,7 +140,7 @@ const CardRoot: React.FC<CardProps> = ({ children, layout = 'default', squareCor
     ...domainCornerStyle,
     ...resolveSquareCorners(squareCorners ?? uiGroupSquareCorners),
   };
-  const radius = 'var(--ai-radius-lg, 0.75rem)';
+  const radius = 'var(--ai-radius-lg)';
   const subthemeColors = subtheme ? resolveSubtheme(subtheme) : undefined;
 
   return (
@@ -164,7 +164,7 @@ const CardRoot: React.FC<CardProps> = ({ children, layout = 'default', squareCor
         borderBottomLeftRadius: cornerOverrides.borderBottomLeftRadius ?? radius,
         borderBottomRightRadius: cornerOverrides.borderBottomRightRadius ?? radius,
         border: `thin solid ${subthemeColors ? subthemeColors.border : 'var(--ai-border, #e5e7eb)'}`,
-        boxShadow: 'var(--ai-shadow-sm, 0 0.25rem 0.375rem -0.0625rem rgba(0, 0, 0, 0.05))',
+        boxShadow: 'var(--ai-shadow-sm)',
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',

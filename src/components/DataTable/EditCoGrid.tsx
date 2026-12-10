@@ -89,7 +89,7 @@ const glyphButtonStyle: CSSProperties = {
   justifyContent: 'center',
   width: `${GLYPH_BUTTON_PX}px`,
   height: `${GLYPH_BUTTON_PX}px`,
-  borderRadius: 'var(--ai-radius-sm, 0.25rem)',
+  borderRadius: 'var(--ai-radius-sm)',
   cursor: 'pointer',
   fontSize: '0.875rem',
 };
@@ -260,7 +260,7 @@ const ERROR_SLOT_PLACEHOLDER_STYLE: CSSProperties = {
 // way the body rows' real <Input>s do.
 const headerCellStyle: CSSProperties = {
   ...cellStyle,
-  padding: 'var(--ai-padding-xs, 0.25rem) 1rem',
+  padding: 'var(--ai-padding-xs) 1rem',
   // Direct visual feedback ("the edit header row still has way too much
   // bottom padding/margin") -- measured the real computed values first
   // (not assumed): padding alone was already a tight, symmetric 4px top
@@ -527,7 +527,7 @@ function EditCoGridRow<T extends Record<string, any>>({
                   via `!important` regardless), left in place rather
                   than stripped since it's a shared constant other,
                   non-grouped buttons in this file also use. */}
-              <UIGroup borderRadius="var(--ai-radius-sm, 0.25rem)">
+              <UIGroup borderRadius="var(--ai-radius-sm)">
                 {/* Glyph-only, not text "Save"/"Cancel" -- direct visual
                     feedback ("placement of save/cancel is horrible; go
                     with glyphs to take up less space"). Plain native
@@ -764,7 +764,7 @@ export function EditCoGrid<T extends Record<string, any>>({
       <OnUnmount fn={() => setEverShown(false)} />
 
       {truncatedCount > 0 && (
-        <div role="status" style={{ padding: 'var(--ai-padding-sm, 0.5rem 1rem)', fontSize: '0.8125rem', color: 'var(--ai-text-secondary, #6b7280)' }}>
+        <div role="status" style={{ padding: 'var(--ai-padding-sm)', fontSize: '0.8125rem', color: 'var(--ai-text-secondary, #6b7280)' }}>
           {`Showing ${rows.size} of ${rows.size + truncatedCount} rows being edited — save or cancel some to see the rest.`}
         </div>
       )}

@@ -169,10 +169,10 @@ export const Tooltip = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwa
                 padding: 'var(--ai-tooltip-padding)',
                 fontSize: 'var(--ai-tooltip-font-size, 0.75rem)',
                 fontWeight: 'var(--ai-font-weight-semibold, 600)',
-                borderRadius: 'var(--ai-tooltip-border-radius, var(--ai-radius-md, 0.375rem))',
+                borderRadius: 'var(--ai-tooltip-border-radius, var(--ai-radius-md))',
                 background: 'var(--ai-tooltip-bg, var(--ai-text-primary, #111827))',
                 color: 'var(--ai-tooltip-color, var(--ai-bg-surface, #ffffff))',
-                boxShadow: 'var(--ai-shadow-sm, 0 0.25rem 0.75rem rgba(0,0,0,0.15))',
+                boxShadow: 'var(--ai-shadow-sm)',
                 userSelect: 'none',
                 pointerEvents: 'none',
                 // Not paint containment: it would clip the arrow (see

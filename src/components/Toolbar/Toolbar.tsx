@@ -78,7 +78,7 @@ const ToolbarRoot: React.FC<ToolbarProps> = ({ children, paddingMode, marginMode
         justifyContent: 'space-between',
         width: '100%',
         boxSizing: 'border-box',
-        gap: 'var(--ai-margin-gap, 0.875rem)',
+        gap: 'var(--ai-margin-gap)',
         padding: paddingMode ? resolvePadding(paddingMode, 'sm') : undefined,
         borderRadius: cornerRadiusMode ? resolveRadius(cornerRadiusMode) : undefined,
         ...toolbarVars,

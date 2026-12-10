@@ -38,7 +38,7 @@ export function ChartTooltip({
       style={{
         background: 'var(--ai-bg-surface)',
         border: '1px solid var(--ai-border)',
-        borderRadius: 'var(--ai-radius-sm, 0.375rem)',
+        borderRadius: 'var(--ai-radius-sm)',
         padding: '0.5rem 0.625rem',
         boxShadow: 'var(--ai-chart-tooltip-shadow)',
         pointerEvents: 'none',

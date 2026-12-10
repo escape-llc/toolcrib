@@ -325,10 +325,10 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           gap: '0.5rem',
           width: '100%',
           padding: 'var(--ai-fileupload-dropzone-padding)',
-          borderTopLeftRadius: 'var(--ai-radius-md, 0.375rem)',
-          borderTopRightRadius: 'var(--ai-radius-md, 0.375rem)',
-          borderBottomLeftRadius: 'var(--ai-radius-md, 0.375rem)',
-          borderBottomRightRadius: 'var(--ai-radius-md, 0.375rem)',
+          borderTopLeftRadius: 'var(--ai-radius-md)',
+          borderTopRightRadius: 'var(--ai-radius-md)',
+          borderBottomLeftRadius: 'var(--ai-radius-md)',
+          borderBottomRightRadius: 'var(--ai-radius-md)',
           // Issue #402: accent, not primary -- a drag-over highlight is a
           // momentary active-interaction cue, distinct from the toolkit's
           // persistent selected/checked identity color, so it reuses the
@@ -390,14 +390,14 @@ export const FileUpload: React.FC<FileUploadProps> = ({
                   gap: '0.625rem',
                   padding: '0.5rem',
                   border: 'thin solid var(--ai-border, #e5e7eb)',
-                  borderRadius: 'var(--ai-radius-md, 0.375rem)',
+                  borderRadius: 'var(--ai-radius-md)',
                   background: 'var(--ai-bg-surface, #ffffff)',
                 }}
               >
                 {previewUrl && (
                   <div style={{ width: '2.5rem', flexShrink: 0 }}>
                     <AspectRatio ratio={1}>
-                      <img src={previewUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'var(--ai-radius-sm, 0.25rem)' }} />
+                      <img src={previewUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'var(--ai-radius-sm)' }} />
                     </AspectRatio>
                   </div>
                 )}

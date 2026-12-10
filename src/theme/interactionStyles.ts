@@ -193,7 +193,7 @@ export function injectInteractionStyles(targetDocument?: Document, nonce?: strin
     .ai-date-segment[data-focused] {
       outline: ${RING} solid var(--ai-focus-ring, #3b82f6);
       outline-offset: 0.0625rem;
-      border-radius: var(--ai-radius-sm, 0.125rem);
+      border-radius: var(--ai-radius-sm);
     }
 
     /* :active — neither element sets an inline \`transform\`, so no

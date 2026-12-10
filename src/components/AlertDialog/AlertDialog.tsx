@@ -159,7 +159,7 @@ const AlertDialogRoot: React.FC<AlertDialogProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              padding: 'var(--ai-padding-lg, 1.25rem)',
+              padding: 'var(--ai-padding-lg)',
             }}
           >
             <BaseAlertDialog.Popup
@@ -169,9 +169,9 @@ const AlertDialogRoot: React.FC<AlertDialogProps> = ({
               className="ai-focus-ring ai-alertdialog-content"
               style={{
                 background: 'var(--ai-bg-surface, #ffffff)',
-                borderRadius: 'var(--ai-radius-lg, 0.75rem)',
+                borderRadius: 'var(--ai-radius-lg)',
                 border: 'thin solid var(--ai-border, #e5e7eb)',
-                boxShadow: 'var(--ai-shadow-lg, 0 1.5625rem 3.125rem -0.75rem rgba(0, 0, 0, 0.3))',
+                boxShadow: 'var(--ai-shadow-lg)',
                 width,
                 maxWidth: `calc(90 * (100vw - ${VIEWPORT_INSET.left} - ${VIEWPORT_INSET.right}) / 100)`,
                 maxHeight: `calc(90 * (100vh - ${VIEWPORT_INSET.top} - ${VIEWPORT_INSET.bottom}) / 100)`,
@@ -199,7 +199,7 @@ const AlertDialogHeader: React.FC<AlertDialogSectionProps> = ({ children, ...res
   <div
     {...pickDataAttributes(rest)}
     style={{
-      padding: 'var(--ai-padding-xl, 1rem 1.5rem)',
+      padding: 'var(--ai-padding-xl)',
       borderBottom: 'thin solid var(--ai-border, #e5e7eb)',
       fontWeight: 'var(--ai-font-weight-bold, 700)',
       fontSize: '1.125rem',
@@ -214,7 +214,7 @@ const AlertDialogBody: React.FC<AlertDialogSectionProps> = ({ children, ...rest 
   <div
     {...pickDataAttributes(rest)}
     style={{
-      padding: 'var(--ai-padding-xl, 1.5rem)',
+      padding: 'var(--ai-padding-xl)',
       overflowY: 'auto',
       color: 'var(--ai-text-primary, #111827)',
       fontSize: '0.875rem',
@@ -230,7 +230,7 @@ const AlertDialogFooter: React.FC<AlertDialogSectionProps> = ({ children, ...res
   <div
     {...pickDataAttributes(rest)}
     style={{
-      padding: 'var(--ai-padding-xl, 1rem 1.5rem)',
+      padding: 'var(--ai-padding-xl)',
       borderTop: 'thin solid var(--ai-border, #e5e7eb)',
       background: 'var(--ai-bg-container, #f9fafb)',
       display: 'flex',
