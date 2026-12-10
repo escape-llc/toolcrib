@@ -140,7 +140,7 @@ const CardRoot: React.FC<CardProps> = ({ children, layout = 'default', squareCor
     ...domainCornerStyle,
     ...resolveSquareCorners(squareCorners ?? uiGroupSquareCorners),
   };
-  const radius = 'var(--ai-radius-lg, 0.75rem)';
+  const radius = 'var(--ai-radius-lg)';
   const subthemeColors = subtheme ? resolveSubtheme(subtheme) : undefined;
 
   return (
@@ -163,8 +163,8 @@ const CardRoot: React.FC<CardProps> = ({ children, layout = 'default', squareCor
         borderTopRightRadius: cornerOverrides.borderTopRightRadius ?? radius,
         borderBottomLeftRadius: cornerOverrides.borderBottomLeftRadius ?? radius,
         borderBottomRightRadius: cornerOverrides.borderBottomRightRadius ?? radius,
-        border: `0.0625rem solid ${subthemeColors ? subthemeColors.border : 'var(--ai-border, #e5e7eb)'}`,
-        boxShadow: 'var(--ai-shadow-sm, 0 0.25rem 0.375rem -0.0625rem rgba(0, 0, 0, 0.05))',
+        border: `thin solid ${subthemeColors ? subthemeColors.border : 'var(--ai-border, #e5e7eb)'}`,
+        boxShadow: 'var(--ai-shadow-sm)',
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
@@ -190,7 +190,7 @@ const CardHeader: React.FC<CardHeaderProps> = ({ children, paddingMode, ...props
       style={{
         padding: paddingMode ? resolvePadding(paddingMode, 'lg') : 'var(--ai-card-header-padding)',
         background: 'var(--ai-card-header-bg, transparent)',
-        borderBottom: 'var(--ai-card-header-border, 0.0625rem solid var(--ai-border, #e5e7eb))',
+        borderBottom: 'var(--ai-card-header-border, thin solid var(--ai-border, #e5e7eb))',
         fontWeight: 'var(--ai-font-weight-bold, 700)',
         fontSize: '1.125rem',
         color: 'var(--ai-text-primary, #111827)',
@@ -234,7 +234,7 @@ const CardFooter: React.FC<CardFooterProps> = ({ children, paddingMode, ...props
       {...props}
       style={{
         padding: resolvePadding(paddingMode, 'md'),
-        borderTop: '0.0625rem solid var(--ai-border, #e5e7eb)',
+        borderTop: 'thin solid var(--ai-border, #e5e7eb)',
         background: 'var(--ai-bg-container, #f9fafb)',
         display: 'flex',
         alignItems: 'center',

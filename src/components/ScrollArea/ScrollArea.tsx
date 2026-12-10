@@ -131,7 +131,7 @@ export const ScrollArea: React.FC<ScrollAreaProps> = ({
             style={{
               flex: 1,
               background: 'var(--ai-border, #d1d5db)',
-              borderRadius: 'var(--ai-radius-xl, 9999px)',
+              borderRadius: 'var(--ai-radius-xl)',
               position: 'relative',
             }}
           />
@@ -157,7 +157,7 @@ export const ScrollArea: React.FC<ScrollAreaProps> = ({
           <BaseScrollArea.Thumb
             style={{
               background: 'var(--ai-border, #d1d5db)',
-              borderRadius: 'var(--ai-radius-xl, 9999px)',
+              borderRadius: 'var(--ai-radius-xl)',
               position: 'relative',
             }}
           />

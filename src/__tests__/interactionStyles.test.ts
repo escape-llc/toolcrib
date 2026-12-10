@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { injectInteractionStyles } from '../theme/interactionStyles';
+import { resolveSize } from '../theme/scale';
 
 const STYLE_ID = 'toolcrib-interaction-styles';
 
@@ -73,8 +74,10 @@ describe('interactionStyles — shared .ai-btn/.ai-tab-trigger/.ai-focus-ring tr
     injectInteractionStyles(document);
     const css = document.getElementById(STYLE_ID)!.textContent!;
 
-    expect(css).toContain('outline: var(--ai-focus-ring-width, 0.125rem) solid transparent !important;');
-    expect(css).toContain('outline-offset: var(--ai-focus-ring-offset, 0.125rem);');
+    // #1232: the ring is the thickness md calc, with no provider-only variable.
+    const ring = resolveSize('thickness', 'md');
+    expect(css).toContain(`outline: ${ring} solid transparent !important;`);
+    expect(css).toContain(`outline-offset: ${ring};`);
     expect(css).toMatch(/\.ai-btn:focus-visible,[\s\S]*?outline-color: var\(--ai-focus-ring, #3b82f6\) !important;/);
   });
 

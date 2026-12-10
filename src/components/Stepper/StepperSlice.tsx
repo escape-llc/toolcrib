@@ -40,7 +40,11 @@ const transitionMap: Record<StepperTransition, { forward: string; backward: stri
 };
 
 // Font sizes are typography-owned, so they stay per-step values, not box sizes.
-const fontMap: Record<StepperSize, string> = { sm: '0.75rem', md: '0.875rem', lg: '1rem' };
+const fontMap: Record<StepperSize, string> = {
+  sm: 'var(--ai-font-size-xs)',
+  md: 'var(--ai-font-size-md)',
+  lg: 'var(--ai-font-size-lg)',
+};
 
 export function getStepperVariables(state: StepperSliceState = defaultStepperState): StepperCSSVariables {
   const step = fieldStep(state.size, SIZE3_STEPS, 'md') as StepperSize;

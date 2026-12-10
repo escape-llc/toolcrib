@@ -28,7 +28,7 @@ export const Skeleton: React.FC<SkeletonProps> = ({ shape = 'text', width, heigh
 
   const resolvedWidth = width ?? (shape === 'circle' ? height ?? '2.5rem' : '100%');
   const resolvedHeight = height ?? (shape === 'circle' ? resolvedWidth : shape === 'rect' ? '8rem' : '1rem');
-  const borderRadius = shape === 'circle' ? '999rem' : shape === 'rect' ? 'var(--ai-radius-md, 0.375rem)' : 'var(--ai-radius-sm, 0.25rem)';
+  const borderRadius = shape === 'circle' ? '999rem' : shape === 'rect' ? 'var(--ai-radius-md)' : 'var(--ai-radius-sm)';
 
   return (
     <div

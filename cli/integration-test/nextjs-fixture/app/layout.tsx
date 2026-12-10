@@ -2,6 +2,7 @@ import {
   computeServerThemeCSS,
   TOOLCRIB_TYPOGRAPHY_BASE_STYLE_ID,
   TOOLCRIB_RESPONSIVE_STYLE_ID,
+  TOOLCRIB_EXTENT_STYLE_ID,
   TOOLCRIB_SHARED_KEYFRAMES_STYLE_ID,
   TOOLCRIB_THEME_TRANSITIONS_STYLE_ID,
 } from '#toolcrib';
@@ -38,6 +39,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <style
           id={TOOLCRIB_THEME_TRANSITIONS_STYLE_ID}
           dangerouslySetInnerHTML={{ __html: theme.transitionsCSS }}
+        />
+        <style
+          id={TOOLCRIB_EXTENT_STYLE_ID}
+          dangerouslySetInnerHTML={{ __html: theme.extentCSS }}
         />
         {theme.responsiveCSS && (
           <style

@@ -17,9 +17,9 @@ export const MENU_POPUP_CLASS = 'ai-menu-popup';
 export function menuPopupStyle(shadowVar: string): CSSProperties {
   return {
     minWidth: '11.25rem',
-    padding: 'var(--ai-padding-sm, 0.375rem)',
+    padding: 'var(--ai-padding-sm)',
     background: 'var(--ai-bg-surface, #ffffff)',
-    border: '0.0625rem solid var(--ai-border, #e5e7eb)',
+    border: 'thin solid var(--ai-border, #e5e7eb)',
     boxShadow: `var(${shadowVar})`,
     display: 'flex',
     flexDirection: 'column',
@@ -44,7 +44,7 @@ export function menuItemStyle(disabled: boolean | undefined, paddingVar: string)
     padding: `var(${paddingVar}, 0.4375rem 0.75rem)`,
     fontSize: '0.875rem',
     fontWeight: 'var(--ai-font-weight-medium, 500)',
-    borderRadius: 'var(--ai-radius-sm, 0.25rem)',
+    borderRadius: 'var(--ai-radius-sm)',
     color: 'var(--ai-text-primary, #111827)',
     cursor: disabled ? 'not-allowed' : 'pointer',
     opacity: disabled ? 0.5 : 1,

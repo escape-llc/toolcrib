@@ -190,8 +190,8 @@ export const CheckboxGroup: React.FC<CheckboxGroupProps> = ({
                   all: 'unset',
                   width: 'var(--ai-togglecontrol-checkbox-size)',
                   height: 'var(--ai-togglecontrol-checkbox-size)',
-                  borderRadius: 'var(--ai-radius-sm, 0.25rem)',
-                  border: `0.0625rem solid ${isError ? INVALID_COLOR : isChecked ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-border, #d1d5db)'}`,
+                  borderRadius: 'var(--ai-radius-sm)',
+                  border: `thin solid ${isError ? INVALID_COLOR : isChecked ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-border, #d1d5db)'}`,
                   background: isChecked ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-bg-surface, #ffffff)',
                   display: 'flex',
                   alignItems: 'center',
@@ -215,7 +215,7 @@ export const CheckboxGroup: React.FC<CheckboxGroupProps> = ({
               <span
                 id={helperId}
                 style={{
-                  fontSize: 'var(--ai-text-size-xs, 0.75rem)',
+                  fontSize: 'var(--ai-text-size-xs)',
                   color: 'var(--ai-text-secondary, #6b7280)',
                   marginTop: '0.125rem',
                   // Aligns under the label text: box width + the label's gap.

@@ -30,8 +30,8 @@ export interface KbdProps extends AriaAttributes {
 }
 
 const FONT_SIZE: Record<KbdSize, string> = {
-  sm: 'var(--ai-text-size-xs, 0.75rem)',
-  md: 'var(--ai-text-size-sm, 0.8125rem)',
+  sm: 'var(--ai-text-size-xs)',
+  md: 'var(--ai-text-size-sm)',
 };
 
 function keyCapStyle(size: KbdSize): CSSProperties {
@@ -49,8 +49,8 @@ function keyCapStyle(size: KbdSize): CSSProperties {
     background: 'var(--ai-bg-container, #f3f4f6)',
     borderStyle: 'solid',
     borderColor: 'var(--ai-border, #e5e7eb)',
-    borderWidth: '0.0625rem 0.0625rem var(--ai-kbd-border-bottom-width, 0.125rem)',
-    borderRadius: 'var(--ai-radius-sm, 0.25rem)',
+    borderWidth: 'thin thin var(--ai-kbd-border-bottom-width, 0.125rem)',
+    borderRadius: 'var(--ai-radius-sm)',
   };
 }
 

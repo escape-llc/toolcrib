@@ -1,5 +1,6 @@
 import { type ThemeParameters } from './harmonies';
 import { type ShadowMode } from './shadow';
+import { STEP_KITS, type StepFactors } from './stepKits';
 
 // Lives in its own module (re-exported from ./serverThemeCSS, where it has
 // always been importable) so that harmonies.ts can read
@@ -12,7 +13,7 @@ import { type ShadowMode } from './shadow';
 // ./serverThemeCSS) so the client component and the SSR function can never
 // drift out of sync with each other -- see computeServerThemeCSS's own doc
 // comment.
-export const defaultParameters: ThemeParameters & { shadowMode: ShadowMode; scale: number } = {
+export const defaultParameters: ThemeParameters & { shadowMode: ShadowMode; scale: number; masterFontSize: number; stepFactors: StepFactors } = {
   // Matches presetThemes.ts's 'tailwind' preset — Tailwind CSS's blue-500
   // (#3b82f6) converted to HSV, light mode. Not derived from that preset
   // programmatically (see presetThemes.ts's header comment: presets are
@@ -29,4 +30,6 @@ export const defaultParameters: ThemeParameters & { shadowMode: ShadowMode; scal
   shadowMode: 'md',
   isDarkMode: false,
   scale: 1,
+  stepFactors: STEP_KITS.default,
+  masterFontSize: 16,
 };

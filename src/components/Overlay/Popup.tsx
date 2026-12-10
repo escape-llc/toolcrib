@@ -166,7 +166,7 @@ const PopupRoot: React.FC<PopupProps> = ({
                 background: 'var(--ai-bg-surface, #ffffff)',
                 border: 'var(--ai-popup-border)',
                 boxShadow: 'var(--ai-popup-shadow)',
-                padding: 'var(--ai-padding-lg, 0.75rem)',
+                padding: 'var(--ai-padding-lg)',
                 minWidth: '11.25rem',
                 outline: 'none',
                 contain: 'content',

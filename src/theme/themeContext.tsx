@@ -46,7 +46,8 @@ import {
   TOOLCRIB_SCROLLBAR_CSS,
 } from './serverThemeCSS';
 import { ensureThemeSlicesRegistered } from './registerThemeSlices';
-import { scaleVariables, scaleInitialValuesCSS } from './scale';
+import { StepFactorsContext } from './stepFactorsContext';
+import { scaleVariables, scaleInitialValuesCSS, extentCSS, toStepFactors, type StepFactors } from './scale';
 
 // useLayoutEffect where a DOM exists, useEffect under server rendering
 // (where neither runs, but useLayoutEffect warns) -- for the csp-nonce meta
@@ -55,7 +56,7 @@ const useIsomorphicLayoutEffect = typeof document !== 'undefined' ? useLayoutEff
 
 /** @barrelExport */
 export interface ThemeContextType {
-  parameters: ThemeParameters & { shadowMode?: ShadowMode };
+  parameters: ThemeParameters & { shadowMode?: ShadowMode; stepFactors: StepFactors };
   /**
    * Every registered slice's live, complete state, keyed by the slice's own
    * `id` -- `sliceStates.drawer`, `sliceStates.accordion`, etc. Replaces
@@ -80,6 +81,8 @@ export interface ThemeContextType {
   setShadowMode: (mode: ShadowMode) => void;
   /** Sets the global size multiplier (`--ai-scale`); an invalid value (non-finite, <= 0) resolves to the default. */
   setScale: (scale: number) => void;
+  /** Sets the per-step size factors (xs, sm, lg, xl); the input is normalized (bad factors fall back per step to the default kit). */
+  setStepFactors: (factors: StepFactors) => void;
   /**
    * Replaces the 28 separately-named `set<X>State` setters. Generic over
    * `id`, but not over `any`: `K` is inferred from the literal `id` passed
@@ -119,6 +122,9 @@ export const TOOLCRIB_SCROLLBAR_STYLE_ID = 'toolcrib-scrollbar';
 
 /** @barrelExport */
 export const TOOLCRIB_SCALE_STYLE_ID = 'toolcrib-scale';
+
+/** @barrelExport */
+export const TOOLCRIB_EXTENT_STYLE_ID = 'toolcrib-extent';
 
 const ThemeContext = /* @__PURE__ */ createContext<ThemeContextType | undefined>(undefined);
 
@@ -178,9 +184,10 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
   targetDocument,
   nonce,
 }) => {
-  const [parameters, setParameters] = useState<ThemeParameters & { shadowMode?: ShadowMode }>({
+  const [parameters, setParameters] = useState<ThemeParameters & { shadowMode?: ShadowMode; stepFactors: StepFactors }>({
     ...defaultParameters,
     ...initialParameters,
+    stepFactors: toStepFactors(initialParameters?.stepFactors),
   });
 
   // One state object for every registered slice except the four
@@ -254,7 +261,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
       shadow: parameters.shadowMode,
       ...sliceStates,
     }, { palette, isDarkMode: parameters.isDarkMode });
-    return { ...baseVars, ...sliceVars, ...scaleVariables(parameters.scale) };
+    return { ...baseVars, ...sliceVars, ...scaleVariables(parameters.scale, parameters.stepFactors) };
   }, [palette, parameters, sliceStates, resolvedPaddingMode, resolvedMarginMode, resolvedCornerRadiusMode]);
 
   // Inject CSS variables into root document element
@@ -382,6 +389,12 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     injectGlobalStyle(TOOLCRIB_SCALE_STYLE_ID, scaleInitialValuesCSS(), targetDocument, nonce);
   }, [targetDocument, nonce]);
 
+  // The extent tiers (scale.ts's extentCSS): always on, never inline, so the
+  // browser's media queries pick the tier.
+  useIsomorphicLayoutEffect(() => {
+    injectGlobalStyle(TOOLCRIB_EXTENT_STYLE_ID, extentCSS(), targetDocument, nonce);
+  }, [targetDocument, nonce]);
+
   // The sole injection point for the shared entrance/exit @keyframes
   // (Modal/Drawer/Popup/AlertDialog/TabStrip.Panel/Accordion) — see
   // animationKeyframes.ts's own doc comment for why this used to also run
@@ -418,6 +431,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
       ...p,
       scale: Number.isFinite(scale) && scale > 0 ? scale : defaultParameters.scale,
     }));
+  const setStepFactors = (factors: StepFactors) => setParameters(p => ({ ...p, stepFactors: toStepFactors(factors) }));
 
   // Immutable by construction -- both the outer object and the touched
   // slice's own value are replaced, never mutated in place. This matters
@@ -455,6 +469,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     setCornerRadiusMode,
     setShadowMode,
     setScale,
+    setStepFactors,
     setSliceState,
     toggleDarkMode,
     setDarkMode,
@@ -464,7 +479,9 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     <ThemeContext.Provider value={value}>
       <TargetDocumentContext.Provider value={targetDocument}>
         <NonceContext.Provider value={nonce}>
-          <ThemeSliceContextContext.Provider value={sliceContextValue}>{children}</ThemeSliceContextContext.Provider>
+          <ThemeSliceContextContext.Provider value={sliceContextValue}>
+            <StepFactorsContext.Provider value={parameters.stepFactors}>{children}</StepFactorsContext.Provider>
+          </ThemeSliceContextContext.Provider>
         </NonceContext.Provider>
       </TargetDocumentContext.Provider>
     </ThemeContext.Provider>

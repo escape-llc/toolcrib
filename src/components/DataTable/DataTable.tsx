@@ -32,7 +32,8 @@ import { useStableId } from '../shared/useStableId';
 import { usePagination } from '../shared/usePagination';
 import { aiBus } from '../../eventBus/eventBus';
 import { useAIEvent } from '../../eventBus/useAIEvent';
-import { DataTableThemeSlice, type TableSliceState, type TableDensity, DENSITY_ROW_HEIGHT_PX, DENSITY_ROW_COMMAND_BUTTON_PX, DENSITY_HEADER_HEIGHT_PX, DENSITY_SELECTION_CELL_PADDING_V_PX, DENSITY_SELECTION_HEADER_PADDING_V } from './DataTableSlice';
+import { DataTableThemeSlice, type TableSliceState, type TableDensity, densityMetrics, DENSITY_SELECTION_HEADER_PADDING_V } from './DataTableSlice';
+import { useStepFactors } from '../../theme/stepFactorsContext';
 import { columnsToCsv, downloadCsvFile } from './csvExport';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 import { useTableSort } from './useTableSort';
@@ -796,8 +797,8 @@ const DENSITY_OPTION_NAME = { sm: 'compact', md: 'normal', lg: 'spacious' } as c
 
 function paginationNavButtonStyle(disabled: boolean): React.CSSProperties {
   return {
-    padding: 'var(--ai-padding-xs, 0.25rem 0.5rem)',
-    border: '0.0625rem solid var(--ai-border, #d1d5db)',
+    padding: 'var(--ai-padding-xs)',
+    border: 'thin solid var(--ai-border, #d1d5db)',
     background: 'var(--ai-bg-surface, #ffffff)',
     color: 'var(--ai-text-primary, #111827)',
     fontSize: '0.75rem',
@@ -932,7 +933,11 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
     DataTableThemeSlice.defaultState.density,
   ) as TableDensity;
   const mergedOverrides = densityFeatureActive ? { ...overrides, density: liveDensity } : overrides;
-  const itemHeight = explicitItemHeight ?? DENSITY_ROW_HEIGHT_PX[effectiveDensity];
+  // The JS px layout numbers follow the live step factors from the theme (the default
+  // kit with no provider), so a kit change re-lays the table out.
+  const stepFactors = useStepFactors();
+  const metrics = useMemo(() => densityMetrics(stepFactors), [stepFactors]);
+  const itemHeight = explicitItemHeight ?? metrics.rowHeightPx[effectiveDensity];
   // rowCommands' own action buttons must fit within THIS density's real
   // per-row content budget -- see DENSITY_ROW_COMMAND_BUTTON_PX's own
   // comment (DataTableSlice.tsx) for the real, screenshot-confirmed
@@ -940,7 +945,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
   // row height, not density-derived) has no matching per-density budget of
   // its own, so it keeps the original, unscaled 28px rather than guessing
   // at a fit against a row height this table didn't choose.
-  const rowCommandButtonSizePx = explicitItemHeight ? 28 : DENSITY_ROW_COMMAND_BUTTON_PX[effectiveDensity];
+  const rowCommandButtonSizePx = explicitItemHeight ? 28 : metrics.rowCommandButtonPx[effectiveDensity];
   const { vars } = useSliceOverrides(DataTableThemeSlice, mergedOverrides);
   // Row-level borders below are set directly in JS (not through
   // --ai-table-border, which only reaches the cells' borderRight — see that
@@ -1103,7 +1108,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
   // Math.max/`TEXT_LINE_HEIGHT_PX`-plus-padding approach
   // `DENSITY_ROW_HEIGHT_PX` itself already uses -- sidesteps the whole
   // feedback path structurally rather than trying to dampen it.
-  const headerHeight = DENSITY_HEADER_HEIGHT_PX[effectiveDensity];
+  const headerHeight = metrics.headerHeightPx[effectiveDensity];
 
   // defaultPageSize="auto" / the dropdown's own "Auto" option (issue #364,
   // #419): reuses the exact same live measurement that already drives
@@ -1672,7 +1677,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
     const slot = blocks.getRow(actualIndex);
     const rowStyle: React.CSSProperties = {
       height: `${itemHeight}px`,
-      borderBottom: '0.0625rem solid var(--ai-border, #f3f4f6)',
+      borderBottom: 'thin solid var(--ai-border, #f3f4f6)',
       backgroundColor: actualIndex % 2 === 0 ? 'transparent' : 'var(--ai-table-stripe-bg, var(--ai-bg-container, #f9fafb))',
     };
     const key = `vrow-${actualIndex}`;
@@ -1688,7 +1693,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
         tabIndex={isFocusedCell(gridRow, 0) ? 0 : -1}
         className="ai-focus-ring"
         style={{
-          padding: `${DENSITY_SELECTION_CELL_PADDING_V_PX[effectiveDensity]}px 0.5rem`,
+          padding: `${metrics.selectionCellPaddingVPx[effectiveDensity]}px 0.5rem`,
           // Pinned like a loaded row's selection cell, so the column doesn't
           // scroll away on these rows while staying fixed on loaded ones.
           ...(selectionColumnPinned ? { position: 'sticky', left: 0, zIndex: 1, background: pinnedBackground } : {}),
@@ -2187,7 +2192,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
           style={{
             width: '0.125rem',
             height: '100%',
-            borderRadius: 'var(--ai-radius-sm, 0.25rem)',
+            borderRadius: 'var(--ai-radius-sm)',
             // Issue #402: accent, not primary, once actually resizing --
             // same reasoning as Splitter's own drag-handle and
             // FileUpload's dropzone: a momentary active-resize highlight,
@@ -2205,8 +2210,8 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
       style={{
         display: 'flex',
         flexDirection: 'column',
-        border: '0.0625rem solid var(--ai-border, #e5e7eb)',
-        borderRadius: 'var(--ai-radius-lg, 0.5rem)',
+        border: 'thin solid var(--ai-border, #e5e7eb)',
+        borderRadius: 'var(--ai-radius-lg)',
         overflow: 'hidden',
         background: 'var(--ai-bg-surface, #ffffff)',
         fontFamily: 'inherit',
@@ -2228,7 +2233,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
           narrower visibility trick, the same one this used to apply to a
           whole separate second row. */}
       {(quickFilter || densitySelector || csvExport || columnVisibility || selectable || renderToolbarExtra || showCoGridToggle) && (
-        <div style={{ padding: '0.625rem 1rem', borderBottom: '0.0625rem solid var(--ai-border, #e5e7eb)', flex: '0 0 auto' }}>
+        <div style={{ padding: '0.625rem 1rem', borderBottom: 'thin solid var(--ai-border, #e5e7eb)', flex: '0 0 auto' }}>
           <Toolbar>
             {quickFilter && (
               <Toolbar.Left>
@@ -2243,9 +2248,9 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                     width: '100%',
                     maxWidth: '20rem',
                     boxSizing: 'border-box',
-                    padding: 'var(--ai-padding-xs, 0.375rem 0.625rem)',
-                    border: '0.0625rem solid var(--ai-border, #d1d5db)',
-                    borderRadius: 'var(--ai-radius-md, 0.375rem)',
+                    padding: 'var(--ai-padding-xs)',
+                    border: 'thin solid var(--ai-border, #d1d5db)',
+                    borderRadius: 'var(--ai-radius-md)',
                     fontSize: '0.875rem',
                     background: 'var(--ai-bg-surface, #ffffff)',
                     color: 'var(--ai-text-primary, #111827)',
@@ -2443,7 +2448,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                         className="ai-focus-ring"
                         style={{
                           ...menuPopupStyle('--ai-shadow-md'),
-                          borderRadius: 'var(--ai-radius-md, 0.375rem)',
+                          borderRadius: 'var(--ai-radius-md)',
                         }}
                       >
                         {/*
@@ -2670,7 +2675,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
               top: 0,
               zIndex: Z_INDEX.STICKY,
               background: 'var(--ai-bg-container, #f9fafb)',
-              borderBottom: '0.0625rem solid var(--ai-border, #e5e7eb)',
+              borderBottom: 'thin solid var(--ai-border, #e5e7eb)',
             }}
           >
             <tr aria-rowindex={1}>
@@ -2727,8 +2732,8 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                         all: 'unset',
                         width: '1.125rem',
                         height: '1.125rem',
-                        borderRadius: 'var(--ai-radius-sm, 0.25rem)',
-                        border: `0.0625rem solid ${allOnPageSelected || someOnPageSelected ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-border, #d1d5db)'}`,
+                        borderRadius: 'var(--ai-radius-sm)',
+                        border: `thin solid ${allOnPageSelected || someOnPageSelected ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-border, #d1d5db)'}`,
                         background: allOnPageSelected || someOnPageSelected ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-bg-surface, #ffffff)',
                         display: 'flex',
                         alignItems: 'center',
@@ -2915,7 +2920,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                                 fontWeight: 'var(--ai-font-weight-bold, 700)',
                                 color: 'var(--ai-color-primary-text, #ffffff)',
                                 background: 'var(--ai-color-primary, #3b82f6)',
-                                borderRadius: 'var(--ai-radius-xl, 999px)',
+                                borderRadius: 'var(--ai-radius-xl)',
                                 minWidth: '1rem',
                                 height: '1rem',
                                 display: 'inline-flex',
@@ -3180,8 +3185,8 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                         borderBottom: subthemeColors?.border
                           ? effectiveBorderStyle === 'none'
                             ? 'none'
-                            : `0.0625rem dashed ${subthemeColors.border}`
-                          : '0.0625rem solid var(--ai-border, #f3f4f6)',
+                            : `thin dashed ${subthemeColors.border}`
+                          : 'thin solid var(--ai-border, #f3f4f6)',
                         backgroundColor: rowBackgroundColor,
                         // Selection no longer washes the row's own
                         // background at all (issue #360) -- a custom
@@ -3224,7 +3229,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                             // above for why the standard text-column padding
                             // renders a plain checkbox noticeably wider than
                             // it needs to be.
-                            padding: `${DENSITY_SELECTION_CELL_PADDING_V_PX[effectiveDensity]}px 0.5rem`,
+                            padding: `${metrics.selectionCellPaddingVPx[effectiveDensity]}px 0.5rem`,
                             // Always the row's first cell when rendered at
                             // all -- carries the left accent bar as well as
                             // the top/bottom frame caps (see this row's own
@@ -3266,7 +3271,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                                 width: '1.125rem',
                                 height: '1.125rem',
                                 borderRadius: '50%',
-                                border: `0.0625rem solid ${isRowSelected ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-border, #d1d5db)'}`,
+                                border: `thin solid ${isRowSelected ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-border, #d1d5db)'}`,
                                 background: 'var(--ai-bg-surface, #ffffff)',
                                 display: 'flex',
                                 alignItems: 'center',
@@ -3295,8 +3300,8 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                                 all: 'unset',
                                 width: '1.125rem',
                                 height: '1.125rem',
-                                borderRadius: 'var(--ai-radius-sm, 0.25rem)',
-                                border: `0.0625rem solid ${isRowSelected ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-border, #d1d5db)'}`,
+                                borderRadius: 'var(--ai-radius-sm)',
+                                border: `thin solid ${isRowSelected ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-border, #d1d5db)'}`,
                                 background: isRowSelected ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-bg-surface, #ffffff)',
                                 display: 'flex',
                                 alignItems: 'center',
@@ -3478,7 +3483,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                                     justifyContent: 'center',
                                     width: `${rowCommandButtonSizePx}px`,
                                     height: `${rowCommandButtonSizePx}px`,
-                                    borderRadius: 'var(--ai-radius-sm, 0.25rem)',
+                                    borderRadius: 'var(--ai-radius-sm)',
                                     // isDisabled -- direct visual feedback
                                     // ("when a row is in edit, do not hide
                                     // the edit command, just disable it to
@@ -3536,7 +3541,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
               fontSize: '0.875rem',
               background: resolveSubtheme('error').background,
               color: resolveSubtheme('error').color,
-              borderTop: `0.0625rem solid ${resolveSubtheme('error').border}`,
+              borderTop: `thin solid ${resolveSubtheme('error').border}`,
             }}
           >
             <span style={{ flex: '1 1 auto' }}>{strings.loadError}</span>
@@ -3572,8 +3577,8 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          padding: 'var(--ai-padding-md, 0.625rem 1rem)',
-          borderTop: '0.0625rem solid var(--ai-border, #e5e7eb)',
+          padding: 'var(--ai-padding-md)',
+          borderTop: 'thin solid var(--ai-border, #e5e7eb)',
           background: 'var(--ai-bg-container, #f9fafb)',
           fontSize: '0.875rem',
           flex: '0 0 auto',
@@ -3628,8 +3633,8 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
               }}
               className="ai-btn"
               style={{
-                padding: 'var(--ai-padding-xs, 0.25rem 0.5rem)',
-                border: '0.0625rem solid var(--ai-border, #d1d5db)',
+                padding: 'var(--ai-padding-xs)',
+                border: 'thin solid var(--ai-border, #d1d5db)',
                 background: 'var(--ai-bg-surface, #ffffff)',
                 color: 'var(--ai-text-primary, #111827)',
                 fontSize: '0.75rem',
@@ -3673,8 +3678,8 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
 
             <span
               style={{
-                padding: 'var(--ai-padding-xs, 0.25rem 0.5rem)',
-                border: '0.0625rem solid var(--ai-border, #d1d5db)',
+                padding: 'var(--ai-padding-xs)',
+                border: 'thin solid var(--ai-border, #d1d5db)',
                 background: 'var(--ai-bg-surface, #ffffff)',
                 fontSize: '0.75rem',
                 fontWeight: 'var(--ai-font-weight-semibold, 600)',

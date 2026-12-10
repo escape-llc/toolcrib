@@ -30,14 +30,14 @@ import { FieldRow } from './ThemeEditorFieldRow';
 import { Slider } from '../Form/Slider';
 import { type AlertDialogSliceState, type AlertDialogBackdropBlur, type AlertDialogOverlayDarkness } from '../AlertDialog/AlertDialogSlice';
 import { type AppShellSliceState, type AppShellDensity } from '../AppShell/AppShellSlice';
-import { type AvatarSliceState, type AvatarShape } from '../Avatar/AvatarSlice';
+import { type AvatarSliceState, type AvatarRadius } from '../Avatar/AvatarSlice';
 import { type CollapsibleSliceState, type CollapsiblePadding } from '../Collapsible/CollapsibleSlice';
 import { type DatePickerSliceState, type DatePickerCellSize } from '../DatePicker/DatePickerSlice';
-import { type AccordionSliceState, type AccordionHeaderPadding, type AccordionItemGap, type AccordionPanelAnimation } from '../Accordion/AccordionSlice';
+import { type AccordionSliceState, type AccordionHeaderPadding, type AccordionItemGap, type AccordionBorderWidth, type AccordionPanelAnimation } from '../Accordion/AccordionSlice';
 import { type ChartSliceState, type ChartGridStyle, type ChartTooltipShadow, type ChartHoverEmphasis } from '../Chart/ChartSlice';
 import { type CarouselSliceState, type CarouselArrowSize, type CarouselDotSize, type CarouselDotSubtheme } from '../Carousel/CarouselSlice';
-import { type TableSliceState, type TableDensity, type TableBorderStyle } from '../DataTable/DataTableSlice';
-import { type CardSliceState, type CardPadding, type CardHeaderStyle } from '../Card/CardSlice';
+import { type TableSliceState, type TableDensity, type TableBorderStyle, type TableBorderWidth } from '../DataTable/DataTableSlice';
+import { type CardSliceState, type CardPadding, type CardHeaderStyle, type CardHeaderBorderWidth } from '../Card/CardSlice';
 import { type CommandPaletteSliceState, type CommandPaletteItemDensity } from '../CommandPalette/CommandPaletteSlice';
 import { type BreadcrumbSliceState, type BreadcrumbGap } from '../Breadcrumb/BreadcrumbSlice';
 import { type DropdownMenuSliceState, type DropdownMenuShadowDepth, type DropdownMenuItemDensity } from '../DropdownMenu/DropdownMenuSlice';
@@ -52,8 +52,8 @@ import { type TextSliceState, type TextScale } from '../Text/TextSlice';
 import { type KbdSliceState, type KbdAppearance } from '../Kbd/KbdSlice';
 import { type VuMeterSliceState, VUMETER_THICKNESS_MIN, VUMETER_THICKNESS_MAX } from '../VuMeter/VuMeterSlice';
 import { type GallerySliceState, type GalleryThumbnailAspectRatio } from '../Gallery/GallerySlice';
-import { type DrawerSliceState, type DrawerWidth, type DrawerHeaderMargin, type DrawerBackdrop } from '../Overlay/DrawerSlice';
-import { type TabSliceState, type TabVariant, type TabSize, type TabPanelTransition } from '../TabStrip/TabSlice';
+import { type DrawerSliceState, type DrawerHeaderMargin, type DrawerBackdrop } from '../Overlay/DrawerSlice';
+import { type TabSliceState, type TabVariant, type TabSize, type TabActiveBorderWidth, type TabPanelTransition } from '../TabStrip/TabSlice';
 import { type PopupSliceState, type PopupShadowDepth, type PopupBorderStyle } from '../Overlay/PopupSlice';
 import { type ButtonSliceState, type ButtonFontWeight, type ButtonIconGap } from '../Form/ButtonSlice';
 import { type StepperSliceState, type StepperSize, type StepperTransition } from '../Stepper/StepperSlice';
@@ -77,7 +77,8 @@ import { type AnimationSliceState, type AnimationPreset } from '../../theme/anim
 import { type LivingColorSliceState, type LivingColorEnabled } from '../../theme/livingColor';
 import { type TypographySliceState, type FontFamilyPreset, type MonoFamilyPreset } from '../../theme/typography';
 import { type ViewportSliceState, type ViewportMode } from '../../theme/viewport';
-import { Switch } from '../Form/FormComponents';
+import { Switch, Checkbox } from '../Form/FormComponents';
+import { type Size5 } from '../../theme/scale';
 
 /** The ladder options of every scale-driven field, labelled by step name. */
 const SIZE5_OPTIONS = [
@@ -92,6 +93,9 @@ const NONE_OPTION = { label: 'none', value: 'none' };
 /** Fields that opted into a real zero. */
 const SIZE5_NONE_OPTIONS = [NONE_OPTION, ...SIZE5_OPTIONS];
 const SIZE3_NONE_OPTIONS = [NONE_OPTION, ...SIZE3_OPTIONS];
+/** A border width that opted into the hairline: the implementation-defined width, not a step. */
+const HAIRLINE_OPTION = { label: 'hairline (thin)', value: 'hairline' };
+const BORDER_WIDTH_OPTIONS = [HAIRLINE_OPTION, ...SIZE5_NONE_OPTIONS];
 
 /** The VuMeter slice's control: a labelled slider, the label tied to the slider by id like FieldRow does for its select. */
 function VuMeterThicknessControl({ state, onChange }: { state: VuMeterSliceState; onChange: (next: VuMeterSliceState) => void }) {
@@ -142,16 +146,19 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
         />
   ),
   avatar: (state: AvatarSliceState, onChange: (next: AvatarSliceState) => void) => (
-    <FieldRow
-          label="Avatar Shape"
-          value={state.shape}
-          onChange={val => onChange({ ...state, shape: val as AvatarShape })}
-          options={[
-            { label: 'Circle', value: 'circle' },
-            { label: 'Rounded Square', value: 'rounded-square' },
-            { label: 'Square', value: 'square' },
-          ]}
-        />
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+      <Switch
+        label="Round"
+        checked={state.round !== false}
+        onChange={round => onChange({ ...state, round })}
+      />
+      <FieldRow
+        label="Avatar Radius"
+        value={state.radius}
+        onChange={val => onChange({ ...state, radius: val as AvatarRadius })}
+        options={SIZE5_NONE_OPTIONS}
+      />
+    </div>
   ),
   collapsible: (state: CollapsibleSliceState, onChange: (next: CollapsibleSliceState) => void) => (
     <FieldRow
@@ -182,6 +189,12 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             value={state.itemGap}
             onChange={val => onChange({ ...state, itemGap: val as AccordionItemGap })}
             options={SIZE3_NONE_OPTIONS}
+          />
+          <FieldRow
+            label="Accordion Item Border Width"
+            value={state.borderWidth}
+            onChange={val => onChange({ ...state, borderWidth: val as AccordionBorderWidth })}
+            options={BORDER_WIDTH_OPTIONS}
           />
           <FieldRow
             label="Panel Transition & Animation Preset"
@@ -274,6 +287,12 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
               { label: 'No Borders (Borderless)', value: 'none' },
             ]}
           />
+          <FieldRow
+            label="Table Border Width"
+            value={state.borderWidth}
+            onChange={val => onChange({ ...state, borderWidth: val as TableBorderWidth })}
+            options={BORDER_WIDTH_OPTIONS}
+          />
         </div>
   ),
   card: (state: CardSliceState, onChange: (next: CardSliceState) => void) => (
@@ -294,6 +313,12 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
               { label: 'Bordered (Bottom Border)', value: 'bordered' },
               { label: 'Subtle Background (Tinted Header)', value: 'subtle-bg' },
             ]}
+          />
+          <FieldRow
+            label="Card Header Border Width"
+            value={state.headerBorderWidth}
+            onChange={val => onChange({ ...state, headerBorderWidth: val as CardHeaderBorderWidth })}
+            options={BORDER_WIDTH_OPTIONS}
           />
         </div>
   ),
@@ -480,20 +505,16 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
   drawer: (state: DrawerSliceState, onChange: (next: DrawerSliceState) => void) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <FieldRow
-            label="Drawer Panel Width"
-            tooltip="Configures default width for Drawer panels"
-            value={state.width}
-            onChange={val => onChange({ ...state, width: val as DrawerWidth })}
-            options={[
-              { label: 'Small (20rem / 320px)', value: 'sm' },
-              { label: 'Medium (26rem / 416px)', value: 'md' },
-              { label: 'Large (36rem / 576px)', value: 'lg' },
-              { label: 'Quarter Screen (25vw)', value: '25vw' },
-              { label: 'Third Screen (33vw)', value: '33vw' },
-              { label: 'Half Screen (50vw)', value: '50vw' },
-              { label: 'Three-Quarters (75vw)', value: '75vw' },
-              { label: 'Full Screen (100vw)', value: 'full' },
-            ]}
+            label="Drawer Panel Extent"
+            tooltip="How much of the screen a Drawer panel takes on its own axis; shrinks as the screen grows"
+            value={state.extent}
+            onChange={val => onChange({ ...state, extent: val as Size5 })}
+            options={SIZE5_OPTIONS}
+          />
+          <Checkbox
+            label="Fill the screen"
+            checked={state.fill === true}
+            onChange={fill => onChange({ ...state, fill })}
           />
           <FieldRow
             label="Drawer Header Margin"
@@ -568,6 +589,12 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             value={state.size}
             onChange={val => onChange({ ...state, size: val as TabSize })}
             options={SIZE3_OPTIONS}
+          />
+          <FieldRow
+            label="Cards Tab Active Border Width"
+            value={state.activeBorderWidth}
+            onChange={val => onChange({ ...state, activeBorderWidth: val as TabActiveBorderWidth })}
+            options={BORDER_WIDTH_OPTIONS}
           />
           <FieldRow
             label="Tab Panel Switch Animation"

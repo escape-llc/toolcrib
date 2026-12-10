@@ -56,7 +56,7 @@ import { ThemeProvider, ToastProvider, ToastContainer } from '#toolcrib';
 </ThemeProvider>
 ```
 
-`ThemeProvider` injects the HSV-derived CSS variables at `:root` on mount — nothing themed will render correctly without it. `ToastProvider` + `ToastContainer` are independent of `ThemeProvider` but must both be present together (the provider holds state; the container renders it). That injection is client-only, so a server-rendered page (Next.js, Remix) flashes unthemed content until hydration — `computeServerThemeCSS()` computes the same CSS as plain text for your own SSR framework to render synchronously instead. See `ai-docs/examples/ssr-theme-injection.md` for the full pattern, including which element ids matter for hydration to recognize it without duplicating.
+`ThemeProvider` injects the HSV-derived CSS variables at `:root` on mount — nothing themed will render correctly without it. `ThemeProvider` (or `ToolcribProvider`) is required at the root: components read the scale tokens (`--ai-radius-*`, `--ai-padding-*`, `--ai-margin-*`, `--ai-shadow-*`) with no fallback value, so rendering without a provider is unsupported. `ToastProvider` + `ToastContainer` are independent of `ThemeProvider` but must both be present together (the provider holds state; the container renders it). That injection is client-only, so a server-rendered page (Next.js, Remix) flashes unthemed content until hydration — `computeServerThemeCSS()` computes the same CSS as plain text for your own SSR framework to render synchronously instead. See `ai-docs/examples/ssr-theme-injection.md` for the full pattern, including which element ids matter for hydration to recognize it without duplicating.
 
 For triggering navigation from anywhere in the tree via `aiBus.navigate()` — a `CommandPalette` item, a toast action, a modal confirm handler — mount `<RouterAdapterProvider adapter={...}>` once inside your actual router's tree (supplying `navigate` from whatever router library you use) and call `useRouterBridge()` once beneath it. See `ai-docs/examples/router-integration.md` for the full pattern, including controlled-overlay and `TabStrip` URL-sync approaches that don't need the event bus at all.
 
@@ -499,6 +499,25 @@ Give the slice a Theme Editor control by passing it to `<ThemeEditor sliceContro
   }}
 />
 ```
+
+### Sizing scale
+
+Every size a slice exposes (padding, gap, control height, border width, radius, shadow and blur strength) is a step on a shared ladder, not a free number. The units and steps are defined in `toolcrib/theme/scale.ts`; read that file rather than guessing values.
+
+- `Size5` is the five-step ladder: `xs`, `sm`, `md`, `lg`, `xl`.
+- `Size3` is the three-step ladder: `sm`, `md`, `lg`.
+- `none` is a real zero, not a step. A field accepts it only if its type opts in (for example `Size5 | 'none'`).
+- `hairline` is the implementation-defined border width (the CSS keyword `thin`, 1px in practice). It is not a step and it is not on the scale: it is never multiplied by `--ai-scale`. A field accepts it only if its type opts in (for example `Size5 | 'none' | 'hairline'`).
+- `md` is the identity step: a field left at `md` reproduces the toolkit's default size exactly.
+- `--ai-scale` is the single global multiplier. Every size resolves through it, so changing that one variable (or the theme's scale setting) resizes the whole UI at once.
+
+Override a size field with a ladder step, never with a `rem` value or any other literal length:
+
+```tsx
+<Card overrides={{ padding: 'lg' }}>...</Card>
+```
+
+A step stays in proportion to every other size in the theme and follows `--ai-scale`; a raw `rem` does neither. When you write your own slice, type its size fields as `Size5` or `Size3` and resolve them with the helpers in `toolcrib/theme/scale.ts`, so a new field joins the same scale instead of hard-coding a length.
 
 ---
 

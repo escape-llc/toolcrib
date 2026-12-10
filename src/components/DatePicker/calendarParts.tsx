@@ -28,11 +28,11 @@ export function fieldGroupStyle(size: ControlSize, cornerOverrides: React.CSSPro
     alignItems: 'center',
     gap: '0.5rem',
     padding: resolveControlPadding(size, 'var(--ai-input-padding)'),
-    border: `0.0625rem solid ${invalid ? INVALID_COLOR : 'var(--ai-border, #d1d5db)'}`,
-    borderTopLeftRadius: 'var(--ai-radius-md, 0.375rem)',
-    borderTopRightRadius: 'var(--ai-radius-md, 0.375rem)',
-    borderBottomLeftRadius: 'var(--ai-radius-md, 0.375rem)',
-    borderBottomRightRadius: 'var(--ai-radius-md, 0.375rem)',
+    border: `thin solid ${invalid ? INVALID_COLOR : 'var(--ai-border, #d1d5db)'}`,
+    borderTopLeftRadius: 'var(--ai-radius-md)',
+    borderTopRightRadius: 'var(--ai-radius-md)',
+    borderBottomLeftRadius: 'var(--ai-radius-md)',
+    borderBottomRightRadius: 'var(--ai-radius-md)',
     background: 'var(--ai-bg-surface, #ffffff)',
     width: 'fit-content',
     ...cornerOverrides,
@@ -117,7 +117,7 @@ const NAV_BUTTON_STYLE: React.CSSProperties = {
   all: 'unset',
   cursor: 'pointer',
   padding: '0.25rem 0.5rem',
-  borderRadius: 'var(--ai-radius-sm, 0.25rem)',
+  borderRadius: 'var(--ai-radius-sm)',
   color: 'var(--ai-text-secondary, #6b7280)',
 };
 
@@ -175,7 +175,7 @@ export const CalendarMonthGrid: React.FC<{ range?: boolean }> = ({ range = false
               alignItems: 'center',
               justifyContent: 'center',
               fontSize: '0.8125rem',
-              borderRadius: 'var(--ai-radius-sm, 0.25rem)',
+              borderRadius: 'var(--ai-radius-sm)',
               cursor: cellDisabled || isUnavailable ? 'not-allowed' : 'pointer',
               opacity: isOutsideMonth ? 0.35 : cellDisabled ? 0.4 : 1,
               textDecoration: isUnavailable ? 'line-through' : 'none',
@@ -193,7 +193,7 @@ export const CalendarMonthGrid: React.FC<{ range?: boolean }> = ({ range = false
               // existing distinction clearer instead of using the same hue
               // for both. The selected date's own background above is
               // untouched -- selection identity stays primary everywhere.
-              border: isToday && !isEndpoint ? '0.0625rem solid var(--ai-color-quaternary, #f97316)' : '0.0625rem solid transparent',
+              border: isToday && !isEndpoint ? 'thin solid var(--ai-color-quaternary, #f97316)' : 'thin solid transparent',
             };
           }}
         />

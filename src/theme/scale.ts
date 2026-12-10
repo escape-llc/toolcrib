@@ -1,4 +1,8 @@
 import { defaultParameters } from './defaultParameters';
+import { STEP_KITS, normalizeStepFactors } from './stepKits';
+
+export { STEP_BANDS, STEP_GRID, STEP_KITS, STEP_DECIMALS, normalizeStepFactors, stepFactorsMatchKit, toStepFactors, type StepFactors, type StepFactorKey } from './stepKits';
+import { BREAKPOINTS, BREAKPOINT_ORDER, type Breakpoint } from './responsive';
 
 /**
  * The unified size scale (issue #1204, campaign #1202). The ONLY place sizing
@@ -12,20 +16,81 @@ export type Size5 = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 export type Size3 = 'sm' | 'md' | 'lg';
 /** @barrelExport */
 export type SizeNone = 'none';
+/**
+ * A hairline is the implementation-defined border width (CSS `thin`), not a step:
+ * it is not on the scale and never multiplied.
+ * @barrelExport
+ */
+export type SizeHairline = 'hairline';
 
 /** Five-step ladder, ascending. */
 export const SIZE5_STEPS: readonly Size5[] = ['xs', 'sm', 'md', 'lg', 'xl'];
 /** Three-step ladder, ascending; a subset of `SIZE5_STEPS`. */
 export const SIZE3_STEPS: readonly Size3[] = ['sm', 'md', 'lg'];
 
-/** Unitless multiplier per step. `md` is the identity step. */
-export const STEP_MULTIPLIERS: Record<Size5, number> = {
-  xs: 0.5,
-  sm: 0.75,
-  md: 1,
-  lg: 1.5,
-  xl: 2,
+/**
+ * Unitless multiplier per step. `md` is the identity step.
+ *
+ * The steps are not uniform in difference (+0.25, +0.25, +0.5, +0.5) on purpose.
+ * Size is judged by ratio, so they approximate a geometric ladder over 0.5 to 2
+ * (a constant ratio of about 1.414: 0.5, 0.707, 1, 1.414, 2), rounded to readable
+ * numbers; neighbouring ratios are 1.5x or 1.33x. A uniform-difference ladder
+ * (0.5 to 1.5) would cut the top end's range. Owner ruling 2026-12-08: keep these
+ * values. `Size3` (`sm`, `md`, `lg`) is a subset of this ladder.
+ */
+export const STEP_MULTIPLIERS: Record<Size5, number> = /* @__PURE__ */ Object.assign({}, STEP_KITS.default, { md: 1 });
+
+/**
+ * The font ladder: each step's font size as a fraction of the master font size
+ * (px). The ONLY table holding these numerals; `--ai-scale` does not scale fonts.
+ */
+export const FONT_RATIOS: Record<Size5, number> = {
+  xs: 0.75,
+  sm: 0.8125,
+  md: 0.875,
+  lg: 1,
+  xl: 1.125,
 };
+
+/** `master x ratio` as a plain px length: at most 4 decimals, trailing zeros trimmed. */
+function fontPx(master: number, ratio: number): string {
+  return `${Number((master * ratio).toFixed(4))}px`;
+}
+
+/** `--ai-font-size-<step>` for a master font size in px, as plain px strings. */
+export function fontSizeVariables(master: number): Record<string, string> {
+  const vars: Record<string, string> = {};
+  for (const [step, ratio] of Object.entries(FONT_RATIOS)) vars[`--ai-font-size-${step}`] = fontPx(master, ratio);
+  return vars;
+}
+
+/** One row of the font-size listing: a ladder step, a Text size or a control size. */
+export interface FontDegree {
+  group: 'Ladder' | 'Text' | 'Control';
+  name: string;
+  px: string;
+  sample: string;
+}
+
+/**
+ * Every font size the theme emits for a master font size, read live from
+ * `FONT_RATIOS`: the ladder steps, the Text sizes (default text scale) and the
+ * control sizes (`sm`/`md`/`lg` are ladder `xs`/`md`/`lg`).
+ */
+export function fontDegrees(master: number): FontDegree[] {
+  const rows: FontDegree[] = [];
+  for (const [step, ratio] of Object.entries(FONT_RATIOS)) {
+    rows.push({ group: 'Ladder', name: `--ai-font-size-${step}`, px: fontPx(master, ratio), sample: `Ladder ${step}` });
+  }
+  for (const [step, ratio] of Object.entries(FONT_RATIOS)) {
+    rows.push({ group: 'Text', name: `--ai-text-size-${step}`, px: fontPx(master, ratio), sample: `Text ${step}` });
+  }
+  const control: Record<Size3, Size5> = { sm: 'xs', md: 'md', lg: 'lg' };
+  for (const [size, step] of Object.entries(control)) {
+    rows.push({ group: 'Control', name: `--ai-control-font-size-${size}`, px: fontPx(master, FONT_RATIOS[step]), sample: `Control ${size}` });
+  }
+  return rows;
+}
 
 export const SCALE_DOMAINS = ['space', 'control', 'thickness', 'blur', 'alpha', 'radius'] as const;
 export type ScaleDomain = (typeof SCALE_DOMAINS)[number];
@@ -40,6 +105,40 @@ export const SCALE_UNITS: Record<ScaleDomain, string> = {
   radius: '0.375rem',
 };
 
+/**
+ * The extent domain: viewport-relative lengths, a sibling of the rem domains (not a member of
+ * `SCALE_DOMAINS`). `EXTENT_UNITS` is the inline axis in vw, `EXTENT_UNITS_BLOCK` the block axis
+ * in vh; one value for `base` and one per breakpoint tier. The ONLY tables holding these
+ * numbers. Tunable data: wider screens ask for a smaller share.
+ */
+export const EXTENT_UNITS: Record<'base' | Breakpoint, number> = { base: 85, sm: 60, md: 45, lg: 35, xl: 30 };
+/** The block-axis (vh) counterpart of `EXTENT_UNITS`. */
+export const EXTENT_UNITS_BLOCK: Record<'base' | Breakpoint, number> = { base: 50, sm: 45, md: 40, lg: 35, xl: 30 };
+
+/**
+ * An extent as a CSS length: the unit (per tier, from `extentCSS`) times the global scale times
+ * the step, capped at the viewport on that axis.
+ */
+export function resolveExtent(step: Size5, axis: 'inline' | 'block'): string {
+  const s = (SIZE5_STEPS as readonly string[]).includes(step) ? step : 'md';
+  return axis === 'inline'
+    ? `min(100vw, calc(var(--ai-unit-extent) * var(--ai-scale) * var(--ai-scale-${s})))`
+    : `min(100vh, calc(var(--ai-unit-extent-block) * var(--ai-scale) * var(--ai-scale-${s})))`;
+}
+
+/**
+ * The always-on extent stylesheet: `:root` for the base row, then one mobile-first
+ * `@media (min-width)` block per tier. Never inline, so the browser picks the tier.
+ */
+export function extentCSS(): string {
+  const decls = (t: 'base' | Breakpoint) =>
+    `  --ai-unit-extent: ${EXTENT_UNITS[t]}vw;\n  --ai-unit-extent-block: ${EXTENT_UNITS_BLOCK[t]}vh;`;
+  const blocks = BREAKPOINT_ORDER.map(
+    (bp) => `@media (min-width: ${BREAKPOINTS[bp]}px) {\n  :root {\n${decls(bp).replace(/^ {2}/gm, '    ')}\n  }\n}`,
+  );
+  return [`:root {\n${decls('base')}\n}`, ...blocks].join('\n');
+}
+
 /** Inline-to-block ratio of two-value paddings (`--ai-space-x-ratio`, unitless). */
 export const SPACE_X_RATIO = '2';
 
@@ -49,10 +148,11 @@ export const SPACE_X_RATIO = '2';
 export function normalizeSize(
   value: unknown,
   ladder: readonly string[],
-  opts?: { none?: boolean },
+  opts?: { none?: boolean; hairline?: boolean },
 ): string {
   if (typeof value !== 'string') return 'md';
   if (value === 'none') return opts?.none === true ? 'none' : 'md';
+  if (value === 'hairline') return opts?.hairline === true ? 'hairline' : 'md';
   return ladder.includes(value) ? value : 'md';
 }
 
@@ -61,8 +161,9 @@ export function normalizeSize(
  * variables. `'none'` is exactly `'0'`; an unknown step falls back to `md`.
  * `alpha` ignores the global scale and is clamped to 1.
  */
-export function resolveSize(domain: ScaleDomain, step: Size5 | SizeNone, factor = 1): string {
+export function resolveSize(domain: ScaleDomain, step: Size5 | SizeNone | SizeHairline, factor = 1): string {
   if (step === 'none') return '0';
+  if (step === 'hairline') return 'thin';
   const s = (SIZE5_STEPS as readonly string[]).includes(step) ? step : 'md';
   if (domain === 'alpha') {
     return `min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-${s}) * ${factor}))`;
@@ -79,10 +180,23 @@ export function fieldStep(
   value: unknown,
   ladder: readonly string[],
   def: Size5 | SizeNone,
-  opts?: { none?: boolean },
-): Size5 | SizeNone {
+  opts?: { none?: boolean; hairline?: false },
+): Size5 | SizeNone;
+export function fieldStep(
+  value: unknown,
+  ladder: readonly string[],
+  def: Size5 | SizeNone | SizeHairline,
+  opts: { none?: boolean; hairline: true },
+): Size5 | SizeNone | SizeHairline;
+export function fieldStep(
+  value: unknown,
+  ladder: readonly string[],
+  def: Size5 | SizeNone | SizeHairline,
+  opts?: { none?: boolean; hairline?: boolean },
+): Size5 | SizeNone | SizeHairline {
   if (typeof value !== 'string') return def;
   if (value === 'none') return opts?.none === true ? 'none' : def;
+  if (value === 'hairline') return opts?.hairline === true ? 'hairline' : def;
   return ladder.includes(value) ? (value as Size5) : def;
 }
 
@@ -99,8 +213,9 @@ export function spaceTokens(step: Size5 | SizeNone, factors: readonly number[]):
  * Like `spaceTokens`, for any length domain (`control`, `thickness`, ...): one
  * factor per whitespace-separated token; `'none'` is a bare `0` per token.
  */
-export function sizeTokens(domain: ScaleDomain, step: Size5 | SizeNone, factors: readonly number[]): string {
+export function sizeTokens(domain: ScaleDomain, step: Size5 | SizeNone | SizeHairline, factors: readonly number[]): string {
   if (step === 'none') return factors.map(() => '0').join(' ');
+  if (step === 'hairline') return factors.map(() => 'thin').join(' ');
   return factors.map((f) => resolveSize(domain, step, f)).join(' ');
 }
 
@@ -134,12 +249,13 @@ export function unitlessValue(step: Size5 | SizeNone, factor: number, offset = 0
 }
 
 /** The CSS custom properties for a given scale (default scale when missing or invalid). */
-export function scaleVariables(scale?: number): Record<string, string> {
+export function scaleVariables(scale?: number, stepFactors?: unknown): Record<string, string> {
   const valid = typeof scale === 'number' && Number.isFinite(scale) && scale > 0;
   const vars: Record<string, string> = {
     '--ai-scale': String(valid ? scale : defaultParameters.scale),
   };
-  for (const s of SIZE5_STEPS) vars[`--ai-scale-${s}`] = String(STEP_MULTIPLIERS[s]);
+  const factors = normalizeStepFactors(stepFactors);
+  for (const s of SIZE5_STEPS) vars[`--ai-scale-${s}`] = String(factors[s]);
   for (const d of SCALE_DOMAINS) vars[`--ai-unit-${d}`] = SCALE_UNITS[d];
   vars['--ai-space-x-ratio'] = SPACE_X_RATIO;
   return vars;
@@ -150,7 +266,12 @@ export function scaleVariables(scale?: number): Record<string, string> {
  * emission: the single fallback, so no component writes `var(--x, literal)`.
  */
 export function scaleInitialValuesCSS(): string {
-  const vars = scaleVariables();
+  const vars = {
+    ...scaleVariables(),
+    ...fontSizeVariables(defaultParameters.masterFontSize),
+    '--ai-unit-extent': `${EXTENT_UNITS.base}vw`,
+    '--ai-unit-extent-block': `${EXTENT_UNITS_BLOCK.base}vh`,
+  };
   return Object.entries(vars)
     .map(([name, value]) => {
       const numeric =

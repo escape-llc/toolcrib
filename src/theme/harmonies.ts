@@ -19,6 +19,7 @@ import { type MarginMode, getMarginVariables } from './margin';
 import { type CornerRadiusMode, getRadiusVariables } from './radius';
 import { type ResponsiveModeConfig } from './responsive';
 import { defaultParameters } from './defaultParameters';
+import { type StepFactors } from './stepKits';
 
 /** @barrelExport */
 export type HarmonyMode =
@@ -112,6 +113,8 @@ export interface ThemeParameters {
   isDarkMode: boolean;
   /** Global size multiplier (`--ai-scale`); missing or invalid falls back to `defaultParameters.scale`. */
   scale?: number;
+  /** Per-step size factors (xs, sm, lg, xl; md is always 1); missing or invalid falls back per step to the default kit (`stepKits.ts`). */
+  stepFactors?: StepFactors;
 }
 
 /** @barrelExport */
@@ -503,12 +506,6 @@ export function paletteToCSSVariables(
     '--ai-font-weight-semibold': '600',
     '--ai-font-weight-bold': '700',
     '--ai-font-weight-black': '900',
-    // Fixed interaction-state constants consumed by interactionStyles.ts's
-    // injected :focus-visible rule — named here rather than inlined in that
-    // stylesheet so a consumer can retint/resize the ring globally the same
-    // way as every other themed value, without editing component source.
-    '--ai-focus-ring-width': '0.125rem',
-    '--ai-focus-ring-offset': '0.125rem',
     ...paddingVars,
     ...marginVars,
     ...radiusVars,

@@ -1,4 +1,5 @@
 import { type ThemeSlice } from '../../theme/slice';
+import { fieldStep, resolveSize, SIZE5_STEPS, type Size5, type SizeNone } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -7,10 +8,13 @@ declare module '../../theme/sliceStateMap' {
 }
 
 /** @barrelExport */
-export type AvatarShape = 'circle' | 'rounded-square' | 'square';
+export type AvatarRadius = Size5 | SizeNone;
 
 export interface AvatarSliceState {
-  shape: AvatarShape;
+  /** Corner radius step; ignored while `round` is true. */
+  radius: AvatarRadius;
+  /** Fully round avatar; the ladder is ignored while true. */
+  round: boolean;
 }
 
 export interface AvatarCSSVariables extends Record<string, string> {
@@ -18,28 +22,29 @@ export interface AvatarCSSVariables extends Record<string, string> {
 }
 
 export const defaultAvatarState: AvatarSliceState = {
-  shape: 'circle',
+  radius: 'md',
+  round: true,
 };
 
-const radiusMap: Record<AvatarShape, string> = {
-  circle: '50%',
-  'rounded-square': 'var(--ai-radius-md)',
-  square: '0rem',
-};
+/** The one fully-round radius; a percentage, so it is not on the rem ladder. */
+const ROUND_RADIUS = '50%';
 
 export function getAvatarVariables(state: AvatarSliceState = defaultAvatarState): AvatarCSSVariables {
-  return {
-    '--ai-avatar-radius': radiusMap[state.shape] || radiusMap.circle,
-  };
+  const round = typeof state.round === 'boolean' ? state.round : defaultAvatarState.round;
+  const radius = round
+    ? ROUND_RADIUS
+    : resolveSize('radius', fieldStep(state.radius, SIZE5_STEPS, defaultAvatarState.radius, { none: true }), 1);
+  return { '--ai-avatar-radius': radius };
 }
 
 export const AvatarThemeSlice: ThemeSlice<AvatarSliceState, AvatarCSSVariables> = {
   id: 'avatar',
-  name: '🖼️ Avatar Shape',
+  name: '🖼️ Avatar Radius',
   category: 'Data Display',
   defaultState: defaultAvatarState,
   getCSSVariables: getAvatarVariables,
   fieldVars: {
-    shape: ['--ai-avatar-radius'],
+    radius: ['--ai-avatar-radius'],
+    round: ['--ai-avatar-radius'],
   },
 };

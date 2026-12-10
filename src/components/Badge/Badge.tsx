@@ -45,12 +45,12 @@ export const Badge: React.FC<BadgeProps> = ({ subtheme: instanceSubtheme, varian
         display: 'inline-flex',
         alignItems: 'center',
         ...SIZE_STYLES[size],
-        borderRadius: 'var(--ai-radius-full, 999rem)',
+        borderRadius: 'var(--ai-radius-full)',
         fontWeight: 'var(--ai-font-weight-semibold, 600)',
         lineHeight: 1.4,
         whiteSpace: 'nowrap',
         background: colors?.background ?? 'var(--ai-bg-container, #f3f4f6)',
-        border: `0.0625rem solid ${colors?.border ?? 'var(--ai-border, #e5e7eb)'}`,
+        border: `thin solid ${colors?.border ?? 'var(--ai-border, #e5e7eb)'}`,
         color: colors?.color ?? 'var(--ai-text-secondary, #4b5563)',
       }}
     >

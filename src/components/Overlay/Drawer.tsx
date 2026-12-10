@@ -113,7 +113,7 @@ export const Drawer: React.FC<DrawerProps> = ({
   const resolvedWidth = propWidth || 'var(--ai-drawer-width, 23.75rem)';
 
   const getPositionStyles = (): React.CSSProperties => {
-    const r = 'var(--ai-radius-lg, 0.75rem)';
+    const r = 'var(--ai-radius-lg)';
     // Every edge is offset by the viewport inset (an app's own title bar, a
     // device safe area), so the panel never covers it; sizes derive from the
     // insets rather than 100vh/100vw.
@@ -123,9 +123,9 @@ export const Drawer: React.FC<DrawerProps> = ({
       case 'left':
         return { top: VIEWPORT_INSET.top, left: VIEWPORT_INSET.left, bottom: VIEWPORT_INSET.bottom, width: resolvedWidth, maxWidth, borderTopRightRadius: r, borderBottomRightRadius: r };
       case 'top':
-        return { top: VIEWPORT_INSET.top, left: VIEWPORT_INSET.left, right: VIEWPORT_INSET.right, height: '20rem', maxHeight, borderBottomLeftRadius: r, borderBottomRightRadius: r };
+        return { top: VIEWPORT_INSET.top, left: VIEWPORT_INSET.left, right: VIEWPORT_INSET.right, height: 'var(--ai-drawer-height)', maxHeight, borderBottomLeftRadius: r, borderBottomRightRadius: r };
       case 'bottom':
-        return { bottom: VIEWPORT_INSET.bottom, left: VIEWPORT_INSET.left, right: VIEWPORT_INSET.right, height: '20rem', maxHeight, borderTopLeftRadius: r, borderTopRightRadius: r };
+        return { bottom: VIEWPORT_INSET.bottom, left: VIEWPORT_INSET.left, right: VIEWPORT_INSET.right, height: 'var(--ai-drawer-height)', maxHeight, borderTopLeftRadius: r, borderTopRightRadius: r };
       case 'right':
       default:
         return { top: VIEWPORT_INSET.top, right: VIEWPORT_INSET.right, bottom: VIEWPORT_INSET.bottom, width: resolvedWidth, maxWidth, borderTopLeftRadius: r, borderBottomLeftRadius: r };
@@ -159,7 +159,7 @@ export const Drawer: React.FC<DrawerProps> = ({
             style={{
               position: 'fixed',
               background: 'var(--ai-bg-surface, #ffffff)',
-              boxShadow: 'var(--ai-shadow-lg, 0 1.25rem 1.5625rem -0.3125rem rgba(0,0,0,0.15))',
+              boxShadow: 'var(--ai-shadow-lg)',
               display: 'flex',
               flexDirection: 'column',
               zIndex: zIndex + 1,
@@ -177,10 +177,10 @@ export const Drawer: React.FC<DrawerProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                padding: 'var(--ai-padding-lg, 1rem 1.25rem)',
+                padding: 'var(--ai-padding-lg)',
                 margin: 'var(--ai-drawer-header-margin, 0)',
                 borderRadius: 'var(--ai-drawer-header-border-radius, 0)',
-                borderBottom: '0.0625rem solid var(--ai-border, #e5e7eb)',
+                borderBottom: 'thin solid var(--ai-border, #e5e7eb)',
                 background: 'var(--ai-bg-surface, #ffffff)',
               }}
             >
@@ -205,7 +205,7 @@ export const Drawer: React.FC<DrawerProps> = ({
               </BaseDialog.Close>
             </div>
 
-            <div style={{ padding: 'var(--ai-padding-lg, 1.25rem)', flex: 1, color: 'var(--ai-text-primary, #111827)' }}>
+            <div style={{ padding: 'var(--ai-padding-lg)', flex: 1, color: 'var(--ai-text-primary, #111827)' }}>
               <AIErrorBoundary componentName="Drawer">{children}</AIErrorBoundary>
             </div>
           </BaseDialog.Popup>

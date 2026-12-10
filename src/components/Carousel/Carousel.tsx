@@ -209,10 +209,10 @@ export const Carousel: React.FC<CarouselProps> = ({
             height: 'var(--ai-carousel-arrow-size)',
             borderRadius: '50%',
             background: 'var(--ai-bg-surface, #ffffff)',
-            border: '0.0625rem solid var(--ai-border, #d1d5db)',
+            border: 'thin solid var(--ai-border, #d1d5db)',
             color: 'var(--ai-text-primary, #111827)',
             cursor: 'pointer',
-            boxShadow: 'var(--ai-shadow-sm, 0 0.0625rem 0.25rem rgba(0,0,0,0.15))',
+            boxShadow: 'var(--ai-shadow-sm)',
             ['--ai-btn-bg' as string]: 'var(--ai-bg-surface, #ffffff)',
           }}
         >
@@ -287,11 +287,11 @@ export const Carousel: React.FC<CarouselProps> = ({
             height: 'var(--ai-carousel-arrow-size)',
             borderRadius: '50%',
             background: 'var(--ai-bg-surface, #ffffff)',
-            border: '0.0625rem solid var(--ai-border, #d1d5db)',
+            border: 'thin solid var(--ai-border, #d1d5db)',
             color: 'var(--ai-text-primary, #111827)',
             cursor: canScrollPrev ? 'pointer' : 'not-allowed',
             opacity: canScrollPrev ? 1 : 0.4,
-            boxShadow: 'var(--ai-shadow-sm, 0 0.0625rem 0.25rem rgba(0,0,0,0.15))',
+            boxShadow: 'var(--ai-shadow-sm)',
             ['--ai-btn-bg' as string]: 'var(--ai-bg-surface, #ffffff)',
           }}
         >
@@ -317,11 +317,11 @@ export const Carousel: React.FC<CarouselProps> = ({
             height: 'var(--ai-carousel-arrow-size)',
             borderRadius: '50%',
             background: 'var(--ai-bg-surface, #ffffff)',
-            border: '0.0625rem solid var(--ai-border, #d1d5db)',
+            border: 'thin solid var(--ai-border, #d1d5db)',
             color: 'var(--ai-text-primary, #111827)',
             cursor: canScrollNext ? 'pointer' : 'not-allowed',
             opacity: canScrollNext ? 1 : 0.4,
-            boxShadow: 'var(--ai-shadow-sm, 0 0.0625rem 0.25rem rgba(0,0,0,0.15))',
+            boxShadow: 'var(--ai-shadow-sm)',
             ['--ai-btn-bg' as string]: 'var(--ai-bg-surface, #ffffff)',
           }}
         >

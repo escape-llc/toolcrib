@@ -60,7 +60,7 @@ export function sliderTrackStyle(invalid: boolean, orientation: SliderOrientatio
     backgroundImage: ticks ?? 'none',
     position: 'relative',
     flexGrow: 1,
-    borderRadius: 'var(--ai-radius-lg, 0.625rem)',
+    borderRadius: 'var(--ai-radius-lg)',
     ...(vertical ? { width: 'var(--ai-slider-track-height)' } : { height: 'var(--ai-slider-track-height)' }),
     ...(invalid ? { boxShadow: `0 0 0 0.125rem ${INVALID_COLOR}` } : {}),
   };
@@ -70,7 +70,7 @@ export function sliderRangeStyle(orientation: SliderOrientation = 'horizontal'):
   return {
     position: 'absolute',
     background: 'var(--ai-color-primary, #3b82f6)',
-    borderRadius: 'var(--ai-radius-lg, 0.625rem)',
+    borderRadius: 'var(--ai-radius-lg)',
     ...(orientation === 'vertical' ? { width: '100%' } : { height: '100%' }),
   };
 }
@@ -90,7 +90,7 @@ export function sliderThumbStyle(disabled: boolean, orientation: SliderOrientati
     background: vertical ? 'var(--ai-slider-thumb-face-vertical, var(--ai-bg-surface, #ffffff))' : 'var(--ai-slider-thumb-face, var(--ai-bg-surface, #ffffff))',
     border: '0.125rem solid var(--ai-color-primary, #3b82f6)',
     borderRadius: 'var(--ai-slider-thumb-radius, 50%)',
-    boxShadow: 'var(--ai-shadow-sm, 0 0.0625rem 0.25rem rgba(0,0,0,0.2))',
+    boxShadow: 'var(--ai-shadow-sm)',
     outline: 'none',
     cursor: disabled ? 'not-allowed' : 'pointer',
   };

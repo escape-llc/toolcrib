@@ -94,15 +94,19 @@
       "--ai-drawer-easing",
       "--ai-drawer-header-border-radius",
       "--ai-drawer-header-margin",
+      "--ai-drawer-height",
       "--ai-drawer-width",
       "--ai-dropdownmenu-item-padding",
       "--ai-dropdownmenu-shadow",
       "--ai-fileupload-dropzone-padding",
       "--ai-focus-ring",
-      "--ai-focus-ring-offset",
-      "--ai-focus-ring-width",
       "--ai-font-family",
       "--ai-font-family-mono",
+      "--ai-font-size-lg",
+      "--ai-font-size-md",
+      "--ai-font-size-sm",
+      "--ai-font-size-xl",
+      "--ai-font-size-xs",
       "--ai-font-weight-black",
       "--ai-font-weight-bold",
       "--ai-font-weight-medium",
@@ -262,6 +266,8 @@
       "--ai-tree-item-gap",
       "--ai-uigroup-overlap",
       "--ai-unit-alpha",
+      "--ai-unit-extent",
+      "--ai-unit-extent-block",
       "--ai-unit-space",
       "--ai-viewer-caption-bg",
       "--ai-viewer-caption-color",
@@ -375,7 +381,7 @@
       },
       {
         "id": "avatar",
-        "name": "🖼️ Avatar Shape"
+        "name": "🖼️ Avatar Radius"
       },
       {
         "id": "toggle",
@@ -1188,7 +1194,7 @@
         },
         "overrides": {
           "type": "Partial<AvatarSliceState>",
-          "description": "Per-instance override for the avatar's shape."
+          "description": "Per-instance override for the avatar's corner radius (`radius`, `round`)."
         }
       },
       "category": "Data Display",
@@ -3242,7 +3248,7 @@
         },
         "itemPadding": {
           "type": "string",
-          "default": "'var(--ai-padding-sm, 0.4375rem 0.75rem)'",
+          "default": "'var(--ai-padding-sm)'",
           "description": "Per-option-row padding. Pass a caller's own themed CSS variable reference (e.g. Combobox passes `var(--ai-combobox-item-padding, ...)`) to keep density theme-consistent with the rest of that caller's own UI."
         },
         "size": {
@@ -5328,7 +5334,7 @@
         },
         "borderRadius": {
           "type": "string",
-          "default": "'var(--ai-radius-md, 0.375rem)'",
+          "default": "'var(--ai-radius-md)'",
           "description": "Override border radius for the outer corners."
         }
       },

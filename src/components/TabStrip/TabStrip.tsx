@@ -139,14 +139,14 @@ const TabStripRoot: React.FC<TabStripProps> = ({ id: groupId, items, activeId: c
         display: 'flex',
         alignItems: 'center',
         background: 'var(--ai-bg-container, #f9fafb)',
-        borderRadius: 'var(--ai-radius-lg, 0.5rem)',
-        border: '0.0625rem solid var(--ai-border, #e5e7eb)',
+        borderRadius: 'var(--ai-radius-lg)',
+        border: 'thin solid var(--ai-border, #e5e7eb)',
         // Vertical padding only -- horizontal breathing room now lives on
         // the scrollable <BaseTabs.List> below instead, so the scroll
         // buttons can sit flush against the frame's own left/right edges
         // (full height, matching the frame's own corner radius) rather
         // than floating as an inset chip inside a uniform padding box.
-        padding: 'var(--ai-padding-xs, 0.25rem) 0',
+        padding: 'var(--ai-padding-xs) 0',
         position: 'relative',
         userSelect: 'none',
         maxWidth: '100%',
@@ -167,10 +167,10 @@ const TabStripRoot: React.FC<TabStripProps> = ({ id: groupId, items, activeId: c
             justifyContent: 'center',
             alignSelf: 'stretch',
             width: '1.75rem',
-            borderRadius: 'var(--ai-radius-lg, 0.5rem) 0 0 var(--ai-radius-lg, 0.5rem)',
+            borderRadius: 'var(--ai-radius-lg) 0 0 var(--ai-radius-lg)',
             background: 'transparent',
             borderWidth: 0,
-            borderRight: '0.0625rem solid var(--ai-border, #d1d5db)',
+            borderRight: 'thin solid var(--ai-border, #d1d5db)',
             color: 'var(--ai-text-primary, #111827)',
             cursor: 'pointer',
             fontSize: '0.75rem',
@@ -202,7 +202,7 @@ const TabStripRoot: React.FC<TabStripProps> = ({ id: groupId, items, activeId: c
           msOverflowStyle: 'none',
           flex: 1,
           outline: 'none',
-          padding: '0 var(--ai-padding-xs, 0.25rem)',
+          padding: '0 var(--ai-padding-xs)',
         }}
       >
         {items.map((item, index) => {
@@ -252,7 +252,7 @@ const TabStripRoot: React.FC<TabStripProps> = ({ id: groupId, items, activeId: c
                   border: 'none',
                   position: 'relative',
                   zIndex: 1,
-                  borderRadius: 'var(--ai-tab-border-radius, var(--ai-radius-md, 0.375rem))',
+                  borderRadius: 'var(--ai-tab-border-radius, var(--ai-radius-md))',
                   cursor: item.disabled ? 'not-allowed' : 'pointer',
                   opacity: item.disabled ? 0.5 : 1,
                   whiteSpace: 'nowrap',
@@ -291,7 +291,7 @@ const TabStripRoot: React.FC<TabStripProps> = ({ id: groupId, items, activeId: c
             boxSizing: 'border-box',
             background: 'var(--ai-tab-active-bg, var(--ai-color-primary, #3b82f6))',
             border: 'var(--ai-tab-active-border, none)',
-            borderRadius: 'var(--ai-tab-border-radius, var(--ai-radius-md, 0.375rem))',
+            borderRadius: 'var(--ai-tab-border-radius, var(--ai-radius-md))',
             pointerEvents: 'none',
             zIndex: 0,
             transitionProperty: 'left, top, width, height',
@@ -315,10 +315,10 @@ const TabStripRoot: React.FC<TabStripProps> = ({ id: groupId, items, activeId: c
             justifyContent: 'center',
             alignSelf: 'stretch',
             width: '1.75rem',
-            borderRadius: '0 var(--ai-radius-lg, 0.5rem) var(--ai-radius-lg, 0.5rem) 0',
+            borderRadius: '0 var(--ai-radius-lg) var(--ai-radius-lg) 0',
             background: 'transparent',
             borderWidth: 0,
-            borderLeft: '0.0625rem solid var(--ai-border, #d1d5db)',
+            borderLeft: 'thin solid var(--ai-border, #d1d5db)',
             color: 'var(--ai-text-primary, #111827)',
             cursor: 'pointer',
             fontSize: '0.75rem',
@@ -341,8 +341,8 @@ const TabStripTab: React.FC<TabStripTabProps> = ({ active, onClick, children, di
     disabled={disabled}
     className="ai-btn"
     style={{
-      padding: 'var(--ai-padding-md, 0.5rem 1rem)',
-      borderRadius: 'var(--ai-radius-md, 0.375rem)',
+      padding: 'var(--ai-padding-md)',
+      borderRadius: 'var(--ai-radius-md)',
       border: 'none',
       background: active ? 'var(--ai-color-primary, #3b82f6)' : 'transparent',
       color: active ? 'var(--ai-color-primary-text, #ffffff)' : 'var(--ai-text-primary, #111827)',

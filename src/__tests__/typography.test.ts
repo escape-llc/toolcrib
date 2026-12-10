@@ -86,6 +86,11 @@ describe('Typography Theme Slice Engine', () => {
       '--ai-control-font-size-sm',
       '--ai-control-font-size-md',
       '--ai-control-font-size-lg',
+      '--ai-font-size-xs',
+      '--ai-font-size-sm',
+      '--ai-font-size-md',
+      '--ai-font-size-lg',
+      '--ai-font-size-xl',
     ]);
   });
 });

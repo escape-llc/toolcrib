@@ -387,7 +387,7 @@ describe('ruling 3: overrides and getSparseVariables emit only touched variables
 
 describe('ruling 3: zero rem literals for these fields in the touched slice files', () => {
   // The literals that stay because they are not intensity fields in this batch
-  // (a hairline border, the toast accent stripe, the drawer's viewport widths).
+  // (a hairline border, the toast accent stripe). The drawer keeps none since #1240.
   // Anything else that carries a rem value in these files is a leftover.
   type Keep = string | RegExp;
   const FILES: Array<{ file: string; keep: Keep[] }> = [
@@ -396,10 +396,10 @@ describe('ruling 3: zero rem literals for these fields in the touched slice file
     { file: 'DropdownMenu/DropdownMenuSlice.tsx', keep: [] },
     { file: 'HoverCard/HoverCardSlice.tsx', keep: ['0.0625rem solid var(--ai-border, #e5e7eb)'] },
     { file: 'Overlay/PopupSlice.tsx', keep: ['0.0625rem solid var(--ai-border, #e5e7eb)'] },
-    { file: 'Toast/ToastSlice.tsx', keep: ['0.3125rem', '0rem'] },
+    { file: 'Toast/ToastSlice.tsx', keep: [] },
     { file: 'Overlay/ModalSlice.tsx', keep: [] },
     { file: 'AlertDialog/AlertDialogSlice.tsx', keep: [] },
-    { file: 'Overlay/DrawerSlice.tsx', keep: ['20rem', '26rem', '36rem'] },
+    { file: 'Overlay/DrawerSlice.tsx', keep: [] },
     { file: 'ScrollArea/ScrollAreaSlice.tsx', keep: [] },
   ];
 

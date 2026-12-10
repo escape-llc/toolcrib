@@ -29,7 +29,7 @@ export interface UIGroupProps extends DataAttributes {
    * @default 'horizontal'
    */
   orientation?: 'horizontal' | 'vertical';
-  /** Override border radius for the outer corners. @default 'var(--ai-radius-md, 0.375rem)' */
+  /** Override border radius for the outer corners. @default 'var(--ai-radius-md)' */
   borderRadius?: string;
 }
 
@@ -127,7 +127,7 @@ function injectUIGroupStyles(targetDocument?: Document, nonce?: string) {
 export const UIGroup: React.FC<UIGroupProps> = ({
   children,
   orientation = 'horizontal',
-  borderRadius = 'var(--ai-radius-md, 0.375rem)',
+  borderRadius = 'var(--ai-radius-md)',
   ...rest
 }) => {
   const targetDocument = useTargetDocument();

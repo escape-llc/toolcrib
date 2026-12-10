@@ -103,6 +103,9 @@ const buildParametersSchema = () => z.looseObject({
   shadowMode: modeEnum(SHADOW_MODES).optional(),
   isDarkMode: z.boolean().optional(),
   scale: snapshotNumber().optional(),
+  // An object of four optional numbers, but never a rejection: whatever is stored is normalized
+  // (bad factors fall back per step) on apply, so a snapshot never fails because of this field.
+  stepFactors: z.unknown().optional(),
 });
 
 /** Schema for one value, derived leaf by leaf from a slice's `defaultState`. String leaves are type-checked only. */
@@ -226,6 +229,8 @@ export function applyThemeSnapshot(theme: ThemeContextType, snapshot: ThemeSnaps
   // the default rather than keeping the current value (#1204). setScale falls
   // back to the default for an invalid number.
   theme.setScale(snapshot.parameters?.scale ?? defaultParameters.scale);
+  // Same always-reset pattern for the step kit; setStepFactors normalizes any input.
+  theme.setStepFactors(snapshot.parameters?.stepFactors ?? defaultParameters.stepFactors);
   if (snapshot.sliceStates) {
     for (const [id, patch] of Object.entries(snapshot.sliceStates)) {
       if (!patch) continue;

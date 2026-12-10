@@ -539,6 +539,7 @@ const THEME_PARAMETER_DESCRIPTIONS = {
   cornerRadiusMode: "Corner rounding: 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' (or a responsive per-breakpoint config).",
   isDarkMode: 'Whether the generated palette targets a dark or light surface -- also gates which direction ensureWCAGContrast nudges text toward.',
   scale: 'Global size multiplier (--ai-scale, default 1) applied to every scale-resolved size; a missing, non-finite or non-positive value falls back to the default.',
+  stepFactors: 'Per-step size factors { xs, sm, lg, xl } (md is always 1), each inside its band on a 0.05 grid; a missing or invalid factor falls back per step to the default kit (named kits: default, tight, wide, linear, min, max).',
 };
 
 // Same assert-against-real-source discipline as THEME_PARAMETER_DESCRIPTIONS

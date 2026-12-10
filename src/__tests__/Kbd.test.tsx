@@ -10,7 +10,7 @@ describe('Kbd', () => {
     const key = screen.getByText('Esc');
     expect(key.tagName).toBe('KBD');
     expect(key.style.fontFamily).toContain('var(--ai-font-family-mono');
-    expect(key.style.borderWidth).toBe('0.0625rem 0.0625rem var(--ai-kbd-border-bottom-width, 0.125rem)');
+    expect(key.style.borderWidth).toBe('thin thin var(--ai-kbd-border-bottom-width, 0.125rem)');
   });
 
   it('renders a combination as nested <kbd>s joined by +', () => {
@@ -29,9 +29,9 @@ describe('Kbd', () => {
 
   it('sizes from the theme text ramp', () => {
     const { rerender } = render(<Kbd>K</Kbd>);
-    expect(screen.getByText('K').style.fontSize).toBe('var(--ai-text-size-sm, 0.8125rem)');
+    expect(screen.getByText('K').style.fontSize).toBe('var(--ai-text-size-sm)');
     rerender(<Kbd size="sm">K</Kbd>);
-    expect(screen.getByText('K').style.fontSize).toBe('var(--ai-text-size-xs, 0.75rem)');
+    expect(screen.getByText('K').style.fontSize).toBe('var(--ai-text-size-xs)');
   });
 
   it('applies a per-instance appearance override as a sparse variable', () => {

@@ -1,0 +1,281 @@
+/**
+ * Scanners for the scale-phase-3 laws (#1221). A test helper, not production code.
+ *
+ * Law A (census): a compiler walk, with the type checker, over every exported
+ * interface named `*SliceState`. A field is an ENUM when its resolved type (aliases and
+ * inline unions flattened, `undefined` removed) is a union of two or more string
+ * literals. It is ON A LADDER when that literal set is exactly Size5, Size3, or
+ * either of those plus 'none' (set equality).
+ *
+ * Law B (rem ratchet): the TypeScript AST is walked and only string / template /
+ * JSX-text tokens are searched, so comments can never count and `${}` holes in
+ * template literals cannot break the match.
+ *
+ * TypeScript: root is TS 7 and has no Compiler API, so TS 6 is loaded from
+ * `scripts/node_modules` the way `scripts/lib/extract.js` does.
+ */
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+export const REPO_ROOT = path.resolve(__dirname, '..', '..', '..');
+const SRC = path.join(REPO_ROOT, 'src');
+
+export type TsApi = any;
+
+export function loadTs(): TsApi {
+  const req = createRequire(path.join(REPO_ROOT, 'scripts', 'package.json'));
+  try {
+    return req('typescript');
+  } catch {
+    throw new Error("scripts/node_modules isn't installed: run `npm --prefix scripts ci` (needs typescript@6.x).");
+  }
+}
+
+// ---------------------------------------------------------------- file listing
+
+function walk(dir: string, out: string[] = []): string[] {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) {
+      if (e.name === '__tests__' || e.name === 'node_modules') continue;
+      walk(p, out);
+    } else out.push(p);
+  }
+  return out;
+}
+
+const isSourceFile = (p: string) => /\.(ts|tsx)$/.test(p) && !/\.d\.ts$/.test(p) && !/\.test\.(ts|tsx)$/.test(p);
+export const rel = (p: string) => path.relative(SRC, p).split(path.sep).join('/');
+
+/** Files Law A walks: every non-test source file under src/components and src/theme. */
+export function lawAFiles(): string[] {
+  const files = [...walk(path.join(SRC, 'components')), ...walk(path.join(SRC, 'theme'))].filter(isSourceFile);
+  if (files.length === 0) throw new Error('Law A found zero source files: vacuous scan refused.');
+  return files;
+}
+
+/** Files Law B scans: components/**\/*Slice.tsx and every non-test source file in theme/ except scale.ts. */
+export function lawBFiles(): string[] {
+  const comps = walk(path.join(SRC, 'components')).filter((p) => /Slice\.tsx$/.test(p) && isSourceFile(p));
+  const theme = walk(path.join(SRC, 'theme')).filter((p) => isSourceFile(p) && path.basename(p) !== 'scale.ts');
+  const files = [...comps, ...theme];
+  if (files.length === 0) throw new Error('Law B found zero files: vacuous scan refused.');
+  return files;
+}
+
+/** Files Law C scans (#1228): every non-test .ts/.tsx source file under src/components, slices included. */
+export function lawCFiles(): string[] {
+  const files = walk(path.join(SRC, 'components')).filter(isSourceFile);
+  if (files.length === 0) throw new Error('Law C found zero files: vacuous scan refused.');
+  return files;
+}
+
+// ------------------------------------------------------------------- Law A
+
+export function createProgram(ts: TsApi, rootFiles: string[]) {
+  return ts.createProgram(rootFiles, {
+    target: ts.ScriptTarget.ES2020,
+    module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler,
+    jsx: ts.JsxEmit.ReactJSX,
+    strict: true,
+    skipLibCheck: true,
+    noEmit: true,
+    allowImportingTsExtensions: true,
+    resolveJsonModule: true,
+    types: [],
+  });
+}
+
+export interface CensusField {
+  /** The resolved literal members, sorted, when the field is an enum; null otherwise. */
+  members: string[] | null;
+}
+export interface Census {
+  /** interface name -> field name -> info. */
+  interfaces: Map<string, { file: string; fields: Map<string, CensusField> }>;
+}
+
+export function censusSliceStates(ts: TsApi, program: any, inScope: (file: string) => boolean): Census {
+  const checker = program.getTypeChecker();
+  const interfaces: Census['interfaces'] = new Map();
+  for (const sf of program.getSourceFiles()) {
+    if (sf.isDeclarationFile || !inScope(sf.fileName)) continue;
+    ts.forEachChild(sf, (node: any) => {
+      if (!ts.isInterfaceDeclaration(node) || !/SliceState$/.test(node.name.text)) return;
+      const exported = (ts.getCombinedModifierFlags(node) & ts.ModifierFlags.Export) !== 0;
+      if (!exported) return;
+      const declared = checker.getTypeAtLocation(node.name);
+      const fields = new Map<string, CensusField>();
+      for (const prop of checker.getPropertiesOfType(declared)) {
+        const decl = prop.valueDeclaration ?? prop.declarations?.[0] ?? node;
+        const t = checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(prop, decl));
+        fields.set(prop.getName(), { members: enumMembers(ts, t) });
+      }
+      interfaces.set(node.name.text, { file: sf.fileName, fields });
+    });
+  }
+  if (interfaces.size === 0) throw new Error('Law A found zero *SliceState interfaces: vacuous scan refused.');
+  return { interfaces };
+}
+
+function enumMembers(ts: TsApi, t: any): string[] | null {
+  if (!t.isUnion()) return null;
+  const parts: any[] = t.types;
+  if (parts.length < 2 || !parts.every((p) => (p.flags & ts.TypeFlags.StringLiteral) !== 0)) return null;
+  return parts.map((p) => String(p.value)).sort();
+}
+
+export const SIZE5 = ['xs', 'sm', 'md', 'lg', 'xl'];
+export const SIZE3 = ['sm', 'md', 'lg'];
+const eqSet = (a: string[], b: string[]) => a.length === b.length && [...a].sort().every((v, i) => v === [...b].sort()[i]);
+
+export type LadderName =
+  | 'Size5' | 'Size3'
+  | 'Size5|none' | 'Size3|none'
+  | 'Size5|hairline' | 'Size3|hairline'
+  | 'Size5|none|hairline' | 'Size3|none|hairline';
+
+/**
+ * Which ladder a resolved literal set is exactly equal to, or null (#1228): Size5, Size3,
+ * each alone, plus 'none', plus 'hairline', or plus both. Set equality, nothing looser.
+ */
+export function ladderOf(members: string[]): LadderName | null {
+  const sets: Array<[LadderName, string[]]> = [
+    ['Size5', SIZE5],
+    ['Size3', SIZE3],
+    ['Size5|none', [...SIZE5, 'none']],
+    ['Size3|none', [...SIZE3, 'none']],
+    ['Size5|hairline', [...SIZE5, 'hairline']],
+    ['Size3|hairline', [...SIZE3, 'hairline']],
+    ['Size5|none|hairline', [...SIZE5, 'none', 'hairline']],
+    ['Size3|none|hairline', [...SIZE3, 'none', 'hairline']],
+  ];
+  for (const [name, set] of sets) if (eqSet(members, set)) return name;
+  return null;
+}
+
+export const CATEGORIES_A = ['css-passthrough', 'kind', 'animation-kind', 'color-role', 'font-choice', 'mode'] as const;
+export interface RegisterEntry {
+  /** `<InterfaceName>.<field>`, e.g. `ButtonSliceState.fontWeight`. */
+  key: string;
+  category: string;
+  reason: string;
+}
+
+/** Every problem the register and the census disagree on; empty means Law A holds. */
+export function checkLadderLaw(census: Census, register: readonly RegisterEntry[]): string[] {
+  const problems: string[] = [];
+  const keys = new Set<string>();
+  for (const e of register) {
+    if (keys.has(e.key)) problems.push(`duplicate register entry ${e.key}`);
+    keys.add(e.key);
+    if (!(CATEGORIES_A as readonly string[]).includes(e.category)) problems.push(`${e.key}: unknown category '${e.category}'`);
+    if (typeof e.reason !== 'string' || e.reason.trim() === '') problems.push(`${e.key}: empty reason`);
+    const [iface, field] = e.key.split('.');
+    const info = census.interfaces.get(iface);
+    const f = info?.fields.get(field);
+    if (!info) problems.push(`${e.key}: stale, interface ${iface} no longer exists`);
+    else if (!f) problems.push(`${e.key}: stale, field no longer exists`);
+    else if (!f.members) problems.push(`${e.key}: stale, field is no longer an enum`);
+    else if (ladderOf(f.members)) problems.push(`${e.key}: now on a ladder (${ladderOf(f.members)}), remove the entry`);
+  }
+  for (const [iface, info] of census.interfaces) {
+    for (const [field, f] of info.fields) {
+      if (f.members && !ladderOf(f.members) && !keys.has(`${iface}.${field}`)) {
+        problems.push(`${iface}.${field}: enum field (${f.members.join('|')}) is neither on a ladder nor in NOT_ON_A_LADDER`);
+      }
+    }
+  }
+  return problems;
+}
+
+/** Builds an in-memory program from `{ 'a.ts': source }` (written to a temp dir) and censuses it. */
+export function censusOfSources(ts: TsApi, sources: Record<string, string>): Census {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ladderscan-'));
+  try {
+    const roots = Object.entries(sources).map(([name, text]) => {
+      const p = path.join(dir, name);
+      fs.mkdirSync(path.dirname(p), { recursive: true });
+      fs.writeFileSync(p, text);
+      return p;
+    });
+    const program = createProgram(ts, roots);
+    const norm = (p: string) => p.split(path.sep).join('/').toLowerCase();
+    return censusSliceStates(ts, program, (f) => norm(f).startsWith(norm(dir)));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// ------------------------------------------------------------------- Law B
+
+const REM_RE = /(?<![\w.])-?(?:\d+\.?\d*|\.\d+)rem\b/g;
+
+/** literal text -> occurrences, counting only code string/template/JSX text (never comments). */
+export function scanRemLiterals(ts: TsApi, text: string, fileName = 'x.tsx'): Record<string, number> {
+  const kind = /\.tsx$/.test(fileName) ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+  const sf = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true, kind);
+  const out: Record<string, number> = {};
+  const K = ts.SyntaxKind;
+  const textKinds = new Set([K.StringLiteral, K.NoSubstitutionTemplateLiteral, K.TemplateHead, K.TemplateMiddle, K.TemplateTail, K.JsxText]);
+  const visit = (n: any) => {
+    if (textKinds.has(n.kind)) {
+      for (const m of n.getText(sf).matchAll(REM_RE)) out[m[0]] = (out[m[0]] ?? 0) + 1;
+    }
+    ts.forEachChild(n, visit);
+  };
+  visit(sf);
+  return out;
+}
+
+export type RemCounts = Record<string, Record<string, number>>;
+
+export function scanFiles(ts: TsApi, files: string[]): RemCounts {
+  if (files.length === 0) throw new Error('Law B scanned zero files: vacuous scan refused.');
+  const out: RemCounts = {};
+  for (const f of files) {
+    const counts = scanRemLiterals(ts, fs.readFileSync(f, 'utf8'), f);
+    if (Object.keys(counts).length) out[rel(f)] = counts;
+  }
+  return out;
+}
+
+export const CATEGORIES_B = ['hairline', 'typography', 'kind-depth', 'shape', 'passthrough', 'global-token'] as const;
+export interface AllowEntry {
+  /** Path relative to src/, forward slashes. */
+  file: string;
+  /** The exact token, e.g. `0.0625rem`. */
+  literal: string;
+  /** Exact occurrence count in that file. */
+  count: number;
+  category: string;
+  reason: string;
+}
+
+/** Every problem the allowlist and the scan disagree on; empty means Law B holds. */
+export function checkRemLaw(actual: RemCounts, allow: readonly AllowEntry[]): string[] {
+  const problems: string[] = [];
+  const seen = new Map<string, AllowEntry>();
+  for (const e of allow) {
+    const k = `${e.file}\u0000${e.literal}`;
+    if (seen.has(k)) problems.push(`duplicate allowlist entry ${e.file} ${e.literal}`);
+    seen.set(k, e);
+    if (!(CATEGORIES_B as readonly string[]).includes(e.category)) problems.push(`${e.file} ${e.literal}: unknown category '${e.category}'`);
+    if (typeof e.reason !== 'string' || e.reason.trim() === '') problems.push(`${e.file} ${e.literal}: empty reason`);
+    if (!Number.isInteger(e.count) || e.count < 1) problems.push(`${e.file} ${e.literal}: count must be a positive integer`);
+  }
+  for (const [file, lits] of Object.entries(actual)) {
+    for (const [lit, n] of Object.entries(lits)) {
+      const e = seen.get(`${file}\u0000${lit}`);
+      if (!e) problems.push(`${file}: unlisted literal ${lit} (x${n})`);
+      else if (e.count !== n) problems.push(`${file}: ${lit} appears ${n} times, allowlist says ${e.count}`);
+    }
+  }
+  for (const e of allow) {
+    if (!actual[e.file]?.[e.literal]) problems.push(`${e.file}: stale allowlist entry ${e.literal} (not found)`);
+  }
+  return problems;
+}

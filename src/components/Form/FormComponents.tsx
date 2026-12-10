@@ -94,7 +94,7 @@ export const FormField: React.FC<FormFieldProps> = ({ name, label, helperText, c
 
   return (
     <FieldContext.Provider value={fieldContextValue}>
-      <div {...pickDataAttributes(rest)} style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem', width: '100%', marginBottom: 'var(--ai-margin-gap, 0.875rem)' }}>
+      <div {...pickDataAttributes(rest)} style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem', width: '100%', marginBottom: 'var(--ai-margin-gap)' }}>
         {label && (
           <Label id={labelId} htmlFor={name} overrides={{ weight: 'semibold' }}>
             {label}
@@ -303,7 +303,7 @@ export const FormError: React.FC<FormErrorProps> = ({ name, ...rest }) => {
       }}
     >
       <div style={{ overflow: 'hidden', minHeight: 0 }}>
-        <div style={{ color: 'var(--ai-subtheme-error, #ef4444)', fontSize: '0.875rem', padding: 'var(--ai-padding-md, 0.5rem 0.75rem)', background: 'rgba(239, 68, 68, 0.1)', borderRadius: 'var(--ai-radius-md, 0.375rem)' }}>
+        <div style={{ color: 'var(--ai-subtheme-error, #ef4444)', fontSize: '0.875rem', padding: 'var(--ai-padding-md)', background: 'rgba(239, 68, 68, 0.1)', borderRadius: 'var(--ai-radius-md)' }}>
           {formLevelError || 'Please correct the errors in the form before submitting.'}
         </div>
       </div>
@@ -423,7 +423,7 @@ export const Button = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwar
       // asks of a control boundary.
       return {
         background: 'transparent',
-        border: `0.0625rem solid ${subthemeColors ? subthemeColors.main : 'var(--ai-border, #d1d5db)'}`,
+        border: `thin solid ${subthemeColors ? subthemeColors.main : 'var(--ai-border, #d1d5db)'}`,
         color: subthemeColors ? subthemeColors.color : 'var(--ai-text-primary, #111827)',
       };
     } else if (variant === 'ghost') {
@@ -800,7 +800,7 @@ export const Input = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forward
         height: '1.125rem',
         background: 'var(--ai-bg-container, #f3f4f6)',
         border: 'none',
-        borderRadius: 'var(--ai-radius-xl, 9999px)',
+        borderRadius: 'var(--ai-radius-xl)',
         cursor: 'pointer',
         color: 'var(--ai-text-secondary, #6b7280)',
         fontSize: '0.6875rem',
@@ -897,7 +897,7 @@ export const Input = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forward
             padding: '0 0.625rem',
             background: 'transparent',
             border: 'none',
-            borderRadius: 'var(--ai-radius-sm, 0.25rem)',
+            borderRadius: 'var(--ai-radius-sm)',
             color: 'var(--ai-text-secondary, #6b7280)',
             cursor: disabled ? 'not-allowed' : 'pointer',
             fontSize: CONTROL_FONT_SIZE_VAR[size],
@@ -1004,11 +1004,11 @@ export const Checkbox = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forw
           // corners it names. See Button's own identical comment on why
           // this can't be a plain `borderRadius` shorthand mixed with a
           // sometimes-present longhand override.
-          borderTopLeftRadius: 'var(--ai-radius-sm, 0.25rem)',
-          borderTopRightRadius: 'var(--ai-radius-sm, 0.25rem)',
-          borderBottomLeftRadius: 'var(--ai-radius-sm, 0.25rem)',
-          borderBottomRightRadius: 'var(--ai-radius-sm, 0.25rem)',
-          border: `0.0625rem solid ${isError ? INVALID_COLOR : checked ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-border, #d1d5db)'}`,
+          borderTopLeftRadius: 'var(--ai-radius-sm)',
+          borderTopRightRadius: 'var(--ai-radius-sm)',
+          borderBottomLeftRadius: 'var(--ai-radius-sm)',
+          borderBottomRightRadius: 'var(--ai-radius-sm)',
+          border: `thin solid ${isError ? INVALID_COLOR : checked ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-border, #d1d5db)'}`,
           background: checked ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-bg-surface, #ffffff)',
           display: 'flex',
           alignItems: 'center',
@@ -1128,10 +1128,10 @@ export const Switch = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwar
           // why (a `<UIGroup>` member's cornerOverrides needs to win on
           // just the corners it names, never mixed with a plain
           // `borderRadius` shorthand).
-          borderTopLeftRadius: 'var(--ai-radius-lg, 0.625rem)',
-          borderTopRightRadius: 'var(--ai-radius-lg, 0.625rem)',
-          borderBottomLeftRadius: 'var(--ai-radius-lg, 0.625rem)',
-          borderBottomRightRadius: 'var(--ai-radius-lg, 0.625rem)',
+          borderTopLeftRadius: 'var(--ai-radius-lg)',
+          borderTopRightRadius: 'var(--ai-radius-lg)',
+          borderBottomLeftRadius: 'var(--ai-radius-lg)',
+          borderBottomRightRadius: 'var(--ai-radius-lg)',
           background: checked ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-border, #d1d5db)',
           position: 'relative',
           // An error ring, not a border: the track has none, and the focus
@@ -1168,7 +1168,7 @@ export const Switch = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwar
             // not .Root) -- no collision, so this transition genuinely
             // applies, just needed the floored duration token (issue #411).
             transition: 'transform var(--ai-transition-duration-normal, 0.2s) var(--ai-transition-easing, ease)',
-            boxShadow: 'var(--ai-shadow-sm, 0 0.0625rem 0.1875rem rgba(0,0,0,0.2))',
+            boxShadow: 'var(--ai-shadow-sm)',
           }}
         />
       </BaseSwitch.Root>

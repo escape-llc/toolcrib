@@ -38,6 +38,7 @@ import { computeCornerSquaring, useActualPopoverSide } from '../../theme/connect
 import { useTargetDocument } from '../../theme/targetDocumentContext';
 import { injectGlobalStyle } from '../../theme/injectGlobalStyle';
 import { useNonce } from '../../theme/nonceContext';
+import { resolveSize } from '../../theme/scale';
 import { type SquareCornerOption, resolveSquareCorners } from '../Card/Card';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
 import { ComboboxThemeSlice, type ComboboxSliceState } from './ComboboxSlice';
@@ -72,8 +73,8 @@ function injectComboboxChipRemoveStyles(targetDocument?: Document, nonce?: strin
     COMBOBOX_CHIP_REMOVE_STYLE_ID,
     `
     .ai-combobox-chip-remove {
-      outline: var(--ai-focus-ring-width, 0.125rem) solid transparent;
-      outline-offset: var(--ai-focus-ring-offset, 0.125rem);
+      outline: ${resolveSize('thickness', 'md')} solid transparent;
+      outline-offset: ${resolveSize('thickness', 'md')};
       transition: outline-color var(--ai-transition-duration-normal, 0.2s) var(--ai-transition-easing, ease);
     }
     .ai-combobox-chip-remove:focus-visible {
@@ -309,7 +310,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
   // collision regardless of what's requested, so the actual, possibly
   // flipped side (see useActualPopoverSide) is what corner-squaring uses.
   const actualSide = useActualPopoverSide(contentRef, 'bottom', open && !disabled);
-  const squaring = computeCornerSquaring(actualSide, 'stretch', open && !disabled, 'var(--ai-radius-md, 0.375rem)');
+  const squaring = computeCornerSquaring(actualSide, 'stretch', open && !disabled, 'var(--ai-radius-md)');
 
   // External/Form-driven value changes (not from a selection made through
   // this input) resync the displayed text in single mode — e.g.
@@ -546,12 +547,12 @@ export const Combobox: React.FC<ComboboxProps> = ({
             // instead of silently never updating. See AGENTS.md's own
             // documented fix for this same pattern (Button's corner-radius
             // computation).
-            borderTopLeftRadius: 'var(--ai-radius-md, 0.375rem)',
-            borderTopRightRadius: 'var(--ai-radius-md, 0.375rem)',
-            borderBottomLeftRadius: 'var(--ai-radius-md, 0.375rem)',
-            borderBottomRightRadius: 'var(--ai-radius-md, 0.375rem)',
+            borderTopLeftRadius: 'var(--ai-radius-md)',
+            borderTopRightRadius: 'var(--ai-radius-md)',
+            borderBottomLeftRadius: 'var(--ai-radius-md)',
+            borderBottomRightRadius: 'var(--ai-radius-md)',
             // The error color when invalid, like Input; it only said so before.
-            border: `0.0625rem solid ${isError ? INVALID_COLOR : 'var(--ai-border, #d1d5db)'}`,
+            border: `thin solid ${isError ? INVALID_COLOR : 'var(--ai-border, #d1d5db)'}`,
             background: 'var(--ai-bg-surface, #ffffff)',
             boxSizing: 'border-box',
             cursor: disabled ? 'not-allowed' : 'text',
@@ -588,7 +589,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
                   alignItems: 'center',
                   gap: '0.25rem',
                   padding: '0.125rem 0.375rem 0.125rem 0.5rem',
-                  borderRadius: 'var(--ai-radius-xl, 9999px)',
+                  borderRadius: 'var(--ai-radius-xl)',
                   background: chipColors.background,
                   // Inset box-shadow, not `border` -- 'soft'/'outline'
                   // chips need a visible edge, but a real border would
@@ -740,7 +741,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
                 // (reported directly, from a real screenshot).
                 background: 'var(--ai-bg-container, #f3f4f6)',
                 border: 'none',
-                borderRadius: 'var(--ai-radius-xl, 9999px)',
+                borderRadius: 'var(--ai-radius-xl)',
                 cursor: 'pointer',
                 color: 'var(--ai-text-secondary, #6b7280)',
                 fontSize: '0.6875rem',
@@ -790,8 +791,8 @@ export const Combobox: React.FC<ComboboxProps> = ({
             flexDirection: 'column',
             width: 'var(--anchor-width)',
             background: 'var(--ai-bg-surface, #ffffff)',
-            border: '0.0625rem solid var(--ai-border, #e5e7eb)',
-            boxShadow: 'var(--ai-shadow-md, 0 0.625rem 1.5625rem -0.3125rem rgba(0,0,0,0.15))',
+            border: 'thin solid var(--ai-border, #e5e7eb)',
+            boxShadow: 'var(--ai-shadow-md)',
             overflow: 'hidden',
             ...squaring.popupCornerStyle,
             ...comboboxVars,

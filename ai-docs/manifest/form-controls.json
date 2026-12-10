@@ -890,7 +890,7 @@
         },
         "itemPadding": {
           "type": "string",
-          "default": "'var(--ai-padding-sm, 0.4375rem 0.75rem)'",
+          "default": "'var(--ai-padding-sm)'",
           "description": "Per-option-row padding. Pass a caller's own themed CSS variable reference (e.g. Combobox passes `var(--ai-combobox-item-padding, ...)`) to keep density theme-consistent with the rest of that caller's own UI."
         },
         "size": {

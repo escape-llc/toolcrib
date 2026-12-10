@@ -27,7 +27,7 @@ export function FieldRow({
   tooltip?: string;
   value: string;
   onChange: (val: string) => void;
-  options: { label: string; value: string }[];
+  options: { label: string; value: string; disabled?: boolean }[];
   /** Disables the underlying Select -- e.g. a mode under responsive breakpoint control, where one selected value can't represent every tier. */
   disabled?: boolean;
 }) {

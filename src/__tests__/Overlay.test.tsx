@@ -133,8 +133,8 @@ describe('Overlay Components (Popup, Drawer, Modal) Extensive Test Suite', () =>
     );
 
     const dialog = screen.getByRole('dialog');
-    expect(dialog.style.borderTopLeftRadius).toBe('var(--ai-radius-lg, 0.75rem)');
-    expect(dialog.style.borderBottomLeftRadius).toBe('var(--ai-radius-lg, 0.75rem)');
+    expect(dialog.style.borderTopLeftRadius).toBe('var(--ai-radius-lg)');
+    expect(dialog.style.borderBottomLeftRadius).toBe('var(--ai-radius-lg)');
   });
 
   it('renders Modal dialog with background lockout and focus trap', async () => {
@@ -156,7 +156,7 @@ describe('Overlay Components (Popup, Drawer, Modal) Extensive Test Suite', () =>
     fireEvent.click(screen.getByText('Open Modal'));
     const container = getAi('modal-container');
     expect(container).toBeInTheDocument();
-    expect(container.style.borderRadius).toBe('var(--ai-radius-lg, 0.75rem)');
+    expect(container.style.borderRadius).toBe('var(--ai-radius-lg)');
     expect(screen.getByText('Modal Title')).toBeInTheDocument();
     // Open-state scan: full dialog content (header/body/footer/close
     // button) now mounted. aria-hidden-focus disabled: the modal dialog
@@ -384,7 +384,7 @@ describe('Overlay Components (Popup, Drawer, Modal) Extensive Test Suite', () =>
         </Drawer>
       );
       const dialog = screen.getByRole('dialog');
-      expect(dialog.style[radiusProp]).toBe('var(--ai-radius-lg, 0.75rem)');
+      expect(dialog.style[radiusProp]).toBe('var(--ai-radius-lg)');
     });
   });
 

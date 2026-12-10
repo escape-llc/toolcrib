@@ -27,6 +27,7 @@ import { Popup } from '../Overlay/Popup';
 import { type SquareCornerOption } from '../Card/Card';
 import { Grid } from '../Layout/Grid';
 import { defaultParameters } from '../../theme/defaultParameters';
+import { STEP_BANDS, STEP_GRID, STEP_DECIMALS, STEP_KITS, toStepFactors, stepFactorsMatchKit, type StepFactors } from '../../theme/scale';
 import { FieldRow } from './ThemeEditorFieldRow';
 import { SLICE_EDITOR_CONTROLS } from './sliceEditorControls';
 
@@ -40,6 +41,13 @@ const SIZE5_OPTIONS = [
   { label: 'Extra large', value: 'xl' },
 ];
 const SIZE3_OPTIONS = SIZE5_OPTIONS.filter(o => o.value !== 'xs' && o.value !== 'xl');
+
+const STEP_SLIDER_KEYS = ['xs', 'sm', 'lg', 'xl'] as const;
+/** The kit names in `STEP_KITS` order; `custom` (last, disabled, a display state only) is added while no kit matches. */
+const KIT_OPTIONS_FOR = (custom: boolean) => [
+  ...Object.keys(STEP_KITS).map(name => ({ label: name, value: name })),
+  ...(custom ? [{ label: 'custom', value: 'custom', disabled: true }] : []),
+];
 
 /** Per-command switches for the Save & Load Themes header toolbar — see `ThemeEditorProps.themeManagement`. */
 export interface ThemeManagementOptions {
@@ -154,10 +162,15 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
     setCornerRadiusMode,
     setShadowMode,
     setScale,
+    setStepFactors,
     sliceStates,
     setSliceState,
     toggleDarkMode,
   } = useTheme();
+
+  // Display state computed from the normalized factors: the first kit they equal exactly, else custom.
+  const factors = toStepFactors(parameters.stepFactors);
+  const kitName = (Object.keys(STEP_KITS) as Array<keyof typeof STEP_KITS>).find(name => stepFactorsMatchKit(factors, STEP_KITS[name]));
 
   // Every registered slice except the 6 handled by hand-written JSX in the
   // Global section above, grouped by category and sorted alphabetically by
@@ -277,7 +290,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
   const appearanceContent = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
       {/* Light / Dark Mode Toggle */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 'var(--ai-padding-lg, 0.75rem)', background: 'var(--ai-bg-container, #f9fafb)', borderRadius: 'var(--ai-radius-sm, 0.375rem)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 'var(--ai-padding-lg)', background: 'var(--ai-bg-container, #f9fafb)', borderRadius: 'var(--ai-radius-sm)' }}>
         <span style={{ fontWeight: 'var(--ai-font-weight-semibold, 600)', fontSize: '0.875rem' }}>Mode Appearance</span>
         <Button size="sm" variant="outline" onClick={toggleDarkMode}>
           {parameters.isDarkMode ? '🌙 Dark Mode' : '☀️ Light Mode'}
@@ -295,7 +308,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
               borderRadius: '50%',
               background: 'var(--ai-color-base)',
               border: '0.125rem solid #ffffff',
-              boxShadow: 'var(--ai-shadow-sm, 0 0.125rem 0.25rem rgba(0,0,0,0.2))',
+              boxShadow: 'var(--ai-shadow-sm)',
             }}
           />
         </div>
@@ -442,6 +455,33 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
           aria-label="Scale"
         />
       </div>
+      {/* Step spread: a named kit or four band sliders; every edit is normalized before dispatch. */}
+      <FieldRow
+        label="Step Spread"
+        tooltip="How far each size step (xs, sm, lg, xl) departs from md. md is always 1."
+        value={kitName ?? 'custom'}
+        onChange={val => {
+          const kit = (STEP_KITS as Record<string, StepFactors>)[val];
+          if (kit) setStepFactors(toStepFactors(kit));
+        }}
+        options={KIT_OPTIONS_FOR(kitName === undefined)}
+      />
+      {STEP_SLIDER_KEYS.map(key => (
+        <div key={key} style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
+            <span>{`Step ${key}`}</span>
+            <span>{factors[key].toFixed(STEP_DECIMALS)}</span>
+          </div>
+          <Slider
+            min={STEP_BANDS[key].min}
+            max={STEP_BANDS[key].max}
+            step={STEP_GRID}
+            value={factors[key]}
+            onChange={val => setStepFactors(toStepFactors({ ...factors, [key]: val }))}
+            aria-label={`Step ${key} factor`}
+          />
+        </div>
+      ))}
     </div>
   );
 
@@ -524,10 +564,10 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
               key={role}
               data-ai-testid={`harmony-swatch-${role}`}
               style={{
-                padding: 'var(--ai-padding-md, 0.5rem)',
+                padding: 'var(--ai-padding-md)',
                 background: `var(--ai-color-${role})`,
                 color: `var(--ai-color-${role}-text)`,
-                borderRadius: 'var(--ai-radius-sm, 0.25rem)',
+                borderRadius: 'var(--ai-radius-sm)',
                 textAlign: 'center',
               }}
             >
@@ -560,16 +600,16 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
         Monochromatic sub-schemes anchored off Red (0°), Green (140°), Amber (38°), and Blue (210°) carrying base SV axes with WCAG contrast ratios.
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', marginTop: '0.25rem' }}>
-        <div style={{ padding: 'var(--ai-padding-md, 0.5rem)', background: 'var(--ai-subtheme-error-bg)', color: 'var(--ai-subtheme-error-text)', border: '0.0625rem solid var(--ai-subtheme-error-border)', borderRadius: 'var(--ai-radius-sm, 0.25rem)', textAlign: 'center', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
+        <div style={{ padding: 'var(--ai-padding-md)', background: 'var(--ai-subtheme-error-bg)', color: 'var(--ai-subtheme-error-text)', border: 'thin solid var(--ai-subtheme-error-border)', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
           Error Subtheme
         </div>
-        <div style={{ padding: 'var(--ai-padding-md, 0.5rem)', background: 'var(--ai-subtheme-success-bg)', color: 'var(--ai-subtheme-success-text)', border: '0.0625rem solid var(--ai-subtheme-success-border)', borderRadius: 'var(--ai-radius-sm, 0.25rem)', textAlign: 'center', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
+        <div style={{ padding: 'var(--ai-padding-md)', background: 'var(--ai-subtheme-success-bg)', color: 'var(--ai-subtheme-success-text)', border: 'thin solid var(--ai-subtheme-success-border)', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
           Success Subtheme
         </div>
-        <div style={{ padding: 'var(--ai-padding-md, 0.5rem)', background: 'var(--ai-subtheme-warning-bg)', color: 'var(--ai-subtheme-warning-text)', border: '0.0625rem solid var(--ai-subtheme-warning-border)', borderRadius: 'var(--ai-radius-sm, 0.25rem)', textAlign: 'center', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
+        <div style={{ padding: 'var(--ai-padding-md)', background: 'var(--ai-subtheme-warning-bg)', color: 'var(--ai-subtheme-warning-text)', border: 'thin solid var(--ai-subtheme-warning-border)', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
           Warning Subtheme
         </div>
-        <div style={{ padding: 'var(--ai-padding-md, 0.5rem)', background: 'var(--ai-subtheme-info-bg)', color: 'var(--ai-subtheme-info-text)', border: '0.0625rem solid var(--ai-subtheme-info-border)', borderRadius: 'var(--ai-radius-sm, 0.25rem)', textAlign: 'center', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
+        <div style={{ padding: 'var(--ai-padding-md)', background: 'var(--ai-subtheme-info-bg)', color: 'var(--ai-subtheme-info-text)', border: 'thin solid var(--ai-subtheme-info-border)', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
           Info Subtheme
         </div>
       </div>
@@ -775,7 +815,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
             flexDirection: 'column',
             gap: '0.625rem',
             paddingBottom: '0.875rem',
-            borderBottom: '0.0625rem solid var(--ai-border, #e5e7eb)',
+            borderBottom: 'thin solid var(--ai-border, #e5e7eb)',
           }}
         >
           {themeManagementSlot ?? defaultThemeManagementContent}

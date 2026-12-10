@@ -238,10 +238,10 @@ export const Stepper: React.FC<StepperProps> = ({
           aria-disabled={activeIndex === 0 ? true : undefined}
           className="ai-btn"
           style={{
-            padding: 'var(--ai-padding-md, 0.5rem 1rem)',
-            border: '0.0625rem solid var(--ai-border, #d1d5db)',
+            padding: 'var(--ai-padding-md)',
+            border: 'thin solid var(--ai-border, #d1d5db)',
             background: 'var(--ai-bg-surface, #ffffff)',
-            borderRadius: 'var(--ai-radius-md, 0.375rem)',
+            borderRadius: 'var(--ai-radius-md)',
             cursor: activeIndex === 0 ? 'not-allowed' : 'pointer',
             opacity: activeIndex === 0 ? 0.5 : 1,
             // --ai-btn-bg -- toolkit-wide audit (issue found on the
@@ -263,11 +263,11 @@ export const Stepper: React.FC<StepperProps> = ({
           aria-disabled={canAdvance ? undefined : true}
           className="ai-btn"
           style={{
-            padding: 'var(--ai-padding-md, 0.5rem 1rem)',
+            padding: 'var(--ai-padding-md)',
             border: 'none',
             background: 'var(--ai-color-primary, #3b82f6)',
             color: 'var(--ai-color-primary-text, #ffffff)',
-            borderRadius: 'var(--ai-radius-md, 0.375rem)',
+            borderRadius: 'var(--ai-radius-md)',
             cursor: canAdvance ? 'pointer' : 'not-allowed',
             opacity: canAdvance ? 1 : 0.5,
             // --ai-btn-bg -- see the Back button's identical comment

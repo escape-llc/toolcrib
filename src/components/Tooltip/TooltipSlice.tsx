@@ -52,7 +52,7 @@ export function getTooltipVariables(state: TooltipSliceState = defaultTooltipSta
   // Padding is a box size on the control unit; the font size is typography-owned
   // (lg keeps the md face so only the box grows).
   const padding = sizeTokens('control', step, [0.1875, 0.3125]);
-  const fontSize = step === 'sm' ? '0.75rem' : '0.8125rem';
+  const fontSize = step === 'sm' ? 'var(--ai-font-size-xs)' : 'var(--ai-font-size-sm)';
 
   return {
     '--ai-tooltip-bg': bg,

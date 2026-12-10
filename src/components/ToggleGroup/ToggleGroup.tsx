@@ -129,8 +129,8 @@ export const Toggle: React.FC<ToggleProps> = ({
         justifyContent: 'center',
         gap: 'var(--ai-toggle-gap)',
         padding: resolveControlPadding(size, 'var(--ai-toggle-padding)'),
-        borderRadius: 'var(--ai-radius-md, 0.375rem)',
-        border: `0.0625rem solid ${isPressed ? 'var(--ai-color-primary, #3b82f6)' : binding.isError ? INVALID_COLOR : 'var(--ai-border, #d1d5db)'}`,
+        borderRadius: 'var(--ai-radius-md)',
+        border: `thin solid ${isPressed ? 'var(--ai-color-primary, #3b82f6)' : binding.isError ? INVALID_COLOR : 'var(--ai-border, #d1d5db)'}`,
         background: isPressed ? 'var(--ai-color-primary, #3b82f6)' : 'transparent',
         color: isPressed ? 'var(--ai-color-primary-text, #ffffff)' : 'var(--ai-text-primary, #111827)',
         fontSize: CONTROL_FONT_SIZE_VAR[size],
@@ -215,10 +215,13 @@ export interface ToggleGroupProps
   'aria-label'?: string;
 }
 
-const GROUP_RADIUS = 'var(--ai-radius-md, 0.375rem)';
-const GROUP_BORDER_WIDTH = '0.0625rem';
-/** An option's fill sits inside the root's border, so its corner radius is the root's minus the border. */
-const OPTION_INNER_RADIUS = `calc(${GROUP_RADIUS} - ${GROUP_BORDER_WIDTH})`;
+const GROUP_RADIUS = 'var(--ai-radius-md)';
+// `thin` is invalid inside calc(), so the inner-radius offset below is 0.0625rem, the rendered `thin` width at the default root size.
+const GROUP_BORDER_WIDTH = 'thin';
+/**
+ * An option's fill sits inside the root's border, so its corner radius is the root's minus the border.
+ */
+const OPTION_INNER_RADIUS = `calc(${GROUP_RADIUS} - 0.0625rem)`;
 
 /**
  * @manifest Connected button set for single or multiple selection, data-driven
