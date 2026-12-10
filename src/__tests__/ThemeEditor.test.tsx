@@ -404,9 +404,11 @@ describe('ThemeEditor', () => {
       expect(screen.getByRole('slider', { name: 'Saturation Factor' })).toBeInTheDocument();
     });
 
-    it('Density, Spacing & Elevation FieldRow selects (padding/margin/corner radius/shadow) each update on selection', () => {
+    it('Density, Spacing & Elevation FieldRow selects (padding/margin/corner radius/shadow) each update on selection', async () => {
       renderEditor();
       fireEvent.click(screen.getByText(/Density, Spacing & Elevation/));
+      // Let the Appearance panel (which has its own select, #1253) finish closing.
+      await settleOverlay();
 
       const combos = screen.getAllByRole('combobox');
       // Four FieldRow selects plus the 'Step Spread' kit select next to the Scale slider (#1242).
@@ -446,9 +448,10 @@ describe('ThemeEditor', () => {
       expect(slider.getAttribute('aria-valuenow')).not.toBe(before);
     });
 
-    it('Typography section: font family select and master font size slider (commitOnRelease) both update', () => {
+    it('Typography section: font family select and master font size slider (commitOnRelease) both update', async () => {
       renderEditor();
       fireEvent.click(screen.getByText(/Typography \(Font Family, Size & Line Height\)/));
+      await settleOverlay();
 
       // Two selects live in this section (font family + monospace font).
       const [combo, monoCombo] = screen.getAllByRole('combobox');
@@ -489,9 +492,10 @@ describe('ThemeEditor', () => {
       expect(slider.getAttribute('aria-valuenow')).not.toBe(before);
     });
 
-    it('Color Harmony & Hue Spread section: harmony mode select and hue spread slider both update', () => {
+    it('Color Harmony & Hue Spread section: harmony mode select and hue spread slider both update', async () => {
       renderEditor();
       fireEvent.click(screen.getByText(/Color Harmony & Hue Spread/));
+      await settleOverlay();
 
       const combo = screen.getByRole('combobox');
       fireEvent.click(combo);
@@ -519,6 +523,7 @@ describe('ThemeEditor', () => {
     it('Color Harmony & Hue Spread section: shows a live swatch for each of the 4 harmony roles', async () => {
       renderEditor();
       fireEvent.click(screen.getByText(/Color Harmony & Hue Spread/));
+      await settleOverlay();
 
       // Scoped to each swatch's own data-testid, not a bare getByText --
       // Gemini-caught, real: a bare `getByText('Secondary')` would throw on

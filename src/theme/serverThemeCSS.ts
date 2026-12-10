@@ -276,7 +276,8 @@ export function computeServerThemeCSS(
     resolvedPaddingMode,
     resolvedCornerRadiusMode,
     resolvedMarginMode,
-    parameters.isDarkMode
+    parameters.isDarkMode,
+    parameters.surfaceContrast
   );
   const sliceVars = globalThemeSliceRegistry.computeAllVariables({
     padding: resolvedPaddingMode,

@@ -18,8 +18,9 @@ import { type PaddingMode, getPaddingVariables } from './padding';
 import { type MarginMode, getMarginVariables } from './margin';
 import { type CornerRadiusMode, getRadiusVariables } from './radius';
 import { type ResponsiveModeConfig } from './responsive';
-import { defaultParameters } from './defaultParameters';
+import { defaultParameters, resolveSurfaceContrast } from './defaultParameters';
 import { type StepFactors } from './stepKits';
+import { type Size3 } from './scale';
 
 /** @barrelExport */
 export type HarmonyMode =
@@ -115,6 +116,8 @@ export interface ThemeParameters {
   scale?: number;
   /** Per-step size factors (xs, sm, lg, xl; md is always 1); missing or invalid falls back per step to the default kit (`stepKits.ts`). */
   stepFactors?: StepFactors;
+  /** How far apart the surface level backgrounds (`--ai-surface-0` to `-3`) are; missing or invalid falls back to `defaultParameters.surfaceContrast`. */
+  surfaceContrast?: Size3;
 }
 
 /** @barrelExport */
@@ -474,6 +477,69 @@ const CHART_SERIES_DARK: Record<string, string> = {
   '--ai-chart-series-8': '#e66767', // red
 };
 
+type Tone = { s: number; v: number };
+
+// The starting tones of primary and secondary neutral text, shared by
+// --ai-text-primary/-secondary and the surface level texts.
+const TEXT_TONE_PRIMARY: Record<'light' | 'dark', Tone> = { light: { s: 20, v: 12 }, dark: { s: 4, v: 96 } };
+const TEXT_TONE_SECONDARY: Record<'light' | 'dark', Tone> = { light: { s: 15, v: 45 }, dark: { s: 10, v: 72 } };
+
+// Surface level backgrounds (#1253), HSV saturation/value for levels 0 (page) to 3, at the base hue.
+const SURFACE_TONES: Record<Size3, Record<'light' | 'dark', readonly [Tone, Tone, Tone, Tone]>> = {
+  sm: {
+    light: [{ s: 4, v: 99 }, { s: 5, v: 96.5 }, { s: 6, v: 94 }, { s: 7, v: 91.5 }],
+    dark: [{ s: 25, v: 6 }, { s: 22, v: 10 }, { s: 20, v: 13 }, { s: 18, v: 16 }],
+  },
+  md: {
+    light: [{ s: 4, v: 99 }, { s: 6, v: 95.5 }, { s: 8, v: 92 }, { s: 10, v: 88.5 }],
+    dark: [{ s: 25, v: 6 }, { s: 21, v: 11 }, { s: 19, v: 15 }, { s: 17, v: 19 }],
+  },
+  lg: {
+    light: [{ s: 4, v: 99 }, { s: 8, v: 93 }, { s: 12, v: 87 }, { s: 16, v: 81 }],
+    dark: [{ s: 25, v: 6 }, { s: 22, v: 13 }, { s: 20, v: 20 }, { s: 18, v: 27 }],
+  },
+};
+
+/** The surface level variables: each level's background, and both texts solved in CSS against that level. */
+function surfaceVariables(
+  baseHue: number,
+  hueLeaf: (tone: Tone) => string,
+  isDarkMode: boolean,
+  surfaceContrast: unknown
+): Record<string, string> {
+  const mode = isDarkMode ? 'dark' : 'light';
+  const level = (tone: Tone, lumRef: string) => ({
+    lum: lumValue(getRenderedLuminance({ h: baseHue, ...tone })),
+    bg: hueLeaf(tone),
+    text: solveContrast(isDarkMode, hueLeaf(TEXT_TONE_PRIMARY[mode]), lumRef, solveRatio(4.5)),
+    muted: solveContrast(isDarkMode, hueLeaf(TEXT_TONE_SECONDARY[mode]), lumRef, solveRatio(4.5)),
+  });
+  const [t0, t1, t2, t3] = SURFACE_TONES[resolveSurfaceContrast(surfaceContrast)][mode];
+  const s0 = level(t0, 'var(--ai-lum-surface-0)');
+  const s1 = level(t1, 'var(--ai-lum-surface-1)');
+  const s2 = level(t2, 'var(--ai-lum-surface-2)');
+  const s3 = level(t3, 'var(--ai-lum-surface-3)');
+  // Static string literals on purpose: the manifest scanner reads names from source text.
+  return {
+    '--ai-lum-surface-0': s0.lum,
+    '--ai-surface-0': s0.bg,
+    '--ai-surface-0-text': s0.text,
+    '--ai-surface-0-text-muted': s0.muted,
+    '--ai-lum-surface-1': s1.lum,
+    '--ai-surface-1': s1.bg,
+    '--ai-surface-1-text': s1.text,
+    '--ai-surface-1-text-muted': s1.muted,
+    '--ai-lum-surface-2': s2.lum,
+    '--ai-surface-2': s2.bg,
+    '--ai-surface-2-text': s2.text,
+    '--ai-surface-2-text-muted': s2.muted,
+    '--ai-lum-surface-3': s3.lum,
+    '--ai-surface-3': s3.bg,
+    '--ai-surface-3-text': s3.text,
+    '--ai-surface-3-text-muted': s3.muted,
+  };
+}
+
 /**
  * Converts a generated palette into a map of CSS custom property names and CSS color/size values.
  */
@@ -482,7 +548,8 @@ export function paletteToCSSVariables(
   paddingMode: PaddingMode = 'md',
   cornerRadiusMode: CornerRadiusMode = 'md',
   marginMode: MarginMode = 'md',
-  isDarkMode: boolean = false
+  isDarkMode: boolean = false,
+  surfaceContrast?: Size3
 ): Record<string, string> {
   const chartSeriesVars = isDarkMode ? CHART_SERIES_DARK : CHART_SERIES_LIGHT;
   const paddingVars = getPaddingVariables(paddingMode);
@@ -535,16 +602,17 @@ export function paletteToCSSVariables(
     '--ai-bg-surface': hueLeaf(isDarkMode ? { s: 20, v: 11 } : { s: 6, v: 100 }),
     '--ai-bg-container': hueLeaf(isDarkMode ? { s: 18, v: 16 } : { s: 8, v: 94 }),
 
-    '--ai-text-primary': hueLeaf(isDarkMode ? { s: 4, v: 96 } : { s: 20, v: 12 }),
+    '--ai-text-primary': hueLeaf(TEXT_TONE_PRIMARY[isDarkMode ? 'dark' : 'light']),
     // Solved against bgContainer, the darkest (dark mode) / lightest (light
     // mode) of the three surfaces relative to this text's tone, so passing
     // there guarantees the other two surfaces clear the same ratio too.
     '--ai-text-secondary': solveContrast(
       isDarkMode,
-      hueLeaf(isDarkMode ? { s: 10, v: 72 } : { s: 15, v: 45 }),
+      hueLeaf(TEXT_TONE_SECONDARY[isDarkMode ? 'dark' : 'light']),
       'var(--ai-lum-bg-container)',
       solveRatio(4.5)
     ),
+    ...surfaceVariables(palette.base.h, hueLeaf, isDarkMode, surfaceContrast),
     '--ai-border': hueLeaf(isDarkMode ? { s: 25, v: 22 } : { s: 12, v: 85 }),
     '--ai-focus-ring': hsvToCSS(palette.focusRing),
     // Issue #353 -- the thumb is a neutral, grabbable gray tinted with the

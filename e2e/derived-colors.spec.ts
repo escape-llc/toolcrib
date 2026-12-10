@@ -27,6 +27,8 @@ const DERIVED = [
   '--ai-scrollbar-track',
   ...ROLES.map((r) => `--ai-color-${r}-text`),
   ...SUBTHEMES.flatMap((n) => [`--ai-subtheme-${n}-on-main`, `--ai-subtheme-${n}-text`]),
+  // Surface levels (#1253): backgrounds and their solved texts, at the default surfaceContrast.
+  ...[0, 1, 2, 3].flatMap((n) => [`--ai-surface-${n}`, `--ai-surface-${n}-text`, `--ai-surface-${n}-text-muted`]),
 ];
 
 // Chromium serializes a computed relative color as `rgb(...)` or `color(srgb r g b)`

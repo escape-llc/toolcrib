@@ -540,6 +540,7 @@ const THEME_PARAMETER_DESCRIPTIONS = {
   isDarkMode: 'Whether the generated palette targets a dark or light surface -- also gates which direction ensureWCAGContrast nudges text toward.',
   scale: 'Global size multiplier (--ai-scale, default 1) applied to every scale-resolved size; a missing, non-finite or non-positive value falls back to the default.',
   stepFactors: 'Per-step size factors { xs, sm, lg, xl } (md is always 1), each inside its band on a 0.05 grid; a missing or invalid factor falls back per step to the default kit (named kits: default, tight, wide, linear, min, max).',
+  surfaceContrast: "How far apart the surface level backgrounds (--ai-surface-0 to -3) are: 'sm' | 'md' | 'lg'; a missing or invalid value falls back to the default (md). It does not follow scale or stepFactors.",
 };
 
 // Same assert-against-real-source discipline as THEME_PARAMETER_DESCRIPTIONS

@@ -71,6 +71,7 @@ const paramGens = {
   cornerRadiusMode: fc.constantFrom(...radius),
   shadowMode: fc.constantFrom(...shadow),
   isDarkMode: fc.boolean(),
+  surfaceContrast: fc.constantFrom('sm' as const, 'md' as const, 'lg' as const),
 };
 
 /** Generator mirroring the shape of `d` with fresh JSON-safe leaves. */

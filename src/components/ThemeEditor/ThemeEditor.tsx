@@ -27,7 +27,7 @@ import { Popup } from '../Overlay/Popup';
 import { type SquareCornerOption } from '../Card/Card';
 import { Grid } from '../Layout/Grid';
 import { defaultParameters } from '../../theme/defaultParameters';
-import { STEP_BANDS, STEP_GRID, STEP_DECIMALS, STEP_KITS, toStepFactors, stepFactorsMatchKit, type StepFactors } from '../../theme/scale';
+import { STEP_BANDS, STEP_GRID, STEP_DECIMALS, STEP_KITS, toStepFactors, stepFactorsMatchKit, type StepFactors, type Size3 } from '../../theme/scale';
 import { FieldRow } from './ThemeEditorFieldRow';
 import { SLICE_EDITOR_CONTROLS } from './sliceEditorControls';
 
@@ -41,6 +41,7 @@ const SIZE5_OPTIONS = [
   { label: 'Extra large', value: 'xl' },
 ];
 const SIZE3_OPTIONS = SIZE5_OPTIONS.filter(o => o.value !== 'xs' && o.value !== 'xl');
+const SURFACE_CONTRAST_OPTIONS = SIZE3_OPTIONS.filter(o => o.value !== 'none').map(o => ({ label: `${o.label} (${o.value})`, value: o.value }));
 
 const STEP_SLIDER_KEYS = ['xs', 'sm', 'lg', 'xl'] as const;
 /** The kit names in `STEP_KITS` order; `custom` (last, disabled, a display state only) is added while no kit matches. */
@@ -163,6 +164,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
     setShadowMode,
     setScale,
     setStepFactors,
+    setSurfaceContrast,
     sliceStates,
     setSliceState,
     toggleDarkMode,
@@ -296,6 +298,14 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
           {parameters.isDarkMode ? '🌙 Dark Mode' : '☀️ Light Mode'}
         </Button>
       </div>
+
+      <FieldRow
+        label="Surface contrast"
+        tooltip="How far apart the surface level backgrounds (--ai-surface-0 to -3) are."
+        value={parameters.surfaceContrast}
+        onChange={val => setSurfaceContrast(val as Size3)}
+        options={SURFACE_CONTRAST_OPTIONS}
+      />
 
       {/* Base Color HSV Sliders */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
