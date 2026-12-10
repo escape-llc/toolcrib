@@ -418,6 +418,7 @@ Set by the maintainer on 2026-12-04 (issue #1073). **Before starting any change 
 
 - **No self-affirming tests.** A test's expected answer comes from outside the code it tests (an owner ruling, a spec section, an independent tool, a reference implementation, a mathematical law), and its author did not write and does not see that code.
 - **Roles are separate.** The orchestrating session is the *arbiter*: it settles the proposal, briefs agents, rules on disputes and merges, and never writes both the tests and the code of one change. A *test author* subagent writes tests from the proposal and exported interfaces, and shows they fail for the right reason. A different *implementer* subagent makes them pass and never edits a test, helper or fixture.
+- **The contract is reviewed before any test exists, on every change.** A read-only *source auditor* checks each concrete claim in the contract (paths, counts, names, readers of shared tables, the list of tests that pin old values) and its premise against the current source; a failed premise goes back to the owner before work continues. In the theme-scale campaign this step caught the most defects, and the contract was where half of all defects entered. The arbiter also runs every check CI runs that can run locally (including `npm run test-bundle-size`).
 - **Disputes are settled on proof**, never on "the code does this". A real disagreement goes to a fresh, read-only *third agent* given both proofs, and the arbiter records the ruling.
 - **One agent per working tree**, each committing only its own paths.
 
