@@ -81,7 +81,7 @@ ruleTester.run('no-literal-style-values', noLiteralStyleValues, {
 
 const fontFamily = /--ai-font-sans/;
 const fontWeight = /--ai-font-weight/;
-const duration = /--ai-transition-duration/;
+const duration = /--ai-duration-/;
 const easing = /--ai-easing/;
 const reducedMotion = /reduced.motion/i;
 
