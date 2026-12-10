@@ -129,7 +129,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           padding: '0.375rem',
           marginBottom: '0.5rem',
           color: 'var(--ai-text-secondary, #6b7280)',
-          borderRadius: 'var(--ai-radius-sm, 0.25rem)',
+          borderRadius: 'var(--ai-radius-sm)',
         }}
       >
         {collapsed ? '»' : '«'}
@@ -170,7 +170,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   gap: '0.625rem',
                   padding: collapsed ? '0.5rem' : '0.5rem 0.75rem',
                   justifyContent: collapsed ? 'center' : 'flex-start',
-                  borderRadius: 'var(--ai-radius-md, 0.375rem)',
+                  borderRadius: 'var(--ai-radius-md)',
                   textDecoration: 'none',
                   fontSize: '0.875rem',
                   fontWeight: isActive ? 'var(--ai-font-weight-semibold, 600)' : 'var(--ai-font-weight-normal, 400)',

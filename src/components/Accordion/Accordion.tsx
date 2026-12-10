@@ -164,7 +164,7 @@ export const Accordion: React.FC<AccordionProps> = ({
           value={item.value}
           disabled={item.disabled}
           style={{
-            borderRadius: 'var(--ai-accordion-border-radius, var(--ai-radius-md, 0.375rem))',
+            borderRadius: 'var(--ai-accordion-border-radius, var(--ai-radius-md))',
             border: 'var(--ai-accordion-border, thin solid var(--ai-border, #e5e7eb))',
             background: 'var(--ai-bg-surface, #ffffff)',
             overflow: 'hidden',
@@ -222,7 +222,7 @@ export const Accordion: React.FC<AccordionProps> = ({
           >
             <div
               style={{
-                padding: 'var(--ai-padding-xl, 1rem 1.125rem)',
+                padding: 'var(--ai-padding-xl)',
                 fontSize: '0.875rem',
                 color: 'var(--ai-text-primary, #111827)',
                 borderTop: 'thin solid var(--ai-border, #e5e7eb)',

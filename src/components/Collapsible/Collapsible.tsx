@@ -145,7 +145,7 @@ export const Collapsible: React.FC<CollapsibleProps> = ({
           width: '100%',
           boxSizing: 'border-box',
           padding: 'var(--ai-collapsible-header-padding)',
-          borderRadius: 'var(--ai-radius-md, 0.375rem)',
+          borderRadius: 'var(--ai-radius-md)',
           background: 'var(--ai-bg-container, #f9fafb)',
           fontWeight: 'var(--ai-font-weight-semibold, 600)',
           fontSize: '0.9rem',

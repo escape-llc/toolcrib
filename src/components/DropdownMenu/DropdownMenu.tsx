@@ -91,7 +91,7 @@ export const DropdownMenu: React.FC<DropdownMenuProps> = ({
   // Base UI's popup carries data-side, so the collision-aware
   // corner squaring (see Popup.tsx) works unchanged.
   const actualSide = useActualPopoverSide(contentRef, side, isOpen);
-  const squaring = computeCornerSquaring(actualSide, align, isOpen, 'var(--ai-radius-md, 0.375rem)');
+  const squaring = computeCornerSquaring(actualSide, align, isOpen, 'var(--ai-radius-md)');
   const uiGroupSquareCorners = useUIGroupSquareCorners();
   const renderedTrigger = renderTriggerWithCornerSquaring(trigger, squaring, uiGroupSquareCorners) as ReactElement;
 

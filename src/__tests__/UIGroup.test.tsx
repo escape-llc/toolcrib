@@ -52,7 +52,7 @@ describe('UIGroup Component', () => {
 
     const group = screen.getByRole('group');
     expect(group.getAttribute('data-ai-orientation')).toBe('horizontal');
-    expect(group.style.getPropertyValue('--toolcrib-group-radius')).toBe('var(--ai-radius-md, 0.375rem)');
+    expect(group.style.getPropertyValue('--toolcrib-group-radius')).toBe('var(--ai-radius-md)');
   });
 
   it('supports vertical orientation', () => {

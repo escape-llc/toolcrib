@@ -116,7 +116,7 @@ export class AIErrorBoundary extends Component<AIErrorBoundaryProps, AIErrorBoun
       return (
         <div
           style={{
-            padding: 'var(--ai-padding-xl, 1.5rem)',
+            padding: 'var(--ai-padding-xl)',
             textAlign: 'center',
             color: 'var(--ai-subtheme-error, #ef4444)',
             fontSize: '0.875rem',

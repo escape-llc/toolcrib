@@ -187,7 +187,7 @@ describe('ToggleGroup Component', () => {
 
       const root = screen.getByRole('radiogroup', { name: 'Align' });
       expect(root.style.borderWidth).toBe('thin');
-      expect(root.style.borderTopLeftRadius).toBe('var(--ai-radius-md, 0.375rem)');
+      expect(root.style.borderTopLeftRadius).toBe('var(--ai-radius-md)');
       for (const radio of screen.getAllByRole('radio')) {
         expect(radio.style.borderTopWidth).toBe('0px');
         expect(radio.style.borderLeftWidth).toBe('0px');

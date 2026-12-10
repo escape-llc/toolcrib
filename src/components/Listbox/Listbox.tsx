@@ -90,7 +90,7 @@ export interface ListboxProps extends DataAttributes {
    * @default false
    */
   multiSelectable?: boolean;
-  /** Per-option-row padding. Pass a caller's own themed CSS variable reference (e.g. Combobox passes `var(--ai-combobox-item-padding, ...)`) to keep density theme-consistent with the rest of that caller's own UI. @default 'var(--ai-padding-sm, 0.4375rem 0.75rem)' */
+  /** Per-option-row padding. Pass a caller's own themed CSS variable reference (e.g. Combobox passes `var(--ai-combobox-item-padding, ...)`) to keep density theme-consistent with the rest of that caller's own UI. @default 'var(--ai-padding-sm)' */
   itemPadding?: string;
   /** Control size, standardized with `<Button>` and every other sized control — drives the option row's font-size. @default 'md' */
   size?: ControlSize;
@@ -129,7 +129,7 @@ export const Listbox: React.FC<ListboxProps> = ({
   loadingMessage = 'Loading…',
   emptyMessage = 'No results',
   multiSelectable = false,
-  itemPadding = 'var(--ai-padding-sm, 0.4375rem 0.75rem)',
+  itemPadding = 'var(--ai-padding-sm)',
   size = 'md',
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledBy,
@@ -209,12 +209,12 @@ export const Listbox: React.FC<ListboxProps> = ({
         aria-invalid={isError || undefined}
         aria-describedby={describedBy}
         style={{
-          padding: 'var(--ai-padding-xs, 0.25rem)',
+          padding: 'var(--ai-padding-xs)',
           maxHeight: '15rem',
           overflowY: 'auto',
           // A ring in the error color when the bound selection is invalid (no
           // layout shift, unlike a border).
-          ...(isError ? { boxShadow: `inset 0 0 0 0.0625rem ${INVALID_COLOR}`, borderRadius: 'var(--ai-radius-md, 0.375rem)' } : {}),
+          ...(isError ? { boxShadow: `inset 0 0 0 0.0625rem ${INVALID_COLOR}`, borderRadius: 'var(--ai-radius-md)' } : {}),
         }}
       >
         {/* role="option" + aria-disabled, not a plain div -- role="listbox"
@@ -264,7 +264,7 @@ export const Listbox: React.FC<ListboxProps> = ({
                   justifyContent: 'space-between',
                   padding: itemPadding,
                   fontSize: CONTROL_FONT_SIZE_VAR[size],
-                  borderRadius: 'var(--ai-radius-sm, 0.25rem)',
+                  borderRadius: 'var(--ai-radius-sm)',
                   color: 'var(--ai-text-primary, #111827)',
                   // A selected row's own tint, independent of multiSelectable
                   // -- single-select needs a persistent "this one is picked"

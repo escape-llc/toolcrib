@@ -187,10 +187,11 @@ describe('specific elements carry the keyword, not just somewhere on the page', 
     expect(key.style.padding).toBe('0.0625rem 0.375rem');
   });
 
-  it('Card: the shadow spread is not a border width and stays literal (-0.0625rem), while its borders are thin', () => {
+  it('Card: the shadow is the bare theme token (no 0.0625rem literal left, #1246), while its borders are thin', () => {
     render(<Card data-testid="c"><Card.Header>H</Card.Header><Card.Content>B</Card.Content></Card>);
     const html = pageOutput();
-    expect(html).toMatch(/box-shadow:[^;"]*-0\.0625rem/);
+    expect(html).toMatch(/box-shadow:\s*var\(--ai-shadow-sm\)\s*[;"]/);
+    expect(html).not.toMatch(/box-shadow:[^;"]*0\.0625rem/);
     expect(html).toMatch(THIN_VALUE);
   });
 

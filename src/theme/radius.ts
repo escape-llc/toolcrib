@@ -8,7 +8,11 @@ export interface RadiusVariables extends Record<string, string> {
   '--ai-radius-md': string;
   '--ai-radius-lg': string;
   '--ai-radius-xl': string;
+  '--ai-radius-full': string;
 }
+
+/** Fully round (pill) radius; the same in every mode, so it is not part of the scale. */
+const RADIUS_FULL = '999rem';
 
 /** Unknown or legacy values resolve to `md`. */
 export function getRadiusVariables(mode: CornerRadiusMode): RadiusVariables {
@@ -19,6 +23,7 @@ export function getRadiusVariables(mode: CornerRadiusMode): RadiusVariables {
     '--ai-radius-md': r(1),
     '--ai-radius-lg': r(1.33),
     '--ai-radius-xl': r(2),
+    '--ai-radius-full': RADIUS_FULL,
   };
 }
 

@@ -310,7 +310,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
   // collision regardless of what's requested, so the actual, possibly
   // flipped side (see useActualPopoverSide) is what corner-squaring uses.
   const actualSide = useActualPopoverSide(contentRef, 'bottom', open && !disabled);
-  const squaring = computeCornerSquaring(actualSide, 'stretch', open && !disabled, 'var(--ai-radius-md, 0.375rem)');
+  const squaring = computeCornerSquaring(actualSide, 'stretch', open && !disabled, 'var(--ai-radius-md)');
 
   // External/Form-driven value changes (not from a selection made through
   // this input) resync the displayed text in single mode — e.g.
@@ -547,10 +547,10 @@ export const Combobox: React.FC<ComboboxProps> = ({
             // instead of silently never updating. See AGENTS.md's own
             // documented fix for this same pattern (Button's corner-radius
             // computation).
-            borderTopLeftRadius: 'var(--ai-radius-md, 0.375rem)',
-            borderTopRightRadius: 'var(--ai-radius-md, 0.375rem)',
-            borderBottomLeftRadius: 'var(--ai-radius-md, 0.375rem)',
-            borderBottomRightRadius: 'var(--ai-radius-md, 0.375rem)',
+            borderTopLeftRadius: 'var(--ai-radius-md)',
+            borderTopRightRadius: 'var(--ai-radius-md)',
+            borderBottomLeftRadius: 'var(--ai-radius-md)',
+            borderBottomRightRadius: 'var(--ai-radius-md)',
             // The error color when invalid, like Input; it only said so before.
             border: `thin solid ${isError ? INVALID_COLOR : 'var(--ai-border, #d1d5db)'}`,
             background: 'var(--ai-bg-surface, #ffffff)',
@@ -589,7 +589,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
                   alignItems: 'center',
                   gap: '0.25rem',
                   padding: '0.125rem 0.375rem 0.125rem 0.5rem',
-                  borderRadius: 'var(--ai-radius-xl, 9999px)',
+                  borderRadius: 'var(--ai-radius-xl)',
                   background: chipColors.background,
                   // Inset box-shadow, not `border` -- 'soft'/'outline'
                   // chips need a visible edge, but a real border would
@@ -741,7 +741,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
                 // (reported directly, from a real screenshot).
                 background: 'var(--ai-bg-container, #f3f4f6)',
                 border: 'none',
-                borderRadius: 'var(--ai-radius-xl, 9999px)',
+                borderRadius: 'var(--ai-radius-xl)',
                 cursor: 'pointer',
                 color: 'var(--ai-text-secondary, #6b7280)',
                 fontSize: '0.6875rem',
@@ -792,7 +792,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
             width: 'var(--anchor-width)',
             background: 'var(--ai-bg-surface, #ffffff)',
             border: 'thin solid var(--ai-border, #e5e7eb)',
-            boxShadow: 'var(--ai-shadow-md, 0 0.625rem 1.5625rem -0.3125rem rgba(0,0,0,0.15))',
+            boxShadow: 'var(--ai-shadow-md)',
             overflow: 'hidden',
             ...squaring.popupCornerStyle,
             ...comboboxVars,

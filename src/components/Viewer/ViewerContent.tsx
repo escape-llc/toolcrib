@@ -184,7 +184,7 @@ export const ViewerContent: React.FC<ViewerContentProps> = ({
             justifyContent: 'center',
             width: '2rem',
             height: '2rem',
-            borderRadius: 'var(--ai-radius-md, 0.375rem)',
+            borderRadius: 'var(--ai-radius-md)',
             background: 'var(--ai-bg-container, #f9fafb)',
             border: 'thin solid var(--ai-border, #e5e7eb)',
             color: 'var(--ai-text-primary, #111827)',
@@ -234,7 +234,7 @@ export const ViewerContent: React.FC<ViewerContentProps> = ({
               background: 'var(--ai-bg-surface, #ffffff)',
               border: 'thin solid var(--ai-border, #d1d5db)',
               color: 'var(--ai-text-primary, #111827)',
-              boxShadow: 'var(--ai-shadow-sm, 0 0.0625rem 0.25rem rgba(0,0,0,0.15))',
+              boxShadow: 'var(--ai-shadow-sm)',
               ['--ai-btn-bg' as string]: 'var(--ai-bg-surface, #ffffff)',
             }}
           >
@@ -309,7 +309,7 @@ export const ViewerContent: React.FC<ViewerContentProps> = ({
               background: 'var(--ai-bg-surface, #ffffff)',
               border: 'thin solid var(--ai-border, #d1d5db)',
               color: 'var(--ai-text-primary, #111827)',
-              boxShadow: 'var(--ai-shadow-sm, 0 0.0625rem 0.25rem rgba(0,0,0,0.15))',
+              boxShadow: 'var(--ai-shadow-sm)',
               ['--ai-btn-bg' as string]: 'var(--ai-bg-surface, #ffffff)',
             }}
           >
@@ -320,7 +320,7 @@ export const ViewerContent: React.FC<ViewerContentProps> = ({
       {activeItem.caption && (
         <div
           style={{
-            padding: 'var(--ai-padding-md, 0.75rem 1rem)',
+            padding: 'var(--ai-padding-md)',
             background: 'var(--ai-viewer-caption-bg, transparent)',
             color: 'var(--ai-viewer-caption-color, var(--ai-text-primary, #111827))',
             fontSize: '0.875rem',

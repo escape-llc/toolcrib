@@ -27,7 +27,7 @@ import { VisuallyHidden } from '../Layout/VisuallyHidden';
 const STACK_GAP_PX = 10;
 const ESTIMATED_HEIGHT_PX = 72;
 /** The viewport's own `padding`, on the theme's density scale (a shorthand token, fine for `padding`). */
-const VIEWPORT_PADDING = 'var(--ai-padding-xl, 1rem)';
+const VIEWPORT_PADDING = 'var(--ai-padding-xl)';
 /**
  * Each toast's `top`/`right`/`bottom`/`left` inset: a single-length literal on
  * purpose. `--ai-padding-xl` can resolve to two values ("1rem 1.5rem"), which
@@ -268,7 +268,7 @@ const ToastView: React.FC<{ toast: BaseToastObject; anchor: ToastAnchor; stackOf
         ...(anchor.endsWith('center') ? { left: '50%', right: 'auto' } : anchor.endsWith('left') ? { left: ITEM_INSET, right: 'auto' } : { left: 'auto', right: ITEM_INSET }),
         ['--stack-offset' as string]: `${anchor.startsWith('bottom') ? -stackOffset : stackOffset}px`,
         ...(anchor.endsWith('center') ? { ['--toast-transform-base' as string]: 'translateX(-50%)' } : {}),
-        borderRadius: 'var(--ai-radius-lg, 0.5rem)',
+        borderRadius: 'var(--ai-radius-lg)',
         background: `linear-gradient(135deg, ${soft.background} 0%, var(--ai-bg-surface, #ffffff) 100%)`,
         color: 'var(--ai-text-primary, #111827)',
         border: `thin solid ${soft.border}`,
@@ -280,13 +280,13 @@ const ToastView: React.FC<{ toast: BaseToastObject; anchor: ToastAnchor; stackOf
         pointerEvents: 'auto',
       }}
     >
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem', padding: 'var(--ai-padding-lg, 0.75rem 1rem)' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem', padding: 'var(--ai-padding-lg)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
               {item.title && <BaseToast.Title style={{ fontWeight: 'var(--ai-font-weight-semibold, 600)', fontSize: '0.9rem' }}>{item.title}</BaseToast.Title>}
               {item.sticky && !item.loading && (
-                <span style={{ fontSize: '0.6875rem', padding: 'var(--ai-padding-xs, 0.0625rem 0.375rem)', borderRadius: 'var(--ai-radius-sm, 0.25rem)', background: 'var(--ai-subtheme-error-bg)', color: 'var(--ai-subtheme-error-text)', fontWeight: 'var(--ai-font-weight-bold, 700)' }}>📌 Sticky</span>
+                <span style={{ fontSize: '0.6875rem', padding: 'var(--ai-padding-xs)', borderRadius: 'var(--ai-radius-sm)', background: 'var(--ai-subtheme-error-bg)', color: 'var(--ai-subtheme-error-text)', fontWeight: 'var(--ai-font-weight-bold, 700)' }}>📌 Sticky</span>
               )}
             </div>
             <BaseToast.Description render={<div />} style={{ fontSize: '0.875rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -310,7 +310,7 @@ const ToastView: React.FC<{ toast: BaseToastObject; anchor: ToastAnchor; stackOf
             aria-label={strings.dismissToast}
             onClick={() => actions.dismissToast(item.id, 'user')}
             className="ai-btn"
-            style={{ background: 'transparent', border: 'none', color: 'var(--ai-text-secondary, #6b7280)', cursor: 'pointer', fontSize: '1rem', padding: 'var(--ai-padding-xs, 0.125rem 0.375rem)', ['--ai-btn-bg' as string]: 'transparent' }}
+            style={{ background: 'transparent', border: 'none', color: 'var(--ai-text-secondary, #6b7280)', cursor: 'pointer', fontSize: '1rem', padding: 'var(--ai-padding-xs)', ['--ai-btn-bg' as string]: 'transparent' }}
           >
             ×
           </BaseToast.Close>
@@ -327,7 +327,7 @@ const ToastView: React.FC<{ toast: BaseToastObject; anchor: ToastAnchor; stackOf
                   act.onClick();
                   actions.dismissToast(item.id, 'action');
                 }}
-                style={{ padding: 'var(--ai-padding-xs, 0.25rem 0.625rem)', borderRadius: 'var(--ai-radius-sm, 0.25rem)', border: `thin solid ${outline.color}`, background: 'transparent', color: outline.color, fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)', cursor: 'pointer', ['--ai-btn-bg' as string]: 'transparent' }}
+                style={{ padding: 'var(--ai-padding-xs)', borderRadius: 'var(--ai-radius-sm)', border: `thin solid ${outline.color}`, background: 'transparent', color: outline.color, fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)', cursor: 'pointer', ['--ai-btn-bg' as string]: 'transparent' }}
               >
                 {act.label}
               </button>

@@ -221,7 +221,7 @@ export function computeCornerSquaring(
   side: PopoverSide,
   align: PopoverAlign,
   isOpen: boolean,
-  radius: string = 'var(--ai-radius-lg, 0.5rem)'
+  radius: string = 'var(--ai-radius-lg)'
 ): CornerSquaringResult {
   const popupCorners: Corner[] = align === 'stretch' ? STRETCH_POPUP_CORNERS[side] : [POPUP_CORNER[`${side}-${align}`]].filter((c): c is Corner => Boolean(c));
   const triggerCorners: Corner[] = align === 'stretch' ? STRETCH_TRIGGER_CORNERS[side] : [TRIGGER_CORNER[`${side}-${align}`]].filter((c): c is Corner => Boolean(c));

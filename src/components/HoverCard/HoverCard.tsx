@@ -86,8 +86,8 @@ export const HoverCard: React.FC<HoverCardProps> = ({
                 background: 'var(--ai-bg-surface, #ffffff)',
                 border: BORDER,
                 boxShadow: 'var(--ai-hovercard-shadow)',
-                borderRadius: 'var(--ai-radius-md, 0.375rem)',
-                padding: 'var(--ai-padding-lg, 0.75rem)',
+                borderRadius: 'var(--ai-radius-md)',
+                padding: 'var(--ai-padding-lg)',
                 maxWidth: '20rem',
                 outline: 'none',
                 // Not paint containment: it would clip the arrow (see

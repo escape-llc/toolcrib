@@ -122,7 +122,7 @@ const noUnscaledBoxshadow = {
             node,
             message:
               `boxShadow value '${value}' references neither var(--ai-shadow-sm|md|lg) nor a real, defined per-component Slice shadow variable -- nothing in the theme system can change this element's shadow. ` +
-              `Either wrap it as a global-scale fallback (var(--ai-shadow-<sm|md|lg>, ${value})) or add a shadowDepth field to this component's own *Slice.tsx, matching Popup/Toast/DropdownMenu's pattern.`,
+              `Either use the global scale directly (var(--ai-shadow-<sm|md|lg>)) or add a shadowDepth field to this component's own *Slice.tsx, matching Popup/Toast/DropdownMenu's pattern.`,
           });
         }
       },
@@ -149,7 +149,7 @@ const noUnscaledPillRadius = {
         if (match) {
           context.report({
             node,
-            message: `borderRadius: '${match[1]}' doesn't reference var(--ai-radius-xl) -- this element won't respond to the user's chosen cornerRadiusMode. Use: var(--ai-radius-xl, ${match[1]})`,
+            message: `borderRadius: '${match[1]}' doesn't reference var(--ai-radius-xl) -- this element won't respond to the user's chosen cornerRadiusMode. Use: var(--ai-radius-xl)`,
           });
         }
       },

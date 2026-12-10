@@ -47,6 +47,17 @@ interface Family {
   keys: string[];
   get: (mode: unknown) => Table;
   unit: string;
+  /**
+   * Emitted tokens that are a KIND, not an amount on the ladder (#1246): `--ai-radius-full` is
+   * always fully round, so it is exempt from the 'none gives zero', 'calc over the unit' and
+   * monotonic-ladder laws. Exempt by name, and pinned to `999rem` by its own test below.
+   */
+  kinds?: string[];
+}
+
+/** The ladder part of a family's output: the table minus its named kind tokens. */
+function ladderEntries(f: Family, step: string): [string, string][] {
+  return Object.entries(f.get(step)).filter(([k]) => !(f.kinds ?? []).includes(k));
 }
 
 const FAMILIES: Family[] = [
@@ -70,6 +81,7 @@ const FAMILIES: Family[] = [
     keys: ['sm', 'md', 'lg', 'xl'].map((k) => `--ai-radius-${k}`),
     get: (m) => getRadiusVariables(m as CornerRadiusMode),
     unit: 'radius',
+    kinds: ['--ai-radius-full'],
   },
   {
     name: 'shadow',
@@ -127,10 +139,16 @@ describe('ruling 3: output shape (keys) is unchanged', () => {
   for (const f of FAMILIES) {
     it(`${f.name}: every mode returns exactly the same key set`, () => {
       for (const step of [...f.steps, 'none']) {
-        expect(Object.keys(f.get(step)).sort(), `${f.name} ${step}`).toEqual([...f.keys].sort());
+        expect(Object.keys(f.get(step)).sort(), `${f.name} ${step}`).toEqual([...f.keys, ...(f.kinds ?? [])].sort());
       }
     });
   }
+
+  it('radius: --ai-radius-full is 999rem in every mode, including none (a kind, not a ladder amount, #1246)', () => {
+    for (const step of [...SIZE5_STEPS, 'none']) {
+      expect(getRadiusVariables(step as CornerRadiusMode)['--ai-radius-full'], step).toBe('999rem');
+    }
+  });
 
   it('getPaddingVariables / getMarginVariables / getShadowVariables default to md', () => {
     expect(getPaddingVariables()).toEqual(getPaddingVariables('md'));
@@ -142,7 +160,7 @@ describe('ruling 3: output shape (keys) is unchanged', () => {
 describe("ruling 3: 'none' is zero", () => {
   it('padding, margin and radius none -> every value is 0 (a two-value padding may be "0 0")', () => {
     for (const f of FAMILIES.filter((x) => x.name !== 'shadow')) {
-      for (const [k, v] of Object.entries(f.get('none'))) {
+      for (const [k, v] of ladderEntries(f, 'none')) {
         expect(v, `${f.name} ${k}`).toMatch(/^0( 0)?$/);
       }
     }
@@ -157,7 +175,7 @@ describe('ruling 3: values are calc() over the scale variables, never rem litera
   for (const f of FAMILIES) {
     it(`${f.name}: every non-none value references the ${f.unit} unit, --ai-scale and a step, with no rem literal`, () => {
       for (const step of f.steps) {
-        for (const [k, v] of Object.entries(f.get(step))) {
+        for (const [k, v] of ladderEntries(f, step)) {
           expect(v, `${f.name} ${step} ${k}`).toContain(`var(--ai-unit-${f.unit})`);
           expect(v, `${f.name} ${step} ${k}`).toContain('var(--ai-scale)');
           expect(v, `${f.name} ${step} ${k}`).toContain(`var(--ai-scale-${step})`);
@@ -171,7 +189,7 @@ describe('ruling 3: values are calc() over the scale variables, never rem litera
     for (const f of FAMILIES) {
       for (const step of f.steps) {
         const others = SIZE5_STEPS.filter((s) => s !== step);
-        for (const [k, v] of Object.entries(f.get(step))) {
+        for (const [k, v] of ladderEntries(f, step)) {
           for (const o of others) {
             expect(v, `${f.name} ${step} ${k}`).not.toContain(`var(--ai-scale-${o})`);
           }
@@ -183,7 +201,7 @@ describe('ruling 3: values are calc() over the scale variables, never rem litera
   it('every length evaluates to a finite positive number once the scale variables are bound (nothing unresolved)', () => {
     for (const f of FAMILIES) {
       for (const step of f.steps) {
-        for (const [k, v] of Object.entries(f.get(step))) {
+        for (const [k, v] of ladderEntries(f, step)) {
           const ls = lengths(v, 1);
           expect(ls.length, `${f.name} ${step} ${k} has a length`).toBeGreaterThan(0);
           for (const n of ls) {
@@ -383,14 +401,24 @@ describe('ruling 3: zero rem literals remain in the five files (Law 8 scope exte
   const dir = path.resolve(__dirname, '..', 'theme');
   const FILES = ['padding.ts', 'margin.ts', 'radius.ts', 'shadow.ts', 'controlSize.ts'];
   const REM = /(?<![\w.-])\d*\.?\d+\s*rem\b/;
+  /** The one exempt literal: the named full-round radius constant (#1246). */
+  const FULL_CONSTANT = /^\s*const RADIUS_FULL = '999rem';\s*$/;
 
   for (const file of FILES) {
-    it(`${file} has no literal rem outside comments`, () => {
+    it(`${file} has no literal rem outside comments${file === 'radius.ts' ? ' (but the one named RADIUS_FULL constant, #1246)' : ''}`, () => {
       const code = stripComments(fs.readFileSync(path.join(dir, file), 'utf8'));
-      const hit = code.split('\n').find((l) => REM.test(l));
+      const lines = code.split('\n');
+      const hit = lines.filter((l) => !(file === 'radius.ts' && FULL_CONSTANT.test(l))).find((l) => REM.test(l));
       expect(hit, `${file}: ${hit}`).toBeUndefined();
     });
   }
+
+  it('radius.ts holds exactly one named full-round constant, and nothing else is exempted', () => {
+    const code = stripComments(fs.readFileSync(path.join(dir, 'radius.ts'), 'utf8'));
+    expect(code.split('\n').filter((l) => FULL_CONSTANT.test(l))).toHaveLength(1);
+    expect(FULL_CONSTANT.test("const OTHER = '999rem';")).toBe(false);
+    expect(FULL_CONSTANT.test("const RADIUS_FULL = '1rem';")).toBe(false);
+  });
 
   it('the scan itself can fail (self-test of the pattern and comment stripper)', () => {
     expect(REM.test("'--ai-padding-md': '0.375rem 0.75rem'")).toBe(true);
