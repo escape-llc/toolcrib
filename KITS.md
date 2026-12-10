@@ -4,7 +4,7 @@ A kit is a lower-level internal pattern that new work reuses instead of re-imple
 
 - One row per kit. The slug is stable: it never changes and is never reused.
 - A retired kit keeps its row, marked retired, with a pointer to its replacement.
-- Implementation cells are `file:` references, so a moved or renamed symbol fails the design-reference check.
+- Implementation cells are file references with a symbol, so a moved or renamed symbol fails the design-reference check.
 - The Owner cell names the design document that holds the kit's subsystem, by number. A design document's Kits section references kits by slug and never restates them.
 
 | Slug | Purpose | Reach for it when | Implementation | Owner |
