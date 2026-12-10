@@ -84,8 +84,9 @@ const VALID_PARAMS = {
   cornerRadiusMode: 'md',
   shadowMode: 'md',
   isDarkMode: false,
+  surfaceContrast: 'md',
 } as Record<string, unknown>;
-const ENUM_KEYS = ['harmonyMode', 'paddingMode', 'marginMode', 'cornerRadiusMode', 'shadowMode'];
+const ENUM_KEYS = ['harmonyMode', 'paddingMode', 'marginMode', 'cornerRadiusMode', 'shadowMode', 'surfaceContrast'];
 
 async function throughFile(snapshot: ThemeSnapshot): Promise<ThemeSnapshot> {
   let blob: Blob | undefined;
@@ -282,6 +283,7 @@ const paramGens = {
   cornerRadiusMode: fc.constantFrom(...radius),
   shadowMode: fc.constantFrom(...shadow),
   isDarkMode: fc.boolean(),
+  surfaceContrast: fc.constantFrom('sm' as const, 'md' as const, 'lg' as const),
 };
 function likeDefault(d: unknown): fc.Arbitrary<unknown> {
   if (typeof d === 'boolean') return fc.boolean();

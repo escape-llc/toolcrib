@@ -4,6 +4,7 @@ import type { PaddingMode } from '../theme/padding';
 import type { MarginMode } from '../theme/margin';
 import type { CornerRadiusMode } from '../theme/radius';
 import type { ShadowMode } from '../theme/shadow';
+import type { Size3 } from '../theme/scale';
 import type { EventKey } from '../eventBus/eventBus';
 import { isThemeSnapshotLike } from '../theme/themePersistence';
 import { globalThemeSliceRegistry } from '../theme/slice';
@@ -38,6 +39,7 @@ const PADDING: Record<PaddingMode, true> = { none: true, xs: true, sm: true, md:
 const MARGIN: Record<MarginMode, true> = { none: true, xs: true, sm: true, md: true, lg: true, xl: true };
 const RADIUS: Record<CornerRadiusMode, true> = { none: true, xs: true, sm: true, md: true, lg: true, xl: true };
 const SHADOW: Record<ShadowMode, true> = { none: true, sm: true, md: true, lg: true };
+const SURFACE_CONTRAST: Record<Size3, true> = { sm: true, md: true, lg: true };
 // Every AIEventMap key, tsc-checked in both directions.
 const EVENTS: Record<EventKey, true> = {
   'theme:changed': true, 'element:resized': true, 'element:intersected': true, 'element:mutated': true, 'viewport:resized': true,
@@ -74,6 +76,8 @@ expectTypeOf<keyof typeof EVENTS>().toEqualTypeOf<EventKey>();
 // ThemeParameters.harmonyMode (the Theme Editor's and snapshot's carrier)
 // accepts exactly the union.
 expectTypeOf<NonNullable<ThemeParameters['harmonyMode']>>().toEqualTypeOf<HarmonyMode>();
+// ThemeParameters.surfaceContrast is a size step, Size3 (#1253).
+expectTypeOf<NonNullable<ThemeParameters['surfaceContrast']>>().toEqualTypeOf<Size3>();
 
 const snapshotWith = (parameters: Record<string, unknown>) => ({ schemaVersion: 1, parameters });
 
@@ -85,6 +89,7 @@ describe('T46: runtime lists mirroring a union equal it (type-checked)', () => {
       ['marginMode', MARGIN],
       ['cornerRadiusMode', RADIUS],
       ['shadowMode', SHADOW],
+      ['surfaceContrast', SURFACE_CONTRAST],
     ];
     for (const [field, list] of cases) {
       for (const member of Object.keys(list)) {

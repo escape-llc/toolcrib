@@ -114,7 +114,7 @@ function inputs(hostile: string[]): Array<{ label: string; run: () => ReturnType
   param('baseColor.h', () => ({ h: next(), s: 50, v: 50 }));
   param('baseColor.s', () => ({ h: 200, s: next(), v: 50 }));
   param('baseColor.v', () => ({ h: 200, s: 50, v: next() }));
-  for (const f of ['harmonyMode', 'hueSpread', 'darkenLightenFactor', 'saturationFactor', 'isDarkMode', 'shadowMode']) {
+  for (const f of ['harmonyMode', 'hueSpread', 'darkenLightenFactor', 'saturationFactor', 'isDarkMode', 'shadowMode', 'surfaceContrast']) {
     param(f, next);
   }
   for (const f of ['paddingMode', 'marginMode', 'cornerRadiusMode']) {
