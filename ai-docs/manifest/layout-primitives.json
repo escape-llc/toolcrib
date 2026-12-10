@@ -251,7 +251,7 @@
       },
       "constraints": "`as` is `'p'` or `'span'` only. Sets no margin; space paragraphs with `<VStack gap>`. Headings, labels and links have their own components",
       "category": "Layout Primitives",
-      "antiPatternAvoid": "A raw `<p style={{ fontSize: '0.8125rem', color: 'var(--ai-text-secondary)' }}>` or a styled `<span>` for secondary text",
+      "antiPatternAvoid": "A raw `<p style={{ fontSize: '0.8125rem', color: 'var(--ai-color-text-muted)' }}>` or a styled `<span>` for secondary text",
       "antiPatternInstead": "`<Text size=\"sm\" tone=\"secondary\">`, or `<Text as=\"span\" ...>` inline",
       "antiPatternDetect": "Grep for `<p style=` and `<span style=` carrying `fontSize` or a `color`; read each match",
       "description": "Themed paragraph or inline text: size, tone, weight and status color from theme tokens, never literal styles"

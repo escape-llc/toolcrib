@@ -60,7 +60,7 @@ places, because both ultimately read from the same
 `<Modal>`, `<Popup>`, and `<Drawer>` all render their content through a
 React portal to `document.body` — they are not physical DOM descendants of
 wherever they're written in JSX. CSS custom properties only cascade
-through the *real* DOM tree, so a `--ai-subtheme` variable set via inline
+through the *real* DOM tree, so a `--ai-color-error` variable set via inline
 `style` on a wrapping `<div>` would never reach content rendered inside one
 of those portals. React Context, by contrast, follows the *component*
 tree regardless of where a portal physically mounts its DOM — so

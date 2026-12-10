@@ -21,7 +21,7 @@ If the codebase (or the person driving the session) already thinks in Tailwind's
 
 > **Import from `#toolcrib` freely; the barrel tree-shakes.** A bundler drops every component, hook and utility you don't use, so there is no need to deep-import individual files to keep bundles small. That holds because toolcrib's own source has no module-scope side effects (nothing runs at import time: no observers, listeners, registrations or DOM writes). If you add files under `./toolcrib/`, keep it that way: do work inside a function or hook (construct shared singletons lazily, on first use), and mark a pure module-scope call such as `createContext(...)` or `new Foo()` with `/* @__PURE__ */`.
 
-> **All units are `rem`** (derived from `--ai-master-font-size` in `px`). Never hardcode `px` values.
+> **All units are `rem`** (derived from `--ai-font-size-base` in `px`). Never hardcode `px` values.
 
 > **React version.** toolcrib supports **React 18.3+ and React 19.x** — whichever major this project is already scaffolded with (or gets scaffolded with) is fine as-is. Don't add a step to pin, downgrade, or upgrade React to some assumed "correct" version for toolcrib's sake; there isn't one. `toolcrib init`/`apply` only ever flags a real mismatch (e.g. React 16 or 17) as a dependency conflict requiring a decision — React 18 and 19 both resolve as compatible automatically. (Kept in sync with `PEER_DEPENDENCY_RANGE_OVERRIDES` in `scripts/build-release.js` — see that file if this ever needs to widen further, e.g. for a future React 20.)
 
@@ -99,7 +99,7 @@ Router/auth/analytics above (§1) work through a library-agnostic adapter, so to
    A control's own `aria-describedby` is merged, not replaced: the ids you pass come first, then the `<FormField helperText>` (announced while it shows), then the field's error message while it is invalid.
 5. **HSV Colour Space Only.** No RGB. All colours derive from CSS variables injected at `:root`.
 6. **`layout="auto"` for Flex Filling.** Set `layout="auto"` on `<Card>` (and `<Card.Content>`) to enable flex-fill behaviour inside Splitters and other flex containers. This also activates automatic corner-squaring.
-7. **NO `style`/`className` on Toolcrib Components — no exceptions. Stay in theme as hard as possible.** Toolcrib components are auto-themed: every visual decision they make comes from the theme, enforced by the type system, not just convention. When you need a different look, escalate in this order and stop at the first step that works: **(1)** the component's own props (`variant`, `size`, `subtheme`, `appearance`, ...); **(2)** `overrides`, on components that have a theme slice, for per-instance theme values (§10) — a component without one, like `<Block>`, exposes its theme choices as its own props, which is step 1; **(3)** a style domain — `<StyleDomainProvider subtheme="...">` to theme a whole subtree at once (§10); **(4)** composing themed primitives — `<Block>` for a themed surface (`background`/`padding`/`radius`/`border`/`subtheme`), `<Text>` for paragraph and inline text (`size`/`tone`/`weight`/`subtheme`, `as="p"|"span"`), `<VStack>`/`<HStack>`/`<Grid>` for layout and spacing; **(5)** changing the theme itself (a `ThemeProvider` parameter or theme-slice value), so the change applies consistently everywhere instead of in one spot. **(6) Only then** go off the board: a raw `<div>`/`<span>` with `style` — and even then, **its values come from the theme's CSS variables** (`var(--ai-bg-container)`, `var(--ai-padding-md)`, `var(--ai-radius-sm)`, `var(--ai-text-secondary)`, `rem` units), never literal hex colors or pixel values, with a short comment saying why steps 1–5 didn't cover it. A custom component that makes its own tunable visual choices (size, radius, tone) puts them in an app slice read through `useSliceOverrides` (see App-specific slices), not literals or private CSS variables.
+7. **NO `style`/`className` on Toolcrib Components — no exceptions. Stay in theme as hard as possible.** Toolcrib components are auto-themed: every visual decision they make comes from the theme, enforced by the type system, not just convention. When you need a different look, escalate in this order and stop at the first step that works: **(1)** the component's own props (`variant`, `size`, `subtheme`, `appearance`, ...); **(2)** `overrides`, on components that have a theme slice, for per-instance theme values (§10) — a component without one, like `<Block>`, exposes its theme choices as its own props, which is step 1; **(3)** a style domain — `<StyleDomainProvider subtheme="...">` to theme a whole subtree at once (§10); **(4)** composing themed primitives — `<Block>` for a themed surface (`background`/`padding`/`radius`/`border`/`subtheme`), `<Text>` for paragraph and inline text (`size`/`tone`/`weight`/`subtheme`, `as="p"|"span"`), `<VStack>`/`<HStack>`/`<Grid>` for layout and spacing; **(5)** changing the theme itself (a `ThemeProvider` parameter or theme-slice value), so the change applies consistently everywhere instead of in one spot. **(6) Only then** go off the board: a raw `<div>`/`<span>` with `style` — and even then, **its values come from the theme's CSS variables** (`var(--ai-color-surface-container)`, `var(--ai-padding-md)`, `var(--ai-radius-sm)`, `var(--ai-color-text-muted)`, `rem` units), never literal hex colors or pixel values, with a short comment saying why steps 1–5 didn't cover it. A custom component that makes its own tunable visual choices (size, radius, tone) puts them in an app slice read through `useSliceOverrides` (see App-specific slices), not literals or private CSS variables.
 8. **Responsive Breakpoints — a fixed `sm`/`md`/`lg`/`xl` scale, global per theme setting, not per-instance classes.** `paddingMode`/`marginMode`/`cornerRadiusMode` on `<ThemeProvider initialParameters={{...}}>` each accept a `{ base, sm?, md?, lg?, xl? }` object in place of a plain mode string — `base` is the unconditional value (also what SSR/first paint uses), and each breakpoint key generates its own `@media (min-width: ...)` block:
    ```tsx
    <ThemeProvider initialParameters={{ paddingMode: { base: 'sm', md: 'md', lg: 'lg' } }}>
@@ -121,8 +121,8 @@ Router/auth/analytics above (§1) work through a library-agnostic adapter, so to
 | Manually wire `<ThemeProvider>` + `<ToastProvider>` + `<ToastContainer>` at the app root | Use `<ToolcribProvider>` — composes all three in the correct order, so there's no separate `<ToastContainer>` to forget (see §1) |
 | Manually manage overlay open/close with `useState`, create custom popup/modal/drawer components, or use `position: fixed` with manual z-index | Let `<Modal>`, `<Drawer>`, `<Popup>` manage state internally (or use `aiBus.openModal(id)`) — they portal correctly, handle focus traps/backdrop/light dismiss, and already use the `Z_INDEX` scale |
 | Hardcode `z-index` values | Use the `Z_INDEX` scale: `import { Z_INDEX } from '#toolcrib'` |
-| Use `px` units for spacing, borders, radii | Use `rem` values. Only `--ai-master-font-size` is in `px` |
-| Hardcode colour values (hex, rgb) | Use CSS variables: `var(--ai-color-primary)`, `var(--ai-subtheme-error)` |
+| Use `px` units for spacing, borders, radii | Use `rem` values. Only `--ai-font-size-base` is in `px` |
+| Hardcode colour values (hex, rgb) | Use CSS variables: `var(--ai-color-primary)`, `var(--ai-color-error)` |
 | Prop-drill callbacks through component trees | Use `aiBus.emit()` / `useAIEvent()` for cross-tree communication |
 | Pass `style={{...}}` or `className="..."` to a toolcrib component | Use that component's `overrides` prop (§10) if it has theme-controlled axes; if what you need genuinely isn't one of them, a plain `<div>` is still fine — `<Block>` is the same escape hatch with theme-aware background/padding/radius/border defaults |
 | Open an `<AlertDialog>`/`<Modal>` for a non-blocking message, or hand-roll a tinted `<div>` with an emoji and no `role` | Use `<Alert>` for a message that belongs next to its content (role `alert`/`status` announces it); `<AlertDialog>` only when the user must decide before continuing |
@@ -151,7 +151,7 @@ Router/auth/analytics above (§1) work through a library-agnostic adapter, so to
 | Hand-roll a spinning-border `<div>` for indeterminate loading | Use `<Spinner>` — already animates off the shared keyframes, not a one-off duration |
 | When computing a pixel-exact `split` via `splitter:split_changed` (e.g. "collapse this panel to exactly its own header's height"), measuring an inner child's content box instead of the actual outermost element whose full rendered box (padding/border included) needs to fit | Measure the real outer element (e.g. a `Card.Header`, not the `<Toolbar>` inside it) with `getBoundingClientRect()`, and add half of `SPLITTER_HANDLE_SIZE_REM` (in px) before converting the target height to a percentage — both omissions clip the panel identically regardless of viewport size, confirmed directly via real Playwright measurement, not assumed |
 | Hand-roll a multi-step wizard with `useState` for the active step and manual "can I advance" checks | Use `<Stepper>` — built on the same Base UI Tabs primitive as `<TabStrip>`, and blocks forward navigation past a step automatically once you set that step's `formId` |
-| A raw `<p style={{ fontSize: '0.8125rem', color: 'var(--ai-text-secondary)' }}>` or a styled `<span>` for secondary text | `<Text size="sm" tone="secondary">`, or `<Text as="span" ...>` inline |
+| A raw `<p style={{ fontSize: '0.8125rem', color: 'var(--ai-color-text-muted)' }}>` or a styled `<span>` for secondary text | `<Text size="sm" tone="secondary">`, or `<Text as="span" ...>` inline |
 | Hand-roll a segmented time input (separate hour/minute/second `<input>`s with manual tab-order and validation) | Use `<TimeField>` with an `@internationalized/date` `Time` value — individually keyboard-editable segments come for free |
 | Hand-roll a nested list's expand/collapse with `useState` per node, or a custom keydown handler for arrow-key navigation | Use `<Tree>` — full WAI-ARIA Treeview keyboard nav (arrows, Home/End, type-ahead) and `aria-expanded`/`aria-level`/`aria-selected` come for free |
 | Build a bespoke fullscreen image lightbox, independent of `<Modal>` | Use `<Viewer>` — composes `<ViewerContent>` inside `<Modal>` automatically; nested inside another `<Modal>`, Escape closes only the `<Viewer>`, not the parent |
@@ -402,20 +402,20 @@ All colours are controlled by CSS variables injected at `:root` by `<ThemeProvid
 ### Palette Variables
 - `--ai-color-base` — The base HSV colour
 - `--ai-color-primary`, `--ai-color-secondary`, `--ai-color-accent` — Harmony-derived
-- `--ai-bg-primary`, `--ai-bg-surface`, `--ai-bg-container` — Background surfaces
-- `--ai-text-primary`, `--ai-text-secondary` — Text colours
-- `--ai-surface-0` (page) to `--ai-surface-3` — Surface level backgrounds, darker with depth in light mode and lighter in dark mode. Each has `-text` and `-text-muted` variants, readable (4.5:1) on that level. The `surfaceContrast` theme parameter (`sm`, `md`, `lg`; default `md`) sets how far apart the levels are. No toolcrib component paints with them yet.
-- `--ai-border`, `--ai-focus-ring` — Borders and focus indicators
+- `--ai-color-bg`, `--ai-color-surface`, `--ai-color-surface-container` — Background surfaces
+- `--ai-color-text`, `--ai-color-text-muted` — Text colours
+- `--ai-color-surface-0` (page) to `--ai-color-surface-3` — Surface level backgrounds, darker with depth in light mode and lighter in dark mode. Each has an `--ai-color-on-surface-N` text and an `--ai-color-on-surface-N-muted` variant, readable (4.5:1) on that level. The `surfaceContrast` theme parameter (`sm`, `md`, `lg`; default `md`) sets how far apart the levels are. No toolcrib component paints with them yet.
+- `--ai-color-border`, `--ai-color-focus-ring` — Borders and focus indicators
 
 ### Subtheme Variables
-- `--ai-subtheme-error`, `--ai-subtheme-success`, `--ai-subtheme-warning`, `--ai-subtheme-info`
-- Each has `-bg`, `-border`, `-text` variants
+- `--ai-color-error`, `--ai-color-success`, `--ai-color-warning`, `--ai-color-info`
+- Each has `-bg`, `-border`, `-text` variants, and `--ai-color-on-{s}` (e.g. `--ai-color-on-error`) is the text colour for content filled on the subtheme's own colour
 
 ### Spacing & Shape Variables
 - `--ai-padding-*`, `--ai-margin-*`, `--ai-radius-*`, `--ai-shadow-*`
-- `--ai-transition-normal`, `--ai-transition-duration-normal`, `--ai-transition-easing`
+- `--ai-transition-normal`, `--ai-duration-normal`, `--ai-easing`
 
-The full list (96 variables and counting) lives in `component-manifest.json`'s `themeSystem.cssVariables` — consult it rather than guessing a name.
+The full list lives in `component-manifest.json`'s `themeSystem.cssVariables` — consult it rather than guessing a name.
 
 ---
 
@@ -462,7 +462,7 @@ export const PrioritySlice: ThemeSlice<{ hue: number }> = {
   fieldVars: { hue: ['--app-priority-bg', '--app-priority-text'] },
   getCSSVariables: (state, ctx) => {
     // No theme to derive from (outside <ThemeProvider>): fall back to the kit's own colors.
-    if (!ctx) return { '--app-priority-bg': 'var(--ai-color-primary)', '--app-priority-text': 'var(--ai-color-primary-text)' };
+    if (!ctx) return { '--app-priority-bg': 'var(--ai-color-primary)', '--app-priority-text': 'var(--ai-color-on-primary)' };
     const group = generateMonochromaticSubTheme(state.hue, ctx.palette.base, ctx.palette.bgSurface, ctx.isDarkMode);
     return {
       '--app-priority-bg': hsvToCSS(group.main),

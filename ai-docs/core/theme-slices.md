@@ -41,7 +41,7 @@ export const PrioritySlice: ThemeSlice<{ hue: number }> = {
   fieldVars: { hue: ['--app-priority-bg', '--app-priority-text'] },
   getCSSVariables: (state, ctx) => {
     // No theme to derive from (outside <ThemeProvider>): fall back to the kit's own colors.
-    if (!ctx) return { '--app-priority-bg': 'var(--ai-color-primary)', '--app-priority-text': 'var(--ai-color-primary-text)' };
+    if (!ctx) return { '--app-priority-bg': 'var(--ai-color-primary)', '--app-priority-text': 'var(--ai-color-on-primary)' };
     const group = generateMonochromaticSubTheme(state.hue, ctx.palette.base, ctx.palette.bgSurface, ctx.isDarkMode);
     return {
       '--app-priority-bg': hsvToCSS(group.main),
