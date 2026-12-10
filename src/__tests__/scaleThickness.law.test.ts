@@ -211,8 +211,8 @@ describe('scope kept: the slice-variable fallbacks and other sites are untouched
   it('Toast.tsx keeps `var(--ai-toast-accent-width, 0.3125rem)`', () => {
     expect(read('components/Toast/Toast.tsx')).toContain('var(--ai-toast-accent-width, 0.3125rem)');
   });
-  it('the interactionStyles radius fallback keeps its literal', () => {
-    expect(read('theme/interactionStyles.ts')).toContain('border-radius: var(--ai-radius-sm, 0.125rem);');
+  it('the interactionStyles radius read is the bare token, no literal fallback (#1246)', () => {
+    expect(read('theme/interactionStyles.ts')).toContain('border-radius: var(--ai-radius-sm);');
   });
   it('the focus-ring colour variable is still the ring colour (only the width and offset moved)', () => {
     expect(read('theme/interactionStyles.ts')).toContain('var(--ai-focus-ring, #3b82f6)');

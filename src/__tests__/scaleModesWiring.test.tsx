@@ -236,7 +236,10 @@ describe('SSR output (ruling 8, LAWS.md T33)', () => {
       const css = computeServerThemeCSS({ paddingMode: step, marginMode: step, cornerRadiusMode: step, shadowMode: step === 'xs' || step === 'xl' ? 'md' : step } as never).rootVariablesCSS;
       const lines = css.split('\n');
       for (const line of lines.slice(1, -1)) expect(line, step).toMatch(/^ {2}--[\w-]+: [^;{}<>]*;$/);
-      for (const line of lines.filter((l) => /--ai-(padding|margin|radius|shadow)-/.test(l))) {
+      // --ai-radius-full is a kind (always fully round), exempt by name from the no-literal check (#1246)
+      const full = lines.filter((l) => /--ai-radius-full:/.test(l));
+      expect(full, step).toEqual(['  --ai-radius-full: 999rem;']);
+      for (const line of lines.filter((l) => /--ai-(padding|margin|radius|shadow)-/.test(l) && !/--ai-radius-full:/.test(l))) {
         expect(line, `${step}: ${line}`).not.toMatch(/\d\s*rem\b/);
       }
     }

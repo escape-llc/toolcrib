@@ -31,10 +31,10 @@ describe('the interaction stylesheet writes the focus ring from thickness md', (
     expect(c).not.toMatch(/--ai-focus-ring-(width|offset)/);
     expect(c).not.toMatch(/outline[^;\n]*0\.125rem/);
   });
-  it('the radius fallback is the only 0.125rem left in the sheet', () => {
+  it('no 0.125rem is left in the sheet (the radius read is the bare token, #1246)', () => {
     const c = css();
-    expect(c.match(/0\.125rem/g)).toHaveLength(1);
-    expect(c).toContain('border-radius: var(--ai-radius-sm, 0.125rem);');
+    expect(c.match(/0\.125rem/g)).toBeNull();
+    expect(c).toContain('border-radius: var(--ai-radius-sm);');
   });
   it('the ring follows --ai-scale (the expression multiplies by it)', () => {
     expect(css()).toContain('var(--ai-scale)');

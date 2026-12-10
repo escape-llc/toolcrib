@@ -19,7 +19,7 @@
  * Law C (new): every `0.0625rem` literal in a non-test .ts/.tsx under src/components, comments
  * stripped, template literals and `${}` holes survived, is on an exact-count allowlist (arbiter
  * ruling): a literal is converted to the CSS keyword `thin` iff it is a border or outline width;
- * the 26 others (padding, shadows, rings, gradient stops, calc offsets, an element's width) are
+ * the 15 others (padding, shadows, rings, gradient stops, calc offsets, an element's width) are
  * `non-border-length` entries, plus KbdSlice `flat` as kind-depth. They leave the list under #1229.
  *
  * Oracles: the issue's registers and rulings (#1221 body plus "Amendments after step 0b");
@@ -106,10 +106,10 @@ const REM_ALLOWLIST: AllowEntry[] = [
   a('theme/animation.tsx', '1rem', 1, 'global-token', `${GLOBAL}: hover shadow`),
   a('theme/animationKeyframes.ts', '1.5rem', 1, 'global-token', `${GLOBAL}: glow`),
   a('theme/animationKeyframes.ts', '0.25rem', 1, 'global-token', `${GLOBAL}: glow`),
-  a('theme/connectedPopoverStyles.ts', '0.5rem', 1, 'global-token', `${GLOBAL}: radius fallback`),
+  // #1246: the connectedPopoverStyles and interactionStyles radius-fallback entries are deleted; those reads are bare tokens.
   // #1232: harmonies.ts no longer holds the focus ring width and offset; the ring is a thickness calc.
-  a('theme/interactionStyles.ts', '0.125rem', 1, 'global-token', `${GLOBAL}: radius fallback`),
   a('theme/interactionStyles.ts', '0.0625rem', 2, 'global-token', `${GLOBAL}: padding and offset`),
+  a('theme/radius.ts', '999rem', 1, 'global-token', 'full-round radius constant'),
   a('theme/viewport.ts', '0rem', 4, 'global-token', `${GLOBAL}: four viewport insets`),
 ];
 
@@ -381,9 +381,17 @@ describe('Law B on the real source: no new literal rem in a slice or a theme fil
     expect(actual['components/TabStrip/TabSlice.tsx']?.['0.125rem']).toBeUndefined();
     expect(REM_ALLOWLIST.some((e) => e.file === 'components/TabStrip/TabSlice.tsx' && e.literal === '0.125rem')).toBe(false);
   });
-  it('the interactionStyles entry is reduced to exactly 1 (the radius fallback), not deleted', () => {
-    expect(actual['theme/interactionStyles.ts']['0.125rem']).toBe(1);
-    expect(REM_ALLOWLIST.find((e) => e.file === 'theme/interactionStyles.ts' && e.literal === '0.125rem')).toMatchObject({ count: 1, category: 'global-token' });
+  // #1246: the radius reads are bare tokens, so the two radius-fallback entries are deleted; the
+  // only radius literal left is the one named full-round constant.
+  it('the interactionStyles and connectedPopoverStyles radius fallbacks are gone (no 0.125rem / 0.5rem, no entry)', () => {
+    expect(actual['theme/interactionStyles.ts']?.['0.125rem']).toBeUndefined();
+    expect(actual['theme/connectedPopoverStyles.ts']).toBeUndefined();
+    expect(REM_ALLOWLIST.some((e) => e.file === 'theme/connectedPopoverStyles.ts')).toBe(false);
+    expect(REM_ALLOWLIST.some((e) => e.file === 'theme/interactionStyles.ts' && e.literal === '0.125rem')).toBe(false);
+  });
+  it('radius.ts holds exactly one rem literal, the full-round constant 999rem, allowlisted at count 1', () => {
+    expect(actual['theme/radius.ts']).toEqual({ '999rem': 1 });
+    expect(REM_ALLOWLIST.find((e) => e.file === 'theme/radius.ts')).toMatchObject({ literal: '999rem', count: 1, category: 'global-token', reason: 'full-round radius constant' });
   });
   it('no kind-depth entry remains in the Law B allowlist', () => {
     expect(REM_ALLOWLIST.filter((e) => e.category === 'kind-depth')).toEqual([]);
@@ -547,22 +555,16 @@ const nb = (file: string, count: number, reason: string): LawCEntry => ({ file, 
  */
 const LAW_C_ALLOWLIST: LawCEntry[] = [
   nb('components/Badge/Badge.tsx', 1, 'padding'),
-  nb('components/Card/Card.tsx', 1, 'shadow spread'),
-  nb('components/Carousel/Carousel.tsx', 3, 'shadow'),
   nb('components/Chart/ChartLegend.tsx', 1, 'borderRadius: a radius, not a border width'),
   nb('components/Chart/ChartTooltip.tsx', 1, 'padding'),
   nb('components/DatePicker/calendarFormBinding.ts', 1, 'ring (box-shadow)'),
   nb('components/DropdownMenu/menuParts.tsx', 1, 'divider height'),
-  nb('components/Filmstrip/Filmstrip.tsx', 2, 'shadow'),
   nb('components/Form/Combobox.tsx', 1, 'ring (box-shadow)'),
-  nb('components/Form/FormComponents.tsx', 1, 'shadow'),
-  nb('components/Form/sliderStyles.ts', 4, 'gradient stops, calc, shadow'),
+  nb('components/Form/sliderStyles.ts', 3, 'gradient stops, calc, shadow'),
   nb('components/Kbd/Kbd.tsx', 1, 'padding (its borderWidth converts to thin)'),
   nb('components/Listbox/Listbox.tsx', 1, 'ring (box-shadow)'),
   nb('components/shared/ChoiceSeparator.tsx', 1, 'element width, not a border width'),
-  nb('components/Toast/Toast.tsx', 1, 'padding fallback'),
   nb('components/ToggleGroup/ToggleGroup.tsx', 1, 'inner-radius calc offset; thin is invalid inside calc()'),
-  nb('components/Viewer/ViewerContent.tsx', 2, 'shadow'),
   nb('components/VuMeter/VuMeter.tsx', 2, 'calc offsets'),
 ];
 
@@ -611,20 +613,20 @@ describe('Law C on the real source: every 0.0625rem under src/components is allo
     expect(rels.some((f) => !f.startsWith('components/'))).toBe(false);
   });
 
-  it('the allowlist is well formed: 18 non-border-length entries, no kind-depth entry (Kbd `flat` is `thin`), 26 literals in all', () => {
-    expect(LAW_C_ALLOWLIST.filter((e) => e.category === 'non-border-length')).toHaveLength(18);
+  it('the allowlist is well formed: 12 non-border-length entries, no kind-depth entry (Kbd `flat` is `thin`), 15 literals in all', () => {
+    expect(LAW_C_ALLOWLIST.filter((e) => e.category === 'non-border-length')).toHaveLength(12);
     expect(LAW_C_ALLOWLIST.filter((e) => e.category === 'kind-depth')).toEqual([]);
     expect(LAW_C_ALLOWLIST.some((e) => e.file === 'components/Kbd/KbdSlice.tsx')).toBe(false);
-    expect(LAW_C_ALLOWLIST.reduce((n, e) => n + e.count, 0)).toBe(26);
+    expect(LAW_C_ALLOWLIST.reduce((n, e) => n + e.count, 0)).toBe(15);
   });
 
   it('holds: every 0.0625rem is allowlisted at its exact count, nothing stale', () => {
     expect(checkLawC(actual, LAW_C_ALLOWLIST)).toEqual([]);
   });
 
-  it('the total across components is exactly the allowlisted 26 (no border or outline width is left as a literal)', () => {
+  it('the total across components is exactly the allowlisted 15 (no border or outline width is left as a literal)', () => {
     const total = Object.values(actual).reduce((n, c) => n + hairlineCount(c), 0);
-    expect(total).toBe(26);
+    expect(total).toBe(15);
   });
 
   it('the files that hold only border widths hold none: they were converted to thin, not allowlisted', () => {

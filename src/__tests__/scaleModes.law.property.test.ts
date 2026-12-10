@@ -23,12 +23,16 @@ import { evalValue } from './testUtils/cssCalc';
 const PARAMS = { seed: 20261208, numRuns: 200 };
 
 type Get = (m: unknown) => Record<string, string>;
-const FAMILIES: Array<{ name: string; steps: readonly string[]; get: Get; unit: string }> = [
+// `kinds`: emitted tokens that are a kind, not a ladder amount (#1246). `--ai-radius-full` is always
+// fully round, so it is exempt by name from the linearity and step-ratio laws below.
+const FAMILIES: Array<{ name: string; steps: readonly string[]; get: Get; unit: string; kinds?: string[] }> = [
   { name: 'padding', steps: SIZE5_STEPS, get: (m) => getPaddingVariables(m as PaddingMode), unit: 'space' },
   { name: 'margin', steps: SIZE5_STEPS, get: (m) => getMarginVariables(m as MarginMode), unit: 'space' },
-  { name: 'radius', steps: SIZE5_STEPS, get: (m) => getRadiusVariables(m as CornerRadiusMode), unit: 'radius' },
+  { name: 'radius', steps: SIZE5_STEPS, get: (m) => getRadiusVariables(m as CornerRadiusMode), unit: 'radius', kinds: ['--ai-radius-full'] },
   { name: 'shadow', steps: SIZE3_STEPS, get: (m) => getShadowVariables(m as ShadowMode), unit: 'blur' },
 ];
+const ladderOf = (f: (typeof FAMILIES)[number], step: string): Record<string, string> =>
+  Object.fromEntries(Object.entries(f.get(step)).filter(([k]) => !(f.kinds ?? []).includes(k)));
 
 const familyArb = fc.constantFrom(...FAMILIES);
 const scaleArb = fc.double({ min: 0.05, max: 6, noNaN: true });
@@ -49,7 +53,7 @@ describe('#1206 generated laws', () => {
     fc.assert(
       fc.property(familyArb, fc.nat(), scaleArb, (f, si, k) => {
         const step = f.steps[si % f.steps.length];
-        for (const [key, v] of Object.entries(f.get(step))) {
+        for (const [key, v] of Object.entries(ladderOf(f, step))) {
           const base = lengthsOf(v, withRatio(1));
           const scaled = lengthsOf(v, withRatio(k));
           expect(scaled.length, `${f.name} ${step} ${key}`).toBe(base.length);
@@ -65,8 +69,8 @@ describe('#1206 generated laws', () => {
       fc.property(familyArb, fc.nat(), scaleArb, fc.double({ min: 0.1, max: 9, noNaN: true }), (f, si, k, unit) => {
         const step = f.steps[si % f.steps.length];
         const vars = withRatio(k, { [`--ai-unit-${f.unit}`]: `${unit}rem` });
-        const md = f.get('md');
-        const at = f.get(step);
+        const md = ladderOf(f, 'md');
+        const at = ladderOf(f, step);
         for (const key of Object.keys(md)) {
           const a = lengthsOf(at[key], vars);
           const b = lengthsOf(md[key], vars);

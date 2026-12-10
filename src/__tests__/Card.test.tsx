@@ -68,9 +68,9 @@ describe('Card Component & layout="auto" Bounding Box Integration', () => {
       rerender(<Card data-testid="card" squareCorners="top">Body</Card>);
       const card = screen.getByTestId('card');
       expect(card.style.borderTopLeftRadius).toBe('0px');
-      expect(card.style.borderBottomLeftRadius).toBe('var(--ai-radius-lg, 0.75rem)');
+      expect(card.style.borderBottomLeftRadius).toBe('var(--ai-radius-lg)');
       rerender(<Card data-testid="card">Body</Card>);
-      expect(card.style.borderTopLeftRadius).toBe('var(--ai-radius-lg, 0.75rem)');
+      expect(card.style.borderTopLeftRadius).toBe('var(--ai-radius-lg)');
 
       const styleWarnings = errorSpy.mock.calls.filter(args => String(args[0]).includes('style property'));
       errorSpy.mockRestore();
