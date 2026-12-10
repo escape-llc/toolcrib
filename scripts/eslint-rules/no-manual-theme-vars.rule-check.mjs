@@ -20,7 +20,7 @@ const msg = /theme|overrides/i;
 ruleTester.run('no-manual-theme-vars', noManualThemeVars, {
   valid: [
     // Reading the theme is fine.
-    "<div style={{ color: 'var(--ai-text-primary)' }} />",
+    "<div style={{ color: 'var(--ai-color-text)' }} />",
     "const v = getComputedStyle(document.documentElement).getPropertyValue('--ai-color-primary');",
     "document.documentElement.style.getPropertyValue('--ai-color-primary');",
     // Other custom properties are the consumer's own.
@@ -54,7 +54,7 @@ ruleTester.run('no-manual-theme-vars', noManualThemeVars, {
     { code: "document.documentElement.style.setProperty('--ai-color-primary', 'red');", errors: [{ message: msg }] },
     { code: "el.style.setProperty('--ai-padding-md', '2rem');", errors: [{ message: msg }] },
     { code: 'el.style.setProperty(`--ai-radius-md`, \'4px\');', errors: [{ message: msg }] },
-    { code: "root.setProperty('--ai-font-family', 'Arial');", errors: [{ message: msg }] },
+    { code: "root.setProperty('--ai-font-sans', 'Arial');", errors: [{ message: msg }] },
   ],
 });
 

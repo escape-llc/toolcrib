@@ -138,7 +138,7 @@ export function findPixelLength(value) {
   return m && parseFloat(m[2]) !== 0 ? `${m[2]}px` : undefined;
 }
 
-const COLOR_HINT = 'a palette variable: var(--ai-text-primary)/var(--ai-text-secondary), var(--ai-bg-surface)/var(--ai-bg-container), var(--ai-border), var(--ai-color-primary), or var(--ai-subtheme-<name>-*)';
+const COLOR_HINT = 'a palette variable: var(--ai-color-text)/var(--ai-color-text-muted), var(--ai-color-surface)/var(--ai-color-surface-container), var(--ai-color-border), var(--ai-color-primary), or var(--ai-color-<name>-*)';
 const HINT_FOR = prop =>
   /^(padding)/.test(prop) ? 'var(--ai-padding-*) or rem'
     : /^(margin|gap|rowGap|columnGap)/.test(prop) ? 'var(--ai-margin-*) or rem'
@@ -250,7 +250,7 @@ export const noLiteralStyleValues = {
             // A var() anywhere, or a CSS-wide keyword, means the value is the theme's (or inherited).
             if (interpolated || text.includes('var(') || CSS_WIDE.has(text.trim().toLowerCase())) continue;
             report(piece, isFamily
-              ? `${key} uses the literal font ${text.trim()}, which won't follow the theme's typography. Use var(--ai-font-family) (or var(--ai-font-family-mono) for code), or inherit.`
+              ? `${key} uses the literal font ${text.trim()}, which won't follow the theme's typography. Use var(--ai-font-sans) (or var(--ai-font-mono) for code), or inherit.`
               : `${key} uses the literal weight ${text.trim()}, which won't follow the theme. Use var(--ai-font-weight-*) (normal, medium, semibold, bold), or inherit.`);
             continue;
           }
@@ -261,13 +261,13 @@ export const noLiteralStyleValues = {
             if (!isEasing) {
               const dur = findLiteralDuration(text);
               if (dur) {
-                report(piece, `${key} uses the literal duration ${dur}, ${reason}. Use var(--ai-transition-duration-fast), var(--ai-transition-duration-normal) or var(--ai-transition-duration-slow), with var(--ai-transition-easing).`);
+                report(piece, `${key} uses the literal duration ${dur}, ${reason}. Use var(--ai-duration-fast), var(--ai-duration-normal) or var(--ai-duration-slow), with var(--ai-easing).`);
                 continue;
               }
             }
             const easingLiteral = isEasing ? stripped !== '' && !CSS_WIDE.has(stripped.toLowerCase()) : isShorthand && EASING_LITERAL.test(stripped);
             if (easingLiteral) {
-              report(piece, `${key} uses a literal easing, ${reason}. Use var(--ai-transition-easing).`);
+              report(piece, `${key} uses a literal easing, ${reason}. Use var(--ai-easing).`);
             }
             continue;
           }

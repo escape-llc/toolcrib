@@ -85,12 +85,16 @@ Each rule gives the grep or read to run. Only a hit that passes the
    component using the whole-object `(props) =>` shape applies computed values
    after `{...props}`, and that it has a co-located test where the consumer
    passes the colliding prop.
-2. **Undefined theme variable names.** `grep -rn "ai-color-on-" src`
-   (excluding tests and comments): `--ai-color-on-*` is never a real variable;
-   the harmony roles use `-text`. The subthemes' `--ai-subtheme-<name>-on-main`
-   and `-text` are real. Before reporting any other `var(--ai-...)` name as
-   undefined, grep its definition in `harmonies.ts`/`paletteToCSSVariables`.
-   A naming convention is not evidence.
+2. **Undefined or retired theme variable names.** `--ai-color-on-<name>`
+   (a role, a subtheme or `surface-N`) is real: it is the text colour on that
+   fill. The old role `-text` names (`--ai-color-<role>-text` for primary,
+   secondary, accent, quaternary) and every `subtheme`-prefixed custom property
+   (the `ai-subtheme-` family) are not real
+   any more: `grep -rnE "ai-color-(primary|secondary|accent|quaternary)-text|ai-subtheme-" src`
+   (excluding tests) must find nothing. `--ai-color-<subtheme>-text` is real
+   and means themed text, not text on a fill. Before reporting any other
+   `var(--ai-...)` name as undefined, grep its definition in
+   `harmonies.ts`/`paletteToCSSVariables`. A naming convention is not evidence.
 3. **A flex child in a scrollable column needs `flex-shrink: 0`.** jsdom has
    no layout, so no test sees this. For each flex-column container that
    hosts arbitrary or growing content inside a scroll region (TabStrip.Panel,
