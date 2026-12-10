@@ -12,10 +12,8 @@ export type ControlSize = 'sm' | 'md' | 'lg';
  * interactive control (Button, Input, Select, Combobox, ToggleGroup,
  * DatePicker, TimeField, ...) reads from this one table so instances at the
  * same `size` line up height-wise in a `<UIGroup>` row regardless of which
- * component renders each one. Each entry keeps the literal-rem value the
- * ratio resolves to at the default 16px master size as its own CSS
- * `var(..., fallback)` fallback, so `size` still resolves correctly even
- * outside a mounted `ToolcribProvider`.
+ * component renders each one. Each entry is a bare `var()` with no
+ * fallback literal; the typography variables come from `ThemeProvider`.
  * @barrelExport
  */
 export const CONTROL_FONT_SIZE_VAR: Record<ControlSize, string> = {
