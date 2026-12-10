@@ -509,7 +509,12 @@ Every size a slice exposes (padding, gap, control height, border width, radius, 
 - `none` is a real zero, not a step. A field accepts it only if its type opts in (for example `Size5 | 'none'`).
 - `hairline` is the implementation-defined border width (the CSS keyword `thin`, 1px in practice). It is not a step and it is not on the scale: it is never multiplied by `--ai-scale`. A field accepts it only if its type opts in (for example `Size5 | 'none' | 'hairline'`).
 - `md` is the identity step: a field left at `md` reproduces the toolkit's default size exactly.
-- `--ai-scale` is the single global multiplier. Every size resolves through it, so changing that one variable (or the theme's scale setting) resizes the whole UI at once.
+- `--ai-scale` is the single global multiplier. Every size on these ladders resolves through it, so changing that one variable (or calling `setScale` from `useTheme()`) resizes them all at once. It does not scale fonts.
+- Font sizes have their own ladder: `--ai-font-size-xs` to `--ai-font-size-xl`, each a fixed ratio (`FONT_RATIOS`) of the theme's master font size in px. The master font size is the one font control. Here `md` is 0.875 of the master, not the master itself.
+- The distance between steps is themeable: `setStepFactors` (from `useTheme()`) takes the four factors `xs`, `sm`, `lg`, `xl`, normally one of the `STEP_KITS` tables (`default`, `tight`, `wide`, `linear`, `min`, `max`). `md` is always 1, and a factor outside its allowed band falls back to the `default` kit's value for that step.
+- A `<Drawer>` is sized by `extent` (a `Size5` step relative to the viewport, per breakpoint) on whichever axis its `position` uses; `fill: true` fills that axis, inside the viewport insets. The theme setting has no width; the `width` prop on `<Drawer>` still overrides it for `left` and `right`.
+- An avatar's shape is `round` (on by default) plus a `radius` step that applies when `round` is `false`.
+- Render under `<ThemeProvider>`. The radius, padding, margin and shadow variables have no built-in fallback, so without the provider they are simply unset.
 
 Override a size field with a ladder step, never with a `rem` value or any other literal length:
 
