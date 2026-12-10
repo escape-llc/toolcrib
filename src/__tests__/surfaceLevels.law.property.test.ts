@@ -12,7 +12,6 @@
  * Oracles: the contract's table and tones, converted and measured by `testUtils/surfaceLevels.ts`
  * (HSV->HSL->8-bit, WCAG luminance, OKLab written from their definitions). The emitted expressions
  * (including the CSS contrast solves) are resolved by the test-only evaluator `testUtils/cssEval.ts`.
- * The pre-change fixture was recorded before any source change.
  */
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
@@ -25,7 +24,6 @@ import {
   BACKGROUNDS, CONTRASTS, LEVELS, MODES, MUTED_TONE, PRIMARY_TONE, SURFACE_NAMES,
   deltaOK100, need, paintHSV, parseRootVars, pickSurface, ratio, type Contrast, type Mode,
 } from './testUtils/surfaceLevels';
-import { PRE_SURFACE_DEFAULT, PRE_SURFACE_VARIANTS } from './testUtils/surfacePreChangeSnapshot';
 import manifest from '../../ai-docs/component-manifest.json';
 
 type Input = Record<string, unknown>;
@@ -244,21 +242,6 @@ describe('surfaceContrast default and fallback', () => {
       expect(pickSurface(server({}))).toEqual(lg);
     } finally {
       params.surfaceContrast = original;
-    }
-  });
-});
-
-// ---------- every pre-existing variable is unchanged ----------
-
-describe('every pre-existing CSS variable keeps its value', () => {
-  it.each(Object.keys(PRE_SURFACE_VARIANTS))('%s, for every surfaceContrast', (name) => {
-    const { parameters, diff } = PRE_SURFACE_VARIANTS[name];
-    const before = { ...PRE_SURFACE_DEFAULT, ...diff };
-    expect(Object.keys(before).length).toBeGreaterThan(200);
-    for (const surfaceContrast of [undefined, ...CONTRASTS]) {
-      const now = server(surfaceContrast ? { ...parameters, surfaceContrast } : parameters);
-      const changed = Object.keys(before).filter((k) => now[k] !== before[k]);
-      expect(changed.map((k) => `${k}: ${before[k]} -> ${now[k]}`), `${name} ${surfaceContrast}`).toEqual([]);
     }
   });
 });

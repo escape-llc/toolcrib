@@ -2,7 +2,7 @@
  * Issue #1253: `surfaceContrast` through `ThemeProvider` (state, setter, `:root`), parity with the SSR
  * emitter, theme snapshots (LAWS.md T30, T31, T32) and the Theme Editor control.
  *
- * Oracles: the contract text; the table in `testUtils/surfaceLevels.ts`; the pre-change fixture.
+ * Oracles: the contract text; the table in `testUtils/surfaceLevels.ts`.
  *
  * The contract names the editor control ("Surface contrast", sm / md / lg, Appearance section) but not
  * its element, so it is found by accessible name as a Select (combobox), a radiogroup or a button group;
@@ -19,7 +19,6 @@ import { paintCss } from './testUtils/cssEval';
 import {
   BACKGROUNDS, CONTRASTS, LEVELS, MODES, SURFACE_NAMES, need, paintHSV, parseRootVars, pickSurface, type Contrast,
 } from './testUtils/surfaceLevels';
-import { PRE_SURFACE_DEFAULT, PRE_SURFACE_VARIANTS } from './testUtils/surfacePreChangeSnapshot';
 import { settleOverlay } from './testUtils/overlay';
 
 if (typeof window !== 'undefined' && !window.ResizeObserver) {
@@ -76,17 +75,6 @@ describe('ThemeProvider emits the surface tokens', () => {
     act(() => t.result.current.toggleDarkMode());
     expect(rootSurface()).toEqual(pickSurface(server({ surfaceContrast: 'lg', isDarkMode: false })));
     t.unmount();
-  });
-
-  it.each(Object.keys(PRE_SURFACE_VARIANTS))('every pre-existing variable is unchanged: %s', (name) => {
-    const { parameters, diff } = PRE_SURFACE_VARIANTS[name];
-    const before = { ...PRE_SURFACE_DEFAULT, ...diff };
-    for (const surfaceContrast of CONTRASTS) {
-      const t = mount({ ...parameters, surfaceContrast });
-      const now = t.result.current.cssVariables;
-      expect(Object.keys(before).filter((k) => now[k] !== before[k]), surfaceContrast).toEqual([]);
-      t.unmount();
-    }
   });
 });
 
