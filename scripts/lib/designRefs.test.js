@@ -354,67 +354,57 @@ describe('arbiter rulings (strict spans, duplicates, register rows, stubs)', () 
   });
 });
 
-// Owner ruling G: the `issue:` scheme is gone; GitHub items of this repo are
-// Markdown links. Links to other domains/repos are not references.
+// Owner ruling (supersedes G): `issue:N`, `pr:N` and `issue:N#M` (M = comment
+// id) are shorthands for this repository's issue / pull / issue-comment URLs.
+// Markdown links are NOT references.
 const GH = 'https://github.com/escape-llc/toolcrib';
 
-describe('issue: scheme (removed)', () => {
-  it('is an unknown scheme now', () => {
-    expect(rules(runBody('`issue:1252`'))).toEqual(['unknown-scheme']);
-  });
-});
-
-describe('GitHub links (offline shape check)', () => {
-  it.each([
-    [`[Theme scale](${GH}/issues/1252)`],
-    [`[A pull request](${GH}/pull/1255)`],
-    [`[A comment](${GH}/issues/1252#issuecomment-4242)`],
-    [`[A PR comment](${GH}/pull/7#issuecomment-1)`],
-  ])('accepts %s', (link) => {
-    expect(runBody(link)).toEqual([]);
+describe('issue: / pr: schemes (offline shape check)', () => {
+  it.each(['`issue:1252`', '`pr:1255`', '`issue:1252#4242`', '`issue:7` and `pr:7`'])('accepts %s', (s) => {
+    expect(runBody(s)).toEqual([]);
   });
 
   it.each([
-    ['non-numeric issue', `[x](${GH}/issues/abc)`],
-    ['zero issue', `[x](${GH}/issues/0)`],
-    ['zero pull', `[x](${GH}/pull/0)`],
-    ['non-numeric comment id', `[x](${GH}/issues/5#issuecomment-abc)`],
-    ['negative number', `[x](${GH}/issues/-3)`],
-  ])('rejects a malformed link: %s', (_label, link) => {
-    expect(rules(runBody(link))).toEqual(['unresolved-ref']);
+    ['issue zero', '`issue:0`'],
+    ['issue negative', '`issue:-3`'],
+    ['issue non-numeric', '`issue:abc`'],
+    ['issue fractional', '`issue:1.5`'],
+    ['issue trailing text', '`issue:12abc`'],
+    ['issue empty', '`issue:`'],
+    ['pr zero', '`pr:0`'],
+    ['pr non-numeric', '`pr:abc`'],
+    ['pr empty', '`pr:`'],
+    ['comment id zero', '`issue:5#0`'],
+    ['comment id non-numeric', '`issue:5#abc`'],
+    ['comment id empty', '`issue:5#`'],
+    ['pr with comment id', '`pr:5#3`'],
+  ])('rejects %s as unresolved-ref (known scheme, bad shape)', (_label, span) => {
+    expect(rules(runBody(span))).toEqual(['unresolved-ref']);
   });
 
-  it('rejects a link with empty text', () => {
-    expect(rules(runBody(`[](${GH}/issues/12)`))).toEqual(['unresolved-ref']);
-  });
-
-  it('ignores links to other domains and other repositories', () => {
-    expect(runBody('[a](https://example.com/issues/abc) and [b](https://github.com/other/repo/issues/abc)')).toEqual([]);
-  });
-
-  it('reports the line of a bad link', () => {
-    const errs = runBody(`ok\n[x](${GH}/issues/abc)`);
+  it('reports the line of a bad reference', () => {
+    const errs = runBody('ok\n`issue:abc`');
     expect(errs).toHaveLength(1);
     expect(errs[0]).toMatchObject({ file: 'design/DD-0001-theme-engine.md', line: 6, rule: 'unresolved-ref' });
   });
 
-  it('a link inside a code span is not a reference', () => {
-    expect(runBody(`\`[x](${GH}/issues/abc)\``)).toEqual([]);
+  it('Markdown links are not references and are ignored, valid or not', () => {
+    expect(runBody(`[a](${GH}/issues/abc) [b](${GH}/issues/12) [c](https://example.com/x)`)).toEqual([]);
   });
 
   it('stays synchronous without a github function', () => {
-    const out = runBody(`[Theme scale](${GH}/issues/1252)`);
-    expect(Array.isArray(out)).toBe(true);
+    expect(Array.isArray(runBody('`issue:1252`'))).toBe(true);
   });
 });
 
-describe('GitHub links (online mode, stub github function)', () => {
-  const titles = { 1252: 'Theme scale', 1255: 'Rename variables' };
+describe('issue: / pr: schemes (online mode, stub github function)', () => {
+  // exists: issues 1252, 77; pulls 1255; comment id 4242
+  const exist = { issue: new Set([1252, 77]), pr: new Set([1255]), comment: new Set([4242]) };
   const makeGithub = () => {
     const calls = [];
     const github = async (kind, number) => {
       calls.push([kind, number]);
-      return number in titles ? { title: titles[number] } : null;
+      return exist[kind]?.has(number) ?? false;
     };
     return { github, calls };
   };
@@ -431,34 +421,50 @@ describe('GitHub links (online mode, stub github function)', () => {
     return out;
   });
 
-  it('passes when the item exists and the text equals its title', async () => {
+  it('passes when every referenced item exists, asking with kind issue / pr / comment', async () => {
     const { github, calls } = makeGithub();
-    const errs = await online(`[Theme scale](${GH}/issues/1252) and [Rename variables](${GH}/pull/1255)`, github);
+    const errs = await online('`issue:1252` and `pr:1255` and `issue:77#4242`', github);
     expect(errs).toEqual([]);
-    expect(calls.map((c) => c[1]).sort()).toEqual([1252, 1255]);
+    const kinds = new Set(calls.map((c) => c[0]));
+    expect(kinds.has('issue')).toBe(true);
+    expect(kinds.has('pr')).toBe(true);
+    expect(kinds.has('comment')).toBe(true);
+    // a plain issue / pr reference is looked up by its own number
+    expect(calls).toContainEqual(['issue', 1252]);
+    expect(calls).toContainEqual(['pr', 1255]);
   });
 
-  it('a missing item is unresolved-ref', async () => {
+  it('a missing issue is unresolved-ref', async () => {
     const { github } = makeGithub();
-    expect(rules(await online(`[Anything](${GH}/issues/999)`, github))).toEqual(['unresolved-ref']);
+    expect(rules(await online('`issue:999`', github))).toEqual(['unresolved-ref']);
   });
 
-  it('a link text that differs from the title is unresolved-ref', async () => {
+  it('a missing pull request is unresolved-ref', async () => {
     const { github } = makeGithub();
-    const errs = await online(`[Some other words](${GH}/issues/1252)`, github);
-    expect(rules(errs)).toEqual(['unresolved-ref']);
-    expect(errs[0].line).toBe(5);
+    expect(rules(await online('`pr:999`', github))).toEqual(['unresolved-ref']);
   });
 
-  it('a malformed link is still reported in online mode, without a lookup', async () => {
+  it('a missing comment is unresolved-ref', async () => {
+    const { github } = makeGithub();
+    expect(rules(await online('`issue:77#999`', github))).toEqual(['unresolved-ref']);
+  });
+
+  it('reports a missing item at its line', async () => {
+    const { github } = makeGithub();
+    const errs = await online('ok\n`issue:999`', github);
+    expect(errs).toHaveLength(1);
+    expect(errs[0]).toMatchObject({ file: 'design/DD-0001-theme-engine.md', line: 6, rule: 'unresolved-ref' });
+  });
+
+  it('a malformed reference is reported in online mode without a lookup', async () => {
     const { github, calls } = makeGithub();
-    expect(rules(await online(`[x](${GH}/issues/abc)`, github))).toEqual(['unresolved-ref']);
+    expect(rules(await online('`issue:abc`', github))).toEqual(['unresolved-ref']);
     expect(calls).toEqual([]);
   });
 
-  it('links to other repositories are never looked up', async () => {
+  it('Markdown links are never looked up', async () => {
     const { github, calls } = makeGithub();
-    expect(await online('[x](https://github.com/other/repo/issues/999)', github)).toEqual([]);
+    expect(await online(`[x](${GH}/issues/999)`, github)).toEqual([]);
     expect(calls).toEqual([]);
   });
 
