@@ -38,6 +38,9 @@ already required to follow:
 - **[LAWS.md](LAWS.md)** — the register of laws `TEST_FIRST.md` asks
   for: each law the code must obey, its source outside the code, and
   whether a test checks it generally, by example, or not at all.
+- **[design/README.md](design/README.md)** — the format of the `design/`
+  docs, which describe each subsystem in the present tense, and of
+  `KITS.md`; `npm run lint-design-refs` checks both.
 - **[RELEASING.md](RELEASING.md)** — the full version-bump/tag/publish
   sequence, split out of `AGENTS.md` since it's invoked at exactly one
   specific, rare, maintainer-initiated moment. Read only when the

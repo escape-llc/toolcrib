@@ -1,6 +1,6 @@
 # Contributing to Toolcrib
 
-This file is for whoever (human or AI) is working **on** this repo — adding components, fixing bugs, extending the CLI. If you're building an app that **uses** toolcrib, this is the wrong file: see `ai-docs/CORE.md` (always) plus `ai-docs/NEW_APP.md` or `ai-docs/REFACTOR_APP.md` (situational) instead — those ship to consumers and are the canonical rule set for using the toolkit, not for building it. `CONTRIBUTING.md` (repo root) is a short index of every other contributor-facing doc this file itself points to below (`WORKFLOW.md`, `RELEASING.md`, `SESSION_SUMMARIES.md`, `TEST_FIRST.md`, `cli/CONTRIBUTING.md`, `mcp/CONTRIBUTING.md`) — this is the only one of them auto-injected into every session's context, so it's worth knowing that index exists even though nothing forces a look at it.
+This file is for whoever (human or AI) is working **on** this repo — adding components, fixing bugs, extending the CLI. If you're building an app that **uses** toolcrib, this is the wrong file: see `ai-docs/CORE.md` (always) plus `ai-docs/NEW_APP.md` or `ai-docs/REFACTOR_APP.md` (situational) instead — those ship to consumers and are the canonical rule set for using the toolkit, not for building it. `CONTRIBUTING.md` (repo root) is a short index of every other contributor-facing doc this file itself points to below (`WORKFLOW.md`, `RELEASING.md`, `SESSION_SUMMARIES.md`, `TEST_FIRST.md`, `cli/CONTRIBUTING.md`, `mcp/CONTRIBUTING.md`, and `design/README.md` for the present-tense `design/` docs) — this is the only one of them auto-injected into every session's context, so it's worth knowing that index exists even though nothing forces a look at it.
 
 ## What this is
 
@@ -91,7 +91,7 @@ Two related process notes, both found doing exactly the kind of full-repo pass t
 
 - **[2026-11-28 - Tracked files citing the private plans folder - Resolved]:** About 25 tracked files (workflow comments, vendored source under `src/`, shipped tests, this file) pointed at documents in the maintainer's private, gitignored plans folder. Anyone reading the public repo, or a consumer who vendored the file, hit a path that does not exist for them.
   - *Fix applied:* Removed every reference, keeping the reasoning each comment carried. Added `scripts/check-private-refs.js` (`npm run lint-private-refs`, run in `ci.yml`'s `test` job), which fails on any tracked line naming that folder.
-  - *Mitigation for future runs:* Never cite a private plans document in a tracked file. Cite the GitHub issue, PR or Discussion that carries the decision, or an `AGENTS.md` section by heading. The guard enforces this, exempting only `.gitignore` and `scripts/usage-report.js` (which uses the folder as local data storage, not as a doc reference).
+  - *Mitigation for future runs:* Never cite a private plans document in a tracked file. Cite the GitHub issue, PR or Discussion that carries the decision, or an `AGENTS.md` section by heading. The guard enforces this, exempting only `.gitignore`, `scripts/lib/designRefs.test.js` (it needs the folder name as test input) and `scripts/usage-report.js` (which uses the folder as local data storage, not as a doc reference).
 
 ## Weekly scheduled Gemini codebase audit — a proactive counterpart to the reactive PR review above
 

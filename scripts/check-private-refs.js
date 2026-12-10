@@ -11,6 +11,8 @@
 //  - .gitignore: it has to name the folder to ignore it.
 //  - scripts/usage-report.js: it uses that folder as local, gitignored data
 //    storage, not as a doc reference.
+//  - scripts/lib/designRefs.test.js: it needs the folder name as test input
+//    for the design-doc checker's own private-ref rule.
 //
 // Run: node scripts/check-private-refs.js   (npm run lint-private-refs)
 
@@ -22,7 +24,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // Built from two pieces so this file doesn't match its own pattern.
 const PATTERN = new RegExp('\\.' + 'plans\\b');
-const EXEMPT = new Set(['.gitignore', 'scripts/usage-report.js']);
+const EXEMPT = new Set(['.gitignore', 'scripts/usage-report.js', 'scripts/lib/designRefs.test.js']);
 const BINARY_EXT = new Set([
   '.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.bmp', '.avif',
   '.woff', '.woff2', '.ttf', '.otf', '.eot',

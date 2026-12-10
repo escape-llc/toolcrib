@@ -11,7 +11,8 @@ it in full, fresh, and build the briefs from it; do not work from memory.
 1. Settle the proposal first (what changes, and where the expected answers come
    from: the oracle sources `TEST_FIRST.md` lists).
 2. Emit two separate briefs, each opening with the standard preamble and
-   required items from the "Briefing agents" section of `TEST_FIRST.md`:
+   required items from the "Briefing agents" section of `TEST_FIRST.md`, and
+   each naming the `design/` doc to read first (format in `design/README.md`):
    - **Test author:** works from the proposal and exported interfaces only,
      never sees the implementation, and must show its tests fail for the right
      reason.
