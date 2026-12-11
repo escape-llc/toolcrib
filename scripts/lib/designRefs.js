@@ -1,4 +1,4 @@
-// Checker for design/ docs and KITS.md (issue #1258). Pure module: reads from
+// Checker for design/ docs and contributing/KITS.md (issue #1258). Pure module: reads from
 // `root`, returns errors, no process exit. The CLI is scripts/check-design-refs.js.
 //
 //   checkDesignDocs({ root, files, github }) -> Array<{ file, line, rule, message }>
@@ -9,6 +9,9 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+
+const LAWS_FILE = 'contributing/LAWS.md';
+const KITS_FILE = 'contributing/KITS.md';
 
 const SECTION_TITLES = {
   S: 'Scope',
@@ -139,13 +142,17 @@ export function checkDesignDocs({ root, files, github }) {
     d.sections = sectionIds(d.text);
   }
 
-  const lawsText = readText(root, 'LAWS.md');
-  const kitsText = readText(root, 'KITS.md');
-  const agentsText = readText(root, 'AGENTS.md');
+  const lawsText = readText(root, LAWS_FILE);
+  const kitsText = readText(root, KITS_FILE);
   const lawIds = new Set(lawsText ? tableRows(lawsText).map((r) => r.id) : []);
   const kitRows = kitsText ? tableRows(kitsText) : [];
   const kitSlugs = new Set(kitRows.map((r) => r.id));
-  const agentHeadings = agentsText ? headingsOf(agentsText) : new Set();
+  // `agents:` resolves against a heading in AGENTS.md or in any contributing/*.md topic file.
+  const agentHeadings = new Set();
+  for (const f of ['AGENTS.md', ...[...tracked].filter((t) => /^contributing\/[^/]+\.md$/.test(t))]) {
+    const text = readText(root, f);
+    if (text) for (const h of headingsOf(text)) agentHeadings.add(h);
+  }
   const manifest = loadManifest(root);
   const tokens = new Set(manifest.themeSystem?.cssVariables ?? []);
   const components = new Set((manifest.components ?? []).map((c) => c.name));
@@ -156,7 +163,7 @@ export function checkDesignDocs({ root, files, github }) {
     const bad = (why) => add(file, line, 'unresolved-ref', `\`${span}\`: ${why}`);
     switch (scheme) {
       case 'law':
-        if (!lawIds.has(rest)) bad('no such row in LAWS.md');
+        if (!lawIds.has(rest)) bad(`no such row in ${LAWS_FILE}`);
         return;
       case 'file': {
         const m = /^([^#]+)(?:#(.+))?$/.exec(rest);
@@ -186,10 +193,10 @@ export function checkDesignDocs({ root, files, github }) {
         return;
       }
       case 'kit':
-        if (!kitSlugs.has(rest)) bad('no such slug in KITS.md');
+        if (!kitSlugs.has(rest)) bad(`no such slug in ${KITS_FILE}`);
         return;
       case 'agents':
-        if (!agentHeadings.has(rest)) bad('no such heading in AGENTS.md');
+        if (!agentHeadings.has(rest)) bad('no such heading in AGENTS.md or contributing/*.md');
         return;
       case 'issue': {
         const m = /^([^#]*)(?:#(.*))?$/.exec(rest);
@@ -278,11 +285,11 @@ export function checkDesignDocs({ root, files, github }) {
   }
 
   if (kitsText != null) {
-    checkPrivate('KITS.md', kitsText);
-    checkRefs('KITS.md', kitsText);
+    checkPrivate(KITS_FILE, kitsText);
+    checkRefs(KITS_FILE, kitsText);
     const seen = new Set();
     for (const r of kitRows) {
-      if (seen.has(r.id)) add('KITS.md', r.line, 'kit-duplicate', `slug "${r.id}" appears more than once`);
+      if (seen.has(r.id)) add(KITS_FILE, r.line, 'kit-duplicate', `slug "${r.id}" appears more than once`);
       seen.add(r.id);
     }
   }

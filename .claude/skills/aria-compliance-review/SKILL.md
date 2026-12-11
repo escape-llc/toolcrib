@@ -19,7 +19,7 @@ doesn't cover — not to duplicate what it already does well.
 
 Verify every claim below against current source before reporting — findings
 here were confirmed at authoring time against `e2e/accessibility.spec.ts`,
-`AGENTS.md`'s own accessibility bug log, and the current `.ai-focus-ring`
+`contributing/theme.md`'s accessibility rules, and the current `.ai-focus-ring`
 call sites, and may have drifted since.
 
 ## 1. Coverage check — what does the scan actually render?
@@ -86,7 +86,7 @@ unnoticed for as long as it did.
 For `Modal`, `Drawer`, `Popup`, `AlertDialog`, `ContextMenu`: confirm (a)
 focus is trapped inside while open — Tab/Shift+Tab never escapes to the
 underlying page, (b) focus returns to the triggering element on close, and
-(c) nested overlays behave correctly (per `AGENTS.md`'s own example: a
+(c) nested overlays behave correctly (per the example in `contributing/testing.md`: a
 `<Viewer>` nested inside a `<Modal>` — Escape closes only the `<Viewer>`,
 not the parent). None of this is inspectable from a single static DOM
 snapshot, which is all axe ever sees.
@@ -105,7 +105,7 @@ before reporting it as new.
 
 ## 5. `:focus-visible` vs `:focus-within` scope errors
 
-A documented, previously-real bug class (`AGENTS.md`, commit `508e935`):
+A documented, previously-real bug class (`contributing/theme.md`, commit `508e935`):
 a plain `:focus-visible` rule only ever matches the exact element it's
 applied to, so putting it on a non-focusable wrapper `<div>` around a real
 focusable descendant (a `Combobox`'s own `<input>`, e.g.) drew **no ring at

@@ -5,8 +5,8 @@ summary of *contributor* work on toolcrib itself — a new component, a bug
 fix, a theming change — including the friction points that feed directly
 back into the toolkit's own backlog.
 
-This is a contributor doc, not a consumer one — it lives at the repo root
-next to `AGENTS.md`/`cli/CONTRIBUTING.md`, not under `ai-docs/`. Everything
+This is a contributor doc, not a consumer one — it lives in `contributing/`
+next to the other contributor docs, not under `ai-docs/`. Everything
 under `ai-docs/` ships as-is into every consumer project via `toolcrib
 init` (`scripts/build-release.js`'s own comment: *"ai-docs/ ships as-is,
 whatever's actually there"*), and a prompt about posting to
@@ -34,17 +34,14 @@ it's still the freshest thing in context — not one summary per session.**
 is dead for readers until it's actually on `origin`. Push (or confirm it's
 already pushed) before posting, not after.
 
-**Back-link from the PR, added 2026-09-08.** Once the Discussion post exists,
+**Back-link from the PR.** Once the Discussion post exists,
 add a short comment on the PR the summary's Outcome section names (`gh pr
 comment <N> --body "Session summary: <discussion URL>"`) — a one-line pointer,
 not a duplicate of the summary itself. The Discussion category stays the
-right place to *browse* recent work (see `AGENTS.md`'s own "check the last
-several posts" instruction); this just means someone who lands on the PR
-directly — the more likely entry point once it's merged and the branch is
-gone — has a breadcrumb back to the fuller writeup instead of no trail at
-all. For a summary whose Outcome spans several PRs (a multi-PR arc, e.g. a
-single initiative landed across five sequential PRs), comment on whichever
-one the summary itself calls the outcome — don't spam every PR touched
+right place to *browse* recent work (see `contributing/lessons.md`, "Reading what is already recorded"); the comment gives someone who lands on the PR
+directly (the more likely entry point once it's merged) a breadcrumb back to the fuller writeup. For a summary whose Outcome spans several PRs (a
+multi-PR arc), comment on whichever
+one the summary itself calls the outcome — don't comment on every PR touched
 along the way.
 
 ## The prompt
@@ -115,16 +112,15 @@ toolcrib.
   output. `Show and tell` fits a more polished, user-facing feature
   announcement instead; `Announcements` is maintainer-only in tone.
 
-  Cached GraphQL node IDs (as of 2026-08-18, via `gh api graphql`) so a
+  Cached GraphQL node IDs (from `gh api graphql`) so a
   posting session doesn't have to re-look these up every time:
   - Repository (`escape-llc/toolcrib`): `R_kgDOTwhGaA`
   - "AI Session Summaries" category: `DIC_kwDOTwhGaM4DDiVO`
 
-  These are stable as long as the repo/category aren't renamed or
-  recreated — if a `createDiscussion` mutation fails against them, re-fetch
-  via `repository.discussionCategories` rather than assuming the IDs above
-  are still current.
-- **Every post names its model (added 2026-09-26).** The footer line the prompt above asks for is visible on purpose, per the maintainer: authorship should be readable, and a fixed `Model: … · Harness: …` format still parses. Posts before this date have no footer. The model can only be inferred from date or from the matching commits' `Co-Authored-By` trailers (Sonnet 5 for essentially all history before 2026-09-25).
+  These stay valid until the repo or category is renamed or
+  recreated. If a `createDiscussion` mutation fails on an ID, re-query it
+  via `repository.discussionCategories`.
+- **Every post names its model.** The footer line the prompt above asks for is visible on purpose: authorship should be readable, and a fixed `Model: … · Harness: …` format still parses.
 - **Be transparent about authorship.** These are maintainer-authored (you
   prompting the agent, then posting) — let that read as what it is,
   genuine build-in-public notes, rather than implying unprompted outside

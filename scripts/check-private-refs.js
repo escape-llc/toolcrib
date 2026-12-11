@@ -3,7 +3,7 @@
 // Every tracked file is public, and the vendored ones (src/, ai-docs/,
 // eslint-rules/, cli/src/, mcp/src/, and src/__tests__/ via --with-tests)
 // ship to consumers. The plans folder is maintainer-private and gitignored,
-// so nothing tracked may point at it. See AGENTS.md ("Generalizing lessons")
+// so nothing tracked may point at it. See contributing/lessons.md ("Standing rules")
 // for the rule: cite the GitHub issue, PR or Discussion that carries the
 // decision instead.
 //
@@ -52,7 +52,7 @@ for (const file of files) {
 }
 
 if (hits.length > 0) {
-  console.error('Tracked files must not reference the private plans folder (see AGENTS.md):');
+  console.error('Tracked files must not reference the private plans folder (see contributing/lessons.md):');
   for (const h of hits) console.error(`  ${h}`);
   process.exit(1);
 }

@@ -15,7 +15,7 @@ this repo's other security tools:
   reason to open `.github/workflows/`.
 - **CodeQL's `actions` language pack** (already running here, and already
   caught + fixed `actions/missing-workflow-permissions` twice — see
-  `AGENTS.md`) checks for missing `permissions:` blocks, not for injection via
+  `contributing/typescript-lint.md`'s workflow notes) checks for missing `permissions:` blocks, not for injection via
   untrusted expression interpolation. A workflow can have perfectly scoped
   `permissions: contents: read` and still be exploitable this way.
 

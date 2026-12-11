@@ -19,8 +19,8 @@ Each section heading is `## X. Title`, where `X` is the first letter of the titl
 | S | Scope | What the subsystem is and is not |
 | P | Parts | The pieces and what each owns |
 | F | Flow | How data and control move between the parts |
-| L | Laws | The invariants, as `law:` references into `LAWS.md` |
-| K | Kits | The kits this subsystem owns or relies on, as `kit:` references into `KITS.md` |
+| L | Laws | The invariants, as `law:` references into `contributing/LAWS.md` |
+| K | Kits | The kits this subsystem owns or relies on, as `kit:` references into `contributing/KITS.md` |
 | D | Decisions | Each settled choice and its reason |
 | Q | Questions | Open questions; empty when there are none |
 
@@ -34,14 +34,14 @@ A reference is an inline-code span that starts with a scheme: lowercase letters,
 
 | Scheme | Form | Resolves against |
 |---|---|---|
-| `law:` | `law:T27` | The ID column of a `LAWS.md` table row |
+| `law:` | `law:T27` | The ID column of a `contributing/LAWS.md` table row |
 | `file:` | `file:src/theme/scale.ts`, `file:src/theme/scale.ts#name` | A tracked file; `#name` needs a declaration or export of that identifier, not a comment mention. Line numbers are not accepted |
 | `token:` | `token:--ai-color-bg` | `themeSystem.cssVariables` in the component manifest |
 | `component:` | `component:Card` | A component name in the manifest |
 | `event:` | `event:theme:changed` | An event channel name in the manifest |
 | `dd:` | `dd:3`, `dd:3#K`, `dd:3#2` | A design doc by number, and optionally one of its section IDs. A retired stub has no sections |
-| `kit:` | `kit:frozen-oracle` | A slug in the first column of a `KITS.md` row |
-| `agents:` | `agents:Testing` | A heading in `AGENTS.md`, at any level |
+| `kit:` | `kit:frozen-oracle` | A slug in the first column of a `contributing/KITS.md` row |
+| `agents:` | `agents:Testing` | A heading in `AGENTS.md` or any `contributing/*.md`, at any level |
 | `issue:` | `issue:1258`, `issue:1258#4242` | This repository's issue; `#M` is a comment id |
 | `pr:` | `pr:1255` | This repository's pull request |
 
@@ -53,5 +53,5 @@ A reference is an inline-code span that starts with a scheme: lowercase letters,
 - **Present tense.** A design doc describes the system as it is. It has no editorial history and no dates. The checker rejects these words and phrases outside code: previously, was renamed, no longer, used to, formerly, legacy, old name, now, as-built. It also rejects a `YYYY-MM-DD` date outside code. Text inside an inline-code span or a fenced block is exempt, so a quoted identifier is safe.
 - **Questions drain into Decisions.** A resolved question moves from Q to D in the same change that resolves it. The goal is an empty Q section.
 - **GitHub items by reference only.** Cite an issue or pull request with `issue:`/`pr:`. Never restate its title or body, which would drift from the source.
-- **No private references.** A design doc or `KITS.md` never mentions the private plans folder.
-- **Kits.** A kit is a lower-level internal pattern (a formula, an emission helper, a test oracle) that new work reuses instead of re-implementing. `KITS.md` at the repository root registers kits by slug; a slug appears once and is never reused, and a retired kit keeps its row, pointing to its replacement. A design doc's K section only references kits with `kit:<slug>`. The `file:` and `dd:` references in `KITS.md` are checked like those in a design doc.
+- **No private references.** A design doc or `contributing/KITS.md` never mentions the private plans folder.
+- **Kits.** A kit is a lower-level internal pattern (a formula, an emission helper, a test oracle) that new work reuses instead of re-implementing. `contributing/KITS.md` registers kits by slug; a slug appears once and is never reused, and a retired kit keeps its row, pointing to its replacement. A design doc's K section only references kits with `kit:<slug>`. The `file:` and `dd:` references in `KITS.md` are checked like those in a design doc.

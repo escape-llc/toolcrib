@@ -37,7 +37,7 @@ jobs:
 
       # scripts/lib/extract.js has its own isolated devDependency (a pinned
       # typescript@6.x, kept separate from root's own typescript version —
-      # see root AGENTS.md's TypeScript section for why) that root's own
+      # see contributing/typescript-lint.md, "TypeScript", for why) that root's own
       # `npm ci` above doesn't install. Has to run BEFORE "Run toolkit test
       # suite" below, not after: src/__tests__/docsInSync.test.ts (part of
       # that suite) shells out to scripts/generate-*.js --check itself, and

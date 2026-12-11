@@ -160,7 +160,7 @@ Two kinds of variable travel through the stages, and every consumer must respect
 
 ## L. Laws
 
-Law text lives in `LAWS.md`. One line each on what the law guards here.
+Law text lives in `contributing/LAWS.md`. One line each on what the law guards here.
 
 ### Color engine
 

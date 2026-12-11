@@ -1,11 +1,11 @@
 ---
 name: workflow-review-resolution
-description: Read and resolve the automated Gemini review on a toolcrib PR before merge, and post the tagged resolution reply. Thin runner over WORKFLOW.md and AGENTS.md's Gemini sections.
+description: Read and resolve the automated Gemini review on a toolcrib PR before merge, and post the tagged resolution reply. Thin runner over contributing/WORKFLOW.md and contributing/gemini-review.md.
 ---
 
 # Review resolution before merge
 
-`WORKFLOW.md` (the sequence) and the Gemini review sections of `AGENTS.md` are
+`contributing/WORKFLOW.md` (the sequence) and `contributing/gemini-review.md` are
 the procedure, including the exact resolution-metadata template. Read both
 fresh; this skill only orders the steps.
 
@@ -16,7 +16,7 @@ fresh; this skill only orders the steps.
    deciding. Do not accept or reject a finding from the comment alone.
 3. Fix confirmed findings in the normal way (new commit on the PR branch).
 4. Post a reply on the same PR thread, even when no code changed. Start it with
-   the resolution-metadata block using the template in `AGENTS.md` (copy it
+   the resolution-metadata block using the template in `contributing/gemini-review.md` (copy it
    from there, with one entry per finding and a verdict for each), then a short
    prose explanation, so a later review run does not repeat a settled finding.
 5. A review that reports nothing to flag needs no reply unless your own pass

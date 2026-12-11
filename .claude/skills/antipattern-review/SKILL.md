@@ -1,14 +1,15 @@
 ---
 name: antipattern-review
-description: Re-check toolcrib's own source against the standing lessons recorded in AGENTS.md (spread ordering, 'use client', theme-variable naming, flex-shrink in scroll columns, explicit-undefined props, backward-compat shims, and the rest) before a release. Reports one status per rule, running the existing lint rule or test where one exists and a defined grep or read where none does. Distinct from owasp-review/actions-injection-review (security), aria-compliance-review (accessibility) and treeshaking-review (bundle size) - this is about repeating a mistake the repo has already found once. Use when asked for an anti-pattern re-check, as RELEASING.md step 4 before tagging, or after a large change to src/.
+description: Re-check toolcrib's own source against the standing lessons recorded in AGENTS.md and contributing/*.md (spread ordering, 'use client', theme-variable naming, flex-shrink in scroll columns, explicit-undefined props, backward-compat shims, and the rest) before a release. Reports one status per rule, running the existing lint rule or test where one exists and a defined grep or read where none does. Distinct from owasp-review/actions-injection-review (security), aria-compliance-review (accessibility) and treeshaking-review (bundle size) - this is about repeating a mistake the repo has already found once. Use when asked for an anti-pattern re-check, as contributing/RELEASING.md step 4 before tagging, or after a large change to src/.
 context: fork
 agent: Explore
 ---
 
 # Anti-pattern re-check - known mistakes, found once, checked again
 
-AGENTS.md records each mistake this repo has already made as a dated,
-three-part entry (what happened, the fix, the rule for future runs). Nothing
+The contributor docs (the AGENTS.md index and the `contributing/` topic files)
+record each mistake this repo has already made as a rule with its reason and a
+pointer to the history. Nothing
 in a single generation pass forces a check for "does this new code repeat one
 of them", and CI only covers the rules that happen to have a lint rule or a
 test. This skill is the read-and-recognise pass for the rest, and the place
@@ -24,10 +25,10 @@ fix. The reader decides what to do with each finding.
 
 ## How to run it
 
-1. **Read AGENTS.md fresh, every run.** Do not rely on the list below being
-   complete: it was written against AGENTS.md as of 2026-12-05. Skim the
-   headings and every dated entry, and compare them to the rule table. A
-   lesson present in AGENTS.md but absent from the table is itself a finding
+1. **Read AGENTS.md and every `contributing/*.md` topic file fresh, every
+   run.** Do not rely on the list below being complete: it was written against
+   the pre-split AGENTS.md of 2026-12-05. Skim the headings and every rule, and
+   compare them to the rule table. A lesson present in the docs but absent from the table is itself a finding
    ("rule not covered by this skill"); report it and check it by hand.
 2. **Run the mechanical checks first** (section 1). A rule they cover is
    reported as "covered by X, passing", not re-read.
@@ -37,7 +38,7 @@ fix. The reader decides what to do with each finding.
 ## Reporting discipline (applies to every finding)
 
 - Quote `file:line`.
-- **Show the mechanism, not just the code shape.** AGENTS.md records that the
+- **Show the mechanism, not just the code shape.** `contributing/gemini-review.md` records that the
   weekly audit's checklist produced false positives where a line matched a
   rule's shape but the rule's mechanism did not operate (an explicit
   `undefined` where the part owns no value to erase; `flex-shrink` on an item
@@ -54,7 +55,7 @@ Run each from the repo root. A failure is a finding; quote the output.
 
 On Windows run the `npx vitest` commands from PowerShell: from Git Bash they can fail with "Vitest failed to find the runner", which is a shell problem, not a finding.
 
-| Rule (AGENTS.md section) | Check |
+| Rule (contributor-doc section; the old AGENTS.md section names map to `contributing/*.md` headings of the same name) | Check |
 |:---|:---|
 | Spread ordering, computed prop before `{...props}` | `npm run lint` (`no-computed-prop-before-spread`). Syntactic only; the co-located behavioral tests are the stronger check, see section 2, rule 1. |
 | `'use client'` as the first line of any file using hooks, context, browser APIs or a class component | `npm run lint` (`no-missing-use-client`). Same-file only; the `nextjs-fixture` job in `ci.yml` is the authoritative backstop for transitive cases. Report whether that job passed on the latest `main`. |
@@ -144,7 +145,7 @@ Each rule gives the grep or read to run. Only a hit that passes the
     findings.
 12. **Blanket console mocks hiding `act()` warnings.**
     `grep -rn "spyOn(console" src/__tests__` and check each is scoped to one
-    call and restored right after, with a comment, per AGENTS.md. A mock that
+    call and restored right after, with a comment, per contributing/testing.md. A mock that
     wraps a whole test or file is a finding.
 13. **Line endings and encoding.** `git ls-files --eol | grep -c "w/crlf"`
     should print 0 (a stale CRLF file breaks shebangs and hides from
@@ -160,7 +161,7 @@ Each rule gives the grep or read to run. Only a hit that passes the
 
 ## 3. Report
 
-End with a table, one row per rule, in AGENTS.md order, with exactly one
+End with a table, one row per rule, in the order the contributor docs list them, with exactly one
 status each:
 
 - **Covered, passing** - name the check that ran (section 1).
@@ -169,11 +170,11 @@ status each:
 - **Unverified** - looked wrong but could not be confirmed; say what is
   missing.
 - **Not checked** - the command could not run; say why.
-- **Not covered by this skill** - a lesson found in AGENTS.md that has no row
-  here. Name the AGENTS.md section so the skill can be extended.
+- **Not covered by this skill** - a lesson found in the contributor docs that
+  has no row here. Name the file and section so the skill can be extended.
 
 Then three short lists: findings to fix before the tag, rules that are in
-AGENTS.md but neither tool-covered nor checkable by a defined read (these are
+the contributor docs but neither tool-covered nor checkable by a defined read (these are
 the process gaps), and anything in this skill that no longer matches the
 source (a renamed test, a removed rule), so the skill can be corrected.
 

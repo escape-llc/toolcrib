@@ -77,8 +77,7 @@ jobs:
     # security-advisories.json check below), which needs security-events:
     # read even on a public repo. Scoped to just this job, not workflow-
     # wide, matching the least-privilege precedent already established
-    # for release.yml's contents:write (see AGENTS.md's OpenSSF Scorecard
-    # hardening account).
+    # for release.yml's contents:write (OpenSSF Scorecard hardening).
     permissions:
       contents: read
       security-events: read
@@ -95,7 +94,7 @@ jobs:
         run: npm ci
 
       # scripts/lib/extract.js has its own isolated devDependency (a pinned
-      # typescript@6.x — see root AGENTS.md's TypeScript section) that
+      # typescript@6.x — see contributing/typescript-lint.md, "TypeScript") that
       # root's own npm ci above doesn't install. This has to run BEFORE
       # "Run toolkit test suite" below, not after: src/__tests__/
       # docsInSync.test.ts (part of that suite) shells out to
@@ -113,7 +112,7 @@ jobs:
 
       # eslint/typescript-eslint live in scripts/'s isolated node_modules
       # (already installed by "Install scripts/ dependencies" above), not
-      # root's — see AGENTS.md's Linting section for why (typescript-eslint
+      # root's — see contributing/typescript-lint.md, "Linting" for why (typescript-eslint
       # hard-fails against root's TS 7.x, the same class of break as
       # extract.js's). Scoped to eslint-plugin-react-hooks's rules, plus a
       # local toolcrib-internal plugin (scripts/eslint-rules/theme-tokens.js)
@@ -144,7 +143,12 @@ jobs:
       - name: Check for private-folder references
         run: npm run lint-private-refs
 
-      # design/ docs and KITS.md: reference schemes, section and document
+      # AGENTS.md size cap and relative links in AGENTS.md, CONTRIBUTING.md and
+      # contributing/*.md (contributing/lessons.md).
+      - name: Check contributor docs
+        run: npm run lint-contributor-docs
+
+      # design/ docs and contributing/KITS.md: reference schemes, section and document
       # numbering, temporal wording (issue #1258). --online also checks that
       # every issue:/pr: reference exists (public reads, so the job's
       # contents:read token is enough).
@@ -201,7 +205,7 @@ jobs:
 
   # Every cross-platform bug found in this project's history so far (CRLF
   # vs LF, backslash path separators breaking `git apply`, a UTF-8 BOM
-  # breaking JSON.parse — see AGENTS.md's Windows section) lived in cli/'s
+  # breaking JSON.parse — see contributing/windows.md) lived in cli/'s
   # path-handling code and was found only by someone running the CLI by
   # hand on a real Windows machine, because ubuntu-latest above cannot
   # reproduce any of it. Scoped to cli/'s own unit suite only (not a full
@@ -237,8 +241,8 @@ jobs:
   # test` by hand. Found the hard way, not hypothetically: PR #280 added a
   # new numbered section to ai-docs/CORE.md, benignly renumbering every
   # heading after it -- exactly the "CORE.md's heading convention" trigger
-  # AGENTS.md's own "mcp/'s parsing code has no automated check... check it
-  # by hand whenever that shape changes" note already names -- and nothing
+  # contributing/generated-files.md's "mcp/ parser check" note ("check it
+  # by hand whenever that shape changes") already names -- and nothing
   # caught it. toolcrib-mcp@0.3.0 shipped warning for every real v0.14.0
   # consumer as a result, undetected until someone manually ran
   # mcp/integration-test/run.mjs weeks later. mcp/test/compatibility.test.js
@@ -275,7 +279,7 @@ jobs:
   # A real Next.js App Router build -- catches two defect classes nothing
   # else in this workflow can see, because none of tsc/vitest/eslint
   # understand React Server Component boundaries at all: (1) a vendored
-  # file missing 'use client' (see AGENTS.md's 'use client' section -- the
+  # file missing 'use client' (see contributing/distribution.md, "'use client'" -- the
   # original 51-file fix undercounted at 51 of the real 79, found only by a
   # real build, twice), and (2) the documented SSR theme-injection pattern
   # (ai-docs/examples/ssr-theme-injection.md) actually failing to build the
@@ -349,7 +353,7 @@ jobs:
   # BOM-prefixed package.json (PowerShell's `Out-File`/`>` redirection
   # adds one by default, so this is a realistic trigger, not a contrived
   # one). This is the exact shape of every historical Windows bug this
-  # project has hit (see AGENTS.md's PowerShell-gotchas section), reusing
+  # project has hit (see contributing/windows.md), reusing
   # the same mock-GitHub-server infrastructure nextjs-fixture already
   # established. It found a real, previously-unknown bug the first time it
   # ran: readTextIfExists() used to strip a BOM before handing that text
@@ -412,7 +416,7 @@ jobs:
         shell: bash
         run: node cli/integration-test/run-windows-integration.mjs
 
-  # WORKFLOW.md documented this as a real gap: no YAML linter was wired in
+  # contributing/WORKFLOW.md documented this as a real gap: no YAML linter was wired in
   # anywhere, only an ad-hoc "run npx js-yaml before pushing" manual
   # practice. actionlint (rhysd/actionlint) is the purpose-built tool --
   # unlike js-yaml (bare YAML syntax only), it understands actual GitHub
