@@ -2446,6 +2446,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                       <Menu.Positioner {...boundary} align="end" sideOffset={4} collisionAvoidance={DROPDOWN_COLLISION} style={{ zIndex: Z_INDEX.DROPDOWN }}>
                       <Menu.Popup
                         className="ai-focus-ring"
+                        data-ai-domain="surface"
                         style={{
                           ...menuPopupStyle('--ai-shadow-md'),
                           borderRadius: 'var(--ai-radius-md)',

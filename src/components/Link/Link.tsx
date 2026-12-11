@@ -51,9 +51,14 @@ export const Link = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwardR
     useInjectInteractionStyles();
 
     const subthemeColors = subtheme ? resolveSubtheme(subtheme) : undefined;
-    const colorVars: CSSProperties = subthemeColors
-      ? ({ '--ai-color-link': subthemeColors.color, '--ai-color-link-visited': subthemeColors.color } as CSSProperties)
-      : VARIANT_LINK_VARS[variant];
+    const colorVars: CSSProperties = {
+      ...(subthemeColors
+        ? ({ '--ai-color-link': subthemeColors.color, '--ai-color-link-visited': subthemeColors.color } as CSSProperties)
+        : VARIANT_LINK_VARS[variant]),
+      // Inline, so a reset such as Tailwind preflight (`a { text-decoration: inherit }`)
+      // cannot remove the underline of a link in running text (#1271 C6).
+      textDecorationLine: 'underline',
+    };
 
     // target="_blank" without an explicit rel leaves window.opener reachable
     // from the opened page — a real reverse-tabnabbing risk, not just a

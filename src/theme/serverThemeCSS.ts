@@ -106,7 +106,7 @@ export const TOOLCRIB_TYPOGRAPHY_BASE_CSS = `:root { font-family: var(--ai-font-
  * own injection effect in `./themeContext`, which imports it back from here.
  * @barrelExport
  */
-export const TOOLCRIB_LINK_CSS = `a, .ai-link { color: var(--ai-color-link, var(--ai-color-primary-readable, #1e3a8a)); }
+export const TOOLCRIB_LINK_CSS = `a, .ai-link { color: var(--ai-color-link, var(--ai-color-primary-readable, #1e3a8a)); text-decoration-line: underline; }
 a:visited, .ai-link:visited { color: var(--ai-color-link-visited, var(--ai-color-secondary-readable, #334155)); }`;
 
 /**

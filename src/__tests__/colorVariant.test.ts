@@ -8,12 +8,14 @@ describe('resolveColorVariant', () => {
   });
 
   describe('subtheme (status colors)', () => {
-    it('soft (default) matches the subtheme\'s own precomputed bg/border/text family exactly', () => {
-      const result = resolveColorVariant({ subtheme: 'success' });
+    it('soft (default) matches the subtheme\'s own precomputed bg/border/text family exactly, and starts the <s>-bg domain (#1271 C1)', () => {
+      const subtheme = 'success';
+      const result = resolveColorVariant({ subtheme });
       expect(result).toEqual({
-        background: 'var(--ai-color-success-bg)',
-        border: 'var(--ai-color-success-border)',
-        color: 'var(--ai-color-success-text)',
+        background: `var(--ai-color-${subtheme}-bg)`,
+        border: `var(--ai-color-${subtheme}-border)`,
+        color: `var(--ai-color-${subtheme}-text)`,
+        domain: `${subtheme}-bg`,
       });
     });
 

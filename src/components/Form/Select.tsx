@@ -357,6 +357,7 @@ export const Select: React.FC<SelectProps> = ({
               // close the list mid-pick.
               onMouseDown={e => e.preventDefault()}
               className="ai-select-popup"
+              data-ai-domain="surface"
               style={{
                 // Fits the viewport (#736): Base UI's Positioner sets --available-height
                 // (space from the trigger to the viewport edge on this side),
