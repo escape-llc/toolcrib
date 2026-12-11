@@ -40,7 +40,7 @@ At the start of each issue's work, write a literal checklist file into the sessi
 - [ ] Committed with the Co-Authored-By trailer, pushed
 - [ ] PR opened (Closes #N only if this PR is the whole fix), labeled, `Model: … · Harness: …` footer present
 - [ ] CI green
-- [ ] Gemini's review CONTENT actually read (not just the review check's pass/fail) -- every finding evaluated and replied to on the thread; confirmed-true ones fixed, false positives replied to with the actual verification
+- [ ] Gemini's review CONTENT actually read (not just the review check's pass/fail) -- every finding evaluated and replied to on the thread; confirmed-true ones fixed, false positives replied to with the actual verification; each refuted behavioural finding probed (TEST_FIRST step 7) and the reply's schema-2 block filled in, `findings: []` when there were none
 - [ ] Squash-merged, branch deleted, issue closed
 - [ ] Local main synced
 - [ ] Session summary posted to Discussions, back-link comment left on the PR

@@ -4,7 +4,7 @@ Index: [AGENTS.md](../AGENTS.md). Read this before merging any PR, and before ch
 
 ## Gemini PR review
 
-`.github/workflows/gemini-review.yml` posts a best-effort review comment on every same-repo, non-Dependabot PR (#176). Before a change beyond a trivial one, check recent PRs for an unactioned comment: `gh pr list --state all --limit 15 --json number,title,comments`. A finding worth acting on is filed as an issue and fixed through the normal issue -> branch -> PR cycle, never edited into a merged PR. A "nothing to flag" comment needs nothing.
+`.github/workflows/gemini-review.yml` posts a best-effort review comment on every same-repo, non-Dependabot PR (#176). Before a change beyond a trivial one, check recent PRs for an unactioned comment: `gh pr list --state all --limit 15 --json number,title,comments`. A finding worth acting on is filed as an issue and fixed through the normal issue -> branch -> PR cycle, never edited into a merged PR. A "nothing to flag" comment on an open PR still gets a resolution reply with `findings: []` (below).
 
 **Gemini review rules:**
 - The `review` job is a required status check on `main` (#283; supersedes #176's "not required"). Real runs finish in about a minute, so requiring it costs no wait.
@@ -18,19 +18,34 @@ Index: [AGENTS.md](../AGENTS.md). Read this before merging any PR, and before ch
 
 ```yaml
 kind: review-resolution
-schema: 1
-review_run_id: 36244736133      # the run_id from the gemini-review block being answered
-author_model: claude-opus-5-5   # the model writing this reply
+schema: 2
+review_run_id: "36244736133"    # the run_id from the gemini-review block being answered
+author_model: claude-opus-5-5   # the model writing this reply (the resolver, not the reviewer)
 findings:
   - verdict: confirmed          # confirmed | false-positive | not-applicable | duplicate | missed
-    fixed_in: 64cb68e           # commit, when confirmed and fixed
+    behavioural: true           # the finding claims the code's output or runtime behaviour is wrong
+    fixed_in: "64cb68e"         # commit, when confirmed and fixed
   - verdict: false-positive
+    behavioural: true
+    evidence: test              # test | citation | argument (TEST_FIRST step 7)
+    probe: contract-test        # contract-test | pinned-only | none | n/a: what failed when the suggested change was applied
+    third_agent: T              # T | F | U, only when a third agent was run
+    misreading: comment-only-intent   # short class slug for a refuted finding (the misreading corpus)
+  - verdict: not-applicable
+    behavioural: false
+    probe: n/a
 ```
 
 </details>
 ````
 
-- A "nothing to flag" review needs no reply unless a careful pass found something it missed; then reply with `verdict: missed` entries describing the miss.
+- **Schema 2 fields** (#1275). Schema 1 replies stay valid; they carry only `verdict` and `fixed_in`.
+  - `evidence` and `probe` record TEST_FIRST step 7's probe of a refuted behavioural finding. A refutation with `evidence: argument` is unknown, not closed.
+  - `misreading` classes the refuted finding by how the reviewer misread the code, for example `css-keyword-as-literal`, `comment-only-intent` or `stale-dependency-knowledge`. Reuse an existing slug when one fits. The classes brief future step-0b misreaders.
+  - When a refutation later proves wrong, a new reply restates every finding with `overturned: true` on that entry. A later reply always replaces the earlier one for analysis, so it repeats every finding, not only the changed one.
+  - Quote SHAs and run ids. Unquoted, YAML can read an all-digit SHA, or one like `3e45678`, as a number.
+- A "nothing to flag" review still gets a reply, with `findings: []`, so every review joins to a resolution. When a careful pass found something it missed, list `verdict: missed` entries describing the miss instead.
+- Only a fenced `yaml` block inside `<details>` is metadata. A fence outside `<details>`, or a block quoted inside a longer fence as here, is documentation. `scripts/collect-metadata.js` collects the blocks (see `contributing/TEST_FIRST.md`, "Process metadata").
 - **`no-reviewer` label** (#543): an explicit, visible opt-out for a PR under rapid exploratory iteration, to avoid spending real Gemini API budget on guesses. `gemini-review.yml`'s `if:` skips the job when the PR carries it (`review` reports skipped, not failing, so it is not a silent bypass). Apply it before a push you know is not the final diff: `gh pr edit <n> --add-label no-reviewer`.
   1. The `if:` reads the triggering push's own event snapshot. A label added or removed after a push does not affect that push's run; add it as early as possible (ideally before the first push that needs it).
   2. Removing the label does not retrigger a review: the workflow listens only for `pull_request: [opened, synchronize]`. Remove the label before the final push, then push for real (an empty commit, `git commit --allow-empty`, is fine). That final push's review is the one read before merge.

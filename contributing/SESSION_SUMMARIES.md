@@ -88,10 +88,14 @@ Include, as headers:
    comment's header shows (e.g. `gemini-3-flash-preview`), since reviews
    are being compared across models.
 
-End the post with one visible footer line, exactly:
+End the post with a collapsed metadata block: a
+`<details><summary>Session metadata</summary>` element holding a fenced
+`yaml` block with `kind: session-summary`, `schema: 1`, `model`, `harness`,
+`prs` (a list of PR numbers) and `issues` (a list of issue numbers). After
+it, one visible footer line, exactly:
 `Model: <your model id> · Harness: <harness>` -- e.g.
 `Model: claude-opus-5-5 · Harness: Claude Code`. Use the precise model id
-you are running as, not a family name.
+you are running as, not a family name, in both places.
 
 Keep it tight — a maintainer should be able to read the whole thing in
 under a minute. Skip anything not directly relevant to contributing to
@@ -120,7 +124,7 @@ toolcrib.
   These stay valid until the repo or category is renamed or
   recreated. If a `createDiscussion` mutation fails on an ID, re-query it
   via `repository.discussionCategories`.
-- **Every post names its model.** The footer line the prompt above asks for is visible on purpose: authorship should be readable, and a fixed `Model: … · Harness: …` format still parses.
+- **Every post names its model.** The footer line the prompt above asks for is visible on purpose: authorship should be readable. The `session-summary` block above it is what `scripts/collect-metadata.js` reads (`contributing/TEST_FIRST.md`, "Process metadata").
 - **Be transparent about authorship.** These are maintainer-authored (you
   prompting the agent, then posting) — let that read as what it is,
   genuine build-in-public notes, rather than implying unprompted outside
