@@ -27,11 +27,12 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, cleanup, screen } from '@testing-library/react';
 import { Card } from '../components/Card/Card';
+import { Accordion } from '../components/Accordion/Accordion';
 import { Block } from '../components/Layout/Block';
 import { Separator } from '../components/Separator/Separator';
 import { CONTAINERS, CONTROLS } from './testUtils/surfaceCases';
 import { paintsToken } from './testUtils/domainAttribution';
-import { EDGE_ATTR, dropsEdge, expectCarriers, hasLevel, keepsBorder, levelToken, nestCards, region, domainOf } from './testUtils/surfaceMode';
+import { EDGE_ATTR, dropsEdge, expectCarriers, hasLevel, keepsBorder, levelCarriers, levelToken, nestCards, region, domainOf } from './testUtils/surfaceMode';
 
 afterEach(() => cleanup());
 
@@ -79,6 +80,26 @@ describe('A5/Q4: explicit choices beat surface mode, a default restated is not a
     const [card] = expectCarriers(container, 1);
     expect(hasLevel(card, 1)).toBe(true);
     expect(dropsEdge(card)).toBe(true);
+  });
+
+  it('Q4 positive (step 2 ruling 2): an Accordion whose overrides set a border width other than the default keeps its border and takes no level', () => {
+    const items = [{ value: 'a', title: 'Title A', content: 'body' }];
+    const witness = render(region(<Accordion items={items} defaultValue="a" />));
+    expect(levelCarriers(witness.container), 'witness: without the override surface mode gives the Accordion a level').toHaveLength(1);
+    witness.unmount();
+    const { container } = render(region(<Accordion items={items} defaultValue="a" overrides={{ borderWidth: 'md' }} />));
+    const root = container.firstElementChild as HTMLElement;
+    expect(levelCarriers(root)).toEqual([]);
+    expect(root.querySelectorAll(`[${EDGE_ATTR}]`)).toHaveLength(0);
+    expect(keepsBorder(root) || /border:/.test(root.getAttribute('style') ?? ''), 'the root still draws its border').toBe(true);
+  });
+
+  it('Q4 negative on Accordion: overrides that restate the slice default (borderWidth hairline) are not a request', () => {
+    const items = [{ value: 'a', title: 'Title A', content: 'body' }];
+    const { container } = render(region(<Accordion items={items} defaultValue="a" overrides={{ borderWidth: 'hairline' }} />));
+    const [acc] = expectCarriers(container, 1);
+    expect(hasLevel(acc, 1)).toBe(true);
+    expect(dropsEdge(acc)).toBe(true);
   });
 
   it('<Block border> is an explicit request for a line: it keeps it and takes no level, whatever its background', () => {

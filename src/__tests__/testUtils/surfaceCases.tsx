@@ -140,7 +140,7 @@ export interface OverlayCase {
   scope: 'portal' | 'tooltip';
   /** True when arbitrary content (a nested Card) can be placed in it. */
   takesContent: boolean;
-  /** True when the overlay paints a border today (the #1252 table; Drawer's panel and AlertDialog are not listed). */
+  /** True when the overlay paints a border today and so must carry `data-ai-edge` (the #1252 table, plus AlertDialog: step 2 ruling 3; only the Drawer panel has no edge). */
   hasBorder: boolean;
   /** Renders `wrap(<overlay trigger/>)`, opens it, and returns the render container. */
   open: (wrap: Wrap, inner?: ReactNode) => Promise<HTMLElement>;
@@ -161,7 +161,7 @@ export const OVERLAYS: OverlayCase[] = [
     },
   },
   {
-    name: 'AlertDialog', scope: 'portal', takesContent: true, hasBorder: false,
+    name: 'AlertDialog', scope: 'portal', takesContent: true, hasBorder: true,
     open: async (wrap, inner) => {
       const { container } = render(wrap(<AlertDialog trigger={trigger} aria-label="Confirm"><AlertDialog.Body>{content(inner)}</AlertDialog.Body></AlertDialog>));
       fireEvent.click(screen.getByText('Open'));
