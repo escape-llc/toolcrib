@@ -17,6 +17,7 @@ import {
 } from './responsive';
 import { TOOLCRIB_SHARED_KEYFRAMES_CSS } from './animationKeyframes';
 import { TOOLCRIB_LIVING_COLOR_CSS } from './livingColorStyles';
+import { buildContrastDomainsCSS, contrastRootVariables } from './contrastDomains';
 // Populates globalThemeSliceRegistry on first call. themeContext.tsx (a 'use
 // client' file) calls the same function for the same reason; see
 // registerThemeSlices.ts's own header comment for why this is split out.
@@ -57,6 +58,8 @@ export interface ServerThemeCSS {
   livingColorCSS: string;
   /** Render as `<style id={TOOLCRIB_SCROLLBAR_STYLE_ID}>`. */
   scrollbarCSS: string;
+  /** Render as `<style id={TOOLCRIB_CONTRAST_DOMAINS_STYLE_ID}>` (that id is exported from `./contrastDomains`, not this file): the `[data-ai-domain]` rules, identical to the client's. */
+  contrastDomainsCSS: string;
 }
 
 /**
@@ -286,7 +289,8 @@ export function computeServerThemeCSS(
     shadow: parameters.shadowMode,
     ...(sliceStates as ToolcribSliceStates),
   }, { palette, isDarkMode: parameters.isDarkMode });
-  const cssVariables = { ...baseVars, ...sliceVars, ...scaleVariables(parameters.scale, parameters.stepFactors) };
+  const domainVars = contrastRootVariables(palette, parameters.isDarkMode, parameters.surfaceContrast);
+  const cssVariables = { ...baseVars, ...domainVars, ...sliceVars, ...scaleVariables(parameters.scale, parameters.stepFactors) };
 
   // Same exclusion as the provider's own injection effect: a variable
   // family under responsive control lives in the @media-guarded stylesheet
@@ -309,5 +313,6 @@ export function computeServerThemeCSS(
     transitionsCSS: TOOLCRIB_THEME_TRANSITIONS_CSS,
     livingColorCSS: TOOLCRIB_LIVING_COLOR_CSS,
     scrollbarCSS: TOOLCRIB_SCROLLBAR_CSS,
+    contrastDomainsCSS: buildContrastDomainsCSS(palette, parameters.isDarkMode, parameters.surfaceContrast),
   };
 }

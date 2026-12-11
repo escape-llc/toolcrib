@@ -5,6 +5,7 @@ import {
   TOOLCRIB_EXTENT_STYLE_ID,
   TOOLCRIB_SHARED_KEYFRAMES_STYLE_ID,
   TOOLCRIB_THEME_TRANSITIONS_STYLE_ID,
+  TOOLCRIB_CONTRAST_DOMAINS_STYLE_ID,
 } from '#toolcrib';
 import { Providers } from './providers';
 // app/demo.css is not committed -- copied in from the repo's own demo/
@@ -39,6 +40,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <style
           id={TOOLCRIB_THEME_TRANSITIONS_STYLE_ID}
           dangerouslySetInnerHTML={{ __html: theme.transitionsCSS }}
+        />
+        <style
+          id={TOOLCRIB_CONTRAST_DOMAINS_STYLE_ID}
+          dangerouslySetInnerHTML={{ __html: theme.contrastDomainsCSS }}
         />
         <style
           id={TOOLCRIB_EXTENT_STYLE_ID}

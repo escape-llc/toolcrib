@@ -23,7 +23,7 @@ The engine runs in two places that must agree byte for byte: the client (`compon
 
 - Consumer usage rules. Those are in `file:ai-docs/CORE.md` and the files it links; this document describes how the engine is built, not how an app uses it.
 - Component internals. A component's own layout is its own business; this document covers only how it obtains theme values.
-- Contrast domains, cascade layers and per-region surface mode. They are decided in `issue:1252` and described here only when built.
+- Cascade layers and per-region surface mode. They are decided in `issue:1252` and described here only when built. Contrast domains use neither `@layer` nor `@scope`.
 - The generator pipeline (manifest, docs, barrel) and the test procedure; see `agents:Testing` for the latter.
 
 ## P. Parts
@@ -60,6 +60,23 @@ The engine runs in two places that must agree byte for byte: the client (`compon
 - The separation between levels is the `surfaceContrast` parameter (`sm`, `md`, `lg`), a table of saturation and value pairs per mode (`SURFACE_TONES` in `file:src/theme/harmonies.ts`). A parameter outside the three steps resolves to the default.
 - The bordered-mode neutrals are separate and stay: `token:--ai-color-bg`, `token:--ai-color-surface`, `token:--ai-color-surface-container`. In light mode the card surface is lighter than the page, while level N is darker with depth, so the two sets are not interchangeable.
 - The Theme Editor exposes `surfaceContrast`. No other component paints with a level.
+
+### Contrast domains
+
+A contrast domain is a background (a neutral surface or a fill) together with the text, link, border, highlight and selection colors that clear their WCAG ratios on it. `file:src/theme/contrastDomains.ts` owns them; `issue:1262` is the engine and `issue:1252` the design.
+
+- Domains: 11 neutral and 8 filled. The neutral ones are `page` (`token:--ai-color-bg`), `surface`, `surface-container`, `surface-0` to `surface-3` and the four status backgrounds `error-bg`, `success-bg`, `warning-bg`, `info-bg`. The filled ones are the four hue roles and the four statuses: `primary`, `secondary`, `accent`, `quaternary`, `error`, `success`, `warning`, `info`; each domain's background is the fill itself.
+- One rule per domain, `[data-ai-domain="<name>"]`, built by `file:src/theme/contrastDomains.ts#buildContrastDomainsCSS` from the single-domain function `file:src/theme/contrastDomains.ts#contrastDomainRule`. There is no `@layer` and no `@scope`: the rule declares its properties on the domain element itself, so the nearest domain wins by inheritance. The attribute belongs on a descendant of `<html>`, because the provider's inline root variables beat a stylesheet rule on `<html>`.
+- A rule declares `token:--ai-color-bg` (the domain's own background), `token:--ai-color-text`, `token:--ai-color-text-muted`, `token:--ai-color-link`, `token:--ai-color-link-visited`, `token:--ai-color-placeholder`, `token:--ai-color-input-border`, `token:--ai-color-focus-ring`, `token:--ai-color-hover-bg`, the `selected` colors, the two readable colors and the four status texts. It also sets the `color` property to `var(--ai-color-text)` so inherited text follows the domain, and `color-scheme` as `dark` when the text is light, else `light`. It never paints a background; the component that sets the attribute does.
+- Direction is decided in JavaScript, per domain, by comparing the background's unrounded painted luminance with Y*, the luminance where black and white text contrast equally (`file:src/theme/cssContrast.ts#blackOrWhiteOn`). Below Y* the text lightens; at or above it darkens. It never reads `isDarkMode`, because a dark theme still has a light status background. A single CSS expression cannot choose lighten or darken with the current builders, and every background is known at theme time (`law:T54`).
+- The highlight, `token:--ai-color-hover-bg`, is the background's painted 8-bit channels mixed 12% in gamma sRGB, emitted as the `rgb()` literal of the rounded result, so the painted color is exactly the one the solves used. On neutral domains it mixes toward black when the text darkens and toward white when it lightens. On filled domains it mixes away from the text, which never lowers the contrast (`law:T53`).
+- The reference luminance for a neutral text role is the lower of the background's and the highlight's when darkening, the higher when lightening, so a role that clears 4.5:1 there clears it on both (`law:T50`). Borders (`input-border`, `focus-ring`) are solved the same way at 3:1 (`law:T51`).
+- `selected` is one theme-wide value per role (`token:--ai-color-selected` for primary, `-secondary-selected`, `-accent-selected`, `-quaternary-selected`), the same in every neutral domain, solved at 3:1 against the darkest neutral background and highlight in light mode or the lightest in dark mode (`law:T52`).
+- Filled domains use pure black or pure white for every foreground role, whichever contrasts more with the fill. The worst case is a fill at Y*, about 4.58:1, so no fill is ever adjusted (`law:T14`, `law:T50`). Muted text, placeholder and links lose their color distinction inside a fill.
+- Every value is an `rgb()` literal solved in JavaScript from the palette. No value is a relative-color expression, and none refers through `var()` to a property its own rule declares, which would be a cycle that computes to nothing (`law:T56`). Literals also keep the stylesheet small, about 13 KB.
+- The root map holds nine of the tokens, with the `page` domain's values: `token:--ai-color-link`, `token:--ai-color-link-visited`, `token:--ai-color-placeholder`, `token:--ai-color-input-border`, `token:--ai-color-hover-bg`, `token:--ai-color-selected` and the three `-selected` roles. `link` and `link-visited` equal the readable colors so existing links do not change. Every root key that existed before keeps its value (`file:src/theme/contrastDomains.ts#contrastRootVariables`, `law:T57`).
+- Delivery: `file:src/theme/themeContext.tsx#ThemeProvider` upserts the text into a `<style>` element with the id `file:src/theme/contrastDomains.ts#TOOLCRIB_CONTRAST_DOMAINS_STYLE_ID`, with the nonce and into `targetDocument`, on every theme change. `file:src/theme/serverThemeCSS.ts#computeServerThemeCSS` returns the same text as `contrastDomainsCSS`, so the server and client text are identical (`law:T55`). The module has no `'use client'` directive and no module-scope side effects, so the server path can import it.
+- No component sets `data-ai-domain` yet; the engine alone is delivered.
 
 ### Scale and sizing domains
 
@@ -130,7 +147,8 @@ Each stage takes the previous stage's output and guarantees something the next s
 - Takes: a `GeneratedPalette`, the resolved padding, margin and radius modes, the dark flag and the surface contrast.
 - Produces: palette colors as literals; contrast-solved roles as CSS expressions over `--ai-lum-*` numbers; neutral leaves as `hsl(var(--ai-hue-base) ...)`.
 - Guarantees: every emitted color is the same color as its HSV (`law:T03`); every surface text clears 4.5:1 on its own level as rendered (`law:T47`); level backgrounds are ordered and distinct (`law:T48`, `law:T49`); `law:T14` holds for black-or-white picks.
-- The emitted names follow the rename isomorphism (`law:R1`), enforced against a frozen oracle (`kit:frozen-oracle`) collected with `kit:theme-emission-collector`.
+- Every renamed token has one name: no emitted declaration or `var()` reference carries a previous name (`law:R1` records the post-conditions), and no existing root value changes when tokens are added (`law:T57`, checked with `kit:narrow-oracle`). Emission is collected with `kit:theme-emission-collector`.
+- The contrast-domain stylesheet is a separate output of the same palette (see Contrast domains under Parts); it is not part of the variable map.
 
 ### Stage 4: variables to the document
 
@@ -198,6 +216,17 @@ Law text lives in `contributing/LAWS.md`. One line each on what the law guards h
 - `law:T48`: level backgrounds deepen monotonically in each mode.
 - `law:T49`: adjacent levels differ by a minimum OKLab distance.
 
+### Contrast domains
+
+- `law:T50`: every text role clears 4.5:1 on its domain's background and highlight.
+- `law:T51`: input borders and focus rings clear 3:1 on both, in neutral domains.
+- `law:T52`: each `selected` token is one theme-wide value that clears 3:1 on every neutral background and highlight.
+- `law:T53`: on a fill, the highlight never lowers the text contrast.
+- `law:T54`: text direction depends on the background's luminance alone.
+- `law:T55`: server and client domain text are identical and safe inside a `<style>` tag.
+- `law:T56`: no custom property's value refers to a property its own rule declares.
+- `law:T58`: the seeds each role is solved from have no law of their own (a recorded gap).
+
 ### Layering, motion, interaction
 
 - `law:T23`: the z-index tiers form a strict total order.
@@ -217,7 +246,8 @@ Law text lives in `contributing/LAWS.md`. One line each on what the law guards h
 - `law:T32`: export then import is the identity.
 - `law:T33`: server root declarations cannot escape a `<style>` tag.
 - `law:T34`: responsive CSS has the right cascade order.
-- `law:R1`: the emitted CSS is the frozen oracle with names replaced, until a change that intentionally alters values.
+- `law:R1`: retired as an isomorphism; its post-conditions (no previous name is emitted or referenced, every new name is) remain.
+- `law:T57`: existing root values are unchanged by added tokens, and the nine added tokens carry the page domain's values.
 
 ### Sizing scale
 
@@ -234,7 +264,10 @@ Law text lives in `contributing/LAWS.md`. One line each on what the law guards h
 ## K. Kits
 
 - `kit:theme-emission-collector`: one call gathers everything the theme emits over a fixed input grid; every emission law starts here.
-- `kit:frozen-oracle`: a transition from one emission to another is checked against a snapshot taken from the code before the change, with a pure rename function applied.
+- `kit:narrow-oracle`: a change that adds tokens is checked against a fixture of the old keys taken from the code before the change, so existing values cannot move.
+- `kit:theme-grid`: the 1776-theme input grid every contrast-domain law runs over.
+- `kit:domain-css-oracle`: domain tables, role lists, Y*, the highlight mix and a painter, written from the contract so contrast-domain laws never read `src/theme`.
+- `kit:domain-theme-view`: one grid theme evaluated into per-domain painted colors.
 - `kit:surface-level-oracle`: surface-level laws compare against reference values written from the contract's table, never from `src/theme`.
 - `kit:css-evaluators`: test-only evaluators for the subset of CSS the theme emits, so a solved color or a `calc()` is checked as a browser would paint it.
 - `kit:cvd-oracle`: color-vision-deficiency simulation and OKLab distance written from the published matrices, for palette separation laws.
@@ -263,6 +296,12 @@ Law text lives in `contributing/LAWS.md`. One line each on what the law guards h
 - Rejected: solving every role in JavaScript (the role would have to be recomputed and re-emitted whenever a scope changes its background, and could not follow a background that only the stylesheet knows); `color-contrast()` (unshipped); `contrast-color()` (black or white only, already covered by `file:src/theme/cssContrast.ts#blackOrWhiteOn`); style container queries (incomplete support).
 - Source: `issue:1252`.
 
+### Contrast domain values are literals solved in JavaScript
+
+- Decision: a domain rule holds `rgb()` literals solved in JavaScript, and the text direction is chosen per domain in JavaScript. Fills are black or white, which needs no adjustment.
+- Rejected: relative-color expressions per domain (the stylesheet reached 86 KB, and parsing it on every theme change made property tests exceed their time limit); a self-referencing `var()` (a cycle computes to nothing); one CSS expression for lighten-or-darken (not expressible with the builders); direction from `isDarkMode` (a dark theme has light status backgrounds); a `selected` value solved per domain (it would differ between domains for the same role).
+- Source: `issue:1262`, `issue:1252`.
+
 ### Contrast is checked on the painted color
 
 - Decision: palette inputs with a contrast promise use `file:src/theme/hsv.ts#ensureRenderedWCAGContrast`, and every text role is checked against the worst surface it sits on, as rendered.
@@ -289,7 +328,7 @@ Law text lives in `contributing/LAWS.md`. One line each on what the law guards h
 
 ### No compatibility aliases
 
-- Decision: a renamed token has one name. The previous name is absent from emission and from source, and the rename is checked by an isomorphism law (`law:R1`), not by an alias table.
+- Decision: a renamed token has one name. The previous name is absent from emission and from source, checked by post-condition tests (`law:R1`), not by an alias table. The rename is complete: the isomorphism against a frozen oracle that proved it is retired, because added tokens change the emitted text.
 - Rejected: emitting both names for a release; a dev-time warning for the absent name. A consumer's agent reads the compile or review diff and updates call sites.
 - Source: `issue:1255`, `agents:Testing`.
 

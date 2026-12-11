@@ -338,7 +338,11 @@ function negZeroPaths(v: unknown, path = 'snapshot'): string[] {
 
 // ---------- laws ----------
 
-describe('T30/T31/T32 zod-validated snapshots (seed 20261204)', () => {
+// Every property here mounts a ThemeProvider per run. Since #1262 each mount and
+// apply also re-parses the [data-ai-domain] stylesheet, about 2 ms in jsdom, so
+// the 60-run property passed vitest's 5 s default on CI. That cost is jsdom's,
+// not a browser's, and no expected value depends on it.
+describe('T30/T31/T32 zod-validated snapshots (seed 20261204)', { timeout: 60_000 }, () => {
   it('sanity: the mutation sweeps are non-trivial', () => {
     expect(SLICE_IDS.length).toBeGreaterThan(10);
     expect(PARAM_BAD.length).toBeGreaterThan(40);

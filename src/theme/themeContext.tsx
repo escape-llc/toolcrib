@@ -49,6 +49,11 @@ import { ensureThemeSlicesRegistered } from './registerThemeSlices';
 import { StepFactorsContext } from './stepFactorsContext';
 import { scaleVariables, scaleInitialValuesCSS, extentCSS, toStepFactors, type StepFactors, type Size3 } from './scale';
 import { resolveSurfaceContrast } from './defaultParameters';
+import {
+  TOOLCRIB_CONTRAST_DOMAINS_STYLE_ID,
+  buildContrastDomainsCSS,
+  contrastRootVariables,
+} from './contrastDomains';
 
 // useLayoutEffect where a DOM exists, useEffect under server rendering
 // (where neither runs, but useLayoutEffect warns) -- for the csp-nonce meta
@@ -266,7 +271,8 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
       shadow: parameters.shadowMode,
       ...sliceStates,
     }, { palette, isDarkMode: parameters.isDarkMode });
-    return { ...baseVars, ...sliceVars, ...scaleVariables(parameters.scale, parameters.stepFactors) };
+    const domainVars = contrastRootVariables(palette, parameters.isDarkMode, parameters.surfaceContrast);
+    return { ...baseVars, ...domainVars, ...sliceVars, ...scaleVariables(parameters.scale, parameters.stepFactors) };
   }, [palette, parameters, sliceStates, resolvedPaddingMode, resolvedMarginMode, resolvedCornerRadiusMode]);
 
   // Inject CSS variables into root document element
@@ -307,6 +313,18 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     }
     upsertGlobalStyle(TOOLCRIB_RESPONSIVE_STYLE_ID, generateResponsiveCSS(responsiveInput), doc, nonce);
   }, [responsiveInput, targetDocument, nonce]);
+
+  // The [data-ai-domain] rules (#1262), rebuilt whenever the palette or mode
+  // changes, so upsertGlobalStyle, like the responsive sheet above.
+  useEffect(() => {
+    const doc = targetDocument ?? document;
+    upsertGlobalStyle(
+      TOOLCRIB_CONTRAST_DOMAINS_STYLE_ID,
+      buildContrastDomainsCSS(palette, parameters.isDarkMode, parameters.surfaceContrast),
+      doc,
+      nonce
+    );
+  }, [palette, parameters.isDarkMode, parameters.surfaceContrast, targetDocument, nonce]);
 
   // `--ai-font-sans`/`--ai-font-size-base`/`--ai-color-text` above are
   // written as CSS custom properties on :root, but a custom property alone
