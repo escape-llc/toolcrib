@@ -8,7 +8,7 @@ Rendered in [TOON](https://github.com/toon-format/spec) form (`[count]{keys}:` h
 [90]{name,payload}:
   "theme:changed","{ parameters: ThemeParameters; palette: GeneratedPalette; cssVariables: Record<string, string>; }"
   "element:resized","{ id?: string; target: HTMLElement; width: number; height: number; contentHeight: number }"
-  "element:intersected","{ id?: string; target: HTMLElement; isIntersecting: boolean; ratio: number }"
+  "element:intersected","{ id?: string; target: HTMLElement; isIntersecting: boolean; ratio: number; intersectionSet?: string }"
   "element:mutated","{ id?: string; target: Node; type: MutationRecordType; attributeName: string | null; oldValue: string | null }"
   "viewport:resized","{ width: number; height: number }"
   "popup:shown","{ id: string; targetId?: string; data?: any }"

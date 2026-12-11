@@ -29,7 +29,7 @@ function contentBoxSize(el: HTMLElement): { width: number; height: number } {
  */
 export function useAdaptiveSize(
   ref: RefObject<HTMLElement | null>,
-  config: ObservedElementConfig = {}
+  config: Omit<ObservedElementConfig, 'intersection'> = {}
 ): AdaptiveSizeResult {
   const [size, setSize] = useState<AdaptiveSizeResult>({
     width: 0,
@@ -105,10 +105,12 @@ export function useAdaptiveSize(
     // has a default parameter value (`= {}`), so a caller who omits it
     // gets a brand-new object every render; depending on the object
     // itself would re-run this effect (and re-subscribe to the observer)
-    // on every render for that common case. Every field ObservedElementConfig
-    // actually declares (id/debounceMs/enableIntersection) is already listed
-    // individually below, so nothing is silently going stale -- confirmed
-    // against that interface's own shape, not assumed.
+    // on every render for that common case. The fields that decide what this
+    // hook observes (id/debounceMs/enableIntersection) are listed individually
+    // below. `intersection` is excluded from the config type: this hook acts
+    // only on default-set events, so a custom options set would never reach it
+    // (use `useInView` for that). `mutationOptions` is not listed either; this
+    // hook never sets it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ref, config.id, config.debounceMs, config.enableIntersection]);
 
@@ -124,7 +126,8 @@ export function useAdaptiveSize(
   });
 
   useAIEvent('element:intersected', event => {
-    if (ref.current && event.target === ref.current) {
+    // Only the default options set's events: another registration on this element with its own options (useInView) must not flip isIntersecting.
+    if (event.intersectionSet === undefined && ref.current && event.target === ref.current) {
       setSize(prev => ({
         ...prev,
         isIntersecting: event.isIntersecting,

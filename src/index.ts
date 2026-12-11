@@ -45,7 +45,9 @@ export * from './eventBus/useInteractionAnalytics';
 // Observer & Adaptive Sizing
 export * from './observer/observerManager';
 export * from './observer/useAdaptiveSize';
+export * from './observer/useInView';
 export * from './observer/useMutationObserver';
+export * from './observer/useViewportSize';
 
 // Components
 export * from './components/Accordion/Accordion';

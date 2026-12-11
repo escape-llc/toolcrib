@@ -120,6 +120,9 @@ export function useViewportInsets(): ViewportInsets {
   const subscribe = useCallback(
     (onChange: () => void) => {
       const win = (target ?? document).defaultView;
+      // A deliberate raw listener and observer (not useViewportSize or the shared
+      // manager): this measures a target window that can be another document, and
+      // the shared observer manager is bound to the main window only.
       win?.addEventListener('resize', onChange);
       const off = aiBus.on('theme:changed', onChange);
       const Observer = win && (win as unknown as { ResizeObserver?: typeof ResizeObserver }).ResizeObserver;

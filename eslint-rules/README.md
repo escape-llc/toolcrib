@@ -160,6 +160,23 @@ Two structural facts about toolcrib's compound components that `children: ReactN
 - **Doesn't catch:** a slot whose nearest toolcrib ancestor can't be determined (no toolcrib component above it in the file, or an unknown custom component between them, which may well render the right parent); aliases (`const H = Card.Header`) and helper components; a child count when any child is `{expression}` or a spread, since the count isn't literal; slot names or components the manifest doesn't list.
 - **For authors of toolcrib components:** machine-readable rules go at the front of the `@manifestConstraints` tag as whitespace-separated `key=value` tokens, then ` | `, then the human text: `@manifestConstraints children=2 | Requires exactly 2 children`. Two keys exist: `children=<positive integer>` and `unbound=Name[,Name...]` (slot names, each an identifier, that may be placed anywhere); each may appear once, e.g. `children=2 unbound=Panel | text`. The manifest keeps the text as `constraints` and the rules as `constraintRules`; a value with no leading `key=value |` is plain text. Generation fails, naming the component, on an unknown key, a bad count or empty text.
 
+## `no-raw-observer.js`
+
+Observe through toolcrib's hooks, not hand-rolled observers. The hooks bring cleanup on unmount, server-side-render safety, creation on first use rather than at import, and one source the Theme Editor and analytics can see; a shared `ResizeObserver` is also cheaper than one per component. This rule flags the hand-rolled form and names the hook to use:
+
+| Hand-rolled | Toolcrib |
+|---|---|
+| `new ResizeObserver(...)` | `useAdaptiveSize` |
+| `new MutationObserver(...)` | `useMutationObserver` |
+| `new IntersectionObserver(...)` | `useInView` |
+| `addEventListener('resize', ...)`, `onresize = ...` | CSS first (a media or container query), then `useViewportSize` |
+
+**No TypeScript dependency**: plain ESTree nodes only.
+
+- **Catches:** `new X(...)` for the three observers, bare or as a member (`new window.ResizeObserver(...)`, `new win.X(...)`); a call to `addEventListener` (bare, or a member, `?.` included) whose first argument is the string `'resize'` (a literal, or a template literal with no expressions); an assignment to a member named `onresize`.
+- **Doesn't catch:** `PerformanceObserver` and any other `*Observer`; computed members (`win['ResizeObserver']`); another event name, or a dynamic one; a call that isn't `new`; an aliased constructor (`const O = win.ResizeObserver; new O()`).
+- **A deliberate case** (a feature that needs a special observer of its own, such as measuring a window that is another document) gets a one-line disable with a comment saying why.
+
 ## oxlint (what `toolcrib init` writes)
 
 Vite's `react-ts` template ships oxlint, and `toolcrib init` adds the rules to its `.oxlintrc.json`. With no lint config at all it creates one and also stages an `oxlint` devDependency and a `"lint": "oxlint"` script. An existing config is edited in place; if it isn't plain JSON (comments, say), init prints what to add by hand instead.
@@ -177,7 +194,8 @@ Vite's `react-ts` template ships oxlint, and `toolcrib init` adds the rules to i
     "toolcrib/no-manual-theme-vars": "error",
     "toolcrib/no-color-scheme-sniffing": "error",
     "toolcrib/no-style-props-on-components": "error",
-    "toolcrib/manifest-constraints": "error"
+    "toolcrib/manifest-constraints": "error",
+    "toolcrib/no-raw-observer": "error"
   },
   "overrides": [
     {
@@ -192,7 +210,8 @@ Vite's `react-ts` template ships oxlint, and `toolcrib init` adds the rules to i
         "toolcrib/no-manual-theme-vars": "off",
         "toolcrib/no-color-scheme-sniffing": "off",
         "toolcrib/no-style-props-on-components": "off",
-        "toolcrib/manifest-constraints": "off"
+        "toolcrib/manifest-constraints": "off",
+        "toolcrib/no-raw-observer": "off"
       }
     }
   ]

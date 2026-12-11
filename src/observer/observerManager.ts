@@ -2,11 +2,31 @@
 
 import { aiBus } from '../eventBus/eventBus';
 
+/**
+ * The `IntersectionObserver` options a registration asks for. Two registrations
+ * share one browser observer iff their options are equal by `intersectionSetId`.
+ * @barrelExport
+ */
+export interface IntersectionOptions {
+  root?: Element | Document | null;
+  rootMargin?: string;
+  threshold?: number | number[];
+}
+
 /** @barrelExport */
 export interface ObservedElementConfig {
   id?: string;
   debounceMs?: number;
+  /** Tracks intersection with the default options set (no root, `0px` margin, threshold `0`). Ignored when `intersection` is set. */
   enableIntersection?: boolean;
+  /**
+   * Tracks intersection with these options; setting it implies tracking, and a
+   * registration with both this and `enableIntersection` uses this set only.
+   * Registrations with equal options (see `intersectionSetId`) share one
+   * `IntersectionObserver`; `element:intersected` carries the set's identity
+   * as `intersectionSet` (absent for the default set).
+   */
+  intersection?: IntersectionOptions;
   /**
    * Opts an element into centralized `MutationObserver` tracking (issue
    * #515) -- one shared `MutationObserver` instance covers every
@@ -50,22 +70,75 @@ export function mergeMutationOptions(all: MutationObserverInit[]): MutationObser
   return merged;
 }
 
+// Root elements have no stable string form, so each gets a number the first time it is seen.
+let rootIds: WeakMap<object, number> | null = null;
+let nextRootId = 1;
+
+/** The key of the default options set: no root, `0px` margin, thresholds `[0]`. */
+const DEFAULT_SET_KEY = '[0,"0px",[0]]';
+
+/**
+ * The key of an `IntersectionObserver` options set: two option objects have the
+ * same key iff they are the same set. Normalized per the Intersection Observer
+ * spec's defaults and constructor steps: an absent `root` is `null`,
+ * `rootMargin` is trimmed and defaults to `0px`, and `threshold` becomes a list
+ * (a number to `[n]`, none or empty to `[0]`) that is sorted numerically and
+ * de-duplicated. `rootMargin` equality is conservative (`10px` and
+ * `10px 10px 10px 10px` are different keys), which only means less sharing.
+ */
+function intersectionSetKey(options: IntersectionOptions | undefined): string {
+  const root = options?.root ?? null;
+  let rootId = 0;
+  if (root !== null) {
+    rootIds ??= new WeakMap();
+    let id = rootIds.get(root);
+    if (id === undefined) {
+      id = nextRootId++;
+      rootIds.set(root, id);
+    }
+    rootId = id;
+  }
+  const rootMargin = (options?.rootMargin ?? '0px').trim();
+  const t = options?.threshold;
+  const list = t === undefined ? [] : Array.isArray(t) ? t : [t];
+  const thresholds = [...new Set(list.length === 0 ? [0] : list)].sort((a, b) => a - b);
+  return JSON.stringify([rootId, rootMargin, thresholds]);
+}
+
+/**
+ * The `intersectionSet` an `element:intersected` event carries for `options`:
+ * an opaque string, equal for equal options sets, and `undefined` for the
+ * default set. `useInView` compares it against the event's.
+ */
+export function intersectionSetId(options?: IntersectionOptions): string | undefined {
+  const key = intersectionSetKey(options);
+  return key === DEFAULT_SET_KEY ? undefined : key;
+}
+
+/** One `observe()` call: its config, plus the options set it tracks intersection in (null: none). */
+type Registration = ObservedElementConfig & { setKey: string | null };
+
 class GlobalObserverManager {
   private resizeObserver: ResizeObserver | null = null;
-  private intersectionObserver: IntersectionObserver | null = null;
+  // One IntersectionObserver per options set, by key. The default set's is built
+  // at construction; any other is built when a registration first needs it and
+  // disconnected when the last element using it leaves.
+  private intersectionObservers = new Map<string, IntersectionObserver>();
+  // The elements each live set's observer currently observes.
+  private intersectionElements = new Map<string, Set<HTMLElement>>();
   private mutationObserver: MutationObserver | null = null;
   private resizeListener: (() => void) | null = null;
 
   // One entry per observe() call, not per element (#982): two hooks on the
   // same element used to share one config slot, so the second observe()
   // overwrote the first's and either hook's unobserve() stopped both.
-  private trackedElements = new Map<HTMLElement, Set<ObservedElementConfig>>();
+  private trackedElements = new Map<HTMLElement, Set<Registration>>();
   private debounceTimers = new Map<HTMLElement, any>();
   // The mutation options each element is currently observed with, to skip
   // re-observing when they haven't changed.
   private observedMutationOptions = new Map<HTMLElement, string>();
 
-  private registrations(element: HTMLElement): ObservedElementConfig[] {
+  private registrations(element: HTMLElement): Registration[] {
     return [...(this.trackedElements.get(element) ?? [])];
   }
 
@@ -117,20 +190,8 @@ class GlobalObserverManager {
     }
 
     if (typeof IntersectionObserver !== 'undefined') {
-      this.intersectionObserver = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-          const target = entry.target as HTMLElement;
-          const regs = this.registrations(target).filter(r => r.enableIntersection);
-          if (regs.length === 0) return;
-
-          aiBus.emit('element:intersected', {
-            id: this.firstId(regs),
-            target,
-            isIntersecting: entry.isIntersecting,
-            ratio: entry.intersectionRatio,
-          });
-        });
-      });
+      this.intersectionObservers.set(DEFAULT_SET_KEY, this.createIntersectionObserver(DEFAULT_SET_KEY));
+      this.intersectionElements.set(DEFAULT_SET_KEY, new Set());
     }
 
     if (typeof MutationObserver !== 'undefined') {
@@ -184,6 +245,35 @@ class GlobalObserverManager {
   }
 
   /**
+   * Builds the browser observer for the options set `key`. Its events are
+   * routed to the registrations in that set only, so one element observed in
+   * two sets gets each set's own event, with that set's first `id`.
+   */
+  private createIntersectionObserver(key: string, options?: IntersectionOptions): IntersectionObserver {
+    const init: IntersectionObserverInit = {};
+    if (options?.root !== undefined) init.root = options.root;
+    if (options?.rootMargin !== undefined) init.rootMargin = options.rootMargin;
+    if (options?.threshold !== undefined) init.threshold = options.threshold;
+    const callback: IntersectionObserverCallback = entries => {
+      entries.forEach(entry => {
+        const target = entry.target as HTMLElement;
+        const regs = this.registrations(target).filter(r => r.setKey === key);
+        if (regs.length === 0) return;
+
+        aiBus.emit('element:intersected', {
+          id: this.firstId(regs),
+          target,
+          isIntersecting: entry.isIntersecting,
+          ratio: entry.intersectionRatio,
+          ...(key === DEFAULT_SET_KEY ? {} : { intersectionSet: key }),
+        });
+      });
+    };
+    // The default set is built with no options at all, as before.
+    return new IntersectionObserver(callback, key === DEFAULT_SET_KEY ? undefined : init);
+  }
+
+  /**
    * Detaches the global `resize` listener. The manager is a module-level
    * singleton, so nothing calls this in normal app lifetime — it exists for
    * HMR/test teardown, where the module (and this listener) would otherwise
@@ -215,7 +305,11 @@ class GlobalObserverManager {
     }
     // A registration's identity is its own object: copy it, so a caller
     // passing the same config object twice still gets two registrations.
-    const registration = { ...config };
+    const registration: Registration = {
+      ...config,
+      // The set is fixed now, so a caller mutating its options object later can't move the registration.
+      setKey: config.intersection ? intersectionSetKey(config.intersection) : config.enableIntersection ? DEFAULT_SET_KEY : null,
+    };
     regs.add(registration);
 
     if (firstRegistration && this.resizeObserver) {
@@ -237,14 +331,49 @@ class GlobalObserverManager {
     };
   }
 
+  /**
+   * Puts `element` in exactly the intersection options sets `regs` ask for:
+   * observed by each wanted set's observer (building a non-default one on first
+   * need), and unobserved by every other. A non-default set whose last element
+   * leaves is disconnected and dropped; the default set's observer stays.
+   */
+  private syncIntersection(element: HTMLElement, regs: Registration[]) {
+    const wanted = new Map<string, IntersectionOptions | undefined>();
+    for (const r of regs) if (r.setKey !== null && !wanted.has(r.setKey)) wanted.set(r.setKey, r.intersection);
+
+    for (const [key, elements] of [...this.intersectionElements]) {
+      if (wanted.has(key) || !elements.delete(element)) continue;
+      const observer = this.intersectionObservers.get(key);
+      observer?.unobserve(element);
+      if (key !== DEFAULT_SET_KEY && elements.size === 0) {
+        observer?.disconnect();
+        this.intersectionObservers.delete(key);
+        this.intersectionElements.delete(key);
+      }
+    }
+
+    for (const [key, options] of wanted) {
+      let observer = this.intersectionObservers.get(key);
+      if (!observer) {
+        // The default set's is built at construction (or never, with no IntersectionObserver);
+        // the check for any other is made here, when it is first needed.
+        if (key === DEFAULT_SET_KEY || typeof IntersectionObserver === 'undefined') continue;
+        observer = this.createIntersectionObserver(key, options);
+        this.intersectionObservers.set(key, observer);
+        this.intersectionElements.set(key, new Set());
+      }
+      const elements = this.intersectionElements.get(key)!;
+      if (!elements.has(element)) {
+        elements.add(element);
+        observer.observe(element);
+      }
+    }
+  }
+
   /** Points the intersection and mutation observers at what `element`'s registrations currently need. */
   private syncIntersectionAndMutation(element: HTMLElement) {
     const regs = this.registrations(element);
-    if (this.intersectionObserver) {
-      // observe() on an already-observed target is a no-op, so this is safe to repeat.
-      if (regs.some(r => r.enableIntersection)) this.intersectionObserver.observe(element);
-      else this.intersectionObserver.unobserve(element);
-    }
+    this.syncIntersection(element, regs);
     if (this.mutationObserver) {
       const merged = mergeMutationOptions(regs.flatMap(r => (r.mutationOptions ? [r.mutationOptions] : [])));
       const key = merged ? JSON.stringify(merged) : undefined;
@@ -275,9 +404,8 @@ class GlobalObserverManager {
       if (this.resizeObserver) {
         this.resizeObserver.unobserve(element);
       }
-      if (this.intersectionObserver) {
-        this.intersectionObserver.unobserve(element);
-      }
+      // No registrations left: leaves every options set, dropping any that empties.
+      this.syncIntersection(element, []);
       // No equivalent `mutationObserver.unobserve(element)` call --
       // MutationObserver's own API doesn't have one; `.disconnect()` is
       // the only stop method it exposes, and it's all-or-nothing (stops

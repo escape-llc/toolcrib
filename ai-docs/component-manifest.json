@@ -539,7 +539,7 @@
       },
       {
         "name": "element:intersected",
-        "payload": "{ id?: string; target: HTMLElement; isIntersecting: boolean; ratio: number }"
+        "payload": "{ id?: string; target: HTMLElement; isIntersecting: boolean; ratio: number; intersectionSet?: string }"
       },
       {
         "name": "element:mutated",
