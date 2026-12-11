@@ -166,6 +166,6 @@ also changed it) instead of guessing which version should win.
 
 This guide covers the bootstrap path start to finish; for every flag, every
 command's exact behavior, and troubleshooting, see
-**[cli/README.md](cli/README.md)** (or [the CLI on
+**[cli/README.md](README.md)** (or [the CLI on
 npm](https://www.npmjs.com/package/toolcrib)) — the CLI's own README, kept
 in sync with what actually ships.
