@@ -114,7 +114,7 @@ export const Block: React.FC<BlockProps> = ({
   return (
     <div
       {...props}
-      data-ai-domain={subthemeColors?.domain}
+      {...(subthemeColors?.domain ? { 'data-ai-domain': subthemeColors.domain } : {})}
       style={{
         boxSizing: 'border-box',
         background: subthemeColors?.background ?? BACKGROUND_VAR[background],

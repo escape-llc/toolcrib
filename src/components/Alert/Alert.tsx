@@ -78,7 +78,7 @@ const AlertRoot: React.FC<AlertProps> = ({ subtheme: instanceSubtheme, variant, 
       {...props}
       role={liveRole === 'none' ? undefined : liveRole}
       data-ai-subtheme={subtheme}
-      data-ai-domain={colors.domain}
+      {...(colors.domain ? { 'data-ai-domain': colors.domain } : {})}
       style={{
         display: 'flex',
         alignItems: 'flex-start',

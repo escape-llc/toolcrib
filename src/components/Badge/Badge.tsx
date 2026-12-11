@@ -41,7 +41,7 @@ export const Badge: React.FC<BadgeProps> = ({ subtheme: instanceSubtheme, varian
   return (
     <span
       {...props}
-      data-ai-domain={colors?.domain}
+      {...(colors?.domain ? { 'data-ai-domain': colors.domain } : {})}
       style={{
         display: 'inline-flex',
         alignItems: 'center',
