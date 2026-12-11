@@ -49,6 +49,16 @@ function walk(dir: string, out: string[] = []): string[] {
 const isSourceFile = (p: string) => /\.(ts|tsx)$/.test(p) && !/\.d\.ts$/.test(p) && !/\.test\.(ts|tsx)$/.test(p);
 export const rel = (p: string) => path.relative(SRC, p).split(path.sep).join('/');
 
+/**
+ * Every non-test .ts/.tsx source file under src/ (#1273 D1): skips `__tests__`, `*.test.*`,
+ * `.d.ts` and `node_modules`. Throws on an empty list so a broken walk can't pass vacuously.
+ */
+export function srcFiles(): string[] {
+  const files = walk(SRC).filter(isSourceFile);
+  if (files.length === 0) throw new Error('srcFiles found zero source files: vacuous scan refused.');
+  return files;
+}
+
 /** Files Law A walks: every non-test source file under src/components and src/theme. */
 export function lawAFiles(): string[] {
   const files = [...walk(path.join(SRC, 'components')), ...walk(path.join(SRC, 'theme'))].filter(isSourceFile);

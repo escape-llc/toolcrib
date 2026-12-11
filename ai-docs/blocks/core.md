@@ -20,6 +20,7 @@ Toolcrib is vendored in `./toolcrib/` and imported only as `import { Card, aiBus
 - Hardcode colour values (hex)
 - Prop-drill callbacks through component trees
 - Pass style={{...}}
+- Create your own ResizeObserver
 - Open an <AlertDialog>/<Modal> for a non-blocking message
 - Hand-roll a full-viewport app layout frame with header/sidebar/main regions and manual sidebar-collapse state
 - Hand-roll a breadcrumb trail with manual truncation/overflow logic

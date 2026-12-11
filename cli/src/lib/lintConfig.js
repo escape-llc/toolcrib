@@ -21,6 +21,7 @@ export const RULE_NAMES = [
   'no-color-scheme-sniffing',
   'no-style-props-on-components',
   'manifest-constraints',
+  'no-raw-observer',
 ];
 const OVERRIDE_GLOB = 'toolcrib/**';
 const OXLINT_SCHEMA = './node_modules/oxlint/configuration_schema.json';

@@ -110,6 +110,8 @@ First compiled 2026-12-04 from four read-only scans, one per area. Coverage was 
 | E25 | `ToastAnnouncer` | low/medium → polite, high/urgent → assertive; regions exist before any toast | WAI-ARIA `aria-live` | example | |
 | E26 | `showToastPromise` | Returns the same promise; rejection still reaches the caller; one toast updated in place | Promise semantics | example | |
 | E27 | `getObserverManager` | Importing constructs nothing; the first call does | Tree-shaking; ruling #1033 | example | |
+| E29 | `observerManager.ts` intersection options sets | Two registrations share one `IntersectionObserver` iff their options sets are equal: same `root` object (absent = `null`), same trimmed `rootMargin` (absent = `0px`), same threshold list after number→list, empty→`[0]`, numeric sort and dedupe | W3C Intersection Observer (`IntersectionObserverInit` defaults, constructor threshold steps); dedupe and trim are rulings on issue #1273 | law (`observerIntersectionSets.law.test.ts`, seeded property over generated sets, plus a spellings table) | |
+| E30 | `observerManager.ts` non-default sets | A non-default set's observer exists exactly while some element has a registration in it: built on first need, disconnected once when the last leaves; the default set's is built at the first `getObserverManager()` call and never disconnected | Inverse/idempotence, as E05; issue #1273 | law (`observerIntersectionSets.law.test.ts`, seeded model-based property over add/remove/unobserve) | |
 
 ## Component logic (`src/components`)
 
@@ -182,6 +184,8 @@ Date math (Calendar, DatePicker, TimeField) and NumberField/Slider clamping are 
 | X31 | `designRefs.js` | No design doc contains a denylisted temporal word or phrase, or a `YYYY-MM-DD` date, outside code | `design/README.md` (present tense); owner ruling C2 on issue #1258 | example (`scripts/lib/designRefs.test.js`) | |
 | X32 | `designRefs.js` | `issue:` and `pr:` take positive integers, and online the item exists | `design/README.md`; owner ruling on issue #1258 | example (`scripts/lib/designRefs.test.js`, stub lookup) | |
 | X33 | `designRefs.js` | A letter section ID appears at most once per design doc | `design/README.md`; owner ruling on issue #1258 | example (`scripts/lib/designRefs.test.js`) | |
+| X34 | `eslint-rules/no-raw-observer.js` | Reports exactly: `new` of `ResizeObserver`/`MutationObserver`/`IntersectionObserver` (identifier or non-computed member); `addEventListener('resize', …)` (bare, member or optional chain; literal or expression-free template); an `onresize` assignment. Nothing else | ESTree spec; owner ruling on issue #1273 | law (`scripts/eslint-rules/no-raw-observer.rule-check.mjs`, enumerated over every reported and every excluded shape) | |
+| X35 | `src/**` raw observers | Non-test source has no raw observer or resize listener outside an exact-count allowlist (`observerManager.ts` 4, `safeAreaBoundary.ts` 1) | Owner ruling on issue #1273 | law (`rawObserverScan.law.test.ts`, exhaustive over `src`, with seeded counter-examples) | |
 
 ## Proposed laws from mathematical structures (added 2026-12-05)
 

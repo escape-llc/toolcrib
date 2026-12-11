@@ -125,6 +125,7 @@ Router/auth/analytics above (§1) work through a library-agnostic adapter, so to
 | Hardcode colour values (hex, rgb) | Use CSS variables: `var(--ai-color-primary)`, `var(--ai-color-error)` |
 | Prop-drill callbacks through component trees | Use `aiBus.emit()` / `useAIEvent()` for cross-tree communication |
 | Pass `style={{...}}` or `className="..."` to a toolcrib component | Use that component's `overrides` prop (§10) if it has theme-controlled axes; if what you need genuinely isn't one of them, a plain `<div>` is still fine — `<Block>` is the same escape hatch with theme-aware background/padding/radius/border defaults |
+| Create your own `ResizeObserver`, `MutationObserver` or `IntersectionObserver`, or a `resize` listener | Use the hooks: `useAdaptiveSize` (element size), `useMutationObserver`, `useInView` (visibility, with `rootMargin`/`threshold`), `useViewportSize` (window size). For a layout that depends on the viewport, use a CSS media or container query first |
 | Open an `<AlertDialog>`/`<Modal>` for a non-blocking message, or hand-roll a tinted `<div>` with an emoji and no `role` | Use `<Alert>` for a message that belongs next to its content (role `alert`/`status` announces it); `<AlertDialog>` only when the user must decide before continuing |
 | Hand-roll a full-viewport app layout frame with header/sidebar/main regions and manual sidebar-collapse state | Use `<AppShell layout="sidebar-left"|"sidebar-right">` + `<AppShell.Sidebar>` — icon-only collapse and the correct divider border side come for free |
 | Hand-roll a breadcrumb trail with manual truncation/overflow logic | Use `<Breadcrumb>` — collapses middle items into a `<DropdownMenu>` automatically once the trail overflows its container |
@@ -591,7 +592,7 @@ Rendered in [TOON](https://github.com/toon-format/spec) form (`[count]{keys}:` h
 [90]{name,payload}:
   "theme:changed","{ parameters: ThemeParameters; palette: GeneratedPalette; cssVariables: Record<string, string>; }"
   "element:resized","{ id?: string; target: HTMLElement; width: number; height: number; contentHeight: number }"
-  "element:intersected","{ id?: string; target: HTMLElement; isIntersecting: boolean; ratio: number }"
+  "element:intersected","{ id?: string; target: HTMLElement; isIntersecting: boolean; ratio: number; intersectionSet?: string }"
   "element:mutated","{ id?: string; target: Node; type: MutationRecordType; attributeName: string | null; oldValue: string | null }"
   "viewport:resized","{ width: number; height: number }"
   "popup:shown","{ id: string; targetId?: string; data?: any }"

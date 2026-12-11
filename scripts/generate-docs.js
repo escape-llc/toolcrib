@@ -251,6 +251,12 @@ const STATIC_ANTI_PATTERNS = [
     instead:
       `Use that component's \`overrides\` prop (§${SECTION_NUMBER_BY_KEY['overrides-style-domains']}) if it has theme-controlled axes; if what you need genuinely isn't one of them, a plain \`<div>\` is still fine — \`<Block>\` is the same escape hatch with theme-aware background/padding/radius/border defaults`,
   },
+  {
+    avoid: 'Create your own `ResizeObserver`, `MutationObserver` or `IntersectionObserver`, or a `resize` listener',
+    detect: 'lint:no-raw-observer',
+    instead:
+      'Use the hooks: `useAdaptiveSize` (element size), `useMutationObserver`, `useInView` (visibility, with `rootMargin`/`threshold`), `useViewportSize` (window size). For a layout that depends on the viewport, use a CSS media or container query first',
+  },
 ];
 
 function assembleZIndexRows() {
