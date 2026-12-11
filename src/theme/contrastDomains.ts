@@ -1,6 +1,6 @@
 import { type GeneratedPalette, paletteToCSSVariables, TEXT_TONE_SECONDARY } from './harmonies';
 import { hsvToCSS, hsvToHslPercents } from './hsv';
-import { darken, lighten, lumValue, solveRatio } from './cssContrast';
+import { solveRatio } from './cssContrast';
 import { resolveSurfaceContrast } from './defaultParameters';
 import { type Size3 } from './scale';
 
@@ -24,7 +24,8 @@ export const TOOLCRIB_CONTRAST_DOMAINS_STYLE_ID = 'toolcrib-contrast-domains';
  * Put the attribute on descendants of `<html>`, not on `<html>` itself: the
  * provider's inline root variables beat a stylesheet rule on the same element.
  *
- * Every value is a literal built here from the palette, never a `var()` of a
+ * Every value is an `rgb()` literal solved here from the palette (see
+ * `solveLiteral`), never a relative-color expression and never a `var()` of a
  * property the same rule declares (a custom property defined from its own
  * previous value is a cycle and computes to nothing). Whether the text lightens
  * or darkens is decided in JavaScript from the background's painted luminance
@@ -135,25 +136,62 @@ const HIGHLIGHT_MIX = 0.12;
 const linearize = (c: number) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
 const lum8 = ([r, g, b]: RGB8) => 0.2126 * linearize(r / 255) + 0.7152 * linearize(g / 255) + 0.0722 * linearize(b / 255);
 
-/** CSS Color 4 HSL to sRGB, clipped and rounded to 8 bits as a browser paints it. */
-function hslToRgb8(h: number, s: number, l: number): RGB8 {
+/** CSS Color 4 HSL to gamma sRGB channels in 0..1 (unrounded). */
+function hslToRgb01(h: number, s: number, l: number): RGB8 {
   const hh = ((h % 360) + 360) % 360;
   const f = (n: number) => {
     const k = (n + hh / 30) % 12;
     const a = s * Math.min(l, 1 - l);
     return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
   };
-  const to8 = (x: number) => Math.round(Math.min(1, Math.max(0, x)) * 255);
-  return [to8(f(0)), to8(f(8)), to8(f(4))];
+  return [f(0), f(8), f(4)];
 }
 
-function parseColor(color: string, hue: number): RGB8 {
-  const c = color.replace('var(--ai-hue-base)', String(hue)).trim();
+/** A literal's gamma sRGB channels in 0..1, unrounded (an `rgb()` literal is already whole 8-bit values). */
+function parseColor01(color: string): RGB8 {
+  const c = color.trim();
   const rgb = /^rgb\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)\s*\)$/.exec(c);
-  if (rgb) return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])];
+  if (rgb) return [Number(rgb[1]) / 255, Number(rgb[2]) / 255, Number(rgb[3]) / 255];
   const hsl = /^hsl\(\s*(-?[\d.]+)(?:deg)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%\s*\)$/.exec(c);
-  if (hsl) return hslToRgb8(Number(hsl[1]), Number(hsl[2]) / 100, Number(hsl[3]) / 100);
+  if (hsl) return hslToRgb01(Number(hsl[1]), Number(hsl[2]) / 100, Number(hsl[3]) / 100);
   throw new Error(`contrastDomains: cannot read color ${color}`);
+}
+
+const to8 = (x: number) => Math.round(Math.min(1, Math.max(0, x)) * 255);
+
+/** The color as a browser paints it: clipped and rounded to 8 bits. */
+function parseColor(color: string, hue: number): RGB8 {
+  const [r, g, b] = parseColor01(color.replace('var(--ai-hue-base)', String(hue)));
+  return [to8(r), to8(g), to8(b)];
+}
+
+const gammaEncode = (c: number) => (c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055);
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+
+/**
+ * `seed` moved (luminance only) until it reaches `solveRatio(guarantee)`:1 against a background of luminance `y`,
+ * returned as an `rgb()` literal. The same arithmetic as `darken`/`lighten` in `cssContrast.ts`, evaluated here
+ * because the reference luminance is known at theme time: a relative-color expression is about 500 to 1000
+ * characters, and 19 rules of them made an 86 KB stylesheet that every page and every theme change re-parses.
+ * The 0.06 margin in `solveRatio` is what holds the guarantee through the 8-bit rounding done here.
+ */
+function solveLiteral(seed: string, lightens: boolean, y: number, guarantee: number): string {
+  const ratio = solveRatio(guarantee);
+  const [sr, sg, sb] = parseColor01(seed).map((c) => linearize(c));
+  const L = (r: number, g: number, b: number) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  let out: [number, number, number];
+  if (!lightens) {
+    const T = clamp01((y + 0.05) / ratio - 0.05);
+    const k = Math.min(1, T / Math.max(L(sr, sg, sb), 0.0001));
+    out = [sr * k, sg * k, sb * k];
+  } else {
+    const T = clamp01(ratio * (y + 0.05) - 0.05);
+    const k = Math.min(Math.max(1, T / Math.max(L(sr, sg, sb), 0.0001)), 1 / Math.max(sr, sg, sb, 0.0001));
+    const [r, g, b] = [sr * k, sg * k, sb * k];
+    const t = Math.max(0, (T - L(r, g, b)) / Math.max(1 - L(r, g, b), 0.0001));
+    out = [r + (1 - r) * t, g + (1 - g) * t, b + (1 - b) * t];
+  }
+  return rgbLiteral([to8(gammaEncode(out[0])), to8(gammaEncode(out[1])), to8(gammaEncode(out[2]))]);
 }
 
 /** The painted channels mixed 12% toward `target` in gamma sRGB (CSS Color 5 `color-mix(in srgb)`), rounded. */
@@ -226,9 +264,7 @@ function computeContext(palette: GeneratedPalette, isDarkMode: boolean, sc: Size
     highest = Math.max(highest, y, hl);
   }
   const solveSelected = (fill: string) =>
-    isDarkMode
-      ? lighten(fill, lumValue(highest), solveRatio(3))
-      : darken(fill, lumValue(lowest), solveRatio(3));
+    isDarkMode ? solveLiteral(fill, true, highest, 3) : solveLiteral(fill, false, lowest, 3);
 
   return {
     seeds: {
@@ -299,8 +335,8 @@ function domainDeclarations(domain: string, bg: Background, ctx: Context): Array
   const hl = mixToward(base, lightens ? 255 : 0);
   // One reference luminance that passes on both the background and the highlight.
   const hlLum = lum8(hl);
-  const ref = lumValue(lightens ? Math.max(bg.luminance, hlLum) : Math.min(bg.luminance, hlLum));
-  const solve = (seed: string, guarantee: number) => (lightens ? lighten : darken)(seed, ref, solveRatio(guarantee));
+  const ref = lightens ? Math.max(bg.luminance, hlLum) : Math.min(bg.luminance, hlLum);
+  const solve = (seed: string, guarantee: number) => solveLiteral(seed, lightens, ref, guarantee);
   const s = ctx.seeds;
   return [
     ['--ai-color-bg', bg.color],
