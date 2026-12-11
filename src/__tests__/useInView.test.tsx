@@ -198,13 +198,13 @@ describe('useInView (B6)', () => {
 describe('useAdaptiveSize reacts only to default-set events (B5, R5)', () => {
   it('registers in the default set', async () => {
     const { useAdaptiveSize, ref, el, instances } = await setup();
-    renderHook(() => useAdaptiveSize(ref));
+    renderHook(() => useAdaptiveSize(ref, { enableIntersection: true }));
     expect(instances[0].observed.has(el)).toBe(true);
   });
 
   it('an event from a sibling registration with a different options set on the same element does not change isIntersecting', async () => {
     const { useAdaptiveSize, ref, el, manager, instances } = await setup();
-    const { result } = renderHook(() => useAdaptiveSize(ref));
+    const { result } = renderHook(() => useAdaptiveSize(ref, { enableIntersection: true }));
     expect(result.current.isIntersecting).toBe(true);
     manager.observe(el, { id: 'sibling', intersection: { rootMargin: '10px' } });
     const sibling = withMargin(instances, '10px')[0];

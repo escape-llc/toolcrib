@@ -51,6 +51,7 @@ export type CardProps = { className?: string };
 export function A(props: P) {
   const [x] = useState<boolean>(false);
   const ro = new ResizeObserver(() => {});
+  ro.disconnect();
   const dark = window.matchMedia('(prefers-color-scheme: dark)');
   if (dark.matches) return null;
   return (<div style={{ '--ai-color-primary': 'red' }}><button style={{ zIndex: 500, color: '#ff0000' }}>b</button><Foo disabled={x || props.disabled} {...props} /></div>);
@@ -66,6 +67,7 @@ const JSX = `import { useState } from 'react';
 export function A(props) {
   const [x] = useState(false);
   const ro = new ResizeObserver(() => {});
+  ro.disconnect();
   const dark = window.matchMedia('(prefers-color-scheme: dark)');
   if (dark.matches) return null;
   return (<div style={{ '--ai-color-primary': 'red' }}><button style={{ zIndex: 500, color: '#ff0000' }}>b</button><Foo disabled={x || props.disabled} {...props} /></div>);
