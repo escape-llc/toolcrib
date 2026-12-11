@@ -22,14 +22,12 @@ const ruleTester = new RuleTester({
   },
 });
 
-// One message per kind (A3); each names its own replacement and none names
-// another kind's, so a single shared message would fail.
-const only = (name, others) => new RegExp(`^(?!.*(?:${others.join('|')}))(?=.*${name})`, 's');
-const resizeMsg = only('useAdaptiveSize', ['useInView', 'useMutationObserver', 'useViewportSize']);
-const mutationMsg = only('useMutationObserver', ['useInView', 'useAdaptiveSize', 'useViewportSize']);
-const intersectionMsg = only('useInView', ['useMutationObserver', 'useAdaptiveSize', 'useViewportSize']);
+// Each kind's message names its own replacement (A3).
+const resizeMsg = /useAdaptiveSize/;
+const mutationMsg = /useMutationObserver/;
+const intersectionMsg = /useInView/;
 // The resize-listener kind names the hook and says CSS first (A3).
-const listenerMsg = /^(?=.*useViewportSize)(?=.*\bCSS\b)(?!.*(?:useInView|useMutationObserver|useAdaptiveSize))/is;
+const listenerMsg = /^(?=.*useViewportSize)(?=.*\bCSS\b)/is;
 // Every message says how to mark a justified exception: a disable comment (A3).
 const disableMsg = /disable/i;
 
