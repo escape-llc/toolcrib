@@ -195,7 +195,7 @@ describe('T56: no declared custom property\'s name appears inside its own rule\'
           if (!d.name.startsWith('--')) continue; // `color: var(--ai-color-text)` is allowed: color is not a custom property
           values++;
           for (const n of declared) {
-            const re = new RegExp(`${n.replace(/[-]/g, '\\-')}(?![\\w-])`);
+            const re = new RegExp(`${n.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&')}(?![\\w-])`);
             if (re.test(d.value)) failures.push(`${theme.id} [${domain}] ${d.name} references ${n} (declared by the same rule): ${d.value.slice(0, 70)}`);
           }
         }
