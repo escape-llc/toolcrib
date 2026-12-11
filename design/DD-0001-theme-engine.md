@@ -76,7 +76,9 @@ A contrast domain is a background (a neutral surface or a fill) together with th
 - Every value is an `rgb()` literal solved in JavaScript from the palette. No value is a relative-color expression, and none refers through `var()` to a property its own rule declares, which would be a cycle that computes to nothing (`law:T56`). Literals also keep the stylesheet small, about 13 KB.
 - The root map holds nine of the tokens, with the `page` domain's values: `token:--ai-color-link`, `token:--ai-color-link-visited`, `token:--ai-color-placeholder`, `token:--ai-color-input-border`, `token:--ai-color-hover-bg`, `token:--ai-color-selected` and the three `-selected` roles. `link` and `link-visited` equal the readable colors so existing links do not change. Every root key that existed before keeps its value (`file:src/theme/contrastDomains.ts#contrastRootVariables`, `law:T57`).
 - Delivery: `file:src/theme/themeContext.tsx#ThemeProvider` upserts the text into a `<style>` element with the id `file:src/theme/contrastDomains.ts#TOOLCRIB_CONTRAST_DOMAINS_STYLE_ID`, with the nonce and into `targetDocument`, on every theme change. `file:src/theme/serverThemeCSS.ts#computeServerThemeCSS` returns the same text as `contrastDomainsCSS`, so the server and client text are identical (`law:T55`). The module has no `'use client'` directive and no module-scope side effects, so the server path can import it.
-- Components that set `data-ai-domain` (on the element that paints the background, computed after any consumer `data-*`): `data-ai-domain="surface"` on Modal, AlertDialog, the Drawer panel, Popup, HoverCard, the DropdownMenu, ContextMenu and DataTable column-menu popups, the Select popup, the Combobox popup and ChartTooltip; `<s>-bg` on a soft subtheme Alert, Badge, Block and Combobox chip (`file:src/theme/colorVariant.ts#resolveColorVariant` returns it as `domain`). Solid, outline and soft variant results start none. Tooltip and Toast carry none. Filled domains, Button and tint bases are not yet attributed.
+- Components that set `data-ai-domain` (on the element that paints the background, computed after any consumer `data-*`): `data-ai-domain="surface"` on Modal, AlertDialog, the Drawer panel, Popup, HoverCard, the DropdownMenu, ContextMenu and DataTable column-menu popups, the Select popup, the Combobox popup and ChartTooltip; `<s>-bg` on a soft subtheme Alert, Badge, Block and Combobox chip (`file:src/theme/colorVariant.ts#resolveColorVariant` returns it as `domain`). Solid, outline and soft variant results start none. Tooltip and Toast carry none (`law:T60`). Inside an overlay, `Block background="primary"` paints the overlay's background; this is accepted.
+- `file:src/components/Link/Link.tsx#Link` and `file:src/theme/serverThemeCSS.ts#TOOLCRIB_LINK_CSS` (`a, .ai-link`) set the property `text-decoration-line` to `underline`, never with `!important`, so Breadcrumb and Sidebar links keep their inline `none`. `<Link>` means a link in running text.
+- Follow-ups after 2c, not done: filled domains, Button domains, the tint and Heatmap bases (planned law T59) and hover highlights.
 
 ### Scale and sizing domains
 
@@ -247,6 +249,8 @@ Law text lives in `contributing/LAWS.md`. One line each on what the law guards h
 - `law:T55`: server and client domain text are identical and safe inside a `<style>` tag.
 - `law:T56`: no custom property's value refers to a property its own rule declares.
 - `law:T58`: the seeds each role is solved from have no law of their own (a recorded gap).
+- `law:T60`: a component sets `data-ai-domain` on its painting element exactly where the contract says (soft + subtheme gives `<s>-bg`; the listed overlays give `surface`; every other row gives none).
+- `law:T61`: a Card, an input and a neutral Badge stay at 4.5:1 inside each `<s>-bg` domain.
 
 ### Layering, motion, interaction
 
@@ -342,6 +346,12 @@ Law text lives in `contributing/LAWS.md`. One line each on what the law guards h
 - Rejected: `getPropertyValue` on the token (a declared calc returns calc text); a hook that returns a snapshot of values (it goes stale on every theme change and differs per domain).
 - Source: `issue:1271`.
 
+### Portaled overlays take one fixed surface domain
+
+- Decision: a portaled overlay (modal, dialog, drawer panel, popup, hover card, menu, select and combobox popup, chart tooltip) sets `data-ai-domain="surface"` on its painting element, whatever the trigger's own domain. Tooltip and Toast set none.
+- Rejected: the level of the nearest ancestor (a portal's DOM ancestors are not its visual context).
+- Source: `issue:1271`.
+
 ### Contrast is checked on the painted color
 
 - Decision: palette inputs with a contrast promise use `file:src/theme/hsv.ts#ensureRenderedWCAGContrast`, and every text role is checked against the worst surface it sits on, as rendered.
@@ -404,7 +414,6 @@ Law text lives in `contributing/LAWS.md`. One line each on what the law guards h
 
 ## Q. Questions
 
-- Should the portaled overlay level (popups, menus, modals) take one fixed surface level regardless of where the trigger sits, or the level of the nearest ancestor? See `issue:1252#7597291256`.
 - Should forced-colors mode turn contrast domains off, and what does each token resolve to when it does? See `issue:1252#7597291256`.
 - Which content do the tones not cover (images, gradients, translucent backgrounds), and does an app-registered surface stay a flat opaque color? See `issue:1252#7597291256`.
 - How is the color-space match between a calc and its JavaScript mirror enforced automatically: by construction (one constant names the space, and both the CSS builder and the mirror read it), by a scan that pairs every color calc in `src/` with a mirror in the same space, or both? See `issue:1271`.
