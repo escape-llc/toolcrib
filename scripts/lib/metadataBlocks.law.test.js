@@ -343,6 +343,64 @@ describe('X38: non-candidates never produce errors', () => {
   }
 });
 
+/* ---------- step 5b gap-fill: contract tests (C1, C3) ---------- */
+
+describe('X36 (C1): fence grammar edges', () => {
+  it('X36 (C1) a line of one or two tildes is not a fence, so a later yaml fence is still extracted', () => {
+    for (const line of ['~ note', '~~x', '~', '~~']) {
+      const md = `${open}\n\n${line}\n\n\`\`\`yaml\nkind: a\n\`\`\`\n\n${close}`;
+      expect(extractBlocks(md), JSON.stringify(line)).toEqual([rec({ kind: 'a' })]);
+    }
+  });
+
+  it('X36 (C1) inside a candidate fence a line with an info string, trailing text or leading text is content, not a close', () => {
+    const body = 'kind: a\nnote: |\n  ```js\n  ``` x\n  foo ```\n  end';
+    const out = extractBlocks(det(body));
+    expect(out).toHaveLength(1);
+    expect(out[0].data.note).toBe('```js\n``` x\nfoo ```\nend\n');
+  });
+
+  it('X36 (C1) a close line may carry trailing spaces and tabs and still closes', () => {
+    for (const trail of ['  ', '\t', ' \t ']) {
+      const md = `${open}\n\n\`\`\`yaml\nkind: a\n\`\`\`${trail}\n\n${close}`;
+      expect(extractBlocks(md), JSON.stringify(trail)).toEqual([rec({ kind: 'a' })]);
+    }
+  });
+
+  it('X36 (C1) a close line of a different fence character is content: tildes inside a backtick yaml fence', () => {
+    const out = extractBlocks(det('kind: a\nnote: |\n  ~~~\n  x'));
+    expect(out).toHaveLength(1);
+    expect(out[0].data.note).toBe('~~~\nx\n');
+  });
+
+  it('X36 (C1) a close line of a different fence character is content: backticks inside a tilde fence', () => {
+    const md = `${open}\n\n~~~\n\`\`\`\n\`\`\`yaml\nkind: a\n\`\`\`\n~~~\n\n${close}`;
+    expect(extractWithControl(`${control()}\n\n${md}`)).toEqual([]);
+  });
+});
+
+describe('X36 (C3): parsed null is ignored', () => {
+  it('X36 (C3) a fence whose content parses to null gives no record and does not throw', () => {
+    for (const b of ['~', 'null', 'Null']) {
+      expect(extractWithControl(`${det(b)}\n\n${control()}`), JSON.stringify(b)).toEqual([]);
+    }
+  });
+
+  it('X36 (C3) a null element in a sequence is dropped and only kind mappings give records', () => {
+    expect(extractBlocks(det('- null\n- {kind: a}'))).toEqual([rec({ kind: 'a' })]);
+    expect(extractBlocks(det('- ~\n- {kind: a}\n- null'))).toEqual([rec({ kind: 'a' })]);
+  });
+});
+
+describe('X38 (C3): the error is a message string', () => {
+  it('X38 (C3) an unclosed candidate fence gives a non-empty string error', () => {
+    const out = extractBlocks(`${open}\n\n\`\`\`yaml\nkind: a`);
+    expect(out).toHaveLength(1);
+    expect(typeof out[0].error).toBe('string');
+    expect(out[0].error.length).toBeGreaterThan(0);
+  });
+});
+
 // keep CONTROL referenced as the documented shape of the positive control
 it('X36 the positive control itself extracts as a record', () => {
   expect(extractBlocks(control())).toEqual([CONTROL]);

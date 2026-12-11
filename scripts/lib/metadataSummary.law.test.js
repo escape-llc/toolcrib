@@ -235,6 +235,19 @@ describe('X39: boundaries', () => {
     expect(summarize([review(1), y, x]).reviewAccuracy.byModel).toEqual({ A: { confirmed: 1 } });
   });
 
+  it('X39 (C7) equal source.created_at on three replies: the last array position wins', () => {
+    const mk = (v) => resolution(1, [{ verdict: v }], at(2));
+    const out = summarize([review(1), mk('confirmed'), mk('accepted'), mk('duplicate')]);
+    expect(out.reviewAccuracy.byModel).toEqual({ A: { duplicate: 1 } });
+  });
+
+  it('X39 (C6) equal run_attempt and equal created_at: the later array position wins', () => {
+    const mk = (model) => ({ kind: 'gemini-review', schema: 1, data: { run_id: 1, run_attempt: 2, model }, source: at(2) });
+    const res = resolution(1, [{ verdict: 'confirmed' }], at(5));
+    expect(summarize([mk('A'), mk('B'), res]).reviewAccuracy.byModel).toEqual({ B: { confirmed: 1 } });
+    expect(summarize([mk('B'), mk('A'), res]).reviewAccuracy.byModel).toEqual({ A: { confirmed: 1 } });
+  });
+
   it('X39 records without source order by position only', () => {
     const x = resolution(1, [{ verdict: 'confirmed' }]);
     const y = resolution(1, [{ verdict: 'accepted' }]);
