@@ -82,6 +82,7 @@ export const HoverCard: React.FC<HoverCardProps> = ({
             <PreviewCard.Popup
               {...pickDataAttributes(rest)}
               className="ai-focus-ring ai-hovercard-content"
+              data-ai-domain="surface"
               style={{
                 background: 'var(--ai-color-surface, #ffffff)',
                 border: BORDER,

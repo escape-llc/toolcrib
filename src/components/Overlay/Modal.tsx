@@ -193,6 +193,7 @@ const ModalRoot: React.FC<ModalProps> = ({
               {...pickDataAttributes(rest)}
               aria-modal="true"
               data-ai-testid="modal-container"
+              data-ai-domain="surface"
               className="ai-focus-ring ai-modal-content"
               style={{
                 background: 'var(--ai-color-surface, #ffffff)',

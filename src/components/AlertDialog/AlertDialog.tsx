@@ -166,6 +166,7 @@ const AlertDialogRoot: React.FC<AlertDialogProps> = ({
               {...pickDataAttributes(rest)}
               aria-modal="true"
               data-ai-testid="alertdialog-container"
+              data-ai-domain="surface"
               className="ai-focus-ring ai-alertdialog-content"
               style={{
                 background: 'var(--ai-color-surface, #ffffff)',

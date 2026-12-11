@@ -61,6 +61,7 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
             <BaseContextMenu.Popup
               {...pickDataAttributes(rest)}
               className={`ai-focus-ring ${MENU_POPUP_CLASS}`}
+              data-ai-domain="surface"
               style={{
                 ...menuPopupStyle('--ai-contextmenu-shadow'),
                 borderRadius: 'var(--ai-radius-md)',

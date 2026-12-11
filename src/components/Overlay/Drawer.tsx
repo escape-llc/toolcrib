@@ -156,6 +156,7 @@ export const Drawer: React.FC<DrawerProps> = ({
             {...pickDataAttributes(rest)}
             aria-modal="true"
             className={`ai-drawer-panel-${position}`}
+            data-ai-domain="surface"
             style={{
               position: 'fixed',
               background: 'var(--ai-color-surface, #ffffff)',

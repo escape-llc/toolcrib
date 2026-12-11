@@ -110,6 +110,7 @@ export const DropdownMenu: React.FC<DropdownMenuProps> = ({
               {...pickDataAttributes(rest)}
               ref={contentRef}
               className={`ai-focus-ring ${MENU_POPUP_CLASS}`}
+              data-ai-domain="surface"
               style={{
                 ...menuPopupStyle('--ai-dropdownmenu-shadow'),
                 ...squaring.popupCornerStyle,

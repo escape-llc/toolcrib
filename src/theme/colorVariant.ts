@@ -27,6 +27,13 @@ export interface ResolvedColorVariant {
   background: string;
   border: string;
   color: string;
+  /**
+   * The contrast domain this result's background starts (`<subtheme>-bg`),
+   * set only for soft + subtheme. Solid, outline and soft + variant start
+   * none, so the enclosing domain is kept. The component puts it on the
+   * painting element as `data-ai-domain`.
+   */
+  domain?: string;
 }
 
 // No precomputed soft-tint/neutral-surface-readable-text pair exists for
@@ -74,7 +81,8 @@ export function resolveColorVariant(options: { variant?: ColorVariant; appearanc
 
   if (subtheme) {
     const colors = resolveSubtheme(subtheme);
-    return applyAppearance(appearance, colors.main, colors.onMain, colors.color, colors.background, colors.border);
+    const resolved = applyAppearance(appearance, colors.main, colors.onMain, colors.color, colors.background, colors.border);
+    return appearance === 'soft' ? { ...resolved, domain: `${subtheme}-bg` } : resolved;
   }
   if (variant) {
     const { main, onMain, readable } = IDENTITY_COLOR_VARS[variant];

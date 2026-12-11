@@ -418,6 +418,8 @@ All colours are controlled by CSS variables injected at `:root` by `<ThemeProvid
 
 The full list lives in `component-manifest.json`'s `themeSystem.cssVariables` — consult it rather than guessing a name.
 
+**Painting outside CSS (canvas, WebGL, color-string libraries).** A `var(--ai-...)` is not a color to a canvas `fillStyle` or to a library that takes a color string, and `getPropertyValue` on a themed variable can return unresolved `calc()` text. A canvas painter reads a probe element's computed `color` instead: render a probe element inside the same contrast domain the painter draws in, set its `style.color` to `var(--ai-...)`, then read `getComputedStyle(probe).color`, which is a resolved color. A read is a snapshot, so the painter listens for `theme:changed` on the event bus (§11), reads the probe again and repaints. The toolkit adds no hook for this.
+
 ---
 
 ## 9. Theme Slices

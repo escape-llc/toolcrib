@@ -45,7 +45,7 @@ import { ComboboxThemeSlice, type ComboboxSliceState } from './ComboboxSlice';
 import { CONTROL_FONT_SIZE_VAR, resolveControlPadding, type ControlSize } from '../../theme/controlSize';
 import { Listbox, type ListboxOptionData } from '../Listbox/Listbox';
 import { type SubthemeName } from '../../theme/subtheme';
-import { resolveColorVariant, type ColorVariant, type Appearance } from '../../theme/colorVariant';
+import { resolveColorVariant, type ColorVariant, type Appearance, type ResolvedColorVariant } from '../../theme/colorVariant';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 
 const COMBOBOX_CHIP_REMOVE_STYLE_ID = 'toolcrib-combobox-chip-remove-focus';
@@ -571,7 +571,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
           {multiple &&
             selectedValues.map(v => {
               const chipSpec = chipColor?.(v);
-              const chipColors = resolveColorVariant({
+              const chipColors: ResolvedColorVariant = resolveColorVariant({
                 subtheme: chipSpec?.subtheme,
                 variant: chipSpec?.variant,
                 appearance: chipSpec?.appearance ?? 'solid',
@@ -584,6 +584,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
               <span
                 key={v}
                 data-ai-chip-value={v}
+                data-ai-domain={chipColors.domain}
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -782,6 +783,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
           // press; this covers everything between them. Same as Select.
           onMouseDown={e => e.preventDefault()}
           className="ai-combobox-popup"
+          data-ai-domain="surface"
           style={{
             // Fits the viewport (#736): Base UI's Positioner sets --available-height
             // (space from the trigger to the viewport edge on this side),

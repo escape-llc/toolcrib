@@ -162,6 +162,7 @@ const PopupRoot: React.FC<PopupProps> = ({
               ref={contentRef}
               role="presentation"
               className="ai-focus-ring ai-popup-content"
+              data-ai-domain="surface"
               style={{
                 background: 'var(--ai-color-surface, #ffffff)',
                 border: 'var(--ai-popup-border)',

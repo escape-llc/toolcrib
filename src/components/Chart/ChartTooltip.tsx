@@ -35,6 +35,7 @@ export function ChartTooltip({
       unstyled
       applyPositionStyle
       role="tooltip"
+      data-ai-domain="surface"
       style={{
         background: 'var(--ai-color-surface)',
         border: '1px solid var(--ai-color-border)',
