@@ -195,5 +195,8 @@ Start every brief with this preamble, so documented gotchas aren't rediscovered:
 - Change files with the editor tools, not scripts or heredocs: scripts can change line endings and encoding.
 - Remove a `node_modules` junction with `cmd /c rmdir` before deleting a scratch copy.
 - Use absolute paths; the shell's working directory persists between calls.
+- Post your full report as a comment on the issue, with its `step-report` block. Return to the arbiter only that comment's URL, your verdict and anything that needs a ruling, in about 200 words. The arbiter reads the comment when a detail is needed.
+
+Why the short return: the arbiter's context holds the whole change, and full reports pasted back into it cost more than the steps that produce them. The issue keeps every report, so nothing is lost. For the same reason the arbiter's own progress comments stay short: the `step-report` block carries the numbers, and the prose says only what was done, what was ruled and where the artifact is.
 
 Every brief names: the worktree and branch; the `design/` doc to read first (format: `design/README.md`); the proposal/doc sections; for an implementer, the exact test files it must pass and that it may not edit them; the checks to run; "dispute only with proof"; commit and push rules. Test authors get the proposal, not the diff.
