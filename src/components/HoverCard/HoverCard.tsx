@@ -11,10 +11,13 @@ import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { useSurfaceOverlay } from '../../theme/SurfaceContext';
 import { AIErrorBoundary } from '../ErrorBoundary/AIErrorBoundary';
-import { HoverCardThemeSlice, type HoverCardSliceState } from './HoverCardSlice';
+import { HoverCardThemeSlice, defaultHoverCardState, type HoverCardSliceState } from './HoverCardSlice';
+import { resolveSize, fieldStep, SIZE3_STEPS } from '../../theme/scale';
 import { ANCHORED_POP, OVERLAY_ARROW_CLASS, OverlayCSP, useAnchoredBoundary, useOverlayAnimations, useOverlayArrowStyles, useOverlayLayer } from '../Overlay/baseui/overlayLayer';
 
 const BORDER = 'var(--ai-hovercard-border)';
+// The border-mode width the slice default resolves to: the dropped edge's inline fallback.
+const EDGE_WIDTH = resolveSize('thickness', fieldStep(defaultHoverCardState.borderStyle, SIZE3_STEPS, 'md'), 0.5);
 
 /**
  * Props for the `<HoverCard>` hover-triggered preview card. `data-*` attributes land on the card (the popup), not the trigger.
@@ -72,7 +75,7 @@ export const HoverCard: React.FC<HoverCardProps> = ({
   // Surface mode (from React context, so the portal follows): level 2, no border, content one level deeper.
   // An instance `borderStyle` other than the slice default is an explicit border choice: the card keeps its line.
   const surface = useSurfaceOverlay(overrides?.borderStyle !== undefined && overrides.borderStyle !== HoverCardThemeSlice.defaultState.borderStyle);
-  const border = surface.dropEdge ? 'var(--ai-edge-width, thin) solid var(--ai-color-border, #e5e7eb)' : BORDER;
+  const border = surface.dropEdge ? `var(--ai-edge-width, ${EDGE_WIDTH}) solid var(--ai-color-border, #e5e7eb)` : BORDER;
   const { container, zIndex } = useOverlayLayer('TOOLTIP');
   const boundary = useAnchoredBoundary();
   useOverlayArrowStyles();

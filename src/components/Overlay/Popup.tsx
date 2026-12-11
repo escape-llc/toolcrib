@@ -21,7 +21,11 @@ import { isDevBuild, type DataAttributes, pickDataAttributes } from '../../theme
 import { type SubthemeName } from '../../theme/subtheme';
 import { computeCornerSquaring, renderTriggerWithCornerSquaring, renderAnchorWithCornerSquaring, useActualPopoverSide, type PopoverSide } from '../../theme/connectedPopoverStyles';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
-import { PopupThemeSlice, type PopupSliceState } from './PopupSlice';
+import { PopupThemeSlice, defaultPopupState, type PopupSliceState } from './PopupSlice';
+import { resolveSize, fieldStep, SIZE3_STEPS } from '../../theme/scale';
+
+// The border-mode width the slice default resolves to: the dropped edge's inline fallback.
+const POPUP_EDGE_WIDTH = resolveSize('thickness', fieldStep(defaultPopupState.borderStyle, SIZE3_STEPS, 'md'), 0.5);
 import { ANCHORED_POP, OverlayCSP, triggerRenderProps, useAnchoredBoundary, useOverlayAnimations, useOverlayLayer } from './baseui/overlayLayer';
 
 // The popup renders as role="presentation" (a generic container, not a dialog),
@@ -170,7 +174,7 @@ const PopupRoot: React.FC<PopupProps> = ({
               {...surface.attrs}
               style={{
                 background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
-                border: surface.dropEdge ? 'var(--ai-edge-width, thin) solid var(--ai-color-border, #e5e7eb)' : 'var(--ai-popup-border)',
+                border: surface.dropEdge ? `var(--ai-edge-width, ${POPUP_EDGE_WIDTH}) solid var(--ai-color-border, #e5e7eb)` : 'var(--ai-popup-border)',
                 boxShadow: 'var(--ai-popup-shadow)',
                 padding: 'var(--ai-padding-lg)',
                 minWidth: '11.25rem',

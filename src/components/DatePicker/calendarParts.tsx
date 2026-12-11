@@ -15,6 +15,8 @@ import { DateInput, DateSegment } from 'react-aria-components/DatePicker';
 import { CONTROL_FONT_SIZE_VAR, resolveControlPadding, type ControlSize } from '../../theme/controlSize';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 import { Popup } from '../Overlay/Popup';
+import { controlBorderColor } from '../../theme/SurfaceContext';
+import { type Separation } from '../../theme/defaultParameters';
 import { dateSegmentClassName, focusRingClassName } from './focusRing';
 
 // The field pieces shared by <DatePicker> and <DateRangePicker>: the
@@ -22,13 +24,13 @@ import { dateSegmentClassName, focusRingClassName } from './focusRing';
 // opens the calendar popup.
 
 /** The bordered field group around the segments and the calendar button. `cornerOverrides` squares corners (UIGroup, `squareCorners`). */
-export function fieldGroupStyle(size: ControlSize, cornerOverrides: React.CSSProperties, invalid = false): React.CSSProperties {
+export function fieldGroupStyle(size: ControlSize, cornerOverrides: React.CSSProperties, invalid = false, separation: Separation = 'border'): React.CSSProperties {
   return {
     display: 'flex',
     alignItems: 'center',
     gap: '0.5rem',
     padding: resolveControlPadding(size, 'var(--ai-input-padding)'),
-    border: `thin solid ${invalid ? INVALID_COLOR : 'var(--ai-color-border, #d1d5db)'}`,
+    border: `thin solid ${invalid ? INVALID_COLOR : controlBorderColor(separation, '#d1d5db')}`,
     borderTopLeftRadius: 'var(--ai-radius-md)',
     borderTopRightRadius: 'var(--ai-radius-md)',
     borderBottomLeftRadius: 'var(--ai-radius-md)',

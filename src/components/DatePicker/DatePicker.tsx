@@ -21,6 +21,7 @@ import { type DatePickerSliceState } from './DatePickerSlice';
 import { CONTROL_FONT_SIZE_VAR, type ControlSize } from '../../theme/controlSize';
 import { fieldGroupStyle, DateSegments, CalendarPopupTrigger } from './calendarParts';
 import { focusRingClassName } from './focusRing';
+import { useSeparation } from '../../theme/SurfaceContext';
 
 /** Props for the `<DatePicker>` field + calendar popover. */
 export interface DatePickerProps extends DataAttributes {
@@ -88,6 +89,7 @@ export interface DatePickerProps extends DataAttributes {
 const DatePickerFieldAndCalendar: React.FC<{ overrides?: Partial<DatePickerSliceState>; size: ControlSize; squareCorners?: SquareCornerOption }> = ({ overrides, size, squareCorners }) => {
   const state = useContext(DatePickerStateContext)!;
   const uiGroupSquareCorners = useUIGroupSquareCorners();
+  const separation = useSeparation();
   const cornerOverrides = resolveSquareCorners(squareCorners ?? uiGroupSquareCorners);
 
   // isOpen/onOpenChange are wired directly to DatePickerState, not Popup's
@@ -115,7 +117,7 @@ const DatePickerFieldAndCalendar: React.FC<{ overrides?: Partial<DatePickerSlice
       anchor={
         // The ring goes on the bordered field, not the picker's root, which
         // is a full-width block: on the root it drew around the whole cell.
-        <Group className={focusRingClassName} style={fieldGroupStyle(size, cornerOverrides, state.isInvalid)}>
+        <Group className={focusRingClassName} style={fieldGroupStyle(size, cornerOverrides, state.isInvalid, separation)}>
           <DateSegments size={size} />
           <CalendarPopupTrigger />
         </Group>

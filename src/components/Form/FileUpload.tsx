@@ -26,6 +26,7 @@ import { FileUploadThemeSlice, type FileUploadSliceState, type FileUploadDensity
 import { CONTROL_FONT_SIZE_VAR, type ControlSize } from '../../theme/controlSize';
 import { type SquareCornerOption, resolveSquareCorners } from '../Card/Card';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
+import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
 
 const SIZE_TO_DENSITY: Record<ControlSize, FileUploadDensity> = {
   sm: 'sm',
@@ -123,6 +124,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
   const registerField = formContext?.registerField;
   const fileUploadVars = getSparseVariables(FileUploadThemeSlice, { density: SIZE_TO_DENSITY[size], ...overrides });
   const uiGroupSquareCorners = useUIGroupSquareCorners();
+  const separation = useSeparation();
   const cornerOverrides = resolveSquareCorners(squareCorners ?? uiGroupSquareCorners);
   const inputRef = useRef<HTMLInputElement>(null);
   const nextIdRef = useRef(0);
@@ -334,7 +336,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           // persistent selected/checked identity color, so it reuses the
           // same accent role Splitter's own drag-handle just adopted for
           // the identical reason.
-          border: `0.125rem dashed ${isDragOver ? 'var(--ai-color-accent, #8b5cf6)' : isError ? INVALID_COLOR : 'var(--ai-color-border, #d1d5db)'}`,
+          border: `0.125rem dashed ${isDragOver ? 'var(--ai-color-accent, #8b5cf6)' : isError ? INVALID_COLOR : controlBorderColor(separation, '#d1d5db')}`,
           background: isDragOver ? 'color-mix(in srgb, var(--ai-color-accent, #8b5cf6) 8%, transparent)' : 'var(--ai-color-surface-container, #f9fafb)',
           boxSizing: 'border-box',
           cursor: disabled ? 'not-allowed' : 'pointer',

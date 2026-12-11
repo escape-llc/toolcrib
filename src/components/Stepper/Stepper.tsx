@@ -11,6 +11,7 @@ import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { useNonce } from '../../theme/nonceContext';
 import { useTargetDocument } from '../../theme/targetDocumentContext';
 import { injectGlobalStyle } from '../../theme/injectGlobalStyle';
+import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
 import { StepperThemeSlice, type StepperSliceState } from './StepperSlice';
 
 // #740: a step's content enters from the direction of travel. Base UI's
@@ -91,6 +92,7 @@ export const Stepper: React.FC<StepperProps> = ({
 }) => {
   const strings = useLocaleStrings().stepper;
   const id = useStableId(propId, 'stepper');
+  const separation = useSeparation();
   const stepperVars = getSparseVariables(StepperThemeSlice, overrides ?? {});
   const nonce = useNonce();
   const targetDocument = useTargetDocument();
@@ -238,7 +240,7 @@ export const Stepper: React.FC<StepperProps> = ({
           className="ai-btn"
           style={{
             padding: 'var(--ai-padding-md)',
-            border: 'thin solid var(--ai-color-border, #d1d5db)',
+            border: `thin solid ${controlBorderColor(separation, '#d1d5db')}`,
             background: 'var(--ai-color-surface, #ffffff)',
             borderRadius: 'var(--ai-radius-md)',
             cursor: activeIndex === 0 ? 'not-allowed' : 'pointer',
