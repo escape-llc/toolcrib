@@ -159,8 +159,7 @@ export const Drawer: React.FC<DrawerProps> = ({
             {...pickDataAttributes(rest)}
             aria-modal="true"
             className={`ai-drawer-panel-${position}`}
-            data-ai-domain="surface"
-            {...(surface.level !== null ? { 'data-ai-domain': `surface-${surface.level}` } : {})}
+            data-ai-domain={surface.level !== null ? `surface-${surface.level}` : 'surface'}
             style={{
               position: 'fixed',
               background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
