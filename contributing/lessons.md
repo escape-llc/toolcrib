@@ -11,7 +11,7 @@ Write each rule as the underlying mechanism, not the one component or prop where
 - One line of reason, only when it prevents a plausible wrong fix.
 - A pointer to where the history lives: an issue (`#123`), a PR or a short commit hash. If none is known, omit it; never invent one.
 
-No incident stories, dates, "updated" paragraphs, superseded reasoning, or who flagged what. A procedure file (`WORKFLOW.md`) keeps its numbered steps at the top and its entries under a closing **Operational Log & Run-Time Guidance** section; it still uses the old format until it is converted.
+No incident stories, dates, "updated" paragraphs, superseded reasoning, or who flagged what. A procedure file (`WORKFLOW.md`) keeps its numbered steps at the top and its entries under a closing **Operational Log & Run-Time Guidance** section.
 
 `SESSION_SUMMARIES.md` is the per-checkpoint prompt for posting a short, honest session writeup (including friction) to GitHub Discussions. `WORKFLOW.md` is the issue -> branch -> PR -> CI-green -> merge -> close -> summary sequence.
 

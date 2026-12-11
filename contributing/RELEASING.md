@@ -1,6 +1,6 @@
 # Cutting a toolcrib release
 
-Split out of `AGENTS.md` (see `contributing/typescript-lint.md`, "Cutting a release") since this whole sequence is invoked at exactly one specific, rare, maintainer-initiated moment — read this file in full only when the maintainer explicitly asks for a version bump, not as part of every session's standing context.
+Read this file in full only when the maintainer explicitly asks for a version bump (see `contributing/typescript-lint.md`, "Cutting a release"), not as part of every session's standing context.
 
 Only when the maintainer explicitly asks for a version bump — not something to do proactively alongside an unrelated change. **If they didn't name the exact target version, ask before starting step 1** — don't infer a semver bump from commit history; the same "needs explicit go-ahead on that specific version" bar step 8 states for the tag applies from the start, not just at the irreversible step. `.github/workflows/release.yml` triggers on a pushed `v*` tag and does the actual build/package/publish; everything below is what has to be true *before* that tag gets pushed, since the workflow verifies the tag matches `package.json` and will fail the whole release if the two disagree.
 

@@ -6,7 +6,7 @@ Index: [AGENTS.md](../AGENTS.md). Read this before changing a public component A
 
 The component/theme/event-bus rules (no prop-drilling, HSV-only color, `rem` units, anti-patterns) live in `ai-docs/CORE.md`, the single source of truth, read by consumers and shipped as-is. Do not duplicate them in contributor docs; change them there and keep references in sync.
 
-## Backward compatibility for existing consumer call sites is not a goal — confirmed by the maintainer, 2026-09-11
+## Backward compatibility for existing consumer call sites is not a goal
 
 Do not build compatibility shims, deprecation paths or legacy routing for removed or changed APIs in toolcrib's vendored source (`src/`, `ai-docs/`, `eslint-rules/`). Reason: consumers receive every update as a reviewed diff (`toolcrib merge`), not a semver-pinned npm install, so a breaking change is ordinary evolution; the consumer's AI agent reads the diff and fixes call sites. (`cli/` and `mcp/` are published npm packages with real semver obligations; see their `CONTRIBUTING.md`.) Do not add consumer-migration notes to PRs either.
 
