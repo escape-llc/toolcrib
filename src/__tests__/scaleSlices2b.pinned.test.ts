@@ -1,0 +1,182 @@
+import { describe, it, expect } from 'vitest';
+import { scaleInitialValuesCSS } from '../theme/scale';
+import { getCarouselVariables, defaultCarouselState } from '../components/Carousel/CarouselSlice';
+import { getSliderVariables, defaultSliderState } from '../components/Form/SliderSlice';
+import { getTabVariables, defaultTabState, type TabSliceState } from '../components/TabStrip/TabSlice';
+import { getTooltipVariables, defaultTooltipState, type TooltipSliceState } from '../components/Tooltip/TooltipSlice';
+import { getScrollAreaVariables, defaultScrollAreaState } from '../components/ScrollArea/ScrollAreaSlice';
+import { getStepperVariables, defaultStepperState } from '../components/Stepper/StepperSlice';
+
+// Pinned-behaviour tests (#1215). They lock in current output for behaviour that no
+// contract covers, produced by a mutation-driven gap-fill pass (phase 2B).
+//
+// A failure means current output changed. If the change was intended, update the pinned
+// value in the same PR. No pre-verification step is needed (owner ruling on #1215).
+//
+// Every call into source happens inside an `it`; nothing is computed at module or describe scope.
+
+const P = 'pinned behaviour: confirm the change was intended';
+const bad = (v: unknown) => v as never;
+
+describe('scale: CSS output shape', () => {
+  it('scaleInitialValuesCSS emits one @property rule per scale variable, one per line', () => {
+    const css = scaleInitialValuesCSS();
+    const lines = css.split('\n');
+    expect(lines, `${P} - one line per scale variable (13 scale + font-size + extent variables)`).toHaveLength(20);
+    for (const l of lines) expect(l, `${P} - line shape`).toMatch(/^@property --ai-[a-z0-9-]+ \{.*\}$/);
+  });
+});
+
+describe('scale fallback: an unknown stored value resolves like the field default', () => {
+  it('carousel/slider/tab/tooltip/stepper never throw and equal the md output', () => {
+    expect(
+      getCarouselVariables({ ...defaultCarouselState, arrowSize: bad('huge'), dotSize: bad(7), slideGap: bad(null) }),
+      `${P} - carousel fallback`,
+    ).toEqual(getCarouselVariables(defaultCarouselState));
+    expect(
+      getSliderVariables({ ...defaultSliderState, thumbSize: bad('huge'), trackHeight: bad({}) }),
+      `${P} - slider fallback`,
+    ).toEqual(getSliderVariables(defaultSliderState));
+    expect(getTabVariables({ ...defaultTabState, size: bad('huge') }), `${P} - tab fallback`).toEqual(getTabVariables(defaultTabState));
+    expect(getTooltipVariables({ ...defaultTooltipState, size: bad('huge') }), `${P} - tooltip fallback`).toEqual(
+      getTooltipVariables(defaultTooltipState),
+    );
+    expect(getStepperVariables({ ...defaultStepperState, size: bad('huge') }), `${P} - stepper fallback`).toEqual(
+      getStepperVariables(defaultStepperState),
+    );
+  });
+});
+
+describe('Carousel dot active colour', () => {
+  const color = (s: string) => getCarouselVariables({ ...defaultCarouselState, dotActiveSubtheme: bad(s) })['--ai-carousel-dot-active-color'];
+  it('maps each subtheme to its palette variable', () => {
+    expect(color('primary'), `${P} - primary dot`).toBe('var(--ai-color-primary, #3b82f6)');
+    expect(color('secondary'), `${P} - secondary dot`).toBe('var(--ai-color-secondary, #64748b)');
+    expect(color('success'), `${P} - success dot`).toBe('var(--ai-color-success, #10b981)');
+    expect(color('info'), `${P} - info dot`).toBe('var(--ai-color-info, #0284c7)');
+  });
+  it('unknown subtheme falls back to primary', () => {
+    expect(color('bogus'), `${P} - unknown subtheme dot`).toBe('var(--ai-color-primary, #3b82f6)');
+  });
+});
+
+describe('Slider thumb shape / detents', () => {
+  const vars = (thumbShape: 'round' | 'cap') => getSliderVariables({ ...defaultSliderState, thumbShape });
+  it('round thumb: 50% radius and flat surface face on both orientations', () => {
+    const round = vars('round');
+    expect(round['--ai-slider-thumb-radius'], `${P} - round radius`).toBe('50%');
+    expect(round['--ai-slider-thumb-face'], `${P} - round face`).toBe('var(--ai-color-surface, #ffffff)');
+    expect(round['--ai-slider-thumb-face-vertical'], `${P} - round vertical face`).toBe('var(--ai-color-surface, #ffffff)');
+  });
+  it('cap thumb: small radius token', () => {
+    expect(vars('cap')['--ai-slider-thumb-radius'], `${P} - cap radius`).toBe('var(--ai-radius-sm)');
+  });
+  it('cap face: primary centre line plus a light-to-dark body gradient, per orientation', () => {
+    const cap = vars('cap');
+    const body = (dir: string) =>
+      `linear-gradient(${dir}, color-mix(in srgb, var(--ai-color-surface, #ffffff) 80%, var(--ai-color-text, #000000)) 0%, var(--ai-color-surface, #ffffff) 45%, var(--ai-color-surface-container, #f3f4f6) 100%)`;
+    expect(cap['--ai-slider-thumb-face'], `${P} - cap face`).toBe(
+      'linear-gradient(180deg, var(--ai-color-primary, #3b82f6) 0 100%) center / calc(var(--ai-unit-thickness) * var(--ai-scale) * var(--ai-scale-md) * 1) 100% no-repeat, ' + body('180deg'),
+    );
+    expect(cap['--ai-slider-thumb-face-vertical'], `${P} - cap vertical face`).toBe(
+      'linear-gradient(90deg, var(--ai-color-primary, #3b82f6) 0 100%) center / 100% calc(var(--ai-unit-thickness) * var(--ai-scale) * var(--ai-scale-md) * 1) no-repeat, ' + body('90deg'),
+    );
+  });
+  it('detents: tick colour when on, transparent when off', () => {
+    expect(getSliderVariables({ ...defaultSliderState, detents: true })['--ai-slider-detents'], `${P} - detents on`).toBe(
+      'color-mix(in srgb, var(--ai-color-text-muted, #6b7280) 75%, transparent)',
+    );
+    expect(getSliderVariables({ ...defaultSliderState, detents: false })['--ai-slider-detents'], `${P} - detents off`).toBe('transparent');
+  });
+});
+
+describe('Tab variants, subtheme, transition (out of the sizing-scale contract)', () => {
+  const v = (o: Partial<TabSliceState>) => getTabVariables({ ...defaultTabState, ...o });
+  it('default (pills, primary, fade)', () => {
+    const t = v({});
+    expect(t['--ai-tab-border-radius'], `${P} - pills radius`).toBe('var(--ai-radius-md)');
+    expect(t['--ai-tab-active-bg'], `${P} - pills active bg`).toBe('var(--ai-color-surface, #ffffff)');
+    expect(t['--ai-tab-active-border'], `${P} - pills active border`).toBe('none');
+    expect(t['--ai-tab-active-color'], `${P} - pills active colour`).toBe('var(--ai-color-primary-readable, #1e3a8a)');
+    expect(t['--ai-tab-inactive-color'], `${P} - inactive colour`).toBe('var(--ai-color-text-muted, #6b7280)');
+    expect(t['--ai-tab-panel-animation'], `${P} - default panel animation`).toBe('ai-fade-in var(--ai-duration-normal, 0.22s) var(--ai-easing, ease)');
+  });
+  it('underline: square, transparent, border in the active hue', () => {
+    const rule = 'calc(var(--ai-unit-thickness) * var(--ai-scale) * var(--ai-scale-md) * 1)';
+    expect(v({ variant: 'underline' })['--ai-tab-border-radius'], `${P} - underline radius`).toBe('0');
+    expect(v({ variant: 'underline' })['--ai-tab-active-bg'], `${P} - underline bg`).toBe('transparent');
+    expect(v({ variant: 'underline' })['--ai-tab-active-border'], `${P} - underline primary border`).toBe(`${rule} solid var(--ai-color-primary, #3b82f6)`);
+    expect(v({ variant: 'underline', activeSubtheme: 'secondary' })['--ai-tab-active-border'], `${P} - underline secondary border`).toBe(`${rule} solid var(--ai-color-secondary, #64748b)`);
+    expect(v({ variant: 'underline', activeSubtheme: 'success' })['--ai-tab-active-border'], `${P} - underline success border`).toBe(`${rule} solid var(--ai-color-success, #10b981)`);
+    expect(v({ variant: 'underline', activeSubtheme: 'info' })['--ai-tab-active-border'], `${P} - underline info border`).toBe(`${rule} solid var(--ai-color-info, #0284c7)`);
+  });
+  it('cards: top-rounded, bordered surface', () => {
+    const t = v({ variant: 'cards' });
+    expect(t['--ai-tab-border-radius'], `${P} - cards radius`).toBe('var(--ai-radius-md) var(--ai-radius-md) 0 0');
+    expect(t['--ai-tab-active-bg'], `${P} - cards bg`).toBe('var(--ai-color-surface, #ffffff)');
+    expect(t['--ai-tab-active-border'], `${P} - cards border`).toBe('thin solid var(--ai-color-border, #e5e7eb)');
+  });
+  it('segment: small radius, surface, no border', () => {
+    const t = v({ variant: 'segment' });
+    expect(t['--ai-tab-border-radius'], `${P} - segment radius`).toBe('var(--ai-radius-sm)');
+    expect(t['--ai-tab-active-bg'], `${P} - segment bg`).toBe('var(--ai-color-surface, #ffffff)');
+    expect(t['--ai-tab-active-border'], `${P} - segment border`).toBe('none');
+  });
+  it('active text colour per subtheme', () => {
+    expect(v({ activeSubtheme: 'secondary' })['--ai-tab-active-color'], `${P} - secondary text`).toBe('var(--ai-color-secondary-readable, #334155)');
+    expect(v({ activeSubtheme: 'success' })['--ai-tab-active-color'], `${P} - success text`).toBe('var(--ai-color-success-text, #047857)');
+    expect(v({ activeSubtheme: 'info' })['--ai-tab-active-color'], `${P} - info text`).toBe('var(--ai-color-info-text, #075985)');
+    expect(v({ activeSubtheme: 'primary' })['--ai-tab-active-color'], `${P} - primary text`).toBe('var(--ai-color-primary-readable, #1e3a8a)');
+  });
+  it('panel transition: fade, scale-fade, none', () => {
+    expect(v({ panelTransition: 'fade' })['--ai-tab-panel-animation'], `${P} - fade`).toMatch(/^ai-fade-in /);
+    expect(v({ panelTransition: 'scale-fade' })['--ai-tab-panel-animation'], `${P} - scale-fade`).toBe(
+      'ai-scale-in var(--ai-duration-normal, 0.22s) var(--ai-easing, ease)',
+    );
+    expect(v({ panelTransition: 'none' })['--ai-tab-panel-animation'], `${P} - none`).toBe('none');
+  });
+});
+
+describe('Tooltip theme and font size', () => {
+  const v = (o: Partial<TooltipSliceState>) => getTooltipVariables({ ...defaultTooltipState, ...o });
+  it('dark (default) is a fixed dark surface with white text', () => {
+    expect(v({ theme: 'dark' })['--ai-tooltip-bg'], `${P} - dark bg`).toBe('#111827');
+    expect(v({ theme: 'dark' })['--ai-tooltip-color'], `${P} - dark text`).toBe('#ffffff');
+  });
+  it('light uses the surface/primary-text tokens', () => {
+    expect(v({ theme: 'light' })['--ai-tooltip-bg'], `${P} - light bg`).toBe('var(--ai-color-surface, #ffffff)');
+    expect(v({ theme: 'light' })['--ai-tooltip-color'], `${P} - light text`).toBe('var(--ai-color-text, #111827)');
+  });
+  it('accent uses the accent role and its text colour', () => {
+    expect(v({ theme: 'accent' })['--ai-tooltip-bg'], `${P} - accent bg`).toBe('var(--ai-color-accent, #8b5cf6)');
+    expect(v({ theme: 'accent' })['--ai-tooltip-color'], `${P} - accent text`).toBe('var(--ai-color-on-accent, #ffffff)');
+  });
+  it('radius token and font sizes (sm smaller; md and lg share a face)', () => {
+    expect(v({})['--ai-tooltip-border-radius'], `${P} - radius`).toBe('var(--ai-radius-sm)');
+    expect(v({ size: 'sm' })['--ai-tooltip-font-size'], `${P} - sm font`).toBe('var(--ai-font-size-xs)');
+    expect(v({ size: 'md' })['--ai-tooltip-font-size'], `${P} - md font`).toBe('var(--ai-font-size-sm)');
+    expect(v({ size: 'lg' })['--ai-tooltip-font-size'], `${P} - lg font`).toBe('var(--ai-font-size-sm)');
+  });
+});
+
+describe('Fade/transition maps resolve each key and fall back on unknown keys', () => {
+  it('ScrollArea fade size per edgeFade', () => {
+    const fade = (edgeFade: 'none' | 'sm' | 'md' | 'lg') => getScrollAreaVariables({ ...defaultScrollAreaState, edgeFade })['--ai-scrollarea-fade-size'];
+    const step = (s: string) => `calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-${s}) * 3)`;
+    expect(fade('none'), `${P} - none`).toBe('0');
+    expect(fade('sm'), `${P} - sm`).toBe(step('sm'));
+    expect(fade('md'), `${P} - md`).toBe(step('md'));
+    expect(fade('lg'), `${P} - lg`).toBe(step('lg'));
+  });
+  it("ScrollArea unknown edgeFade falls back to the field's default step without throwing", () => {
+    expect(getScrollAreaVariables({ ...defaultScrollAreaState, edgeFade: bad('legacy') })['--ai-scrollarea-fade-size'], `${P} - unknown edgeFade`).toBe(
+      'calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 3)',
+    );
+  });
+  it('Stepper unknown stepTransition falls back to slide without throwing', () => {
+    const slide = getStepperVariables({ ...defaultStepperState, stepTransition: 'slide' });
+    const odd = getStepperVariables({ ...defaultStepperState, stepTransition: bad('legacy') });
+    expect(odd['--ai-stepper-enter-forward'], `${P} - enter forward`).toBe(slide['--ai-stepper-enter-forward']);
+    expect(odd['--ai-stepper-enter-backward'], `${P} - enter backward`).toBe(slide['--ai-stepper-enter-backward']);
+  });
+});
