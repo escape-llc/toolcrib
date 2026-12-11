@@ -235,7 +235,7 @@ All colours are controlled by CSS variables injected at `:root` by `<ThemeProvid
 - `--ai-color-primary`, `--ai-color-secondary`, `--ai-color-accent` — Harmony-derived
 - `--ai-color-bg`, `--ai-color-surface`, `--ai-color-surface-container` — Background surfaces
 - `--ai-color-text`, `--ai-color-text-muted` — Text colours
-- `--ai-color-surface-0` (page) to `--ai-color-surface-3` — Surface level backgrounds, darker with depth in light mode and lighter in dark mode. Each has an `--ai-color-on-surface-N` text and an `--ai-color-on-surface-N-muted` variant, readable (4.5:1) on that level. The `surfaceContrast` theme parameter (`sm`, `md`, `lg`; default `md`) sets how far apart the levels are. No toolcrib component paints with them yet.
+- `--ai-color-surface-0` (page) to `--ai-color-surface-3` — Surface level backgrounds, darker with depth in light mode and lighter in dark mode. Each has an `--ai-color-on-surface-N` text and an `--ai-color-on-surface-N-muted` variant, readable (4.5:1) on that level. The `surfaceContrast` theme parameter (`sm`, `md`, `lg`; default `md`) sets how far apart the levels are. Containers paint them only when the `separation` theme parameter is `surface` (default `border`, which draws lines and paints no level); `<SurfaceProvider separation>` sets it for a region, and portaled overlays are level 2.
 - `--ai-color-border`, `--ai-color-focus-ring` — Borders and focus indicators
 
 ### Subtheme Variables
