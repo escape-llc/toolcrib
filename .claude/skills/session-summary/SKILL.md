@@ -17,5 +17,5 @@ only fixes the one step that keeps breaking.
    body as a file field (`-F body=@<file>`) and keeping the query itself free of
    markdown. Never paste multi-paragraph markdown inline into the query: shell
    quoting breaks it.
-4. Include the visible attribution footer or metadata block that document asks
-   for, then report the discussion URL.
+4. End with the visible `session-summary` metadata block and the footer line
+   that document asks for, then report the discussion URL.

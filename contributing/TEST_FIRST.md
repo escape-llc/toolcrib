@@ -20,7 +20,7 @@ The tier switches step 5b on or off. The arbiter may change it, with a reason in
 
 ## Sequence for new work (checklist)
 
-Each step names its actor and the gate that lets you leave it. Leave a progress comment on the issue after every step (what was done, where the artifact is), so a resumed or replaced agent knows where things stand.
+Each step names its actor and the gate that lets you leave it. Leave a progress comment on the issue after every step (what was done, where the artifact is), so a resumed or replaced agent knows where things stand. Each progress comment carries a `step-report` block (see "Process metadata").
 
 0. **Contract and laws** (arbiter). Write it as the issue: fields, exact defaults, fallbacks, out-of-scope rulings, tier, with owner rulings for anything that is a design choice. Then consult `LAWS.md`: read the section for each area the change touches, and search the register for every file, function and exported name the change affects. List the applicable laws in the issue by ID (`Laws: T03, C10`). For each, say whether the change preserves it, narrows it or changes it; a changed law needs an owner ruling and a register edit. Also list any new law the change introduces (a mathematical object, an invariant, a standard it must follow). If no law applies, say "Laws: none apply" and name the sections checked. Every value in the contract (default, factor, formula, fallback) names its outside source: a spec section, a real-browser measurement, the previous default, or an owner ruling. A value whose only source is the arbiter's judgement is marked "unsourced" and the tier is U. Also list the **update list**: every test, fixture, lint-rule message, generated file and doc that pins a value this change alters (find them by a repo-wide search for the old value, not from memory), and every reader of any shared table, constant or exported name the change touches. *Gate:* every checkable claim verified against current source; every design choice has a ruling; the `Laws:` line is present; every value has a source or an "unsourced" mark; the update list is present.
    - 0b. **Multi-view contract review** (mandatory on both tiers). Not a debate: three read-only agents with different jobs, each working alone, ideally on a different model tier from the arbiter. (a) *Reader:* sees only the contract text and lists every question it would need answered before implementing. (b) *Misreader:* writes three to five plausible wrong readings of the contract, each concrete enough to be applied as a code change; this list is frozen before any test exists and is used at step 5. (c) *Source auditor:* checks every concrete claim against current source (each file path, count, type name, the location of each control, the readers of each shared table, the update list) and each value's named source, and checks the premise itself: does the problem the contract solves exist as described, and does the proposed mechanism work where it will run? On tier F the reader and the misreader may be skipped; the source auditor never is. The arbiter rules on what they raise (the owner on design choices, and always when a premise fails) and amends the issue. *Gate:* the reader's questions and the auditor's findings each have a recorded ruling; the misreading list is committed to the issue. Why mandatory: the source audit is the highest-yield step per unit cost: it finds defects (including high-severity ones) at the cost of editing a comment instead of reworking tests and code. Most contract defects are false claims about the existing source.
@@ -35,8 +35,14 @@ Each step names its actor and the gate that lets you leave it. Leave a progress 
      - Out-of-contract kills go in a `*.pinned.test.ts` file, under "Pinned tests" below. Each assertion's message starts with "pinned behaviour: confirm the change was intended", and every value is evaluated inside its `it` (a value computed at file scope is not attributed to the test by per-test coverage).
      - Stryker is not a merge gate (standing project rule). *Gate:* every survivor classified. The score is reported, not gated.
 6. **CI** (arbiter). Open the PR (`Closes #N`). *Gate:* required checks green on the final head. Read a red check; root-cause timeouts and flakes instead of retrying or raising a limit. A failure of the environment itself (a browser download that times out) is cleared by re-running only the failed jobs and is recorded as infrastructure; a failure nobody can explain stays recorded as unknown, never as a flake.
-7. **Review** (arbiter). Read the automated review. Verify each finding against source; fix confirmed ones (back to 3 or 4); answer false ones, including claims about code that is not in the diff, with a tagged resolution reply. Grade each confirmed finding by severity and by the earlier stage that should have caught it, and record both in the metrics line. The automated review stays a required check. *Gate:* every finding resolved on the thread.
-8. **Merge** (arbiter). Merge, remove the worktree and branch, close the issue, rewrite the settled contract into the relevant `design/` doc as a present-tense description, and move each resolved Q entry to D in the same PR. In the same PR, update `LAWS.md`: set the Coverage column for every law the change tested, add the new laws from step 0 (with their source outside the code), and open a backlog entry for any law covered only by example. Only contract and law tests count toward Coverage; a pinned test never does, because it is derived from the code. The PR description carries one metrics line: disputes raised, tests corrected after implementation began, mutation survivors by class (killed, equivalent, out of contract), misreadings caught of those listed, and one entry per defect found after step 0 (its class, the stage that introduced it, the stage that first caught it, and its severity), so the next audit does not have to reconstruct them from comments. *Gate for merging:* the register edit is in the PR; a law whose coverage changed without a register edit blocks the merge.
+7. **Review** (arbiter). Read the automated review. Verify each finding against source; fix confirmed ones (back to 3 or 4); answer false ones, including claims about code that is not in the diff, with a tagged resolution reply (schema 2, `contributing/gemini-review.md`). Grade each confirmed finding by severity and by the earlier stage that should have caught it, and record both in `pr-metrics`. The automated review stays a required check.
+   - **Probe every refuted behavioural finding.** A finding is behavioural when it claims the code's output or runtime behaviour is wrong; comment wording, version facts and style are not, and get `probe: n/a`. Apply the finding's suggested change, run the full suite, and restore the files (`git checkout -- <files>`). Record what failed: `contract-test`, `pinned-only` or `none`.
+   - **Evidence level of each refutation**, strongest first: `test` (a contract or law test fails under the probe); `citation` (a fresh read-only agent verified the spec section or `file:line` the refutation relies on); `argument` (anything else). An `argument` refutation is U under "Unknown is a value" and does not close the finding. Settle it with a third agent (read-only, on a different model or tier from the arbiter, given the finding and the arbiter's proof but neither side's conclusion), which returns T, F or U, or by having the test author write a contract test for the disputed behaviour. A U goes to the owner: raise it on the PR and list it in the session summary.
+   - **A probe caught by a pinned test or by nothing is a coverage gap.** Add a contract test in this PR (through the test author) or open an issue for one.
+   - Checking is spent on refutations, not acceptances: a wrong refutation ships a bug, while a wrong acceptance costs a change that the tests still guard.
+   - Review misreadings are counted apart from the step-0b list, in `pr-metrics` `review_misreadings` (probed, caught by a contract test). The step-0b list stays frozen before tests and measures how well the contract foresaw misreadings; review misreadings come after.
+   *Gate:* every finding resolved on the thread; no refutation left at `argument` without a third-agent verdict or a contract test.
+8. **Merge** (arbiter). Merge, remove the worktree and branch, close the issue, rewrite the settled contract into the relevant `design/` doc as a present-tense description, and move each resolved Q entry to D in the same PR. In the same PR, update `LAWS.md`: set the Coverage column for every law the change tested, add the new laws from step 0 (with their source outside the code), and open a backlog entry for any law covered only by example. Only contract and law tests count toward Coverage; a pinned test never does, because it is derived from the code. The PR description carries a `pr-metrics` block (see "Process metadata"): disputes raised, tests corrected after implementation began, mutation survivors by class (killed, equivalent, out of contract), misreadings caught of those listed, review misreadings probed and caught, and one entry per defect found after step 0 (its class, the stage that introduced it, the stage that first caught it, and its severity), so the next audit does not have to reconstruct them from comments. *Gate for merging:* the register edit is in the PR; a law whose coverage changed without a register edit blocks the merge.
 
 ### Loops (where to return to)
 
@@ -88,9 +94,78 @@ Why correlation matters more than the miss rate: let two detectors miss a defect
 | Type II, uncorrelated (an omission) | mutation proofs and gap-fill; local gates that mirror CI | steps 5, 5b |
 | Type I from a test (a wrong expectation, over-specification) | implementer cannot edit tests; over-specification check; labelled pinned tests | steps 2, 3 |
 | Type I from outside the tests (review noise, environment failures) | verify each finding against source and answer with a tagged reply; re-run only failed infrastructure jobs and record them | steps 6, 7 |
+| Type II hidden by a wrong refutation of a review finding | probe each refuted behavioural finding; grade the evidence; a third agent or a contract test settles an `argument` | step 7 |
 | Unknown reported as a pass | three-valued evaluation; reproduce every claim | "Unknown is a value" |
 
-The weakest row is the fourth: nothing here reduces the noise of the automated review or of the environment, only the cost of triaging it. Treat that as the open control gap.
+The weakest row is the fourth. The step 7 probe checks the arbiter's refutations of review findings, but nothing reduces the noise of the environment, and accepted findings are not probed. Treat those as the open control gap.
+
+## Process metadata
+
+This procedure is itself under study (#1275), so its outcomes are posted as data next to the prose. Each block is a fenced `yaml` block inside a collapsed `<details>` element with a `<summary>`, visible on the page. A fence outside `<details>`, or one quoted inside a longer fence as below, is documentation, not data. Quote SHAs, run ids and step names: unquoted, YAML reads `1234567` or `3e45678` as a number and `1` as an integer.
+
+| `kind` | Where | Carries |
+|---|---|---|
+| `step-report` | each step's progress comment on the issue; a YAML list when one comment reports several steps | who did the step, at what cost, under which process version and condition, and the step's own counts |
+| `pr-metrics` | the PR description | the step 8 metrics |
+| `review-resolution` | the PR's reply to the automated review | per-finding verdicts and step 7 probe results (`contributing/gemini-review.md`) |
+| `gemini-review` | written by `gemini-review.yml` | the reviewer model and run id the resolution joins on |
+| `session-summary` | the Discussions post | model, harness, PRs and issues (`contributing/SESSION_SUMMARIES.md`) |
+
+````
+<details><summary>Step report</summary>
+
+```yaml
+kind: step-report
+schema: 1
+issue: 1275
+step: "0b-audit"        # "0", "0b-reader", "0b-misreader", "0b-audit", "1" ... "5b", "6", "7", "8"
+role: source-auditor    # arbiter | test-author | implementer | misreader | reader | source-auditor | third-agent
+model: claude-sonnet-5-5
+tokens: 134871          # from the agent's usage report; omit on arbiter steps
+tool_uses: 40
+duration_ms: 417803
+process: "1b3c057"      # short SHA of main when the step ran: the process version
+condition: baseline     # experiment arm; baseline unless an experiment says otherwise
+tier: U
+outcome: {claims: 28, findings: {F: 2}}   # the step's own counts
+artifact: "<commit SHA or comment URL>"
+```
+
+</details>
+````
+
+````
+<details><summary>PR metrics</summary>
+
+```yaml
+kind: pr-metrics
+schema: 1
+issue: 1275
+process: "1b3c057"
+condition: baseline
+tier: U
+disputes: {raised: 2, upheld: 2, by: implementer, class: test-defect}
+tests_corrected_after_implementation_began: 3
+over_specifications_removed_at_review: 1
+step0b:
+  audit_findings: {T: 6, F: 6, U: 3}
+  misreadings_listed: 9
+  misreadings_applied: 9
+  misreadings_caught: 8
+  misreadings_equivalent: 1
+mutation_proofs: {applied: 13, killed: 12, equivalent: 1, survived: 0}
+gap_fill: not-run       # or {killed: n, equivalent: n, out_of_contract: n}
+defects_after_step0:
+  - {class: contract, introduced: step0, caught: step0b-misreader, severity: high, note: "..."}
+review_misreadings: {probed: 0, caught_by_contract_test: 0}   # filled at step 7
+```
+
+</details>
+````
+
+- `process` and `condition` make comparisons between versions of this procedure possible: a change to this file is a new `process`; a deliberate variation, such as skipping the misreader on tier F, is a `condition`.
+- The step-0b misreading list and the arbiter's rulings stay prose; their counts go in the comment's `step-report`.
+- `scripts/collect-metadata.js` reads every block from issues, PRs and session-summary Discussions through `gh` and writes them as JSONL to a path given with `--out`. Point it at the private local cache, never a tracked path. It prints a summary: review accuracy per reviewer model, the refutation overturn rate, and the share of misreadings caught. Analysis runs over the cache. Agent transcripts are not archived, only the block numbers. A record that does not parse is kept as an error with its raw text, never guessed.
 
 ## Existing code
 Gets tests from a non-author, written from the relevant `design/` doc and the exported interface, never the implementation. A failing test there is a finding: keep it failing, report the counterexample, and fix the code (or the doc) through the normal flow.
@@ -120,5 +195,8 @@ Start every brief with this preamble, so documented gotchas aren't rediscovered:
 - Change files with the editor tools, not scripts or heredocs: scripts can change line endings and encoding.
 - Remove a `node_modules` junction with `cmd /c rmdir` before deleting a scratch copy.
 - Use absolute paths; the shell's working directory persists between calls.
+- Post your full report as a comment on the issue, with its `step-report` block. Return to the arbiter only that comment's URL, your verdict and anything that needs a ruling, in about 200 words. The arbiter reads the comment when a detail is needed.
+
+Why the short return: the arbiter's context holds the whole change, and full reports pasted back into it cost more than the steps that produce them. The issue keeps every report, so nothing is lost. For the same reason the arbiter's own progress comments stay short: the `step-report` block carries the numbers, and the prose says only what was done, what was ruled and where the artifact is.
 
 Every brief names: the worktree and branch; the `design/` doc to read first (format: `design/README.md`); the proposal/doc sections; for an implementer, the exact test files it must pass and that it may not edit them; the checks to run; "dispute only with proof"; commit and push rules. Test authors get the proposal, not the diff.
