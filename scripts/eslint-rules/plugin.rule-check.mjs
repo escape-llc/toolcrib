@@ -4,7 +4,7 @@
 // packaged plugin: (a) loaded as an ESLint flat-config plugin through
 // configs.recommended, and (b) loaded as an oxlint JS plugin through the same
 // .oxlintrc.json shape `toolcrib init` writes, on TypeScript syntax. In both,
-// all ten rules fire in app code and none fire under toolcrib/**.
+// all eleven rules fire in app code and none fire under toolcrib/**.
 
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -30,6 +30,7 @@ const RULES = [
   'no-color-scheme-sniffing',
   'no-style-props-on-components',
   'manifest-constraints',
+  'no-raw-observer',
 ];
 
 // --- shape -------------------------------------------------------------
@@ -42,13 +43,14 @@ assert.ok(recommended.ignores.includes('toolcrib/**'));
 assert.equal(recommended.plugins.toolcrib, plugin);
 for (const name of RULES) assert.equal(recommended.rules[`toolcrib/${name}`], 'error', name);
 
-// Triggers all ten rules (TS syntax for oxlint; the JS variant strips it,
+// Triggers all eleven rules (TS syntax for oxlint; the JS variant strips it,
 // and no-style-props-on-components needs TS nodes so it has its own check).
 const TSX = `import { useState } from 'react';
 type P = { disabled?: boolean; value?: string; defaultValue?: string };
 export type CardProps = { className?: string };
 export function A(props: P) {
   const [x] = useState<boolean>(false);
+  const ro = new ResizeObserver(() => {});
   const dark = window.matchMedia('(prefers-color-scheme: dark)');
   if (dark.matches) return null;
   return (<div style={{ '--ai-color-primary': 'red' }}><button style={{ zIndex: 500, color: '#ff0000' }}>b</button><Foo disabled={x || props.disabled} {...props} /></div>);
@@ -63,6 +65,7 @@ export function C() { return <Modal><Card.Header /></Modal>; }
 const JSX = `import { useState } from 'react';
 export function A(props) {
   const [x] = useState(false);
+  const ro = new ResizeObserver(() => {});
   const dark = window.matchMedia('(prefers-color-scheme: dark)');
   if (dark.matches) return null;
   return (<div style={{ '--ai-color-primary': 'red' }}><button style={{ zIndex: 500, color: '#ff0000' }}>b</button><Foo disabled={x || props.disabled} {...props} /></div>);
