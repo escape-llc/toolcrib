@@ -168,12 +168,33 @@ Each stage takes the previous stage's output and guarantees something the next s
 - A read of a radius, padding, margin or shadow token carries no fallback literal (`law:Z09`). The provider is required; the only fallback is the `@property` initial value.
 - Sizes follow the scale laws: `law:Z03` for the formula and ladder, `law:Z04` for hairline, `law:Z05` for fonts, `law:Z06` for extents, `law:Z07` for step spreads, `law:Z08` for the avatar's round mode.
 
-### Live inputs versus precomputed values
+### Expression levels
 
-Two kinds of variable travel through the stages, and every consumer must respect the difference.
+Every value the theme emits, and every value a component writes, sits at one of three levels. The level decides what the value follows at runtime. For a calc, so does where it is written.
 
-- Live inputs: `token:--ai-scale`, `--ai-scale-<step>` and `--ai-unit-<domain>` (for example `token:--ai-unit-space`). They are initial values meant to change at runtime and are only meaningful inside `calc()`. Nothing resolves or snapshots them. A custom property resolves its `var()` where it is declared, so a token built from a live input has to be redeclared wherever the input can change, or be written at the use site.
-- Precomputed values: every other variable. Palette colors, contrast-solved roles and `--ai-lum-*` numbers are literals the theme emits. Contrast solves do not depend on scale inputs, so redeclaring them under a scope never conflicts with a live input.
+- **Constant:** a literal with no `var()` and no function over other values. Examples: palette colors as `hsl()`, the contrast-domain `rgb()` literals, the `--ai-lum-*` numbers, step factors. A constant means the same thing wherever it is read.
+- **Var:** a bare `var(--ai-...)` reference. It resolves on the element that reads it, so inside a `[data-ai-domain]` element it yields the domain's value.
+- **Calc:** any CSS function over other values: `calc()`, `clamp()`, `sign()`, `color-mix()`, a relative color `color(from ...)`, and `hsl(var(--ai-hue-base) ...)`. Examples: the contrast solves in `file:src/theme/cssContrast.ts`, `file:src/theme/cssContrast.ts#blackOrWhiteOn`, the soft tints of `file:src/theme/colorVariant.ts#resolveColorVariant`, the `.ai-btn` hover in `file:src/theme/interactionStyles.ts`, and every size from `file:src/theme/scale.ts#resolveSize`.
+
+Where a calc is written:
+
+- **Declared calc:** a custom property whose value is a calc. A custom property substitutes its `var()`s on the element that declares it, and descendants inherit the substituted text. The root text solves and `--ai-color-on-<fill>` are declared on `<html>`, so everything below reads them with the page's inputs. A declared calc follows a domain only where a domain rule redeclares it, and the domain rules redeclare their roles as constants (see Contrast domains under Parts).
+- **Use-site calc:** a calc written in the property that paints, in an inline `style` or in a rule on the painting element. It reads the variables in force on that element, so a calc over `token:--ai-color-bg` follows the nearest domain.
+- A value that has to follow its domain is a var or a use-site calc, never a declared calc.
+
+Live inputs are the scale family: `token:--ai-scale`, `--ai-scale-<step>` and `--ai-unit-<domain>` (for example `token:--ai-unit-space`). They are initial values meant to change at runtime and are only meaningful inside `calc()`. Nothing resolves or snapshots them, so a token built from a live input is redeclared wherever the input can change, or is written at the use site. Every other variable is a constant or a declared calc. Contrast solves do not depend on scale inputs, so redeclaring them under a scope never conflicts with a live input.
+
+### Color spaces
+
+- Every color calc names its space, chosen for its job. Tints, hover and highlights mix in gamma-encoded sRGB (`color-mix(in srgb ...)`). The contrast solves work in `srgb-linear`, where WCAG luminance is defined. The Heatmap ramp (`file:src/components/Chart/sequentialColor.ts`) mixes in `oklab`.
+- JavaScript that predicts or checks a color the stylesheet paints works in that calc's space. `file:src/theme/hsv.ts#mixHSVInSRGB` mirrors `color-mix(in srgb)` (`law:T17`). The contrast-domain highlight is mixed in gamma sRGB on 8-bit channels, as the stylesheet would mix it. A change to a calc's space changes its mirror in the same change.
+- JavaScript-only math is free to use any space: the solvers work on luminance, and the surface-level and CVD checks use OKLab.
+
+### Non-CSS painters
+
+- CSS resolves every level, but a painter outside CSS does not: canvas 2D, WebGL, or a library that takes a color string. To these, `var(...)` is not a color. `getPropertyValue` on a declared calc returns its substituted text, which is still a calc.
+- The read that works at every level is a computed `color`. Set the `style.color` of an element inside the right domain to `var(--ai-...)`, then read `getComputedStyle(element).color`, which returns a resolved color.
+- A read is a snapshot. `event:theme:changed` is the engine's runtime signal, so a non-CSS painter listens for it, reads its colors again and repaints.
 - `@property` rules (`file:src/theme/scale.ts#scaleInitialValuesCSS`) register each scale variable with an initial value equal to its default emission, typed `<number>` or `<length>`. They are injected by the client provider only; the server emits none. Because the initial value is the single fallback, no component writes `var(--x, literal)` for a scale variable.
 
 ## L. Laws
@@ -303,6 +324,24 @@ Law text lives in `contributing/LAWS.md`. One line each on what the law guards h
 - Rejected: relative-color expressions per domain (the stylesheet reached 86 KB, and parsing it on every theme change made property tests exceed their time limit); a self-referencing `var()` (a cycle computes to nothing); one CSS expression for lighten-or-darken (not expressible with the builders); direction from `isDarkMode` (a dark theme has light status backgrounds); a `selected` value solved per domain (it would differ between domains for the same role).
 - Source: `issue:1262`, `issue:1252`.
 
+### Where a calc is written decides what it follows
+
+- Decision: a value that follows its domain is a var or a use-site calc. A declared calc is read with the inputs of the element that declares it. Domain rules redeclare their roles as constants.
+- Rejected: a declared calc over `token:--ai-color-bg` on `<html>` (it is frozen at the page background in every domain); redeclaring every calc inside each domain rule (the relative-color stylesheet reached 86 KB, see the domain-literal decision below).
+- Source: `issue:1271`, `issue:1262`.
+
+### A JavaScript mirror works in its calc's color space
+
+- Decision: JavaScript that predicts or checks a painted color uses the color space of the CSS calc that paints it, and both change together.
+- Rejected: checking in a different space from the paint (a law would then pass on colors the screen does not show).
+- Source: `issue:1271`.
+
+### Non-CSS painters read computed colors and repaint on theme change
+
+- Decision: the documented read is a computed `color` on an element inside the domain, and a painter that reads it listens for `event:theme:changed`. The engine adds no hook for it.
+- Rejected: `getPropertyValue` on the token (a declared calc returns calc text); a hook that returns a snapshot of values (it goes stale on every theme change and differs per domain).
+- Source: `issue:1271`.
+
 ### Contrast is checked on the painted color
 
 - Decision: palette inputs with a contrast promise use `file:src/theme/hsv.ts#ensureRenderedWCAGContrast`, and every text role is checked against the worst surface it sits on, as rendered.
@@ -368,6 +407,8 @@ Law text lives in `contributing/LAWS.md`. One line each on what the law guards h
 - Should the portaled overlay level (popups, menus, modals) take one fixed surface level regardless of where the trigger sits, or the level of the nearest ancestor? See `issue:1252#7597291256`.
 - Should forced-colors mode turn contrast domains off, and what does each token resolve to when it does? See `issue:1252#7597291256`.
 - Which content do the tones not cover (images, gradients, translucent backgrounds), and does an app-registered surface stay a flat opaque color? See `issue:1252#7597291256`.
+- How is the color-space match between a calc and its JavaScript mirror enforced automatically: by construction (one constant names the space, and both the CSS builder and the mirror read it), by a scan that pairs every color calc in `src/` with a mirror in the same space, or both? See `issue:1271`.
+- A non-CSS painter whose element moves into another domain receives no `event:theme:changed`. Does the engine signal a domain change, or is it the painter's own concern? See `issue:1271`.
 - Should component bodies follow `--ai-scale`, or only slice-owned values, given about 770 literal `rem` sites that bypass it? See `issue:1229`.
 - Should the adjust functions accept negative factors, and what do they return when they do? See `issue:1175`.
 - Which slice fields lack `fieldVars` coverage, and should a missing entry be a build failure rather than an over-shadowing fallback? See `issue:1175`.
