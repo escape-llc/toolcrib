@@ -18,6 +18,9 @@ it in full, fresh, and build the briefs from it; do not work from memory.
      reason.
    - **Implementer:** a different agent, makes the tests pass, and never edits
      a test, helper or fixture.
+   Post each brief as an issue comment titled `Step N brief: <role>` and give the
+   agent only a pointer prompt (worktree, branch, comment URL, preamble rules);
+   see "Briefs live in issue comments" in `contributing/TEST_FIRST.md`.
 3. As arbiter, check whether any pre-existing test encodes the defect being
    fixed. If so, rule on it explicitly in the brief (keep, change, or delete,
    with the proof) so neither agent has to guess.
