@@ -17,6 +17,7 @@ import { useFieldDescribedBy } from './useFieldDescribedBy';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { useSurfaceOverlay, useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
 import { useInjectInteractionStyles } from '../../theme/interactionStyles';
 import { useTargetDocument } from '../../theme/targetDocumentContext';
 import { type SubthemeName } from '../../theme/subtheme';
@@ -118,6 +119,9 @@ export const Select: React.FC<SelectProps> = ({
   const describedBy = useFieldDescribedBy(ariaDescribedBy, isError, fieldName ? `${fieldName}-error` : undefined);
   const { vars: selectVars } = useSliceOverrides(SelectThemeSlice, overrides);
   const targetDocument = useTargetDocument();
+  // Surface mode (from React context): the popup is level 2 with no border, and the trigger's outline reads the domain's 3:1 input border.
+  const surface = useSurfaceOverlay();
+  const separation = useSeparation();
   const { container, zIndex } = useOverlayLayer('DROPDOWN');
   const boundary = useAnchoredBoundary();
   useOverlayAnimations('toolcrib-select-animations', [{ className: 'ai-select-popup', ...ANCHORED_POP }]);
@@ -320,7 +324,7 @@ export const Select: React.FC<SelectProps> = ({
             borderBottomLeftRadius: 'var(--ai-radius-md)',
             borderBottomRightRadius: 'var(--ai-radius-md)',
             // The error color when invalid, like Input; it only said so before.
-            border: `thin solid ${isError ? INVALID_COLOR : 'var(--ai-color-border, #d1d5db)'}`,
+            border: `thin solid ${isError ? INVALID_COLOR : controlBorderColor(separation, '#d1d5db')}`,
             background: 'var(--ai-color-surface, #ffffff)',
             color: selected ? 'var(--ai-color-text, #111827)' : 'var(--ai-color-text-muted, #6b7280)',
             fontSize: CONTROL_FONT_SIZE_VAR[size],
@@ -358,6 +362,7 @@ export const Select: React.FC<SelectProps> = ({
               onMouseDown={e => e.preventDefault()}
               className="ai-select-popup"
               data-ai-domain="surface"
+              {...surface.attrs}
               style={{
                 // Fits the viewport (#736): Base UI's Positioner sets --available-height
                 // (space from the trigger to the viewport edge on this side),
@@ -366,9 +371,9 @@ export const Select: React.FC<SelectProps> = ({
                 display: 'flex',
                 flexDirection: 'column',
                 minWidth: 'max(11.25rem, var(--anchor-width))',
-                background: 'var(--ai-color-surface, #ffffff)',
+                background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
                 borderRadius: 'var(--ai-radius-md)',
-                border: 'thin solid var(--ai-color-border, #e5e7eb)',
+                border: `${surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border, #e5e7eb)`,
                 boxShadow: 'var(--ai-shadow-md)',
                 overflow: 'hidden',
                 ...selectVars,

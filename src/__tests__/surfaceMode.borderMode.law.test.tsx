@@ -1,0 +1,114 @@
+/**
+ * #1289 (2c, surface mode), law N4: border mode is byte-identical.
+ *
+ * Contract: issue #1289, "Contract (step 0)" C/N4 as amended by "Contract amendment 1": with `separation:
+ * 'border'` (the default, and what a tree with no provider at all has), every shipped component emits the same
+ * style it did before 2c. Owner rulings: the default is `'border'`; Q1 (3:1 control outlines only in surface
+ * mode, border mode byte-identical).
+ *
+ * Oracle: the frozen fixture `fixtures/borderModePre1289.json`, captured from `main` at 4c8120d before any
+ * #1289 change (procedure and warning in `fixtures/borderModePre1289.generate.test.tsx`; kit `narrow-oracle`).
+ * The expected values come from the code as it was BEFORE the change, not from the code under test.
+ * Over-specification guard: only the declarations 2c could touch (border, background, color, shadow, outline)
+ * and the two attributes are compared, so an unrelated style change does not fail this file.
+ *
+ * Also here, N7's first half: `data-ai-edge="drop"` never appears in border mode, in any component, in any of
+ * the three ways of being in border mode (no provider, a ThemeProvider at the default, an explicit
+ * `separation="border"`).
+ *
+ * Misreadings caught (frozen at step 0b of #1289):
+ *  - M4 (every control moved to `--ai-color-input-border` in both modes): the control cases change, so the
+ *    fixture comparison fails.
+ *  - M5 (a rule that is too broad drops a border in border mode too).
+ */
+import type { ReactElement } from 'react';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, it, expect, afterEach } from 'vitest';
+import { cleanup, render } from '@testing-library/react';
+import { ThemeProvider } from '../theme/themeContext';
+import { captureBorderMode, styleSnapshot } from './testUtils/borderModeCapture';
+import { CONTAINERS, CONTROLS, OVERLAYS, identity } from './testUtils/surfaceCases';
+
+interface Fixture { source: string; cases: Record<string, string[]> }
+const fixture = JSON.parse(readFileSync(join(import.meta.dirname, 'fixtures', 'borderModePre1289.json'), 'utf8')) as Fixture;
+
+afterEach(() => cleanup());
+
+describe('the frozen pre-#1289 fixture is real', () => {
+  it('names main 4c8120d and holds every container, control and overlay of the tables', () => {
+    expect(fixture.source).toBe('main 4c8120d');
+    for (const c of CONTAINERS) expect(fixture.cases[`container:${c.name}`], c.name).toBeDefined();
+    for (const c of CONTROLS) expect(fixture.cases[`control:${c.name}`], c.name).toBeDefined();
+    for (const o of OVERLAYS) expect(fixture.cases[`overlay:${o.name}`], o.name).toBeDefined();
+    expect(Object.keys(fixture.cases).length).toBeGreaterThan(60);
+  });
+
+  it('is not a vacuous oracle: it records borders and backgrounds, and no case is empty', () => {
+    for (const [name, lines] of Object.entries(fixture.cases)) expect(lines.length, name).toBeGreaterThan(0);
+    const all = Object.values(fixture.cases).flat().join('\n');
+    expect(all).toMatch(/border/);
+    expect(all).toMatch(/background: var\(--ai-color-surface/);
+    expect(all).toMatch(/data-ai-domain|domain=surface/);
+  });
+});
+
+describe('N4: with no provider, every shipped component emits what it emitted at 4c8120d', () => {
+  it('matches the fixture case by case', async () => {
+    const live = await captureBorderMode();
+    expect(Object.keys(live).sort()).toEqual(Object.keys(fixture.cases).sort());
+    const failures: string[] = [];
+    for (const [name, want] of Object.entries(fixture.cases)) {
+      const got = live[name];
+      if (JSON.stringify(got) !== JSON.stringify(want)) {
+        const i = want.findIndex((l, k) => l !== got[k]);
+        failures.push(`${name}: line ${i} differs\n  want: ${want[i]}\n  got:  ${got[i] ?? '(missing)'}`);
+      }
+    }
+    expect(failures, failures.slice(0, 6).join('\n')).toEqual([]);
+  });
+});
+
+describe('N4/N7: border mode never drops an edge and never starts a level', () => {
+  const ways: Array<[string, (ui: ReactElement) => ReactElement]> = [
+    ['no provider', identity],
+    ['ThemeProvider at the default', (ui) => <ThemeProvider>{ui}</ThemeProvider>],
+    ['ThemeProvider separation border', (ui) => <ThemeProvider initialParameters={{ separation: 'border' } as never}>{ui}</ThemeProvider>],
+  ];
+
+  it.each(ways.map(([n, w]) => [n, w] as const))('%s: no element of any container, control or overlay carries data-ai-edge or a surface-N domain', async (_n, wrap) => {
+    const offenders: string[] = [];
+    const scan = (label: string, lines: string[]) => {
+      for (const l of lines) if (/edge=drop|domain=surface-\d/.test(l) || /--ai-edge-width/.test(l)) offenders.push(`${label}: ${l}`);
+    };
+    for (const c of CONTAINERS) {
+      const { container } = render(wrap(c.ui()));
+      scan(c.name, styleSnapshot(container));
+      cleanup();
+    }
+    for (const c of CONTROLS) {
+      const { container } = render(wrap(c.ui()));
+      scan(c.name, styleSnapshot(container));
+      cleanup();
+    }
+    for (const o of OVERLAYS) {
+      const container = await o.open(wrap);
+      scan(o.name, [...styleSnapshot(container), ...styleSnapshot(document.body)]);
+      cleanup();
+    }
+    expect(offenders, offenders.slice(0, 8).join('\n')).toEqual([]);
+  });
+
+  it('a ThemeProvider at the default and one with separation border render the same containers as no provider', () => {
+    const lines = (wrap: (ui: ReactElement) => ReactElement) =>
+      CONTAINERS.map((c) => {
+        const { container } = render(wrap(c.ui()));
+        const s = styleSnapshot(container);
+        cleanup();
+        return s;
+      });
+    const bare = lines(identity);
+    expect(lines(ways[1][1])).toEqual(bare);
+    expect(lines(ways[2][1])).toEqual(bare);
+  });
+});

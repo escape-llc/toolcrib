@@ -21,6 +21,7 @@ import { type DatePickerSliceState } from './DatePickerSlice';
 import { CONTROL_FONT_SIZE_VAR, type ControlSize } from '../../theme/controlSize';
 import { fieldGroupStyle, DateSegments, CalendarPopupTrigger } from './calendarParts';
 import { focusRingClassName } from './focusRing';
+import { useSeparation } from '../../theme/SurfaceContext';
 
 /** Props for the `<DateRangePicker>` start/end fields + range calendar popover. */
 export interface DateRangePickerProps extends DataAttributes {
@@ -81,6 +82,7 @@ export interface DateRangePickerProps extends DataAttributes {
 const DateRangeFieldAndCalendar: React.FC<{ overrides?: Partial<DatePickerSliceState>; size: ControlSize; squareCorners?: SquareCornerOption }> = ({ overrides, size, squareCorners }) => {
   const state = useContext(DateRangePickerStateContext)!;
   const uiGroupSquareCorners = useUIGroupSquareCorners();
+  const separation = useSeparation();
   const cornerOverrides = resolveSquareCorners(squareCorners ?? uiGroupSquareCorners);
   const range = state.dateRange;
 
@@ -88,7 +90,7 @@ const DateRangeFieldAndCalendar: React.FC<{ overrides?: Partial<DatePickerSliceS
     <Popup
       anchor={
         // The ring goes on the bordered field, not the picker's full-width root.
-        <Group className={focusRingClassName} style={fieldGroupStyle(size, cornerOverrides, state.isInvalid)}>
+        <Group className={focusRingClassName} style={fieldGroupStyle(size, cornerOverrides, state.isInvalid, separation)}>
           <DateSegments size={size} slot="start" />
           <span aria-hidden="true" style={{ color: 'var(--ai-color-text-muted, #6b7280)', fontSize: CONTROL_FONT_SIZE_VAR[size] }}>
             –

@@ -42,6 +42,16 @@ describe('parseDomainRules / strayText', () => {
     expect(() => parseDomainRules('[data-ai-domain="a"] { --x: 1 } [data-ai-domain="a"] { --x: 2 }')).toThrow(/more than one/);
     expect(strayText('@property --a { syntax: "*"; } [data-ai-domain="a"] { --x: 1 }')).toContain('@property');
   });
+  it('strayText allows exactly the forced-colors wrapper around the rules (#1289 N3) and nothing else', () => {
+    const rules = '[data-ai-domain="page"] { color: red } [data-ai-domain="surface-1"] { color: blue }';
+    expect(strayText(`@media not (forced-colors: active) {\n${rules}\n}`)).toBe('');
+    expect(strayText(`@media (forced-colors: none) { ${rules} }`)).toBe('');
+    expect(parseDomainRules(`@media not (forced-colors: active) { ${rules} }`).size).toBe(2);
+    // A different condition, a second block and text after the wrapper are all stray.
+    expect(strayText(`@media (min-width: 1px) { ${rules} }`)).toContain('@media');
+    expect(strayText(`@media not (forced-colors: active) { ${rules} } .x { color: red }`)).not.toBe('');
+    expect(strayText(`@media not (forced-colors: active) { ${rules} @layer a { } }`)).toContain('@layer');
+  });
   it('the domain table has 19 distinct names', () => {
     expect(ALL_DOMAINS).toHaveLength(19);
     expect(new Set(ALL_DOMAINS).size).toBe(19);

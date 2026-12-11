@@ -11,6 +11,7 @@ import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { useStableId } from '../shared/useStableId';
 import { type MenuItemData } from '../DropdownMenu/DropdownMenu';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { useSurfaceOverlay } from '../../theme/SurfaceContext';
 import { type SubthemeName } from '../../theme/subtheme';
 import { ContextMenuThemeSlice, type ContextMenuSliceState } from './ContextMenuSlice';
 import { ANCHORED_POP, DROPDOWN_COLLISION, OverlayCSP, useAnchoredBoundary, useOverlayAnimations, useOverlayLayer } from '../Overlay/baseui/overlayLayer';
@@ -48,6 +49,7 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
 }) => {
   const id = useStableId(propId, 'contextmenu');
   const { vars: menuVars } = useSliceOverrides(ContextMenuThemeSlice, overrides);
+  const surface = useSurfaceOverlay();
   const { container, zIndex } = useOverlayLayer('DROPDOWN');
   const boundary = useAnchoredBoundary();
   useOverlayAnimations('toolcrib-menu-animations-baseui', [{ className: MENU_POPUP_CLASS, ...ANCHORED_POP }]);
@@ -62,8 +64,9 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
               {...pickDataAttributes(rest)}
               className={`ai-focus-ring ${MENU_POPUP_CLASS}`}
               data-ai-domain="surface"
+              {...surface.attrs}
               style={{
-                ...menuPopupStyle('--ai-contextmenu-shadow'),
+                ...menuPopupStyle('--ai-contextmenu-shadow', surface),
                 borderRadius: 'var(--ai-radius-md)',
                 ...menuVars,
               }}

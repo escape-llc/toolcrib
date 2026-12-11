@@ -5,6 +5,7 @@ import { Accordion as BaseAccordion } from '@base-ui/react/accordion';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { useSurfaceContainer } from '../../theme/SurfaceContext';
 import { AccordionThemeSlice, type AccordionSliceState } from './AccordionSlice';
 import { useStableId } from '../shared/useStableId';
 import { injectGlobalStyle } from '../../theme/injectGlobalStyle';
@@ -49,7 +50,7 @@ function injectAccordionStyles(targetDocument?: Document, nonce?: string): void 
       animation: var(--ai-accordion-close-animation, ai-accordion-slide-up 0.25s cubic-bezier(0.16, 1, 0.3, 1));
     }
     .ai-accordion-trigger:hover {
-      background: var(--ai-color-surface, #ffffff) !important;
+      background: var(--ai-accordion-hover-bg, var(--ai-color-surface, #ffffff)) !important;
       color: var(--ai-color-primary-readable, #1e3a8a) !important;
     }
     .ai-accordion-chevron {
@@ -115,6 +116,13 @@ export const Accordion: React.FC<AccordionProps> = ({
 }) => {
   const id = useStableId(propId, 'accordion');
   const { vars } = useSliceOverrides(AccordionThemeSlice, overrides);
+  // An explicit border choice (an instance override of the border width or the variant, other than the slice
+  // default) keeps its line and takes no level. A theme-level slice value never counts, nor does a restated default.
+  const defaults = AccordionThemeSlice.defaultState;
+  const explicitBorder =
+    (overrides?.borderWidth !== undefined && overrides.borderWidth !== defaults.borderWidth) ||
+    (overrides?.variant !== undefined && overrides.variant !== defaults.variant);
+  const surface = useSurfaceContainer({ explicitBorder });
   const targetDocument = useTargetDocument();
   const nonce = useNonce();
   useEffect(() => {
@@ -158,15 +166,20 @@ export const Accordion: React.FC<AccordionProps> = ({
         ...vars,
       }}
     >
-      {items.map((item) => (
+      {surface.wrap(items.map((item) => (
         <BaseAccordion.Item
           key={item.value}
           value={item.value}
           disabled={item.disabled}
+          {...surface.attrs}
           style={{
             borderRadius: 'var(--ai-accordion-border-radius, var(--ai-radius-md))',
-            border: 'var(--ai-accordion-border, thin solid var(--ai-color-border, #e5e7eb))',
-            background: 'var(--ai-color-surface, #ffffff)',
+            border: surface.dropEdge
+              ? 'var(--ai-edge-width, thin) solid var(--ai-color-border, #e5e7eb)'
+              : 'var(--ai-accordion-border, thin solid var(--ai-color-border, #e5e7eb))',
+            background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
+            // The stylesheet's trigger hover reads this, so a level's hover tone replaces the page's.
+            ...(surface.level !== null ? { '--ai-accordion-hover-bg': 'var(--ai-color-hover-bg)' } : {}),
             overflow: 'hidden',
           }}
         >
@@ -185,7 +198,7 @@ export const Accordion: React.FC<AccordionProps> = ({
                 fontSize: '0.9rem',
                 color: 'var(--ai-color-text, #111827)',
                 cursor: item.disabled ? 'not-allowed' : 'pointer',
-                background: 'var(--ai-color-surface-container, #f9fafb)',
+                background: surface.level !== null ? 'transparent' : 'var(--ai-color-surface-container, #f9fafb)',
                 transition: 'background var(--ai-duration-fast, 0.15s) var(--ai-easing, ease), color var(--ai-duration-fast, 0.15s) var(--ai-easing, ease)',
               }}
             >
@@ -232,7 +245,7 @@ export const Accordion: React.FC<AccordionProps> = ({
             </div>
           </BaseAccordion.Panel>
         </BaseAccordion.Item>
-      ))}
+      )))}
     </BaseAccordion.Root>
   );
 };

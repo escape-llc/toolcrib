@@ -45,8 +45,11 @@ const ROOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 // 144 867. After annotating the inner `React.forwardRef` of the eight
 // `Object.assign(forwardRef(...))` components (#1058): 9 503 and 21 026
 // (React itself is most of the former). Budgets sit ~10% above those sizes.
+// Surface mode (#1289) adds the separation state, setter and edge stylesheet
+// to ThemeProvider: 10 171 to 10 526 for 'nothing used', real growth with no
+// module-scope side effect (the context is annotated /* @__PURE__ */).
 export const BUDGETS = {
-  'nothing used': 10500,
+  'nothing used': 10800,
   'Button only': 23100,
 };
 

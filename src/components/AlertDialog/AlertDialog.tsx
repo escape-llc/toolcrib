@@ -14,6 +14,7 @@ import { useOwnEmit } from '../../eventBus/useOwnEmit';
 import { AIErrorBoundary } from '../ErrorBoundary/AIErrorBoundary';
 import { useStableId } from '../shared/useStableId';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { useSurfaceOverlay, useOverlayFooterSurface } from '../../theme/SurfaceContext';
 import { type SubthemeName } from '../../theme/subtheme';
 import { Button } from '../Form/FormComponents';
 import { VIEWPORT_EDGES, VIEWPORT_INSET } from '../../theme/viewport';
@@ -110,6 +111,8 @@ const AlertDialogRoot: React.FC<AlertDialogProps> = ({
     { className: 'ai-alertdialog-content', enter: 'ai-scale-in', exit: 'ai-scale-out' },
   ]);
   const { vars: alertDialogVars } = useSliceOverrides(AlertDialogThemeSlice, overrides);
+  // Surface mode (from React context, so the portal follows): level 2, no border, content one level deeper.
+  const surface = useSurfaceOverlay();
   const [internalIsOpen, setInternalIsOpen] = useState(false);
   const isOpen = externalIsOpen !== undefined ? externalIsOpen : internalIsOpen;
 
@@ -167,11 +170,12 @@ const AlertDialogRoot: React.FC<AlertDialogProps> = ({
               aria-modal="true"
               data-ai-testid="alertdialog-container"
               data-ai-domain="surface"
+              {...surface.attrs}
               className="ai-focus-ring ai-alertdialog-content"
               style={{
-                background: 'var(--ai-color-surface, #ffffff)',
+                background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
                 borderRadius: 'var(--ai-radius-lg)',
-                border: 'thin solid var(--ai-color-border, #e5e7eb)',
+                border: `${surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border, #e5e7eb)`,
                 boxShadow: 'var(--ai-shadow-lg)',
                 width,
                 maxWidth: `calc(90 * (100vw - ${VIEWPORT_INSET.left} - ${VIEWPORT_INSET.right}) / 100)`,
@@ -187,7 +191,7 @@ const AlertDialogRoot: React.FC<AlertDialogProps> = ({
               }}
             >
               <BaseAlertDialog.Title style={{ display: 'none' }}>{ariaLabel}</BaseAlertDialog.Title>
-              <AIErrorBoundary componentName="AlertDialog">{children}</AIErrorBoundary>
+              <AIErrorBoundary componentName="AlertDialog">{surface.wrap(children)}</AIErrorBoundary>
             </BaseAlertDialog.Popup>
           </BaseAlertDialog.Viewport>
         </BaseAlertDialog.Portal>
@@ -227,21 +231,26 @@ const AlertDialogBody: React.FC<AlertDialogSectionProps> = ({ children, ...rest 
   </div>
 );
 
-const AlertDialogFooter: React.FC<AlertDialogSectionProps> = ({ children, ...rest }) => (
-  <div
-    {...pickDataAttributes(rest)}
-    style={{
-      padding: 'var(--ai-padding-xl)',
-      borderTop: 'thin solid var(--ai-color-border, #e5e7eb)',
-      background: 'var(--ai-color-surface-container, #f9fafb)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-    }}
-  >
-    {children}
-  </div>
-);
+const AlertDialogFooter: React.FC<AlertDialogSectionProps> = ({ children, ...rest }) => {
+  // Surface mode: the footer paints the level below the panel's, so its rule goes.
+  const surface = useOverlayFooterSurface();
+  return (
+    <div
+      {...pickDataAttributes(rest)}
+      {...surface?.attrs}
+      style={{
+        padding: 'var(--ai-padding-xl)',
+        borderTop: `${surface ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border, #e5e7eb)`,
+        background: surface?.background ?? 'var(--ai-color-surface-container, #f9fafb)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+      }}
+    >
+      {children}
+    </div>
+  );
+};
 
 const AlertDialogActions: React.FC<AlertDialogSectionProps> = ({ children, ...rest }) => (
   <div

@@ -16,6 +16,7 @@ import { AIErrorBoundary } from '../ErrorBoundary/AIErrorBoundary';
 import { useStableId } from '../shared/useStableId';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 import { VIEWPORT_EDGES, VIEWPORT_INSET } from '../../theme/viewport';
+import { useSurfaceOverlay } from '../../theme/SurfaceContext';
 import { OverlayCSP, triggerRenderProps, useOverlayAnimations, useOverlayLayer } from './baseui/overlayLayer';
 
 const POSITIONS = ['top', 'right', 'bottom', 'left'] as const;
@@ -89,6 +90,8 @@ export const Drawer: React.FC<DrawerProps> = ({
   const strings = useLocaleStrings().drawer;
   const { container, zIndex } = useOverlayLayer('DRAWER', zIndexProp);
   useOverlayAnimations('toolcrib-drawer-animations', DRAWER_ANIMATIONS);
+  // Surface mode (from React context, so the portal follows): level 2, content one level deeper. The panel has no edge to drop.
+  const surface = useSurfaceOverlay();
   const [internalIsOpen, setInternalIsOpen] = useState(false);
   const isOpen = externalIsOpen !== undefined ? externalIsOpen : internalIsOpen;
 
@@ -156,10 +159,10 @@ export const Drawer: React.FC<DrawerProps> = ({
             {...pickDataAttributes(rest)}
             aria-modal="true"
             className={`ai-drawer-panel-${position}`}
-            data-ai-domain="surface"
+            data-ai-domain={surface.level !== null ? `surface-${surface.level}` : 'surface'}
             style={{
               position: 'fixed',
-              background: 'var(--ai-color-surface, #ffffff)',
+              background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
               boxShadow: 'var(--ai-shadow-lg)',
               display: 'flex',
               flexDirection: 'column',
@@ -182,7 +185,7 @@ export const Drawer: React.FC<DrawerProps> = ({
                 margin: 'var(--ai-drawer-header-margin, 0)',
                 borderRadius: 'var(--ai-drawer-header-border-radius, 0)',
                 borderBottom: 'thin solid var(--ai-color-border, #e5e7eb)',
-                background: 'var(--ai-color-surface, #ffffff)',
+                background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
               }}
             >
               <BaseDialog.Title
@@ -207,7 +210,7 @@ export const Drawer: React.FC<DrawerProps> = ({
             </div>
 
             <div style={{ padding: 'var(--ai-padding-lg)', flex: 1, color: 'var(--ai-color-text, #111827)' }}>
-              <AIErrorBoundary componentName="Drawer">{children}</AIErrorBoundary>
+              <AIErrorBoundary componentName="Drawer">{surface.wrap(children)}</AIErrorBoundary>
             </div>
           </BaseDialog.Popup>
         </BaseDialog.Portal>

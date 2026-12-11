@@ -23,7 +23,7 @@ The engine runs in two places that must agree byte for byte: the client (`compon
 
 - Consumer usage rules. Those are in `file:ai-docs/CORE.md` and the files it links; this document describes how the engine is built, not how an app uses it.
 - Component internals. A component's own layout is its own business; this document covers only how it obtains theme values.
-- Cascade layers and per-region surface mode. They are decided in `issue:1252` and described here only when built. Contrast domains use neither `@layer` nor `@scope`.
+- Cascade layers. They are decided in `issue:1252` and described here only when built. Contrast domains use neither `@layer` nor `@scope`.
 - The generator pipeline (manifest, docs, barrel) and the test procedure; see `agents:Testing` for the latter.
 
 ## P. Parts
@@ -59,7 +59,7 @@ The engine runs in two places that must agree byte for byte: the client (`compon
 - Each level has two paired texts, for example `token:--ai-color-on-surface-0` and `token:--ai-color-on-surface-0-muted`, solved in CSS against that level's own `--ai-lum-surface-N`.
 - The separation between levels is the `surfaceContrast` parameter (`sm`, `md`, `lg`), a table of saturation and value pairs per mode (`SURFACE_TONES` in `file:src/theme/harmonies.ts`). A parameter outside the three steps resolves to the default.
 - The bordered-mode neutrals are separate and stay: `token:--ai-color-bg`, `token:--ai-color-surface`, `token:--ai-color-surface-container`. In light mode the card surface is lighter than the page, while level N is darker with depth, so the two sets are not interchangeable.
-- The Theme Editor exposes `surfaceContrast`. No other component paints with a level.
+- The Theme Editor exposes `surfaceContrast`. Components paint a level only in surface mode (see Surface mode below).
 
 ### Contrast domains
 
@@ -76,9 +76,25 @@ A contrast domain is a background (a neutral surface or a fill) together with th
 - Every value is an `rgb()` literal solved in JavaScript from the palette. No value is a relative-color expression, and none refers through `var()` to a property its own rule declares, which would be a cycle that computes to nothing (`law:T56`). Literals also keep the stylesheet small, about 13 KB.
 - The root map holds nine of the tokens, with the `page` domain's values: `token:--ai-color-link`, `token:--ai-color-link-visited`, `token:--ai-color-placeholder`, `token:--ai-color-input-border`, `token:--ai-color-hover-bg`, `token:--ai-color-selected` and the three `-selected` roles. `link` and `link-visited` equal the readable colors so existing links do not change. Every root key that existed before keeps its value (`file:src/theme/contrastDomains.ts#contrastRootVariables`, `law:T57`).
 - Delivery: `file:src/theme/themeContext.tsx#ThemeProvider` upserts the text into a `<style>` element with the id `file:src/theme/contrastDomains.ts#TOOLCRIB_CONTRAST_DOMAINS_STYLE_ID`, with the nonce and into `targetDocument`, on every theme change. `file:src/theme/serverThemeCSS.ts#computeServerThemeCSS` returns the same text as `contrastDomainsCSS`, so the server and client text are identical (`law:T55`). The module has no `'use client'` directive and no module-scope side effects, so the server path can import it.
-- Components that set `data-ai-domain` (on the element that paints the background, computed after any consumer `data-*`): `data-ai-domain="surface"` on Modal, AlertDialog, the Drawer panel, Popup, HoverCard, the DropdownMenu, ContextMenu and DataTable column-menu popups, the Select popup, the Combobox popup and ChartTooltip; `<s>-bg` on a soft subtheme Alert, Badge, Block and Combobox chip (`file:src/theme/colorVariant.ts#resolveColorVariant` returns it as `domain`). Solid, outline and soft variant results start none. Tooltip and Toast carry none (`law:T60`). Inside an overlay, `Block background="primary"` paints the overlay's background; this is accepted.
+- The whole stylesheet is wrapped in one `@media not (forced-colors: active)` block, so no domain rule applies under forced colors (`law:T64`, `law:T55`).
+- Components that set `data-ai-domain` (on the element that paints the background, computed after any consumer `data-*`): in border mode `data-ai-domain="surface"` (in surface mode `surface-2`, `law:T63`) on Modal, AlertDialog, the Drawer panel, Popup, HoverCard, the DropdownMenu, ContextMenu and DataTable column-menu popups, the Select popup, the Combobox popup and ChartTooltip; `<s>-bg` on a soft subtheme Alert, Badge, Block and Combobox chip (`file:src/theme/colorVariant.ts#resolveColorVariant` returns it as `domain`). Solid, outline and soft variant results start none. Tooltip and Toast carry none (`law:T60`). Inside an overlay, `Block background="primary"` paints the overlay's background; this is accepted.
 - `file:src/components/Link/Link.tsx#Link` and `file:src/theme/serverThemeCSS.ts#TOOLCRIB_LINK_CSS` (`a, .ai-link`) set the property `text-decoration-line` to `underline`, never with `!important`, so Breadcrumb and Sidebar links keep their inline `none`. `<Link>` means a link in running text.
-- Follow-ups after 2c, not done: filled domains, Button domains, the tint and Heatmap bases (planned law T59) and hover highlights.
+- Follow-ups, not done: filled domains, Button domains, the tint and Heatmap bases (planned law T59), hover highlights and level P (see Surface mode).
+
+### Surface mode
+
+Surface mode tells containers apart by their level instead of by a line. `issue:1252` is the design and `issue:1289` the build.
+
+- Setting: `file:src/theme/defaultParameters.ts#Separation` is `border` or `surface`. The theme parameter `separation` defaults to `defaultParameters.separation`, which is `border`; `file:src/theme/defaultParameters.ts#resolveSeparation` sends any other value to that default, read at call time. `ThemeProvider` carries it, and `setSeparation` changes it.
+- Context: `file:src/theme/SurfaceContext.tsx#SurfaceProvider` starts a region. It sets the region's `separation` (omitted, it inherits) and restarts the depth at 0. It renders no element and sets no attribute or variable, and the separation travels by React context only, so a portaled popup or modal follows the region of its trigger's place in the tree, never its DOM ancestors. `file:src/theme/SurfaceContext.tsx#useSurface` reads the separation and depth.
+- Level function: a container at depth d paints level `min(d + 1, 3)`, painting `token:--ai-color-surface-1` to `-3` inline and setting `data-ai-domain="surface-<level>"`, so the contrast domain of that level governs its content. Its content is at depth d + 1. The page is level 0 and the deepest level is 3 (`law:T62`).
+- Border to surface mapping: in border mode a container draws its line and its `surface` tone; in surface mode it takes its level and drops the line. A container that keeps an explicit border (a prop or an `overrides` value that differs from the slice default) keeps it, takes no level and does not step the depth; a restated default is not a choice. A Block is a container for `surface` and `container` backgrounds only. `AppShell.Main` is page level. A region started inside a bordered container keeps that region's first container edge. A composite (Carousel, Filmstrip, Gallery, Viewer) gives each frame level `depth + 1` as siblings (`law:T67`).
+- Overlays: a portaled overlay is level 2 in surface mode, whatever the trigger's depth, with its own nested containers stepping up from there (a Card in a Modal is level 3). It keeps its shadow. In border mode it keeps `data-ai-domain="surface"` (`law:T63`, `law:T60`).
+- Edge mechanism: a dropped edge writes its width as `var(--ai-edge-width, <border-mode width>)` and sets `data-ai-edge="drop"`. `file:src/theme/serverThemeCSS.ts#TOOLCRIB_EDGE_CSS` sets `--ai-edge-width: 0` for that attribute, inside `@media not (forced-colors: active)`. It is a constant, delivered as `edgeCSS` by `computeServerThemeCSS` and as a `<style>` element with the id `file:src/theme/themeContext.tsx#TOOLCRIB_EDGE_STYLE_ID` by `ThemeProvider`, so the server and client text are identical and no parameter changes it (`law:T68`).
+- Forced colors: the contrast-domain stylesheet is one `@media not (forced-colors: active)` block, so under forced colors no domain rule applies, system colors win, and a dropped edge falls back to its border-mode width (`law:T64`). `color-scheme` on a dark domain is emitted by the domain rule inside that block.
+- Outlines: in surface mode a control reads `token:--ai-color-input-border` for its outline, which is at least 3:1 on its level's background; in border mode it reads `token:--ai-color-border` (`law:T66`).
+- Border mode is the baseline: with `border` as the separation and no region every component emits what it emitted before surface mode (`law:T65`).
+- Level P, a separate tone for portaled content tunable apart from the 0 to 3 ramp, is a follow-up (`issue:1289`). It swaps the overlay domain from `surface-2` to a domain of its own and changes nothing in the levels, edges or forced colors.
 
 ### Scale and sizing domains
 
@@ -246,11 +262,21 @@ Law text lives in `contributing/LAWS.md`. One line each on what the law guards h
 - `law:T52`: each `selected` token is one theme-wide value that clears 3:1 on every neutral background and highlight.
 - `law:T53`: on a fill, the highlight never lowers the text contrast.
 - `law:T54`: text direction depends on the background's luminance alone.
-- `law:T55`: server and client domain text are identical and safe inside a `<style>` tag.
+- `law:T55`: server and client domain text are identical (inside the forced-colors wrapper) and safe inside a `<style>` tag.
 - `law:T56`: no custom property's value refers to a property its own rule declares.
 - `law:T58`: the seeds each role is solved from have no law of their own (a recorded gap).
-- `law:T60`: a component sets `data-ai-domain` on its painting element exactly where the contract says (soft + subtheme gives `<s>-bg`; the listed overlays give `surface`; every other row gives none).
+- `law:T60`: a component sets `data-ai-domain` on its painting element exactly where the contract says (soft + subtheme gives `<s>-bg`; the listed overlays give `surface` in border mode and `surface-2` in surface mode; every other row gives none).
 - `law:T61`: a Card, an input and a neutral Badge stay at 4.5:1 inside each `<s>-bg` domain.
+
+### Surface mode
+
+- `law:T62`: a container at depth d paints level `min(d + 1, 3)`, and a provider restarts the depth.
+- `law:T63`: every listed overlay is level 2 for every trigger depth, and its nested container is level 3.
+- `law:T64`: no domain rule applies under forced colors.
+- `law:T65`: border mode emits what it emitted before surface mode.
+- `law:T66`: a control's outline is at least 3:1 on its level in surface mode.
+- `law:T67`: dropped and kept edges follow the edge table (partial: composites by example).
+- `law:T68`: `data-ai-edge="drop"` appears only in surface mode, and its rule is a constant inside the forced-colors condition.
 
 ### Layering, motion, interaction
 
@@ -348,9 +374,21 @@ Law text lives in `contributing/LAWS.md`. One line each on what the law guards h
 
 ### Portaled overlays take one fixed surface domain
 
-- Decision: a portaled overlay (modal, dialog, drawer panel, popup, hover card, menu, select and combobox popup, chart tooltip) sets `data-ai-domain="surface"` on its painting element, whatever the trigger's own domain. Tooltip and Toast set none.
+- Decision: a portaled overlay (modal, dialog, drawer panel, popup, hover card, menu, select and combobox popup, chart tooltip) sets `data-ai-domain="surface"` on its painting element in border mode, and `surface-2` in surface mode (level 2 whatever the trigger's depth, with its shadow kept; its nested containers step up from 2), whatever the trigger's own domain. Tooltip and Toast set none.
 - Rejected: the level of the nearest ancestor (a portal's DOM ancestors are not its visual context).
-- Source: `issue:1271`.
+- Source: `issue:1271`, `issue:1289`.
+
+### Forced colors turn contrast domains off
+
+- Decision: when the media feature `(forced-colors: active)` matches, no domain rule applies. The domain stylesheet is wrapped in `@media not (forced-colors: active)`, system colors win, and a dropped container edge returns its border-mode width through the unset `--ai-edge-width`. `color-scheme` on a dark domain is part of the domain rule, so it sits inside the wrapper too.
+- Rejected: zeroing the edge with a fixed inline `0` (it would stay invisible under forced colors, where the border is the only separation).
+- Source: `issue:1252`, `issue:1289`.
+
+### Surface mode is context, not CSS cascade
+
+- Decision: the separation and depth travel by React context (`file:src/theme/SurfaceContext.tsx#SurfaceProvider`), and a level is painted inline with an attribute for the domain, so portaled overlays and every depth follow without `@scope` or per-region variables. Separation is not emitted into the stylesheet, so the server text does not depend on it.
+- Rejected: a CSS variable or attribute on the region (a portal leaves the region's DOM subtree).
+- Source: `issue:1252`, `issue:1289`.
 
 ### Contrast is checked on the painted color
 
@@ -414,7 +452,6 @@ Law text lives in `contributing/LAWS.md`. One line each on what the law guards h
 
 ## Q. Questions
 
-- Should forced-colors mode turn contrast domains off, and what does each token resolve to when it does? See `issue:1252#7597291256`.
 - Which content do the tones not cover (images, gradients, translucent backgrounds), and does an app-registered surface stay a flat opaque color? See `issue:1252#7597291256`.
 - How is the color-space match between a calc and its JavaScript mirror enforced automatically: by construction (one constant names the space, and both the CSS builder and the mirror read it), by a scan that pairs every color calc in `src/` with a mirror in the same space, or both? See `issue:1271`.
 - A non-CSS painter whose element moves into another domain receives no `event:theme:changed`. Does the engine signal a domain change, or is it the painter's own concern? See `issue:1271`.

@@ -6,6 +6,7 @@ import { aiBus } from '../../eventBus/eventBus';
 import { useAIEvent } from '../../eventBus/useAIEvent';
 import { type StyleFreeAttributes, type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { useSurfaceContainer } from '../../theme/SurfaceContext';
 import { useInjectInteractionStyles } from '../../theme/interactionStyles';
 import { useScrollOverflow } from '../shared/useScrollOverflow';
 import { ChoiceSeparator } from '../shared/ChoiceSeparator';
@@ -130,17 +131,21 @@ const TabStripRoot: React.FC<TabStripProps> = ({ id: groupId, items, activeId: c
     onChange?.(nextId);
   };
 
+  // Surface mode: the strip's frame takes a level and drops its edge (the tabs are not containers).
+  const surface = useSurfaceContainer();
+
   return (
     <BaseTabs.Root
       {...pickDataAttributes(rest)}
+      {...surface.attrs}
       value={activeId}
       onValueChange={v => handleChange(String(v))}
       style={{
         display: 'flex',
         alignItems: 'center',
-        background: 'var(--ai-color-surface-container, #f9fafb)',
+        background: surface.background ?? 'var(--ai-color-surface-container, #f9fafb)',
         borderRadius: 'var(--ai-radius-lg)',
-        border: 'thin solid var(--ai-color-border, #e5e7eb)',
+        border: `${surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border, #e5e7eb)`,
         // Vertical padding only -- horizontal breathing room now lives on
         // the scrollable <BaseTabs.List> below instead, so the scroll
         // buttons can sit flush against the frame's own left/right edges
@@ -153,6 +158,7 @@ const TabStripRoot: React.FC<TabStripProps> = ({ id: groupId, items, activeId: c
         ...vars,
       }}
     >
+      {surface.wrap(<>
       {/* Filmstrip Left Scroll Button -- flush against the frame's left
           edge and full height, rounded only on the outer (left) corners
           so it reads as attached to the frame, not a floating pill. */}
@@ -330,6 +336,7 @@ const TabStripRoot: React.FC<TabStripProps> = ({ id: groupId, items, activeId: c
           ▶
         </button>
       )}
+      </>)}
     </BaseTabs.Root>
   );
 };

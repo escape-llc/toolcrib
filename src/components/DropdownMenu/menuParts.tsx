@@ -13,13 +13,16 @@ import { type MenuItemData } from './DropdownMenu';
 /** Enter/exit keyframes for every menu popup, keyed on this class. */
 export const MENU_POPUP_CLASS = 'ai-menu-popup';
 
-/** The menu panel: surface, border, shadow and column layout. `shadowVar` is the owning slice's shadow variable. */
-export function menuPopupStyle(shadowVar: string): CSSProperties {
+/**
+ * The menu panel: surface, border, shadow and column layout. `shadowVar` is the owning slice's shadow variable.
+ * `surface` is the panel's `useSurfaceOverlay()` result: in surface mode it paints level 2 and drops its edge.
+ */
+export function menuPopupStyle(shadowVar: string, surface?: { background: string | undefined; dropEdge: boolean }): CSSProperties {
   return {
     minWidth: '11.25rem',
     padding: 'var(--ai-padding-sm)',
-    background: 'var(--ai-color-surface, #ffffff)',
-    border: 'thin solid var(--ai-color-border, #e5e7eb)',
+    background: surface?.background ?? 'var(--ai-color-surface, #ffffff)',
+    border: `${surface?.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border, #e5e7eb)`,
     boxShadow: `var(${shadowVar})`,
     display: 'flex',
     flexDirection: 'column',

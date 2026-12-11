@@ -7,6 +7,7 @@ import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { getSparseVariables } from '../../theme/slice';
 import { useInjectInteractionStyles } from '../../theme/interactionStyles';
+import { useSeparation } from '../../theme/SurfaceContext';
 import { FieldContext } from './FieldContext';
 import { useOptionalFormContext } from './FormContext';
 import { useFieldInvalid } from './useFieldInvalid';
@@ -137,6 +138,7 @@ export const RangeSlider: React.FC<RangeSliderProps> = ({
   }
   const currentVal = commitOnRelease ? localValue : (value ?? localValue);
   const sliderVars = getSparseVariables(SliderThemeSlice, overrides ?? {});
+  const separation = useSeparation();
   useInjectInteractionStyles();
 
   // Each thumb points at the FormField error it's invalid for (see Slider).
@@ -186,7 +188,7 @@ export const RangeSlider: React.FC<RangeSliderProps> = ({
         style={sliderRootStyle(disabled, sliderVars, orientation)}
       >
         <BaseSlider.Control style={sliderControlStyle(disabled, orientation)}>
-          <BaseSlider.Track style={sliderTrackStyle(isError, orientation, step > 0 ? (max - min) / step : undefined)}>
+          <BaseSlider.Track style={sliderTrackStyle(isError, orientation, step > 0 ? (max - min) / step : undefined, separation)}>
             <BaseSlider.Indicator style={sliderRangeStyle(orientation)} />
             {/* index: required for a multi-thumb slider to render on the server. */}
             <BaseSlider.Thumb

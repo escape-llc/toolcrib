@@ -9,6 +9,7 @@ import { Grid } from '../Layout/Grid';
 import { DeferredContent } from '../Layout/DeferredContent';
 import { Viewer } from '../Viewer/Viewer';
 import { useLocaleStrings } from '../Locale/LocaleContext';
+import { useSurfaceContainer, frameStyle } from '../../theme/SurfaceContext';
 import { GalleryThemeSlice, type GallerySliceState } from './GallerySlice';
 
 /** Data shape for each item in a `<Gallery>`. */
@@ -74,6 +75,8 @@ export const Gallery: React.FC<GalleryProps> = ({
   const strings = useLocaleStrings().gallery;
   const { vars } = useSliceOverrides(GalleryThemeSlice, overrides);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
+  // Each thumbnail is a frame one level down (siblings, so each takes depth + 1).
+  const surface = useSurfaceContainer({ drawsBorder: false });
 
   const handleItemClick = (item: GalleryItem, index: number) => {
     if (onItemClick) {
@@ -88,13 +91,14 @@ export const Gallery: React.FC<GalleryProps> = ({
   return (
     <div {...pickDataAttributes(rest)} style={{ width: '100%', ...vars }}>
       <Grid columns={columns}>
-        {items.map((item, index) => (
+        {surface.wrap(items.map((item, index) => (
           <DeferredContent key={item.id} estimatedHeight={200}>
             <button
               type="button"
               onClick={() => handleItemClick(item, index)}
               aria-label={item.alt ?? strings.openItem(index + 1)}
               className="ai-btn"
+              {...surface.attrs}
               style={{
                 display: 'block',
                 width: '100%',
@@ -103,7 +107,8 @@ export const Gallery: React.FC<GalleryProps> = ({
                 borderRadius: 'var(--ai-radius-md)',
                 overflow: 'hidden',
                 cursor: 'pointer',
-                ['--ai-btn-bg' as string]: 'transparent',
+                ['--ai-btn-bg' as string]: surface.background ?? 'transparent',
+                ...frameStyle(surface),
               }}
             >
               <img
@@ -118,7 +123,7 @@ export const Gallery: React.FC<GalleryProps> = ({
               />
             </button>
           </DeferredContent>
-        ))}
+        )))}
       </Grid>
 
       <Viewer

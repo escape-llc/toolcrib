@@ -25,6 +25,7 @@ interface ThemeParameters {
   scale?: number;
   stepFactors?: StepFactors;
   surfaceContrast?: Size3;
+  separation?: Separation;
 }
 ```
 
@@ -40,6 +41,7 @@ interface ThemeParameters {
 - **`scale`** — Global size multiplier (--ai-scale, default 1) applied to every scale-resolved size; a missing, non-finite or non-positive value falls back to the default.
 - **`stepFactors`** — Per-step size factors { xs, sm, lg, xl } (md is always 1), each inside its band on a 0.05 grid; a missing or invalid factor falls back per step to the default kit (named kits: default, tight, wide, linear, min, max).
 - **`surfaceContrast`** — How far apart the surface level backgrounds (--ai-color-surface-0 to -3) are: 'sm' | 'md' | 'lg'; a missing or invalid value falls back to the default (md). It does not follow scale or stepFactors.
+- **`separation`** — How containers are told apart: 'border' (the default) draws a line around each; 'surface' drops the line and gives each nesting level a lighter or darker surface instead. Carried by React context, so portaled overlays follow it; a `<SurfaceProvider separation>` sets it for a region. A missing or invalid value falls back to the default.
 
 `baseColor` is the only color you ever specify by hand — every other
 color in the generated palette (secondary, subthemes, text/border/bg

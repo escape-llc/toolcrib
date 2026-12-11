@@ -16,6 +16,7 @@ import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { useInjectInteractionStyles } from '../../theme/interactionStyles';
 import { CONTROL_FONT_SIZE_VAR, type ControlSize } from '../../theme/controlSize';
 import { useLocaleStrings } from '../Locale/LocaleContext';
+import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
 
 /** Props for `<OTPField>`. */
 export interface OTPFieldProps extends DataAttributes {
@@ -84,6 +85,7 @@ export const OTPField: React.FC<OTPFieldProps> = ({
   const registerField = formContext?.registerField;
   const strings = useLocaleStrings().otpField;
   const ownLabelId = useId();
+  const separation = useSeparation();
   useInjectInteractionStyles();
 
   useEffect(() => {
@@ -172,7 +174,7 @@ export const OTPField: React.FC<OTPFieldProps> = ({
               fontVariantNumeric: 'tabular-nums',
               color: 'var(--ai-color-text, #111827)',
               background: disabled ? 'var(--ai-color-surface-container, #f3f4f6)' : 'var(--ai-color-surface, #ffffff)',
-              border: `var(--ai-input-border-width) solid ${isError ? INVALID_COLOR : 'var(--ai-color-border, #d1d5db)'}`,
+              border: `var(--ai-input-border-width) solid ${isError ? INVALID_COLOR : controlBorderColor(separation, '#d1d5db')}`,
               borderRadius: 'var(--ai-radius-md)',
             }}
           />

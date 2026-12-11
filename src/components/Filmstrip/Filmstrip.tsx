@@ -8,6 +8,7 @@ import { useInjectInteractionStyles } from '../../theme/interactionStyles';
 import { useScrollOverflow } from '../shared/useScrollOverflow';
 import { useStableId } from '../shared/useStableId';
 import { useLocaleStrings } from '../Locale/LocaleContext';
+import { useSurfaceContainer, frameStyle } from '../../theme/SurfaceContext';
 import { TabThemeSlice, type TabSliceState } from '../TabStrip/TabSlice';
 
 /** Data shape for each thumbnail in a `<Filmstrip>`. */
@@ -83,6 +84,7 @@ export const Filmstrip: React.FC<FilmstripProps> = ({
   const strings = useLocaleStrings().filmstrip;
   const { vars } = useSliceOverrides(TabThemeSlice, overrides);
   useInjectInteractionStyles();
+  const surface = useSurfaceContainer({ drawsBorder: false });
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const { canScrollLeft, canScrollRight, scrollBy } = useScrollOverflow(scrollContainerRef, [items]);
   // #1159: an arrow that holds keyboard focus when the strip reaches its end
@@ -215,7 +217,7 @@ export const Filmstrip: React.FC<FilmstripProps> = ({
           outline: 'none',
         }}
       >
-        {items.map((item, index) => {
+        {surface.wrap(items.map((item, index) => {
           const isActive = item.id === activeId;
           return (
             <button
@@ -233,6 +235,8 @@ export const Filmstrip: React.FC<FilmstripProps> = ({
               onClick={() => !item.disabled && handleChange(item.id)}
               onKeyDown={e => handleItemKeyDown(e, index)}
               className="ai-btn"
+              // An inactive thumbnail is a frame one level down; the active one keeps its accent ring (a kept edge).
+              {...(isActive ? {} : surface.attrs)}
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -252,13 +256,14 @@ export const Filmstrip: React.FC<FilmstripProps> = ({
                 // (interactionStyles.ts) already covers border-color and
                 // is !important, so this would be silently discarded
                 // outright, not just redundant (issue #411).
-                ['--ai-btn-bg' as string]: 'var(--ai-color-surface, #ffffff)',
+                ['--ai-btn-bg' as string]: !isActive && surface.background ? surface.background : 'var(--ai-color-surface, #ffffff)',
+                ...(isActive ? {} : frameStyle(surface)),
               }}
             >
               {item.content}
             </button>
           );
-        })}
+        }))}
       </div>
 
       {(canScrollRight || rightFocused) && (

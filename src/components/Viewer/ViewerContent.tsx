@@ -9,6 +9,7 @@ import { type SubthemeName } from '../../theme/subtheme';
 import { ViewerThemeSlice, type ViewerSliceState } from './ViewerSlice';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 import { VisuallyHidden } from '../Layout/VisuallyHidden';
+import { useSurfaceContainer, frameStyle } from '../../theme/SurfaceContext';
 
 /** Data shape for each media item in a `<ViewerContent>`/`<Viewer>`. */
 export interface ViewerItem {
@@ -73,6 +74,8 @@ export const ViewerContent: React.FC<ViewerContentProps> = ({
   const id = useStableId(propId, 'viewer');
   const strings = useLocaleStrings().viewer;
   const { vars } = useSliceOverrides(ViewerThemeSlice, overrides);
+  // The viewer is one frame, so its content sits one level deeper (the frame draws no line in border mode).
+  const surface = useSurfaceContainer({ drawsBorder: false });
   const containerRef = useRef<HTMLDivElement>(null);
   const scrollLayerRef = useRef<HTMLDivElement>(null);
 
@@ -143,6 +146,7 @@ export const ViewerContent: React.FC<ViewerContentProps> = ({
       {...pickDataAttributes(rest)}
       ref={containerRef}
       onKeyDown={handleKeyDown}
+      {...surface.attrs}
       style={{
         display: 'flex',
         flexDirection: 'column',
@@ -160,9 +164,11 @@ export const ViewerContent: React.FC<ViewerContentProps> = ({
         minHeight: 0,
         position: 'relative',
         background: 'var(--ai-color-surface, #ffffff)',
+        ...frameStyle(surface),
         ...vars,
       }}
     >
+      {surface.wrap(<>
       {/* Arrow keys and the nav buttons swap the item with no focus move, so
           this is the only signal a screen-reader user gets that it changed. */}
       <div aria-live="polite" aria-atomic="true">
@@ -330,6 +336,7 @@ export const ViewerContent: React.FC<ViewerContentProps> = ({
           {activeItem.caption}
         </div>
       )}
+      </>)}
     </div>
   );
 };

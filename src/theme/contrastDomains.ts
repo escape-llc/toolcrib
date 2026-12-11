@@ -42,7 +42,10 @@ export function buildContrastDomainsCSS(
   surfaceContrast?: Size3
 ): string {
   const ctx = buildContext(palette, isDarkMode, surfaceContrast);
-  return domainNames().map((name) => ruleText(name, domainDeclarations(name, ctx.backgrounds[name], ctx))).join('\n');
+  const rules = domainNames().map((name) => ruleText(name, domainDeclarations(name, ctx.backgrounds[name], ctx))).join('\n');
+  // Under forced colors no domain rule applies (system colors win): every declaration, `color` and
+  // `color-scheme` included, sits inside the one condition.
+  return `@media not (forced-colors: active) {\n${rules}\n}`;
 }
 
 /**

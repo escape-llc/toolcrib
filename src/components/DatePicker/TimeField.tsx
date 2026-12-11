@@ -21,6 +21,7 @@ import { useInjectInteractionStyles } from '../../theme/interactionStyles';
 import { CONTROL_FONT_SIZE_VAR, resolveControlPadding, type ControlSize } from '../../theme/controlSize';
 import { type SquareCornerOption, resolveSquareCorners } from '../Card/Card';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
+import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
 
 /** Props for the `<TimeField>` segmented time input. */
 export interface TimeFieldProps extends DataAttributes {
@@ -112,6 +113,7 @@ export const TimeField: React.FC<TimeFieldProps> = ({
   const uiGroupSquareCorners = useUIGroupSquareCorners();
   const cornerOverrides = resolveSquareCorners(squareCorners ?? uiGroupSquareCorners);
   useInjectInteractionStyles();
+  const separation = useSeparation();
 
   // Seeded like NumberField (#880); see DatePicker.
   React.useEffect(() => {
@@ -174,7 +176,7 @@ export const TimeField: React.FC<TimeFieldProps> = ({
           style={{
             display: 'flex',
             padding: resolveControlPadding(size, 'var(--ai-input-padding)'),
-            border: `thin solid ${isError ? INVALID_COLOR : 'var(--ai-color-border, #d1d5db)'}`,
+            border: `thin solid ${isError ? INVALID_COLOR : controlBorderColor(separation, '#d1d5db')}`,
             borderTopLeftRadius: 'var(--ai-radius-md)',
             borderTopRightRadius: 'var(--ai-radius-md)',
             borderBottomLeftRadius: 'var(--ai-radius-md)',

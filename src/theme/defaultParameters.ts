@@ -14,7 +14,14 @@ import { type Size3 } from './scale';
 // ./serverThemeCSS) so the client component and the SSR function can never
 // drift out of sync with each other -- see computeServerThemeCSS's own doc
 // comment.
-export const defaultParameters: ThemeParameters & { shadowMode: ShadowMode; scale: number; masterFontSize: number; stepFactors: StepFactors; surfaceContrast: Size3 } = {
+/**
+ * How a container is told apart from what is under it: `border` draws a line (the original look), `surface`
+ * drops the line and uses a lighter or darker surface level instead (`--ai-color-surface-1` to `-3`).
+ * @barrelExport
+ */
+export type Separation = 'border' | 'surface';
+
+export const defaultParameters: ThemeParameters & { shadowMode: ShadowMode; scale: number; masterFontSize: number; stepFactors: StepFactors; surfaceContrast: Size3; separation: Separation } = {
   // Matches presetThemes.ts's 'tailwind' preset — Tailwind CSS's blue-500
   // (#3b82f6) converted to HSV, light mode. Not derived from that preset
   // programmatically (see presetThemes.ts's header comment: presets are
@@ -34,9 +41,15 @@ export const defaultParameters: ThemeParameters & { shadowMode: ShadowMode; scal
   stepFactors: STEP_KITS.default,
   masterFontSize: 16,
   surfaceContrast: 'md',
+  separation: 'border',
 };
 
 /** `value` when it is a surface contrast step, else `defaultParameters.surfaceContrast` (read at call time). */
 export function resolveSurfaceContrast(value: unknown): Size3 {
   return value === 'sm' || value === 'md' || value === 'lg' ? value : defaultParameters.surfaceContrast;
+}
+
+/** `value` when it is `border` or `surface`, else `defaultParameters.separation` (read at call time). */
+export function resolveSeparation(value: unknown): Separation {
+  return value === 'border' || value === 'surface' ? value : defaultParameters.separation;
 }

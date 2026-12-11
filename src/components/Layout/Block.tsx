@@ -7,6 +7,7 @@ import { type CornerRadiusMode, resolveRadius } from '../../theme/radius';
 import { useResolvedSubtheme } from '../../theme/useSliceOverrides';
 import { type SubthemeName } from '../../theme/subtheme';
 import { resolveColorVariant, type Appearance } from '../../theme/colorVariant';
+import { useSurfaceContainer } from '../../theme/SurfaceContext';
 
 /** @barrelExport */
 export type BlockBackground = 'surface' | 'container' | 'primary' | 'transparent';
@@ -89,6 +90,14 @@ export const Block: React.FC<BlockProps> = ({
   // `edge` is ignored without a resolved subtheme, same rule as the subtheme
   // colouring of `border`.
   const edgeActive = edge && subthemeColors !== null;
+  // In surface mode a `surface` or `container` Block takes a level (and gives its content the next); one with
+  // a resolved subtheme starts its own domain instead, and one that asks for `border` keeps its line. Neither
+  // takes a level. `primary` and `transparent` paint no level. Border mode changes nothing.
+  const surface = useSurfaceContainer({
+    container: (background === 'surface' || background === 'container') && subthemeColors === null,
+    explicitBorder: border,
+    drawsBorder: border || edgeActive,
+  });
   const borderColor = subthemeColors?.border ?? 'var(--ai-color-border, #e5e7eb)';
   // Longhands only, never the `border` shorthand: toggling `edge`/`border`
   // across renders must not mix a shorthand with a sometimes-present
@@ -115,16 +124,17 @@ export const Block: React.FC<BlockProps> = ({
     <div
       {...props}
       {...(subthemeColors?.domain ? { 'data-ai-domain': subthemeColors.domain } : {})}
+      {...(surface.level !== null ? { 'data-ai-domain': `surface-${surface.level}` } : {})}
       style={{
         boxSizing: 'border-box',
-        background: subthemeColors?.background ?? BACKGROUND_VAR[background],
+        background: subthemeColors?.background ?? surface.background ?? BACKGROUND_VAR[background],
         color: subthemeColors?.color ?? 'var(--ai-color-text, #111827)',
         ...(padding !== 'none' ? { padding: resolvePadding(paddingMode, padding) } : {}),
         ...(radius !== 'none' ? { borderRadius: resolveRadius(cornerRadiusMode, radius) } : {}),
         ...borderStyles,
       }}
     >
-      {children}
+      {surface.wrap(children)}
     </div>
   );
 };
