@@ -34,6 +34,11 @@ import { Slider } from '../../components/Form/Slider';
 import { NumberField } from '../../components/NumberField/NumberField';
 import { OTPField } from '../../components/OTPField/OTPField';
 import { ToggleGroup } from '../../components/ToggleGroup/ToggleGroup';
+import { DatePicker } from '../../components/DatePicker/DatePicker';
+import { DateRangePicker } from '../../components/DatePicker/DateRangePicker';
+import { TimeField } from '../../components/DatePicker/TimeField';
+import { FileUpload } from '../../components/Form/FileUpload';
+import { Stepper } from '../../components/Stepper/Stepper';
 import { actAndSettle, settleOverlay } from './overlay';
 
 if (typeof window !== 'undefined' && !window.ResizeObserver) {
@@ -271,4 +276,11 @@ export const CONTROLS: ControlCase[] = [
   { name: 'CheckboxGroup', ui: () => <CheckboxGroup aria-label="Pick" options={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]} /> },
   { name: 'ToggleGroup', ui: () => <ToggleGroup aria-label="Align" options={[{ value: 'l', label: 'Left' }, { value: 'r', label: 'Right' }]} /> },
   { name: 'Slider', ui: () => <Slider aria-label="Volume" defaultValue={3} min={0} max={10} /> },
+  // Added at step 4 (arbiter ruling 6 of #1289): contract A7 covers every control, so these four are wired too.
+  // The calendar parts are the field group DatePicker and DateRangePicker share (`fieldGroupStyle`).
+  { name: 'DatePicker', ui: () => <DatePicker aria-label="Meeting date" /> },
+  { name: 'DateRangePicker', ui: () => <DateRangePicker aria-label="Stay" /> },
+  { name: 'TimeField', ui: () => <TimeField aria-label="Start time" /> },
+  { name: 'FileUpload', ui: () => <FileUpload aria-label="Attachments" /> },
+  { name: 'Stepper', ui: () => <Stepper steps={[{ id: 'a', label: 'A', content: 'a' }, { id: 'b', label: 'B', content: 'b' }]} /> },
 ];

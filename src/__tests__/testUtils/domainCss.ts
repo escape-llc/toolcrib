@@ -104,9 +104,21 @@ export function parseDomainRules(css: string): Map<string, Decl[]> {
   return rules;
 }
 
-/** The stylesheet text left after removing comments and every recognised domain rule (should be only whitespace). */
+/**
+ * The one wrapper the domain rules may sit in (#1289 law N3, owner ruling 2026-12-11 #3: no domain rule applies when
+ * forced colors are active). A6 allows "or equivalent", so `(forced-colors: none)` is accepted as well.
+ */
+const FORCED_COLORS_WRAPPER = /^@media\s+(?:not\s*\(\s*forced-colors\s*:\s*active\s*\)|\(\s*forced-colors\s*:\s*none\s*\))\s*\{([\s\S]*)\}$/i;
+
+/**
+ * The stylesheet text left after removing comments, the forced-colors wrapper (its prelude and its closing brace,
+ * when the whole text is that one block) and every recognised domain rule (should be only whitespace). Text outside
+ * the wrapper, a different at-rule or a second block is still reported.
+ */
 export function strayText(css: string): string {
-  return css.replace(/\/\*[\s\S]*?\*\//g, '').replace(RULE_RE, '').trim();
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, '').trim();
+  const wrapped = FORCED_COLORS_WRAPPER.exec(text);
+  return (wrapped ? wrapped[1] : text).replace(RULE_RE, '').trim();
 }
 
 // ---- painting --------------------------------------------------------------------

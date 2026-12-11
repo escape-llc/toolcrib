@@ -156,9 +156,14 @@ describe('every container of the list takes its level and gives its content the 
     for (const c of [header, side]) {
       const r = render(region(c.ui(<Card>in-shell</Card>)));
       expect(hasLevel(c.painter(r.container), 1), c.name).toBe(true);
-      const own = c.painter(r.container);
-      const cardLevels = levelCarriers(r.container).filter((el) => el !== own).map((el) => domainOf(el));
-      expect(cardLevels, c.name).toEqual(['surface-2']);
+      // The tree holds the header and the sidebar, siblings that each take level 1 (contract A2 and amendment 1:
+      // "header and sidebar each take level 1, their content sees depth 1"), and the Card, one level deeper.
+      // Descendants follow their ancestors in document order, so the last carrier with the card's text is the card.
+      const carriers = levelCarriers(r.container);
+      expect(carriers.map((el) => domainOf(el)).sort(), c.name).toEqual(['surface-1', 'surface-1', 'surface-2']);
+      const card = carriers.filter((el) => el.textContent === 'in-shell').pop()!;
+      expect(domainOf(card), c.name).toBe('surface-2');
+      expect(card, c.name).not.toBe(c.painter(r.container));
       r.unmount();
     }
     expect(domainOf(container.querySelector('main')!)).toBeNull();

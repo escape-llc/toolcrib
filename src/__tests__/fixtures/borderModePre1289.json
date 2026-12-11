@@ -231,6 +231,34 @@
    "div||background: var(--ai-slider-thumb-face, var(--ai-color-surface, #ffffff)); border: 0.125rem solid var(--ai-color-primary, #3b82f6); border-radius: var(--ai-slider-thumb-radius, 50%); box-shadow: var(--ai-shadow-sm); outline: medium|domain=|edge=",
    "input||border: 0px|domain=|edge="
   ],
+  "control:DatePicker": [
+   "div|group|border: thin solid var(--ai-color-border, #d1d5db); border-top-left-radius: var(--ai-radius-md); border-top-right-radius: var(--ai-radius-md); border-bottom-left-radius: var(--ai-radius-lg); border-bottom-right-radius: var(--ai-radius-md); background: var(--ai-color-surface, #ffffff)|domain=|edge=",
+   "button||background-position-block: unset; background-position-inline: unset; background-repeat-block: unset; background-repeat-inline: unset; border-block-clip: unset; border-block: unset; border-inline-clip: unset; border-inline: unset; background: unset; border-clip: unset; border: unset; border-boundary: unset; border-collapse: unset; border-limit: unset; border-shape: unset; border-spacing: unset; box-shadow: unset; color: var(--ai-color-text-muted, #6b7280); color-interpolation: unset; color-interpolation-filters: unset; color-scheme: unset; outline: unset; outline-offset: unset|domain=|edge=",
+   "div||border: 0px|domain=|edge="
+  ],
+  "control:DateRangePicker": [
+   "div|group|border: thin solid var(--ai-color-border, #d1d5db); border-top-left-radius: var(--ai-radius-md); border-top-right-radius: var(--ai-radius-md); border-bottom-left-radius: var(--ai-radius-lg); border-bottom-right-radius: var(--ai-radius-md); background: var(--ai-color-surface, #ffffff)|domain=|edge=",
+   "span||color: var(--ai-color-text-muted, #6b7280)|domain=|edge=",
+   "button||background-position-block: unset; background-position-inline: unset; background-repeat-block: unset; background-repeat-inline: unset; border-block-clip: unset; border-block: unset; border-inline-clip: unset; border-inline: unset; background: unset; border-clip: unset; border: unset; border-boundary: unset; border-collapse: unset; border-limit: unset; border-shape: unset; border-spacing: unset; box-shadow: unset; color: var(--ai-color-text-muted, #6b7280); color-interpolation: unset; color-interpolation-filters: unset; color-scheme: unset; outline: unset; outline-offset: unset|domain=|edge="
+  ],
+  "control:TimeField": [
+   "div|group|border: thin solid var(--ai-color-border, #d1d5db); border-top-left-radius: var(--ai-radius-md); border-top-right-radius: var(--ai-radius-md); border-bottom-left-radius: var(--ai-radius-md); border-bottom-right-radius: var(--ai-radius-md); background: var(--ai-color-surface, #ffffff); color: var(--ai-color-text, #111827)|domain=|edge="
+  ],
+  "control:FileUpload": [
+   "div|button|border-top-left-radius: var(--ai-radius-md); border-top-right-radius: var(--ai-radius-md); border-bottom-left-radius: var(--ai-radius-md); border-bottom-right-radius: var(--ai-radius-md); border: 0.125rem dashed var(--ai-color-border, #d1d5db); background: var(--ai-color-surface-container, #f9fafb); outline: medium|domain=|edge=",
+   "span||color: var(--ai-color-text, #111827)|domain=|edge="
+  ],
+  "control:Stepper": [
+   "button|tab|background-position-block: unset; background-position-inline: unset; background-repeat-block: unset; background-repeat-inline: unset; border-block-clip: unset; border-block: unset; border-inline-clip: unset; border-inline: unset; background: unset; border-clip: unset; border: unset; border-boundary: unset; border-collapse: unset; border-limit: unset; border-shape: unset; border-spacing: unset; box-shadow: unset; color: unset; color-interpolation: unset; color-interpolation-filters: unset; color-scheme: unset; outline: unset; outline-offset: unset|domain=|edge=",
+   "span||border-radius: 999rem; background: var(--ai-color-primary, #3b82f6); color: var(--ai-color-on-primary, #ffffff)|domain=|edge=",
+   "span||color: var(--ai-color-text, #111827)|domain=|edge=",
+   "div||background: var(--ai-color-primary, #3b82f6)|domain=|edge=",
+   "button|tab|background-position-block: unset; background-position-inline: unset; background-repeat-block: unset; background-repeat-inline: unset; border-block-clip: unset; border-block: unset; border-inline-clip: unset; border-inline: unset; background: unset; border-clip: unset; border: unset; border-boundary: unset; border-collapse: unset; border-limit: unset; border-shape: unset; border-spacing: unset; box-shadow: unset; color: unset; color-interpolation: unset; color-interpolation-filters: unset; color-scheme: unset; outline: unset; outline-offset: unset|domain=|edge=",
+   "span||border-radius: 999rem; background: var(--ai-color-surface-container, #f3f4f6); color: var(--ai-color-text-muted, #6b7280)|domain=|edge=",
+   "span||color: var(--ai-color-text-muted, #6b7280)|domain=|edge=",
+   "button||border: thin solid var(--ai-color-border, #d1d5db); background: var(--ai-color-surface, #ffffff); border-radius: var(--ai-radius-md)|domain=|edge=",
+   "button||border: medium; background: var(--ai-color-primary, #3b82f6); color: var(--ai-color-on-primary, #ffffff); border-radius: var(--ai-radius-md)|domain=|edge="
+  ],
   "overlay:Modal": [
    "--portals--",
    "div|presentation|background: var(--ai-modal-overlay-bg)|domain=|edge=",

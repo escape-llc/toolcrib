@@ -23,6 +23,7 @@ import { Carousel } from '../components/Carousel/Carousel';
 import { Filmstrip } from '../components/Filmstrip/Filmstrip';
 import { Gallery } from '../components/Gallery/Gallery';
 import { ViewerContent } from '../components/Viewer/ViewerContent';
+import { Viewer } from '../components/Viewer/Viewer';
 import { Kbd } from '../components/Kbd/Kbd';
 import { Badge } from '../components/Badge/Badge';
 import { Stepper } from '../components/Stepper/Stepper';
@@ -87,6 +88,28 @@ describe('N6: composite containers take depth + 1 per frame and drop each frame 
       unmount();
     }
     expect(failures, failures.join('\n')).toEqual([]);
+  });
+});
+
+describe('N6 through Viewer itself: the Modal is level 2 whatever its depth, and the frame inside it is level 3', () => {
+  // Contract: owner ruling 2 of 2026-12-11 (portaled overlays take level 2 regardless of trigger depth; their own
+  // nested containers step up from that level) and amendment 1 (a composite container's frames take `depth + 1`).
+  // `Viewer` is `Modal` around `ViewerContent`, so the panel is level 2 and the frame inside is level 3. Tested
+  // through `Viewer`, not `ViewerContent` alone, because `ViewerContent` rendered inline sits at the page's depth.
+  it.each([0, 1, 3])('a Viewer opened inside %i Card(s): panel surface-2, every frame in it surface-3 with a dropped edge', async (d) => {
+    const { container } = render(
+      region(nestCards(d, <Viewer id="v-level" items={IMAGES} isOpen onOpenChange={() => {}} />)),
+    );
+    await waitFor(() => expect(document.body.querySelector('[role="dialog"]')).not.toBeNull());
+    const portaled = levelCarriers(document.body).filter((el) => !container.contains(el));
+    expect(portaled.length, 'the panel and at least one frame').toBeGreaterThanOrEqual(2);
+    expect(domainOf(portaled[0]), 'the Modal panel comes first in document order').toBe('surface-2');
+    const frames = portaled.slice(1);
+    for (const f of frames) {
+      expect(domainOf(f), 'a frame inside the overlay steps up from level 2').toBe('surface-3');
+      expect(dropsEdge(f), 'a frame drops its edge').toBe(true);
+    }
+    expect(dropsEdge(portaled[0]), 'the panel drops its edge').toBe(true);
   });
 });
 
