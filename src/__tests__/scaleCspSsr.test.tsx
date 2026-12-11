@@ -101,6 +101,15 @@ describe('scale under SSR', () => {
     }
   });
 
+  // #1262 (T55): the contrast-domain stylesheet is a new string field and, like every
+  // other server field, carries no @property rule (those are client-injected only).
+  it('#1262: computeServerThemeCSS has a contrastDomainsCSS string with no @property rule', () => {
+    const out = computeServerThemeCSS({ scale: 1.25 }) as unknown as Record<string, unknown>;
+    expect(typeof out.contrastDomainsCSS, 'contrastDomainsCSS must be a string field').toBe('string');
+    expect((out.contrastDomainsCSS as string).length).toBeGreaterThan(0);
+    expect(out.contrastDomainsCSS).not.toContain('@property');
+  });
+
   it.each([
     ['NaN', NaN],
     ['-1', -1],

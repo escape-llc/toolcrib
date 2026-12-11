@@ -90,6 +90,7 @@ test('every <style> tag present on initial load carries the configured nonce', a
     'toolcrib-theme-transitions',
     'toolcrib-living-color-styles',
     'toolcrib-scale', // @property initial values for --ai-scale* (#1204), injected under the provider nonce
+    'toolcrib-contrast-domains', // the [data-ai-domain] rules (#1262), injected under the provider nonce
   ];
 
   for (const id of alwaysPresentIds) {

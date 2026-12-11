@@ -1,25 +1,18 @@
-// Issue #1255, law R1 (rename isomorphism) and the rename's post-conditions.
+// Issue #1255, the rename's post-conditions (law R1's transition test is retired).
 //
-// R1: for every theme input, emit_new(input) = rename(emit_main(input)), where
-// `rename` maps names per the issue's tables (tokenRenameTables.ts, encoded
-// from the issue text only), in declaration names and in `var()` references,
-// and leaves every other character unchanged.
-// Oracle: `fixtures/tokenRenameOracle.json`, a frozen dump generated from main
-// 3357709 before any implementation change (see the generator's header).
-// Source: owner ruling on #1252; no value changes, no compatibility aliases.
+// R1 (rename isomorphism against a frozen oracle of main 3357709) held only until
+// the first PR that intentionally changes emitted values, which is #1262 (part 2a of
+// #1252, contrast domains). That PR retires the isomorphism sections and the oracle
+// fixture; the post-conditions below stay: no old name is emitted or referenced, and
+// every new name in the issue's tables is emitted.
+// The rename tables (tokenRenameTables.ts) are encoded from the #1255 issue text only.
+// Source: owner ruling on #1252; no compatibility aliases.
 
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, it, expect, beforeAll } from 'vitest';
 import {
   emitAll,
-  expandOracle,
-  SURFACE_CONTRASTS,
-  HARMONY_MODES,
-  BASE_COLORS,
   parseRootDeclarations,
   type EmissionDump,
-  type EmissionOracle,
   type ServerEmission,
 } from './testUtils/themeEmission';
 import {
@@ -27,10 +20,8 @@ import {
   RENAME_MAP,
   OLD_NAMES,
   NEW_NAMES,
-  REFERENCE_ONLY_OLD,
   ROLES,
   SUBTHEMES,
-  renameMap,
   renameName,
   renameText,
   scanNames,
@@ -38,82 +29,13 @@ import {
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
 import { scaleInitialValuesCSS } from '../theme/scale';
 
-const EXPECTED_INPUTS =
-  Object.keys(BASE_COLORS).length * 2 * HARMONY_MODES.length * SURFACE_CONTRASTS.length;
-
-let oracle: EmissionDump;
 let current: EmissionDump;
 
 beforeAll(() => {
-  const raw = readFileSync(join(import.meta.dirname, 'fixtures', 'tokenRenameOracle.json'), 'utf8');
-  oracle = expandOracle(JSON.parse(raw) as EmissionOracle);
   current = emitAll('current');
 });
 
-/** First few differences between two maps, as readable lines. Empty when equal. */
-function mapDiff(label: string, actual: Record<string, string>, expected: Record<string, string>): string[] {
-  const out: string[] = [];
-  for (const k of Object.keys(expected)) {
-    if (!(k in actual)) out.push(`${label}: missing ${k}`);
-    else if (actual[k] !== expected[k]) out.push(`${label}: ${k} = ${actual[k]} (expected ${expected[k]})`);
-  }
-  for (const k of Object.keys(actual)) if (!(k in expected)) out.push(`${label}: unexpected ${k}`);
-  return out;
-}
-
-function expectNoDiffs(diffs: string[]) {
-  expect(diffs.length, `${diffs.length} differences, first:\n${diffs.slice(0, 12).join('\n')}`).toBe(0);
-}
-
-function renameServer(s: ServerEmission): ServerEmission {
-  return {
-    rootVariables: renameMap(s.rootVariables),
-    responsiveCSS: s.responsiveCSS === null ? null : renameText(s.responsiveCSS),
-    extentCSS: renameText(s.extentCSS),
-    typographyCSS: renameText(s.typographyCSS),
-    linkCSS: renameText(s.linkCSS),
-    keyframesCSS: renameText(s.keyframesCSS),
-    transitionsCSS: renameText(s.transitionsCSS),
-    livingColorCSS: renameText(s.livingColorCSS),
-    scrollbarCSS: renameText(s.scrollbarCSS),
-  };
-}
-
-function serverDiff(label: string, actual: ServerEmission, expected: ServerEmission): string[] {
-  const out = mapDiff(`${label} rootVariables`, actual.rootVariables, expected.rootVariables);
-  for (const k of ['responsiveCSS', 'extentCSS', 'typographyCSS', 'linkCSS', 'keyframesCSS', 'transitionsCSS', 'livingColorCSS', 'scrollbarCSS'] as const) {
-    if (actual[k] !== expected[k]) out.push(`${label} ${k}:\n  actual:   ${actual[k]}\n  expected: ${expected[k]}`);
-  }
-  return out;
-}
-
-describe('R1 rename helper and oracle are not vacuous', () => {
-  it('the oracle holds every input of the fixed set', () => {
-    expect(EXPECTED_INPUTS).toBe(192);
-    expect(oracle.meta.source).toBe('main 3357709');
-    expect(oracle.meta.inputCount).toBe(EXPECTED_INPUTS);
-    expect(Object.keys(oracle.palette)).toHaveLength(EXPECTED_INPUTS);
-    expect(Object.keys(oracle.server)).toHaveLength(EXPECTED_INPUTS);
-    expect(Object.keys(current.palette)).toHaveLength(EXPECTED_INPUTS);
-    expect(Object.keys(current.server)).toHaveLength(EXPECTED_INPUTS);
-    expect(HARMONY_MODES).toHaveLength(8);
-    expect(SURFACE_CONTRASTS).toEqual(['sm', 'md', 'lg']);
-    expect(Object.keys(BASE_COLORS).length).toBeGreaterThanOrEqual(4);
-  });
-
-  it('the oracle still carries every old name the tables rename (it really is main output)', () => {
-    const seen = new Set<string>();
-    const first = oracle.palette[Object.keys(oracle.palette)[0]];
-    for (const k of Object.keys(first)) seen.add(k);
-    for (const k of Object.keys(oracle.server[Object.keys(oracle.server)[0]].rootVariables)) seen.add(k);
-    for (const group of [oracle.animation, oracle.typography]) {
-      for (const m of Object.values(group)) for (const k of Object.keys(m)) seen.add(k);
-    }
-    const declaredOld = RENAME_ROWS.map((r) => r[0]).filter((o) => !(REFERENCE_ONLY_OLD as readonly string[]).includes(o));
-    const absent = declaredOld.filter((o) => !seen.has(o));
-    expect(absent, `old names the oracle never declares: ${absent.join(', ')}`).toEqual([]);
-  });
-
+describe('rename helper is not vacuous', () => {
   it('rename touches declaration names, @property names and var() references only, whole names only', () => {
     expect(renameText('  --ai-border: 1px;')).toBe('  --ai-color-border: 1px;');
     expect(renameText('x: var(--ai-border, var(--ai-text-primary, #000));')).toBe(
@@ -141,47 +63,6 @@ describe('R1 rename helper and oracle are not vacuous', () => {
   });
 });
 
-describe('R1 rename isomorphism: emit_new(input) = rename(emit_main(input))', () => {
-  it('paletteToCSSVariables, every base color x mode x harmony x surfaceContrast', () => {
-    const diffs: string[] = [];
-    for (const id of Object.keys(oracle.palette)) {
-      expect(current.palette[id], `input ${id} missing from the current emission`).toBeDefined();
-      diffs.push(...mapDiff(id, current.palette[id], renameMap(oracle.palette[id])));
-    }
-    expectNoDiffs(diffs);
-  });
-
-  it('computeServerThemeCSS, every input: rootVariablesCSS and every static CSS string', () => {
-    const diffs: string[] = [];
-    for (const id of Object.keys(oracle.server)) {
-      diffs.push(...serverDiff(id, current.server[id], renameServer(oracle.server[id])));
-    }
-    expectNoDiffs(diffs);
-  });
-
-  it('computeServerThemeCSS with non-default animation and typography slice states', () => {
-    expectNoDiffs(serverDiff('sliceOverride', current.serverSliceOverride, renameServer(oracle.serverSliceOverride)));
-  });
-
-  it('scaleInitialValuesCSS (the client @property rules)', () => {
-    expect(current.scaleInitialValuesCSS).toBe(renameText(oracle.scaleInitialValuesCSS));
-  });
-
-  it('animation slice getCSSVariables, default and non-default states', () => {
-    expect(Object.keys(oracle.animation)).toHaveLength(3);
-    const diffs: string[] = [];
-    for (const k of Object.keys(oracle.animation)) diffs.push(...mapDiff(`animation:${k}`, current.animation[k], renameMap(oracle.animation[k])));
-    expectNoDiffs(diffs);
-  });
-
-  it('typography slice getCSSVariables, default and non-default states', () => {
-    expect(Object.keys(oracle.typography)).toHaveLength(3);
-    const diffs: string[] = [];
-    for (const k of Object.keys(oracle.typography)) diffs.push(...mapDiff(`typography:${k}`, current.typography[k], renameMap(oracle.typography[k])));
-    expectNoDiffs(diffs);
-  });
-});
-
 /** Every emitted text: variable maps (as declarations) and CSS strings. */
 function allEmitted(d: EmissionDump): { maps: Record<string, string>[]; texts: string[] } {
   const maps: Record<string, string>[] = [
@@ -192,7 +73,7 @@ function allEmitted(d: EmissionDump): { maps: Record<string, string>[]; texts: s
     ...Object.values(d.typography),
   ];
   const statics = (s: ServerEmission) =>
-    [s.responsiveCSS ?? '', s.extentCSS, s.typographyCSS, s.linkCSS, s.keyframesCSS, s.transitionsCSS, s.livingColorCSS, s.scrollbarCSS];
+    [s.responsiveCSS ?? '', s.extentCSS, s.typographyCSS, s.linkCSS, s.keyframesCSS, s.transitionsCSS, s.livingColorCSS, s.scrollbarCSS, s.contrastDomainsCSS ?? ''];
   const texts = [d.scaleInitialValuesCSS, ...statics(d.serverSliceOverride), ...Object.values(d.server).flatMap(statics)];
   return { maps, texts };
 }
@@ -215,24 +96,18 @@ describe('#1255 post-conditions on the current emission', () => {
     expect([...offenders].slice(0, 30)).toEqual([]);
   });
 
-  it('every new name in the tables is emitted for default inputs (link names are var() references only)', () => {
+  // #1262 emits --ai-color-link and --ai-color-link-visited at the root, so every new
+  // name in the tables is now a real declaration (they used to be var() references only).
+  it('every new name in the tables is emitted for default inputs', () => {
     const defaults = computeServerThemeCSS();
     const root = parseRootDeclarations(defaults.rootVariablesCSS);
     const sliceNames = new Set<string>([
       ...Object.keys(current.animation.default),
       ...Object.keys(current.typography.default),
     ]);
-    const referencedAnywhere = new Set<string>();
-    const cssTexts = [defaults.linkCSS, defaults.typographyCSS, defaults.transitionsCSS, defaults.scrollbarCSS];
-    for (const t of cssTexts) for (const n of scanNames(t).referenced) referencedAnywhere.add(n);
-    const refOnlyNew = new Set((REFERENCE_ONLY_OLD as readonly string[]).map(renameName));
     const missing: string[] = [];
     for (const n of NEW_NAMES) {
-      if (refOnlyNew.has(n)) {
-        if (!referencedAnywhere.has(n)) missing.push(`${n} (var() reference in linkCSS)`);
-      } else if (!(n in root) && !sliceNames.has(n)) {
-        missing.push(n);
-      }
+      if (!(n in root) && !sliceNames.has(n)) missing.push(n);
     }
     expect(Object.keys(root).length).toBeGreaterThan(50);
     expect(missing).toEqual([]);

@@ -1,10 +1,9 @@
-// Issue #1255 (law R1): collects everything the theme emits, over a fixed set of
-// inputs, into one plain JSON-able object. Used twice:
-//   - once, on main 3357709, to write the frozen oracle
-//     `src/__tests__/fixtures/tokenRenameOracle.json` (see the generator
-//     `tokenRenameOracle.generate.test.ts` for the exact procedure), and
-//   - by `tokenRename.law.test.ts`, which runs it again against the code under
-//     test and compares the result with `rename(oracle)`.
+// Collects everything the theme emits, over a fixed set of inputs, into one plain
+// JSON-able object (kit:theme-emission-collector). Issue #1255 used it twice: once on
+// main 3357709 to write a frozen rename oracle, and by `tokenRename.law.test.ts` to
+// compare against it. That oracle and the rename isomorphism (law R1) were retired
+// by #1262, which intentionally changes emitted values; what remains is the
+// collector, used for the rename's post-conditions.
 // It only calls exported theme functions; it never reads their internals.
 
 import {
@@ -95,130 +94,8 @@ export interface ServerEmission {
   transitionsCSS: string;
   livingColorCSS: string;
   scrollbarCSS: string;
-}
-
-/**
- * A set of same-shaped maps stored compactly: `base` is the first map, and each
- * id keeps only the entries that differ from it (`set`) and the base keys it
- * lacks (`removed`). Lossless; `expandDeltas` is the inverse.
- */
-export interface DeltaMaps {
-  base: Record<string, string>;
-  deltas: Record<string, { set: Record<string, string>; removed: string[] }>;
-}
-
-export function compressMaps(maps: Record<string, Record<string, string>>): DeltaMaps {
-  const ids = Object.keys(maps);
-  if (ids.length === 0) throw new Error('compressMaps: nothing to compress');
-  const base = maps[ids[0]];
-  const deltas: DeltaMaps['deltas'] = {};
-  for (const id of ids) {
-    const m = maps[id];
-    const set: Record<string, string> = {};
-    for (const [k, v] of Object.entries(m)) if (base[k] !== v) set[k] = v;
-    const removed = Object.keys(base).filter((k) => !(k in m));
-    deltas[id] = { set, removed };
-  }
-  return { base, deltas };
-}
-
-export function expandDeltas(d: DeltaMaps): Record<string, Record<string, string>> {
-  const out: Record<string, Record<string, string>> = {};
-  for (const [id, { set, removed }] of Object.entries(d.deltas)) {
-    const m = { ...d.base, ...set };
-    for (const k of removed) delete m[k];
-    out[id] = m;
-  }
-  if (Object.keys(out).length === 0) throw new Error('expandDeltas: nothing to expand');
-  return out;
-}
-
-const MISSING = '\u0000missing';
-
-/** `ServerEmission` with `rootVariables` held out (stored once, via `DeltaMaps`). */
-export type ServerStatics = Omit<ServerEmission, 'rootVariables'>;
-
-/** What is committed in `tokenRenameOracle.json` (compressed). */
-export interface EmissionOracle {
-  meta: { source: string; inputCount: number; note: string };
-  palette: DeltaMaps;
-  serverExtrasBase: Record<string, string>;
-  serverRootVariables: DeltaMaps;
-  serverStatics: ServerStatics;
-  serverSliceOverride: ServerEmission;
-  scaleInitialValuesCSS: string;
-  animation: Record<string, Record<string, string>>;
-  typography: Record<string, Record<string, string>>;
-}
-
-/**
- * Server root variables = the palette's variables for the same input plus the
- * same slice/scale extras every time. Held as a delta against
- * `{ ...palette[id], ...extrasBase }`, so only real differences are stored.
- */
-function serverExtrasBase(d: EmissionDump): Record<string, string> {
-  const id0 = Object.keys(d.server)[0];
-  const extras: Record<string, string> = {};
-  for (const [k, v] of Object.entries(d.server[id0].rootVariables)) {
-    if (d.palette[id0][k] !== v) extras[k] = v;
-  }
-  return extras;
-}
-
-export function compressDump(d: EmissionDump): EmissionOracle {
-  const extrasBase = serverExtrasBase(d);
-  const serverRoot: Record<string, Record<string, string>> = {};
-  let serverStatics: ServerStatics | undefined;
-  for (const [id, s] of Object.entries(d.server)) {
-    const { rootVariables, ...rest } = s;
-    // Relative to the expected (palette + extras), so compressMaps sees small deltas.
-    const expected = { ...d.palette[id], ...extrasBase };
-    const rel: Record<string, string> = {};
-    for (const [k, v] of Object.entries(rootVariables)) if (expected[k] !== v) rel[k] = v;
-    const missing = Object.keys(expected).filter((k) => !(k in rootVariables));
-    for (const k of missing) rel[k] = MISSING;
-    serverRoot[id] = rel;
-    if (serverStatics && JSON.stringify(serverStatics) !== JSON.stringify(rest)) {
-      throw new Error(`server static CSS differs between inputs (${id}); the oracle stores it once`);
-    }
-    serverStatics = rest;
-  }
-  return {
-    meta: d.meta,
-    palette: compressMaps(d.palette),
-    serverExtrasBase: extrasBase,
-    serverRootVariables: compressMaps(serverRoot),
-    serverStatics: serverStatics!,
-    serverSliceOverride: d.serverSliceOverride,
-    scaleInitialValuesCSS: d.scaleInitialValuesCSS,
-    animation: d.animation,
-    typography: d.typography,
-  };
-}
-
-export function expandOracle(o: EmissionOracle): EmissionDump {
-  const palette = expandDeltas(o.palette);
-  const rel = expandDeltas(o.serverRootVariables);
-  const server: Record<string, ServerEmission> = {};
-  for (const id of Object.keys(palette)) {
-    const m = { ...palette[id], ...o.serverExtrasBase };
-    for (const [k, v] of Object.entries(rel[id])) {
-      if (v === MISSING) delete m[k];
-      else m[k] = v;
-    }
-    server[id] = { ...o.serverStatics, rootVariables: m };
-  }
-  const dump: EmissionDump = {
-    meta: o.meta,
-    palette,
-    server,
-    serverSliceOverride: o.serverSliceOverride,
-    scaleInitialValuesCSS: o.scaleInitialValuesCSS,
-    animation: o.animation,
-    typography: o.typography,
-  };
-  assertNonEmpty(dump);
-  return dump;
+  /** #1262: the `[data-ai-domain]` rules. */
+  contrastDomainsCSS: string;
 }
 
 export interface EmissionDump {
@@ -253,6 +130,7 @@ function toServerEmission(css: ReturnType<typeof computeServerThemeCSS>): Server
     transitionsCSS: css.transitionsCSS,
     livingColorCSS: css.livingColorCSS,
     scrollbarCSS: css.scrollbarCSS,
+    contrastDomainsCSS: (css as unknown as { contrastDomainsCSS: string }).contrastDomainsCSS,
   };
 }
 
@@ -280,7 +158,7 @@ export function emitAll(source: string): EmissionDump {
     meta: {
       source,
       inputCount: inputs.length,
-      note: 'Frozen name->value dump of everything the theme emits; see themeEmission.ts and tokenRenameOracle.generate.test.ts',
+      note: 'Name->value dump of everything the theme emits; see themeEmission.ts',
     },
     palette,
     server,

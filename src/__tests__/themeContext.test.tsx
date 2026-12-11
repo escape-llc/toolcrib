@@ -262,6 +262,10 @@ describe('computeServerThemeCSS', () => {
   });
 });
 
+// The id the #1262 contrast-domain sheet is injected under (e2e/csp-nonce.spec.ts allowlists the same literal;
+// contrastDomains.delivery.test.tsx checks the exported constant equals it).
+const CONTRAST_DOMAINS_STYLE_ID = 'toolcrib-contrast-domains';
+
 describe('computeServerThemeCSS hydration safety', () => {
   // Also a beforeEach, not just afterEach: earlier tests in this file mount
   // a real <ThemeProvider>, whose own effects inject these same ids and
@@ -276,6 +280,7 @@ describe('computeServerThemeCSS hydration safety', () => {
     document.getElementById(TOOLCRIB_RESPONSIVE_STYLE_ID)?.remove();
     document.getElementById(TOOLCRIB_THEME_TRANSITIONS_STYLE_ID)?.remove();
     document.getElementById(TOOLCRIB_SCROLLBAR_STYLE_ID)?.remove();
+    document.getElementById(CONTRAST_DOMAINS_STYLE_ID)?.remove();
     document.documentElement.removeAttribute('style');
   };
   beforeEach(clearInjectedStyles);
@@ -324,6 +329,46 @@ describe('computeServerThemeCSS hydration safety', () => {
     expect(document.getElementById(TOOLCRIB_TYPOGRAPHY_BASE_STYLE_ID)!.textContent).toBe(ssr.typographyCSS);
     expect(document.getElementById(TOOLCRIB_LINK_STYLE_ID)!.textContent).toBe(ssr.linkCSS);
     expect(document.getElementById(TOOLCRIB_SCROLLBAR_STYLE_ID)!.textContent).toBe(ssr.scrollbarCSS);
+  });
+
+  // #1262: the contrast-domain sheet is injected with upsertGlobalStyle, so a server-rendered tag is
+  // recognized (one tag, server text) and a stale one is brought up to date rather than duplicated.
+  it('#1262: recognizes the server-rendered contrast-domains <style> tag on mount (one tag, the server text)', () => {
+    const ssr = computeServerThemeCSS() as unknown as { contrastDomainsCSS: string };
+    expect(typeof ssr.contrastDomainsCSS).toBe('string');
+    expect(ssr.contrastDomainsCSS.length).toBeGreaterThan(0);
+
+    const el = document.createElement('style');
+    el.id = CONTRAST_DOMAINS_STYLE_ID;
+    el.textContent = ssr.contrastDomainsCSS;
+    document.head.appendChild(el);
+
+    render(
+      <ThemeProvider>
+        <div>content</div>
+      </ThemeProvider>
+    );
+
+    expect(document.querySelectorAll(`#${CONTRAST_DOMAINS_STYLE_ID}`).length).toBe(1);
+    expect(document.getElementById(CONTRAST_DOMAINS_STYLE_ID)).toBe(el);
+    expect(el.textContent).toBe(ssr.contrastDomainsCSS);
+  });
+
+  it('#1262: a stale pre-existing contrast-domains <style> tag is updated in place to the current text, not duplicated', () => {
+    const ssr = computeServerThemeCSS({ isDarkMode: true }) as unknown as { contrastDomainsCSS: string };
+    const el = document.createElement('style');
+    el.id = CONTRAST_DOMAINS_STYLE_ID;
+    el.textContent = '/* stale */';
+    document.head.appendChild(el);
+
+    render(
+      <ThemeProvider initialParameters={{ isDarkMode: true }}>
+        <div>content</div>
+      </ThemeProvider>
+    );
+
+    expect(document.querySelectorAll(`#${CONTRAST_DOMAINS_STYLE_ID}`).length).toBe(1);
+    expect(document.getElementById(CONTRAST_DOMAINS_STYLE_ID)!.textContent).toBe(ssr.contrastDomainsCSS);
   });
 
   it('recognizes the pre-existing responsive <style> tag on mount (no duplicate), then removes it once a live setter switches away from responsive control', () => {
