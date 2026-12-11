@@ -482,7 +482,7 @@ type Tone = { s: number; v: number };
 // The starting tones of primary and secondary neutral text, shared by
 // --ai-color-text/-muted and the surface level texts.
 const TEXT_TONE_PRIMARY: Record<'light' | 'dark', Tone> = { light: { s: 20, v: 12 }, dark: { s: 4, v: 96 } };
-const TEXT_TONE_SECONDARY: Record<'light' | 'dark', Tone> = { light: { s: 15, v: 45 }, dark: { s: 10, v: 72 } };
+export const TEXT_TONE_SECONDARY: Record<'light' | 'dark', Tone> = { light: { s: 15, v: 45 }, dark: { s: 10, v: 72 } };
 
 // Surface level backgrounds (#1253), HSV saturation/value for levels 0 (page) to 3, at the base hue.
 const SURFACE_TONES: Record<Size3, Record<'light' | 'dark', readonly [Tone, Tone, Tone, Tone]>> = {
