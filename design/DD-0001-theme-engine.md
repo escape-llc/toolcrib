@@ -260,6 +260,7 @@ Law text lives in `contributing/LAWS.md`. One line each on what the law guards h
 - `law:Z07`: step factors are banded, total, idempotent and increasing.
 - `law:Z08`: a round avatar is `50%` regardless of the radius mode.
 - `law:Z09`: reads of the four emitted size families carry no fallback.
+- `law:Z10`: a detached Drawer header always floats inset; its `none` margin resolves to `md`, and its radius follows `detached` alone.
 
 ## K. Kits
 
