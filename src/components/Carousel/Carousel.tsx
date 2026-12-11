@@ -10,6 +10,7 @@ import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { type SubthemeName } from '../../theme/subtheme';
 import { CarouselThemeSlice, type CarouselSliceState } from './CarouselSlice';
 import { useLocaleStrings } from '../Locale/LocaleContext';
+import { useSurfaceContainer, frameStyle } from '../../theme/SurfaceContext';
 
 /** Data shape for each slide in a `<Carousel>`. */
 export interface CarouselSlideItem {
@@ -64,6 +65,8 @@ export const Carousel: React.FC<CarouselProps> = ({
   const strings = useLocaleStrings().carousel;
   const { vars } = useSliceOverrides(CarouselThemeSlice, overrides);
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop });
+  // Each slide is a frame one level down (siblings, so each takes depth + 1); the carousel itself draws no line.
+  const surface = useSurfaceContainer({ drawsBorder: false });
 
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
@@ -229,7 +232,7 @@ export const Carousel: React.FC<CarouselProps> = ({
       </div>
       <div ref={emblaRef} style={{ overflow: 'hidden', width: '100%' }}>
         <div style={{ display: 'flex', gap: 'var(--ai-carousel-slide-gap)' }}>
-          {slides.map((slide, slideIndex) => {
+          {surface.wrap(slides.map((slide, slideIndex) => {
             const offscreen = slideIndex !== selectedIndex;
             return (
               <div
@@ -259,12 +262,13 @@ export const Carousel: React.FC<CarouselProps> = ({
                       'aria-roledescription': 'slide',
                       'aria-label': strings.currentSlide(slideIndex + 1, slides.length),
                     })}
-                style={{ flex: '0 0 100%', minWidth: 0 }}
+                {...surface.attrs}
+                style={{ flex: '0 0 100%', minWidth: 0, ...frameStyle(surface) }}
               >
                 {slide.content}
               </div>
             );
-          })}
+          }))}
         </div>
       </div>
 

@@ -16,6 +16,7 @@ import { useOwnEmit } from '../../eventBus/useOwnEmit';
 import { AIErrorBoundary } from '../ErrorBoundary/AIErrorBoundary';
 import { useStableId } from '../shared/useStableId';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { useSurfaceOverlay } from '../../theme/SurfaceContext';
 import { isDevBuild, type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { type SubthemeName } from '../../theme/subtheme';
 import { computeCornerSquaring, renderTriggerWithCornerSquaring, renderAnchorWithCornerSquaring, useActualPopoverSide, type PopoverSide } from '../../theme/connectedPopoverStyles';
@@ -116,6 +117,9 @@ const PopupRoot: React.FC<PopupProps> = ({
     console.error('<Popup>: `trigger` and `anchor` are mutually exclusive -- `trigger` is ignored when `anchor` is given. Place a <Popup.Trigger> around the real clickable element inside `anchor`\'s own children instead.');
   }
   const { vars: popupVars } = useSliceOverrides(PopupThemeSlice, overrides);
+  // Surface mode (from React context, so the portal follows): level 2, no border, content one level deeper.
+  // An instance `borderStyle` other than the slice default is an explicit border choice: the popup keeps its line.
+  const surface = useSurfaceOverlay(overrides?.borderStyle !== undefined && overrides.borderStyle !== PopupThemeSlice.defaultState.borderStyle);
   const { container, zIndex } = useOverlayLayer('DROPDOWN', zIndexProp);
   const boundary = useAnchoredBoundary();
   useOverlayAnimations('toolcrib-popup-animations-baseui', [{ className: 'ai-popup-content', ...ANCHORED_POP }]);
@@ -163,9 +167,10 @@ const PopupRoot: React.FC<PopupProps> = ({
               role="presentation"
               className="ai-focus-ring ai-popup-content"
               data-ai-domain="surface"
+              {...surface.attrs}
               style={{
-                background: 'var(--ai-color-surface, #ffffff)',
-                border: 'var(--ai-popup-border)',
+                background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
+                border: surface.dropEdge ? 'var(--ai-edge-width, thin) solid var(--ai-color-border, #e5e7eb)' : 'var(--ai-popup-border)',
                 boxShadow: 'var(--ai-popup-shadow)',
                 padding: 'var(--ai-padding-lg)',
                 minWidth: '11.25rem',
@@ -175,7 +180,7 @@ const PopupRoot: React.FC<PopupProps> = ({
                 ...popupVars,
               }}
             >
-              <AIErrorBoundary componentName="Popup">{children}</AIErrorBoundary>
+              <AIErrorBoundary componentName="Popup">{surface.wrap(children)}</AIErrorBoundary>
             </BasePopover.Popup>
           </BasePopover.Positioner>
         </BasePopover.Portal>

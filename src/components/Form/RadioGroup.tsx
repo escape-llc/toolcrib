@@ -3,6 +3,7 @@
 import React, { type ReactNode, createContext, useContext, useState } from 'react';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { useFieldsetDisabled } from '../Fieldset/FieldsetContext';
+import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
 import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
 import { Radio } from '@base-ui/react/radio';
 import { useOptionalFormContext } from './FormContext';
@@ -219,6 +220,7 @@ const RadioGroupRoot: React.FC<RadioGroupProps> = ({
 
 const RadioGroupOption: React.FC<RadioGroupOptionProps> = ({ value, label, disabled: optionDisabled, helperText, ...rest }) => {
   const ctx = useContext(RadioGroupContext);
+  const separation = useSeparation();
   if (!ctx) {
     throw new Error('RadioGroup.Option must be used within a RadioGroup component');
   }
@@ -246,7 +248,7 @@ const RadioGroupOption: React.FC<RadioGroupOptionProps> = ({ value, label, disab
           width: 'var(--ai-radiogroup-dot-size)',
           height: 'var(--ai-radiogroup-dot-size)',
           borderRadius: '50%',
-          border: `0.125rem solid ${ctx.invalid ? INVALID_COLOR : isChecked ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-color-border, #d1d5db)'}`,
+          border: `0.125rem solid ${ctx.invalid ? INVALID_COLOR : isChecked ? 'var(--ai-color-primary, #3b82f6)' : controlBorderColor(separation, '#d1d5db')}`,
           background: 'var(--ai-color-surface, #ffffff)',
           display: 'flex',
           alignItems: 'center',

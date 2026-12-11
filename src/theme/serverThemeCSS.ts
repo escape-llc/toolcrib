@@ -60,6 +60,8 @@ export interface ServerThemeCSS {
   scrollbarCSS: string;
   /** Render as `<style id={TOOLCRIB_CONTRAST_DOMAINS_STYLE_ID}>` (that id is exported from `./contrastDomains`, not this file): the `[data-ai-domain]` rules, identical to the client's. */
   contrastDomainsCSS: string;
+  /** Render as `<style id={TOOLCRIB_EDGE_STYLE_ID}>`: the one rule that zeroes a dropped container edge in surface mode, off under forced colors. A constant: it does not depend on any parameter. */
+  edgeCSS: string;
 }
 
 /**
@@ -194,6 +196,19 @@ export const TOOLCRIB_SCROLLBAR_CSS = `:root {
   scrollbar-color: var(--ai-color-scrollbar-thumb, #9ca3af) var(--ai-color-scrollbar-track, #f3f4f6);
 }`;
 
+/**
+ * Surface mode drops a container's edge by writing its width as `var(--ai-edge-width, <normal width>)` and
+ * marking the element `data-ai-edge="drop"`. This rule sets the variable to `0` for those elements, and only
+ * when forced colors are off: under forced colors the variable stays unset, so the border returns at its
+ * normal width and stays visible (the same condition that turns the contrast domains off). A constant, the
+ * same on the server and the client, and independent of the separation: the attribute is what asks for it.
+ * Also consumed by `ThemeProvider`'s own injection effect in `./themeContext`, which imports it back from here.
+ * @barrelExport
+ */
+export const TOOLCRIB_EDGE_CSS = `@media not (forced-colors: active) {
+  [data-ai-edge="drop"] { --ai-edge-width: 0; }
+}`;
+
 // Defined in ./defaultParameters (so harmonies.ts can use it without an
 // import cycle); re-exported here, where it has always been importable.
 export { defaultParameters };
@@ -314,5 +329,6 @@ export function computeServerThemeCSS(
     livingColorCSS: TOOLCRIB_LIVING_COLOR_CSS,
     scrollbarCSS: TOOLCRIB_SCROLLBAR_CSS,
     contrastDomainsCSS: buildContrastDomainsCSS(palette, parameters.isDarkMode, parameters.surfaceContrast),
+    edgeCSS: TOOLCRIB_EDGE_CSS,
   };
 }

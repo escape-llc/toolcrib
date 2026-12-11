@@ -15,6 +15,7 @@ import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { useStableId } from '../shared/useStableId';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { useSurfaceOverlay } from '../../theme/SurfaceContext';
 import { computeCornerSquaring, renderTriggerWithCornerSquaring, useActualPopoverSide } from '../../theme/connectedPopoverStyles';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
 import { type SubthemeName } from '../../theme/subtheme';
@@ -83,6 +84,7 @@ export const DropdownMenu: React.FC<DropdownMenuProps> = ({
 }) => {
   const id = useStableId(propId, 'menu');
   const { vars: menuVars } = useSliceOverrides(DropdownMenuThemeSlice, overrides);
+  const surface = useSurfaceOverlay();
   const { container, zIndex } = useOverlayLayer('DROPDOWN');
   const boundary = useAnchoredBoundary();
   useOverlayAnimations('toolcrib-menu-animations-baseui', [{ className: MENU_POPUP_CLASS, ...ANCHORED_POP }]);
@@ -111,8 +113,9 @@ export const DropdownMenu: React.FC<DropdownMenuProps> = ({
               ref={contentRef}
               className={`ai-focus-ring ${MENU_POPUP_CLASS}`}
               data-ai-domain="surface"
+              {...surface.attrs}
               style={{
-                ...menuPopupStyle('--ai-dropdownmenu-shadow'),
+                ...menuPopupStyle('--ai-dropdownmenu-shadow', surface),
                 ...squaring.popupCornerStyle,
                 ...menuVars,
               }}

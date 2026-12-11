@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { resolveBaseMode } from './responsive';
 import { globalThemeSliceRegistry } from './slice';
 import { ensureThemeSlicesRegistered } from './registerThemeSlices';
-import { defaultParameters } from './defaultParameters';
+import { defaultParameters, type Separation } from './defaultParameters';
 import type { HarmonyMode } from './harmonies';
 import type { PaddingMode } from './padding';
 import type { MarginMode } from './margin';
@@ -76,6 +76,7 @@ const SHADOW_MODES: Record<ShadowMode | 'subtle' | 'elevated' | 'glass', true> =
   none: true, sm: true, md: true, lg: true, subtle: true, elevated: true, glass: true,
 };
 const SURFACE_CONTRASTS: Record<Size3, true> = { sm: true, md: true, lg: true };
+const SEPARATIONS: Record<Separation, true> = { border: true, surface: true };
 
 /** A finite number that is not `-0` (JSON can carry `-0`; a snapshot never may). */
 const snapshotNumber = () =>
@@ -108,6 +109,7 @@ const buildParametersSchema = () => z.looseObject({
   // (bad factors fall back per step) on apply, so a snapshot never fails because of this field.
   stepFactors: z.unknown().optional(),
   surfaceContrast: modeEnum(SURFACE_CONTRASTS).optional(),
+  separation: modeEnum(SEPARATIONS).optional(),
 });
 
 /** Schema for one value, derived leaf by leaf from a slice's `defaultState`. String leaves are type-checked only. */
@@ -227,6 +229,7 @@ export function applyThemeSnapshot(theme: ThemeContextType, snapshot: ThemeSnaps
     if (p.shadowMode) theme.setShadowMode(normalizeSize(p.shadowMode, SIZE3_STEPS, { none: true }) as ShadowMode);
     if (typeof p.isDarkMode === 'boolean') theme.setDarkMode(p.isDarkMode);
     if (p.surfaceContrast) theme.setSurfaceContrast(p.surfaceContrast);
+    if (p.separation) theme.setSeparation(p.separation);
   }
   // A theme file is a complete snapshot for scale: one without it resets to
   // the default rather than keeping the current value (#1204). setScale falls

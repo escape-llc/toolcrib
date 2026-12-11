@@ -7,6 +7,7 @@ import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { getSparseVariables } from '../../theme/slice';
 import { useInjectInteractionStyles } from '../../theme/interactionStyles';
+import { useSeparation } from '../../theme/SurfaceContext';
 import { FieldContext } from './FieldContext';
 import { useOptionalFormContext } from './FormContext';
 import { useFieldInvalid } from './useFieldInvalid';
@@ -172,6 +173,7 @@ export const Slider: React.FC<SliderProps> = ({
   // value is changing" but nothing on screen does).
   const currentVal = commitOnRelease ? localValue : (value !== undefined ? value : localValue);
   const sliderVars = getSparseVariables(SliderThemeSlice, overrides ?? {});
+  const separation = useSeparation();
   useInjectInteractionStyles();
 
   const commitValue = (newVal: number) => {
@@ -205,7 +207,7 @@ export const Slider: React.FC<SliderProps> = ({
       style={sliderRootStyle(disabled, sliderVars, orientation)}
     >
       <BaseSlider.Control style={sliderControlStyle(disabled, orientation)}>
-        <BaseSlider.Track style={sliderTrackStyle(isError, orientation, step > 0 ? (max - min) / step : undefined)}>
+        <BaseSlider.Track style={sliderTrackStyle(isError, orientation, step > 0 ? (max - min) / step : undefined, separation)}>
           <BaseSlider.Indicator style={sliderRangeStyle(orientation)} />
           {/* The thumb wraps a real <input type="range">, which carries the
               name. Base UI generates that input's id, so a FormField's

@@ -10,6 +10,7 @@ import { type CornerRadiusMode, resolveRadius } from '../../theme/radius';
 import { type StyleFree, type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { useResolvedSubtheme, useSliceOverrides } from '../../theme/useSliceOverrides';
 import { getSparseVariables } from '../../theme/slice';
+import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
 import { useInjectInteractionStyles } from '../../theme/interactionStyles';
 import { resolveSubtheme, type SubthemeName } from '../../theme/subtheme';
 import { ICON_WRAPPER_STYLE } from '../../theme/iconWrapperStyle';
@@ -394,6 +395,7 @@ export const Button = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwar
   // pre-existing, unrelated mechanism), so there's no second subtheme
   // concern for this slice to fold in.
   const buttonVars = getSparseVariables(ButtonThemeSlice, overrides ?? {});
+  const separation = useSeparation();
   useInjectInteractionStyles();
 
   const getSizeStyles = (): React.CSSProperties => ({
@@ -423,7 +425,7 @@ export const Button = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwar
       // asks of a control boundary.
       return {
         background: 'transparent',
-        border: `thin solid ${subthemeColors ? subthemeColors.main : 'var(--ai-color-border, #d1d5db)'}`,
+        border: `thin solid ${subthemeColors ? subthemeColors.main : controlBorderColor(separation, '#d1d5db')}`,
         color: subthemeColors ? subthemeColors.color : 'var(--ai-color-text, #111827)',
       };
     } else if (variant === 'ghost') {
@@ -605,6 +607,7 @@ export const Input = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forward
   const formContext = useOptionalFormContext();
   const registerField = formContext?.registerField;
   const { vars: inputVars } = useSliceOverrides(InputThemeSlice, overrides);
+  const separation = useSeparation();
   const strings = useLocaleStrings().input;
   useInjectInteractionStyles();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -706,7 +709,7 @@ export const Input = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forward
     borderBottomLeftRadius: cornerOverrides.borderBottomLeftRadius ?? currentRadius,
     borderBottomRightRadius: cornerOverrides.borderBottomRightRadius ?? currentRadius,
   };
-  const borderStyle = `var(--ai-input-border-width) solid ${isError ? INVALID_COLOR : 'var(--ai-color-border, #d1d5db)'}`;
+  const borderStyle = `var(--ai-input-border-width) solid ${isError ? INVALID_COLOR : controlBorderColor(separation, '#d1d5db')}`;
   const basePadding = resolveControlPadding(size, 'var(--ai-input-padding)');
   // 'sans' emits no fontFamily at all, so today's font is untouched.
   const fontStyle: React.CSSProperties = font === 'mono' ? { fontFamily: MONO_FONT_FAMILY } : {};
@@ -955,6 +958,7 @@ export const Checkbox = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forw
   const formContext = useOptionalFormContext();
   const registerField = formContext?.registerField;
   const checkboxVars = getSparseVariables(ToggleControlThemeSlice, overrides ?? {});
+  const separation = useSeparation();
   useInjectInteractionStyles();
   const uiGroupSquareCorners = useUIGroupSquareCorners();
   const cornerOverrides = resolveSquareCorners(squareCorners ?? uiGroupSquareCorners);
@@ -1008,7 +1012,7 @@ export const Checkbox = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forw
           borderTopRightRadius: 'var(--ai-radius-sm)',
           borderBottomLeftRadius: 'var(--ai-radius-sm)',
           borderBottomRightRadius: 'var(--ai-radius-sm)',
-          border: `thin solid ${isError ? INVALID_COLOR : checked ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-color-border, #d1d5db)'}`,
+          border: `thin solid ${isError ? INVALID_COLOR : checked ? 'var(--ai-color-primary, #3b82f6)' : controlBorderColor(separation, '#d1d5db')}`,
           background: checked ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-color-surface, #ffffff)',
           display: 'flex',
           alignItems: 'center',
@@ -1076,6 +1080,7 @@ export const Switch = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwar
   const formContext = useOptionalFormContext();
   const registerField = formContext?.registerField;
   const switchVars = getSparseVariables(ToggleControlThemeSlice, overrides ?? {});
+  const separation = useSeparation();
   useInjectInteractionStyles();
   const uiGroupSquareCorners = useUIGroupSquareCorners();
   const cornerOverrides = resolveSquareCorners(squareCorners ?? uiGroupSquareCorners);
@@ -1132,7 +1137,7 @@ export const Switch = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwar
           borderTopRightRadius: 'var(--ai-radius-lg)',
           borderBottomLeftRadius: 'var(--ai-radius-lg)',
           borderBottomRightRadius: 'var(--ai-radius-lg)',
-          background: checked ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-color-border, #d1d5db)',
+          background: checked ? 'var(--ai-color-primary, #3b82f6)' : controlBorderColor(separation, '#d1d5db'),
           position: 'relative',
           // An error ring, not a border: the track has none, and the focus
           // indicator owns `outline`.
@@ -1277,6 +1282,7 @@ export const Textarea = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forw
   const formContext = useOptionalFormContext();
   const registerField = formContext?.registerField;
   const { vars: textareaVars } = useSliceOverrides(InputThemeSlice, overrides);
+  const separation = useSeparation();
   useInjectInteractionStyles();
 
   // Depends on registerField itself, not the whole formContext object —
@@ -1350,7 +1356,7 @@ export const Textarea = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forw
         width: '100%',
         padding: resolveControlPadding(size, 'var(--ai-input-padding)'),
         borderRadius: resolveRadius(cornerRadiusMode, 'md'),
-        border: `var(--ai-input-border-width) solid ${isError ? INVALID_COLOR : 'var(--ai-color-border, #d1d5db)'}`,
+        border: `var(--ai-input-border-width) solid ${isError ? INVALID_COLOR : controlBorderColor(separation, '#d1d5db')}`,
         background: 'var(--ai-color-surface, #ffffff)',
         color: 'var(--ai-color-text, #111827)',
         fontSize: CONTROL_FONT_SIZE_VAR[size],

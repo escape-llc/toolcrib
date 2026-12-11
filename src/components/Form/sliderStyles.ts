@@ -1,5 +1,7 @@
 import type React from 'react';
 import { INVALID_COLOR } from './useFieldInvalid';
+import { controlBorderColor } from '../../theme/SurfaceContext';
+import type { Separation } from '../../theme/defaultParameters';
 
 // Shared by Slider and RangeSlider so the two render identically -- a
 // single-thumb and a two-thumb slider side by side in the same form must
@@ -40,7 +42,7 @@ export function sliderControlStyle(disabled: boolean, orientation: SliderOrienta
  * slice's `detents` on and a whole number of steps up to 32, a tick is drawn
  * at every step (behind the fill), the way a stepped fader shows its positions.
  */
-export function sliderTrackStyle(invalid: boolean, orientation: SliderOrientation = 'horizontal', detents?: number): React.CSSProperties {
+export function sliderTrackStyle(invalid: boolean, orientation: SliderOrientation = 'horizontal', detents?: number, separation: Separation = 'border'): React.CSSProperties {
   const vertical = orientation === 'vertical';
   const tick = 'var(--ai-slider-detents, transparent)';
   // `detents` is the raw (max - min) / step. Only a whole number of steps gets
@@ -56,7 +58,8 @@ export function sliderTrackStyle(invalid: boolean, orientation: SliderOrientatio
     // Longhands only, and backgroundImage always set: a `background` shorthand
     // plus a sometimes-present `backgroundImage` makes React warn (and can
     // leave a stale image) when detents toggle on a live slider.
-    backgroundColor: 'var(--ai-color-border, #d1d5db)',
+    // In surface mode the track reads the domain's 3:1 `input-border`, like every control outline.
+    backgroundColor: controlBorderColor(separation, '#d1d5db'),
     backgroundImage: ticks ?? 'none',
     position: 'relative',
     flexGrow: 1,

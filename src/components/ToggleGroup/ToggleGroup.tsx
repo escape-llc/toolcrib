@@ -10,6 +10,7 @@ import { Toggle as BaseToggle } from '@base-ui/react/toggle';
 import { ToggleGroup as BaseToggleGroup } from '@base-ui/react/toggle-group';
 import { aiBus } from '../../eventBus/eventBus';
 import { getSparseVariables } from '../../theme/slice';
+import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
 import { useInjectInteractionStyles } from '../../theme/interactionStyles';
 import { ToggleThemeSlice, type ToggleSliceState } from './ToggleSlice';
 import { CONTROL_FONT_SIZE_VAR, resolveControlPadding, type ControlSize } from '../../theme/controlSize';
@@ -104,6 +105,7 @@ export const Toggle: React.FC<ToggleProps> = ({
   const [internalPressed, setInternalPressed] = useState(defaultPressed);
   const isPressed = externalPressed !== undefined ? externalPressed : binding.formValue ?? internalPressed;
   const toggleVars = getSparseVariables(ToggleThemeSlice, overrides ?? {});
+  const separation = useSeparation();
   useInjectInteractionStyles();
 
   const handlePressedChange = (next: boolean) => {
@@ -130,7 +132,7 @@ export const Toggle: React.FC<ToggleProps> = ({
         gap: 'var(--ai-toggle-gap)',
         padding: resolveControlPadding(size, 'var(--ai-toggle-padding)'),
         borderRadius: 'var(--ai-radius-md)',
-        border: `thin solid ${isPressed ? 'var(--ai-color-primary, #3b82f6)' : binding.isError ? INVALID_COLOR : 'var(--ai-color-border, #d1d5db)'}`,
+        border: `thin solid ${isPressed ? 'var(--ai-color-primary, #3b82f6)' : binding.isError ? INVALID_COLOR : controlBorderColor(separation, '#d1d5db')}`,
         background: isPressed ? 'var(--ai-color-primary, #3b82f6)' : 'transparent',
         color: isPressed ? 'var(--ai-color-on-primary, #ffffff)' : 'var(--ai-color-text, #111827)',
         fontSize: CONTROL_FONT_SIZE_VAR[size],
@@ -249,6 +251,7 @@ export const ToggleGroup: React.FC<ToggleGroupProps> = ({
   const [internalValue, setInternalValue] = useState<string | string[]>(seed);
   const currentValue = externalValue !== undefined ? externalValue : binding.formValue ?? internalValue;
   const toggleGroupVars = getSparseVariables(ToggleThemeSlice, overrides ?? {});
+  const separation = useSeparation();
   useInjectInteractionStyles();
   // The root draws the frame, so an ancestor <UIGroup> squares the root's
   // corners; the first and last options follow whatever the root resolved to.
@@ -322,7 +325,7 @@ export const ToggleGroup: React.FC<ToggleGroupProps> = ({
         alignItems: 'stretch',
         borderWidth: GROUP_BORDER_WIDTH,
         borderStyle: 'solid',
-        borderColor: binding.isError ? INVALID_COLOR : 'var(--ai-color-border, #d1d5db)',
+        borderColor: binding.isError ? INVALID_COLOR : controlBorderColor(separation, '#d1d5db'),
         background: 'var(--ai-color-surface, #ffffff)',
         ...rootCorners,
       }}

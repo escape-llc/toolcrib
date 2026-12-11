@@ -44,11 +44,13 @@ import {
   TOOLCRIB_LINK_CSS,
   TOOLCRIB_THEME_TRANSITIONS_CSS,
   TOOLCRIB_SCROLLBAR_CSS,
+  TOOLCRIB_EDGE_CSS,
 } from './serverThemeCSS';
+import { ThemeSeparationProvider } from './SurfaceContext';
 import { ensureThemeSlicesRegistered } from './registerThemeSlices';
 import { StepFactorsContext } from './stepFactorsContext';
 import { scaleVariables, scaleInitialValuesCSS, extentCSS, toStepFactors, type StepFactors, type Size3 } from './scale';
-import { resolveSurfaceContrast } from './defaultParameters';
+import { resolveSurfaceContrast, resolveSeparation, type Separation } from './defaultParameters';
 import {
   TOOLCRIB_CONTRAST_DOMAINS_STYLE_ID,
   buildContrastDomainsCSS,
@@ -62,7 +64,7 @@ const useIsomorphicLayoutEffect = typeof document !== 'undefined' ? useLayoutEff
 
 /** @barrelExport */
 export interface ThemeContextType {
-  parameters: ThemeParameters & { shadowMode?: ShadowMode; stepFactors: StepFactors; surfaceContrast: Size3 };
+  parameters: ThemeParameters & { shadowMode?: ShadowMode; stepFactors: StepFactors; surfaceContrast: Size3; separation: Separation };
   /**
    * Every registered slice's live, complete state, keyed by the slice's own
    * `id` -- `sliceStates.drawer`, `sliceStates.accordion`, etc. Replaces
@@ -91,6 +93,8 @@ export interface ThemeContextType {
   setStepFactors: (factors: StepFactors) => void;
   /** Sets the surface level contrast (`sm`, `md`, `lg`); an invalid value resolves to the default. */
   setSurfaceContrast: (contrast: Size3) => void;
+  /** Sets how containers are told apart (`border` or `surface`); an invalid value resolves to the default. */
+  setSeparation: (separation: Separation) => void;
   /**
    * Replaces the 28 separately-named `set<X>State` setters. Generic over
    * `id`, but not over `any`: `K` is inferred from the literal `id` passed
@@ -127,6 +131,9 @@ export const TOOLCRIB_THEME_TRANSITIONS_STYLE_ID = 'toolcrib-theme-transitions';
 
 /** @barrelExport */
 export const TOOLCRIB_SCROLLBAR_STYLE_ID = 'toolcrib-scrollbar';
+
+/** @barrelExport */
+export const TOOLCRIB_EDGE_STYLE_ID = 'toolcrib-edge';
 
 /** @barrelExport */
 export const TOOLCRIB_SCALE_STYLE_ID = 'toolcrib-scale';
@@ -197,6 +204,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     ...initialParameters,
     stepFactors: toStepFactors(initialParameters?.stepFactors),
     surfaceContrast: resolveSurfaceContrast(initialParameters?.surfaceContrast),
+    separation: resolveSeparation(initialParameters?.separation),
   });
 
   // One state object for every registered slice except the four
@@ -396,6 +404,11 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     injectGlobalStyle(TOOLCRIB_THEME_TRANSITIONS_STYLE_ID, TOOLCRIB_THEME_TRANSITIONS_CSS, targetDocument, nonce);
   }, [targetDocument, nonce]);
 
+  // Surface mode's dropped-edge rule (see TOOLCRIB_EDGE_CSS): a constant, whatever the separation is.
+  useEffect(() => {
+    injectGlobalStyle(TOOLCRIB_EDGE_STYLE_ID, TOOLCRIB_EDGE_CSS, targetDocument, nonce);
+  }, [targetDocument, nonce]);
+
   // See TOOLCRIB_SCROLLBAR_CSS's own doc comment for why this is safe to
   // apply ambiently at :root (scrollbar-color/-width are inherited, no
   // inline-style collision risk the way the transitions rule above has to
@@ -457,6 +470,8 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
   const setStepFactors = (factors: StepFactors) => setParameters(p => ({ ...p, stepFactors: toStepFactors(factors) }));
   const setSurfaceContrast = (contrast: Size3) =>
     setParameters(p => ({ ...p, surfaceContrast: resolveSurfaceContrast(contrast) }));
+  const setSeparation = (separation: Separation) =>
+    setParameters(p => ({ ...p, separation: resolveSeparation(separation) }));
 
   // Immutable by construction -- both the outer object and the touched
   // slice's own value are replaced, never mutated in place. This matters
@@ -496,6 +511,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     setScale,
     setStepFactors,
     setSurfaceContrast,
+    setSeparation,
     setSliceState,
     toggleDarkMode,
     setDarkMode,
@@ -506,7 +522,9 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
       <TargetDocumentContext.Provider value={targetDocument}>
         <NonceContext.Provider value={nonce}>
           <ThemeSliceContextContext.Provider value={sliceContextValue}>
-            <StepFactorsContext.Provider value={parameters.stepFactors}>{children}</StepFactorsContext.Provider>
+            <StepFactorsContext.Provider value={parameters.stepFactors}>
+              <ThemeSeparationProvider separation={parameters.separation}>{children}</ThemeSeparationProvider>
+            </StepFactorsContext.Provider>
           </ThemeSliceContextContext.Provider>
         </NonceContext.Provider>
       </TargetDocumentContext.Provider>

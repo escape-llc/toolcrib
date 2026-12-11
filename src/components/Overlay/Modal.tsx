@@ -14,6 +14,7 @@ import { useOwnEmit } from '../../eventBus/useOwnEmit';
 import { AIErrorBoundary } from '../ErrorBoundary/AIErrorBoundary';
 import { useStableId } from '../shared/useStableId';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { useSurfaceOverlay, useOverlayFooterSurface } from '../../theme/SurfaceContext';
 import { type SubthemeName } from '../../theme/subtheme';
 import { Button } from '../Form/FormComponents';
 import { ModalThemeSlice, type ModalSliceState } from './ModalSlice';
@@ -136,6 +137,8 @@ const ModalRoot: React.FC<ModalProps> = ({
     { className: 'ai-modal-content', enter: 'ai-scale-in', exit: 'ai-scale-out' },
   ]);
   const { vars: modalVars } = useSliceOverrides(ModalThemeSlice, overrides);
+  // Surface mode (from React context, so the portal follows): level 2, no border, content one level deeper.
+  const surface = useSurfaceOverlay();
   const nonce = useNonce();
   const targetDocument = useTargetDocument();
   useEffect(() => {
@@ -194,11 +197,12 @@ const ModalRoot: React.FC<ModalProps> = ({
               aria-modal="true"
               data-ai-testid="modal-container"
               data-ai-domain="surface"
+              {...surface.attrs}
               className="ai-focus-ring ai-modal-content"
               style={{
-                background: 'var(--ai-color-surface, #ffffff)',
+                background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
                 borderRadius: 'var(--ai-radius-lg)',
-                border: 'thin solid var(--ai-color-border, #e5e7eb)',
+                border: `${surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border, #e5e7eb)`,
                 boxShadow: 'var(--ai-shadow-lg)',
                 width,
                 height,
@@ -217,7 +221,7 @@ const ModalRoot: React.FC<ModalProps> = ({
               }}
             >
               <BaseDialog.Title style={{ display: 'none' }}>{ariaLabel}</BaseDialog.Title>
-              <AIErrorBoundary componentName="Modal">{children}</AIErrorBoundary>
+              <AIErrorBoundary componentName="Modal">{surface.wrap(children)}</AIErrorBoundary>
             </BaseDialog.Popup>
           </BaseDialog.Viewport>
         </BaseDialog.Portal>
@@ -257,21 +261,26 @@ const ModalBody: React.FC<ModalSectionProps> = ({ children, ...rest }) => (
   </div>
 );
 
-const ModalFooter: React.FC<ModalSectionProps> = ({ children, ...rest }) => (
-  <div
-    {...pickDataAttributes(rest)}
-    style={{
-      padding: 'var(--ai-padding-xl)',
-      borderTop: 'thin solid var(--ai-color-border, #e5e7eb)',
-      background: 'var(--ai-color-surface-container, #f9fafb)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-    }}
-  >
-    {children}
-  </div>
-);
+const ModalFooter: React.FC<ModalSectionProps> = ({ children, ...rest }) => {
+  // Surface mode: the footer paints the level below the panel's, so its rule goes.
+  const surface = useOverlayFooterSurface();
+  return (
+    <div
+      {...pickDataAttributes(rest)}
+      {...surface?.attrs}
+      style={{
+        padding: 'var(--ai-padding-xl)',
+        borderTop: `${surface ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border, #e5e7eb)`,
+        background: surface?.background ?? 'var(--ai-color-surface-container, #f9fafb)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+      }}
+    >
+      {children}
+    </div>
+  );
+};
 
 const ModalActions: React.FC<ModalSectionProps> = ({ children, ...rest }) => (
   <div

@@ -8,6 +8,7 @@ import { useFieldInvalid, INVALID_COLOR } from './useFieldInvalid';
 import { useFieldDescribedBy } from './useFieldDescribedBy';
 import { FieldContext } from './FieldContext';
 import { getSparseVariables } from '../../theme/slice';
+import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
 import { useInjectInteractionStyles } from '../../theme/interactionStyles';
 import { CONTROL_FONT_SIZE_VAR, type ControlSize } from '../../theme/controlSize';
 import { aiBus } from '../../eventBus/eventBus';
@@ -94,6 +95,7 @@ export const CheckboxGroup: React.FC<CheckboxGroupProps> = ({
   const registerField = formContext?.registerField;
   const toggleVars = getSparseVariables(ToggleControlThemeSlice, overrides ?? {});
   const ownLabelId = useId();
+  const separation = useSeparation();
   useInjectInteractionStyles();
 
   useEffect(() => {
@@ -191,7 +193,7 @@ export const CheckboxGroup: React.FC<CheckboxGroupProps> = ({
                   width: 'var(--ai-togglecontrol-checkbox-size)',
                   height: 'var(--ai-togglecontrol-checkbox-size)',
                   borderRadius: 'var(--ai-radius-sm)',
-                  border: `thin solid ${isError ? INVALID_COLOR : isChecked ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-color-border, #d1d5db)'}`,
+                  border: `thin solid ${isError ? INVALID_COLOR : isChecked ? 'var(--ai-color-primary, #3b82f6)' : controlBorderColor(separation, '#d1d5db')}`,
                   background: isChecked ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-color-surface, #ffffff)',
                   display: 'flex',
                   alignItems: 'center',

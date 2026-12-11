@@ -1,6 +1,7 @@
 'use client';
 
-import React, { type ReactNode } from 'react';
+import React, { createContext, useContext, type ReactNode } from 'react';
+import { useSurfaceContainer, nextLevel, levelBackground } from '../../theme/SurfaceContext';
 import { type PaddingMode, resolvePadding } from '../../theme/padding';
 import { useCornerSquaring, useLayoutDomain } from '../Splitter/LayoutDomainContext';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
@@ -126,12 +127,17 @@ export interface CardActionsProps extends StyleFreeAttributes<HTMLDivElement> {
   children: ReactNode;
 }
 
+/** The surface level the enclosing Card paints, or `null` when it paints none (border mode, a subtheme): lets the footer pick its own tone. */
+const CardLevelContext = /* @__PURE__ */ createContext<number | null>(null);
+
 const CardRoot: React.FC<CardProps> = ({ children, layout = 'default', squareCorners, overrides, ...props }) => {
   const isAuto = layout === 'auto' || squareCorners === 'auto';
   const domainInfo = useLayoutDomain();
   const { style: domainCornerStyle } = useCornerSquaring(isAuto);
   const uiGroupSquareCorners = useUIGroupSquareCorners();
   const { vars, subtheme } = useSliceOverrides(CardThemeSlice, overrides);
+  // A subtheme-colored edge is kept (an explicit choice), so such a Card takes no level.
+  const surface = useSurfaceContainer({ explicitBorder: subtheme !== undefined });
   // All four corner longhands on every render, never the borderRadius
   // shorthand plus a sparse set of longhands: squareCorners toggling would
   // add/remove keys under a fixed shorthand, which React warns about (#860,
@@ -157,13 +163,14 @@ const CardRoot: React.FC<CardProps> = ({ children, layout = 'default', squareCor
       // corners meant for a completely different Splitter's own edge.
       {...props}
       data-ai-layout-auto={isAuto && domainInfo ? 'true' : 'false'}
+      {...surface.attrs}
       style={{
-        background: 'var(--ai-color-surface, #ffffff)',
+        background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
         borderTopLeftRadius: cornerOverrides.borderTopLeftRadius ?? radius,
         borderTopRightRadius: cornerOverrides.borderTopRightRadius ?? radius,
         borderBottomLeftRadius: cornerOverrides.borderBottomLeftRadius ?? radius,
         borderBottomRightRadius: cornerOverrides.borderBottomRightRadius ?? radius,
-        border: `thin solid ${subthemeColors ? subthemeColors.border : 'var(--ai-color-border, #e5e7eb)'}`,
+        border: `${surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid ${subthemeColors ? subthemeColors.border : 'var(--ai-color-border, #e5e7eb)'}`,
         boxShadow: 'var(--ai-shadow-sm)',
         overflow: 'hidden',
         display: 'flex',
@@ -178,7 +185,7 @@ const CardRoot: React.FC<CardProps> = ({ children, layout = 'default', squareCor
         ...vars,
       }}
     >
-      {children}
+      <CardLevelContext.Provider value={surface.level}>{surface.wrap(children)}</CardLevelContext.Provider>
     </div>
   );
 };
@@ -229,13 +236,20 @@ const CardContent: React.FC<CardContentProps> = ({ children, paddingMode, layout
 };
 
 const CardFooter: React.FC<CardFooterProps> = ({ children, paddingMode, ...props }) => {
+  // In surface mode the footer paints the level below its Card's (capped at 3). Where that tone differs from the
+  // body's its rule is dropped; at the cap the tones match, so the rule stays, at hairline.
+  const cardLevel = useContext(CardLevelContext);
+  const level = cardLevel === null ? null : nextLevel(cardLevel);
+  const dropRule = level !== null && cardLevel !== null && level !== cardLevel;
   return (
     <div
       {...props}
+      {...(level !== null ? { 'data-ai-domain': `surface-${level}` } : {})}
+      {...(dropRule ? { 'data-ai-edge': 'drop' } : {})}
       style={{
         padding: resolvePadding(paddingMode, 'md'),
-        borderTop: 'thin solid var(--ai-color-border, #e5e7eb)',
-        background: 'var(--ai-color-surface-container, #f9fafb)',
+        borderTop: `${dropRule ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border, #e5e7eb)`,
+        background: level !== null ? levelBackground(level) : 'var(--ai-color-surface-container, #f9fafb)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',

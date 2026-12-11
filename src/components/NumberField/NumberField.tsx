@@ -18,6 +18,7 @@ import { FieldContext } from '../Form/FieldContext';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { useInjectInteractionStyles } from '../../theme/interactionStyles';
+import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
 import { CONTROL_FONT_SIZE_VAR, resolveControlPadding, type ControlSize } from '../../theme/controlSize';
 import { type SquareCornerOption, resolveSquareCorners } from '../Card/Card';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
@@ -129,6 +130,7 @@ export const NumberField: React.FC<NumberFieldProps> = ({
   const registerField = formContext?.registerField;
   const uiGroupSquareCorners = useUIGroupSquareCorners();
   const cornerOverrides = resolveSquareCorners(squareCorners ?? uiGroupSquareCorners);
+  const separation = useSeparation();
   useInjectInteractionStyles();
 
   useEffect(() => {
@@ -193,7 +195,7 @@ export const NumberField: React.FC<NumberFieldProps> = ({
             alignItems: 'stretch',
             boxSizing: 'border-box',
             width: '100%',
-            border: `var(--ai-input-border-width) solid ${isError ? INVALID_COLOR : 'var(--ai-color-border, #d1d5db)'}`,
+            border: `var(--ai-input-border-width) solid ${isError ? INVALID_COLOR : controlBorderColor(separation, '#d1d5db')}`,
             borderTopLeftRadius: 'var(--ai-radius-md)',
             borderTopRightRadius: 'var(--ai-radius-md)',
             borderBottomLeftRadius: 'var(--ai-radius-md)',

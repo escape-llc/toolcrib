@@ -33,6 +33,7 @@ import { FieldContext } from './FieldContext';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { getSparseVariables } from '../../theme/slice';
+import { useSurfaceOverlay, useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
 import { useInjectInteractionStyles } from '../../theme/interactionStyles';
 import { computeCornerSquaring, useActualPopoverSide } from '../../theme/connectedPopoverStyles';
 import { useTargetDocument } from '../../theme/targetDocumentContext';
@@ -237,6 +238,9 @@ export const Combobox: React.FC<ComboboxProps> = ({
   // press; handleOpenChange below ignores close requests that start here.
   const anchorRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  // Surface mode (from React context): the popup is level 2 with no border, and the field's outline reads the domain's 3:1 input border.
+  const surface = useSurfaceOverlay();
+  const separation = useSeparation();
   const { container, zIndex } = useOverlayLayer('DROPDOWN');
   const boundary = useAnchoredBoundary();
   useOverlayAnimations('toolcrib-combobox-animations', [{ className: 'ai-combobox-popup', ...ANCHORED_POP }]);
@@ -552,7 +556,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
             borderBottomLeftRadius: 'var(--ai-radius-md)',
             borderBottomRightRadius: 'var(--ai-radius-md)',
             // The error color when invalid, like Input; it only said so before.
-            border: `thin solid ${isError ? INVALID_COLOR : 'var(--ai-color-border, #d1d5db)'}`,
+            border: `thin solid ${isError ? INVALID_COLOR : controlBorderColor(separation, '#d1d5db')}`,
             background: 'var(--ai-color-surface, #ffffff)',
             boxSizing: 'border-box',
             cursor: disabled ? 'not-allowed' : 'text',
@@ -784,6 +788,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
           onMouseDown={e => e.preventDefault()}
           className="ai-combobox-popup"
           data-ai-domain="surface"
+          {...surface.attrs}
           style={{
             // Fits the viewport (#736): Base UI's Positioner sets --available-height
             // (space from the trigger to the viewport edge on this side),
@@ -792,8 +797,8 @@ export const Combobox: React.FC<ComboboxProps> = ({
             display: 'flex',
             flexDirection: 'column',
             width: 'var(--anchor-width)',
-            background: 'var(--ai-color-surface, #ffffff)',
-            border: 'thin solid var(--ai-color-border, #e5e7eb)',
+            background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
+            border: `${surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border, #e5e7eb)`,
             boxShadow: 'var(--ai-shadow-md)',
             overflow: 'hidden',
             ...squaring.popupCornerStyle,

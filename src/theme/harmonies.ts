@@ -18,7 +18,7 @@ import { type PaddingMode, getPaddingVariables } from './padding';
 import { type MarginMode, getMarginVariables } from './margin';
 import { type CornerRadiusMode, getRadiusVariables } from './radius';
 import { type ResponsiveModeConfig } from './responsive';
-import { defaultParameters, resolveSurfaceContrast } from './defaultParameters';
+import { defaultParameters, resolveSurfaceContrast, type Separation } from './defaultParameters';
 import { type StepFactors } from './stepKits';
 import { type Size3 } from './scale';
 
@@ -118,6 +118,8 @@ export interface ThemeParameters {
   stepFactors?: StepFactors;
   /** How far apart the surface level backgrounds (`--ai-color-surface-0` to `-3`) are; missing or invalid falls back to `defaultParameters.surfaceContrast`. */
   surfaceContrast?: Size3;
+  /** Whether containers are told apart by a border line or by a surface level; missing or invalid falls back to `defaultParameters.separation`. It is context only: no CSS variable carries it. */
+  separation?: Separation;
 }
 
 /** @barrelExport */

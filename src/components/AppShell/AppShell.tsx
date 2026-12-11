@@ -4,6 +4,7 @@ import React, { type ReactNode, createContext, useContext } from 'react';
 import { type PaddingMode, resolvePadding } from '../../theme/padding';
 import { type StyleFreeAttributes } from '../../theme/safeProps';
 import { getSparseVariables } from '../../theme/slice';
+import { useSurfaceContainer } from '../../theme/SurfaceContext';
 import { AppShellThemeSlice, type AppShellSliceState } from './AppShellSlice';
 
 // AppShell.Sidebar draws a divider border on the side facing AppShell.Main
@@ -143,13 +144,16 @@ const AppShellRoot: React.FC<AppShellProps> = ({ children, layout = 'default', o
 };
 
 const AppShellHeader: React.FC<AppShellHeaderProps> = ({ children, paddingMode, ...props }) => {
+  // Surface mode: the header takes a level (its content sees the next) and drops its bottom rule.
+  const surface = useSurfaceContainer();
   return (
     <header
       {...props}
+      {...surface.attrs}
       style={{
         padding: paddingMode ? resolvePadding(paddingMode, 'lg') : 'var(--ai-appshell-header-padding)',
-        background: 'var(--ai-color-surface)',
-        borderBottom: 'thin solid var(--ai-color-border)',
+        background: surface.background ?? 'var(--ai-color-surface)',
+        borderBottom: `${surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border)`,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -168,7 +172,7 @@ const AppShellHeader: React.FC<AppShellHeaderProps> = ({ children, paddingMode, 
         flexShrink: 0,
       }}
     >
-      {children}
+      {surface.wrap(children)}
     </header>
   );
 };
@@ -196,10 +200,14 @@ const AppShellSidebar: React.FC<AppShellSidebarProps> = ({ children, paddingMode
   const { side: position, inRow } = useContext(SidebarPositionContext);
   const [collapsed, setCollapsed] = React.useState(false);
   const contextValue = React.useMemo(() => ({ reportCollapsed: setCollapsed }), []);
+  // Surface mode: the sidebar takes a level (its content sees the next) and drops its divider.
+  const surface = useSurfaceContainer();
+  const dividerWidth = surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin';
 
   return (
     <aside
       {...props}
+      {...surface.attrs}
       style={{
         flexShrink: 0,
         order: inRow ? (position === 'left' ? -1 : 1) : undefined,
@@ -213,9 +221,9 @@ const AppShellSidebar: React.FC<AppShellSidebarProps> = ({ children, paddingMode
         transition: 'var(--ai-transition-normal, all 0.2s cubic-bezier(0.4, 0, 0.2, 1))',
         overflowX: 'hidden',
         overflowY: 'auto',
-        background: 'var(--ai-color-surface)',
-        borderRight: position === 'left' ? 'thin solid var(--ai-color-border)' : undefined,
-        borderLeft: position === 'right' ? 'thin solid var(--ai-color-border)' : undefined,
+        background: surface.background ?? 'var(--ai-color-surface)',
+        borderRight: position === 'left' ? `${dividerWidth} solid var(--ai-color-border)` : undefined,
+        borderLeft: position === 'right' ? `${dividerWidth} solid var(--ai-color-border)` : undefined,
         // Horizontal padding drops to 0 while collapsed, regardless of
         // paddingMode -- the aside's own content-box width has to equal
         // SIDEBAR_COLLAPSED_WIDTH exactly, matching the fixed collapsed
@@ -229,7 +237,7 @@ const AppShellSidebar: React.FC<AppShellSidebarProps> = ({ children, paddingMode
         padding: collapsed ? '1rem 0' : paddingMode ? resolvePadding(paddingMode, 'lg') : 'var(--ai-appshell-sidebar-padding)',
       }}
     >
-      <SidebarCollapseContext.Provider value={contextValue}>{children}</SidebarCollapseContext.Provider>
+      <SidebarCollapseContext.Provider value={contextValue}>{surface.wrap(children)}</SidebarCollapseContext.Provider>
     </aside>
   );
 };

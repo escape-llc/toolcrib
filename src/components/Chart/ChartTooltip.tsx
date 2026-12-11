@@ -1,4 +1,7 @@
+'use client';
+
 import { TooltipWithBounds } from '@visx/tooltip';
+import { useSurfaceOverlay } from '../../theme/SurfaceContext';
 
 export interface ChartTooltipRow {
   label: string;
@@ -28,17 +31,23 @@ export function ChartTooltip({
   title?: string;
   rows: ChartTooltipRow[];
 }) {
+  // Surface mode (from React context): level 2 with no border.
+  const surface = useSurfaceOverlay();
   return (
     <TooltipWithBounds
       left={left}
       top={top}
-      unstyled
+      // visx drops the `style` below whenever `unstyled` is set, so in border mode (frozen byte-identical by
+      // #1289's N4 fixture) the shell paints nothing today. Surface mode needs its level and edge, so it
+      // lets the style through. Whether border mode should too is a separate decision.
+      unstyled={!surface.surface}
       applyPositionStyle
       role="tooltip"
       data-ai-domain="surface"
+      {...surface.attrs}
       style={{
-        background: 'var(--ai-color-surface)',
-        border: '1px solid var(--ai-color-border)',
+        background: surface.background ?? 'var(--ai-color-surface)',
+        border: `${surface.dropEdge ? 'var(--ai-edge-width, 1px)' : '1px'} solid var(--ai-color-border)`,
         borderRadius: 'var(--ai-radius-sm)',
         padding: '0.5rem 0.625rem',
         boxShadow: 'var(--ai-chart-tooltip-shadow)',

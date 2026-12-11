@@ -26,7 +26,7 @@ import { UIGroup } from '../UIGroup/UIGroup';
 import { Popup } from '../Overlay/Popup';
 import { type SquareCornerOption } from '../Card/Card';
 import { Grid } from '../Layout/Grid';
-import { defaultParameters } from '../../theme/defaultParameters';
+import { defaultParameters, type Separation } from '../../theme/defaultParameters';
 import { STEP_BANDS, STEP_GRID, STEP_DECIMALS, STEP_KITS, toStepFactors, stepFactorsMatchKit, type StepFactors, type Size3 } from '../../theme/scale';
 import { FieldRow } from './ThemeEditorFieldRow';
 import { SLICE_EDITOR_CONTROLS } from './sliceEditorControls';
@@ -42,6 +42,10 @@ const SIZE5_OPTIONS = [
 ];
 const SIZE3_OPTIONS = SIZE5_OPTIONS.filter(o => o.value !== 'xs' && o.value !== 'xl');
 const SURFACE_CONTRAST_OPTIONS = SIZE3_OPTIONS.filter(o => o.value !== 'none').map(o => ({ label: `${o.label} (${o.value})`, value: o.value }));
+const SEPARATION_OPTIONS = [
+  { label: 'Border', value: 'border' },
+  { label: 'Surface', value: 'surface' },
+];
 
 const STEP_SLIDER_KEYS = ['xs', 'sm', 'lg', 'xl'] as const;
 /** The kit names in `STEP_KITS` order; `custom` (last, disabled, a display state only) is added while no kit matches. */
@@ -165,6 +169,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
     setScale,
     setStepFactors,
     setSurfaceContrast,
+    setSeparation,
     sliceStates,
     setSliceState,
     toggleDarkMode,
@@ -305,6 +310,14 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
         value={parameters.surfaceContrast}
         onChange={val => setSurfaceContrast(val as Size3)}
         options={SURFACE_CONTRAST_OPTIONS}
+      />
+
+      <FieldRow
+        label="Separation"
+        tooltip="What tells one panel from the next: a border line, or a lighter or darker surface level with no line."
+        value={parameters.separation}
+        onChange={val => setSeparation(val as Separation)}
+        options={SEPARATION_OPTIONS}
       />
 
       {/* Base Color HSV Sliders */}

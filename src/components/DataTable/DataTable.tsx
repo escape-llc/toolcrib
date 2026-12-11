@@ -26,6 +26,7 @@ import { Toolbar } from '../Toolbar/Toolbar';
 import { Z_INDEX } from '../../theme/zIndex';
 import { useAdaptiveSize } from '../../observer/useAdaptiveSize';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { useSurfaceContainer, useSurfaceOverlay } from '../../theme/SurfaceContext';
 import { useInjectInteractionStyles } from '../../theme/interactionStyles';
 import { resolveSubtheme, type SubthemeName, type SubthemeColors } from '../../theme/subtheme';
 import { useStableId } from '../shared/useStableId';
@@ -947,6 +948,10 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
   // at a fit against a row height this table didn't choose.
   const rowCommandButtonSizePx = explicitItemHeight ? 28 : metrics.rowCommandButtonPx[effectiveDensity];
   const { vars } = useSliceOverrides(DataTableThemeSlice, mergedOverrides);
+  // Surface mode: the frame takes a level and drops its edge (the table's own row and column lines stay).
+  const surface = useSurfaceContainer();
+  // The column menu is a portaled overlay: level 2 in surface mode, whatever the table's own level.
+  const columnMenuSurface = useSurfaceOverlay();
   // Row-level borders below are set directly in JS (not through
   // --ai-table-border, which only reaches the cells' borderRight — see that
   // usage further down), so a flagged row's dashed border needs its own
@@ -2207,13 +2212,14 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
 
   return (
     <div
+      {...surface.attrs}
       style={{
         display: 'flex',
         flexDirection: 'column',
-        border: 'thin solid var(--ai-color-border, #e5e7eb)',
+        border: `${surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border, #e5e7eb)`,
         borderRadius: 'var(--ai-radius-lg)',
         overflow: 'hidden',
-        background: 'var(--ai-color-surface, #ffffff)',
+        background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
         fontFamily: 'inherit',
         width: '100%',
         height: isAutoHeight ? '100%' : undefined,
@@ -2222,6 +2228,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
         ...vars,
       }}
     >
+      {surface.wrap(<>
       {/* Top Toolbar — a single, always-mounted (not toggled by any
           runtime state as a WHOLE) bar combining search, bulk-selection
           status/actions, density, CSV export, column visibility, and any
@@ -2447,8 +2454,9 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                       <Menu.Popup
                         className="ai-focus-ring"
                         data-ai-domain="surface"
+                        {...columnMenuSurface.attrs}
                         style={{
-                          ...menuPopupStyle('--ai-shadow-md'),
+                          ...menuPopupStyle('--ai-shadow-md', columnMenuSurface),
                           borderRadius: 'var(--ai-radius-md)',
                         }}
                       >
@@ -3713,6 +3721,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
         </div>
       </div>
       )}
+      </>)}
     </div>
   );
 }
