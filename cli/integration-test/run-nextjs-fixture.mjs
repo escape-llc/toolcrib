@@ -19,7 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
-import crossSpawn from 'cross-spawn';
+import { spawnSync } from 'cross-spawn';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '../..');
@@ -44,11 +44,10 @@ const env = {
 // without ever building a shell command string.
 function run(cmd, args, cwd) {
   console.log(`\n$ ${cmd} ${args.join(' ')}  (cwd: ${cwd})`);
-  // cross-spawn's default export is the *async* spawn() replacement --
-  // .sync() is the spawnSync() one (easy to mix up: the async version
-  // silently "succeeds" with every result field undefined, since nothing
-  // has actually run yet when it returns).
-  const result = crossSpawn.sync(cmd, args, { cwd, env, stdio: 'inherit' });
+  // spawnSync, not spawn: the async version silently "succeeds" with every
+  // result field undefined, since nothing has actually run yet when it
+  // returns.
+  const result = spawnSync(cmd, args, { cwd, env, stdio: 'inherit' });
   if (result.error) throw result.error;
   if (result.status !== 0) {
     throw new Error(`${cmd} ${args.join(' ')} exited with code ${result.status}`);

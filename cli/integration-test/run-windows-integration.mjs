@@ -25,7 +25,7 @@ import path from 'node:path';
 import os from 'node:os';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
-import crossSpawn from 'cross-spawn';
+import { spawnSync } from 'cross-spawn';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CLI_ENTRY = path.join(__dirname, '../src/index.js');
@@ -40,7 +40,7 @@ function run(args, cwd) {
   console.log(`\n$ node cli/src/index.js ${args.join(' ')}  (cwd: ${cwd})`);
   // Output is captured so callers can assert on it, and echoed so a CI log
   // still shows everything the CLI printed.
-  const result = crossSpawn.sync('node', [CLI_ENTRY, ...args], { cwd, env, encoding: 'utf-8' });
+  const result = spawnSync('node', [CLI_ENTRY, ...args], { cwd, env, encoding: 'utf-8' });
   if (result.error) throw result.error;
   process.stdout.write(result.stdout ?? '');
   process.stderr.write(result.stderr ?? '');
@@ -53,7 +53,7 @@ function run(args, cwd) {
 // Like run(), but the command must fail; returns its combined output.
 function runExpectingFailure(args, cwd) {
   console.log(`\n$ node cli/src/index.js ${args.join(' ')}  (cwd: ${cwd}, expected to fail)`);
-  const result = crossSpawn.sync('node', [CLI_ENTRY, ...args], { cwd, env, encoding: 'utf-8' });
+  const result = spawnSync('node', [CLI_ENTRY, ...args], { cwd, env, encoding: 'utf-8' });
   if (result.error) throw result.error;
   process.stdout.write(result.stdout ?? '');
   process.stderr.write(result.stderr ?? '');
