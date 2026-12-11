@@ -82,7 +82,7 @@ First compiled 2026-12-04 from four read-only scans, one per area. Coverage was 
 | E06 | `mergeMutationOptions` | Commutative, associative, idempotent; covers every input; implied options (`attributeFilter`→`attributes`, etc.) | DOM `MutationObserverInit`; union laws | example | |
 | E07 | observer registrations | One event per change at the shortest debounce; removing one never stops the others; records go to the nearest covering ancestor | DOM MutationObserver `subtree` | example | |
 | E08 | `useAIEvent`/`useAnyAIEvent` | Subscribe on mount, unsubscribe on unmount; the latest callback runs without resubscribing | React docs (effect cleanup) | none | |
-| E09 | `FormContext.tsx` `handleSubmit` | `onSubmit`/`form:submitted` receive exactly `safeParse(values).data` | Zod `safeParse`; owner ruling (AGENTS.md "`<Form>`'s `onSubmit`…") | example (one schema shape) | |
+| E09 | `FormContext.tsx` `handleSubmit` | `onSubmit`/`form:submitted` receive exactly `safeParse(values).data` | Zod `safeParse`; owner ruling (contributing/components.md "`<Form>`'s `onSubmit`…") | example (one schema shape) | |
 | E10 | `parseValues` | `onSubmit` fires iff `safeParse` succeeds; a path-less refine blocks submit; first issue per path wins | Zod `ZodError.issues`; ruling #897 | example; none for first-issue-wins | |
 | E11 | `resetForm` | Values, display and errors return to initial; touched {} and `isSubmitting` false | HTML `form.reset()`; owner ruling (Form contract) | law per control for value/display/error; example otherwise; model-based over type/blur/reset/submit sequences (`formModel.law.property.test.tsx`) | |
 | E12 | `registerField` | Never overwrites a defined value; untouched fields submit their typed empty value; `initialValues` win | Owner ruling (Form contract) | law per control | |
@@ -140,7 +140,7 @@ Date math (Calendar, DatePicker, TimeField) and NumberField/Slider clamping are 
 
 | ID | Object | Law | Source outside the code | Coverage | Backlog |
 |---|---|---|---|---|---|
-| X01 | `cli/src/lib/patches.js` `joinPatchPath` | No `\`, no leading `./`, no empty segments; idempotent | git diff headers; owner ruling (AGENTS.md "Distribution & path handling") | example | |
+| X01 | `cli/src/lib/patches.js` `joinPatchPath` | No `\`, no leading `./`, no empty segments; idempotent | git diff headers; owner ruling (contributing/distribution.md "Distribution & path handling") | example | |
 | X02 | `buildPatch` | Applying the patch to a gives b; reversing gives a; deletion and new-file cases | git unified diff / `git apply` | law (`cli/test/patchRoundTrip.law.test.js`: ~415 seeded pairs through real `git apply` / `-R`; pairs equal after line-ending normalization are excluded and checked to give null) | #1088 |
 | X03 | `normalize` | Idempotent; equal after normalizing means no patch | Idempotence; CRLF ruling | example | |
 | X04 | `fences.js` | extract(upsert(…)) returns what was written; upsert idempotent; bytes outside the fence untouched; ids and styles isolated | Owner ruling ("Managed fence blocks") | example | |

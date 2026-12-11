@@ -5,8 +5,8 @@ summary of *contributor* work on toolcrib itself — a new component, a bug
 fix, a theming change — including the friction points that feed directly
 back into the toolkit's own backlog.
 
-This is a contributor doc, not a consumer one — it lives at the repo root
-next to `AGENTS.md`/`cli/CONTRIBUTING.md`, not under `ai-docs/`. Everything
+This is a contributor doc, not a consumer one — it lives in `contributing/`
+next to the other contributor docs, not under `ai-docs/`. Everything
 under `ai-docs/` ships as-is into every consumer project via `toolcrib
 init` (`scripts/build-release.js`'s own comment: *"ai-docs/ ships as-is,
 whatever's actually there"*), and a prompt about posting to
@@ -38,8 +38,7 @@ already pushed) before posting, not after.
 add a short comment on the PR the summary's Outcome section names (`gh pr
 comment <N> --body "Session summary: <discussion URL>"`) — a one-line pointer,
 not a duplicate of the summary itself. The Discussion category stays the
-right place to *browse* recent work (see `AGENTS.md`'s own "check the last
-several posts" instruction); this just means someone who lands on the PR
+right place to *browse* recent work (see `contributing/lessons.md`, "Reading what is already recorded"); this just means someone who lands on the PR
 directly — the more likely entry point once it's merged and the branch is
 gone — has a breadcrumb back to the fuller writeup instead of no trail at
 all. For a summary whose Outcome spans several PRs (a multi-PR arc, e.g. a

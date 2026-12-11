@@ -45,7 +45,7 @@ jobs:
       - name: Build demo
         run: npm run build
 
-      # llms.txt/llms-full.txt (scripts/generate-docs.js, see AGENTS.md) are
+      # llms.txt/llms-full.txt (scripts/generate-docs.js, see contributing/generated-files.md) are
       # committed at the repo root for pre-adoption discovery by an agent
       # browsing/cloning the repo -- that's a different audience than the
       # llmstxt.org convention this step exists for: a crawler fetching

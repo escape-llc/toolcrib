@@ -27,8 +27,8 @@ name: Screen Reader
 # publish + GitHub Release, per release.yml) on a self-acknowledged
 # flakier signal risks blocking a legitimate release for the wrong reason.
 # Same non-gating-but-mandatory-to-read precedent this repo already applies
-# to Gemini's PR review (see AGENTS.md's own write-up of issue #176/#283) --
-# AGENTS.md's release checklist now explicitly names checking this run
+# to Gemini's PR review (see contributing/gemini-review.md, issue #176/#283) --
+# contributing/RELEASING.md's release checklist now explicitly names checking this run
 # before considering a release done, the human-in-the-loop half of that
 # same tradeoff.
 on:

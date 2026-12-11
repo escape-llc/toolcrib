@@ -182,7 +182,7 @@ The amount of structure in `toolcrib` is not a natural occurrence of AI; it is T
 
 The deployment model for Toolcrib is "Full Vendoring" meaning you copy all the source into your repo.  This is also how `shadcn` operates.  This gives the model complete access to how the toolkit works, and allows the model to alter the toolkit for your specific needs.
 
-> Refer to the USER_GUIDE.md file for detailed instructions!
+> Refer to the [cli/USER_GUIDE.md](cli/USER_GUIDE.md) file for detailed instructions!
 
 # Examples
 

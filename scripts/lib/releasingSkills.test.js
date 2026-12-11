@@ -8,7 +8,7 @@ import { describe, it, expect } from 'vitest';
 // process.cwd() like buildGraph.test.js; `vitest run` runs from the repo root.
 const root = process.cwd();
 const skillsDir = path.resolve(root, '.claude', 'skills');
-const releasing = fs.readFileSync(path.resolve(root, 'RELEASING.md'), 'utf-8');
+const releasing = fs.readFileSync(path.resolve(root, 'contributing', 'RELEASING.md'), 'utf-8');
 
 const reviewSkills = fs
   .readdirSync(skillsDir, { withFileTypes: true })

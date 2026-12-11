@@ -94,8 +94,8 @@ function makeRepo(overrides = {}, { tracked } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'designrefs-'));
   tmpDirs.push(root);
   const content = {
-    'LAWS.md': LAWS,
-    'KITS.md': KITS,
+    'contributing/LAWS.md': LAWS,
+    'contributing/KITS.md': KITS,
     'AGENTS.md': AGENTS,
     'ai-docs/component-manifest.json': JSON.stringify(MANIFEST),
     'src/theme/scale.ts': SCALE_TS,
@@ -199,7 +199,7 @@ describe('file:', () => {
   });
   it('fails on a file that exists on disk but is not in the tracked set', () => {
     const { root, files } = makeRepo({
-      'KITS.md': null, // KITS refs would add their own errors once scale.ts is untracked
+      'contributing/KITS.md': null, // KITS refs would add their own errors once scale.ts is untracked
       'design/DD-0001-theme-engine.md': validDoc('`file:src/theme/scale.ts`'),
     });
     const tracked = files.filter((f) => f !== 'src/theme/scale.ts');
@@ -537,7 +537,7 @@ describe('document numbering', () => {
   });
   it('rejects numbering that does not start at 1', () => {
     const errs = run({
-      'KITS.md': null, // KITS refs to dd:1 would add their own errors
+      'contributing/KITS.md': null, // KITS refs to dd:1 would add their own errors
       'design/DD-0001-theme-engine.md': null,
       'design/DD-0002-second.md': validDoc().replace('DD-0001', 'DD-0002'),
     });
@@ -639,54 +639,54 @@ describe('private plans folder', () => {
   });
   it('flags it in KITS.md', () => {
     const kits = KITS + '| leaky | x | y | ' + PRIVATE + 'foo.md | `dd:1` |\n';
-    const errs = run({ 'KITS.md': kits });
+    const errs = run({ 'contributing/KITS.md': kits });
     expect(errs.filter((e) => e.rule === 'private-ref')).toHaveLength(1);
-    expect(errs.find((e) => e.rule === 'private-ref').file).toBe('KITS.md');
+    expect(errs.find((e) => e.rule === 'private-ref').file).toBe('contributing/KITS.md');
   });
 });
 
 // ---------- E: KITS.md ----------
 
-describe('KITS.md', () => {
+describe('contributing/KITS.md', () => {
   it('flags a duplicate slug', () => {
     const kits = KITS + '| frozen-oracle | again | x | `file:src/theme/scale.ts#helper` | `dd:1` |\n';
-    const errs = run({ 'KITS.md': kits });
+    const errs = run({ 'contributing/KITS.md': kits });
     expect(rules(errs)).toEqual(['kit-duplicate']);
-    expect(errs[0].file).toBe('KITS.md');
+    expect(errs[0].file).toBe('contributing/KITS.md');
   });
   it('reports the duplicate on its second occurrence line', () => {
     const lines = KITS.split('\n');
     const dupLine = lines.length; // appended after the trailing blank: becomes line lines.length
     const kits = KITS.replace(/\n$/, '\n') + '| old-kit | again | x | `dd:1` | `dd:1` |\n';
-    const errs = run({ 'KITS.md': kits });
+    const errs = run({ 'contributing/KITS.md': kits });
     expect(rules(errs)).toEqual(['kit-duplicate']);
     expect(errs[0].line).toBe(dupLine);
   });
   it('checks its own file: references', () => {
     const kits = KITS + '| ghost | x | y | `file:src/theme/missing.ts#thing` | `dd:1` |\n';
-    const errs = run({ 'KITS.md': kits });
+    const errs = run({ 'contributing/KITS.md': kits });
     expect(rules(errs)).toEqual(['unresolved-ref']);
-    expect(errs[0].file).toBe('KITS.md');
+    expect(errs[0].file).toBe('contributing/KITS.md');
   });
   it('checks its own file:path#symbol references', () => {
     const kits = KITS + '| ghost | x | y | `file:src/theme/scale.ts#absent` | `dd:1` |\n';
-    expect(rules(run({ 'KITS.md': kits }))).toEqual(['unresolved-ref']);
+    expect(rules(run({ 'contributing/KITS.md': kits }))).toEqual(['unresolved-ref']);
   });
   it('checks its own dd: references', () => {
     const kits = KITS + '| ghost | x | y | `file:src/theme/scale.ts#helper` | `dd:9` |\n';
-    const errs = run({ 'KITS.md': kits });
+    const errs = run({ 'contributing/KITS.md': kits });
     expect(rules(errs)).toEqual(['unresolved-ref']);
-    expect(errs[0].file).toBe('KITS.md');
+    expect(errs[0].file).toBe('contributing/KITS.md');
   });
   it('reports a bad reference at its own line', () => {
     const kits = KITS + '| ghost | x | y | `file:src/theme/scale.ts#helper` | `dd:9` |\n';
-    const errs = run({ 'KITS.md': kits });
+    const errs = run({ 'contributing/KITS.md': kits });
     const expectedLine = kits.split('\n').findIndex((l) => l.startsWith('| ghost')) + 1;
     expect(errs[0].line).toBe(expectedLine);
   });
   it('an unknown scheme in KITS.md is reported', () => {
     const kits = KITS + '| ghost | x | y | `zzz:1` | `dd:1` |\n';
-    expect(rules(run({ 'KITS.md': kits }))).toEqual(['unknown-scheme']);
+    expect(rules(run({ 'contributing/KITS.md': kits }))).toEqual(['unknown-scheme']);
   });
 });
 

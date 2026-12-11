@@ -1,6 +1,6 @@
 # Test-first by independent authors (standing policy)
 
-Set by the maintainer on 2026-12-04 (issue #1073). It governs every change that adds or changes tests in this repo. `AGENTS.md`'s "Testing" section works inside it: "write tests for anything you add" means tests written this way. `AGENTS.md` carries a short summary and requires reading this file in full before starting such a change.
+Set by the maintainer on 2026-12-04 (issue #1073). It governs every change that adds or changes tests in this repo. `contributing/testing.md`'s "Testing" section works inside it: "write tests for anything you add" means tests written this way. `AGENTS.md` and `contributing/testing.md` carry a short summary and require reading this file in full before starting such a change.
 
 Goal: no self-affirming tests. A test proves something only if its expected answer comes from outside the code it tests, and it was written by someone who did not write (and does not see) that code.
 

@@ -1,4 +1,4 @@
-// Checks design/ docs and KITS.md: reference schemes, section and document
+// Checks design/ docs and contributing/KITS.md: reference schemes, section and document
 // numbering, temporal wording, dates (issue #1258). The logic lives in
 // scripts/lib/designRefs.js.
 //

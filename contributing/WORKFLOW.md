@@ -1,6 +1,6 @@
 # Toolcrib — Contributor Workflow
 
-How a real change to this repo actually gets from "idea" to "merged," for whoever (human or AI) is doing the work. This is process, not component conventions — see `AGENTS.md` for those. Standing default, confirmed by the maintainer: every real change goes through this sequence, not a direct commit to `main`.
+How a real change to this repo actually gets from "idea" to "merged," for whoever (human or AI) is doing the work. This is process, not component conventions — see `AGENTS.md` and `contributing/` for those. Standing default, confirmed by the maintainer: every real change goes through this sequence, not a direct commit to `main`.
 
 ## Expected tools
 
@@ -9,7 +9,7 @@ Every step below assumes these are already installed and working — added after
 - **Verify `gh` (GitHub CLI) is authenticated before starting: `gh auth status`; run `gh auth login` first if it fails.** Used constantly throughout this whole sequence — issue/PR creation and labeling, checking CI status, reading review comments, merging. Nothing in this workflow works without it, and there's no alternate path through the plain GitHub web UI documented anywhere in this repo's process.
 - **`git`, `node`, `npm`, and `npx` are assumed present and working, same as `gh`** — not called out per-step below. CI pins Node 24 (`.github/workflows/ci.yml`'s `node-version`; `cli/` and `mcp/` declare `^24.15.0 || >=26.0.0`); match that locally to avoid a version mismatch surfacing only in a GitHub Actions run rather than on your own machine. `cli/` and `mcp/` each have their own independent `package.json`/`node_modules` — a root `npm install` doesn't populate either; see `AGENTS.md`'s own notes on why they're deliberately isolated.
 
-Situational, not needed for most changes — see the section named for each: `AGENTS.md`'s "Dev machine is Windows" (PowerShell over Bash on this repo's primary dev machine) and its CRLF/line-ending notes (a `python3` one-liner is fine for read-only inspection, never for writing a file — see that section for why).
+Situational, not needed for most changes — see the section named for each: `contributing/windows.md`'s "Dev machine is Windows" (PowerShell over Bash on this repo's primary dev machine) and its CRLF/line-ending notes (a `python3` one-liner is fine for read-only inspection, never for writing a file — see that section for why).
 
 ## The sequence
 
@@ -22,7 +22,7 @@ Situational, not needed for most changes — see the section named for each: `AG
 7. **Squash-merge, delete the branch** (`gh pr merge <N> --squash --delete-branch`).
 8. **Close the issue** if the merge didn't already auto-close it via `Closes #N`.
 9. **Sync local `main`** (`git checkout main && git pull --ff-only`) and drop the now-merged local branch ref.
-10. **Post a session summary to GitHub Discussions**, per `SESSION_SUMMARIES.md`'s own template and cadence — one per commit-worthy checkpoint, not one per session.
+10. **Post a session summary to GitHub Discussions**, per `contributing/SESSION_SUMMARIES.md`'s own template and cadence — one per commit-worthy checkpoint, not one per session.
 
 Not every one-line typo fix needs the full ceremony — but a real change (new behavior, a real bug fix, a config/infra change) does, by default. When in doubt, run the sequence; the cost of an extra issue/PR is low, the cost of an undocumented direct-to-`main` change is a future session with no idea why something is the way it is.
 
@@ -46,7 +46,7 @@ The concrete fix: at the start of each issue's own work, write a literal checkli
 - [ ] Session summary posted to Discussions, back-link comment left on the PR
 ```
 
-This doesn't replace the numbered sequence above (or `SESSION_SUMMARIES.md`'s own template for the last step) — it's a tracking aid layered on top, for the specific failure mode of a long session's own momentum carrying a step past without it, not a new source of truth about what the steps actually are.
+This doesn't replace the numbered sequence above (or `contributing/SESSION_SUMMARIES.md`'s own template for the last step) — it's a tracking aid layered on top, for the specific failure mode of a long session's own momentum carrying a step past without it, not a new source of truth about what the steps actually are.
 
 ## Handling a Consumer Patches discussion
 
@@ -75,7 +75,7 @@ shipped_in: 0.17.0       # once released
 
 ## Operational Log & Run-Time Guidance
 
-Lessons this sequence has actually hit, one entry each: what happened, the fix applied, and the rule to keep. A new lesson goes here in the same shape, folded into an existing entry when it shares that entry's root cause (see `AGENTS.md`'s "Generalizing lessons"). An entry is dated only when the date is known.
+Lessons this sequence has actually hit, one entry each: what happened, the fix applied, and the rule to keep. A new lesson goes here in the same shape, folded into an existing entry when it shares that entry's root cause (see `contributing/lessons.md`, "Generalizing lessons in this file"). An entry is dated only when the date is known.
 
 - **[2026-09-09 - Step 7 (any repo-settings change) - blocked, then allowed]:** Issues #166 and #173 had a `gh api` branch-protection update and a `gh pr merge --auto` both denied by the harness's auto-mode classifier, and this file recorded that as an unconditional block. A later session then ran a direct `gh api --method PUT .../branches/main/protection` call successfully, adding a required-pull-request setting, after the maintainer explicitly said "apply if you are able" in response to a specific, already-diagnosed proposal.
   - *Fix applied:* Corrected the "confirmed for real, always blocked" framing. The real gate appears to be explicit authorization for that specific action at that specific moment, not a mechanism that refuses the call regardless of instruction.

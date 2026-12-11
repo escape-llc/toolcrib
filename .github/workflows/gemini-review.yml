@@ -63,7 +63,7 @@ name: Gemini Review
 # (`synchronize`) doesn't repeat a finding a human/AI already resolved --
 # real observed behavior from this exact PR, not hypothetical: an earlier
 # run's false-positive claim got repeated verbatim on a later push with no
-# memory of the refutation. See AGENTS.md's Gemini-breadcrumbs paragraph
+# memory of the refutation. See contributing/gemini-review.md
 # for the other half of this loop: whoever evaluates a finding should
 # reply on the PR thread with the resolution, not just act on it silently,
 # or the next automated run still has nothing to read.
@@ -78,8 +78,8 @@ name: Gemini Review
 # a semver contract, so "this breaks an existing caller" isn't a defect
 # the way it would be for a published package; it's ordinary evolution the
 # consumer's own AI agent is expected to read and adapt to, the same as
-# any other hand-applied patch. See AGENTS.md's own note on this for the
-# fuller reasoning.
+# any other hand-applied patch. See contributing/components.md,
+# "Backward compatibility", for the fuller reasoning.
 
 on:
   pull_request:
@@ -271,7 +271,7 @@ jobs:
       # for cost. Every value comes from env, never `${{ }}` interpolation
       # into the script -- the same injection discipline as $REVIEW above.
       # Resolutions to findings are tagged separately by whoever evaluates
-      # them (AGENTS.md: `review-resolution`), so accuracy per model can be
+      # them (contributing/gemini-review.md: `review-resolution`), so accuracy per model can be
       # computed by joining the two on run_id.
       - name: Write the comment body to a file
         if: steps.gemini_review.outcome == 'success'

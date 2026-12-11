@@ -72,7 +72,7 @@ jobs:
 
       # scripts/audit-segment.js imports scripts/lib/extract.js, which
       # needs the classic TypeScript Compiler API pinned in scripts/'s own
-      # isolated node_modules -- see root AGENTS.md's TypeScript section
+      # isolated node_modules -- see contributing/typescript-lint.md, "TypeScript"
       # and extract.js's own preflight check for why root's node_modules
       # alone isn't enough (root runs TS 7.x, whose package export dropped
       # that API entirely). Nothing in this workflow needs root's own
@@ -147,11 +147,11 @@ jobs:
           prompt: |-
             You are doing a deep, proactive code-quality audit of one segment of "toolcrib", a React component library vendored (not npm-installed) into consumer projects for AI-driven UI code generation. This is not a pull-request diff review -- it is a read-through of source that already merged and has had no dedicated review pass since.
             This week's segment is "${{ steps.segment.outputs.title }}" (${{ steps.segment.outputs.fileCount }} files). Its full, real, current source is bundled in the file ${{ github.workspace }}/.gemini-audit-bundle.txt -- read it with your read_file tool first; that is the only tool available to you. Each file's content is preceded by a "--- <repo-relative path> ---" header line so you can cite exact file paths in your findings.
-            Also read ${{ github.workspace }}/AGENTS.md -- this repo's own contributor guide. Its "Core rules" section catalogs real, previously-found defect patterns specific to this codebase (a trailing `{...props}` spread silently overriding a computed value; a bare `process.env` reference instead of the `isDevBuild()` helper; a component wrapping a third-party accessibility primitive while omitting a spec-recommended ARIA attribute; a flex child inside a scrollable container missing `flex-shrink: 0`; and others). Check this week's segment specifically against every pattern documented there, not just for defects in the abstract -- a documented anti-pattern only helps once something actually looks for it by name, which is the whole reason this scheduled audit exists.
+            Also read ${{ github.workspace }}/AGENTS.md (this repo's own contributor index, with its non-negotiables) and the topic files it points to that hold the rules: ${{ github.workspace }}/contributing/theme.md, ${{ github.workspace }}/contributing/components.md, ${{ github.workspace }}/contributing/testing.md and ${{ github.workspace }}/contributing/distribution.md. Together they catalog real, previously-found defect patterns specific to this codebase (a trailing `{...props}` spread silently overriding a computed value; a bare `process.env` reference instead of the `isDevBuild()` helper; a component wrapping a third-party accessibility primitive while omitting a spec-recommended ARIA attribute; a flex child inside a scrollable container missing `flex-shrink: 0`; and others). Check this week's segment specifically against every pattern documented there, not just for defects in the abstract -- a documented anti-pattern only helps once something actually looks for it by name, which is the whole reason this scheduled audit exists.
             A code shape matching a documented pattern is not a finding by itself: each rule names a mechanism, so confirm that mechanism actually operates in this code before reporting it, and in the finding say concretely what goes wrong. For example, the explicit-`undefined` rule only matters where the library part sets its own value for that prop for the `undefined` to erase; `flex-shrink: 0` only matters where the item's minimum size can resolve to 0 (non-visible `overflow`, an explicit `min-height: 0`); a trailing `{...props}` spread only matters if the consumer can pass the same prop name. Likewise, do not claim a third-party API is missing or unsupported unless the bundled source itself shows that; you cannot see the library's types. If you can't confirm the mechanism from the bundled source, leave the finding out.
-            Do not narrate an intent to run a command, search the repo, or check any other file; you cannot, and it isn't needed beyond the two files named above.
-            Point out only real, specific defects: correctness bugs, accessibility regressions, security issues, or a clear, concrete violation of an established convention visible in the bundled source (including a Core Rules pattern above). Do not comment on style preferences, do not restate what the code obviously does, and do not invent a finding to have something to say.
-            Do not flag backward-compatibility or breaking-change concerns for a consumer project already using toolcrib's vendored source -- toolcrib is vendored via reviewed patches (`toolcrib merge`), never an npm dependency with a semver contract, and a change that would be a breaking change for a published package is routine, intended evolution here, not a defect. AGENTS.md's own section on this explains why in full if you need it.
+            Do not narrate an intent to run a command, search the repo, or check any other file; you cannot, and it isn't needed beyond the files named above.
+            Point out only real, specific defects: correctness bugs, accessibility regressions, security issues, or a clear, concrete violation of an established convention visible in the bundled source (including a documented pattern above). Do not comment on style preferences, do not restate what the code obviously does, and do not invent a finding to have something to say.
+            Do not flag backward-compatibility or breaking-change concerns for a consumer project already using toolcrib's vendored source -- toolcrib is vendored via reviewed patches (`toolcrib merge`), never an npm dependency with a semver contract, and a change that would be a breaking change for a published package is routine, intended evolution here, not a defect. contributing/components.md's "Backward compatibility" section explains why in full if you need it.
             If you find nothing worth flagging after checking thoroughly, output exactly the single line "NO_FINDINGS" and nothing else.
             Otherwise, output ONLY the findings themselves -- no preamble, no "I will now...", no summary of what you read. For each finding: the file path (from its bundle header), a one-line description of the concrete defect, and why it's a real problem (not a style opinion). Keep the whole response under 800 words, plain text with simple "- " bullet points (no markdown headers).
 
@@ -163,7 +163,7 @@ jobs:
         # which is the expected/common case after the first run, so that
         # failure is swallowed rather than treated as a workflow error.
         run: |
-          gh label create gemini-audit --color "8B5CF6" --description "Filed by the scheduled Gemini codebase audit (see AGENTS.md / issue #407)." 2>/dev/null || true
+          gh label create gemini-audit --color "8B5CF6" --description "Filed by the scheduled Gemini codebase audit (see contributing/gemini-review.md / issue #407)." 2>/dev/null || true
 
       - name: File an issue if the audit found something real
         if: steps.gemini_audit.outcome == 'success' && !startsWith(steps.gemini_audit.outputs.summary, 'NO_FINDINGS')
@@ -174,7 +174,7 @@ jobs:
           {
             echo "Filed automatically by \`.github/workflows/gemini-audit.yml\` (see issue #407) -- this week's segment: **${{ steps.segment.outputs.title }}** (\`${{ steps.segment.outputs.id }}\`, ${{ steps.segment.outputs.fileCount }} files)."
             echo ""
-            echo "Normal issue -> branch -> PR triage from here: verify each finding against current source before acting on it (the same discipline AGENTS.md's own Gemini-review section already asks for reactive review comments), and reply/close per finding rather than treating this issue as one atomic unit if only some findings are real."
+            echo "Normal issue -> branch -> PR triage from here: verify each finding against current source before acting on it (the same discipline contributing/gemini-review.md already asks for reactive review comments), and reply/close per finding rather than treating this issue as one atomic unit if only some findings are real."
             echo ""
             echo '## Findings'
             echo ""
