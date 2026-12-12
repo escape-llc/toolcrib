@@ -461,14 +461,16 @@ describe('T79: a Card takes its position and passes it to nothing inside', () =>
     expect(failures.length, failures.slice(0, 12).join('\n')).toBe(0);
   });
 
-  const SHAPED: [string, ReactElement][] = [
-    ['Card', <Card data-testid="card">x</Card>],
-    ['Card layout=auto', <Card data-testid="card" layout="auto">x</Card>],
-    ['CardSimple', <CardSimple data-testid="card" title="t">x</CardSimple>],
+  // Which positions apply to a Card (#1303, step 2 ruling 1): UIGroup corners apply to any Card; Splitter corners
+  // only with layout="auto" (or squareCorners="auto").
+  const SHAPED: [string, ReactElement, boolean][] = [
+    ['Card', <Card data-testid="card">x</Card>, false],
+    ['Card layout=auto', <Card data-testid="card" layout="auto">x</Card>, true],
+    ['CardSimple', <CardSimple data-testid="card" title="t">x</CardSimple>, false],
   ];
 
-  it.each(SHAPED)('%s takes the corners of its own position', (_name, card) => {
-    const failures = DOMAINS.flatMap((d) => {
+  it.each(SHAPED)('%s takes the corners of the positions that apply to it', (_name, card, takesSplitter) => {
+    const failures = DOMAINS.map((d) => (d.name.startsWith('Splitter') && !takesSplitter ? { ...d, squares: [] } : d)).flatMap((d) => {
       render(d.wrap(card));
       const el = screen.getByTestId('card');
       const got = squared(el);
