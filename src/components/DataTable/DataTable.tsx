@@ -964,7 +964,12 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
   const themeTableState = useThemeSliceContext()?.sliceStates?.table as Partial<TableSliceState> | undefined;
   const striped = overrides?.striped ?? themeTableState?.striped ?? DataTableThemeSlice.defaultState.striped;
   const stripeAttrs = striped ? tonedAttrs : {};
-  const stripeFill = `var(--ai-table-stripe-bg, ${toneLevel === null ? 'var(--ai-color-surface-container, #f9fafb)' : tonedFill})`;
+  // At a level the stripe fill is the toned level directly (no --ai-table-stripe-bg read, so a region's level always
+  // wins over an inherited consumer value); striped off at a level paints nothing. With no level the stripe variable
+  // still applies, falling back to the container token.
+  const stripeFill = toneLevel === null
+    ? 'var(--ai-table-stripe-bg, var(--ai-color-surface-container, #f9fafb))'
+    : striped ? tonedFill : 'transparent';
   // The column menu is a portaled overlay: level 2 in surface mode, whatever the table's own level.
   const columnMenuSurface = useSurfaceOverlay();
   // Row-level borders below are set directly in JS (not through
