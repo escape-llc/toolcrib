@@ -121,7 +121,8 @@ issue: 1275
 step: "0b-audit"        # "0", "0b-reader", "0b-misreader", "0b-audit", "1" ... "5b", "6", "7", "8"
 role: source-auditor    # arbiter | test-author | implementer | misreader | reader | source-auditor | third-agent
 model: claude-sonnet-5-5
-tokens: 134871          # from the agent's usage report; on arbiter steps see the second bullet belowtool_uses: 40
+tokens: 134871          # from the agent's usage report; on arbiter steps see the second bullet below
+tool_uses: 40
 duration_ms: 417803
 process: "1b3c057"      # short SHA of main when the step ran: the process version
 condition: baseline     # experiment arm; baseline unless an experiment says otherwise
