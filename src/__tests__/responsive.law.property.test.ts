@@ -37,6 +37,7 @@ import { getPaddingVariables, type PaddingMode } from '../theme/padding';
 import { getMarginVariables, type MarginMode } from '../theme/margin';
 import { getRadiusVariables, type CornerRadiusMode } from '../theme/radius';
 import { ThemeProvider, TOOLCRIB_RESPONSIVE_STYLE_ID } from '../theme/themeContext';
+import { rootDeclarations } from './testUtils/documentStyles';
 
 fc.configureGlobal({ seed: 20261204 });
 
@@ -62,7 +63,7 @@ function parseDecls(body: string): Array<[string, string]> {
   return out;
 }
 
-/** Parses `:root {}` and `@media (min-width: Npx) { :root {} }` blocks, in source order. */
+/** Parses `:where(:root) {}` and `@media (min-width: Npx) { :where(:root) {} }` blocks, in source order. */
 function parseCSS(css: string): Block[] {
   const blocks: Block[] = [];
   let i = 0;
@@ -70,7 +71,7 @@ function parseCSS(css: string): Block[] {
     const open = css.indexOf('{', i);
     if (open < 0) break;
     const header = css.slice(i, open).trim();
-    if (header === ':root') {
+    if (header === ':where(:root)') {
       const close = css.indexOf('}', open);
       blocks.push({ minWidth: null, decls: parseDecls(css.slice(open + 1, close)) });
       i = close + 1;
@@ -79,7 +80,7 @@ function parseCSS(css: string): Block[] {
       if (!m) throw new Error(`unexpected CSS header: ${JSON.stringify(header)}`);
       const innerOpen = css.indexOf('{', open + 1);
       const innerHeader = css.slice(open + 1, innerOpen).trim();
-      if (innerHeader !== ':root') throw new Error(`unexpected inner header: ${innerHeader}`);
+      if (innerHeader !== ':where(:root)') throw new Error(`unexpected inner header: ${innerHeader}`);
       const innerClose = css.indexOf('}', innerOpen);
       const outerClose = css.indexOf('}', innerClose + 1);
       blocks.push({ minWidth: Number(m[1]), decls: parseDecls(css.slice(innerOpen + 1, innerClose)) });
@@ -215,14 +216,13 @@ describe('T34: responsive tiers take effect exactly at their breakpoints', () =>
   });
 });
 
-describe('T34: provider path (inline style must never shadow a responsive @media rule)', () => {
+describe('T34: provider path (the base root rule must never shadow a responsive @media rule)', () => {
   const clear = () => {
-    document.getElementById(TOOLCRIB_RESPONSIVE_STYLE_ID)?.remove();
     document.documentElement.removeAttribute('style');
   };
   afterEach(clear);
 
-  it('responsive keys are absent from the root inline style while the stylesheet carries the tier rules', () => {
+  it('responsive keys are absent from the root sheet and inline style while the responsive sheet carries the tier rules', () => {
     clear();
     const paddingMode = { base: 'xs', md: 'md', xl: 'xl' } as const;
     const marginMode = { base: 'xl', lg: 'xs' } as const;
@@ -241,7 +241,9 @@ describe('T34: provider path (inline style must never shadow a responsive @media
 
     const keys = getResponsiveVariableKeys(input);
     expect(keys.size).toBeGreaterThan(0);
+    const root = rootDeclarations();
     for (const key of keys) {
+      expect(root, `root sheet ${key}`).not.toHaveProperty(key);
       expect(document.documentElement.style.getPropertyValue(key), `inline ${key}`).toBe('');
     }
 

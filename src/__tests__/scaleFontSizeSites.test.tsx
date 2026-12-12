@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { render, renderHook, screen, act } from '@testing-library/react';
 import { ThemeProvider, useTheme } from '../theme/themeContext';
+import { rootVar } from './testUtils/documentStyles';
 import { FONT_RATIOS, SIZE5_STEPS, fontSizeVariables, fontDegrees } from '../theme/scale';
 import { Text } from '../components/Text/Text';
 import { Kbd } from '../components/Kbd/Kbd';
@@ -22,7 +23,6 @@ import { getTooltipVariables, defaultTooltipState } from '../components/Tooltip/
 const SRC = path.resolve(__dirname, '..');
 const read = (rel: string) => fs.readFileSync(path.join(SRC, rel), 'utf8');
 const NAME = (s: string) => `--ai-font-size-${s}`;
-const rootVar = (name: string) => document.documentElement.style.getPropertyValue(name);
 
 afterEach(() => {
   document.documentElement.removeAttribute('style');

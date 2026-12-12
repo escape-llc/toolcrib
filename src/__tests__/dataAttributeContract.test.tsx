@@ -319,7 +319,8 @@ describe('data-* pass-through contract', () => {
     const c = CASES[name]();
     const view = render(c.ui);
     await c.before?.();
-    const target = c.target ? c.target() : view.container.firstElementChild;
+    // ThemeProvider renders its style elements before its children (#1303).
+    const target = c.target ? c.target() : view.container.querySelector(':scope > :not(style)');
     expect(target, `${name}: target element not found`).toBeTruthy();
     expect(target).toHaveAttribute('data-ai-probe', 'x');
     expect(target).toHaveAttribute('data-testid', 'consumer-id');

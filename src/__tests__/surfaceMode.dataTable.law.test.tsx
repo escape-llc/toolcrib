@@ -46,6 +46,7 @@ import {
   bgDecls, tableSection,
 } from './testUtils/tableFills';
 import './testUtils/surfaceCases';
+import { rootVar } from './testUtils/documentStyles';
 
 afterEach(() => {
   cleanup();
@@ -299,11 +300,11 @@ describe('stripes: striped false, the consumer variable and the slice', () => {
 
   it('client slice emission: a surface-mode ThemeProvider writes no --ai-table-stripe-bg; border mode writes the container tone as before', () => {
     render(<ThemeProvider initialParameters={{ separation: 'surface' } as never}><div /></ThemeProvider>);
-    expect(document.documentElement.style.getPropertyValue('--ai-table-stripe-bg')).toBe('');
+    expect(rootVar('--ai-table-stripe-bg')).toBe('');
     cleanup();
     document.documentElement.removeAttribute('style');
     render(<ThemeProvider initialParameters={{ separation: 'border' } as never}><div /></ThemeProvider>);
-    expect(document.documentElement.style.getPropertyValue('--ai-table-stripe-bg')).toBe('var(--ai-color-surface-container, #f9fafb)');
+    expect(rootVar('--ai-table-stripe-bg')).toBe('var(--ai-color-surface-container, #f9fafb)');
   });
 
   it('server slice emission mirrors the client: no --ai-table-stripe-bg in surface mode, unchanged in border mode', () => {
@@ -317,7 +318,7 @@ describe('stripes: striped false, the consumer variable and the slice', () => {
 
   it('striped false in the theme slice state still emits transparent in surface mode (client and server), so stripes stay off', () => {
     render(<ThemeProvider initialParameters={{ separation: 'surface' } as never} initialSliceStates={{ table: { striped: false } }}><div /></ThemeProvider>);
-    expect(document.documentElement.style.getPropertyValue('--ai-table-stripe-bg')).toBe('transparent');
+    expect(rootVar('--ai-table-stripe-bg')).toBe('transparent');
     cleanup();
     expect(computeServerThemeCSS({ separation: 'surface' } as never, { table: { striped: false } }).rootVariablesCSS).toMatch(/--ai-table-stripe-bg: transparent;/);
   });
@@ -392,6 +393,6 @@ describe('T65 border mode (M4): byte-identical to main 6d31642 in every way of b
 
   it('a ThemeProvider in border mode still writes the container-tone stripe variable at :root', () => {
     render(<ThemeProvider><div /></ThemeProvider>);
-    expect(document.documentElement.style.getPropertyValue('--ai-table-stripe-bg')).toBe('var(--ai-color-surface-container, #f9fafb)');
+    expect(rootVar('--ai-table-stripe-bg')).toBe('var(--ai-color-surface-container, #f9fafb)');
   });
 });

@@ -169,8 +169,9 @@ describe('focus ring: width and offset are the thickness md calc, with no variab
     expect(css).toMatch(/@property --ai-scale-md \{[^}]*initial-value: 1;/);
     expect(css).toMatch(/@property --ai-unit-thickness \{[^}]*initial-value: 0\.125rem;/);
   });
-  it('Combobox.tsx writes the ring from the same expression and no provider-only ring variable', () => {
-    const src = read('components/Form/Combobox.tsx');
+  it('Combobox writes the ring from the same expression and no provider-only ring variable', () => {
+    // The chip-remove ring box is a first-paint rule, so it sits beside the component (#1303).
+    const src = read('components/Form/Combobox.tsx') + read('components/Form/comboboxFirstPaint.ts');
     expect(src).not.toMatch(/--ai-focus-ring-(width|offset)/);
     expect(src).toMatch(/outline:[^\n]*resolveSize\('thickness', 'md'\)[^\n]*solid transparent/);
     expect(src).toMatch(/outline-offset:[^\n]*resolveSize\('thickness', 'md'\)/);

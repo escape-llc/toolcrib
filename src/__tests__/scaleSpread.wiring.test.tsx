@@ -21,10 +21,10 @@ import { defaultParameters } from '../theme/defaultParameters';
 import { captureThemeSnapshot, applyThemeSnapshot, isThemeSnapshotLike, describeThemeSnapshotError } from '../theme/themePersistence';
 import { readThemeSnapshotFromFile } from '../theme/themeFileTransfer';
 import { STEP_KITS, SIZE5_STEPS, scaleVariables, normalizeStepFactors } from '../theme/scale';
+import { rootVar } from './testUtils/documentStyles';
 
 const four = (n: Record<string, number>) => ({ xs: n.xs, sm: n.sm, lg: n.lg, xl: n.xl });
 const STEP_VARS = SIZE5_STEPS.map((s) => `--ai-scale-${s}`);
-const rootVar = (name: string, doc: Document = document) => doc.documentElement.style.getPropertyValue(name);
 const rootSteps = () => STEP_VARS.map((n) => rootVar(n));
 const kitSteps = (kit: Record<string, number>) => ['xs', 'sm', 'md', 'lg', 'xl'].map((s) => String(s === 'md' ? 1 : kit[s]));
 const parseRootVars = (css: string) => {
@@ -69,7 +69,8 @@ describe('ThemeProvider writes the kit to :root', () => {
     const other = document.implementation.createHTMLDocument('other');
     render(<ThemeProvider targetDocument={other} initialParameters={{ stepFactors: STEP_KITS.max }}><div>x</div></ThemeProvider>);
     expect(STEP_VARS.map((n) => rootVar(n, other))).toEqual(kitSteps(STEP_KITS.max));
-    expect(rootVar('--ai-scale-xl')).toBe('');
+    expect(document.querySelectorAll('style')).toHaveLength(0);
+    expect(document.documentElement.style.getPropertyValue('--ai-scale-xl')).toBe('');
   });
 });
 

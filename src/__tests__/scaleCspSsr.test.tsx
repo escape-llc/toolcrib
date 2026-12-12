@@ -3,9 +3,10 @@
  * Oracles: HTML Standard (a nonce is carried by the element's `nonce` IDL
  * property; `<style>` is raw text ended by the first `</style`), CSS Syntax L3
  * (`;` ends a declaration, `}` a block), React's documented hydration contract
- * (no recoverable error for matching markup), and the arbiter rulings on #1204
- * (server output has the variables in rootVariablesCSS and NO scaleCSS field;
- * the @property rules are client-injected under `toolcrib-scale`).
+ * (no recoverable error for matching markup), the arbiter rulings on #1204
+ * (server output has the variables in rootVariablesCSS and NO scaleCSS field),
+ * and the #1303 contract (the provider renders every sheet, the @property one
+ * under `toolcrib-scale` included, so it is in server HTML).
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, act } from '@testing-library/react';
@@ -13,12 +14,12 @@ import { renderToString } from 'react-dom/server';
 import { hydrateRoot } from 'react-dom/client';
 import { ThemeProvider, TOOLCRIB_SCALE_STYLE_ID } from '../theme/themeContext';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
-import { scaleVariables } from '../theme/scale';
+import { scaleVariables, scaleInitialValuesCSS } from '../theme/scale';
+import { rootVar, parseHTML, requireSheet } from './testUtils/documentStyles';
 
 const STYLE_ID = 'toolcrib-scale';
 
 function resetDocument() {
-  document.getElementById(STYLE_ID)?.remove();
   document.documentElement.removeAttribute('style');
 }
 
@@ -47,11 +48,13 @@ describe('scale style tag under CSP (jsdom)', () => {
     expect(el.nonce || '').toBe('');
   });
 
+  // Two providers on one document is unsupported (#1303 contract C2): each
+  // renders its own sheets, so the count is per provider.
   it('rendering twice does not create a second tag', () => {
     resetDocument();
     const a = render(<ThemeProvider nonce="n-1204"><div>a</div></ThemeProvider>);
-    render(<ThemeProvider nonce="n-1204"><div>b</div></ThemeProvider>);
-    a.rerender(<ThemeProvider nonce="n-1204"><div>c</div></ThemeProvider>);
+    a.rerender(<ThemeProvider nonce="n-1204"><div>b</div></ThemeProvider>);
+    a.rerender(<ThemeProvider nonce="n-1204" initialParameters={{ scale: 2 }}><div>c</div></ThemeProvider>);
     expect(document.querySelectorAll(`#${STYLE_ID}`)).toHaveLength(1);
   });
 
@@ -59,7 +62,7 @@ describe('scale style tag under CSP (jsdom)', () => {
     resetDocument();
     const { container } = render(<ThemeProvider nonce="n-1204" initialParameters={{ scale: 1.5 }}><div>x</div></ThemeProvider>);
     // CSP forbids style="" attributes without unsafe-inline; the variables go
-    // through CSSOM (setProperty on :root), which CSP permits.
+    // in the nonced root sheet.
     expect(container.querySelectorAll('[style]')).toHaveLength(0);
     expect(document.getElementById(STYLE_ID)!.hasAttribute('style')).toBe(false);
   });
@@ -70,7 +73,7 @@ describe('scale under SSR', () => {
 
   const STEPS_AND_UNITS = Object.keys(scaleVariables());
 
-  it('renderToString with a scale parameter does not throw and emits no scale style tag', () => {
+  it('renderToString with a scale parameter does not throw and emits the scale sheet', () => {
     // useLayoutEffect-style warnings are an SSR asymmetry, not a failure: scope
     // the spy to the server render only and restore it (AGENTS.md act()/SSR case 3).
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -83,9 +86,9 @@ describe('scale under SSR', () => {
       spy.mockRestore();
     }
     expect(html).toContain('child-1204');
-    expect(html).not.toContain(STYLE_ID);
-    expect(html).not.toContain('@property');
-    expect(html).not.toContain('<style');
+    const server = parseHTML(html);
+    expect(requireSheet(server, STYLE_ID).textContent).toBe(scaleInitialValuesCSS());
+    expect(requireSheet(server, 'toolcrib-root-variables').textContent).toMatch(/--ai-scale:\s*1\.25;/);
   });
 
   it('computeServerThemeCSS carries --ai-scale and every step/unit variable, with no scaleCSS field', () => {
@@ -121,10 +124,10 @@ describe('scale under SSR', () => {
     expect(css).toMatch(/--ai-scale:\s*1;/);
     expect(css).not.toContain('</style');
     expect(css).not.toContain('<script');
-    // the whole output is exactly one :root block; no `}` other than its closer,
+    // the whole output is exactly one root block; no `}` other than its closer,
     // and every declaration line ends with a single `;` and has none inside.
     const lines = css.split('\n');
-    expect(lines[0]).toBe(':root {');
+    expect(lines[0]).toBe(':where(:root) {');
     expect(lines[lines.length - 1]).toBe('}');
     expect(css.indexOf('}')).toBe(css.length - 1);
     for (const line of lines.slice(1, -1)) {
@@ -165,7 +168,7 @@ describe('scale hydration', () => {
     }
     expect(complaints).toEqual([]);
     expect(container.textContent).toContain('child-1204');
-    expect(document.documentElement.style.getPropertyValue('--ai-scale')).toBe('1.25');
+    expect(rootVar('--ai-scale')).toBe('1.25');
     expect(document.querySelectorAll(`#${STYLE_ID}`)).toHaveLength(1);
     act(() => root!.unmount());
     container.remove();

@@ -14,12 +14,9 @@ import { defaultParameters } from '../theme/defaultParameters';
 import { captureThemeSnapshot, applyThemeSnapshot } from '../theme/themePersistence';
 import { readThemeSnapshotFromFile } from '../theme/themeFileTransfer';
 import { scaleVariables, scaleInitialValuesCSS } from '../theme/scale';
+import { rootVar } from './testUtils/documentStyles';
 
 const SCALE_VAR_NAMES = Object.keys(scaleVariables(1));
-
-function rootVar(name: string, doc: Document = document): string {
-  return doc.documentElement.style.getPropertyValue(name);
-}
 
 function parseRootVars(css: string): Record<string, string> {
   const out: Record<string, string> = {};
@@ -29,7 +26,6 @@ function parseRootVars(css: string): Record<string, string> {
 
 afterEach(() => {
   document.documentElement.removeAttribute('style');
-  document.getElementById(TOOLCRIB_SCALE_STYLE_ID)?.remove();
 });
 
 describe('defaultParameters.scale', () => {
@@ -65,7 +61,8 @@ describe('ThemeProvider writes the scale variables', () => {
     const other = document.implementation.createHTMLDocument('other');
     render(<ThemeProvider targetDocument={other} initialParameters={{ scale: 2 }}><div>x</div></ThemeProvider>);
     expect(rootVar('--ai-scale', other)).toBe('2');
-    expect(rootVar('--ai-scale')).toBe('');
+    expect(document.querySelectorAll('style')).toHaveLength(0);
+    expect(document.documentElement.style.getPropertyValue('--ai-scale')).toBe('');
   });
 
   it('injects the @property rules once, under TOOLCRIB_SCALE_STYLE_ID', () => {

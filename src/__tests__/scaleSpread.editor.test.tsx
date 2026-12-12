@@ -23,6 +23,7 @@ import { render, screen, fireEvent, within, act } from '@testing-library/react';
 import { ThemeProvider, useTheme } from '../theme/themeContext';
 import { ThemeEditor } from '../components/ThemeEditor/ThemeEditor';
 import { STEP_BANDS, STEP_KITS, normalizeStepFactors } from '../theme/scale';
+import { rootVar } from './testUtils/documentStyles';
 
 if (typeof window !== 'undefined' && !window.ResizeObserver) {
   class ResizeObserverMock {
@@ -37,7 +38,6 @@ if (typeof window !== 'undefined' && !window.ResizeObserver) {
 const FOUR = ['xs', 'sm', 'lg', 'xl'] as const;
 const KIT_ORDER = ['default', 'tight', 'wide', 'linear', 'min', 'max'];
 const four = (n: Record<string, number>) => ({ xs: n.xs, sm: n.sm, lg: n.lg, xl: n.xl });
-const rootVar = (n: string) => document.documentElement.style.getPropertyValue(n);
 
 let live: ReturnType<typeof useTheme> | undefined;
 const Probe = () => {

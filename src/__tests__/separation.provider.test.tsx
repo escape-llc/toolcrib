@@ -34,6 +34,7 @@ import * as defaults from '../theme/defaultParameters';
 import { SurfaceProvider, useSurface } from '../theme/SurfaceContext';
 import { Card } from '../components/Card/Card';
 import { settleOverlay } from './testUtils/overlay';
+import { rootDeclarations } from './testUtils/documentStyles';
 
 if (typeof window !== 'undefined' && !window.ResizeObserver) {
   class ResizeObserverMock {
@@ -135,6 +136,8 @@ describe('ThemeProvider carries separation as state, never as CSS', () => {
     expect(names.filter((n) => /separation|surface-mode|edge/i.test(n))).toEqual([]);
     const style = document.documentElement.getAttribute('style') ?? '';
     expect(style).not.toMatch(/separation|surface-mode/i);
+    // The variables reach :root through the root sheet (#1303).
+    expect(Object.entries(rootDeclarations()).join('\n')).not.toMatch(/separation|surface-mode/i);
     for (const el of [document.documentElement, document.body]) {
       expect(el.getAttributeNames().filter((a) => /separation/i.test(a))).toEqual([]);
     }

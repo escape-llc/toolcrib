@@ -8,6 +8,7 @@ import { hsvToCSS } from '../theme/hsv';
 import { defaultParameters, computeServerThemeCSS } from '../theme/serverThemeCSS';
 import { useSliceOverrides } from '../theme/useSliceOverrides';
 import { SLICE_EDITOR_CONTROLS } from '../components/ThemeEditor/sliceEditorControls';
+import { rootVar } from './testUtils/documentStyles';
 
 if (typeof window !== 'undefined' && !window.ResizeObserver) {
   class ResizeObserverMock {
@@ -52,14 +53,13 @@ describe('app-specific theme slice (#926)', () => {
 
   it('receives the live palette and dark mode at :root via ThemeProvider', () => {
     const { unmount } = render(<ThemeProvider initialParameters={{ isDarkMode: false }}><div /></ThemeProvider>);
-    const style = document.documentElement.style;
-    expect(style.getPropertyValue('--app-priority-main')).toBe(expectedMain(20, false));
-    expect(style.getPropertyValue('--app-priority-dark')).toBe('false');
+    expect(rootVar('--app-priority-main')).toBe(expectedMain(20, false));
+    expect(rootVar('--app-priority-dark')).toBe('false');
     unmount();
 
     render(<ThemeProvider initialParameters={{ isDarkMode: true }}><div /></ThemeProvider>);
-    expect(style.getPropertyValue('--app-priority-main')).toBe(expectedMain(20, true));
-    expect(style.getPropertyValue('--app-priority-dark')).toBe('true');
+    expect(rootVar('--app-priority-main')).toBe(expectedMain(20, true));
+    expect(rootVar('--app-priority-dark')).toBe('true');
   });
 
   it('receives the palette in computeServerThemeCSS output', () => {

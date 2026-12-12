@@ -4,6 +4,7 @@ import { ToolcribProvider } from '../components/ToolcribProvider/ToolcribProvide
 import { useTheme } from '../theme/themeContext';
 import { useToast } from '../components/Toast/ToastContext';
 import { useLocaleStrings } from '../components/Locale/LocaleContext';
+import { rootVar } from './testUtils/documentStyles';
 
 // Verifies ToolcribProvider actually composes ThemeProvider > ToastProvider
 // > children + ToastContainer correctly -- the same "does this behave
@@ -34,7 +35,7 @@ describe('ToolcribProvider', () => {
       </ToolcribProvider>
     );
 
-    expect(document.documentElement.style.getPropertyValue('--ai-font-size-base')).not.toBe('');
+    expect(rootVar('--ai-font-size-base')).not.toBe('');
   });
 
   it('provides both useTheme() and useToast() to descendants, and renders toasts without a separate <ToastContainer>', () => {
@@ -58,7 +59,7 @@ describe('ToolcribProvider', () => {
     // paddingMode: 'xs' resolves to a smaller --ai-padding-md than the
     // 'md' default -- confirms initialParameters actually reached the
     // underlying ThemeProvider, not just that rendering didn't crash.
-    expect(document.documentElement.style.getPropertyValue('--ai-padding-md')).toContain('var(--ai-scale-xs)');
+    expect(rootVar('--ai-padding-md')).toContain('var(--ai-scale-xs)');
   });
 
   it('passes the strings prop straight through to the underlying LocaleProvider', () => {

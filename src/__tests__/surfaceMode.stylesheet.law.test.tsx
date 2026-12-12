@@ -25,7 +25,7 @@
  *    inline `0`): the "every declaration of every rule is inside the condition" and "no `border` rule outside"
  *    checks, and the edge rule's shape.
  */
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { render } from '@testing-library/react';
 import { buildContrastDomainsCSS } from '../theme/contrastDomains';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
@@ -141,14 +141,9 @@ describe('N7: the edge rule is one constant, inside the same condition, and carr
   });
 
   describe('delivery', () => {
-    afterEach(() => {
-      document.getElementById((themeContext as unknown as { TOOLCRIB_EDGE_STYLE_ID?: string }).TOOLCRIB_EDGE_STYLE_ID ?? 'x')?.remove();
-    });
-
     it('the provider injects the same constant under TOOLCRIB_EDGE_STYLE_ID', () => {
       const id = (themeContext as unknown as { TOOLCRIB_EDGE_STYLE_ID?: string }).TOOLCRIB_EDGE_STYLE_ID;
       expect(typeof id, 'themeContext.tsx exports TOOLCRIB_EDGE_STYLE_ID').toBe('string');
-      document.getElementById(id!)?.remove();
       render(<ThemeProvider><div>content</div></ThemeProvider>);
       expect(document.getElementById(id!)?.textContent).toBe(edge());
     });
@@ -156,7 +151,6 @@ describe('N7: the edge rule is one constant, inside the same condition, and carr
     it('the same text is injected whatever the separation (the stylesheet carries no separation, A1)', () => {
       const id = (themeContext as unknown as { TOOLCRIB_EDGE_STYLE_ID: string }).TOOLCRIB_EDGE_STYLE_ID;
       const textFor = (separation: string) => {
-        document.getElementById(id)?.remove();
         const { unmount } = render(<ThemeProvider initialParameters={{ separation } as never}><div>content</div></ThemeProvider>);
         const text = document.getElementById(id)?.textContent;
         unmount();

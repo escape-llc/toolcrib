@@ -20,6 +20,7 @@ import {
   BACKGROUNDS, CONTRASTS, LEVELS, MODES, SURFACE_NAMES, need, paintHSV, parseRootVars, pickSurface, type Contrast,
 } from './testUtils/surfaceLevels';
 import { settleOverlay } from './testUtils/overlay';
+import { rootVar as declared } from './testUtils/documentStyles';
 
 if (typeof window !== 'undefined' && !window.ResizeObserver) {
   class ResizeObserverMock {
@@ -42,7 +43,7 @@ type Live = ReturnType<typeof mount>['result'];
 
 const contrastOf = (r: Live) => r.current.parameters.surfaceContrast;
 const server = (p: Params) => parseRootVars(computeServerThemeCSS(p as never).rootVariablesCSS);
-const rootVar = (name: string) => document.documentElement.style.getPropertyValue(name).trim();
+const rootVar = (name: string) => declared(name).trim();
 const rootSurface = () => Object.fromEntries(SURFACE_NAMES.map((n) => [n, rootVar(n)]));
 
 afterEach(() => {

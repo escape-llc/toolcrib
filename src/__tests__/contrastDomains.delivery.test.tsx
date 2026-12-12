@@ -31,7 +31,6 @@ const serverText = (p: object) => (computeServerThemeCSS(p) as unknown as { cont
 const INITIAL = { baseColor: { h: 150, s: 80, v: 70 }, harmonyMode: 'triadic' as const, isDarkMode: true, surfaceContrast: 'lg' as const };
 
 function reset() {
-  document.getElementById(ID)?.remove();
   document.documentElement.removeAttribute('style');
 }
 
@@ -108,9 +107,11 @@ describe('ThemeProvider injects the stylesheet (nonce, targetDocument, upsert on
     expect(document.getElementById(ID)).toBeNull();
   });
 
-  it('two providers and a re-render still leave one tag', () => {
+  // Two providers on one document is unsupported (#1303 contract C2): each
+  // renders its own sheets, so the count is per provider.
+  it('a re-render still leaves one tag', () => {
     const a = render(<ThemeProvider initialParameters={INITIAL}><div>a</div></ThemeProvider>);
-    render(<ThemeProvider initialParameters={INITIAL}><div>b</div></ThemeProvider>);
+    a.rerender(<ThemeProvider initialParameters={INITIAL}><div>b</div></ThemeProvider>);
     a.rerender(<ThemeProvider initialParameters={INITIAL}><div>c</div></ThemeProvider>);
     expect(document.querySelectorAll(`#${ID}`)).toHaveLength(1);
   });

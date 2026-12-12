@@ -3,6 +3,7 @@ import { type ReactElement } from 'react';
 import { render, screen } from '@testing-library/react';
 import { UIGroup } from '../components/UIGroup/UIGroup';
 import { Button, Input } from '../components/Form/FormComponents';
+import { ThemeProvider } from '../theme/themeContext';
 import { axe } from './testUtils/axe';
 
 // Wraps its own `trigger` child in an intermediate <div>, the same shape
@@ -87,13 +88,15 @@ describe('UIGroup Component', () => {
   });
 
   it('injects the group stylesheet into the document exactly once', () => {
+    // The group rules are first-paint, so the provider renders them (#1303).
     render(
-      <>
+      <ThemeProvider>
         <UIGroup><button>A</button></UIGroup>
         <UIGroup><button>B</button></UIGroup>
-      </>
+      </ThemeProvider>
     );
-    expect(document.querySelectorAll('#toolcrib-group-styles').length).toBe(1);
+    const carrying = [...document.querySelectorAll('style')].filter((s) => s.textContent!.includes('.toolcrib-group[data-ai-orientation'));
+    expect(carrying.map((s) => s.id)).toEqual(['toolcrib-first-paint-styles']);
   });
 });
 

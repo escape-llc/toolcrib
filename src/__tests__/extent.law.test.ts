@@ -40,9 +40,9 @@ function decls(body: string): Decls {
 function parseExtentCSS(css: string): Parsed {
   const at = css.indexOf('@media');
   const baseText = at < 0 ? css : css.slice(0, at);
-  const rootBody = /:root\s*\{([^}]*)\}/.exec(baseText);
+  const rootBody = /:where\(:root\)\s*\{([^}]*)\}/.exec(baseText);
   const tiers: Parsed['tiers'] = [];
-  for (const m of css.matchAll(/@media\s*\(\s*min-width:\s*(\d+)px\s*\)\s*\{\s*:root\s*\{([^}]*)\}\s*\}/g)) {
+  for (const m of css.matchAll(/@media\s*\(\s*min-width:\s*(\d+)px\s*\)\s*\{\s*:where\(:root\)\s*\{([^}]*)\}\s*\}/g)) {
     tiers.push({ width: Number(m[1]), vars: decls(m[2]) });
   }
   return { base: rootBody ? decls(rootBody[1]) : {}, tiers, mediaCount: (css.match(/@media/g) ?? []).length };
@@ -50,8 +50,8 @@ function parseExtentCSS(css: string): Parsed {
 
 function renderExtentCSS(p: Parsed): string {
   const body = (d: Decls) => Object.entries(d).map(([k, v]) => `    ${k}: ${v};`).join('\n');
-  const media = p.tiers.map((t) => `@media (min-width: ${t.width}px) {\n  :root {\n${body(t.vars)}\n  }\n}`);
-  return [`:root {\n${body(p.base)}\n}`, ...media].join('\n');
+  const media = p.tiers.map((t) => `@media (min-width: ${t.width}px) {\n  :where(:root) {\n${body(t.vars)}\n  }\n}`);
+  return [`:where(:root) {\n${body(p.base)}\n}`, ...media].join('\n');
 }
 
 const row = (tier: Tier): Decls => ({ [INLINE_VAR]: `${EXTENT_UNITS[tier]}vw`, [BLOCK_VAR]: `${EXTENT_UNITS_BLOCK[tier]}vh` });
@@ -196,7 +196,7 @@ describe('extentCSS: the always-on stylesheet that owns the tiers (the browser, 
   });
 
   it('the base row is unconditional (before any @media) and the tiers are mobile-first', () => {
-    expect(css.trimStart().startsWith(':root')).toBe(true);
+    expect(css.trimStart().startsWith(':where(:root)')).toBe(true);
     const widths = parseExtentCSS(css).tiers.map((t) => t.width);
     expect(widths).toEqual(BREAKPOINT_ORDER.map((bp) => BREAKPOINTS[bp]));
     expect(widths).toEqual([...widths].sort((a, b) => a - b));

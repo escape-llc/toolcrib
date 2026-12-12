@@ -182,6 +182,12 @@ interface SnapshotOptions {
   scope: 'server' | 'all';
   /** Keep transition-* and cursor (N4 compares everything). */
   full: boolean;
+  /**
+   * Property names to read beside those the browser enumerates. The laws are
+   * about computed values, and which names a browser lists can differ between
+   * two reads of the same values.
+   */
+  names?: string[];
 }
 
 /**
@@ -198,7 +204,7 @@ const OUT_OF_SCOPE_PROPERTIES: Array<[selector: string, property: RegExp]> = [['
 
 function snapshot(page: Page, options: SnapshotOptions): Promise<Snapshot> {
   return page.evaluate(
-    ({ scope, full, outOfScope, outOfScopeProperties }) => {
+    ({ scope, full, names, outOfScope, outOfScopeProperties }) => {
       type Stamped = Element & { __foucIndex?: number };
       const skipTags = new Set(['STYLE', 'SCRIPT', 'TEMPLATE', 'LINK', 'META', 'NOSCRIPT']);
       const all = [...document.querySelectorAll(scope === 'server' ? '#root *' : 'body, body *')] as Stamped[];
@@ -217,8 +223,7 @@ function snapshot(page: Page, options: SnapshotOptions): Promise<Snapshot> {
       const read = (el: Element, pseudo: string | null) => {
         const cs = getComputedStyle(el, pseudo);
         const out: Record<string, string> = {};
-        for (let i = 0; i < cs.length; i++) {
-          const p = cs[i];
+        for (const p of new Set([...Array.from({ length: cs.length }, (_, i) => cs[i]), ...names])) {
           if (!full && (/^(-webkit-|-moz-)?transition/.test(p) || p === 'cursor')) continue;
           if (p.startsWith('--') && !p.startsWith('--ai-')) continue;
           if (outOfScopeProperties.some(([s, pattern]) => el.matches(s) && new RegExp(pattern).test(p))) continue;
@@ -244,6 +249,7 @@ function snapshot(page: Page, options: SnapshotOptions): Promise<Snapshot> {
     {
       scope: options.scope,
       full: options.full,
+      names: options.names ?? [],
       outOfScope: OUT_OF_SCOPE,
       outOfScopeProperties: OUT_OF_SCOPE_PROPERTIES.map(([s, r]) => [s, r.source] as [string, string]),
     }
@@ -367,10 +373,20 @@ test.describe('T74: no rule depends on the order of the toolkit style elements',
       const { context, page } = await open(browser, query, { js: true, width: 1280 });
       await fireToast(page);
       await stampAll(page);
-      const before = await snapshot(page, { scope: 'all', full: true });
-      const count = await reverseToolkitStyles(page);
-      await settle(page);
-      const after = await snapshot(page, { scope: 'all', full: true });
+      // Both sides are read by the union of the names either one enumerates, so
+      // the order is reversed once to collect them and once more to restore it.
+      const reverse = async () => {
+        const moved = await reverseToolkitStyles(page);
+        await settle(page);
+        return moved;
+      };
+      const listed = async () => Object.values(await snapshot(page, { scope: 'all', full: true })).flatMap(e => Object.keys(e.style));
+      const inOrder = await listed();
+      const count = await reverse();
+      const names = [...new Set([...inOrder, ...(await listed())])];
+      const after = await snapshot(page, { scope: 'all', full: true, names });
+      await reverse();
+      const before = await snapshot(page, { scope: 'all', full: true, names });
       await context.close();
       expect(count, 'toolkit style elements found').toBeGreaterThanOrEqual(12);
       expect(Object.keys(before).length).toBeGreaterThan(100);

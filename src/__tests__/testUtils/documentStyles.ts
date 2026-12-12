@@ -71,6 +71,37 @@ export function requireSheet(root: Document | DocumentFragment | Element, id: st
   return el;
 }
 
+const rootCache = new Map<string, Record<string, string>>();
+
+/**
+ * The custom properties the provider's root sheet declares in `doc`, with a
+ * later sheet winning as it does in the cascade (nested providers). Throws with
+ * no root sheet or no `:where(:root)` rule, so an "is empty" assertion cannot
+ * pass just because nothing was rendered.
+ */
+export function rootDeclarations(doc: Document = document): Record<string, string> {
+  const sheets = [...doc.querySelectorAll('style[id="toolcrib-root-variables"]')];
+  if (sheets.length === 0) throw new Error('no toolcrib-root-variables sheet in the document');
+  const out: Record<string, string> = {};
+  for (const sheet of sheets) {
+    const css = sheet.textContent ?? '';
+    let parsed = rootCache.get(css);
+    if (!parsed) {
+      const rules = parseStyleRules(css).filter(r => r.context.length === 0 && r.selector === ':where(:root)');
+      if (rules.length === 0) throw new Error(`no :where(:root) rule in the root sheet: ${css.slice(0, 80)}`);
+      parsed = Object.fromEntries(rules.flatMap(r => r.declarations));
+      rootCache.set(css, parsed);
+    }
+    Object.assign(out, parsed);
+  }
+  return out;
+}
+
+/** One root variable's declared value, '' when the sheet does not declare it. */
+export function rootVar(name: string, doc: Document = document): string {
+  return rootDeclarations(doc)[name] ?? '';
+}
+
 /** Every style element except Base UI's own, which the contract puts out of scope. */
 export function toolkitStyles(root: Document | DocumentFragment | Element): HTMLStyleElement[] {
   return [...root.querySelectorAll('style')].filter(s => !(s.getAttribute('data-href') ?? '').startsWith('base-ui'));
