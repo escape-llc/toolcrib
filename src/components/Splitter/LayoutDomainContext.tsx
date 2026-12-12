@@ -29,6 +29,7 @@ export interface LayoutDomainProviderProps {
 /**
  * LayoutDomainProvider wraps subpanel children in a layout domain,
  * allowing containers like <Splitter> to coordinate with deep child components via the Event Bus.
+ * The domain is a position: it stops at overlay content and inside a `<Card>` (`ResetPositionDomains`).
  */
 export const LayoutDomainProvider: React.FC<LayoutDomainProviderProps> = ({
   domainId,
@@ -55,6 +56,7 @@ export function useLayoutDomain(): LayoutDomainInfo | null {
  * useCornerSquaring Hook
  * Automatically communicates with parent layout containers (e.g. Splitter) via the Event Bus
  * to compute and return squared border-radius CSS overrides when a component is flexing (layout="auto").
+ * Returns none in overlay content or inside a `<Card>`, which are not in the panel's position.
  */
 export function useCornerSquaring(isAuto: boolean = true): {
   squaredCorners: SquaredCornersState;

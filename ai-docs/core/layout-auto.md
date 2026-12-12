@@ -22,3 +22,4 @@ When a `<Card>` is placed inside a flex container (like a `<Splitter>` panel), s
 - `layout="auto"` on Card → sets `height:100%`, `flex:1`, `minHeight:0`
 - `layout="auto"` on Card.Content → enables overflow scrolling within flex layout
 - Corner-squaring is handled automatically by the layout domain context
+- A Splitter or `<UIGroup>` position shapes what sits there, and stops there: a `<Card>` takes the corners and passes nothing to what it holds, and overlay content (modals, popups, menus, tooltips, toasts) starts with no position, though its trigger keeps it

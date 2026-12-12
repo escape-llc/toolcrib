@@ -11,6 +11,7 @@ import { aiBus } from '../../eventBus/eventBus';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { ComponentSheet } from '../../theme/styleWriter';
 import { mergeDescribedBy } from '../shared/mergeDescribedBy';
+import { ResetPositionDomains } from '../shared/ResetPositionDomains';
 import { TooltipThemeSlice, type TooltipSliceState } from './TooltipSlice';
 import { ANCHORED_POP, OVERLAY_ARROW_CLASS, OverlayAnimationSheet, OverlayArrowSheet, OverlayCSP, useAnchoredBoundary, useOverlayLayer } from '../Overlay/baseui/overlayLayer';
 
@@ -151,6 +152,7 @@ export const Tooltip = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwa
             props' handlers with its own, and closes the tooltip on click
             (closeOnClick, on by default). */}
         <BaseTooltip.Trigger {...triggerProps} aria-describedby={describedBy} ref={ref as React.Ref<HTMLButtonElement>} render={trigger} delay={delayDuration} closeDelay={0} />
+        <ResetPositionDomains>
         <BaseTooltip.Portal container={container}>
           <BaseTooltip.Positioner {...boundary} side={side} align={align} sideOffset={5} style={{ zIndex }}>
             <BaseTooltip.Popup
@@ -184,6 +186,7 @@ export const Tooltip = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwa
             </BaseTooltip.Popup>
           </BaseTooltip.Positioner>
         </BaseTooltip.Portal>
+        </ResetPositionDomains>
       </BaseTooltip.Root>
     </OverlayCSP>
   );

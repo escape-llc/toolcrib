@@ -624,6 +624,7 @@ When a `<Card>` is placed inside a flex container (like a `<Splitter>` panel), s
 - `layout="auto"` on Card → sets `height:100%`, `flex:1`, `minHeight:0`
 - `layout="auto"` on Card.Content → enables overflow scrolling within flex layout
 - Corner-squaring is handled automatically by the layout domain context
+- A Splitter or `<UIGroup>` position shapes what sits there, and stops there: a `<Card>` takes the corners and passes nothing to what it holds, and overlay content (modals, popups, menus, tooltips, toasts) starts with no position, though its trigger keeps it
 
 ---
 
@@ -808,7 +809,7 @@ import { StyleDomainProvider } from '#toolcrib';
 </StyleDomainProvider>
 ```
 
-This is Context-based on purpose, not CSS-variable inheritance — `<Modal>`, `<Popup>`, and `<Drawer>` all render their content through a portal elsewhere in the DOM, and `<StyleDomainProvider>` still reaches them correctly because it follows the component tree, not DOM position.
+This is Context-based on purpose, not CSS-variable inheritance — `<Modal>`, `<Popup>`, and `<Drawer>` all render their content through a portal elsewhere in the DOM, and `<StyleDomainProvider>` still reaches them correctly because it follows the component tree, not DOM position. Nested providers compose: one whose `subtheme` is omitted or `undefined` keeps the outer subtheme, and there is no way to clear it.
 
 If neither `overrides` nor a style domain covers what you need on a specific component, that's a real, intentional boundary on that component — the toolkit trades some flexibility for keeping visual decisions theme-driven and AI-legible. Work down principle 7's ladder (§3) before leaving the theme: a themed primitive (`<Block>`, `<Text>`, `<VStack>`/`<HStack>`/`<Grid>`) or a theme-level change usually covers it. A raw `<div>`/`<span>` with `style` is the last resort, not a shortcut — and its `style` still reads the theme's CSS variables (§8) rather than hardcoding values, so it keeps following the Theme Editor, dark mode and subthemes like everything around it.
 

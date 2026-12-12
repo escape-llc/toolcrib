@@ -13,6 +13,7 @@ import { useAIEvent } from '../../eventBus/useAIEvent';
 import { useOwnEmit } from '../../eventBus/useOwnEmit';
 import { AIErrorBoundary } from '../ErrorBoundary/AIErrorBoundary';
 import { useStableId } from '../shared/useStableId';
+import { ResetPositionDomains } from '../shared/ResetPositionDomains';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { useSurfaceOverlay, useOverlayFooterSurface } from '../../theme/SurfaceContext';
 import { type SubthemeName } from '../../theme/subtheme';
@@ -145,6 +146,7 @@ const AlertDialogRoot: React.FC<AlertDialogProps> = ({
         {/* render, not a wrapper div: trigger semantics and focus return
             land on the consumer's own element (see Modal). */}
         {trigger && <BaseAlertDialog.Trigger {...triggerRenderProps(trigger)} />}
+        <ResetPositionDomains>
         <BaseAlertDialog.Portal container={container}>
           <BaseAlertDialog.Backdrop
             className="ai-alertdialog-overlay"
@@ -198,6 +200,7 @@ const AlertDialogRoot: React.FC<AlertDialogProps> = ({
             </BaseAlertDialog.Popup>
           </BaseAlertDialog.Viewport>
         </BaseAlertDialog.Portal>
+        </ResetPositionDomains>
       </BaseAlertDialog.Root>
     </OverlayCSP>
   );

@@ -374,10 +374,17 @@ export function renderTriggerWithCornerSquaring(
 export function renderAnchorWithCornerSquaring(anchor: ReactNode, squaring: CornerSquaringResult): ReactNode {
   if (!isValidElement(anchor)) return anchor;
   const element = anchor as ReactElement<any>;
+  const own: Record<string, unknown> = (element.props as any).style ?? {};
+  // A corner the anchor has already squared (a field's `<UIGroup>` or
+  // `squareCorners` shape) stays square while the popup is closed, instead of
+  // being rounded again.
+  const corners = Object.fromEntries(
+    Object.entries(squaring.triggerCornerStyle).map(([key, value]) => [key, own[key] === 0 ? 0 : value]),
+  );
   return cloneElement(element, {
     style: {
-      ...(element.props as any).style,
-      ...squaring.triggerCornerStyle,
+      ...own,
+      ...corners,
       transition: 'border-radius 0.15s ease',
     },
   });

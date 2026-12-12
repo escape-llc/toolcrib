@@ -13,7 +13,9 @@ import { type SquareCornerOption } from '../Card/Card';
  * reaches a `Button` passed as `<Popup trigger={<Button/>}>` exactly the
  * same way `useTargetDocument()`/`useNonce()` already reach components
  * nested inside a portal — no cooperation required from whatever sits
- * between `<UIGroup>` and the real control.
+ * between `<UIGroup>` and the real control. It stops at overlay content and
+ * inside a `<Card>` (`ResetPositionDomains`): what is there is not in the
+ * group's position, though the trigger still is.
  *
  * A deliberately separate context from `LayoutDomainContext`
  * (`useCornerSquaring`), matching this codebase's existing convention of
@@ -28,7 +30,8 @@ export const UIGroupContext = /* @__PURE__ */ createContext<SquareCornerOption |
 
 /**
  * Returns the corner-squaring this component should apply as a `<UIGroup>`
- * member, or `undefined` outside any `<UIGroup>`. Always let an explicit
+ * member, or `undefined` outside any `<UIGroup>` (or in overlay content or
+ * inside a `<Card>` within one). Always let an explicit
  * `squareCorners` prop the consumer set directly win, via
  * `squareCorners ?? useUIGroupSquareCorners()` before passing the result
  * into `resolveSquareCorners` — see `Button`/`Input`/`Card`/`Content` for

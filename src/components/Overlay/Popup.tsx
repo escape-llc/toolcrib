@@ -15,6 +15,7 @@ import { useAIEvent } from '../../eventBus/useAIEvent';
 import { useOwnEmit } from '../../eventBus/useOwnEmit';
 import { AIErrorBoundary } from '../ErrorBoundary/AIErrorBoundary';
 import { useStableId } from '../shared/useStableId';
+import { ResetPositionDomains } from '../shared/ResetPositionDomains';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { useSurfaceOverlay } from '../../theme/SurfaceContext';
 import { isDevBuild, type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
@@ -159,6 +160,7 @@ const PopupRoot: React.FC<PopupProps> = ({
       <OverlayAnimationSheet styleId="toolcrib-popup-animations-baseui" parts={[{ className: 'ai-popup-content', ...ANCHORED_POP }]} />
       <BasePopover.Root open={isOpen} onOpenChange={open => handleOpenChange(open)}>
         {anchor ? renderedAnchor : renderedTrigger && <BasePopover.Trigger aria-haspopup={POPUP_HASPOPUP} {...triggerRenderProps(renderedTrigger as ReactElement)} />}
+        <ResetPositionDomains>
         <BasePopover.Portal container={container}>
           <BasePopover.Positioner {...boundary} side={side} align={align} sideOffset={squaring.sideOffset} anchor={anchor ? anchorRef : undefined} style={{ zIndex }}>
             {/* role="presentation": Popup is a generic non-modal container
@@ -188,6 +190,7 @@ const PopupRoot: React.FC<PopupProps> = ({
             </BasePopover.Popup>
           </BasePopover.Positioner>
         </BasePopover.Portal>
+        </ResetPositionDomains>
       </BasePopover.Root>
     </OverlayCSP>
   );

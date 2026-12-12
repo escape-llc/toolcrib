@@ -11,6 +11,7 @@ import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { useSurfaceOverlay } from '../../theme/SurfaceContext';
 import { AIErrorBoundary } from '../ErrorBoundary/AIErrorBoundary';
+import { ResetPositionDomains } from '../shared/ResetPositionDomains';
 import { HoverCardThemeSlice, defaultHoverCardState, type HoverCardSliceState } from './HoverCardSlice';
 import { resolveSize, fieldStep, SIZE3_STEPS } from '../../theme/scale';
 import { ANCHORED_POP, OVERLAY_ARROW_CLASS, OverlayAnimationSheet, OverlayArrowSheet, OverlayCSP, useAnchoredBoundary, useOverlayLayer } from '../Overlay/baseui/overlayLayer';
@@ -84,6 +85,7 @@ export const HoverCard: React.FC<HoverCardProps> = ({
       <OverlayAnimationSheet styleId="toolcrib-hovercard-animations-baseui" parts={[{ className: 'ai-hovercard-content', ...ANCHORED_POP }]} />
       <PreviewCard.Root onOpenChange={open => aiBus.emit(open ? 'hovercard:shown' : 'hovercard:hidden', { id })}>
         <PreviewCard.Trigger render={children} delay={openDelay} closeDelay={closeDelay} />
+        <ResetPositionDomains>
         <PreviewCard.Portal container={container}>
           <PreviewCard.Positioner {...boundary} side={side} align={align} sideOffset={8} style={{ zIndex }}>
             <PreviewCard.Popup
@@ -113,6 +115,7 @@ export const HoverCard: React.FC<HoverCardProps> = ({
             </PreviewCard.Popup>
           </PreviewCard.Positioner>
         </PreviewCard.Portal>
+        </ResetPositionDomains>
       </PreviewCard.Root>
     </OverlayCSP>
   );

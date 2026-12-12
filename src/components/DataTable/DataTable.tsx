@@ -15,6 +15,7 @@ import type { ZodType } from 'zod';
 import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox';
 import { Menu } from '@base-ui/react/menu';
 import { DROPDOWN_COLLISION, OverlayCSP, useAnchoredBoundary } from '../Overlay/baseui/overlayLayer';
+import { ResetPositionDomains } from '../shared/ResetPositionDomains';
 import { menuItemStyle, menuPopupStyle } from '../DropdownMenu/menuParts';
 import { Rows2, Rows3, Rows4, Download, Columns3, ChevronRight, ChevronDown } from 'lucide-react';
 import { UIGroup } from '../UIGroup/UIGroup';
@@ -2467,6 +2468,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                   <OverlayCSP>
                   <Menu.Root>
                     <Menu.Trigger render={<Button type="button" size="sm" variant="outline" aria-label={strings.columnsButtonLabel} title={strings.columnsButtonLabel} icon={<Columns3 size="1em" />} />} />
+                    <ResetPositionDomains>
                     <Menu.Portal container={targetDocument?.body}>
                       <Menu.Positioner {...boundary} align="end" sideOffset={4} collisionAvoidance={DROPDOWN_COLLISION} style={{ zIndex: Z_INDEX.DROPDOWN }}>
                       <Menu.Popup
@@ -2560,6 +2562,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                       </Menu.Popup>
                       </Menu.Positioner>
                     </Menu.Portal>
+                    </ResetPositionDomains>
                   </Menu.Root>
                   </OverlayCSP>
                 )}
