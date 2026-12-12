@@ -21,6 +21,7 @@ import { render, renderHook, act } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { hydrateRoot } from 'react-dom/client';
 import * as toolcrib from '../index';
+import { aiBus } from '../eventBus/eventBus';
 import { ThemeProvider, useTheme } from '../theme/themeContext';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
 import { AIErrorBoundary } from '../components/ErrorBoundary/AIErrorBoundary';
@@ -180,6 +181,36 @@ describe('C2: a theme change after mount reaches every dynamic sheet', () => {
     view.unmount();
   });
 
+  it('emits theme:changed with the live parameters, palette and variables, on mount and on a change', async () => {
+    type Payload = { parameters: unknown; palette: unknown; cssVariables: Record<string, string> };
+    const events: Array<{ payload: Payload; sheet: string }> = [];
+    // The sheet is read inside the listener: the new text is already in the document.
+    const off = aiBus.on('theme:changed', payload => {
+      events.push({ payload, sheet: findSheet(document, 'toolcrib-root-variables')?.textContent ?? '' });
+    });
+    try {
+      const { view, theme } = renderWithTheme({});
+      await act(async () => {});
+      const expectLast = (step: string) => {
+        expect(events.length, step).toBeGreaterThan(0);
+        const { payload, sheet } = events[events.length - 1];
+        expect(payload.parameters, step).toEqual(theme().parameters);
+        expect(payload.palette, step).toEqual(theme().palette);
+        expect(payload.cssVariables, step).toEqual(theme().cssVariables);
+        expect(sheet, step).toContain(`--ai-color-primary: ${payload.cssVariables['--ai-color-primary']};`);
+      };
+      expectLast('mount');
+      const mounted = events.length;
+      act(() => theme().setBaseColor({ h: 10, s: 80, v: 70 }));
+      await act(async () => {});
+      expect(events.length).toBeGreaterThan(mounted);
+      expectLast('after a change');
+      view.unmount();
+    } finally {
+      off();
+    }
+  });
+
   it('writes no theme variable inline on <html>', async () => {
     document.documentElement.removeAttribute('style');
     const { view, theme } = renderWithTheme({});
@@ -192,6 +223,26 @@ describe('C2: a theme change after mount reaches every dynamic sheet', () => {
 
 describe("C2: after a server/client parameter mismatch the client's text stands", () => {
   const SERVER = { baseColor: { h: 150, s: 70, v: 40 }, isDarkMode: false, paddingMode: { base: 'sm', lg: 'lg' } };
+
+  it('with matching parameters hydration assigns nothing: the server text nodes stay', async () => {
+    const element = (
+      <ThemeProvider initialParameters={SERVER as never}>
+        <p>child</p>
+      </ThemeProvider>
+    );
+    const container = document.createElement('div');
+    container.innerHTML = renderToString(element);
+    document.body.appendChild(container);
+    const ids = [...PROVIDER_SHEETS, ...FIRST_PAINT_SHEETS];
+    const nodes = ids.map(id => requireSheet(container, id).firstChild);
+    let root: ReturnType<typeof hydrateRoot> | undefined;
+    await act(async () => {
+      root = hydrateRoot(container, element);
+    });
+    ids.forEach((id, i) => expect(requireSheet(container, id).firstChild === nodes[i], id).toBe(true));
+    act(() => root!.unmount());
+    container.remove();
+  });
 
   it.each([
     ['another color and mode', { baseColor: { h: 10, s: 80, v: 70 }, isDarkMode: true, paddingMode: { base: 'md', xl: 'xl' } }],

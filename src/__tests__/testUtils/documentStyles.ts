@@ -140,7 +140,8 @@ export function cssStructureErrors(css: string): string[] {
       i = end + 1;
     } else if (ch === '"' || ch === "'") {
       let j = i + 1;
-      for (; j < css.length && css[j] !== ch && css[j] !== '\n'; j++) if (css[j] === '\\') j++;
+      // CSS Syntax 3, input preprocessing: CR and FF are newlines too.
+      for (; j < css.length && css[j] !== ch && !'\n\r\f'.includes(css[j]); j++) if (css[j] === '\\') j++;
       if (css[j] !== ch) return [...errors, 'unterminated string'];
       i = j;
     } else if (ch === '(' || ch === '[' || ch === '{') {

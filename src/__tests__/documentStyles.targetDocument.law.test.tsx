@@ -99,6 +99,22 @@ describe('targetDocument path', () => {
     view.unmount();
   });
 
+  it.each([
+    ['no nonce', undefined],
+    ['an empty nonce', ''],
+  ])('with %s no style element written there has one', (_name, nonce) => {
+    const doc = newDoc();
+    const view = render(
+      <ThemeProvider targetDocument={doc} nonce={nonce}>
+        {steps()}
+      </ThemeProvider>
+    );
+    requireSheet(doc, 'toolcrib-root-variables');
+    requireSheet(doc, 'toolcrib-stepper-styles');
+    expect(toolkitStyles(doc).filter(s => s.nonce || s.getAttribute('nonce')).map(s => s.id)).toEqual([]);
+    view.unmount();
+  });
+
   it('a theme change updates the dynamic sheets in place; the responsive one is removed and added back', () => {
     const doc = newDoc();
     const view = renderHook(() => useTheme(), {

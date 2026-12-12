@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import type { JSXElementConstructor } from 'react';
-import { resolveIsDev, pickDataAttributes } from '../theme/safeProps';
+import { resolveIsDev, isDevBuild, pickDataAttributes } from '../theme/safeProps';
 import type * as Toolcrib from '../index';
 
 // No toolcrib component takes `style`/`className` (CORE.md principle 7), and
@@ -64,5 +64,24 @@ describe('resolveIsDev', () => {
 
   it('defaults to true (dev) when neither signal is available', () => {
     expect(resolveIsDev(undefined, undefined)).toBe(true);
+  });
+});
+
+// The file is vendored into any bundler, so a browser with no `process`, or with
+// a shim that has no `env`, must not make it throw. Vitest's DEV is true, and
+// DEV is checked first.
+describe('isDevBuild with no usable process global', () => {
+  it.each([
+    ['no process', undefined],
+    ['a process without env', {}],
+  ])('%s: answers from import.meta.env.DEV', (_name, shim) => {
+    let result: boolean;
+    vi.stubGlobal('process', shim);
+    try {
+      result = isDevBuild();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(result).toBe(true);
   });
 });

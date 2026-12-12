@@ -26,6 +26,7 @@ import fc from 'fast-check';
 import { ThemeProvider } from '../theme/themeContext';
 import * as themeContext from '../theme/themeContext';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
+import { defaultParameters } from '../theme/defaultParameters';
 import { generateResponsiveCSS, type ResponsiveThemeInput } from '../theme/responsive';
 import { globalThemeSliceRegistry } from '../theme/slice';
 import { Stepper } from '../components/Stepper/Stepper';
@@ -101,6 +102,17 @@ describe('T71: the server HTML carries the provider sheets', () => {
       expect(server[field], field).toBeTruthy();
       expect(requireSheet(html, id).textContent, id).toBe(server[field]);
     }
+  });
+
+  it('an explicitly undefined marginMode reads as the default, in the server text and in the sheet', () => {
+    const server = computeServerThemeCSS({ marginMode: undefined }).rootVariablesCSS;
+    expect(server).toBe(computeServerThemeCSS({ marginMode: defaultParameters.marginMode }).rootVariablesCSS);
+    const html = serverRender(
+      <ThemeProvider initialParameters={{ marginMode: undefined }}>
+        <p>x</p>
+      </ThemeProvider>
+    );
+    expect(requireSheet(html, 'toolcrib-root-variables').textContent).toBe(server);
   });
 
   it('the responsive sheet is omitted when no mode is responsive', () => {
@@ -224,7 +236,7 @@ describe('T33 extended: an unbalanced value never swallows the text after it', (
 
   const declared = (css: string) => new Map(parseStyleRules(css).flatMap(r => r.declarations));
 
-  const UNBALANCED = ['(', 'calc(1px', 'var(--a', 'a)', ')', '[', 'a]', '"', '"abc', "'", "'x", '/*', 'red /* note', 'url(', '([)]', 'f("'];
+  const UNBALANCED = ['(', 'calc(1px', 'var(--a', 'a)', ')', '[', 'a]', '"', '"abc', "'", "'x", '/*', '/*/', 'red /* note', 'url(', '([)]', 'f("', '"a\nb"', '"a\rb"', '"a\fb"', '"a\\"'];
   const BALANCED = ['var(--a, 1px)', 'calc((1px + 2px) * 3)', '"Inter", sans-serif', "'Fira Code', monospace", '[a]', 'rgb(0 0 0 / 50%)'];
 
   it('self-test: the structure check can fail', () => {
@@ -247,6 +259,70 @@ describe('T33 extended: an unbalanced value never swallows the text after it', (
     const { server, rendered } = emit(value);
     expect(declared(server).get('--ai-zz-value')).toBe(value);
     expect(declared(rendered()).get('--ai-zz-value')).toBe(value);
+  });
+
+  // Closed by CSS Syntax 3's tokenizer: an escape hides the next code point, a
+  // comment's or string's content is not read as brackets, a quoted url() is an
+  // ordinary function, and `url[` is no url at all. Compared as raw text, since
+  // the helper's rule parser does not model escapes or comments inside a value.
+  const CLOSED = [
+    'a\\)',
+    'a\\(',
+    '"a\\"b"',
+    '1px /* ( */',
+    '1px /* x */* 2',
+    'url(a.png)',
+    'URL(a.png)',
+    'url("a)b")',
+    'url( "a)b" )',
+    'url[a]',
+    'url(a.png) calc((1px + 2px) * 3)',
+  ];
+  // A trailing backslash escapes the declaration's own `;`. A `(` inside an
+  // unquoted url makes a bad-url token that ends at the first `)`, leaving the
+  // second one unmatched.
+  const OPEN_TO_THE_TOKENIZER = ['x\\', 'url(a(b))', 'url(a(b)) "x"'];
+
+  it.each(CLOSED)('%j is closed, so it is emitted as written', value => {
+    const { server, rendered } = emit(value);
+    for (const [where, css] of [['server', server], ['rendered', rendered()]] as const) {
+      expect(css, where).toContain(`\n  --ai-zz-value: ${value};\n`);
+      expect(css, where).toContain('\n  --ai-zz-canary: kept;');
+    }
+  });
+
+  it.each(OPEN_TO_THE_TOKENIZER)('%j is not closed, so it is dropped', value => {
+    const { server, rendered } = emit(value);
+    for (const [where, css] of [['server', server], ['rendered', rendered()]] as const) {
+      expect(css, where).not.toContain('--ai-zz-value');
+      expect(css, where).toContain('\n  --ai-zz-canary: kept;');
+    }
+  });
+
+  // A corrupted saved theme can put anything in a slice; what would be
+  // concatenated is the value's string form.
+  it.each([
+    ['an object', { toString: (): string => '(' }],
+    ['an array', ['"']],
+  ])('%s that reads as an unbalanced value is not emitted', (_name, value) => {
+    const { server, rendered } = emit(value as unknown as string);
+    for (const [where, css] of [['server', server], ['rendered', rendered()]] as const) {
+      expect(cssStructureErrors(css), where).toEqual([]);
+      expect(css, where).not.toContain('--ai-zz-value');
+    }
+  });
+
+  it('a variable name that is not one custom property is not emitted', () => {
+    registry.register({
+      id: SLICE,
+      name: 'T33',
+      category: 'Layout Primitives',
+      defaultState: {},
+      getCSSVariables: () => ({ '--ai-zz-name: 0; zz-smuggled': '1', '--ai-zz-canary': 'kept' }),
+    });
+    const css = computeServerThemeCSS().rootVariablesCSS;
+    expect(css).not.toContain('zz-smuggled');
+    expect(css).toContain('\n  --ai-zz-canary: kept;');
   });
 
   it('property: for any mix of brackets, quotes and comment marks the text stays sound and the canary survives', () => {
