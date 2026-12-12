@@ -10,7 +10,8 @@
  *  - at L = 3 the toned level equals the frame's (the tone disappears; nothing paints above 3 and no new fallback
  *    colour is invented);
  *  - a pinned cell is the row's own fill composited over level L (a striped pinned cell reads L + 1);
- *  - a consumer-set `--ai-table-stripe-bg` still wins; `striped: false` still gives no stripes; in surface mode
+ *  - a consumer-set `--ai-table-stripe-bg` is ignored at a level (#1295 changed T70; it still wins with no level,
+ *    see stripeRegionLevel.law.test.tsx); `striped: false` still gives no stripes; in surface mode
  *    with a frame level the slice stops emitting the stripe variable (ruling 1), so stripes fall through to the level;
  *  - controls (page-size select, pagination buttons, checkboxes) are out of scope and keep `--ai-color-surface`;
  *  - border mode is byte-identical to main 6d31642 (T65).
@@ -276,14 +277,14 @@ describe('stripes: striped false, the consumer variable and the slice', () => {
     expect(failures, failures.slice(0, 12).join('\n')).toEqual([]);
   });
 
-  it.each(CONFIGS.map((c) => [c.name, c] as const))('%s: a consumer --ai-table-stripe-bg wins over the level (M2), at level 1 and at the cap', (_n, cfg) => {
+  it.each(CONFIGS.map((c) => [c.name, c] as const))('%s: a consumer --ai-table-stripe-bg is ignored at a level (M2, T70 as changed by #1295), at level 1 and at the cap', (_n, cfg) => {
     const custom = 'rgb(10, 20, 30)';
     const failures: string[] = [];
     for (const way of WAYS) {
       for (const d of [0, 3]) {
         const ui = <div style={{ '--ai-table-stripe-bg': custom } as CSSProperties}>{cfg.ui()}</div>;
         const { root, frame } = mount(ui, d, way);
-        for (const m of fillFailures(root, frame, levelAt(d), cfg, { custom })) failures.push(`${way}, depth ${d}: ${m}`);
+        for (const m of fillFailures(root, frame, levelAt(d), cfg, 'toned')) failures.push(`${way}, depth ${d}: ${m}`);
         cleanup();
         document.documentElement.removeAttribute('style');
       }
