@@ -13,7 +13,6 @@ import { useFieldDescribedBy } from '../Form/useFieldDescribedBy';
 import { FieldContext } from '../Form/FieldContext';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
-import { useInjectInteractionStyles } from '../../theme/interactionStyles';
 import { CONTROL_FONT_SIZE_VAR, type ControlSize } from '../../theme/controlSize';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
@@ -86,7 +85,6 @@ export const OTPField: React.FC<OTPFieldProps> = ({
   const strings = useLocaleStrings().otpField;
   const ownLabelId = useId();
   const separation = useSeparation();
-  useInjectInteractionStyles();
 
   useEffect(() => {
     // Seeded with defaultValue when the Form has no value for the field yet.

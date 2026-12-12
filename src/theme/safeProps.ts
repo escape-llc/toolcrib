@@ -76,7 +76,9 @@ export function resolveIsDev(metaEnvDev: boolean | undefined, nodeEnv: string | 
  * mistake than one silently never showing up at all.
  */
 export function isDevBuild(): boolean {
-  const meta = import.meta as unknown as { env?: { DEV?: boolean } };
+  // `import.meta.env` must stay one expression: Vite's server module runner
+  // rejects a read through an alias of `import.meta`. The cast erases.
+  const dev = (import.meta as unknown as { env?: { DEV?: boolean } }).env?.DEV;
   const proc = (globalThis as unknown as { process?: { env?: Record<string, string | undefined> } }).process;
-  return resolveIsDev(meta?.env?.DEV, proc?.env?.NODE_ENV);
+  return resolveIsDev(dev, proc?.env?.NODE_ENV);
 }

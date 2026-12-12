@@ -1,20 +1,17 @@
-'use client';
-
-import { useEffect } from 'react';
-import { injectGlobalStyle } from './injectGlobalStyle';
-import { useTargetDocument } from './targetDocumentContext';
-import { useNonce } from './nonceContext';
 import { resolveSize } from './scale';
 
-const STYLE_ID = 'toolcrib-interaction-styles';
+/** The id of the interaction sheet `ThemeProvider` renders. */
+export const TOOLCRIB_INTERACTION_STYLE_ID = 'toolcrib-interaction-styles';
 /** Focus ring width and offset: the thickness `md` step, following `--ai-scale`. */
-const RING = resolveSize('thickness', 'md');
+const RING = /* @__PURE__ */ resolveSize('thickness', 'md');
 
 /**
  * Shared user-interaction treatment for every plain "button-like" element in
  * the toolkit — opted into via the `.ai-btn` className (`<Button>`,
  * TabStrip's filmstrip scroll arrows, TabStrip's legacy `.Tab`) and
- * `.ai-tab-trigger` (TabStrip's `Tabs.Trigger`). Covers three
+ * `.ai-tab-trigger` (TabStrip's `Tabs.Trigger`). `ThemeProvider` renders
+ * the sheet, so it is in server HTML and components inject nothing; outside a
+ * `ThemeProvider` there is no interaction treatment. Covers three
  * interaction pseudo-classes systematically, not just `:hover`:
  *
  * - `:hover` — a live `color-mix()` background tint (see this file's
@@ -112,10 +109,7 @@ const RING = resolveSize('thickness', 'md');
  * comment on why `-fast`'s unfloored range was rejected there for the
  * identical reason).
  */
-export function injectInteractionStyles(targetDocument?: Document, nonce?: string): void {
-  injectGlobalStyle(
-    STYLE_ID,
-    `
+export const TOOLCRIB_INTERACTION_CSS = `
     /* :hover — !important because every .ai-btn/.ai-tab-trigger instance
        sets its own inline \`background\` for its normal appearance. */
     .ai-btn:hover:not(:disabled):not([aria-disabled="true"]) {
@@ -214,25 +208,4 @@ export function injectInteractionStyles(targetDocument?: Document, nonce?: strin
     .ai-menu-item[data-highlighted] {
       background: color-mix(in srgb, currentColor var(--ai-menu-item-highlight-amount, 10%), transparent);
     }
-    `,
-    targetDocument,
-    nonce
-  );
-}
-
-/**
- * Convenience hook wrapping the `useTargetDocument()` + `useEffect(() =>
- * injectInteractionStyles(targetDocument), [targetDocument])` triad every
- * `.ai-btn`/`.ai-focus-ring`/`.ai-menu-item` consumer needs — found
- * hand-copied at ~20 separate call sites across the component tree by an
- * external review pass; collapses each to a single `useInjectInteractionStyles();`
- * call instead. Also the one place `nonce` (CORE.md's CSP note) needs
- * wiring for all ~20 of those consumers at once, rather than touching each.
- */
-export function useInjectInteractionStyles(): void {
-  const targetDocument = useTargetDocument();
-  const nonce = useNonce();
-  useEffect(() => {
-    injectInteractionStyles(targetDocument, nonce);
-  }, [targetDocument, nonce]);
-}
+    `;

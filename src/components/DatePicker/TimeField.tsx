@@ -17,7 +17,6 @@ import { useFieldInvalid, INVALID_COLOR } from '../Form/useFieldInvalid';
 import { useFieldDescribedBy } from '../Form/useFieldDescribedBy';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
-import { useInjectInteractionStyles } from '../../theme/interactionStyles';
 import { CONTROL_FONT_SIZE_VAR, resolveControlPadding, type ControlSize } from '../../theme/controlSize';
 import { type SquareCornerOption, resolveSquareCorners } from '../Card/Card';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
@@ -112,7 +111,6 @@ export const TimeField: React.FC<TimeFieldProps> = ({
   const describedBy = useFieldDescribedBy(ariaDescribedBy, isError, fieldName ? `${fieldName}-error` : undefined);
   const uiGroupSquareCorners = useUIGroupSquareCorners();
   const cornerOverrides = resolveSquareCorners(squareCorners ?? uiGroupSquareCorners);
-  useInjectInteractionStyles();
   const separation = useSeparation();
 
   // Seeded like NumberField (#880); see DatePicker.

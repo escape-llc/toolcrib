@@ -8,9 +8,7 @@ import { useStableId } from '../shared/useStableId';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 import { getSparseVariables } from '../../theme/slice';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
-import { useNonce } from '../../theme/nonceContext';
-import { useTargetDocument } from '../../theme/targetDocumentContext';
-import { injectGlobalStyle } from '../../theme/injectGlobalStyle';
+import { ComponentSheet } from '../../theme/styleWriter';
 import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
 import { StepperThemeSlice, type StepperSliceState } from './StepperSlice';
 
@@ -94,12 +92,6 @@ export const Stepper: React.FC<StepperProps> = ({
   const id = useStableId(propId, 'stepper');
   const separation = useSeparation();
   const stepperVars = getSparseVariables(StepperThemeSlice, overrides ?? {});
-  const nonce = useNonce();
-  const targetDocument = useTargetDocument();
-  useEffect(() => {
-    injectGlobalStyle('toolcrib-stepper-styles', STEPPER_CSS, targetDocument, nonce);
-  }, [targetDocument, nonce]);
-
   const [internalIndex, setInternalIndex] = useState(() => clampIndex(defaultActiveIndex, steps.length));
   const isControlled = controlledIndex !== undefined;
   const activeIndex = clampIndex(isControlled ? controlledIndex : internalIndex, steps.length);
@@ -150,6 +142,8 @@ export const Stepper: React.FC<StepperProps> = ({
   const canAdvance = activeStep ? isStepSatisfied(activeStep) && activeIndex < steps.length - 1 : false;
 
   return (
+    <>
+    <ComponentSheet id="toolcrib-stepper-styles" css={STEPPER_CSS} />
     <BaseTabs.Root
       {...pickDataAttributes(rest)}
       value={activeStep?.id ?? null}
@@ -283,5 +277,6 @@ export const Stepper: React.FC<StepperProps> = ({
         </button>
       </div>
     </BaseTabs.Root>
+    </>
   );
 };

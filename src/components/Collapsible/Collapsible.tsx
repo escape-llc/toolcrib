@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, type ReactNode } from 'react';
+import React, { useState, type ReactNode } from 'react';
 import { Collapsible as BaseCollapsible } from '@base-ui/react/collapsible';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
@@ -8,51 +8,30 @@ import { useAIEvent } from '../../eventBus/useAIEvent';
 import { useOwnEmit } from '../../eventBus/useOwnEmit';
 import { useStableId } from '../shared/useStableId';
 import { getSparseVariables } from '../../theme/slice';
-import { useInjectInteractionStyles } from '../../theme/interactionStyles';
-import { injectGlobalStyle } from '../../theme/injectGlobalStyle';
-import { useTargetDocument } from '../../theme/targetDocumentContext';
-import { useNonce } from '../../theme/nonceContext';
+import { ComponentSheet } from '../../theme/styleWriter';
 import { CollapsibleThemeSlice, type CollapsibleSliceState } from './CollapsibleSlice';
 
 const COLLAPSIBLE_STYLE_ID = 'toolcrib-collapsible-styles';
 
-// Same rationale as Accordion's own injectAccordionStyles (and Toast's
-// injectToastAnimations before that): the expand/collapse animation needs a
-// *different* keyframe depending on [data-open]/[data-closed] (Base UI, #702), which an
-// inline style.animation can't express (its value doesn't change between
-// renders just because a data-attribute did, so the browser never restarts
-// it) -- only a real stylesheet rule reacting to the attribute change can.
-// This component previously had no CSS height animation at all (reported
-// directly: "the Collapsible component does not animate") -- the
-// primitive's own state toggling just showed/hid the panel instantly.
-function injectCollapsibleStyles(targetDocument?: Document, nonce?: string): void {
-  injectGlobalStyle(
-    COLLAPSIBLE_STYLE_ID,
-    `
-    @keyframes ai-collapsible-slide-down {
-      from { height: 0; opacity: 0; }
-      to { height: var(--collapsible-panel-height); opacity: 1; }
-    }
+// The expand/collapse animation needs a *different* keyframe depending on
+// [data-open]/[data-closed] (Base UI, #702), which an inline style.animation
+// can't express (its value doesn't change between renders just because a
+// data-attribute did, so the browser never restarts it) -- only a real
+// stylesheet rule reacting to the attribute change can. The open half is in
+// collapsibleFirstPaint.ts.
+const COLLAPSIBLE_CSS = `
     @keyframes ai-collapsible-slide-up {
       from { height: var(--collapsible-panel-height); opacity: 1; }
       to { height: 0; opacity: 0; }
     }
     .ai-collapsible-content {
-      overflow: hidden;
       /* Keyframe-driven: the theme-wide transition rule would give Base UI a second animation type to detect on this panel (it warns, and has to guess which one to wait on). */
       transition: none;
-    }
-    .ai-collapsible-content[data-open] {
-      animation: ai-collapsible-slide-down 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .ai-collapsible-content[data-closed] {
       animation: ai-collapsible-slide-up 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    `,
-    targetDocument,
-    nonce
-  );
-}
+`;
 
 /**
  * Props for the `<Collapsible>` single expand/collapse panel.
@@ -97,12 +76,6 @@ export const Collapsible: React.FC<CollapsibleProps> = ({
 }) => {
   const id = useStableId(propId, 'collapsible');
   const collapsibleVars = getSparseVariables(CollapsibleThemeSlice, overrides ?? {});
-  const targetDocument = useTargetDocument();
-  const nonce = useNonce();
-  useEffect(() => {
-    injectCollapsibleStyles(targetDocument, nonce);
-  }, [targetDocument, nonce]);
-  useInjectInteractionStyles();
   const [internalIsOpen, setInternalIsOpen] = useState(defaultOpen);
   const isOpen = externalIsOpen !== undefined ? externalIsOpen : internalIsOpen;
 
@@ -128,6 +101,8 @@ export const Collapsible: React.FC<CollapsibleProps> = ({
   });
 
   return (
+    <>
+    <ComponentSheet id={COLLAPSIBLE_STYLE_ID} css={COLLAPSIBLE_CSS} />
     <BaseCollapsible.Root
       {...pickDataAttributes(rest)}
       open={isOpen}
@@ -197,5 +172,6 @@ export const Collapsible: React.FC<CollapsibleProps> = ({
         </div>
       </BaseCollapsible.Panel>
     </BaseCollapsible.Root>
+    </>
   );
 };

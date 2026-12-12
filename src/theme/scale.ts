@@ -127,16 +127,16 @@ export function resolveExtent(step: Size5, axis: 'inline' | 'block'): string {
 }
 
 /**
- * The always-on extent stylesheet: `:root` for the base row, then one mobile-first
+ * The always-on extent stylesheet: `:where(:root)` for the base row, then one mobile-first
  * `@media (min-width)` block per tier. Never inline, so the browser picks the tier.
  */
 export function extentCSS(): string {
   const decls = (t: 'base' | Breakpoint) =>
     `  --ai-unit-extent: ${EXTENT_UNITS[t]}vw;\n  --ai-unit-extent-block: ${EXTENT_UNITS_BLOCK[t]}vh;`;
   const blocks = BREAKPOINT_ORDER.map(
-    (bp) => `@media (min-width: ${BREAKPOINTS[bp]}px) {\n  :root {\n${decls(bp).replace(/^ {2}/gm, '    ')}\n  }\n}`,
+    (bp) => `@media (min-width: ${BREAKPOINTS[bp]}px) {\n  :where(:root) {\n${decls(bp).replace(/^ {2}/gm, '    ')}\n  }\n}`,
   );
-  return [`:root {\n${decls('base')}\n}`, ...blocks].join('\n');
+  return [`:where(:root) {\n${decls('base')}\n}`, ...blocks].join('\n');
 }
 
 /** Inline-to-block ratio of two-value paddings (`--ai-space-x-ratio`, unitless). */

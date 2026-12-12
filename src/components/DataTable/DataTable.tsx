@@ -28,7 +28,6 @@ import { useAdaptiveSize } from '../../observer/useAdaptiveSize';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { useThemeSliceContext } from '../../theme/SliceContextContext';
 import { useSurfaceContainer, useSurfaceOverlay, nextLevel, levelBackground } from '../../theme/SurfaceContext';
-import { useInjectInteractionStyles } from '../../theme/interactionStyles';
 import { resolveSubtheme, type SubthemeName, type SubthemeColors } from '../../theme/subtheme';
 import { useStableId } from '../shared/useStableId';
 import { usePagination } from '../shared/usePagination';
@@ -978,8 +977,6 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
   // read of the effective borderStyle to respect `overrides={{ borderStyle:
   // 'none' }}` instead of always drawing a border regardless.
   const effectiveBorderStyle = overrides?.borderStyle ?? DataTableThemeSlice.defaultState.borderStyle;
-  useInjectInteractionStyles();
-
   // Column show/hide (issue #340). `visibleColumns` is what every render
   // loop below (colgroup, header row, body cells) actually iterates over --
   // a hidden column occupies no grid position at all, not just a

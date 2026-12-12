@@ -1,8 +1,8 @@
 /* font-family/font-size/line-height/color are deliberately not set here
-   anymore — the library now self-injects `:root { font-family:
+   anymore — the library's own typography sheet sets `font-family:
    var(--ai-font-sans, ...); font-size: var(--ai-font-size-base, ...);
    line-height: var(--ai-line-height, ...); color: var(--ai-color-text,
-   ...); }` itself (see ThemeProvider's own effect in
+   ...);` on `:root` (one of ThemeProvider's sheets,
    src/theme/themeContext.tsx), since all four are what actually make the
    toolkit's typography/text-color theming (and font-size's own
    `rem`-based sizing throughout) ambient for any plain element, not a
@@ -34,7 +34,7 @@ body {
 
 /* The input/select/textarea focus-ring rule that used to live here is
    gone too — Input/Textarea now carry the library's own `.ai-focus-ring`
-   class (self-injected via injectInteractionStyles()), which does the
+   class (from ThemeProvider's interaction sheet), which does the
    same job without needing this file's help. */
 
 /* Focus Visible for Buttons & Interactive Controls — a generic a11y
@@ -66,16 +66,16 @@ a:focus-visible {
 /* NOTE: the @keyframes for Modal/AlertDialog/Popup/Drawer/TabStrip.Panel
    (ai-fade-in, ai-scale-in, ai-slide-in/out-*) and for Accordion
    (ai-accordion-slide-down/up, .ai-accordion-* rules) used to live here.
-   They're now self-injected by the library itself — see
-   src/theme/animationKeyframes.ts (invoked from src/index.ts) and
-   src/components/Accordion/Accordion.tsx's injectAccordionStyles() — so a
-   consumer no longer needs to copy any of this for those components to
-   actually animate. Left removed rather than kept as a duplicate: the
-   library's injected copy is now the single source of truth. */
+   They're now part of the library's own sheets — see
+   src/theme/animationKeyframes.ts and
+   src/components/Accordion/Accordion.tsx — so a consumer no longer needs to
+   copy any of this for those components to actually animate. Left removed
+   rather than kept as a duplicate: the library's copy is the single source
+   of truth. */
 
 /* The corner-squaring attribute-selector CSS that used to live here is
-   also gone — Splitter now self-injects it (injectCornerSquaringStyles()
-   in src/components/Splitter/Splitter.tsx), since it covers real cases
+   also gone — it is a toolkit sheet now
+   (src/components/Splitter/splitterFirstPaint.ts), since it covers real cases
    the JS-computed useCornerSquaring() inline style doesn't reach (a plain
    child passed directly to <Splitter> without <Splitter.Panel>, a
    non-toolcrib component child, anything nested two-plus levels deep). */

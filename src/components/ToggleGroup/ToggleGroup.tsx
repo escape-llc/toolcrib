@@ -11,7 +11,6 @@ import { ToggleGroup as BaseToggleGroup } from '@base-ui/react/toggle-group';
 import { aiBus } from '../../eventBus/eventBus';
 import { getSparseVariables } from '../../theme/slice';
 import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
-import { useInjectInteractionStyles } from '../../theme/interactionStyles';
 import { ToggleThemeSlice, type ToggleSliceState } from './ToggleSlice';
 import { CONTROL_FONT_SIZE_VAR, resolveControlPadding, type ControlSize } from '../../theme/controlSize';
 import { type SquareCornerOption, resolveSquareCorners } from '../Card/Card';
@@ -106,7 +105,6 @@ export const Toggle: React.FC<ToggleProps> = ({
   const isPressed = externalPressed !== undefined ? externalPressed : binding.formValue ?? internalPressed;
   const toggleVars = getSparseVariables(ToggleThemeSlice, overrides ?? {});
   const separation = useSeparation();
-  useInjectInteractionStyles();
 
   const handlePressedChange = (next: boolean) => {
     if (externalPressed === undefined) setInternalPressed(next);
@@ -252,7 +250,6 @@ export const ToggleGroup: React.FC<ToggleGroupProps> = ({
   const currentValue = externalValue !== undefined ? externalValue : binding.formValue ?? internalValue;
   const toggleGroupVars = getSparseVariables(ToggleThemeSlice, overrides ?? {});
   const separation = useSeparation();
-  useInjectInteractionStyles();
   // The root draws the frame, so an ancestor <UIGroup> squares the root's
   // corners; the first and last options follow whatever the root resolved to.
   const uiGroupSquareCorners = useUIGroupSquareCorners();

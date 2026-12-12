@@ -17,7 +17,6 @@ import { useFieldDescribedBy } from '../Form/useFieldDescribedBy';
 import { FieldContext } from '../Form/FieldContext';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
-import { useInjectInteractionStyles } from '../../theme/interactionStyles';
 import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
 import { CONTROL_FONT_SIZE_VAR, resolveControlPadding, type ControlSize } from '../../theme/controlSize';
 import { type SquareCornerOption, resolveSquareCorners } from '../Card/Card';
@@ -131,7 +130,6 @@ export const NumberField: React.FC<NumberFieldProps> = ({
   const uiGroupSquareCorners = useUIGroupSquareCorners();
   const cornerOverrides = resolveSquareCorners(squareCorners ?? uiGroupSquareCorners);
   const separation = useSeparation();
-  useInjectInteractionStyles();
 
   useEffect(() => {
     // Seeded with defaultValue, else null (not the default ''), so an

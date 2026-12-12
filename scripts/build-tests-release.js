@@ -55,6 +55,8 @@ export const TEST_PEER_DEP_NAMES = [
   'jsdom',
   'vitest-axe',
   'fast-check',
+  // safeProps.viteSsr.test.ts loads the toolkit through Vite's module runner.
+  'vite',
 ];
 
 function loadRootPackageJson(root) {

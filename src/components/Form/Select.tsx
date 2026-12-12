@@ -8,7 +8,7 @@
 import React, { type ReactNode, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useFieldsetDisabled } from '../Fieldset/FieldsetContext';
 import { Popover as BasePopover } from '@base-ui/react/popover';
-import { ANCHORED_POP, DROPDOWN_COLLISION, OverlayCSP, useAnchoredBoundary, useOverlayAnimations, useOverlayLayer } from '../Overlay/baseui/overlayLayer';
+import { ANCHORED_POP, DROPDOWN_COLLISION, OverlayAnimationSheet, OverlayCSP, useAnchoredBoundary, useOverlayLayer } from '../Overlay/baseui/overlayLayer';
 import { Listbox, type ListboxOptionData } from '../Listbox/Listbox';
 import { useOptionalFormContext } from './FormContext';
 import { FieldContext } from './FieldContext';
@@ -18,7 +18,6 @@ import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { useSurfaceOverlay, useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
-import { useInjectInteractionStyles } from '../../theme/interactionStyles';
 import { useTargetDocument } from '../../theme/targetDocumentContext';
 import { type SubthemeName } from '../../theme/subtheme';
 import { type SquareCornerOption, resolveSquareCorners } from '../Card/Card';
@@ -124,10 +123,8 @@ export const Select: React.FC<SelectProps> = ({
   const separation = useSeparation();
   const { container, zIndex } = useOverlayLayer('DROPDOWN');
   const boundary = useAnchoredBoundary();
-  useOverlayAnimations('toolcrib-select-animations', [{ className: 'ai-select-popup', ...ANCHORED_POP }]);
   const uiGroupSquareCorners = useUIGroupSquareCorners();
   const cornerOverrides = resolveSquareCorners(squareCorners ?? uiGroupSquareCorners);
-  useInjectInteractionStyles();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const listboxId = `${useId()}-listbox`;
 
@@ -290,6 +287,7 @@ export const Select: React.FC<SelectProps> = ({
 
   return (
     <OverlayCSP>
+      <OverlayAnimationSheet styleId="toolcrib-select-animations" parts={[{ className: 'ai-select-popup', ...ANCHORED_POP }]} />
       <BasePopover.Root open={isOpen} onOpenChange={handleOpenChange}>
         <button
           {...pickDataAttributes(rest)}

@@ -212,6 +212,46 @@ jobs:
           path: playwright-report/
           retention-days: 14
 
+  # Firefox runs the no-unstyled-content laws only (#1303, fouc.spec.ts): its
+  # claim is about first paint in a real engine, and the rest of the suite
+  # targets chromium and webkit. A job of its own, not a matrix value, so the
+  # `e2e` gate below keeps counting five legs per browser.
+  e2e-firefox:
+    name: e2e (firefox)
+    needs: changes
+    if: ${{ needs.changes.outputs.run == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Bounded like the shards' install (#1218): a hung apt mirror fails fast.
+      - name: Install Playwright browser (firefox)
+        if: ${{ github.event_name != 'pull_request' || github.event.pull_request.user.login != 'dependabot[bot]' }}
+        timeout-minutes: 10
+        run: npx playwright install --with-deps firefox
+
+      - name: Run the no-unstyled-content laws (firefox)
+        if: ${{ github.event_name != 'pull_request' || github.event.pull_request.user.login != 'dependabot[bot]' }}
+        run: npx playwright test e2e/fouc.spec.ts --project=firefox
+
+      - name: Upload Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: playwright-report-firefox
+          path: playwright-report/
+          retention-days: 14
+
   # The check branch protection requires, one per browser: `e2e (chromium)` and
   # `e2e (webkit)`. A matrix job can't be required by its own shard names
   # without listing every shard, and a plain `needs` on the shard job would

@@ -1,10 +1,8 @@
 'use client';
 
-import React, { Children, isValidElement, type ReactNode, useEffect } from 'react';
-import { injectGlobalStyle } from '../../theme/injectGlobalStyle';
+import React, { Children, isValidElement, type ReactNode } from 'react';
+import { ComponentSheet } from '../../theme/styleWriter';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
-import { useTargetDocument } from '../../theme/targetDocumentContext';
-import { useNonce } from '../../theme/nonceContext';
 import { type SquareCornerOption } from '../Card/Card';
 import { UIGroupContext } from './UIGroupContext';
 
@@ -15,8 +13,8 @@ import { UIGroupContext } from './UIGroupContext';
  * and removing internal border-radii so they appear as a single compound control.
  *
  * The border-overlap width (see `UIGroupThemeSlice`) is themed globally via
- * `var(--ai-uigroup-overlap, ...)` in the one shared stylesheet this
- * component injects (see `injectUIGroupStyles` below) — not per-instance
+ * `var(--ai-uigroup-overlap, ...)` in the group's shared stylesheet
+ * (`uiGroupFirstPaint.ts`) — not per-instance
  * `overrides`, since that shared, singleton stylesheet has no per-instance
  * scoping to hang a sparse override off of.
  */
@@ -33,18 +31,10 @@ export interface UIGroupProps extends DataAttributes {
   borderRadius?: string;
 }
 
-// Inject focus/hover stacking + border-merging CSS for UIGroup elements.
-// Corner-radius merging is CSS-first, not cloneElement-injected style:
-// UIGroup's children are almost always toolcrib components (Button, Input,
-// Select) whose own inline `style` attribute — computed internally,
-// applied after any {...props} spread — would silently win over an
-// injected style prop once those components stopped accepting one, exactly
-// the failure mode found and fixed for Splitter.Panel. CSS selectors
-// scoped to this wrapper's own children sidestep that entirely: no
-// cooperation required from the child's own prop handling, `!important`
-// only because it has to outrank each child's inline `borderRadius`.
+// The border-merging CSS is in uiGroupFirstPaint.ts (ThemeProvider renders it);
+// only the hover/focus stacking below is this component's own sheet.
 //
-// This CSS only reaches *direct* DOM children, though — and a `Modal`/
+// That CSS only reaches *direct* DOM children, though — and a `Modal`/
 // `Popup`/`AlertDialog` passed as a child wraps its own `trigger` in an
 // internal `<div>` (for flex-stretch inside a UIGroup row in the first
 // place), putting the actual `<button>` two DOM layers below this
@@ -59,14 +49,7 @@ export interface UIGroupProps extends DataAttributes {
 // UIGroup rendered with its default rounded corners regardless of
 // position, undetected until it visually collided with a widened sibling.
 const STYLE_ID = 'toolcrib-group-styles';
-function injectUIGroupStyles(targetDocument?: Document, nonce?: string) {
-  injectGlobalStyle(
-    STYLE_ID,
-    `
-    .toolcrib-group > * {
-      position: relative;
-      align-self: stretch;
-    }
+const STACKING_CSS = `
     .toolcrib-group > *:hover {
       z-index: 1;
     }
@@ -75,52 +58,11 @@ function injectUIGroupStyles(targetDocument?: Document, nonce?: string) {
     .toolcrib-group > *:active {
       z-index: 2 !important;
     }
-
-    .toolcrib-group[data-ai-orientation="horizontal"] > * {
-      border-top-left-radius: 0 !important;
-      border-bottom-left-radius: 0 !important;
-      border-top-right-radius: 0 !important;
-      border-bottom-right-radius: 0 !important;
-    }
-    .toolcrib-group[data-ai-orientation="horizontal"] > *:first-child {
-      border-top-left-radius: var(--toolcrib-group-radius, 0.375rem) !important;
-      border-bottom-left-radius: var(--toolcrib-group-radius, 0.375rem) !important;
-    }
-    .toolcrib-group[data-ai-orientation="horizontal"] > *:last-child {
-      border-top-right-radius: var(--toolcrib-group-radius, 0.375rem) !important;
-      border-bottom-right-radius: var(--toolcrib-group-radius, 0.375rem) !important;
-    }
-    .toolcrib-group[data-ai-orientation="horizontal"] > *:not(:first-child) {
-      margin-left: var(--ai-uigroup-overlap);
-    }
-
-    .toolcrib-group[data-ai-orientation="vertical"] {
-      flex-direction: column;
-    }
-    .toolcrib-group[data-ai-orientation="vertical"] > * {
-      border-top-left-radius: 0 !important;
-      border-top-right-radius: 0 !important;
-      border-bottom-left-radius: 0 !important;
-      border-bottom-right-radius: 0 !important;
-    }
-    .toolcrib-group[data-ai-orientation="vertical"] > *:first-child {
-      border-top-left-radius: var(--toolcrib-group-radius, 0.375rem) !important;
-      border-top-right-radius: var(--toolcrib-group-radius, 0.375rem) !important;
-    }
-    .toolcrib-group[data-ai-orientation="vertical"] > *:last-child {
-      border-bottom-left-radius: var(--toolcrib-group-radius, 0.375rem) !important;
-      border-bottom-right-radius: var(--toolcrib-group-radius, 0.375rem) !important;
-    }
-    .toolcrib-group[data-ai-orientation="vertical"] > *:not(:first-child) {
-      margin-top: var(--ai-uigroup-overlap);
-    }
-    `,
-    targetDocument,
-    nonce
-  );
-}
+`;
 
 /**
+ * For controls (buttons, inputs, selects). A composite component (a Card, a
+ * Splitter, ...) inside a group is unsupported.
  * @manifest Merges adjacent elements into a single visual compound control
  * @manifestCategory Layout Primitives
  */
@@ -130,12 +72,6 @@ export const UIGroup: React.FC<UIGroupProps> = ({
   borderRadius = 'var(--ai-radius-md)',
   ...rest
 }) => {
-  const targetDocument = useTargetDocument();
-  const nonce = useNonce();
-  useEffect(() => {
-    injectUIGroupStyles(targetDocument, nonce);
-  }, [targetDocument, nonce]);
-
   // React.Children.toArray, not Children.map -- it's the one documented to
   // both filter out non-element children (null/false/undefined from a
   // conditional like `{cond && <Button/>}`) and compact the result, so
@@ -152,6 +88,8 @@ export const UIGroup: React.FC<UIGroupProps> = ({
   const trailingEdge = orientation === 'horizontal' ? 'left' : 'top';
 
   return (
+    <>
+    <ComponentSheet id={STYLE_ID} css={STACKING_CSS} />
     <div
       {...pickDataAttributes(rest)}
       className="toolcrib-group"
@@ -174,5 +112,6 @@ export const UIGroup: React.FC<UIGroupProps> = ({
         );
       })}
     </div>
+    </>
   );
 };

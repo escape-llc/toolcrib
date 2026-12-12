@@ -18,7 +18,7 @@ import { useSurfaceOverlay, useOverlayFooterSurface } from '../../theme/SurfaceC
 import { type SubthemeName } from '../../theme/subtheme';
 import { Button } from '../Form/FormComponents';
 import { VIEWPORT_EDGES, VIEWPORT_INSET } from '../../theme/viewport';
-import { OverlayCSP, triggerRenderProps, useOverlayAnimations, useOverlayLayer } from '../Overlay/baseui/overlayLayer';
+import { OverlayAnimationSheet, OverlayCSP, triggerRenderProps, useOverlayLayer } from '../Overlay/baseui/overlayLayer';
 import { AlertDialogThemeSlice, type AlertDialogSliceState } from './AlertDialogSlice';
 
 /**
@@ -106,10 +106,6 @@ const AlertDialogRoot: React.FC<AlertDialogProps> = ({
 }) => {
   const id = useStableId(propId, 'alertdialog');
   const { container, zIndex } = useOverlayLayer('MODAL', zIndexProp);
-  useOverlayAnimations('toolcrib-alertdialog-animations', [
-    { className: 'ai-alertdialog-overlay', enter: 'ai-fade-in', exit: 'ai-fade-out' },
-    { className: 'ai-alertdialog-content', enter: 'ai-scale-in', exit: 'ai-scale-out' },
-  ]);
   const { vars: alertDialogVars } = useSliceOverrides(AlertDialogThemeSlice, overrides);
   // Surface mode (from React context, so the portal follows): level 2, no border, content one level deeper.
   const surface = useSurfaceOverlay();
@@ -138,6 +134,13 @@ const AlertDialogRoot: React.FC<AlertDialogProps> = ({
 
   return (
     <OverlayCSP>
+      <OverlayAnimationSheet
+        styleId="toolcrib-alertdialog-animations"
+        parts={[
+          { className: 'ai-alertdialog-overlay', enter: 'ai-fade-in', exit: 'ai-fade-out' },
+          { className: 'ai-alertdialog-content', enter: 'ai-scale-in', exit: 'ai-scale-out' },
+        ]}
+      />
       <BaseAlertDialog.Root open={isOpen} onOpenChange={open => handleOpenChange(open)}>
         {/* render, not a wrapper div: trigger semantics and focus return
             land on the consumer's own element (see Modal). */}

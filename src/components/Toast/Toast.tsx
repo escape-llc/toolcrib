@@ -14,10 +14,8 @@ import { Toast as BaseToast } from '@base-ui/react/toast';
 import { type ToastAnchor, type ToastItem, type ToastManagerData, useToast, useToastActions } from './ToastContext';
 import { aiBus } from '../../eventBus/eventBus';
 import { Z_INDEX } from '../../theme/zIndex';
-import { injectGlobalStyle } from '../../theme/injectGlobalStyle';
-import { useInjectInteractionStyles } from '../../theme/interactionStyles';
+import { ComponentSheet } from '../../theme/styleWriter';
 import { useTargetDocument } from '../../theme/targetDocumentContext';
-import { useNonce } from '../../theme/nonceContext';
 import { resolveColorVariant } from '../../theme/colorVariant';
 import { VIEWPORT_INSET } from '../../theme/viewport';
 import { useLocaleStrings } from '../Locale/LocaleContext';
@@ -41,10 +39,12 @@ const ITEM_INSET = '1rem';
 // toolcrib's keyframes, keyed on Base UI's attributes.
 // Base UI keeps a closing toast mounted until its
 // running animations finish.
-function injectToastAnimations(targetDocument?: Document, nonce?: string) {
-  injectGlobalStyle(
-    'toolcrib-toast-animations',
-    `
+//
+// The doubled classes on the two transition rules are deliberate: the root is
+// also an `.ai-focus-ring`, whose `!important` transition longhands
+// ThemeProvider renders, and these have to beat them in whichever order the two
+// sheets load.
+const TOAST_CSS = `
     @keyframes toolcrib-toast-slide-in {
       from { opacity: 0; transform: var(--toast-transform-base, ) translateY(calc(var(--stack-offset, 0px) + 0.5rem)) scale(0.96); }
       to { opacity: 1; transform: var(--toast-transform-base, ) translateY(var(--stack-offset, 0px)) scale(1); }
@@ -56,10 +56,14 @@ function injectToastAnimations(targetDocument?: Document, nonce?: string) {
     .ai-toast-root {
       animation: toolcrib-toast-slide-in var(--ai-duration-normal, 220ms) var(--ai-easing, cubic-bezier(0.4, 0, 0.2, 1));
       transform: var(--toast-transform-base, ) translateY(var(--stack-offset, 0px));
+    }
+    .ai-toast-root.ai-toast-root {
       transition: outline-color var(--ai-duration-normal, 0.2s) var(--ai-easing, ease), transform var(--ai-toast-stack-duration, 260ms) var(--ai-easing, cubic-bezier(0.4, 0, 0.2, 1)) !important;
     }
     .ai-toast-root[data-swiping] {
       transform: var(--toast-transform-base, ) translateY(var(--stack-offset, 0px)) translateX(var(--toast-swipe-movement-x, 0px));
+    }
+    .ai-toast-root.ai-toast-root[data-swiping] {
       transition: none !important;
     }
     .ai-toast-root[data-ending-style]:not([data-swipe-direction]) {
@@ -68,11 +72,7 @@ function injectToastAnimations(targetDocument?: Document, nonce?: string) {
     .ai-toast-root[data-ending-style][data-swipe-direction] {
       animation: toolcrib-toast-swipe-out var(--ai-toast-swipe-exit-duration, 400ms) ease-out forwards;
     }
-    `,
-    targetDocument,
-    nonce
-  );
-}
+`;
 
 /**
  * Renders the toast stack. Place once at the app root, inside `<ToastProvider>`
@@ -83,9 +83,6 @@ export const ToastContainer: React.FC = () => {
   const manager = BaseToast.useToastManager<ToastManagerData>();
   const { anchor } = useToast();
   const targetDocument = useTargetDocument();
-  const nonce = useNonce();
-  useInjectInteractionStyles();
-  useEffect(() => injectToastAnimations(targetDocument, nonce), [targetDocument, nonce]);
 
   // The toolkit's stacking order, from Base UI's measured heights: read top to
   // bottom, toasts are always oldest first. So at a top anchor the oldest
@@ -139,6 +136,8 @@ export const ToastContainer: React.FC = () => {
   const showing = oldestFirst.filter(t => t.transitionStatus !== 'ending').map(t => (t.data as ToastManagerData).item);
 
   return (
+    <>
+    <ComponentSheet id="toolcrib-toast-animations" css={TOAST_CSS} />
     <BaseToast.Portal container={targetDocument?.body}>
       {/* Mounted before the first toast: a live region only announces
           changes that happen after it exists. */}
@@ -156,6 +155,7 @@ export const ToastContainer: React.FC = () => {
         </BaseToast.Viewport>
       )}
     </BaseToast.Portal>
+    </>
   );
 };
 

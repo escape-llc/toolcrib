@@ -20,7 +20,7 @@ import { computeCornerSquaring, renderTriggerWithCornerSquaring, useActualPopove
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
 import { type SubthemeName } from '../../theme/subtheme';
 import { DropdownMenuThemeSlice, type DropdownMenuSliceState } from './DropdownMenuSlice';
-import { ANCHORED_POP, DROPDOWN_COLLISION, OverlayCSP, triggerRenderProps, useAnchoredBoundary, useOverlayAnimations, useOverlayLayer } from '../Overlay/baseui/overlayLayer';
+import { ANCHORED_POP, DROPDOWN_COLLISION, OverlayAnimationSheet, OverlayCSP, triggerRenderProps, useAnchoredBoundary, useOverlayLayer } from '../Overlay/baseui/overlayLayer';
 import { MENU_POPUP_CLASS, MenuItemList, menuPopupStyle } from './menuParts';
 
 /** Data shape for each item in a `<DropdownMenu>`. */
@@ -87,7 +87,6 @@ export const DropdownMenu: React.FC<DropdownMenuProps> = ({
   const surface = useSurfaceOverlay();
   const { container, zIndex } = useOverlayLayer('DROPDOWN');
   const boundary = useAnchoredBoundary();
-  useOverlayAnimations('toolcrib-menu-animations-baseui', [{ className: MENU_POPUP_CLASS, ...ANCHORED_POP }]);
   const [isOpen, setIsOpen] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
   // Base UI's popup carries data-side, so the collision-aware
@@ -99,6 +98,7 @@ export const DropdownMenu: React.FC<DropdownMenuProps> = ({
 
   return (
     <OverlayCSP>
+      <OverlayAnimationSheet styleId="toolcrib-menu-animations-baseui" parts={[{ className: MENU_POPUP_CLASS, ...ANCHORED_POP }]} />
       <Menu.Root
         onOpenChange={open => {
           setIsOpen(open);

@@ -9,7 +9,6 @@ import { useFieldDescribedBy } from './useFieldDescribedBy';
 import { FieldContext } from './FieldContext';
 import { getSparseVariables } from '../../theme/slice';
 import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
-import { useInjectInteractionStyles } from '../../theme/interactionStyles';
 import { CONTROL_FONT_SIZE_VAR, type ControlSize } from '../../theme/controlSize';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
@@ -96,7 +95,6 @@ export const CheckboxGroup: React.FC<CheckboxGroupProps> = ({
   const toggleVars = getSparseVariables(ToggleControlThemeSlice, overrides ?? {});
   const ownLabelId = useId();
   const separation = useSeparation();
-  useInjectInteractionStyles();
 
   useEffect(() => {
     // Seeded with defaultValue, else [] (not the default ''), so an untouched
