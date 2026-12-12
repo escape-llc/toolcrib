@@ -365,6 +365,53 @@ describe('T78 positive side: the trigger keeps its position', () => {
     expect(failures, failures.join('\n')).toEqual([]);
   });
 
+  // A consumer's own trigger: it forwards props and ref to its root, and the toolkit components inside it read their
+  // position from where they sit, not from anything the overlay hands to the trigger element. So the overlay's
+  // position reset must not cover the trigger. The injected `squareCorners` is dropped: a div has no such attribute.
+  // The root is a <button>, which the toolkit assumes a component trigger renders; `Root="div"` is for the anchor,
+  // which is not itself the thing clicked.
+  const OwnTrigger = ({ squareCorners: _injected, Root = 'button', children, ...props }: { squareCorners?: unknown; Root?: 'button' | 'div'; children?: ReactNode }) => (
+    <Root {...props}>
+      <Input data-testid="own-input" aria-label="own input" readOnly />
+      <Content data-testid="own-content">content</Content>
+      <Card data-testid="own-card" layout="auto">card</Card>
+      {children}
+    </Root>
+  );
+  const own = <OwnTrigger />;
+  const OWN_TRIGGERS: [string, ReactElement][] = [
+    ['Modal', <Modal trigger={own}><Modal.Body>body</Modal.Body></Modal>],
+    ['AlertDialog', <AlertDialog trigger={own}><AlertDialog.Body>body</AlertDialog.Body></AlertDialog>],
+    ['Drawer', <Drawer trigger={own}>body</Drawer>],
+    ['Popup', <Popup trigger={own}>body</Popup>],
+    ['Popup anchor', <Popup anchor={<OwnTrigger Root="div"><Popup.Trigger><button>anchor open</button></Popup.Trigger></OwnTrigger>}>body</Popup>],
+    ['Popup.Trigger in an anchor', <Popup anchor={<div><Popup.Trigger>{own}</Popup.Trigger></div>}>body</Popup>],
+    ['HoverCard', <HoverCard content="body">{own}</HoverCard>],
+    ['Tooltip', <Tooltip content="body">{own}</Tooltip>],
+    ['DropdownMenu', <DropdownMenu trigger={own} items={[{ value: 'a', label: 'A' }]} />],
+    ['ContextMenu', <ContextMenu items={[{ value: 'a', label: 'A' }]}>{own}</ContextMenu>],
+  ];
+  const ownShapes = (ui: ReactElement, d: Domain): string[] => {
+    render(d.wrap(ui));
+    const found = ['own-input', 'own-content', 'own-card'].map((id) => `${id}: ${radii(screen.getByTestId(id))}`);
+    cleanup();
+    return found;
+  };
+
+  it('control: every domain shapes something inside a consumer\'s own trigger', () => {
+    const plain = ownShapes(own, none).join();
+    for (const d of DOMAINS) expect(ownShapes(own, d).join(), d.name).not.toBe(plain);
+  });
+
+  it.each(OWN_TRIGGERS)('%s: what a consumer\'s own trigger holds is shaped as it is without the overlay', (_name, ui) => {
+    const failures = DOMAINS.flatMap((d) => {
+      const want = ownShapes(own, d);
+      const got = ownShapes(ui, d);
+      return got.flatMap((g, i) => (g === want[i] ? [] : [`${d.name}: "${g}", without the overlay "${want[i]}"`]));
+    });
+    expect(failures, failures.join('\n')).toEqual([]);
+  });
+
   const FIELDS: [string, ReactElement, () => HTMLElement][] = [
     ['Select', <Select value="a" onChange={vi.fn()} options={OPTIONS} aria-label="Pick" />, () => screen.getByRole('combobox')],
     ['Combobox', <Combobox options={OPTIONS} onChange={vi.fn()} aria-label="Role" />, () => screen.getByRole('combobox').closest<HTMLElement>('div')!],
