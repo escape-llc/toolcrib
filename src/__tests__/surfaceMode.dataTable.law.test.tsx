@@ -186,6 +186,9 @@ function fillFailures(root: HTMLElement, frame: HTMLElement, L: number, cfg: Con
 
   // text attribution: the domain that governs a cell's text is the level painted behind it
   for (const el of Array.from(root.querySelectorAll<HTMLElement>('thead th, tr[aria-rowindex] td'))) {
+    // a consumer's own stripe colour has no level, so there is no domain to attribute on those rows
+    const row = el.closest('tr');
+    if (typeof stripes === 'object' && row && !row.closest('thead') && (Number(row.getAttribute('aria-rowindex')) - 2) % 2 === 1) continue;
     const behind = paintedLevelBehind(el);
     const dom = domainLevelOf(el);
     if (behind === null || dom !== behind) f.push(`<${el.tagName.toLowerCase()} col ${el.getAttribute('data-ai-grid-col') ?? '?'}>: text domain is surface-${dom}, painted level behind is ${behind}`);

@@ -147,8 +147,12 @@ describe('the SSR emitter does not depend on separation (A1 as amended)', () => 
     const a = computeServerThemeCSS({ separation: 'border' } as never);
     const b = computeServerThemeCSS({ separation: 'surface' } as never);
     const c = computeServerThemeCSS({ separation: 'nonsense' } as never);
-    expect(b).toEqual(a);
-    expect(c).toEqual(a);
+    // #1293 owner ruling 1: in surface mode the table slice stops emitting --ai-table-stripe-bg (stripes fall
+    // through to the level). That one variable is the only exemption; everything else stays identical.
+    const strip = (css: typeof a) => ({ ...css, rootVariablesCSS: css.rootVariablesCSS.replace(/^\s*--ai-table-stripe-bg:[^;]*;\n?/m, '') });
+    expect(strip(b)).toEqual(strip(a));
+    expect(strip(c)).toEqual(strip(a));
+    expect(b.rootVariablesCSS).not.toMatch(/--ai-table-stripe-bg/);
     expect(a.rootVariablesCSS.length).toBeGreaterThan(1000);
   });
 });
