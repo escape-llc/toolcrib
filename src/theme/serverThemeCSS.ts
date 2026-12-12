@@ -303,7 +303,7 @@ export function computeServerThemeCSS(
     radius: resolvedCornerRadiusMode,
     shadow: parameters.shadowMode,
     ...(sliceStates as ToolcribSliceStates),
-  }, { palette, isDarkMode: parameters.isDarkMode });
+  }, { palette, isDarkMode: parameters.isDarkMode, separation: parameters.separation });
   const domainVars = contrastRootVariables(palette, parameters.isDarkMode, parameters.surfaceContrast);
   const cssVariables = { ...baseVars, ...domainVars, ...sliceVars, ...scaleVariables(parameters.scale, parameters.stepFactors) };
 

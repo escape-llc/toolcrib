@@ -1,4 +1,5 @@
 import type { GeneratedPalette } from './harmonies';
+import type { Separation } from './defaultParameters';
 
 /**
  * Groups a slice under one of the Theme Editor's category sections —
@@ -26,6 +27,10 @@ export interface ThemeSliceContext {
   palette: GeneratedPalette;
   /** Whether the theme is currently in dark mode. */
   isDarkMode: boolean;
+  /** The theme's separation, when the caller has it. A slice may drop a variable that surface mode paints from a level instead. */
+  separation?: Separation;
+  /** The theme's per-slice states, keyed by slice id, when the caller is a `<ThemeProvider>`. Lets a component read a slice field it also needs in JS. */
+  sliceStates?: Record<string, unknown>;
 }
 
 /** @barrelExport */

@@ -1,4 +1,4 @@
-import { type ThemeSlice } from '../../theme/slice';
+import { type ThemeSlice, type ThemeSliceContext } from '../../theme/slice';
 import { fieldStep, spaceTokens, resolveSize, sizeTokens, SIZE5_STEPS, STEP_KITS, normalizeStepFactors, type Size5, type SizeHairline, type SizeNone } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
@@ -139,7 +139,7 @@ export interface TableSliceState {
   striped: boolean;
 }
 
-export function getTableVariables(state: TableSliceState): Record<string, string> {
+export function getTableVariables(state: TableSliceState, globalContext?: ThemeSliceContext): Record<string, string> {
   const step = fieldStep(state.density, SIZE5_STEPS, 'md') as Size5;
   const rowHeight = `calc(var(--ai-unit-space) * var(--ai-scale) * (${ROW_BASE} + ${ROW_SLOPE} * var(--ai-scale-${step})))`;
 
@@ -158,13 +158,16 @@ export function getTableVariables(state: TableSliceState): Record<string, string
       break;
   }
 
-  return {
+  const vars: Record<string, string> = {
     '--ai-table-cell-padding': spaceTokens(step, CELL_PADDING_FACTORS),
     '--ai-table-header-padding': spaceTokens(step, HEADER_PADDING_FACTORS),
     '--ai-table-row-height': rowHeight,
     '--ai-table-border': borderCss,
-    '--ai-table-stripe-bg': state.striped ? 'var(--ai-color-surface-container, #f9fafb)' : 'transparent',
   };
+  // Surface mode paints a stripe from the frame's level, so the variable is only written to switch the stripes off.
+  if (!state.striped) vars['--ai-table-stripe-bg'] = 'transparent';
+  else if (globalContext?.separation !== 'surface') vars['--ai-table-stripe-bg'] = 'var(--ai-color-surface-container, #f9fafb)';
+  return vars;
 }
 
 export const DataTableThemeSlice: ThemeSlice<TableSliceState> = {
@@ -177,7 +180,7 @@ export const DataTableThemeSlice: ThemeSlice<TableSliceState> = {
     borderWidth: 'hairline',
     striped: true,
   },
-  getCSSVariables: (state) => getTableVariables(state),
+  getCSSVariables: (state, globalContext) => getTableVariables(state, globalContext),
   fieldVars: {
     density: ['--ai-table-cell-padding', '--ai-table-header-padding', '--ai-table-row-height'],
     borderStyle: ['--ai-table-border'],
