@@ -278,7 +278,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
       radius: resolvedCornerRadiusMode,
       shadow: parameters.shadowMode,
       ...sliceStates,
-    }, { palette, isDarkMode: parameters.isDarkMode });
+    }, { palette, isDarkMode: parameters.isDarkMode, separation: parameters.separation });
     const domainVars = contrastRootVariables(palette, parameters.isDarkMode, parameters.surfaceContrast);
     return { ...baseVars, ...domainVars, ...sliceVars, ...scaleVariables(parameters.scale, parameters.stepFactors) };
   }, [palette, parameters, sliceStates, resolvedPaddingMode, resolvedMarginMode, resolvedCornerRadiusMode]);
@@ -490,8 +490,8 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
   const setDarkMode = (isDarkMode: boolean) => setParameters(p => ({ ...p, isDarkMode }));
 
   const sliceContextValue = useMemo(
-    () => ({ palette, isDarkMode: parameters.isDarkMode }),
-    [palette, parameters.isDarkMode]
+    () => ({ palette, isDarkMode: parameters.isDarkMode, separation: parameters.separation, sliceStates: sliceStates as Record<string, unknown> }),
+    [palette, parameters.isDarkMode, parameters.separation, sliceStates]
   );
 
   const value: ThemeContextType = {

@@ -26,7 +26,8 @@ import { Toolbar } from '../Toolbar/Toolbar';
 import { Z_INDEX } from '../../theme/zIndex';
 import { useAdaptiveSize } from '../../observer/useAdaptiveSize';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
-import { useSurfaceContainer, useSurfaceOverlay } from '../../theme/SurfaceContext';
+import { useThemeSliceContext } from '../../theme/SliceContextContext';
+import { useSurfaceContainer, useSurfaceOverlay, nextLevel, levelBackground } from '../../theme/SurfaceContext';
 import { useInjectInteractionStyles } from '../../theme/interactionStyles';
 import { resolveSubtheme, type SubthemeName, type SubthemeColors } from '../../theme/subtheme';
 import { useStableId } from '../shared/useStableId';
@@ -950,6 +951,20 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
   const { vars } = useSliceOverrides(DataTableThemeSlice, mergedOverrides);
   // Surface mode: the frame takes a level and drops its edge (the table's own row and column lines stay).
   const surface = useSurfaceContainer();
+  // Interior fills in surface mode: a base fill (the pinned cells' opaque underlay) paints the frame's level L; a
+  // toned fill (header, stripe, footer) paints the next level up, capped, and carries that level's domain so its
+  // text contrast matches. With no level (border mode) every fill keeps its original token.
+  const fillLevel = surface.level;
+  const toneLevel = fillLevel === null ? null : nextLevel(fillLevel);
+  const baseFill = fillLevel === null ? 'var(--ai-color-surface, #ffffff)' : levelBackground(fillLevel);
+  const tonedFill = toneLevel === null ? 'var(--ai-color-surface-container, #f9fafb)' : levelBackground(toneLevel);
+  const tonedAttrs: { 'data-ai-domain'?: string } = toneLevel === null ? {} : { 'data-ai-domain': `surface-${toneLevel}` };
+  // Whether stripes are on: the instance override, else the theme's table state, else the slice default. Only the
+  // domain attribute needs it in JS (a stripe row carries a domain only when it paints a tone).
+  const themeTableState = useThemeSliceContext()?.sliceStates?.table as Partial<TableSliceState> | undefined;
+  const striped = overrides?.striped ?? themeTableState?.striped ?? DataTableThemeSlice.defaultState.striped;
+  const stripeAttrs = striped ? tonedAttrs : {};
+  const stripeFill = `var(--ai-table-stripe-bg, ${toneLevel === null ? 'var(--ai-color-surface-container, #f9fafb)' : tonedFill})`;
   // The column menu is a portaled overlay: level 2 in surface mode, whatever the table's own level.
   const columnMenuSurface = useSurfaceOverlay();
   // Row-level borders below are set directly in JS (not through
@@ -1683,11 +1698,12 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
     const rowStyle: React.CSSProperties = {
       height: `${itemHeight}px`,
       borderBottom: 'thin solid var(--ai-color-border, #f3f4f6)',
-      backgroundColor: actualIndex % 2 === 0 ? 'transparent' : 'var(--ai-table-stripe-bg, var(--ai-color-surface-container, #f9fafb))',
+      backgroundColor: actualIndex % 2 === 0 ? 'transparent' : stripeFill,
     };
+    const stripeRowAttrs = actualIndex % 2 === 0 ? {} : stripeAttrs;
     const key = `vrow-${actualIndex}`;
     const gridRow = actualIndex + 1;
-    const pinnedBackground = `linear-gradient(${rowStyle.backgroundColor}, ${rowStyle.backgroundColor}), var(--ai-color-surface, #ffffff)`;
+    const pinnedBackground = `linear-gradient(${rowStyle.backgroundColor}, ${rowStyle.backgroundColor}), ${baseFill}`;
     // The selection and row-command columns are grid columns in a loaded row
     // (0 and the last), so they need the same coordinates here: otherwise
     // ArrowUp/Down from either column stalls at a loading or failed block.
@@ -1727,7 +1743,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
       // with the load-error string instead.
       const showRetry = actualIndex === startIndex || Math.floor((actualIndex - 1) / blockSize) !== slot.blockIndex;
       return (
-        <tr key={key} aria-rowindex={actualIndex + 2} data-ai-block-error="true" style={rowStyle}>
+        <tr key={key} aria-rowindex={actualIndex + 2} data-ai-block-error="true" {...stripeRowAttrs} style={rowStyle}>
           {selectionCell}
           {displayColumns.map((col, colIndex) => {
             const gridCol = colOffset + colIndex;
@@ -1764,7 +1780,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
       );
     }
     return (
-      <tr key={key} aria-rowindex={actualIndex + 2} data-ai-placeholder="true" style={rowStyle}>
+      <tr key={key} aria-rowindex={actualIndex + 2} data-ai-placeholder="true" {...stripeRowAttrs} style={rowStyle}>
         {selectionCell}
         {displayColumns.map((col, colIndex) => {
           const gridCol = colOffset + colIndex;
@@ -2083,7 +2099,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
       position: 'sticky',
       [isLeft ? 'left' : 'right']: `${offset}px`,
       zIndex: isHeader ? Z_INDEX.STICKY + 1 : 1,
-      background: isHeader ? 'var(--ai-color-surface-container, #f9fafb)' : rowBackground,
+      background: isHeader ? tonedFill : rowBackground,
     };
   }
 
@@ -2683,9 +2699,10 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
               position: 'sticky',
               top: 0,
               zIndex: Z_INDEX.STICKY,
-              background: 'var(--ai-color-surface-container, #f9fafb)',
+              background: tonedFill,
               borderBottom: 'thin solid var(--ai-color-border, #e5e7eb)',
             }}
+            {...tonedAttrs}
           >
             <tr aria-rowindex={1}>
               {selectable && !hideSelectionColumn && (
@@ -2705,9 +2722,10 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                     padding: `${DENSITY_SELECTION_HEADER_PADDING_V[effectiveDensity]} 0.5rem`,
                     width: `${SELECTION_COLUMN_WIDTH_PX}px`,
                     ...(selectionColumnPinned
-                      ? { position: 'sticky', left: 0, zIndex: Z_INDEX.STICKY + 1, background: 'var(--ai-color-surface-container, #f9fafb)' }
+                      ? { position: 'sticky', left: 0, zIndex: Z_INDEX.STICKY + 1, background: tonedFill }
                       : {}),
                   }}
+                  {...(selectionColumnPinned ? tonedAttrs : {})}
                   // "Select all" makes no sense for a single-choice model --
                   // in 'single' mode this <th> renders no widget at all, so
                   // (mirroring the sortable/non-sortable data-column pattern
@@ -2774,6 +2792,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                   <th
                     key={col.key}
                     ref={col.pinned ? registerHeaderCellRef(col.key) : undefined}
+                    {...(col.pinned ? tonedAttrs : {})}
                     // Not itself part of the roving-tabindex/data-grid-*
                     // scheme when sortable -- the <button> below is the
                     // real focus target for that case (the APG's own
@@ -2963,9 +2982,10 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                   style={{
                     padding: 'var(--ai-table-header-padding)',
                     ...(rowCommandsColumnPinned
-                      ? { position: 'sticky', right: 0, zIndex: Z_INDEX.STICKY + 1, background: 'var(--ai-color-surface-container, #f9fafb)' }
+                      ? { position: 'sticky', right: 0, zIndex: Z_INDEX.STICKY + 1, background: tonedFill }
                       : {}),
                   }}
+                  {...(rowCommandsColumnPinned ? tonedAttrs : {})}
                 >
                   <VisuallyHidden>Row actions</VisuallyHidden>
                 </th>
@@ -3130,7 +3150,8 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                   // rather than relying on the row's shared one.
                   const rowBackgroundColor = subthemeColors?.background
                     ? subthemeColors.background
-                    : actualIndex % 2 === 0 ? 'transparent' : 'var(--ai-table-stripe-bg, var(--ai-color-surface-container, #f9fafb))';
+                    : actualIndex % 2 === 0 ? 'transparent' : stripeFill;
+                  const stripeRowAttrs = subthemeColors?.background || actualIndex % 2 === 0 ? {} : stripeAttrs;
                   // A naive `rowBackgroundColor === 'transparent' ? <opaque
                   // fallback> : rowBackgroundColor` substitution (this
                   // code's own first version) missed a real case, found via
@@ -3150,7 +3171,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                   // visible through whatever alpha that top layer leaves --
                   // never through to actual scrolled-under DOM content,
                   // which is the whole point.
-                  const pinnedCellBackgroundColor = `linear-gradient(${rowBackgroundColor}, ${rowBackgroundColor}), var(--ai-color-surface, #ffffff)`;
+                  const pinnedCellBackgroundColor = `linear-gradient(${rowBackgroundColor}, ${rowBackgroundColor}), ${baseFill}`;
 
                   return (
                     <tr
@@ -3169,6 +3190,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                       // own "omit when not applicable" convention elsewhere
                       // in this file.
                       aria-selected={selectable ? isRowSelected : undefined}
+                      {...stripeRowAttrs}
                       onClick={e => {
                         onRowClick?.(record, actualIndex);
                         aiBus.emit('datatable:row_clicked', { id, index: actualIndex });
@@ -3582,13 +3604,14 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
           mode. */}
       {paged && (
       <div
+        {...tonedAttrs}
         style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           padding: 'var(--ai-padding-md)',
           borderTop: 'thin solid var(--ai-color-border, #e5e7eb)',
-          background: 'var(--ai-color-surface-container, #f9fafb)',
+          background: tonedFill,
           fontSize: '0.875rem',
           flex: '0 0 auto',
           width: '100%',
