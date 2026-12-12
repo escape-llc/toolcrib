@@ -116,8 +116,9 @@ test.beforeAll(async ({}, info) => {
     try {
       serve(req, res);
     } catch (e) {
+      console.error(e);
       res.statusCode = 500;
-      res.end(String((e as Error)?.stack ?? e));
+      res.end('internal server error');
     }
   });
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));

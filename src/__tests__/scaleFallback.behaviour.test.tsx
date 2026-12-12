@@ -51,7 +51,12 @@ afterEach(() => {
 });
 
 /** The markup without the style elements the provider renders in it (#1303): the law is about component reads. */
-const markupOnly = (html: string) => html.replace(/<style\b[^>]*>[\s\S]*?<\/style>/g, '');
+const markupOnly = (html: string) => {
+  const template = document.createElement('template');
+  template.innerHTML = html;
+  template.content.querySelectorAll('style').forEach(style => style.remove());
+  return template.innerHTML;
+};
 
 describe('under a default ThemeProvider (client)', () => {
   it.each(CASES)('$name: bare var reads, no comma-fallback, and the provider supplies each read token', ({ tree, bare }) => {
