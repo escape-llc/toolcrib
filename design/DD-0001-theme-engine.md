@@ -23,7 +23,7 @@ The engine runs in two places that must agree byte for byte: the client (`compon
 
 - Consumer usage rules. Those are in `file:ai-docs/CORE.md` and the files it links; this document describes how the engine is built, not how an app uses it.
 - Component internals. A component's own layout is its own business; this document covers only how it obtains theme values.
-- Cascade layers. They are decided in `issue:1252` and described here only when built. Contrast domains use neither `@layer` nor `@scope`.
+- Cascade layers. The toolkit uses none and does not account for an app's (owner ruling, `issue:1252`). Contrast domains use neither `@layer` nor `@scope`.
 - The generator pipeline (manifest, docs, barrel) and the test procedure; see `agents:Testing` for the latter.
 
 ## P. Parts
@@ -121,19 +121,21 @@ Surface mode tells containers apart by their level instead of by a line. `issue:
 
 ### Provider and client emission
 
-- `file:src/theme/themeContext.tsx#ThemeProvider` holds parameters and slice states, computes the palette (memoized), builds `cssVariables` by merging palette variables, slice variables and `scaleVariables`, and writes them to the target document's `<html>` with `style.setProperty`.
-- It also injects, once per document and id, the typography base rule, link rule, theme-transition rule, scrollbar rule, the scale `@property` rules (`token:--ai-scale` and the rest), the extent tiers and the shared keyframes, through `file:src/theme/injectGlobalStyle.ts#injectGlobalStyle`. Responsive CSS can change over the provider's lifetime and uses `file:src/theme/injectGlobalStyle.ts#upsertGlobalStyle`.
-- A variable family under responsive control is excluded from the inline writes, because an inline value beats any stylesheet rule and would disable its own `@media` blocks. It is cleared when it becomes responsive.
-- After each write the provider emits `event:theme:changed` with parameters, palette and variables.
+- `file:src/theme/themeContext.tsx#ThemeProvider` holds parameters and slice states, computes the palette (memoized), builds `cssVariables` by merging palette variables, slice variables and `scaleVariables`, and renders its sheets as `<style>` elements before its children, so they are in server HTML. Nothing is written inline on `<html>`.
+- The sheets are the root variables, the responsive tiers, contrast domains, typography base, link, theme transitions, dropped edge, scrollbar, the scale `@property` rules (`token:--ai-scale` and the rest), extent tiers, shared keyframes, living color, the interaction rules and the first-paint rules. A first-paint rule is one that changes how server HTML looks with no interaction.
+- Rules that declare `--ai-*` variables select `:where(:root)`, which has no specificity, so an app's `:root` rule wins wherever it sits.
+- `file:src/theme/styleWriter.tsx` is the only code that writes document CSS. It renders the provider's sheets, or writes them into `targetDocument`. A component's sheet is hoisted by React, or written to the document head when there is a `nonce` or a `targetDocument`. Both happen before any layout effect below them.
+- A variable family under responsive control is left out of the root rule, so only its `@media` blocks declare it.
+- The provider emits `event:theme:changed` from an effect, with parameters, palette and variables.
 - `file:src/theme/themePersistence.ts#captureThemeSnapshot` and `file:src/theme/themePersistence.ts#applyThemeSnapshot` round-trip the full theme state; `file:src/theme/themeFileTransfer.ts` moves it through files. Apply validates first and changes nothing on failure.
 - `targetDocument` and `nonce` thread through every injection: a portaled iframe document gets its own variables, and a strict nonce-based `style-src` accepts every tag.
 
 ### Server emission
 
-- `file:src/theme/serverThemeCSS.ts#computeServerThemeCSS` is the DOM-free counterpart: given the same `initialParameters` and `initialSliceStates`, it returns separate strings (root variables, responsive, extent, typography, link, keyframes, transitions, living color, scrollbar), each meant for a `<style>` tag under the id the client uses, so hydration finds the tag and does not duplicate it.
+- `file:src/theme/serverThemeCSS.ts#computeServerThemeCSS` is the DOM-free counterpart: given the same `initialParameters` and `initialSliceStates`, it returns separate strings (root variables, responsive, extent, typography, link, keyframes, transitions, living color, scrollbar), the same text the provider renders. An app does not need to call it.
 - The module has no `'use client'` directive and must not import `file:src/theme/themeContext.tsx`: a client-marked module makes every export unusable from a Server Component.
 - `rootVariablesCSS` is concatenated text, the only place theme values are joined into markup. A declaration whose name is not a custom property, or whose value contains `<`, `>`, `{`, `}` or `;`, is dropped.
-- SSR emits no `@property` rules. They are client-only, so the first server paint relies on the root variables alone.
+- `computeServerThemeCSS` returns no `@property` rules; the provider renders them itself.
 
 ### Token naming and tiers
 
