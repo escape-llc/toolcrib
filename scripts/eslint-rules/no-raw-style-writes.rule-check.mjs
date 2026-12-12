@@ -1,5 +1,6 @@
-// Table-driven tests for ../../eslint-rules/no-raw-style-writes.js (issue #1303,
-// law T73), using ESLint's RuleTester. Parsed with espree only.
+// Table-driven tests for ./local/no-raw-style-writes.js (issue #1303, law T73),
+// using ESLint's RuleTester. Parsed with espree only. The rule is this
+// repository's own and does not ship, so it lives outside eslint-rules/.
 //
 // T73: document CSS has one writer. The rule reports the forms contract
 // amendment 1 lists (JSX <style>, createElement('style'), insertRule,
@@ -8,7 +9,7 @@
 // they name, never by exact wording.
 
 import { RuleTester } from 'eslint';
-import { noRawStyleWrites } from '../../eslint-rules/no-raw-style-writes.js';
+import { noRawStyleWrites } from './local/no-raw-style-writes.js';
 
 const ruleTester = new RuleTester({
   languageOptions: {

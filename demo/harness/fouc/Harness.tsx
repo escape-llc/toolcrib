@@ -5,11 +5,16 @@
 //  - 'all':    every site on the contract's first-paint start list, plus the
 //              component sheets that render server side;
 //  - 'layout': auto Cards at every nearest-layout-domain position, alone and
-//              inside nested Splitters (T77).
+//              inside nested Splitters (T77);
+//  - 'surface': surface separation with nested Cards and subtheme Alert and
+//              Badge, so the dropped-edge and contrast-domain rules have
+//              elements to style (T71).
 import { useEffect } from 'react';
 import { CalendarDate, Time } from '@internationalized/date';
 import {
   Accordion,
+  Alert,
+  Badge,
   Button,
   Card,
   Collapsible,
@@ -28,7 +33,7 @@ import {
 } from '#toolcrib';
 
 export interface HarnessProps {
-  scenario: 'all' | 'layout';
+  scenario: 'all' | 'layout' | 'surface';
   nonce?: string;
 }
 
@@ -239,21 +244,57 @@ const Layout = () => (
   </VStack>
 );
 
-export const Harness = ({ scenario, nonce }: HarnessProps) => (
-  <ToolcribProvider
-    theme={{
-      // A dark, saturated, non-default theme: an element styled by nothing
-      // (or by a fallback) then differs from the themed one.
-      initialParameters: {
-        isDarkMode: true,
-        baseColor: { h: 150, s: 70, v: 40 },
-        cornerRadiusMode: 'lg',
-        paddingMode: { base: 'sm', lg: 'lg' },
-      },
-      nonce,
-    }}
-  >
-    {scenario === 'all' ? <All /> : <Layout />}
-    <Ready />
-  </ToolcribProvider>
+const Surface = () => (
+  <VStack>
+    <Card>
+      <Card.Content>
+        Level one
+        <Card>
+          <Card.Content>
+            Level two
+            <Card>
+              <Card.Content>Level three</Card.Content>
+            </Card>
+          </Card.Content>
+        </Card>
+      </Card.Content>
+    </Card>
+    <Alert subtheme="warning">
+      <Alert.Title>Warning title</Alert.Title>
+      <Alert.Description>Warning description</Alert.Description>
+    </Alert>
+    <Card>
+      <Card.Content>
+        <Badge subtheme="success">On a surface</Badge>
+        <Alert subtheme="error">
+          <Alert.Title>Nested alert</Alert.Title>
+        </Alert>
+      </Card.Content>
+    </Card>
+  </VStack>
 );
+
+const SCENARIOS = { all: All, layout: Layout, surface: Surface };
+
+export const Harness = ({ scenario, nonce }: HarnessProps) => {
+  const Scenario = SCENARIOS[scenario];
+  return (
+    <ToolcribProvider
+      theme={{
+        // A dark, saturated, non-default theme: an element styled by nothing
+        // (or by a fallback) then differs from the themed one.
+        initialParameters: {
+          isDarkMode: true,
+          baseColor: { h: 150, s: 70, v: 40 },
+          cornerRadiusMode: 'lg',
+          paddingMode: { base: 'sm', lg: 'lg' },
+          ...(scenario === 'surface' ? { separation: 'surface' as const } : {}),
+        },
+        nonce,
+      }}
+    >
+      <Scenario />
+      <Ready />
+    </ToolcribProvider>
+  );
+};

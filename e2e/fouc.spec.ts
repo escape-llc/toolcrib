@@ -58,7 +58,8 @@ function serve(req: http.IncomingMessage, res: http.ServerResponse) {
     return;
   }
   const q = url.searchParams;
-  const scenario = q.get('scenario') === 'layout' ? 'layout' : 'all';
+  const asked = q.get('scenario');
+  const scenario = asked === 'layout' || asked === 'surface' ? asked : 'all';
   const nonce = q.has('nonce') ? NONCE : undefined;
   const mode = q.get('mode') === 'client' ? 'client' : 'ssr';
   const nonceAttr = nonce ? ` nonce="${nonce}"` : '';
@@ -293,7 +294,39 @@ test.describe('T71: the server HTML is styled as the hydrated page is', () => {
   }
 });
 
-const TOOLKIT_STYLES = 'style[id^="toolcrib-"], style[data-precedence="toolcrib"], style[data-href*="toolcrib-"]';
+/**
+ * The same law where the dropped-edge sheet and the `[data-ai-domain]` rules
+ * have something to style: surface separation, nested Cards, subtheme Alert and
+ * Badge.
+ */
+test.describe('T71: surface mode and contrast domains are styled in the server HTML', () => {
+  for (const variant of VARIANTS) {
+    for (const width of WIDTHS) {
+      test(`${variant.name}, width ${width}`, async ({ browser }) => {
+        const query = variant.query.replace('scenario=all', 'scenario=surface');
+        const off = await open(browser, query, { js: false, width });
+        const server_ = await snapshot(off.page, { scope: 'server', full: false });
+        await off.context.close();
+        const on = await open(browser, query, { js: true, width });
+        const hydrated = await snapshot(on.page, { scope: 'server', full: false });
+        // Guards against an empty comparison: the rules under test need targets.
+        const targets = await on.page.evaluate(() => ({
+          dropped: document.querySelectorAll('#root [data-ai-edge="drop"]').length,
+          surfaces: new Set([...document.querySelectorAll('#root [data-ai-domain^="surface-"]')].map(e => e.getAttribute('data-ai-domain'))).size,
+          subthemes: new Set([...document.querySelectorAll('#root [data-ai-domain$="-bg"]')].map(e => e.getAttribute('data-ai-domain'))).size,
+        }));
+        await on.context.close();
+        expect(targets.dropped, 'elements with a dropped edge').toBeGreaterThanOrEqual(3);
+        expect(targets.surfaces, 'distinct surface levels').toBeGreaterThanOrEqual(2);
+        expect(targets.subthemes, 'distinct subtheme domains').toBeGreaterThanOrEqual(3);
+        const diffs = differences(server_, hydrated);
+        expect(diffs, summarize(diffs)).toEqual([]);
+      });
+    }
+  }
+});
+
+const TOOLKIT_STYLES ='style[id^="toolcrib-"], style[data-precedence="toolcrib"], style[data-href*="toolcrib-"]';
 
 /** Reverses the toolkit's style elements among the places they occupy. Returns how many there are. */
 function reverseToolkitStyles(page: Page): Promise<number> {

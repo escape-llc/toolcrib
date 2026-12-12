@@ -6,7 +6,7 @@ import { Harness, type HarnessProps } from './Harness';
 
 const container = document.getElementById('root')!;
 const props: HarnessProps = {
-  scenario: container.dataset.scenario === 'layout' ? 'layout' : 'all',
+  scenario: (container.dataset.scenario ?? 'all') as HarnessProps['scenario'],
   nonce: container.dataset.nonce || undefined,
 };
 
