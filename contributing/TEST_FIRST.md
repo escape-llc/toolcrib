@@ -121,7 +121,7 @@ issue: 1275
 step: "0b-audit"        # "0", "0b-reader", "0b-misreader", "0b-audit", "1" ... "5b", "6", "7", "8"
 role: source-auditor    # arbiter | test-author | implementer | misreader | reader | source-auditor | third-agent
 model: claude-sonnet-5-5
-tokens: 134871          # from the agent's usage report; omit on arbiter steps
+tokens: 134871          # from the agent's usage report; on arbiter steps see the second bullet below
 tool_uses: 40
 duration_ms: 417803
 process: "1b3c057"      # short SHA of main when the step ran: the process version
@@ -164,6 +164,7 @@ review_misreadings: {probed: 0, caught_by_contract_test: 0}   # filled at step 7
 ````
 
 - `process` and `condition` make comparisons between versions of this procedure possible: a change to this file is a new `process`; a deliberate variation, such as skipping the misreader on tier F, is a `condition`.
+- An arbiter step report (`role: arbiter`) carries `tokens` and a `cache_read_tokens: <n>` line too, so the arbiter's cost is visible next to its agents' (#1301). Both are the delta since the arbiter's previous step report, summed from the session transcript (`~/.claude/projects/<project>/<session>.jsonl`): over each distinct assistant message's `message.usage`, `tokens` is `input_tokens` + `output_tokens` + `cache_creation_input_tokens`, and `cache_read_tokens` is `cache_read_input_tokens`, kept apart because it is priced differently (the API reports the three input counts as disjoint, so the sum does not double-count). An agent's `tokens` is the harness usage-report figure and an arbiter's is this transcript sum, so compare them only approximately. Agent reports are unchanged.
 - The step-0b misreading list and the arbiter's rulings stay prose; their counts go in the comment's `step-report`.
 - `scripts/collect-metadata.js` reads every block from issues, PRs and session-summary Discussions through `gh` and writes them as JSONL to a path given with `--out`. Point it at the private local cache, never a tracked path. It prints a summary: review accuracy per reviewer model, the refutation overturn rate, and the share of misreadings caught. Analysis runs over the cache. Agent transcripts are not archived, only the block numbers. A record that does not parse is kept as an error with its raw text, never guessed.
 
