@@ -1,7 +1,8 @@
 import { z, type ZodType } from 'zod';
 import type { ThemeSlice,ThemeSliceCategory, ThemeSliceContext } from './slice';
 import type { Css, VarKind } from './cssKinds';
-import { keep, patchOps, setTo, shift as shiftPatch, type Chain, type ChainPatch, type Patch, type PatchedGroup, type PatchOps } from './patchAlgebra';
+import { keep, patchOps, setTo, shift as shiftPatch, type Chain, type ChainPatch, type FiberPatch, type Patch, type PatchedGroup, type PatchOps, type SumPatch, type SumPatches } from './patchAlgebra';
+import type { SumCase } from './groups/sumGroup';
 
 /**
  * Grouped slices (spike #1307). A slice's state is a product of groups
@@ -40,9 +41,11 @@ export interface Group<G, V extends string, Ch extends boolean = false> {
   readonly schema: () => ZodType<G>;
   /** The order of a chain group (a step ladder); `undefined` for every other group. Only a chain group may carry a `shift` patch. */
   readonly chain: Ch extends true ? Chain<G> : undefined;
+  /** Only a sum group (`sumGroup`): its patches act per fiber, so the tag is invariant. Absent for every other group. */
+  readonly patches?: SumPatches<G>;
 }
 
-type GroupInput<G, V extends string> = Omit<Group<G, V>, 'chain'>;
+type GroupInput<G, V extends string> = Omit<Group<G, V>, 'chain' | 'patches'>;
 
 /** Declares a group; `V` is inferred as the literal union of `vars`. */
 export function defineGroup<G, const V extends string>(group: GroupInput<G, V>): Group<G, V> {
@@ -99,8 +102,19 @@ export type IsChain<T> = T extends { readonly chain: Chain<any> } ? true : false
 
 /** The slice state: one value per group. */
 export type SliceState<D extends GroupDefs> = { [K in keyof D]: GroupValue<D[K]> };
-/** The patch of one group: the identity or a constant, plus a clamped shift for a chain group (and only for one). */
-export type GroupPatch<T> = IsChain<T> extends true ? ChainPatch<GroupValue<T>> : Patch<GroupValue<T>>;
+/** `true` for a sum group (it carries `patches`). */
+export type IsSum<T> = T extends { readonly patches: SumPatches<any> } ? true : false;
+type CaseChainFields<X> = X extends SumCase<any, infer F> ? { [P in keyof F & string]: IsChain<F[P]> extends true ? P : never }[keyof F & string] : never;
+/** The names of the fields that are a chain in at least one fiber of a sum group; `never` for any other group. */
+export type SumChainFields<T> = T extends { readonly cases: infer C extends readonly SumCase[] } ? CaseChainFields<C[number]> : never;
+/** The names of the sum groups of `D` with a chain field in some fiber. */
+export type SumShiftKeys<D extends GroupDefs> = { [K in keyof D & string]: [SumChainFields<D[K]>] extends [never] ? never : K }[keyof D & string];
+
+/**
+ * The patch of one group: the identity or a constant, plus a clamped shift for a chain group (and only for one),
+ * or, for a sum group, a fiberwise patch (never a bare shift).
+ */
+export type GroupPatch<T> = IsSum<T> extends true ? SumPatch<GroupValue<T>> : IsChain<T> extends true ? ChainPatch<GroupValue<T>> : Patch<GroupValue<T>>;
 /** An override: any subset of the groups, each an endomorphism of that group's value. */
 export type SlicePatch<D extends GroupDefs> = { [K in keyof D]?: GroupPatch<D[K]> };
 /** Every variable the slice owns. */
@@ -112,13 +126,15 @@ export type ChainKeys<D extends GroupDefs> = { [K in keyof D & string]: IsChain<
 export type Move<D extends GroupDefs> =
   | { [K in keyof D & string]: { readonly kind: 'set'; readonly group: K; readonly value: GroupValue<D[K]> } }[keyof D & string]
   | { [K in ChainKeys<D>]: { readonly kind: 'shift'; readonly group: K; readonly by: number } }[ChainKeys<D>]
+  | { [K in SumShiftKeys<D>]: { readonly kind: 'shift'; readonly group: K; readonly by: number; readonly field: SumChainFields<D[K]> } }[SumShiftKeys<D>]
   | { [K in keyof D & string]: { readonly kind: 'reset'; readonly group: K } }[keyof D & string]
   | { readonly kind: 'resetAll' };
 
-/** The constructors of a slice's moves; `shift` only accepts a chain group's name. */
+/** The constructors of a slice's moves; `shift` only accepts a chain group's name, or a sum group's name with one of its chain fields. */
 export interface MoveBuilders<D extends GroupDefs> {
   set<K extends keyof D & string>(group: K, value: GroupValue<D[K]>): Move<D>;
   shift<K extends ChainKeys<D>>(group: K, by: number): Move<D>;
+  shift<K extends SumShiftKeys<D>>(group: K, by: number, field: SumChainFields<D[K]>): Move<D>;
   reset<K extends keyof D & string>(group: K): Move<D>;
   resetAll(): Move<D>;
 }
@@ -170,7 +186,8 @@ const dropNull = (vars: Record<string, string | null>): Record<string, string> =
   return out;
 };
 
-type Untyped = Record<string, ChainPatch<unknown> | undefined>;
+type AnyPatch = ChainPatch<unknown> | FiberPatch;
+type Untyped = Record<string, AnyPatch | undefined>;
 
 export function defineGroupedSlice<D extends GroupDefs>(def: {
   id: string;
@@ -182,15 +199,20 @@ export function defineGroupedSlice<D extends GroupDefs>(def: {
   const groups = def.groups as D;
   const keys = Object.keys(groups) as (keyof D & string)[];
   const defaultState = Object.fromEntries(keys.map((k) => [k, groups[k].defaultValue])) as SliceState<D>;
-  const ops = Object.fromEntries(keys.map((k) => [k, patchOps(groups[k] as PatchedGroup<unknown>)])) as Record<string, PatchOps<unknown>>;
+  // A sum group brings its own fiberwise algebra; every other group has the one `patchOps` derives from its chain.
+  const ops = Object.fromEntries(keys.map((k) => [k, groups[k].patches?.ops ?? patchOps(groups[k] as PatchedGroup<unknown>)])) as unknown as Record<string, PatchOps<unknown, AnyPatch>>;
   const chainKeys = keys.filter((k) => groups[k].chain !== undefined);
+  const spacingFields = keys.flatMap((group) => (groups[group].patches?.chainFields ?? []).filter((f) => f.axis === 'spacing').map((f) => ({ group, field: f.field })));
+  /** The patch one shift move denotes: a clamped shift, or, on a sum, the fiberwise shift of one field. */
+  const shiftOf = (m: { group: string; by: number; field?: string }): AnyPatch =>
+    m.field !== undefined ? (groups[m.group].patches?.shiftField(m.field, m.by) ?? keep) : shiftPatch(m.by);
 
   /** The named, non-identity groups of a patch. */
   const named = (patch: SlicePatch<D>) => keys.filter((k) => (patch as Untyped)[k] !== undefined && (patch as Untyped)[k]!.kind !== 'id');
 
   const emit: GroupedSlice<D>['emit'] = (state, ctx) =>
     Object.assign({}, ...keys.map((k) => groups[k].emit(state[k], ctx))) as GroupedVars<D>;
-  const act = (value: unknown, k: string, p: ChainPatch<unknown>) => ops[k].act(value, p);
+  const act = (value: unknown, k: string, p: AnyPatch) => ops[k].act(value, p);
   const sparse: GroupedSlice<D>['sparse'] = (state, patch, ctx) =>
     Object.assign({}, ...named(patch).map((k) => groups[k].emit(act(state[k], k, (patch as Untyped)[k]!), ctx))) as Partial<GroupedVars<D>>;
   const compose: GroupedSlice<D>['compose'] = (...patches) =>
@@ -229,12 +251,12 @@ export function defineGroupedSlice<D extends GroupDefs>(def: {
   };
   // Canonical: a unit group's constant is the identity (an absent key), so the patch is in normal form.
   const statePatch: GroupedSlice<D>['statePatch'] = (state) =>
-    Object.fromEntries(keys.map((k) => [k, ops[k].canon(setTo(state[k]))]).filter(([, p]) => (p as ChainPatch<unknown>).kind !== 'id')) as SlicePatch<D>;
+    Object.fromEntries(keys.map((k) => [k, ops[k].canon(setTo(state[k]))]).filter(([, p]) => (p as AnyPatch).kind !== 'id')) as SlicePatch<D>;
 
   // ---- moves: the free monoid, interpreted into patches ----
   const moves: MoveBuilders<D> = {
     set: (group, value) => ({ kind: 'set', group, value }) as Move<D>,
-    shift: (group, by) => ({ kind: 'shift', group, by }) as Move<D>,
+    shift: (group: string, by: number, field?: string) => (field === undefined ? { kind: 'shift', group, by } : { kind: 'shift', group, by, field }) as Move<D>,
     reset: (group) => ({ kind: 'reset', group }) as Move<D>,
     resetAll: () => ({ kind: 'resetAll' }) as Move<D>,
   };
@@ -245,7 +267,7 @@ export function defineGroupedSlice<D extends GroupDefs>(def: {
     const out: Untyped = { ...(patch as Untyped) };
     if (m.kind === 'reset') delete out[group];
     else {
-      const next = m.kind === 'set' ? ops[group].canon(setTo(groups[group].normalize(m.value))) : ops[group].then(out[group] ?? keep, shiftPatch(m.by));
+      const next = m.kind === 'set' ? ops[group].canon(setTo(groups[group].normalize(m.value))) : ops[group].then(out[group] ?? keep, shiftOf(m));
       if (next.kind === 'id') delete out[group];
       else out[group] = next;
     }
@@ -259,7 +281,7 @@ export function defineGroupedSlice<D extends GroupDefs>(def: {
       const group = m.group as string;
       if (m.kind === 'reset') return { ...cur, [group]: base[group] };
       if (m.kind === 'set') return { ...cur, [group]: groups[group].normalize(m.value) };
-      return { ...cur, [group]: act((cur as Record<string, unknown>)[group], group, shiftPatch(m.by)) };
+      return { ...cur, [group]: act((cur as Record<string, unknown>)[group], group, shiftOf(m)) };
     }, base);
 
   const theme: ThemeSlice<SliceState<D>, Record<string, string>, SlicePatch<D>> = {
@@ -281,6 +303,7 @@ export function defineGroupedSlice<D extends GroupDefs>(def: {
     statePatch,
     compileMoves: (ms) => compile(ms as Move<D>[]),
     spacingGroups: chainKeys.filter((k) => groups[k].chain!.axis === 'spacing'),
+    spacingFields,
     // Strict: a key that is not a group name (an old flat field) is a rejection, and each present group must be a normal-form patch.
     patchSchema: () => z.strictObject(Object.fromEntries(keys.map((k) => [k, ops[k].schema().optional()]))),
   };

@@ -48,6 +48,25 @@ export type Patch<G> = IdPatch | ConstPatch<G>;
 /** The patch of a chain group: the above, plus clamped shifts. Only chain groups may carry `shift`. */
 export type ChainPatch<G> = Patch<G> | ShiftPatch;
 
+/**
+ * A patch of a sum group, applied per fiber: `tag -> field -> that field's patch`, so the tag is invariant. A shift
+ * of a field is clamped by THAT fiber's chain. Canonical: no id field, no empty fiber, and no fibers at all is `id`.
+ */
+export interface FiberPatch {
+  readonly kind: 'fiber';
+  readonly fibers: Readonly<Record<string, Readonly<Record<string, ChainPatch<unknown>>>>>;
+}
+/** The patch of a sum group: the identity, a constant, or a fiberwise patch. Never a bare shift (a sum is not a chain). */
+export type SumPatch<G> = Patch<G> | FiberPatch;
+
+/** What a sum group offers to the slice: its patch algebra, the shift of one field, and the chain fields it can shift. */
+export interface SumPatches<G> {
+  readonly ops: PatchOps<G, SumPatch<G>>;
+  /** `shift(by)` on `field`, in every fiber that has `field` as a chain; the identity when no fiber does. */
+  shiftField(field: string, by: number): SumPatch<G>;
+  readonly chainFields: readonly { readonly field: string; readonly axis: Chain<unknown>['axis'] }[];
+}
+
 /** The identity patch: the theme's own value. */
 export const keep: IdPatch = { kind: 'id' };
 /**
@@ -75,17 +94,17 @@ export function composeShift(f: ShiftPatch, g: ShiftPatch): ShiftPatch {
 /** The shift as a function on integers. */
 export const evalShift = (s: ShiftPatch, x: number): number => Math.min(s.hi, Math.max(s.lo, x + s.by));
 
-export interface PatchOps<G> {
+export interface PatchOps<G, P = ChainPatch<G>> {
   /** The action of a patch on a valid value. */
-  act(value: G, patch: ChainPatch<G>): G;
+  act(value: G, patch: P): G;
   /** `then(p, q)`: `p` first, then `q`; returns the canonical form. */
-  then(p: ChainPatch<G>, q: ChainPatch<G>): ChainPatch<G>;
+  then(p: P, q: P): P;
   /** The canonical form: same function, one representation. */
-  canon(p: ChainPatch<G>): ChainPatch<G>;
+  canon(p: P): P;
   /** Untrusted input to a canonical patch; never throws, anything unreadable is the identity. */
-  parse(input: unknown): ChainPatch<G>;
+  parse(input: unknown): P;
   /** Strict schema of exactly the canonical, non-identity patches (`id` is "group absent"). A builder: no zod call at import. */
-  schema(): ZodType<ChainPatch<G>>;
+  schema(): ZodType<P>;
 }
 
 const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);

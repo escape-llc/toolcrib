@@ -15,7 +15,7 @@ import { Card } from '../components/Card/Card';
 import { cardGrouped, getCardVariables, defaultCardState } from '../components/Card/CardSlice';
 import { tableGrouped } from '../components/DataTable/DataTableSlice';
 import { modalGrouped } from '../components/Overlay/ModalSlice';
-import { drawerGrouped } from '../components/Overlay/DrawerSlice';
+import { drawerGrouped, getDrawerVariables } from '../components/Overlay/DrawerSlice';
 import type { GroupDefs, GroupedSlice, Move } from '../theme/groupedSlice';
 import { shift, setTo } from '../theme/patchAlgebra';
 import { densityShift, applyDensityShift } from '../theme/densityShift';
@@ -35,7 +35,11 @@ const SLICES = [
 function moveArb(slice: GroupedSlice<GroupDefs>, arb: Record<string, fc.Arbitrary<unknown>>): fc.Arbitrary<Move<GroupDefs>> {
   const groups = Object.keys(slice.groups);
   const chain = groups.filter((g) => slice.groups[g].chain !== undefined);
+  // a spacing field inside a sum group: `shift(by)` on one field, compiled to a fiberwise patch
+  const fields = groups.flatMap((group) => (slice.groups[group].patches?.chainFields ?? []).map((f) => ({ group, field: f.field })));
+  const fieldShift = fields.length > 0 ? [{ weight: 3, arbitrary: fc.record({ kind: fc.constant('shift'), by: fc.integer({ min: -8, max: 8 }) }).chain((m) => fc.constantFrom(...fields).map((f) => ({ ...m, ...f }))) }] : [];
   return fc.oneof(
+    ...fieldShift,
     { weight: 4, arbitrary: fc.constantFrom(...groups).chain((group) => arb[group].map((value) => ({ kind: 'set', group, value }))) },
     { weight: 4, arbitrary: fc.record({ kind: fc.constant('shift'), group: fc.constantFrom(...chain), by: fc.integer({ min: -8, max: 8 }) }) },
     { weight: 2, arbitrary: fc.record({ kind: fc.constant('reset'), group: fc.constantFrom(...groups) }) },
@@ -134,12 +138,34 @@ describe('the typed move builders', () => {
 describe('densityShift(by): a shift on every spacing-chain group of every grouped slice', () => {
   const bySlice = (d: Record<string, unknown>) => Object.keys(d).sort();
 
-  it('names exactly the slices that have a spacing group (card, table), each by their spacing groups only', () => {
+  it('names exactly the slices that have a spacing group (card, table) or a spacing field in a sum (drawer), each by those only', () => {
     const d = densityShift(1) as Record<string, Record<string, { kind: string }>>;
-    expect(bySlice(d)).toEqual(['card', 'table']);
+    expect(bySlice(d)).toEqual(['card', 'drawer', 'table']);
     expect(Object.keys(d.card)).toEqual(['spacing']);
     expect(Object.keys(d.table)).toEqual(['density']);
+    expect(Object.keys(d.drawer)).toEqual(['header']);
     expect(d.card.spacing.kind).toBe('shift');
+    expect(d.drawer.header.kind).toBe('fiber');
+  });
+
+  it('shifts the Drawer header margin within each fiber; the tag and the other groups are untouched', () => {
+    const d = (by: number) => (densityShift(by) as { drawer: never }).drawer;
+    const { apply, defaultState } = drawerGrouped;
+    const detached = { ...defaultState, header: { detached: true, margin: 'md' } } as typeof defaultState;
+    // attached: the chain includes `none`, so the default `none` goes to xs, and shifting down stays at `none`
+    expect(apply(defaultState, d(1)).header).toEqual({ detached: false, margin: 'xs' });
+    expect(apply(defaultState, d(-3)).header).toEqual({ detached: false, margin: 'none' });
+    // detached: the fiber's own chain has no `none`, so the floor is xs, and the ceiling is xl
+    expect(apply(detached, d(1)).header).toEqual({ detached: true, margin: 'lg' });
+    expect(apply(detached, d(-99)).header).toEqual({ detached: true, margin: 'xs' });
+    expect(apply(detached, d(99)).header).toEqual({ detached: true, margin: 'xl' });
+    // the other groups are untouched
+    expect(apply(detached, d(1)).size).toEqual(detached.size);
+    expect(apply(detached, d(1)).placement).toEqual(detached.placement);
+    // the written margin variable moves with the state
+    const margin = (s: typeof defaultState) => getDrawerVariables(s)['--ai-drawer-header-margin'];
+    expect(margin(apply(detached, d(1)))).toBe(margin({ ...detached, header: { detached: true, margin: 'lg' } }));
+    expect(margin(apply(detached, d(1)))).not.toBe(margin(detached));
   });
 
   it('is a product of per-slice moves: each entry is the slice compiled from shift moves', () => {

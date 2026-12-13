@@ -1,6 +1,17 @@
 import { z, type ZodType } from 'zod';
 import { defineChainGroup, defineGroup, type Group, type GroupValue, type GroupVars } from '../groupedSlice';
-import type { Chain } from '../patchAlgebra';
+import {
+  deepEqual,
+  keep,
+  patchOps,
+  shift as shiftPatch,
+  type Chain,
+  type ChainPatch,
+  type FiberPatch,
+  type PatchedGroup,
+  type SumPatch,
+  type SumPatches,
+} from '../patchAlgebra';
 import { isUnitGroup, UNIT, type UnitGroup } from './constGroup';
 
 /**
@@ -13,7 +24,9 @@ import { isUnitGroup, UNIT, type UnitGroup } from './constGroup';
  *  - the schema is a `z.discriminatedUnion` on the tag, one strict object per case;
  *  - the variable set is the union over the fibers, and every case emits the SAME set (`Agreement`, enforced
  *    in the types and checked at build), so switching cases never leaves a stale variable behind;
- *  - emission is total over the cases, and a unit field (a constant) is not part of the value.
+ *  - emission is total over the cases, and a unit field (a constant) is not part of the value;
+ *  - a patch acts per fiber (`id | const v | fiberwise(p)`, `sumPatches` below), so the tag is invariant under every
+ *    non-const patch and a shift of a field is clamped by that fiber's own chain.
  */
 
 type Fields = Readonly<Record<string, Group<any, string, boolean>>>;
@@ -43,10 +56,103 @@ export type Agreement<C extends readonly SumCase[]> = [Missing<C>] extends [neve
 export interface SumGroup<K extends string, C extends readonly SumCase[]> extends Group<SumValue<K, C>, SumVars<C> & string> {
   readonly tag: K;
   readonly cases: C;
+  readonly patches: SumPatches<SumValue<K, C>>;
 }
 
 const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 const varsOf = (c: SumCase): string[] => Object.values(c.fields).flatMap((g) => [...g.vars]).sort();
+const valuedFields = (c: SumCase) => Object.entries(c.fields).filter(([, g]) => !isUnitGroup(g));
+
+/**
+ * The patch algebra of a sum (spike #1307): `id | const v | fiberwise(p)`, where `p` maps each tag to a patch of that
+ * fiber's product (a patch per field, each in that field's own algebra, so a shift is clamped by that fiber's chain).
+ * A sum is not a chain (its fibers have chains of different lengths), so a bare shift does not exist; a shift acts per fiber.
+ */
+function sumPatches<G>(tagKey: string, cases: readonly SumCase[], normalize: (input: unknown) => G, schema: () => ZodType<G>): SumPatches<G> {
+  type Row = Record<string, ChainPatch<unknown>>;
+  const prepared = cases.map((c) => ({
+    key: String(c.tag),
+    fields: valuedFields(c).map(([name, g]) => ({ name, chain: g.chain as Chain<unknown> | undefined, ops: patchOps<unknown>(g as unknown as PatchedGroup<unknown>) })),
+  }));
+  const constant = (value: G): SumPatch<G> => ({ kind: 'const', value });
+  /** Rebuilds the fibers from per-field patches, in canonical form: no id field, no empty fiber. */
+  const build = (field: (key: string, name: string, ops: (typeof prepared)[number]['fields'][number]['ops']) => ChainPatch<unknown> | undefined): SumPatch<G> => {
+    const fibers: Record<string, Row> = {};
+    for (const c of prepared) {
+      const row: Row = {};
+      for (const f of c.fields) {
+        const p = field(c.key, f.name, f.ops);
+        if (p !== undefined && p.kind !== 'id') row[f.name] = p;
+      }
+      if (Object.keys(row).length > 0) fibers[c.key] = row;
+    }
+    return Object.keys(fibers).length > 0 ? ({ kind: 'fiber', fibers } satisfies FiberPatch) : keep;
+  };
+  const at = (p: FiberPatch, key: string, name: string): ChainPatch<unknown> | undefined => p.fibers[key]?.[name];
+
+  const canon = (p: SumPatch<G>): SumPatch<G> => {
+    if (p.kind === 'id') return p;
+    if (p.kind === 'const') return constant(normalize(p.value));
+    return build((key, name, ops) => {
+      const x = at(p, key, name);
+      return x === undefined ? undefined : ops.canon(x);
+    });
+  };
+  const act = (value: G, p: SumPatch<G>): G => {
+    if (p.kind === 'id') return value;
+    if (p.kind === 'const') return p.value;
+    const v = value as Record<string, unknown>;
+    // the tag is read, never written: the patch of THAT fiber acts on THAT fiber's fields
+    const c = prepared.find((x) => x.key === String(v[tagKey]));
+    if (!c) return value;
+    const out = { ...v };
+    for (const f of c.fields) {
+      const x = at(p, c.key, f.name);
+      if (x !== undefined) out[f.name] = f.ops.act(v[f.name], x);
+    }
+    return out as G;
+  };
+  const then = (p: SumPatch<G>, q: SumPatch<G>): SumPatch<G> => {
+    if (q.kind === 'id') return canon(p);
+    if (q.kind === 'const') return canon(q);
+    if (p.kind === 'id') return canon(q);
+    if (p.kind === 'const') return canon(constant(act(normalize(p.value), q)));
+    // fiberwise composition: (p ; q)_t = p_t ; q_t, field by field
+    return build((key, name, ops) => ops.then(at(p, key, name) ?? keep, at(q, key, name) ?? keep));
+  };
+  const parse = (input: unknown): SumPatch<G> => {
+    if (!isRecord(input)) return keep;
+    if (input.kind === 'const' && 'value' in input) return canon(constant(normalize(input.value)));
+    if (input.kind === 'fiber' && isRecord(input.fibers)) {
+      const fibers = input.fibers;
+      return build((key, name, ops) => {
+        const fiber = fibers[key];
+        return isRecord(fiber) && fiber[name] !== undefined ? ops.parse(fiber[name]) : undefined;
+      });
+    }
+    return keep;
+  };
+  const patchSchema = (): ZodType<SumPatch<G>> => {
+    const constSchema = z.strictObject({ kind: z.literal('const'), value: schema() });
+    const fiberSchema = z.strictObject({
+      kind: z.literal('fiber'),
+      fibers: z.strictObject(
+        Object.fromEntries(prepared.map((c) => [c.key, z.strictObject(Object.fromEntries(c.fields.map((f) => [f.name, f.ops.schema().optional()]))).optional()])),
+      ),
+    });
+    // Only the canonical form, and never `id` (an `id` group is an absent key).
+    return z.discriminatedUnion('kind', [constSchema, fiberSchema]).refine((x) => deepEqual(canon(x as SumPatch<G>), x), 'a patch must be in normal form') as unknown as ZodType<SumPatch<G>>;
+  };
+
+  const chainFields = prepared.flatMap((c) => c.fields.flatMap((f) => (f.chain ? [{ field: f.name, axis: f.chain.axis }] : [])));
+  const unique = chainFields.filter((a, i) => chainFields.findIndex((b) => b.field === a.field && b.axis === a.axis) === i);
+  return {
+    ops: { act, then, canon, parse, schema: patchSchema },
+    // a fiber without `field` as a chain is left alone (id), so the fibers need not agree on which fields are chains
+    shiftField: (field, by) => canon(build((key, name) => (name === field && prepared.find((c) => c.key === key)?.fields.find((f) => f.name === name)?.chain ? shiftPatch(by) : undefined))),
+    chainFields: unique,
+  };
+}
 
 export function sumGroup<const K extends string, const C extends readonly [SumCase, ...SumCase[]]>(opts: {
   /** The name of the discriminating field. */
@@ -102,7 +208,7 @@ export function sumGroup<const K extends string, const C extends readonly [SumCa
         ) as unknown as [z.ZodObject<any>, ...z.ZodObject<any>[]],
       ) as unknown as ZodType<G>,
   });
-  return { ...group, tag: opts.tag, cases: opts.cases } as SumGroup<K, C>;
+  return { ...group, tag: opts.tag, cases: opts.cases, patches: sumPatches<G>(tagKey, cases, normalize, group.schema) } as SumGroup<K, C>;
 }
 
 /**
