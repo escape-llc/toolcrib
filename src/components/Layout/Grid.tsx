@@ -3,7 +3,7 @@ import React, { type ReactNode } from 'react';
 import { resolveMargin, type MarginMode } from '../../theme/margin';
 import { resolvePadding, type PaddingMode } from '../../theme/padding';
 import { type StyleFreeAttributes } from '../../theme/safeProps';
-import { LayoutDomainContext } from '../Splitter/LayoutDomainContext';
+import { ResetLayoutDomain } from '../shared/ResetPositionDomains';
 
 /**
  * Props for the `<Grid>` responsive multi-column layout container.
@@ -75,9 +75,9 @@ export const Grid: React.FC<GridProps> = ({
           directly: a `layout="auto"` demo Card two Grid levels deep picked
           up squared bottom corners intended for a completely unrelated
           outer Splitter many components away. */}
-      <LayoutDomainContext.Provider value={null}>
+      <ResetLayoutDomain>
         {children}
-      </LayoutDomainContext.Provider>
+      </ResetLayoutDomain>
     </div>
   );
 };

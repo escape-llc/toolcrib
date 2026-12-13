@@ -3,6 +3,7 @@
 import React, { createContext, useContext, type ReactNode } from 'react';
 import { useSurfaceContainer, nextLevel, levelBackground } from '../../theme/SurfaceContext';
 import { type PaddingMode, resolvePadding } from '../../theme/padding';
+import type { ContrastDomainName, Level } from '../../theme/contrastDomainName';
 import { useCornerSquaring, useLayoutDomain } from '../Splitter/LayoutDomainContext';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
 import { ResetPositionDomains } from '../shared/ResetPositionDomains';
@@ -132,7 +133,7 @@ export interface CardActionsProps extends StyleFreeAttributes<HTMLDivElement> {
 }
 
 /** The surface level the enclosing Card paints, or `null` when it paints none (border mode, a subtheme): lets the footer pick its own tone. */
-const CardLevelContext = /* @__PURE__ */ createContext<number | null>(null);
+const CardLevelContext = /* @__PURE__ */ createContext<Level | null>(null);
 
 const CardRoot: React.FC<CardProps> = ({ children, layout = 'default', squareCorners, overrides, ...props }) => {
   const isAuto = layout === 'auto' || squareCorners === 'auto';
@@ -248,10 +249,11 @@ const CardFooter: React.FC<CardFooterProps> = ({ children, paddingMode, ...props
   const cardLevel = useContext(CardLevelContext);
   const level = cardLevel === null ? null : nextLevel(cardLevel);
   const dropRule = level !== null && cardLevel !== null && level !== cardLevel;
+  const domainAttr: { 'data-ai-domain'?: ContrastDomainName } = level !== null ? { 'data-ai-domain': `surface-${level}` } : {};
   return (
     <div
       {...props}
-      {...(level !== null ? { 'data-ai-domain': `surface-${level}` } : {})}
+      {...domainAttr}
       {...(dropRule ? { 'data-ai-edge': 'drop' } : {})}
       style={{
         padding: resolvePadding(paddingMode, 'md'),

@@ -38,6 +38,43 @@ export function defineGroup<G, const V extends string>(group: Group<G, V>): Grou
   return group;
 }
 
+// ---- phantom kinds (spike #1307) ---------------------------------------------------------------------------------
+
+/** What a CSS variable holds. */
+export type VarKind = 'length' | 'color' | 'border' | 'number' | 'other';
+/** A CSS value tagged with its kind (a phantom: it costs nothing at runtime, `__kind` never exists). */
+export type Css<K extends VarKind> = string & { readonly __kind: K };
+/** The only places a plain string becomes a kinded value: one call at the point the value is built. */
+export const css = {
+  length: (s: string) => s as Css<'length'>,
+  color: (s: string) => s as Css<'color'>,
+  border: (s: string) => s as Css<'border'>,
+  number: (s: string) => s as Css<'number'>,
+  other: (s: string) => s as Css<'other'>,
+};
+/** A group's variable declaration: each owned variable and its kind. */
+export type VarKinds = Readonly<Record<string, VarKind>>;
+/** What `emit` must return for a declaration: every variable, at its declared kind (or `null`, not written). */
+export type KindedVars<K extends VarKinds> = { [V in keyof K]: Css<K[V]> | null };
+
+/**
+ * `defineGroup` with the variables declared as `{ [var]: kind }`. `emit` is then typed so each variable gets a
+ * value of its own kind: a color cannot be written to a length variable.
+ */
+export function defineKindedGroup<G, const K extends VarKinds>(group: {
+  readonly vars: K;
+  readonly defaultValue: G;
+  readonly emit: (value: G, ctx?: ThemeSliceContext) => KindedVars<K>;
+  readonly normalize: (input: unknown) => G;
+}): Group<G, keyof K & string> {
+  return defineGroup<G, keyof K & string>({
+    vars: Object.keys(group.vars) as (keyof K & string)[],
+    defaultValue: group.defaultValue,
+    emit: group.emit as Group<G, keyof K & string>['emit'],
+    normalize: group.normalize,
+  });
+}
+
 /** Exhaustiveness guard for a switch over a group's tag: a new variant nobody handles is a compile error. */
 export function assertNever(x: never): never {
   throw new Error(`Unhandled group variant: ${JSON.stringify(x)}`);

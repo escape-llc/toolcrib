@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, type ReactNode } from 'react';
 import { type SubthemeName } from './subtheme';
+import { subthemeDomain } from './subthemeDomain';
 
 /** @barrelExport */
 export interface StyleDomainInfo {
@@ -38,7 +39,7 @@ export interface StyleDomainProviderProps extends StyleDomainInfo {
 export const StyleDomainProvider: React.FC<StyleDomainProviderProps> = ({ children, subtheme }) => {
   const outer = useContext(StyleDomainContext);
   return (
-    <StyleDomainContext.Provider value={{ subtheme: subtheme ?? outer?.subtheme }}>{children}</StyleDomainContext.Provider>
+    <StyleDomainContext.Provider value={{ subtheme: subthemeDomain.act(outer?.subtheme, subtheme) }}>{children}</StyleDomainContext.Provider>
   );
 };
 
