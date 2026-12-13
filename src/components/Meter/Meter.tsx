@@ -168,8 +168,10 @@ export const Meter: React.FC<MeterProps> = ({
             bottom: 0,
             background: subthemeColors ? subthemeColors.main : 'var(--ai-color-primary, #3b82f6)',
             borderRadius: 'inherit',
-            // The var alone, not `transform ${var}` -- see Progress.tsx.
-            transition: 'var(--ai-transition-normal, all 0.3s cubic-bezier(0.4, 0, 0.2, 1))',
+            // Base UI sizes the fill by `width`; the subtheme can change its color.
+            transitionProperty: 'width, background-color',
+            transitionDuration: 'var(--ai-duration-normal)',
+            transitionTimingFunction: 'var(--ai-easing)',
           }}
         />
       </BaseMeter.Track>

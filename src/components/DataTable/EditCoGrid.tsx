@@ -723,7 +723,7 @@ export function EditCoGrid<T extends Record<string, any>>({
         // is what keeps this container actually rendered long enough for
         // the exit animation to play in a real browser, the same
         // present-vs-actually-gone split `EditCoGridRow` already uses.
-        animation: `${shouldShow ? 'ai-scale-in' : 'ai-fade-out'} var(--ai-duration-normal, 200ms) var(--ai-easing, ease)`,
+        animation: `${shouldShow ? 'ai-scale-in' : 'ai-fade-out'} var(--ai-duration-normal) var(--ai-easing)`,
         borderTop: '0.125rem solid var(--ai-color-quaternary, #a855f7)',
         background: 'var(--ai-color-surface-container, #f9fafb)',
         // Fixed viewport-relative cap, deliberately NOT derived from any
@@ -796,7 +796,7 @@ export function EditCoGrid<T extends Record<string, any>>({
           // longer takes a `present` prop at all, since it no longer
           // renders any animation of its own.
           <Presence key={key} present={present}>
-            <div style={{ animation: `${present ? 'ai-fade-in' : 'ai-fade-out'} var(--ai-duration-normal, 200ms) var(--ai-easing, ease)` }}>
+            <div style={{ animation: `${present ? 'ai-fade-in' : 'ai-fade-out'} var(--ai-duration-normal) var(--ai-easing)` }}>
               <EditCoGridRow
                 tableId={tableId}
                 entry={entry}

@@ -52,7 +52,7 @@ export function menuItemStyle(disabled: boolean | undefined, paddingVar: string)
     cursor: disabled ? 'not-allowed' : 'pointer',
     opacity: disabled ? 0.5 : 1,
     outline: 'none',
-    transition: 'background var(--ai-duration-fast, 0.15s) var(--ai-easing, ease)',
+    transition: 'background var(--ai-duration-fast) var(--ai-easing)',
   };
 }
 

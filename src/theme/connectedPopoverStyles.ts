@@ -368,7 +368,7 @@ export function renderTriggerWithCornerSquaring(
         style: {
           ...styleWithConnectingCorners((element.props as any).style ?? {}, squaring),
           ...resolveSquareCorners(uiGroupSquareCorners),
-          transition: 'border-radius 0.15s ease',
+          transition: 'border-radius var(--ai-duration-fast) var(--ai-easing)',
         },
       });
 }
@@ -415,7 +415,7 @@ export function renderAnchorWithCornerSquaring(anchor: ReactNode, squaring: Corn
   return cloneElement(element, {
     style: {
       ...styleWithConnectingCorners((element.props as any).style ?? {}, squaring),
-      transition: 'border-radius 0.15s ease',
+      transition: 'border-radius var(--ai-duration-fast) var(--ai-easing)',
     },
   });
 }

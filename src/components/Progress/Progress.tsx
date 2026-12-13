@@ -90,12 +90,10 @@ export const Progress: React.FC<ProgressProps> = ({
           bottom: 0,
           background: subthemeColors ? subthemeColors.main : 'var(--ai-color-primary, #3b82f6)',
           borderRadius: 'inherit',
-          // The var alone, not `transform ${var}` -- see Sidebar.tsx's
-          // own comment on why prepending a property name in front of
-          // --ai-transition-normal (which already resolves to a complete
-          // `all <duration> <easing>` shorthand) produces invalid,
-          // silently-dropped CSS once a real ThemeProvider is mounted.
-          transition: 'var(--ai-transition-normal, all 0.3s cubic-bezier(0.4, 0, 0.2, 1))',
+          // Base UI sizes the fill by `width`; the subtheme can change its color.
+          transitionProperty: 'width, background-color',
+          transitionDuration: 'var(--ai-duration-normal)',
+          transitionTimingFunction: 'var(--ai-easing)',
         }}
       />
       </BaseProgress.Track>

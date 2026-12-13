@@ -297,8 +297,8 @@ const TabStripRoot: React.FC<TabStripProps> = ({ id: groupId, items, activeId: c
             pointerEvents: 'none',
             zIndex: 0,
             transitionProperty: 'left, top, width, height',
-            transitionDuration: 'var(--ai-duration-normal, 0.22s)',
-            transitionTimingFunction: 'var(--ai-easing, ease)',
+            transitionDuration: 'var(--ai-duration-normal)',
+            transitionTimingFunction: 'var(--ai-easing)',
           }}
         />
       </BaseTabs.List>
@@ -456,7 +456,7 @@ export const TabPanel: React.FC<TabPanelProps> = ({ groupId, value, fill = false
         ...(fill ? { flex: '1 1 0px', minHeight: 0 } : {}),
         display: 'flex',
         flexDirection: 'column',
-        animation: 'var(--ai-tab-panel-animation, ai-fade-in 0.22s ease)',
+        animation: 'var(--ai-tab-panel-animation, ai-fade-in var(--ai-duration-normal) var(--ai-easing))',
       }}
     >
       {children}

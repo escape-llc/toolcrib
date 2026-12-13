@@ -289,7 +289,7 @@ export const Tree: React.FC<TreeProps> = ({
                     justifyContent: 'center',
                     color: 'var(--ai-color-text-muted, #6b7280)',
                     transform: isExpanded ? 'rotate(90deg)' : 'none',
-                    transition: 'transform var(--ai-duration-fast, 0.15s) var(--ai-easing, ease)',
+                    transition: 'transform var(--ai-duration-fast) var(--ai-easing)',
                   }}
                 >
                   ▶

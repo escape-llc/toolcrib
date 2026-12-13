@@ -3010,7 +3010,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
             data-ai-stale={isStale ? 'true' : undefined}
             style={{
               opacity: isStale ? 'var(--ai-datatable-stale-opacity, 0.55)' : undefined,
-              transition: 'opacity var(--ai-duration-fast, 0.15s) var(--ai-easing, ease)',
+              transition: 'opacity var(--ai-duration-fast) var(--ai-easing)',
             }}
           >
             {loadedTotalCount === 0 && emptyState ? (
@@ -3036,7 +3036,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                       for the same structural reason) is the honest, safe
                       version: reuses ai-scale-in (opacity + transform,
                       already shared/injected by ThemeProvider -- no new
-                      keyframe needed) and the same --ai-transition-* tokens
+                      keyframe needed) and the same duration and easing tokens
                       the focus-ring fade/Toast's own animations already
                       use, which collapse to 0s automatically under
                       reducedMotion (theme/animation.tsx's own token
@@ -3050,7 +3050,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                       transition-shorthand collision class of bug fixed for
                       Toast (issue #358) doesn't apply here -- checked, not
                       assumed. */}
-                  <div style={{ animation: 'ai-scale-in var(--ai-duration-normal, 200ms) var(--ai-easing, ease)' }}>
+                  <div style={{ animation: 'ai-scale-in var(--ai-duration-normal) var(--ai-easing)' }}>
                     {emptyState}
                   </div>
                 </td>
@@ -3240,7 +3240,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                         // color coding. The left-indicator + inset-border
                         // treatment (each <td>'s own boxShadow, computed
                         // above) is what conveys selection now.
-                        transition: 'background-color var(--ai-duration-fast, 0.15s) var(--ai-easing, ease)',
+                        transition: 'background-color var(--ai-duration-fast) var(--ai-easing)',
                         // Entrance for the empty->populated transition (see
                         // justLeftEmptyState's own comment) -- ai-fade-in,
                         // not ai-scale-in: the empty state's own div wrapper
@@ -3253,7 +3253,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                         // (border/background distortion) the empty state's
                         // own comment already documents avoiding.
                         animation: justLeftEmptyState
-                          ? 'ai-fade-in var(--ai-duration-normal, 200ms) var(--ai-easing, ease)'
+                          ? 'ai-fade-in var(--ai-duration-normal) var(--ai-easing)'
                           : undefined,
                       }}
                     >

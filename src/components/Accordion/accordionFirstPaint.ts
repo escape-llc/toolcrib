@@ -11,7 +11,7 @@ export const ACCORDION_FIRST_PAINT_CSS = `
       overflow: hidden;
     }
     .ai-accordion-content[data-open] {
-      animation: var(--ai-accordion-animation, ai-accordion-slide-down 0.25s cubic-bezier(0.16, 1, 0.3, 1));
+      animation: var(--ai-accordion-animation, ai-accordion-slide-down var(--ai-duration-normal) var(--ai-easing-emphasized));
     }
     .ai-accordion-chevron {
       display: inline-block;

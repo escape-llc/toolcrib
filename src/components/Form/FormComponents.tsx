@@ -183,9 +183,9 @@ export const FormField: React.FC<FormFieldProps> = ({ name, label, helperText, c
             marginTop: error || helperText ? 0 : '-0.375rem',
             visibility: error || helperText ? 'visible' : 'hidden',
             transitionProperty: 'grid-template-rows, margin-top, visibility',
-            transitionDuration: 'var(--ai-duration-normal, 0.2s)',
-            transitionTimingFunction: 'var(--ai-easing, ease)',
-            transitionDelay: error || helperText ? '0s' : '0s, 0s, var(--ai-duration-normal, 0.2s)',
+            transitionDuration: 'var(--ai-duration-normal)',
+            transitionTimingFunction: 'var(--ai-easing)',
+            transitionDelay: error || helperText ? '0s' : '0s, 0s, var(--ai-duration-normal)',
           }}
         >
           <div style={{ overflow: 'hidden', minHeight: 0 }}>
@@ -258,9 +258,9 @@ export const FormError: React.FC<FormErrorProps> = ({ name, ...rest }) => {
           gridTemplateRows: namedError ? '1fr' : '0fr',
           visibility: namedError ? 'visible' : 'hidden',
           transitionProperty: 'grid-template-rows, visibility',
-          transitionDuration: 'var(--ai-duration-normal, 0.2s)',
-          transitionTimingFunction: 'var(--ai-easing, ease)',
-          transitionDelay: namedError ? '0s' : '0s, var(--ai-duration-normal, 0.2s)',
+          transitionDuration: 'var(--ai-duration-normal)',
+          transitionTimingFunction: 'var(--ai-easing)',
+          transitionDelay: namedError ? '0s' : '0s, var(--ai-duration-normal)',
         }}
       >
         <div style={{ overflow: 'hidden', minHeight: 0 }}>
@@ -297,9 +297,9 @@ export const FormError: React.FC<FormErrorProps> = ({ name, ...rest }) => {
         gridTemplateRows: hasErrors ? '1fr' : '0fr',
         visibility: hasErrors ? 'visible' : 'hidden',
         transitionProperty: 'grid-template-rows, visibility',
-        transitionDuration: 'var(--ai-duration-normal, 0.2s)',
-        transitionTimingFunction: 'var(--ai-easing, ease)',
-        transitionDelay: hasErrors ? '0s' : '0s, var(--ai-duration-normal, 0.2s)',
+        transitionDuration: 'var(--ai-duration-normal)',
+        transitionTimingFunction: 'var(--ai-easing)',
+        transitionDelay: hasErrors ? '0s' : '0s, var(--ai-duration-normal)',
       }}
     >
       <div style={{ overflow: 'hidden', minHeight: 0 }}>
@@ -1167,7 +1167,7 @@ export const Switch = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwar
             // No shared class on this element (it's BaseSwitch.Thumb,
             // not .Root) -- no collision, so this transition genuinely
             // applies, just needed the floored duration token (issue #411).
-            transition: 'transform var(--ai-duration-normal, 0.2s) var(--ai-easing, ease)',
+            transition: 'transform var(--ai-duration-normal) var(--ai-easing)',
             boxShadow: 'var(--ai-shadow-sm)',
           }}
         />

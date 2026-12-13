@@ -155,9 +155,9 @@ export const TOOLCRIB_INTERACTION_CSS = `
     .ai-focus-ring {
       outline: ${RING} solid transparent !important;
       outline-offset: ${RING};
-      transition-property: var(--ai-theme-transition-properties, background-color, color, border-color, box-shadow, fill, stroke, outline-color, text-decoration-color), border-radius, transform !important;
-      transition-duration: var(--ai-duration-normal, 0.2s) !important;
-      transition-timing-function: var(--ai-easing, ease) !important;
+      transition-property: var(--ai-theme-transition-properties), border-radius, transform !important;
+      transition-duration: var(--ai-duration-normal) !important;
+      transition-timing-function: var(--ai-easing) !important;
     }
     .ai-btn:focus-visible,
     .ai-tab-trigger:focus-visible,

@@ -20,7 +20,7 @@ import { StepperThemeSlice, type StepperSliceState } from './StepperSlice';
 // on --ai-duration-normal, which is 0s under reduced motion.
 const PANEL_CLASS = 'ai-stepper-panel';
 // Without a slice value (no ThemeProvider), still time on the motion tokens.
-const FALLBACK_TIMING = 'var(--ai-duration-normal, 0.22s) var(--ai-easing, ease)';
+const FALLBACK_TIMING = 'var(--ai-duration-normal) var(--ai-easing)';
 const STEPPER_CSS = `
 @keyframes ai-stepper-slide-from-right { from { opacity: 0; transform: translateX(1.5rem); } to { opacity: 1; transform: none; } }
 @keyframes ai-stepper-slide-from-left { from { opacity: 0; transform: translateX(-1.5rem); } to { opacity: 1; transform: none; } }

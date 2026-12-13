@@ -29,7 +29,7 @@ const COLLAPSIBLE_CSS = `
       transition: none;
     }
     .ai-collapsible-content[data-closed] {
-      animation: ai-collapsible-slide-up 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      animation: ai-collapsible-slide-up var(--ai-duration-normal) var(--ai-easing-emphasized);
     }
 `;
 
@@ -140,7 +140,7 @@ export const Collapsible: React.FC<CollapsibleProps> = ({
             fontSize: '0.75rem',
             color: 'var(--ai-color-text-muted, #6b7280)',
             transform: isOpen ? 'rotate(180deg)' : 'none',
-            transition: 'transform var(--ai-duration-fast, 0.15s) var(--ai-easing, ease)',
+            transition: 'transform var(--ai-duration-fast) var(--ai-easing)',
           }}
         >
           ▼

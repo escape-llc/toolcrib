@@ -75,7 +75,7 @@ import { type ViewerSliceState, type ViewerNavButtonSize, type ViewerCaptionStyl
 import { type UIGroupSliceState, type UIGroupOverlap } from '../UIGroup/UIGroupSlice';
 import { type TreeSliceState, type TreeIndent, type TreeItemGap } from '../Tree/TreeSlice';
 import { type TooltipSliceState, type TooltipTheme, type TooltipSize } from '../Tooltip/TooltipSlice';
-import { type AnimationSliceState, type AnimationPreset } from '../../theme/animation';
+import { animationGrouped, type AnimationSliceState, type AnimationSlicePatch, type AnimationPreset } from '../../theme/animation';
 import { type LivingColorSliceState, type LivingColorEnabled } from '../../theme/livingColor';
 import { type TypographySliceState, type FontFamilyPreset, type MonoFamilyPreset } from '../../theme/typography';
 import { type ViewportSliceState, type ViewportMode } from '../../theme/viewport';
@@ -959,38 +959,53 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           />
         </div>
   ),
-  animation: (state: AnimationSliceState, onChange: (next: AnimationSliceState) => void) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <FieldRow
-            label="Transition Physics Preset"
-            tooltip="Configures global easing curves and transition durations across all components"
-            value={state.preset}
-            onChange={val => onChange({ ...state, preset: val as AnimationPreset })}
-            options={[
-              { label: 'Smooth (Standard Easing Curve)', value: 'smooth' },
-              { label: 'Spring (Elastic Bouncy Physics)', value: 'spring' },
-              { label: 'Snappy (Fast Responsive Curves)', value: 'snappy' },
-              { label: 'Subtle (Gentle Slow Fades)', value: 'subtle' },
-              { label: 'None (Instant 0s Transitions)', value: 'none' },
-            ]}
-          />
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.875rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
-              <span>Motion Duration Factor</span>
-              <span>{state.speed}x</span>
-            </div>
-            <Slider
-              aria-label="Motion Duration Factor"
-              getAriaValueText={v => `${v / 100}x`}
-              value={Math.round(state.speed * 100)}
-              min={50}
-              max={200}
-              step={25}
-              onChange={val => onChange({ ...state, speed: val / 100 })}
-            />
+  animation: (state: AnimationSliceState, onChange: (patch: AnimationSlicePatch) => void) => {
+    const { moves } = animationGrouped;
+    const change = movesInto(animationGrouped, onChange);
+    const { motion } = state;
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <FieldRow
+          label="Transition Physics Preset"
+          tooltip="Configures global easing curves and transition durations across all components"
+          value={motion.preset}
+          onChange={val => change(moves.set('motion', { ...motion, preset: val as AnimationPreset }))}
+          options={[
+            { label: 'Smooth (Standard Easing Curve)', value: 'smooth' },
+            { label: 'Spring (Elastic Bouncy Physics)', value: 'spring' },
+            { label: 'Snappy (Fast Responsive Curves)', value: 'snappy' },
+            { label: 'Subtle (Gentle Slow Fades)', value: 'subtle' },
+            { label: 'None (Instant 0s Transitions)', value: 'none' },
+          ]}
+        />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.875rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
+            <span>Motion Duration Factor</span>
+            <span>{motion.speed}x</span>
           </div>
+          <Slider
+            aria-label="Motion Duration Factor"
+            getAriaValueText={v => `${v / 100}x`}
+            value={Math.round(motion.speed * 100)}
+            min={50}
+            max={200}
+            step={25}
+            onChange={val => change(moves.set('motion', { ...motion, speed: val / 100 }))}
+          />
         </div>
-  ),
+        <FieldRow
+          label="Theme Change Cross-Fade"
+          tooltip="Fades between the old and new theme with a view transition instead of switching at once. Off when motion is reduced or the browser has no view transitions."
+          value={motion.crossFade ? 'on' : 'off'}
+          onChange={val => change(moves.set('motion', { ...motion, crossFade: val === 'on' }))}
+          options={[
+            { label: 'Off (Instant Swap)', value: 'off' },
+            { label: 'On (Cross-Fade)', value: 'on' },
+          ]}
+        />
+      </div>
+    );
+  },
   livingColor: (state: LivingColorSliceState, onChange: (next: LivingColorSliceState) => void) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <FieldRow

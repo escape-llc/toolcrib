@@ -212,13 +212,14 @@ const AppShellSidebar: React.FC<AppShellSidebarProps> = ({ children, paddingMode
         flexShrink: 0,
         order: inRow ? (position === 'left' ? -1 : 1) : undefined,
         width: collapsed ? SIDEBAR_COLLAPSED_WIDTH : 'var(--ai-appshell-sidebar-width)',
-        // Same transition value as Sidebar's own inner rail (Sidebar.tsx)
-        // -- both widths need to animate in lockstep, or the rail visibly
-        // outruns (or lags) the aside's own edge during the collapse. The
-        // var alone, not `width ${var}` -- see Sidebar.tsx's own comment
-        // on why prepending a property name in front of
-        // --ai-transition-normal produces invalid, silently-dropped CSS.
-        transition: 'var(--ai-transition-normal, all 0.2s cubic-bezier(0.4, 0, 0.2, 1))',
+        // Same timing as Sidebar's own inner rail (Sidebar.tsx) -- both
+        // widths need to animate in lockstep, or the rail visibly outruns
+        // (or lags) the aside's own edge during the collapse. Collapsing
+        // changes the width and the horizontal padding, so those two are
+        // the properties named.
+        transitionProperty: 'width, padding',
+        transitionDuration: 'var(--ai-duration-normal)',
+        transitionTimingFunction: 'var(--ai-easing)',
         overflowX: 'hidden',
         overflowY: 'auto',
         background: surface.background ?? 'var(--ai-color-surface)',

@@ -40,9 +40,9 @@ export const defaultAccordionState: AccordionSliceState = {
 };
 
 const animationMap: Record<AccordionPanelAnimation, string> = {
-  'slide-fade': 'ai-accordion-slide-down 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
-  'expand': 'ai-accordion-slide-down 0.2s ease-out',
-  'scale-fade': 'ai-scale-in 0.2s ease-out',
+  'slide-fade': 'ai-accordion-slide-down var(--ai-duration-normal) var(--ai-easing-emphasized)',
+  'expand': 'ai-accordion-slide-down var(--ai-duration-normal) var(--ai-easing)',
+  'scale-fade': 'ai-scale-in var(--ai-duration-normal) var(--ai-easing)',
   'none': 'none',
 };
 
@@ -55,9 +55,9 @@ const animationMap: Record<AccordionPanelAnimation, string> = {
 // previously every preset, including 'none', always used the same
 // hardcoded 0.2s slide-up regardless of which open preset was selected.
 const closeAnimationMap: Record<AccordionPanelAnimation, string> = {
-  'slide-fade': 'ai-accordion-slide-up 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
-  'expand': 'ai-accordion-slide-up 0.2s ease-out',
-  'scale-fade': 'ai-scale-out 0.2s ease-out',
+  'slide-fade': 'ai-accordion-slide-up var(--ai-duration-normal) var(--ai-easing-emphasized)',
+  'expand': 'ai-accordion-slide-up var(--ai-duration-normal) var(--ai-easing)',
+  'scale-fade': 'ai-scale-out var(--ai-duration-normal) var(--ai-easing)',
   'none': 'none',
 };
 

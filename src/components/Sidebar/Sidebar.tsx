@@ -104,16 +104,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
         height: '100%',
         width: collapsed ? COLLAPSED_WIDTH : '100%',
         flexShrink: 0,
-        // The var, not `width ${var}` -- --ai-transition-normal already
-        // resolves to a complete `transition` shorthand value (e.g. `all
-        // 220ms cubic-bezier(...)`, see animation.tsx's own
-        // getAnimationVariables()), not just a duration+easing pair meant
-        // to be prefixed with a property name. Prepending "width " in
-        // front of that produced an invalid declaration ("width all
-        // 220ms ...") that the browser silently drops -- the collapse
-        // was snapping instantly with no ThemeProvider mounted, not
-        // animating at all, until this was caught (reported directly).
-        transition: 'var(--ai-transition-normal, all 0.2s cubic-bezier(0.4, 0, 0.2, 1))',
+        // Collapsing changes only the width (AppShell's aside animates its
+        // own width and padding in lockstep with the same timing).
+        transitionProperty: 'width',
+        transitionDuration: 'var(--ai-duration-normal)',
+        transitionTimingFunction: 'var(--ai-easing)',
       }}
     >
       <button

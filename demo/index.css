@@ -25,7 +25,9 @@ html, body, #root {
 body {
   background-color: var(--ai-color-bg, #f3f4f6);
   color: var(--ai-color-text, #111827);
-  transition: var(--ai-transition-normal, background-color 0.2s ease, color 0.2s ease);
+  transition-property: background-color, color;
+  transition-duration: var(--ai-duration-normal);
+  transition-timing-function: var(--ai-easing);
 }
 
 * {

@@ -139,7 +139,7 @@ export const Tooltip = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwa
       <OverlayArrowSheet />
       <OverlayAnimationSheet
         styleId="toolcrib-tooltip-animations-baseui"
-        parts={[{ className: 'ai-tooltip-content', ...ANCHORED_POP, timing: 'var(--ai-duration-fast, 120ms) var(--ai-easing, ease)' }]}
+        parts={[{ className: 'ai-tooltip-content', ...ANCHORED_POP, timing: 'var(--ai-duration-fast) var(--ai-easing)' }]}
       />
       <ComponentSheet id="toolcrib-tooltip-instant" css={INSTANT_CSS} />
       {/* No Provider of its own: grouping is opt-in through an enclosing

@@ -69,7 +69,7 @@ const COMBOBOX_CHIP_REMOVE_STYLE_ID = 'toolcrib-combobox-chip-remove-focus';
 // --ai-color-on-primary, correct only while every chip was primary.
 const COMBOBOX_CHIP_REMOVE_CSS = `
     .ai-combobox-chip-remove {
-      transition: outline-color var(--ai-duration-normal, 0.2s) var(--ai-easing, ease);
+      transition: outline-color var(--ai-duration-normal) var(--ai-easing);
     }
     .ai-combobox-chip-remove:focus-visible {
       outline-color: currentColor;

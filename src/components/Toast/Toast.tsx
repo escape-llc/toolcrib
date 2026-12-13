@@ -55,11 +55,11 @@ const TOAST_CSS = `
       to { transform: var(--toast-transform-base, ) translateY(var(--stack-offset, 0px)) translateX(150%); opacity: 0; }
     }
     .ai-toast-root {
-      animation: toolcrib-toast-slide-in var(--ai-duration-normal, 220ms) var(--ai-easing, cubic-bezier(0.4, 0, 0.2, 1));
+      animation: toolcrib-toast-slide-in var(--ai-duration-normal) var(--ai-easing);
       transform: var(--toast-transform-base, ) translateY(var(--stack-offset, 0px));
     }
     .ai-toast-root.ai-toast-root {
-      transition: outline-color var(--ai-duration-normal, 0.2s) var(--ai-easing, ease), transform var(--ai-toast-stack-duration, 260ms) var(--ai-easing, cubic-bezier(0.4, 0, 0.2, 1)) !important;
+      transition: outline-color var(--ai-duration-normal) var(--ai-easing), transform var(--ai-duration-normal) var(--ai-easing) !important;
     }
     .ai-toast-root[data-swiping] {
       transform: var(--toast-transform-base, ) translateY(var(--stack-offset, 0px)) translateX(var(--toast-swipe-movement-x, 0px));
@@ -68,10 +68,10 @@ const TOAST_CSS = `
       transition: none !important;
     }
     .ai-toast-root[data-ending-style]:not([data-swipe-direction]) {
-      animation: toolcrib-toast-fade-out var(--ai-toast-exit-duration, 240ms) ease forwards;
+      animation: toolcrib-toast-fade-out var(--ai-duration-normal) var(--ai-easing) forwards;
     }
     .ai-toast-root[data-ending-style][data-swipe-direction] {
-      animation: toolcrib-toast-swipe-out var(--ai-toast-swipe-exit-duration, 400ms) ease-out forwards;
+      animation: toolcrib-toast-swipe-out var(--ai-duration-slow) var(--ai-easing) forwards;
     }
 `;
 

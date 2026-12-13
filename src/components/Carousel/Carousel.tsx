@@ -119,21 +119,24 @@ export const Carousel: React.FC<CarouselProps> = ({
 
   // Autoplay pauses while the pointer is over the carousel or focus is inside
   // it (WCAG 2.2.2: moving content needs a way to stop), and never runs for a
-  // user who asked the OS for reduced motion.
+  // user for whom the theme's motion is off. The theme emits `--ai-motion-on`
+  // (1, or 0 in the reduced-motion zero form), so this reads the computed
+  // value instead of asking the OS itself. It is re-read whenever the
+  // pause or stop state changes, which is when the answer matters.
   const [autoplayPaused, setAutoplayPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
-  useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return;
-    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => setReducedMotion(query.matches);
-    // Reads an external system's current value once, then subscribes.
-    update();
-    query.addEventListener?.('change', update);
-    return () => query.removeEventListener?.('change', update);
-  }, []);
   // The rotation control (APG) is an explicit user choice that hover and focus
   // never override: once stopped, rotation stays stopped until started again.
   const [userStopped, setUserStopped] = useState(false);
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const update = () => {
+      const motionOn = getComputedStyle(document.documentElement).getPropertyValue('--ai-motion-on').trim();
+      setReducedMotion(motionOn === '0');
+    };
+    // Reads an external system's current value (the computed style).
+    update();
+  },[autoplay, autoplayPaused, userStopped]);
   const autoplayRunning = !!autoplay && !userStopped && !autoplayPaused && !reducedMotion;
 
   useEffect(() => {

@@ -232,7 +232,7 @@ export function useRowSetCrossFade(tableRef: RefObject<HTMLTableElement | null>,
       // 0-2 for exactly this "local stacking order, not a real
       // z-index" shape (see its own README entry).
       zIndex: '1',
-      transition: 'opacity var(--ai-duration-normal, 0.2s) var(--ai-easing, ease)',
+      transition: 'opacity var(--ai-duration-normal) var(--ai-easing)',
     });
 
     parent.insertBefore(snapshot, table.nextSibling);

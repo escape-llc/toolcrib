@@ -47,7 +47,7 @@ export const Skeleton: React.FC<SkeletonProps> = ({ shape = 'text', width, heigh
         background:
           'linear-gradient(90deg, var(--ai-color-surface-container, #e5e7eb) 25%, var(--ai-color-surface, #f3f4f6) 50%, var(--ai-color-surface-container, #e5e7eb) 75%)',
         backgroundSize: '200% 100%',
-        animation: 'ai-skeleton-shimmer 1.5s ease-in-out infinite',
+        animation: 'ai-skeleton-shimmer var(--ai-duration-loop-shimmer) var(--ai-easing) infinite',
       }}
     />
   );

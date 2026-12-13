@@ -21,7 +21,7 @@ import { useSurfaceOverlay } from '../../theme/SurfaceContext';
 import { OverlayAnimationSheet, OverlayCSP, triggerRenderProps, useOverlayLayer } from './baseui/overlayLayer';
 
 const POSITIONS = ['top', 'right', 'bottom', 'left'] as const;
-const DRAWER_TIMING = 'var(--ai-drawer-duration, 250ms) var(--ai-drawer-easing, ease)';
+const DRAWER_TIMING = 'var(--ai-drawer-duration) var(--ai-drawer-easing)';
 // Every position's keyframes in one stylesheet, so drawers on different
 // edges share it instead of overwriting each other's.
 const DRAWER_ANIMATIONS = [

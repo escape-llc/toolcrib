@@ -98,8 +98,8 @@ const header = sumGroup({
 
 /** The constant motion tokens: the terminal group (no value), so the slice owns the variables and nothing can override them. */
 const motion = constGroup({
-  '--ai-drawer-duration': css.other('var(--ai-duration-normal, 250ms)'),
-  '--ai-drawer-easing': css.other('var(--ai-easing, cubic-bezier(0.4, 0, 0.2, 1))'),
+  '--ai-drawer-duration': css.other('var(--ai-duration-normal)'),
+  '--ai-drawer-easing': css.other('var(--ai-easing)'),
 });
 
 export const drawerGrouped = defineGroupedSlice({

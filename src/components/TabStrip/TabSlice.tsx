@@ -98,9 +98,9 @@ export function getTabVariables(state: TabSliceState = defaultTabState): TabCSSV
 
   let panelAnimation = 'none';
   if (panelTransition === 'fade') {
-    panelAnimation = 'ai-fade-in var(--ai-duration-normal, 0.22s) var(--ai-easing, ease)';
+    panelAnimation = 'ai-fade-in var(--ai-duration-normal) var(--ai-easing)';
   } else if (panelTransition === 'scale-fade') {
-    panelAnimation = 'ai-scale-in var(--ai-duration-normal, 0.22s) var(--ai-easing, ease)';
+    panelAnimation = 'ai-scale-in var(--ai-duration-normal) var(--ai-easing)';
   }
 
   return {

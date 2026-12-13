@@ -31,7 +31,7 @@ import { PortalBoundary } from '../../theme/portalBoundary';
 // individual `scale` property, not `transform`, so it composes with the
 // enter/exit keyframes and any transform the popup gets later.
 const NESTED_RECEDE_CSS = `
-.ai-modal-content { transition: scale var(--ai-duration-normal, 220ms) var(--ai-easing, ease); }
+.ai-modal-content { transition: scale var(--ai-duration-normal) var(--ai-easing); }
 .ai-modal-content[data-nested-dialog-open] { scale: calc(1 - var(--ai-modal-nested-scale-step) * var(--nested-dialogs, 1)); }
 `;
 

@@ -22,10 +22,10 @@
  */
 export const TOOLCRIB_LIVING_COLOR_CSS = `
 .ai-living-accent {
-  animation: ai-color-breathe var(--ai-living-color-duration, 6s) var(--ai-living-color-easing, ease-in-out) infinite;
+  animation: ai-color-breathe var(--ai-living-color-duration) var(--ai-living-color-easing) infinite;
 }
 .ai-living-glow {
-  animation: ai-glow-pulse var(--ai-living-color-duration, 6s) var(--ai-living-color-easing, ease-in-out) infinite;
+  animation: ai-glow-pulse var(--ai-living-color-duration) var(--ai-living-color-easing) infinite;
 }
 @media (prefers-reduced-motion: reduce) {
   .ai-living-accent,

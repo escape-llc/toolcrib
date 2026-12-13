@@ -27,11 +27,9 @@ export const defaultLivingColorState: LivingColorSliceState = {
 
 /**
  * Deliberately mints its own `--ai-living-color-*` scale rather than
- * reusing `--ai-transition-*` — that scale is documented (animationKeyframes.ts)
- * as tuned for 100-500ms discrete state transitions, not multi-second
- * ambient loops, and this codebase has a real, twice-independently-occurring
- * bug class from treating an already-complete `--ai-transition-*` shorthand
- * string as if it were a bare duration to concatenate into.
+ * reusing the tier tokens directly — those are tuned for 100-500ms discrete
+ * state transitions (animationKeyframes.ts), not multi-second ambient loops.
+ * The loop's duration is a calc() multiple of the slow tier.
  */
 export function getLivingColorVariables(
   state: LivingColorSliceState = defaultLivingColorState
@@ -48,11 +46,19 @@ export function getLivingColorVariables(
     };
   }
 
+  // A closed term (#1308 A6): a multiple of the slow tier, so the loop follows
+  // the motion preset, speed and reduced motion (the tier is 0s in the zero
+  // form). `duration` seconds is converted at the default slow tier
+  // (380ms, preset smooth at speed 1), so the default stays 6 seconds.
+  const factor = Math.round((duration * 1000 / LIVING_COLOR_REFERENCE_SLOW_MS) * 1000) / 1000;
   return {
-    '--ai-living-color-duration': `${duration}s`,
-    '--ai-living-color-easing': 'ease-in-out',
+    '--ai-living-color-duration': `calc(var(--ai-duration-slow) * ${factor})`,
+    '--ai-living-color-easing': 'var(--ai-easing)',
   };
 }
+
+/** The `--ai-duration-slow` value at the defaults (preset smooth, speed 1), the reference for `duration` seconds. */
+const LIVING_COLOR_REFERENCE_SLOW_MS = 380;
 
 export const LivingColorThemeSlice: ThemeSlice<LivingColorSliceState, LivingColorCSSVariables> = {
   id: 'livingColor',

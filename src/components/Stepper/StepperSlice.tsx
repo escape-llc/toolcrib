@@ -30,7 +30,7 @@ export const defaultStepperState: StepperSliceState = {
   stepTransition: 'slide',
 };
 
-const TIMING = 'var(--ai-duration-normal, 0.22s) var(--ai-easing, ease)';
+const TIMING = 'var(--ai-duration-normal) var(--ai-easing)';
 // Forward (Next) enters from the right, Back from the left. The slide
 // keyframes are injected by Stepper.tsx; ai-fade-in is global.
 const transitionMap: Record<StepperTransition, { forward: string; backward: string }> = {

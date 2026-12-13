@@ -70,7 +70,7 @@ const LEVEL_GRADIENT =
   'linear-gradient(90deg, var(--ai-color-success) 0 70%, var(--ai-color-warning) 70% 88%, var(--ai-color-error) 88%)';
 const SHARE_FILL = 'color-mix(in srgb, var(--ai-color-primary) 75%, transparent)';
 // The kit's motion tokens, so the Motion preset and reduced motion apply (the duration is 0s under reducedMotion).
-const SMOOTH = 'var(--ai-duration-normal, 0.22s) var(--ai-easing, ease)';
+const SMOOTH = 'var(--ai-duration-normal) var(--ai-easing)';
 
 /**
  * @manifest Live level meter: a scale with peak hold, backlog band, limit mark, alarm LED and readout, framed like a Button

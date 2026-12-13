@@ -48,7 +48,7 @@ const FADE_X = /* @__PURE__ */ fadeGradient('right', 'x');
 // overflow; `always` is also kept mounted without overflow (keepMounted).
 // The hiding rule is in scrollAreaFirstPaint.ts; this is only the fade.
 const SCROLLBAR_CSS = `
-.${SCROLLBAR_CLASS} { transition: opacity var(--ai-duration-fast, 160ms) var(--ai-easing, ease); }
+.${SCROLLBAR_CLASS} { transition: opacity var(--ai-duration-fast) var(--ai-easing); }
 `;
 
 /**
@@ -116,7 +116,7 @@ export const ScrollArea: React.FC<ScrollAreaProps> = ({
             padding: '0.125rem',
             width: 'var(--ai-scrollarea-thumb-size)',
             background: 'transparent',
-            transition: 'background var(--ai-duration-fast, 160ms) var(--ai-easing, ease)',
+            transition: 'background var(--ai-duration-fast) var(--ai-easing)',
           }}
         >
           <BaseScrollArea.Thumb
@@ -140,7 +140,7 @@ export const ScrollArea: React.FC<ScrollAreaProps> = ({
             padding: '0.125rem',
             height: 'var(--ai-scrollarea-thumb-size)',
             background: 'transparent',
-            transition: 'background var(--ai-duration-fast, 160ms) var(--ai-easing, ease)',
+            transition: 'background var(--ai-duration-fast) var(--ai-easing)',
           }}
         >
           {/* No `flex: 1` here: in this row scrollbar it grew the thumb along
