@@ -152,9 +152,12 @@ describe('densityShift(by): a shift on every spacing-chain group of every groupe
     const d = (by: number) => (densityShift(by) as { drawer: never }).drawer;
     const { apply, defaultState } = drawerGrouped;
     const detached = { ...defaultState, header: { detached: true, margin: 'md' } } as typeof defaultState;
-    // attached: the chain includes `none`, so the default `none` goes to xs, and shifting down stays at `none`
-    expect(apply(defaultState, d(1)).header).toEqual({ detached: false, margin: 'xs' });
+    // attached: `none` is a fixed point, so a relative move neither creates nor removes it
+    expect(apply(defaultState, d(1)).header).toEqual({ detached: false, margin: 'none' });
     expect(apply(defaultState, d(-3)).header).toEqual({ detached: false, margin: 'none' });
+    const attachedMd = { ...defaultState, header: { detached: false, margin: 'md' } } as typeof defaultState;
+    expect(apply(attachedMd, d(1)).header).toEqual({ detached: false, margin: 'lg' });
+    expect(apply(attachedMd, d(-99)).header).toEqual({ detached: false, margin: 'xs' });
     // detached: the fiber's own chain has no `none`, so the floor is xs, and the ceiling is xl
     expect(apply(detached, d(1)).header).toEqual({ detached: true, margin: 'lg' });
     expect(apply(detached, d(-99)).header).toEqual({ detached: true, margin: 'xs' });
@@ -179,7 +182,12 @@ describe('densityShift(by): a shift on every spacing-chain group of every groupe
     expect(cardGrouped.apply(cardGrouped.defaultState, d(1).card).spacing).toEqual({ step: 'lg' });
     expect(cardGrouped.apply(cardGrouped.defaultState, d(-1).card).spacing).toEqual({ step: 'sm' });
     expect(cardGrouped.apply(cardGrouped.defaultState, d(99).card).spacing).toEqual({ step: 'xl' });
-    expect(cardGrouped.apply(cardGrouped.defaultState, d(-99).card).spacing).toEqual({ step: 'none' });
+    // `none` is an adjoined point: a relative move stops at xs and never reaches it
+    expect(cardGrouped.apply(cardGrouped.defaultState, d(-99).card).spacing).toEqual({ step: 'xs' });
+    // ... and never leaves it: a padding of `none` is a deliberate zero
+    const none = { ...cardGrouped.defaultState, spacing: { step: 'none' } } as typeof cardGrouped.defaultState;
+    expect(cardGrouped.apply(none, d(1).card).spacing).toEqual({ step: 'none' });
+    expect(cardGrouped.apply(none, d(-1).card).spacing).toEqual({ step: 'none' });
     expect(tableGrouped.apply(tableGrouped.defaultState, d(-99).table).density).toEqual({ step: 'xs' });
     // the other groups of the slice are untouched
     expect(cardGrouped.apply(cardGrouped.defaultState, d(1).card).headerEdge).toEqual(cardGrouped.defaultState.headerEdge);
@@ -248,7 +256,7 @@ describe('an instance override of shift(+1) is one step roomier than the theme, 
 
 // ---- persistence: a relative override persists as relative -----------------------------------------------------------
 describe('persistence keeps a relative patch relative', () => {
-  const relative = { schemaVersion: 1, sliceStates: { card: { spacing: { kind: 'shift', by: 1, lo: 1, hi: 5 } } } } as const;
+  const relative = { schemaVersion: 1, sliceStates: { card: { spacing: { kind: 'shift', by: 1, lo: 2, hi: 5 } } } } as const;
 
   it('the schema accepts the normal form of a shift, and rejects a non-normal one', () => {
     expect(isThemeSnapshotLike(relative)).toBe(true);

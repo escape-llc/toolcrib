@@ -49,8 +49,8 @@ export function spacingGroup<const V extends string, const N extends boolean>(op
       normalize: (input): G => ({ step: coerce(isRecord(input) ? input.step : undefined) }) as G,
       schema: () => z.strictObject({ step: z.enum(members) }) as unknown as z.ZodType<G>,
     },
-    // `none` is a real zero, below the smallest step.
-    stepChain([...(opts.none ? ['none'] : []), ...SIZE5_STEPS], 'spacing') as unknown as Chain<G>,
+    // `none` is a real zero, and an adjoined fixed point: the value is `1 + C`, so a relative shift never creates or removes it.
+    stepChain([...(opts.none ? ['none'] : []), ...SIZE5_STEPS], 'spacing', opts.none) as unknown as Chain<G>,
   );
   return group as unknown as Group<G, V, true>;
 }

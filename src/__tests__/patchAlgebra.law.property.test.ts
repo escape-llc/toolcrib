@@ -166,6 +166,83 @@ describe.each([2, 3, 4, 6, 8])('patch algebra of a chain group of %i positions',
   });
 });
 
+// ---- a chain with an adjoined fixed point: the value is 1 + C, shifts act on C and fix the point ---------------------
+describe.each([3, 4, 6])('patch algebra of 1 + C, the point `a` plus a chain C of %i positions', (n) => {
+  const order = letters.slice(0, n);
+  const chain = stepChain(order, 'step', true);
+  const group = defineKindedGroup(
+    {
+      vars: { '--x': 'other' },
+      defaultValue: { step: order[0] } as Step,
+      emit: (v: Step) => ({ '--x': v.step as never }),
+      normalize: (input): Step => ({ step: typeof input === 'object' && input !== null && order.includes((input as Step).step) ? (input as Step).step : order[0] }),
+      schema: () => z.strictObject({ step: z.enum(order as [string, ...string[]]) }) as unknown as z.ZodType<Step>,
+    },
+    chain,
+  );
+  const ops = patchOps<Step>(group);
+  const values = order.map((step) => ({ step }));
+  const point = values[0];
+  const inC = values.slice(1);
+  const valueArb = fc.constantFrom(...values);
+  const bnd = fc.oneof(fc.integer({ min: -10, max: 10 }), fc.constantFrom(-Infinity, Infinity));
+  const rawPatch: fc.Arbitrary<ChainPatch<Step>> = fc.oneof(
+    fc.constant(keep),
+    valueArb.map((v) => setTo(v)),
+    fc.tuple(fc.integer({ min: -10, max: 10 }), bnd, bnd).map(([by, lo, hi]) => shift(by, lo, hi)),
+  );
+  const patch = rawPatch.map((p) => ops.canon(p));
+  const shiftOnly = fc.tuple(fc.integer({ min: -10, max: 10 }), bnd, bnd).map(([by, lo, hi]) => shift(by, lo, hi));
+
+  it('the point is fixed by every shift, and C is closed under shifts (a shift never lands on the point)', () => {
+    fc.assert(fc.property(shiftOnly, (s) => {
+      expect(ops.act(point, s)).toEqual(point);
+      expect(ops.act(point, ops.canon(s))).toEqual(point);
+      for (const v of inC) expect(ops.act(v, s)).not.toEqual(point);
+    }), cfg);
+  });
+
+  it('a shift is clamped inside C: down from the bottom of C stops there, never at the point', () => {
+    expect(ops.act(inC[0], shift(-1))).toEqual(inC[0]);
+    expect(ops.act(inC[0], shift(-99))).toEqual(inC[0]);
+    expect(ops.act(inC[0], shift(1))).toEqual(values[2]);
+    expect(ops.act(values[n - 1], shift(99))).toEqual(values[n - 1]);
+  });
+
+  it('set-to-point stays a valid constant, and a constant is not undone by a shift only on C', () => {
+    expect(ops.act(values[n - 1], setTo(point))).toEqual(point);
+    expect(ops.then(setTo(point), shift(3))).toEqual(setTo(point));
+    expect(ops.then(setTo(inC[0]), shift(1))).toEqual(setTo(values[2]));
+    expect(ops.schema().safeParse(setTo(point)).success).toBe(true);
+  });
+
+  it('composition matches the closed form on C: then(p, q) acts as q . p on every value of 1 + C', () => {
+    fc.assert(fc.property(shiftOnly, shiftOnly, (p, q) => {
+      for (const v of values) expect(ops.act(v, ops.then(p, q))).toEqual(ops.act(ops.act(v, p), q));
+    }), cfg);
+  });
+
+  it('identity, associativity, the action law and canon (idempotent, function-preserving) hold over 1 + C', () => {
+    fc.assert(fc.property(patch, patch, patch, valueArb, rawPatch, (p, q, r, g, raw) => {
+      expect(ops.then(keep, p)).toEqual(p);
+      expect(ops.then(p, keep)).toEqual(p);
+      expect(ops.then(ops.then(p, q), r)).toEqual(ops.then(p, ops.then(q, r)));
+      expect(ops.act(ops.act(g, p), q)).toEqual(ops.act(g, ops.then(p, q)));
+      const c = ops.canon(raw);
+      expect(ops.canon(c)).toEqual(c);
+      expect(ops.act(g, c)).toEqual(ops.act(g, raw));
+    }), cfg);
+  });
+
+  it('the schema accepts exactly the canonical non-identity patches', () => {
+    const schema = ops.schema();
+    fc.assert(fc.property(rawPatch, (p) => {
+      const canonical = p.kind !== 'id' && deepEqual(ops.canon(p), p) && !(p.kind === 'shift' && (!Number.isFinite(p.lo) || !Number.isFinite(p.hi)));
+      expect(schema.safeParse(p).success, JSON.stringify(p)).toBe(canonical);
+    }), cfg);
+  });
+});
+
 describe('a group with no order has only the identity and constants', () => {
   const g = cardGrouped.groups.headerPaint;
   const ops = patchOps(g as never);

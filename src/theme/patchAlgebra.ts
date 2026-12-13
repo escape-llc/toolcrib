@@ -22,6 +22,12 @@ export interface Chain<G> {
   readonly size: number;
   /** `densityShift` moves every `spacing` chain; a `step` chain is any other ladder-driven group. */
   readonly axis: 'spacing' | 'step';
+  /**
+   * An adjoined fixed point (a deliberate `none`): the value is `1 + C`, the point plus a chain `C`, not a longer chain.
+   * It sits at position 0; every shift fixes it and acts on `C` (positions `1 .. size-1`), clamped inside `C`, so a
+   * relative move never creates or destroys it. A constant may still set it.
+   */
+  readonly point?: 0;
   /** Position of a VALID value. */
   index(g: G): number;
   /** The value at a position in `0 .. size-1`. */
@@ -136,7 +142,9 @@ export interface PatchedGroup<G> {
 export function patchOps<G>(group: PatchedGroup<G>): PatchOps<G> {
   const chain = group.chain;
   const top = chain ? chain.size - 1 : 0;
-  const clamp = (v: number) => Math.min(top, Math.max(0, v));
+  // The bottom of `C`: 1 when a fixed point sits below it (`1 + C`), else 0.
+  const floor = chain?.point === undefined ? 0 : 1;
+  const clamp = (v: number) => Math.min(top, Math.max(floor, v));
   /** The same function on the chain, with `lo <= hi` both inside `0 .. size-1`. */
   const bound = (s: ShiftPatch): ShiftPatch => {
     const lo = Math.min(s.lo, s.hi);
@@ -150,17 +158,20 @@ export function patchOps<G>(group: PatchedGroup<G>): PatchOps<G> {
     if (p.kind === 'const') return constant(group.normalize(p.value));
     if (p.kind === 'id' || !chain) return p.kind === 'id' ? p : keep;
     const b = bound(p);
-    const lo = evalShift(b, 0);
+    const lo = evalShift(b, floor);
     const hi = evalShift(b, top);
-    if (lo === hi) return constant(chain.at(lo));
-    if (b.by === 0 && lo === 0 && hi === top) return keep;
+    // With a fixed point a flat shift is not a constant (the point stays put); it is the flat map on C.
+    if (lo === hi) return chain.point === undefined ? constant(chain.at(lo)) : { kind: 'shift', by: 0, lo, hi };
+    if (b.by === 0 && lo === floor && hi === top) return keep;
     return { kind: 'shift', by: b.by, lo, hi };
   };
 
   const act: PatchOps<G>['act'] = (value, p) => {
     if (p.kind === 'id') return value;
     if (p.kind === 'const') return p.value;
-    return chain ? chain.at(evalShift(bound(p), chain.index(value))) : value;
+    if (!chain) return value;
+    const i = chain.index(value);
+    return chain.point !== undefined && i === chain.point ? value : chain.at(evalShift(bound(p), i));
   };
 
   const then: PatchOps<G>['then'] = (p, q) => {
@@ -195,10 +206,11 @@ export function patchOps<G>(group: PatchedGroup<G>): PatchOps<G> {
 }
 
 /** The chain of a `{ step }` group over an ordered list of steps (a ladder, with `none` first when legal). */
-export function stepChain<S extends string>(order: readonly S[], axis: Chain<{ step: S }>['axis']): Chain<{ step: S }> {
+export function stepChain<S extends string>(order: readonly S[], axis: Chain<{ step: S }>['axis'], pointFirst = false): Chain<{ step: S }> {
   return {
     size: order.length,
     axis,
+    ...(pointFirst ? { point: 0 as const } : {}),
     index: (g) => Math.max(0, order.indexOf(g.step)),
     at: (i) => ({ step: order[Math.min(order.length - 1, Math.max(0, i))] }),
   };

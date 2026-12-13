@@ -230,6 +230,6 @@ export function leafGroup<G extends Record<K, unknown>, V extends string, Ch ext
   };
   // A chain stays a chain: the leaf of a position is the position of the leaf.
   const c = group.chain as Chain<G> | undefined;
-  const leafChain: Chain<G[K]> | undefined = c && { size: c.size, axis: c.axis, index: (v) => c.index(wrap(v)), at: (i) => c.at(i)[key] };
+  const leafChain: Chain<G[K]> | undefined = c && { size: c.size, axis: c.axis, ...(c.point === undefined ? {} : { point: c.point }), index: (v) => c.index(wrap(v)), at: (i) => c.at(i)[key] };
   return (leafChain ? defineChainGroup<G[K], V>(plain, leafChain) : defineGroup<G[K], V>(plain)) as unknown as Group<G[K], V, Ch>;
 }

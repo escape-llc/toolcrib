@@ -178,14 +178,15 @@ describe('a shift on a sum acts per fiber, clamped by each fiber chain', () => {
   const ops = mode.patches.ops;
   const at = (m: string, step: string) => ({ mode: m, gap: { step }, line: { line: 'none' } }) as never;
 
-  it('shift(by) on `gap` is `none`-aware in fiber a and stops at xs in fiber b, and the tag never moves', () => {
+  it('shift(by) on `gap` never reaches or leaves `none` (a fixed point), stops at xs in both fibers, and the tag never moves', () => {
     const p = mode.patches.shiftField('gap', -99);
-    expect(ops.act(at('a', 'md'), p)).toMatchObject({ mode: 'a', gap: { step: 'none' } });
+    expect(ops.act(at('a', 'md'), p)).toMatchObject({ mode: 'a', gap: { step: 'xs' } });
     expect(ops.act(at('b', 'md'), p)).toMatchObject({ mode: 'b', gap: { step: 'xs' } });
     const up = mode.patches.shiftField('gap', 99);
     expect(ops.act(at('a', 'md'), up)).toMatchObject({ mode: 'a', gap: { step: 'xl' } });
     expect(ops.act(at('b', 'md'), up)).toMatchObject({ mode: 'b', gap: { step: 'xl' } });
-    expect(ops.act(at('a', 'none'), mode.patches.shiftField('gap', 1))).toMatchObject({ gap: { step: 'xs' } });
+    expect(ops.act(at('a', 'none'), mode.patches.shiftField('gap', 1))).toMatchObject({ gap: { step: 'none' } });
+    expect(ops.act(at('a', 'none'), mode.patches.shiftField('gap', -1))).toMatchObject({ gap: { step: 'none' } });
   });
 
   it('a field that is not a chain (or does not exist) shifts nothing: the patch is the identity', () => {
