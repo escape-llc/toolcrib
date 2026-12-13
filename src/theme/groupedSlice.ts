@@ -26,12 +26,16 @@ import type { SumCase } from './groups/sumGroup';
  */
 
 /** A group: owns the variables `V`, holds a value of type `G`. A `null` variable means "deliberately not written" (e.g. surface mode paints it from a level). */
-export interface Group<G, V extends string, Ch extends boolean = false> {
+export interface Group<G, V extends string, Ch extends boolean = false, R = Record<V, string | null>> {
   /** Runtime list of the variables this group owns; its element type IS `V`. */
   readonly vars: readonly V[];
   readonly defaultValue: G;
-  /** Total over `G`; the return type forces every owned variable to be present. */
-  readonly emit: (value: G, ctx?: ThemeSliceContext) => Record<V, string | null>;
+  /**
+   * Total over `G`; the return type forces every owned variable to be present. `R` is that record: `Record<V, string | null>`
+   * for a group that erases its kinds, and a record of `Css<K>` per variable for a builder that keeps them
+   * (`constGroup`, `sumGroup`, `roleFillGroup`, `edgeGroup`, `defineKindedGroup`).
+   */
+  readonly emit: (value: G, ctx?: ThemeSliceContext) => R;
   /** Idempotent retraction `unknown -> G`: the identity on a valid value, the default's data for anything else. Never throws. */
   readonly normalize: (input: unknown) => G;
   /**
@@ -45,15 +49,15 @@ export interface Group<G, V extends string, Ch extends boolean = false> {
   readonly patches?: SumPatches<G>;
 }
 
-type GroupInput<G, V extends string> = Omit<Group<G, V>, 'chain' | 'patches'>;
+type GroupInput<G, V extends string, R extends Record<V, string | null> = Record<V, string | null>> = Omit<Group<G, V, false, R>, 'chain' | 'patches'>;
 
 /** Declares a group; `V` is inferred as the literal union of `vars`. */
-export function defineGroup<G, const V extends string>(group: GroupInput<G, V>): Group<G, V> {
+export function defineGroup<G, const V extends string, R extends Record<V, string | null> = Record<V, string | null>>(group: GroupInput<G, V, R>): Group<G, V, false, R> {
   return { ...group, chain: undefined };
 }
 
 /** Declares a chain group: its value is a position on `chain`, so patches may shift it. */
-export function defineChainGroup<G, const V extends string>(group: GroupInput<G, V>, chain: Chain<G>): Group<G, V, true> {
+export function defineChainGroup<G, const V extends string, R extends Record<V, string | null> = Record<V, string | null>>(group: GroupInput<G, V, R>, chain: Chain<G>): Group<G, V, true, R> {
   return { ...group, chain };
 }
 
@@ -76,17 +80,17 @@ interface KindedInput<G, K extends VarKinds> {
  * `defineGroup` with the variables declared as `{ [var]: kind }`. `emit` is then typed so each variable gets a
  * value of its own kind: a color cannot be written to a length variable. Given a `chain`, the group is a chain group.
  */
-export function defineKindedGroup<G, const K extends VarKinds>(group: KindedInput<G, K>): Group<G, keyof K & string>;
-export function defineKindedGroup<G, const K extends VarKinds>(group: KindedInput<G, K>, chain: Chain<G>): Group<G, keyof K & string, true>;
-export function defineKindedGroup<G, const K extends VarKinds>(group: KindedInput<G, K>, chain?: Chain<G>): Group<G, keyof K & string, boolean> {
+export function defineKindedGroup<G, const K extends VarKinds>(group: KindedInput<G, K>): Group<G, keyof K & string, false, KindedVars<K>>;
+export function defineKindedGroup<G, const K extends VarKinds>(group: KindedInput<G, K>, chain: Chain<G>): Group<G, keyof K & string, true, KindedVars<K>>;
+export function defineKindedGroup<G, const K extends VarKinds>(group: KindedInput<G, K>, chain?: Chain<G>): Group<G, keyof K & string, boolean, KindedVars<K>> {
   const plain = {
     vars: Object.keys(group.vars) as (keyof K & string)[],
     defaultValue: group.defaultValue,
-    emit: group.emit as Group<G, keyof K & string>['emit'],
+    emit: group.emit,
     normalize: group.normalize,
     schema: group.schema,
   };
-  return (chain ? defineChainGroup<G, keyof K & string>(plain, chain) : defineGroup<G, keyof K & string>(plain)) as Group<G, keyof K & string, boolean>;
+  return (chain ? defineChainGroup<G, keyof K & string, KindedVars<K>>(plain, chain) : defineGroup<G, keyof K & string, KindedVars<K>>(plain)) as Group<G, keyof K & string, boolean, KindedVars<K>>;
 }
 
 /** Exhaustiveness guard for a switch over a group's tag: a new variant nobody handles is a compile error. */
@@ -94,9 +98,11 @@ export function assertNever(x: never): never {
   throw new Error(`Unhandled group variant: ${JSON.stringify(x)}`);
 }
 
-export type GroupDefs = Record<string, Group<any, string, boolean>>;
-export type GroupValue<T> = T extends Group<infer G, any, any> ? G : never;
-export type GroupVars<T> = T extends Group<any, infer V, any> ? V : never;
+export type GroupDefs = Record<string, Group<any, string, boolean, any>>;
+export type GroupValue<T> = T extends Group<infer G, any, any, any> ? G : never;
+export type GroupVars<T> = T extends Group<any, infer V, any, any> ? V : never;
+/** What a group's `emit` returns: each owned variable at its kind, or `string` where the group erases it. */
+export type GroupEmit<T> = T extends Group<any, any, any, infer R> ? R : never;
 /** `true` for a chain group. */
 export type IsChain<T> = T extends { readonly chain: Chain<any> } ? true : false;
 

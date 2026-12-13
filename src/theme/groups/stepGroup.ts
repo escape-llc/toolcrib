@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { defineKindedGroup, type Group } from '../groupedSlice';
+import { defineKindedGroup, type Group, type KindedVars } from '../groupedSlice';
 import type { Css, VarKind } from '../cssKinds';
 import { stepChain, type Chain } from '../patchAlgebra';
 import { fieldStep, SIZE3_STEPS, SIZE5_STEPS, type Size3, type Size5, type SizeNone } from '../scale';
@@ -30,7 +30,7 @@ export function stepGroup<const V extends string, const K extends VarKind, const
   defaultStep: LadderStep<L>;
   /** The rendering of a step (never called with `none` unless the group opted in). */
   render: (step: LadderStep<L> | SizeNone) => Css<K>;
-}): Group<StepValue<L, N>, V, true> {
+}): Group<StepValue<L, N>, V, true, KindedVars<{ [P in V]: K }>> {
   type G = StepValue<L, N>;
   const ladder: readonly Size5[] = opts.ladder === 'size3' ? SIZE3_STEPS : SIZE5_STEPS;
   const members = [...ladder, ...(opts.none ? ['none' as const] : [])] as [string, ...string[]];
@@ -46,5 +46,5 @@ export function stepGroup<const V extends string, const K extends VarKind, const
     // `none` is a real zero, below the smallest step.
     stepChain([...(opts.none ? ['none' as const] : []), ...ladder] as string[], 'step') as unknown as Chain<G>,
   );
-  return group as unknown as Group<G, V, true>;
+  return group;
 }

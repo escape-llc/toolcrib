@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { defineKindedGroup, type Group } from '../groupedSlice';
+import { defineKindedGroup, type Group, type KindedVars } from '../groupedSlice';
 import { css } from '../cssKinds';
 import { fieldStep, sizeTokens, SIZE5_STEPS, type Size5, type SizeHairline } from '../scale';
 
@@ -15,13 +15,13 @@ const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'obj
 const WIDTHS: [EdgeWidth, ...EdgeWidth[]] = ['xs', 'sm', 'md', 'lg', 'xl', 'hairline'];
 
 /** `Edge` to one border variable. The owning slice names the variable and the default. */
-export function edgeGroup<const V extends string>(opts: { var: V; defaultValue: Edge }): Group<Edge, V> {
+export function edgeGroup<const V extends string>(opts: { var: V; defaultValue: Edge }): Group<Edge, V, false, KindedVars<{ [P in V]: 'border' }>> {
   const width = (v: unknown): EdgeWidth => fieldStep(v, SIZE5_STEPS, 'hairline', { hairline: true }) as EdgeWidth;
   const group = defineKindedGroup({
     vars: { [opts.var]: 'border' } as { [P in V]: 'border' },
     defaultValue: opts.defaultValue,
     emit: (e: Edge) => {
-      const border = e.line === 'none' ? css.border('none') : css.border(`${sizeTokens('thickness', width(e.width), [1])} solid var(--ai-color-border, #e5e7eb)`);
+      const border = e.line === 'none' ? css.border('none') : css.border(`${sizeTokens('thickness', width(e.width), [1])} solid var(--ai-color-border)`);
       return { [opts.var]: border } as { [P in V]: ReturnType<typeof css.border> };
     },
     normalize: (input): Edge => {
@@ -36,5 +36,5 @@ export function edgeGroup<const V extends string>(opts: { var: V; defaultValue: 
         z.strictObject({ line: z.literal('solid'), width: z.enum(WIDTHS) }),
       ]) as unknown as z.ZodType<Edge>,
   });
-  return group as unknown as Group<Edge, V>;
+  return group;
 }

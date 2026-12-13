@@ -1,9 +1,11 @@
 import { z, type ZodType } from 'zod';
-import { defineChainGroup, defineGroup, type Group, type GroupValue, type GroupVars } from '../groupedSlice';
+import { defineChainGroup, defineGroup, type Group, type GroupEmit, type GroupValue, type GroupVars } from '../groupedSlice';
 import {
   deepEqual,
+  isShiftLike,
   keep,
   patchOps,
+  refuseShift,
   shift as shiftPatch,
   type Chain,
   type ChainPatch,
@@ -53,7 +55,21 @@ type Missing<C extends readonly SumCase[]> = { [I in keyof C]: Exclude<SumVars<C
 /** Compile error unless every case owns every variable of the sum. */
 export type Agreement<C extends readonly SumCase[]> = [Missing<C>] extends [never] ? unknown : { 'a case omits variables the sum owns': Missing<C> };
 
-export interface SumGroup<K extends string, C extends readonly SumCase[]> extends Group<SumValue<K, C>, SumVars<C> & string> {
+type UnionToIntersection<U> = (U extends unknown ? (x: U) => void : never) extends (x: infer I) => void ? I : never;
+type IsUnion<T> = [T] extends [UnionToIntersection<T>] ? false : true;
+/** The record one case emits: its fields' emit records, merged. */
+type CaseEmit<X> = X extends SumCase<any, infer F> ? UnionToIntersection<{ [P in keyof F]: GroupEmit<F[P]> }[keyof F]> : never;
+/** What the cases emit for variable `V`, per case (a union over the fibers). */
+type EmitAt<C extends readonly SumCase[], V extends string> = CaseEmit<C[number]> extends infer E ? (E extends unknown ? (V extends keyof E ? E[V] : never) : never) : never;
+/** The kind tags in a union of emitted values (`never` for a value that erased its kind to `string`). */
+type KindsOf<T> = T extends { readonly __kind: infer K } ? K : never;
+/** What a sum emits: every variable at the kind its cases give it. */
+export type SumEmit<C extends readonly SumCase[]> = { [V in SumVars<C> & string]: EmitAt<C, V> };
+type KindClash<C extends readonly SumCase[]> = { [V in SumVars<C> & string]: IsUnion<KindsOf<Exclude<EmitAt<C, V>, null>>> extends true ? V : never }[SumVars<C> & string];
+/** Compile error when two cases give one variable different kinds (a color in one case, a length in another). */
+export type KindAgreement<C extends readonly SumCase[]> = [KindClash<C>] extends [never] ? unknown : { 'a variable has different kinds in different cases': KindClash<C> };
+
+export interface SumGroup<K extends string, C extends readonly SumCase[]> extends Group<SumValue<K, C>, SumVars<C> & string, false, SumEmit<C>> {
   readonly tag: K;
   readonly cases: C;
   readonly patches: SumPatches<SumValue<K, C>>;
@@ -90,7 +106,10 @@ function sumPatches<G>(tagKey: string, cases: readonly SumCase[], normalize: (in
   };
   const at = (p: FiberPatch, key: string, name: string): ChainPatch<unknown> | undefined => p.fibers[key]?.[name];
 
+  // A sum is not a chain: a bare shift is not in its patch monoid (only a fiberwise shift of a chain field is).
+  const noShift = (...ps: unknown[]) => { if (ps.some(isShiftLike)) refuseShift(); };
   const canon = (p: SumPatch<G>): SumPatch<G> => {
+    noShift(p);
     if (p.kind === 'id') return p;
     if (p.kind === 'const') return constant(normalize(p.value));
     return build((key, name, ops) => {
@@ -99,6 +118,7 @@ function sumPatches<G>(tagKey: string, cases: readonly SumCase[], normalize: (in
     });
   };
   const act = (value: G, p: SumPatch<G>): G => {
+    noShift(p);
     if (p.kind === 'id') return value;
     if (p.kind === 'const') return p.value;
     const v = value as Record<string, unknown>;
@@ -113,6 +133,7 @@ function sumPatches<G>(tagKey: string, cases: readonly SumCase[], normalize: (in
     return out as G;
   };
   const then = (p: SumPatch<G>, q: SumPatch<G>): SumPatch<G> => {
+    noShift(p, q);
     if (q.kind === 'id') return canon(p);
     if (q.kind === 'const') return canon(q);
     if (p.kind === 'id') return canon(q);
@@ -122,6 +143,7 @@ function sumPatches<G>(tagKey: string, cases: readonly SumCase[], normalize: (in
   };
   const parse = (input: unknown): SumPatch<G> => {
     if (!isRecord(input)) return keep;
+    noShift(input);
     if (input.kind === 'const' && 'value' in input) return canon(constant(normalize(input.value)));
     if (input.kind === 'fiber' && isRecord(input.fibers)) {
       const fibers = input.fibers;
@@ -157,7 +179,7 @@ function sumPatches<G>(tagKey: string, cases: readonly SumCase[], normalize: (in
 export function sumGroup<const K extends string, const C extends readonly [SumCase, ...SumCase[]]>(opts: {
   /** The name of the discriminating field. */
   tag: K;
-  cases: C & Agreement<C>;
+  cases: C & Agreement<C> & KindAgreement<C>;
   /** The tag of the case whose field defaults are the group's default value. */
   defaultTag: C[number]['tag'];
 }): SumGroup<K, C> {
@@ -185,7 +207,7 @@ export function sumGroup<const K extends string, const C extends readonly [SumCa
     return { [tagKey]: c.tag, ...Object.fromEntries(valued(c).map(([k, g]) => [k, g.normalize(input[k])])) } as G;
   };
 
-  const group = defineGroup<G, V>({
+  const group = defineGroup<G, V, SumEmit<C>>({
     vars: all as V[],
     defaultValue: defaultValue as G,
     // Total over the cases and over junk: the value is normalized (a no-op on a valid one) before it is read.
@@ -194,7 +216,7 @@ export function sumGroup<const K extends string, const C extends readonly [SumCa
       const c = cases.find((x) => x.tag === v[tagKey]) as SumCase;
       const out: Record<string, string | null> = {};
       for (const [k, g] of Object.entries(c.fields)) Object.assign(out, g.emit(isUnitGroup(g) ? UNIT : v[k], ctx));
-      return out as Record<V, string | null>;
+      return out as SumEmit<C>;
     },
     normalize,
     schema: () =>

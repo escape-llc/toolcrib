@@ -112,9 +112,14 @@ export function containerPaint(mode: ContainerMode, depth: number, keepFirst: bo
 
 /** The state an overlay's content sees (`null`: unchanged). Constant depth 2 in surface mode. */
 export function overlayChild(separation: Separation, depth: number, explicitBorder: boolean): SurfaceState | null {
-  if (separation === 'surface' && !explicitBorder) return { separation: 'surface', depth: 2, bordered: false, keepFirst: false };
-  if (separation === 'border') return { separation: 'border', depth, bordered: true, keepFirst: false };
-  return null;
+  return separation === 'surface' && explicitBorder ? null : overlayState(separation, depth);
+}
+
+/** The state an overlay's content sees when nothing at the overlay asks for a border: total over `Separation`. */
+export function overlayState(separation: Separation, depth: number): SurfaceState {
+  return separation === 'surface'
+    ? { separation: 'surface', depth: 2, bordered: false, keepFirst: false }
+    : { separation: 'border', depth, bordered: true, keepFirst: false };
 }
 
 /** What an overlay paints: level 2 with its edge dropped in surface mode. */

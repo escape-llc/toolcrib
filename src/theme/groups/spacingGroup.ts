@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { defineKindedGroup, type Group } from '../groupedSlice';
+import { defineKindedGroup, type Group, type KindedVars } from '../groupedSlice';
 import type { Css } from '../cssKinds';
 import { stepChain, type Chain } from '../patchAlgebra';
 import { fieldStep, spaceTokens, SIZE5_STEPS, type Size5, type SizeNone } from '../scale';
@@ -28,7 +28,7 @@ export function spacingGroup<const V extends string, const N extends boolean>(op
   none: N;
   /** `none` is a legal default only when the group opts into `none`. */
   defaultStep: N extends true ? Size5 | SizeNone : Size5;
-}): Group<SpacingValue<N>, V, true> {
+}): Group<SpacingValue<N>, V, true, KindedVars<{ [P in V]: 'length' }>> {
   type G = SpacingValue<N>;
   const names = Object.keys(opts.sites) as V[];
   const members = [...SIZE5_STEPS, ...(opts.none ? ['none' as const] : [])] as [string, ...string[]];
@@ -52,5 +52,5 @@ export function spacingGroup<const V extends string, const N extends boolean>(op
     // `none` is a real zero, and an adjoined fixed point: the value is `1 + C`, so a relative shift never creates or removes it.
     stepChain([...(opts.none ? ['none'] : []), ...SIZE5_STEPS], 'spacing', opts.none) as unknown as Chain<G>,
   );
-  return group as unknown as Group<G, V, true>;
+  return group;
 }

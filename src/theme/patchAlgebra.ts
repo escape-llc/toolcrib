@@ -107,7 +107,7 @@ export interface PatchOps<G, P = ChainPatch<G>> {
   then(p: P, q: P): P;
   /** The canonical form: same function, one representation. */
   canon(p: P): P;
-  /** Untrusted input to a canonical patch; never throws, anything unreadable is the identity. */
+  /** Untrusted input to a canonical patch; anything unreadable is the identity. Throws on a shift on a group that has no chain (it is not repaired). */
   parse(input: unknown): P;
   /** Strict schema of exactly the canonical, non-identity patches (`id` is "group absent"). A builder: no zod call at import. */
   schema(): ZodType<P>;
@@ -126,6 +126,16 @@ export function deepEqual(a: unknown, b: unknown): boolean {
   }
   return false;
 }
+
+/**
+ * A shift is an element of the patch monoid of a chain (or `1 + C`) only, and fiberwise on a sum's chain field. On any other
+ * group it is not a patch at all, so every operation refuses it by throwing, never by reading it as the identity.
+ */
+export function refuseShift(): never {
+  throw new Error('a shift is defined only on a chain group (or on a sum\'s chain field), not on this group');
+}
+/** `true` for a value that is, or claims to be, a shift patch. */
+export const isShiftLike = (p: unknown): boolean => isRecord(p) && p.kind === 'shift';
 
 const isInt = (x: unknown): x is number => typeof x === 'number' && Number.isInteger(x);
 const isBound = (x: unknown): x is number => isInt(x) || x === Infinity || x === -Infinity;
@@ -153,10 +163,11 @@ export function patchOps<G>(group: PatchedGroup<G>): PatchOps<G> {
   const constant = (value: G): ConstPatch<G> => ({ kind: 'const', value });
 
   const canon: PatchOps<G>['canon'] = (p) => {
+    if (p.kind === 'shift' && !chain) return refuseShift();
     // The terminal group: End(1) is trivial, so the only patch is the identity (an absent key).
     if (group.unit === true) return keep;
     if (p.kind === 'const') return constant(group.normalize(p.value));
-    if (p.kind === 'id' || !chain) return p.kind === 'id' ? p : keep;
+    if (p.kind === 'id' || !chain) return keep;
     const b = bound(p);
     const lo = evalShift(b, floor);
     const hi = evalShift(b, top);
@@ -169,12 +180,13 @@ export function patchOps<G>(group: PatchedGroup<G>): PatchOps<G> {
   const act: PatchOps<G>['act'] = (value, p) => {
     if (p.kind === 'id') return value;
     if (p.kind === 'const') return p.value;
-    if (!chain) return value;
+    if (!chain) return refuseShift();
     const i = chain.index(value);
     return chain.point !== undefined && i === chain.point ? value : chain.at(evalShift(bound(p), i));
   };
 
   const then: PatchOps<G>['then'] = (p, q) => {
+    if (!chain && (p.kind === 'shift' || q.kind === 'shift')) return refuseShift();
     if (q.kind === 'id') return canon(p);
     if (q.kind === 'const') return canon(q);
     if (p.kind === 'id') return canon(q);
@@ -185,6 +197,7 @@ export function patchOps<G>(group: PatchedGroup<G>): PatchOps<G> {
   const parse: PatchOps<G>['parse'] = (input) => {
     if (!isRecord(input)) return keep;
     if (input.kind === 'const' && 'value' in input) return canon(constant(group.normalize(input.value)));
+    if (input.kind === 'shift' && !chain) return refuseShift();
     if (chain && input.kind === 'shift' && isInt(input.by) && isBound(input.lo) && isBound(input.hi)) {
       return canon({ kind: 'shift', by: input.by, lo: input.lo, hi: input.hi });
     }

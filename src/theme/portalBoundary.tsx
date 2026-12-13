@@ -10,7 +10,7 @@ import { StyleDomainContext, type StyleDomainInfo } from './StyleDomainContext';
 import { type SubthemeName } from './subtheme';
 import { subthemeAttrs, subthemeDomain } from './subthemeDomain';
 import { SurfaceStateContext, rootState } from './SurfaceContext';
-import { ambientPaint, overlayChild, paintedAttrs, type SurfaceState } from './surfaceDomain';
+import { ambientPaint, overlayState, paintedAttrs, type SurfaceState } from './surfaceDomain';
 
 /**
  * The portal boundary.
@@ -131,7 +131,7 @@ export const PORTAL_RULES: PortalRules = {
   layout: FRESH,
   uiGroup: FRESH,
   // The overlay paints, so it starts its own region (level 2 in surface mode, a bordered region in border mode).
-  surface: restart((s) => overlayChild(s.separation, s.depth, false) ?? s),
+  surface: restart((s) => overlayState(s.separation, s.depth)),
   // An overlay starts neutral; its own `overrides.subtheme` tints it.
   subtheme: FRESH,
   // An instance's override stops at the instance, so content in a portal starts with no inherited scope.

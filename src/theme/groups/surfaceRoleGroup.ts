@@ -12,25 +12,24 @@ import { css, type Css } from '../cssKinds';
 export const SURFACE_ROLES = ['none', 'surface', 'container', 'level-0', 'level-1', 'level-2', 'level-3'] as const;
 export type SurfaceRole = (typeof SURFACE_ROLES)[number];
 
-/** The token a role reads, and the fallback a render with no theme provider keeps (none for the levels). */
-const ROLE_TOKEN: Record<Exclude<SurfaceRole, 'none'>, readonly [token: string, fallback?: string]> = {
-  surface: ['--ai-color-surface', '#ffffff'],
-  container: ['--ai-color-surface-container', '#f9fafb'],
-  'level-0': ['--ai-color-surface-0'],
-  'level-1': ['--ai-color-surface-1'],
-  'level-2': ['--ai-color-surface-2'],
-  'level-3': ['--ai-color-surface-3'],
+/** The token a role reads. The root sheet always defines it, so the reference carries no literal fallback. */
+const ROLE_TOKEN: Record<Exclude<SurfaceRole, 'none'>, string> = {
+  surface: '--ai-color-surface',
+  container: '--ai-color-surface-container',
+  'level-0': '--ai-color-surface-0',
+  'level-1': '--ai-color-surface-1',
+  'level-2': '--ai-color-surface-2',
+  'level-3': '--ai-color-surface-3',
 };
 
 /** A role as a CSS fill: total over the roles. */
 export function surfaceFill(role: SurfaceRole): Css<'color'> {
   if (role === 'none') return css.color('transparent');
-  const [token, fallback] = ROLE_TOKEN[role];
-  return css.color(fallback === undefined ? `var(${token})` : `var(${token}, ${fallback})`);
+  return css.color(`var(${ROLE_TOKEN[role]})`);
 }
 
 /** The theme tokens the roles read: what a closed-term check must find an owner for. */
-export const surfaceRoleTokens = (): string[] => Object.values(ROLE_TOKEN).map(([token]) => token);
+export const surfaceRoleTokens = (): string[] => Object.values(ROLE_TOKEN);
 
 const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 
@@ -45,17 +44,18 @@ export function roleFillGroup<const V extends string, const F extends string, co
   field: F;
   options: O;
   defaultOption: keyof O & string;
-}): Group<{ [P in F]: keyof O & string }, V> {
+}): Group<{ [P in F]: keyof O & string }, V, false, { [P in V]: Css<'color'> }> {
   type G = { [P in F]: keyof O & string };
+  type R = { [P in V]: Css<'color'> };
   const names = Object.keys(opts.options) as [string, ...string[]];
   const pick = (input: unknown): string => {
     const v = isRecord(input) ? input[opts.field] : undefined;
     return typeof v === 'string' && Object.prototype.hasOwnProperty.call(opts.options, v) ? v : opts.defaultOption;
   };
-  return defineGroup<G, V>({
+  return defineGroup<G, V, R>({
     vars: [opts.var],
     defaultValue: { [opts.field]: opts.defaultOption } as G,
-    emit: (value) => ({ [opts.var]: surfaceFill(opts.options[pick(value)]) }) as unknown as Record<V, string | null>,
+    emit: (value) => ({ [opts.var]: surfaceFill(opts.options[pick(value)]) }) as R,
     normalize: (input) => ({ [opts.field]: pick(input) }) as G,
     schema: () => z.strictObject({ [opts.field]: z.enum(names) }) as unknown as z.ZodType<G>,
   });

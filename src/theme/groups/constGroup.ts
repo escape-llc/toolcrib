@@ -13,20 +13,21 @@ export type Unit = Readonly<Record<string, never>>;
 export const UNIT: Unit = Object.freeze({});
 
 /** A group over `Unit`, marked so builders (`sumGroup`) can leave it out of the value they carry. */
-export interface UnitGroup<V extends string> extends Group<Unit, V> {
+export interface UnitGroup<V extends string, R = Record<V, string | null>> extends Group<Unit, V, false, R> {
   readonly unit: true;
 }
 
 /** `true` for a `UnitGroup`. */
-export const isUnitGroup = (g: Group<any, string, boolean>): g is UnitGroup<string> => (g as { unit?: unknown }).unit === true;
+export const isUnitGroup = (g: Group<any, string, boolean, any>): g is UnitGroup<string, any> => (g as { unit?: unknown }).unit === true;
 
-/** A group that owns `values`' variables and writes exactly those values, whatever its state. */
-export function constGroup<const T extends Readonly<Record<string, Css<VarKind>>>>(values: T): UnitGroup<keyof T & string> {
+/** A group that owns `values`' variables and writes exactly those values, each at the kind the caller gave it. */
+export function constGroup<const T extends Readonly<Record<string, Css<VarKind>>>>(values: T): UnitGroup<keyof T & string, { [P in keyof T]: T[P] }> {
   type V = keyof T & string;
-  const group = defineGroup<Unit, V>({
+  type R = { [P in keyof T]: T[P] };
+  const group = defineGroup<Unit, V, R>({
     vars: Object.keys(values) as V[],
     defaultValue: UNIT,
-    emit: () => ({ ...values }) as Record<V, string | null>,
+    emit: () => ({ ...values }) as R,
     normalize: () => UNIT,
     schema: () => z.strictObject({}) as unknown as z.ZodType<Unit>,
   });
@@ -34,8 +35,8 @@ export function constGroup<const T extends Readonly<Record<string, Css<VarKind>>
 }
 
 /** The groups of a slice an editor can show a control for: every one but the unit groups (a unit has no value to choose). */
-export const editableGroupNames = (groups: Readonly<Record<string, Group<any, string, boolean>>>): string[] =>
+export const editableGroupNames = (groups: Readonly<Record<string, Group<any, string, boolean, any>>>): string[] =>
   Object.keys(groups).filter((k) => !isUnitGroup(groups[k]));
 
 /** The group with no value and no variable: the initial and terminal object at once (the empty product). */
-export const unitGroup = (): UnitGroup<never> => constGroup({});
+export const unitGroup = (): UnitGroup<never, Record<never, never>> => constGroup({});
