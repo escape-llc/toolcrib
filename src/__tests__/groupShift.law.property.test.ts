@@ -16,8 +16,9 @@
  * API choices (the contract says "not the identity" and "type error", not how the runtime refuses):
  *  - `ops.act`, `ops.then`, `ops.canon` of a shift on a non-chain group THROW;
  *  - `slice.compose` and `slice.apply` with a shift on a non-chain group THROW;
- *  - `slice.normalizePatch` stays total (it never throws, per its doc): it returns something other than the input, so
- *    the schema-iff-normal law holds. `ops.parse` is deliberately not constrained (untrusted input is repaired).
+ *  - the parse boundary (`ops.parse`, `slice.normalizePatch`) THROWS on a shift on such a group (arbiter ruling 2 of the
+ *    step 1b review: refusal is a failure or a throw, never `id` and never a silent drop); junk that is not a shift is
+ *    still repaired. A shift on a sum's chain field still parses.
  */
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
@@ -26,7 +27,7 @@ import { defineGroupedSlice, defineKindedGroup, type SlicePatch } from '../theme
 import { constGroup } from '../theme/groups/constGroup';
 import { edgeGroup } from '../theme/groups/edgeGroup';
 import { roleFillGroup } from '../theme/groups/surfaceRoleGroup';
-import { sumGroup } from '../theme/groups/sumGroup';
+import { sumGroup, leafGroup } from '../theme/groups/sumGroup';
 import { css } from '../theme/cssKinds';
 import { keep, patchOps, setTo, shift, stepChain, type PatchedGroup } from '../theme/patchAlgebra';
 
@@ -98,15 +99,25 @@ const NON_CHAIN = ['edge', 'konst', 'fill', 'sum'] as const;
 describe.each(NON_CHAIN)('(b) %s: a shift is not in its patch monoid', (key) => {
   const schema = () => slice.theme.patchSchema!();
 
-  it('the strict slice schema rejects a shift on it, and the same input is not its own normal form', () => {
+  it('the strict slice schema rejects a shift on it', () => {
     fc.assert(
       fc.property(jsonShift, (s) => {
         const x = { [key]: s };
         expect(schema().safeParse(x).success, JSON.stringify(x)).toBe(false);
-        expect(slice.normalizePatch(x)).not.toEqual(x);
       }),
       cfg,
     );
+  });
+
+  it('the slice parse boundary refuses a shift: normalizePatch throws, it neither drops it nor returns the identity', () => {
+    fc.assert(
+      fc.property(jsonShift, (s) => {
+        expect(() => slice.normalizePatch({ [key]: s })).toThrow();
+      }),
+      cfg,
+    );
+    // control: junk that is not a shift is still repaired, never thrown on
+    expect(() => slice.normalizePatch({ [key]: 'junk' })).not.toThrow();
   });
 
   it('the slice does not turn a shift into the identity: composing or applying it throws', () => {
@@ -141,6 +152,13 @@ describe.each([
     fc.assert(fc.property(jsonShift, (s) => { expect(ops.schema().safeParse(s).success).toBe(false); }), cfg);
   });
 
+  it('the parse boundary refuses a shift: parse throws, it neither returns the identity nor drops it (step 1b ruling 2)', () => {
+    fc.assert(fc.property(jsonShift, (s) => { expect(() => ops.parse(s)).toThrow(); }), cfg);
+    // control: the identity and a malformed non-shift still parse (total on junk that is not a shift)
+    expect(ops.parse({ kind: 'id' })).toEqual(keep);
+    expect(() => ops.parse(undefined)).not.toThrow();
+  });
+
   it('act, then and canon do not turn a shift into the identity: they throw', () => {
     fc.assert(
       fc.property(jsonShift, (s) => {
@@ -152,6 +170,25 @@ describe.each([
       }),
       cfg,
     );
+  });
+});
+
+// ---- a shift on a sum's chain field still parses (fiberwise) --------------------------------------------------------------
+describe('(b) a shift on a sum chain field still parses', () => {
+  const field = leafGroup(chainGroup(4), 'step');
+  const sumSlice = defineGroupedSlice({
+    id: 'shift-sum-chain',
+    name: 'sum chain',
+    category: 'Containers',
+    groups: { s: sumGroup({ tag: 't', cases: [{ tag: 'a', fields: { x: field } }, { tag: 'b', fields: { x: field } }], defaultTag: 'a' }) },
+  });
+
+  it('the fiberwise shift move compiles to a patch the strict schema accepts and normalizePatch keeps', () => {
+    const compiled = sumSlice.compile([sumSlice.moves.shift('s', 1, 'x')]);
+    const persisted = JSON.parse(JSON.stringify(compiled));
+    expect(Object.keys(persisted)).toEqual(['s']);
+    expect(sumSlice.theme.patchSchema!().safeParse(persisted).success).toBe(true);
+    expect(sumSlice.normalizePatch(persisted)).toEqual(persisted);
   });
 });
 
