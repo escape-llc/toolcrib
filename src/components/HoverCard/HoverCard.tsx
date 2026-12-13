@@ -11,7 +11,8 @@ import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { useSurfaceOverlay } from '../../theme/SurfaceContext';
 import { AIErrorBoundary } from '../ErrorBoundary/AIErrorBoundary';
-import { ResetPositionDomains } from '../shared/ResetPositionDomains';
+import { PortalBoundary } from '../../theme/portalBoundary';
+import { type SubthemeName } from '../../theme/subtheme';
 import { HoverCardThemeSlice, defaultHoverCardState, type HoverCardSliceState } from './HoverCardSlice';
 import { resolveSize, fieldStep, SIZE3_STEPS } from '../../theme/scale';
 import { ANCHORED_POP, OVERLAY_ARROW_CLASS, OverlayAnimationSheet, OverlayArrowSheet, OverlayCSP, useAnchoredBoundary, useOverlayLayer } from '../Overlay/baseui/overlayLayer';
@@ -54,7 +55,7 @@ export interface HoverCardProps extends DataAttributes {
   /** Delay in milliseconds before the card closes after the pointer leaves. @default 300 */
   closeDelay?: number;
   /** Per-instance overrides for shadow depth and border. */
-  overrides?: Partial<HoverCardSliceState>;
+  overrides?: Partial<HoverCardSliceState> & { subtheme?: SubthemeName };
 }
 
 /**
@@ -85,8 +86,8 @@ export const HoverCard: React.FC<HoverCardProps> = ({
       <OverlayAnimationSheet styleId="toolcrib-hovercard-animations-baseui" parts={[{ className: 'ai-hovercard-content', ...ANCHORED_POP }]} />
       <PreviewCard.Root onOpenChange={open => aiBus.emit(open ? 'hovercard:shown' : 'hovercard:hidden', { id })}>
         <PreviewCard.Trigger render={children} delay={openDelay} closeDelay={closeDelay} />
-        <ResetPositionDomains>
         <PreviewCard.Portal container={container}>
+        <PortalBoundary instance={{ subtheme: overrides?.subtheme }}>
           <PreviewCard.Positioner {...boundary} side={side} align={align} sideOffset={8} style={{ zIndex }}>
             <PreviewCard.Popup
               {...pickDataAttributes(rest)}
@@ -114,8 +115,8 @@ export const HoverCard: React.FC<HoverCardProps> = ({
               />
             </PreviewCard.Popup>
           </PreviewCard.Positioner>
+        </PortalBoundary>
         </PreviewCard.Portal>
-        </ResetPositionDomains>
       </PreviewCard.Root>
     </OverlayCSP>
   );

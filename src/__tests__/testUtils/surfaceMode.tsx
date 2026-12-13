@@ -52,7 +52,8 @@ export const keepsBorder = (el: Element): boolean => {
 /** Every element at or under `root` carrying a `surface-N` domain, in document order. */
 export function levelCarriers(root: Element): HTMLElement[] {
   const all = [root, ...Array.from(root.querySelectorAll('*'))];
-  return all.filter((el) => /^surface-[0-3]$/.test(el.getAttribute(DOMAIN_ATTR) ?? '')) as HTMLElement[];
+  // A portal boundary stamps the region; the element that paints it carries its own domain, and that one counts.
+  return all.filter((el) => /^surface-[0-3]$/.test(el.getAttribute(DOMAIN_ATTR) ?? '') && !el.hasAttribute('data-ai-portal-boundary')) as HTMLElement[];
 }
 
 /** The level carriers under `root`, which must be exactly `n` (a named failure instead of a later `undefined`). */

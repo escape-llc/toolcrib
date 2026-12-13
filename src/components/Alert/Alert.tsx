@@ -5,6 +5,7 @@ import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from 'lucide-react';
 import { type StyleFreeAttributes } from '../../theme/safeProps';
 import { useResolvedSubtheme } from '../../theme/useSliceOverrides';
 import { type SubthemeName } from '../../theme/subtheme';
+import { subthemeAttrs } from '../../theme/subthemeDomain';
 import { resolveColorVariant, type ColorVariant, type Appearance } from '../../theme/colorVariant';
 import { ICON_WRAPPER_STYLE } from '../../theme/iconWrapperStyle';
 import { resolvePadding } from '../../theme/padding';
@@ -77,7 +78,7 @@ const AlertRoot: React.FC<AlertProps> = ({ subtheme: instanceSubtheme, variant, 
     <div
       {...props}
       role={liveRole === 'none' ? undefined : liveRole}
-      data-ai-subtheme={subtheme}
+      {...subthemeAttrs(subtheme)}
       {...(colors.domain ? { 'data-ai-domain': colors.domain } : {})}
       style={{
         display: 'flex',

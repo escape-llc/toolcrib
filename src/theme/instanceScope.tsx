@@ -26,9 +26,9 @@ import type { SubthemeName } from './subtheme';
  * React context follows portals and the DOM does not, so a portaled descendant (Modal inside Modal) is reset too;
  * that is harmless, because the reset value is the one the portal's own root resolves to.
  */
-type Scope = ReadonlyMap<string, ReadonlySet<string>>;
-const NO_SCOPE: Scope = /* @__PURE__ */ new Map();
-const InstanceOverrideContext = /* @__PURE__ */ createContext<Scope>(NO_SCOPE);
+export type Scope = ReadonlyMap<string, ReadonlySet<string>>;
+export const NO_SCOPE: Scope = /* @__PURE__ */ new Map();
+export const InstanceOverrideContext =/* @__PURE__ */ createContext<Scope>(NO_SCOPE);
 
 /** Publishes the groups this instance overrides to its descendants. */
 export function InstanceOverrideScope({ sliceId, groups, children }: { sliceId: string; groups: readonly string[]; children: ReactNode }) {

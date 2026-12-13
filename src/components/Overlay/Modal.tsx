@@ -21,7 +21,7 @@ import { modalGrouped, type ModalSlicePatch } from './ModalSlice';
 import { VIEWPORT_EDGES, VIEWPORT_INSET } from '../../theme/viewport';
 import { OverlayAnimationSheet, OverlayCSP, triggerRenderProps, useOverlayLayer } from './baseui/overlayLayer';
 import { ComponentSheet } from '../../theme/styleWriter';
-import { ResetPositionDomains } from '../shared/ResetPositionDomains';
+import { PortalBoundary } from '../../theme/portalBoundary';
 
 // #738: while another dialog is open on top of this one, it recedes.
 // Base UI marks the parent popup [data-nested-dialog-open] and sets
@@ -166,8 +166,8 @@ const ModalRoot: React.FC<ModalProps> = ({
             (aria-haspopup/expanded, focus return on close) land on the
             consumer's own element. */}
         {trigger && <BaseDialog.Trigger {...triggerRenderProps(trigger)} />}
-        <ResetPositionDomains>
         <BaseDialog.Portal container={container}>
+        <PortalBoundary instance={{ subtheme: overrides?.subtheme }}>
           <BaseDialog.Backdrop
             className="ai-modal-overlay"
             style={{
@@ -227,8 +227,8 @@ const ModalRoot: React.FC<ModalProps> = ({
               </AIErrorBoundary>
             </BaseDialog.Popup>
           </BaseDialog.Viewport>
+        </PortalBoundary>
         </BaseDialog.Portal>
-        </ResetPositionDomains>
       </BaseDialog.Root>
     </OverlayCSP>
   );

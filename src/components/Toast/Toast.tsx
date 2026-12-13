@@ -21,7 +21,7 @@ import { VIEWPORT_INSET } from '../../theme/viewport';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 import { Spinner } from '../Spinner/Spinner';
 import { VisuallyHidden } from '../Layout/VisuallyHidden';
-import { ResetPositionDomains } from '../shared/ResetPositionDomains';
+import { PortalBoundary } from '../../theme/portalBoundary';
 
 const STACK_GAP_PX = 10;
 const ESTIMATED_HEIGHT_PX = 72;
@@ -139,8 +139,8 @@ export const ToastContainer: React.FC = () => {
   return (
     <>
     <ComponentSheet id="toolcrib-toast-animations" css={TOAST_CSS} />
-    <ResetPositionDomains>
     <BaseToast.Portal container={targetDocument?.body}>
+    <PortalBoundary>
       {/* Mounted before the first toast: a live region only announces
           changes that happen after it exists. */}
       <ToastAnnouncer toasts={showing} />
@@ -156,8 +156,8 @@ export const ToastContainer: React.FC = () => {
           ))}
         </BaseToast.Viewport>
       )}
+    </PortalBoundary>
     </BaseToast.Portal>
-    </ResetPositionDomains>
     </>
   );
 };

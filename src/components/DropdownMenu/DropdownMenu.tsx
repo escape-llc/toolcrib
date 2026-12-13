@@ -14,7 +14,7 @@ import { Menu } from '@base-ui/react/menu';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { useStableId } from '../shared/useStableId';
-import { ResetPositionDomains } from '../shared/ResetPositionDomains';
+import { PortalBoundary } from '../../theme/portalBoundary';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { useSurfaceOverlay } from '../../theme/SurfaceContext';
 import { computeCornerSquaring, renderTriggerWithCornerSquaring, useActualPopoverSide } from '../../theme/connectedPopoverStyles';
@@ -107,8 +107,8 @@ export const DropdownMenu: React.FC<DropdownMenuProps> = ({
         }}
       >
         <Menu.Trigger {...triggerRenderProps(renderedTrigger)} />
-        <ResetPositionDomains>
         <Menu.Portal container={container}>
+        <PortalBoundary instance={{ subtheme: overrides?.subtheme }}>
           <Menu.Positioner {...boundary} side={side} align={align} sideOffset={squaring.sideOffset} collisionAvoidance={DROPDOWN_COLLISION} style={{ zIndex }}>
             <Menu.Popup
               {...pickDataAttributes(rest)}
@@ -125,8 +125,8 @@ export const DropdownMenu: React.FC<DropdownMenuProps> = ({
               <MenuItemList id={id} items={items} paddingVar="--ai-dropdownmenu-item-padding" />
             </Menu.Popup>
           </Menu.Positioner>
+        </PortalBoundary>
         </Menu.Portal>
-        </ResetPositionDomains>
       </Menu.Root>
     </OverlayCSP>
   );

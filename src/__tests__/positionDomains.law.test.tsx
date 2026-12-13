@@ -429,12 +429,14 @@ describe('T78 positive side: the trigger keeps its position', () => {
   });
 });
 
-describe('T78 positive side: meaning domains still reach overlay content opened from a position domain', () => {
+// #1307, owner's ruling (plan section 7, ruling 2): the subtheme rule at a portal is `fresh`, so an overlay starts
+// neutral and the trigger's style domain does not reach it. Surface mode still does (`restart`).
+describe('T78 positive side: surface mode reaches overlay content opened from a position domain; a subtheme does not (fresh)', () => {
   const SUBTHEMES: SubthemeName[] = ['error', 'success', 'warning', 'info'];
   const CONTENT = OVERLAYS.filter((o) => o.takesContent);
   const button = () => screen.getByText('meaning').closest('button')!.getAttribute('style');
 
-  it.each(CONTENT.map((o) => [o.name, o] as const))('%s: each subtheme reaches a Button inside', async (_name, o) => {
+  it.each(CONTENT.map((o) => [o.name, o] as const))('%s: no subtheme reaches a Button inside (the overlay starts neutral)', async (_name, o) => {
     const plain = (() => {
       render(<Button>meaning</Button>);
       const s = button();
@@ -447,7 +449,7 @@ describe('T78 positive side: meaning domains still reach overlay content opened 
       cleanup();
       expect(want, `${subtheme} changes a Button at all`).not.toBe(plain);
       await o.open((ui) => <StyleDomainProvider subtheme={subtheme}>{POSITIONS[0].wrap(ui)}</StyleDomainProvider>, <Button>meaning</Button>);
-      expect(button(), `${subtheme} inside ${o.name}`).toBe(want);
+      expect(button(), `${subtheme} inside ${o.name}`).toBe(plain);
       cleanup();
     }
   });

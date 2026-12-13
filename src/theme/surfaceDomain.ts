@@ -122,6 +122,16 @@ export function overlayPaint(separation: Separation, explicitBorder: boolean): P
   return separation === 'surface' && !explicitBorder ? { kind: 'level', level: 2, edge: 'drop' } : PAINTS_NOTHING;
 }
 
+/**
+ * What the region at `state` is painted by: the nearest enclosing container's level (a container at depth `d`
+ * paints `levelAtDepth(d)` and its content sees depth `d + 1`). `none` at the region's start and in border mode.
+ * It is the portal boundary's witness for this domain: `paintedAttrs(ambientPaint(containerChild('level', d)))`
+ * names what `containerPaint('level', d, _)` paints.
+ */
+export function ambientPaint(state: SurfaceState): Painted {
+  return state.separation === 'surface' && state.depth >= 1 ? { kind: 'level', level: levelAtDepth(state.depth - 1), edge: 'keep' } : PAINTS_NOTHING;
+}
+
 /** What an overlay's footer paints: the level below the panel's, rule dropped; `none` in border mode. */
 export function overlayFooterPaint(separation: Separation, depth: number): Painted {
   return separation === 'surface' ? { kind: 'level', level: levelAtDepth(depth), edge: 'drop' } : PAINTS_NOTHING;

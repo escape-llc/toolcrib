@@ -14,7 +14,7 @@ import { useAIEvent } from '../../eventBus/useAIEvent';
 import { useOwnEmit } from '../../eventBus/useOwnEmit';
 import { AIErrorBoundary } from '../ErrorBoundary/AIErrorBoundary';
 import { useStableId } from '../shared/useStableId';
-import { ResetPositionDomains } from '../shared/ResetPositionDomains';
+import { PortalBoundary } from '../../theme/portalBoundary';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 import { VIEWPORT_EDGES, VIEWPORT_INSET } from '../../theme/viewport';
 import { useSurfaceOverlay } from '../../theme/SurfaceContext';
@@ -142,8 +142,8 @@ export const Drawer: React.FC<DrawerProps> = ({
         {/* render, not a wrapper div: trigger semantics and focus return land
             on the consumer's own element (see Modal). */}
         {trigger && <BaseDialog.Trigger {...triggerRenderProps(trigger)} />}
-        <ResetPositionDomains>
         <BaseDialog.Portal container={container}>
+        <PortalBoundary>
           <BaseDialog.Backdrop
             // Test point (AGENTS.md: a data-ai-testid over a guessed selector).
             data-ai-testid="drawer-backdrop"
@@ -215,8 +215,8 @@ export const Drawer: React.FC<DrawerProps> = ({
               <AIErrorBoundary componentName="Drawer">{surface.wrap(children)}</AIErrorBoundary>
             </div>
           </BaseDialog.Popup>
+        </PortalBoundary>
         </BaseDialog.Portal>
-        </ResetPositionDomains>
       </BaseDialog.Root>
     </OverlayCSP>
   );

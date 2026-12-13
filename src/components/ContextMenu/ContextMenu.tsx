@@ -9,7 +9,7 @@ import { ContextMenu as BaseContextMenu } from '@base-ui/react/context-menu';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { useStableId } from '../shared/useStableId';
-import { ResetPositionDomains } from '../shared/ResetPositionDomains';
+import { PortalBoundary } from '../../theme/portalBoundary';
 import { type MenuItemData } from '../DropdownMenu/DropdownMenu';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { useSurfaceOverlay } from '../../theme/SurfaceContext';
@@ -58,8 +58,8 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
       <OverlayAnimationSheet styleId="toolcrib-menu-animations-baseui" parts={[{ className: MENU_POPUP_CLASS, ...ANCHORED_POP }]} />
       <BaseContextMenu.Root onOpenChange={open => aiBus.emit(open ? 'menu:opened' : 'menu:closed', { id })}>
         <BaseContextMenu.Trigger style={{ display: 'inline-block' }}>{children}</BaseContextMenu.Trigger>
-        <ResetPositionDomains>
         <BaseContextMenu.Portal container={container}>
+        <PortalBoundary instance={{ subtheme: overrides?.subtheme }}>
           <BaseContextMenu.Positioner {...boundary} collisionAvoidance={DROPDOWN_COLLISION} style={{ zIndex }}>
             <BaseContextMenu.Popup
               {...pickDataAttributes(rest)}
@@ -75,8 +75,8 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
               <MenuItemList id={id} items={items} paddingVar="--ai-contextmenu-item-padding" />
             </BaseContextMenu.Popup>
           </BaseContextMenu.Positioner>
+        </PortalBoundary>
         </BaseContextMenu.Portal>
-        </ResetPositionDomains>
       </BaseContextMenu.Root>
     </OverlayCSP>
   );
