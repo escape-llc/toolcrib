@@ -36,6 +36,44 @@ import { CONTAINERS, CONTROLS, OVERLAYS, identity } from './testUtils/surfaceCas
 interface Fixture { source: string; cases: Record<string, string[]> }
 const fixture = JSON.parse(readFileSync(join(import.meta.dirname, 'fixtures', 'borderModePre1289.json'), 'utf8')) as Fixture;
 
+/**
+ * Owner ruling (2026-12-13, #1308 step 4b): N4 compares modulo literal fallbacks. Every
+ * `var(--ai-color-<name>, <fallback>)` on both sides is rewritten to `var(--ai-color-<name>)`, where the fallback
+ * runs to its matching close paren (nested `rgba(...)` included). The root palette (`harmonies.ts`) always defines
+ * every `--ai-color-*` token, so a fallback never takes effect; two outputs equal modulo fallbacks paint the same.
+ * The fixture stays frozen. The positive controls below keep this from hiding a real regression.
+ */
+const COLOR_VAR_START = /var\(--ai-color-[a-z0-9-]+(?=[,)])/g;
+function stripColorFallbacks(line: string): string {
+  COLOR_VAR_START.lastIndex = 0;
+  let out = '';
+  let pos = 0;
+  let m: RegExpExecArray | null;
+  while ((m = COLOR_VAR_START.exec(line)) !== null) {
+    out += line.slice(pos, m.index) + m[0];
+    let end = COLOR_VAR_START.lastIndex;
+    if (line[end] === ',') {
+      let depth = 0;
+      let k = end + 1;
+      for (; k < line.length; k++) {
+        const ch = line[k];
+        if (ch === '(') depth++;
+        else if (ch === ')') {
+          if (depth === 0) break;
+          depth--;
+        }
+      }
+      out += ')';
+      end = k + 1;
+    }
+    pos = end;
+    COLOR_VAR_START.lastIndex = pos;
+  }
+  return out + line.slice(pos);
+}
+const sameModuloFallbacks = (got: string[], want: string[]): boolean =>
+  JSON.stringify(got.map(stripColorFallbacks)) === JSON.stringify(want.map(stripColorFallbacks));
+
 afterEach(() => cleanup());
 
 describe('the frozen pre-#1289 fixture is real', () => {
@@ -62,13 +100,40 @@ describe('N4: with no provider, every shipped component emits what it emitted at
     expect(Object.keys(live).sort()).toEqual(Object.keys(fixture.cases).sort());
     const failures: string[] = [];
     for (const [name, want] of Object.entries(fixture.cases)) {
-      const got = live[name];
-      if (JSON.stringify(got) !== JSON.stringify(want)) {
-        const i = want.findIndex((l, k) => l !== got[k]);
-        failures.push(`${name}: line ${i} differs\n  want: ${want[i]}\n  got:  ${got[i] ?? '(missing)'}`);
+      const raw = live[name] ?? [];
+      if (!sameModuloFallbacks(raw, want)) {
+        const gotN = raw.map(stripColorFallbacks);
+        const wantN = want.map(stripColorFallbacks);
+        const i = wantN.findIndex((l, k) => l !== gotN[k]);
+        failures.push(`${name}: line ${i} differs\n  want: ${want[i]}\n  got:  ${raw[i] ?? '(missing)'}`);
       }
     }
     expect(failures, failures.slice(0, 6).join('\n')).toEqual([]);
+  });
+});
+
+describe('N4 comparison normalizer: fallbacks are ignored, real differences are not', () => {
+  it('rewrites a literal fallback, including a nested rgba(), to the bare token', () => {
+    expect(stripColorFallbacks('border: 1px solid var(--ai-color-border, #e5e7eb)')).toBe('border: 1px solid var(--ai-color-border)');
+    expect(stripColorFallbacks('background: var(--ai-color-info-bg, rgba(59, 130, 246, 0.1)); color: var(--ai-color-text, #111827)'))
+      .toBe('background: var(--ai-color-info-bg); color: var(--ai-color-text)');
+  });
+
+  it('leaves a bare token and a non-colour var untouched', () => {
+    expect(stripColorFallbacks('border: 1px solid var(--ai-color-border)')).toBe('border: 1px solid var(--ai-color-border)');
+    expect(stripColorFallbacks('border-radius: var(--ai-radius-sm, 4px)')).toBe('border-radius: var(--ai-radius-sm, 4px)');
+  });
+
+  it('two lines that differ only in a fallback compare equal', () => {
+    expect(sameModuloFallbacks(['border: 1px solid var(--ai-color-border, #e5e7eb)'], ['border: 1px solid var(--ai-color-border, #000)'])).toBe(true);
+  });
+
+  it('positive control: a different token name still fails after normalizing', () => {
+    expect(sameModuloFallbacks(['border: 1px solid var(--ai-color-input-border, #e5e7eb)'], ['border: 1px solid var(--ai-color-border, #e5e7eb)'])).toBe(false);
+  });
+
+  it('positive control: a different width still fails after normalizing', () => {
+    expect(sameModuloFallbacks(['border: 2px solid var(--ai-color-border, #e5e7eb)'], ['border: 1px solid var(--ai-color-border, #e5e7eb)'])).toBe(false);
   });
 });
 
