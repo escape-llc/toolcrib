@@ -11,6 +11,7 @@
  */
 import { globalThemeSliceRegistry, type ThemeSlice } from '../../theme/slice';
 import { ensureThemeSlicesRegistered } from '../../theme/registerThemeSlices';
+import { setTo } from '../../theme/patchAlgebra';
 import { getPaddingVariables } from '../../theme/padding';
 import { getMarginVariables } from '../../theme/margin';
 import { getRadiusVariables } from '../../theme/radius';
@@ -122,7 +123,8 @@ export function stateWith(f: FieldRef, value: unknown): Record<string, unknown> 
 export function patchWith(f: FieldRef, value: unknown): Record<string, unknown> {
   const s = sliceOf(f.slice);
   const d = s.defaultState as Record<string, Record<string, unknown>>;
-  return f.group ? { [f.group]: { ...d[f.group], [f.key]: value } } : { [f.key]: value };
+  // A grouped slice's override is a patch per group: here a constant, the whole group with this field replaced.
+  return f.group ? { [f.group]: setTo({ ...d[f.group], [f.key]: value }) } : { [f.key]: value };
 }
 
 /** The field's leaf path in the slice state: `key`, or `group.key` for a grouped slice. */

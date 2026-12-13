@@ -17,6 +17,7 @@ import {
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
 import { TOOLCRIB_SHARED_KEYFRAMES_STYLE_ID } from '../theme/animationKeyframes';
 import { generateHarmonyPalette } from '../theme/harmonies';
+import { setTo } from '../theme/patchAlgebra';
 import { hsvToCSS } from '../theme/hsv';
 
 describe('ThemeProvider targetDocument', () => {
@@ -122,7 +123,7 @@ describe('ThemeProvider initialSliceStates', () => {
   it('seeds multiple slices from one prop, merging each with its own defaults', () => {
     const { result } = renderHook(() => useTheme(), {
       wrapper: ({ children }) => (
-        <ThemeProvider initialSliceStates={{ drawer: { size: { fill: false, extent: 'lg' } }, accordion: { variant: 'bordered' } }}>
+        <ThemeProvider initialSliceStates={{ drawer: { size: setTo({ fill: false, extent: 'lg' }) }, accordion: { variant: 'bordered' } }}>
           {children}
         </ThemeProvider>
       ),
@@ -153,7 +154,7 @@ describe('ThemeProvider setSliceState', () => {
     const { result } = renderHook(() => useTheme(), { wrapper: ThemeProvider });
 
     act(() => {
-      result.current.setSliceState('drawer', { size: { fill: false, extent: 'lg' } });
+      result.current.setSliceState('drawer', { size: setTo({ fill: false, extent: 'lg' }) });
     });
 
     expect(result.current.sliceStates.drawer.size).toEqual({ fill: false, extent: 'lg' });

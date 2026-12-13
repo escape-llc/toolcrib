@@ -12,7 +12,7 @@ import { type PaddingMode } from './padding';
 import { type MarginMode } from './margin';
 import { type CornerRadiusMode } from './radius';
 import { type ShadowMode } from './shadow';
-import { type ToolcribSliceStateMap, type ToolcribSliceStates } from './sliceStateMap';
+import { type ToolcribSliceStateMap, type ToolcribSliceStates, type ToolcribSlicePatch, type ToolcribSlicePatches } from './sliceStateMap';
 import { globalThemeSliceRegistry } from './slice';
 import { aiBus } from '../eventBus/eventBus';
 import { generateResponsiveCSS } from './responsive';
@@ -93,9 +93,11 @@ export interface ThemeContextType {
    * in, so `setSliceState('drawer', { width: 'lg' })` only accepts fields
    * that actually exist on `DrawerSliceState`, and a typo in either the id
    * or a field name is a compile error, same safety the 28 individual
-   * setters used to provide.
+   * setters used to provide. A grouped slice takes a product of group patches
+   * (`ToolcribSlicePatch`: identity, constant or a clamped `shift`), applied to
+   * the slice's current state; any other slice takes a partial state.
    */
-  setSliceState: <K extends keyof ToolcribSliceStateMap>(id: K, patch: Partial<ToolcribSliceStates[K]>) => void;
+  setSliceState: <K extends keyof ToolcribSliceStateMap>(id: K, patch: ToolcribSlicePatch<K>) => void;
   toggleDarkMode: () => void;
   setDarkMode: (isDark: boolean) => void;
 }
@@ -149,7 +151,7 @@ export interface ThemeProviderProps {
    * pre-existing category (global HSV/spacing/corner-radius parameters),
    * not a per-component override slice.
    */
-  initialSliceStates?: Partial<ToolcribSliceStateMap>;
+  initialSliceStates?: ToolcribSlicePatches;
   /**
    * The `Document` this provider's sheets are written into. Without it the
    * provider renders them as `<style>` elements before its children, so they
@@ -305,12 +307,12 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
   // useMemo above now depends on this single `sliceStates` object by
   // reference, so an in-place mutation would silently stop triggering a
   // recompute instead of just one field lagging.
-  const setSliceState = <K extends keyof ToolcribSliceStateMap>(id: K, patch: Partial<ToolcribSliceStates[K]>) => {
-    const normalize = globalThemeSliceRegistry.get(id)?.normalizePatch;
-    const parsed = normalize ? normalize(patch) : patch;
+  const setSliceState = <K extends keyof ToolcribSliceStateMap>(id: K, patch: ToolcribSlicePatch<K>) => {
+    const slice = globalThemeSliceRegistry.get(id);
     setSliceStatesInternal(prev => ({
       ...prev,
-      [id]: { ...prev[id], ...parsed },
+      // A grouped slice acts a patch on its state (a `shift` is relative to the state it lands on); another slice merges a partial state.
+      [id]: slice?.applyPatch ? slice.applyPatch(prev[id], patch) : { ...prev[id], ...(patch as object) },
     }));
   };
 

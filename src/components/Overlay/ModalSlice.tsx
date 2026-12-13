@@ -9,6 +9,9 @@ declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
     modal: Partial<ModalSliceState>;
   }
+  interface ToolcribSlicePatchMap {
+    modal: ModalSlicePatch;
+  }
 }
 
 /** @barrelExport */
@@ -58,7 +61,7 @@ export function getModalVariables(state: ModalSliceState = defaultModalState): R
 }
 
 // An object literal (with literal id and name) because the docs generator reads slice id/name statically.
-export const ModalThemeSlice: ThemeSlice<ModalSliceState, Record<string, string>> = {
+export const ModalThemeSlice: ThemeSlice<ModalSliceState, Record<string, string>, ModalSlicePatch> = {
   ...modalGrouped.theme,
   id: 'modal',
   name: '🪧 Modal Backdrop & Overlay',

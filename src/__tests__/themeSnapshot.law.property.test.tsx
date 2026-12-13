@@ -107,7 +107,12 @@ const undefinedLeaves: string[] = [];
 })(DEFAULT_SLICES, 'sliceStates');
 
 /** A valid arbitrary for one top-level field of a slice: a grouped slice's group has its own (its leaves are closed enums, #1307), else mirrored from the default. */
-const fieldArb = (id: string, k: string): fc.Arbitrary<unknown> => GROUP_ARBS[id]?.[k] ?? likeDefault(DEFAULT_SLICES[id][k]);
+// A grouped slice's snapshot entry is a patch per group: here a constant (`asState` reads the value back).
+const fieldArb = (id: string, k: string): fc.Arbitrary<unknown> =>
+  GROUP_ARBS[id]?.[k]?.map((value) => ({ kind: 'const', value })) ?? likeDefault(DEFAULT_SLICES[id][k]);
+/** What a snapshot entry for slice `id` leaves in the state: a grouped slice's constants are the values themselves. */
+const asState = (id: string, patch: Record<string, unknown>): Record<string, unknown> =>
+  GROUP_ARBS[id] ? Object.fromEntries(Object.entries(patch).map(([k, p]) => [k, (p as { value: unknown }).value])) : patch;
 const fullSlices = fc.record(
   Object.fromEntries(
     SLICE_IDS.map((id) => [
@@ -250,7 +255,7 @@ describe('T32 theme snapshot laws (property, seed 20261204)', () => {
         const expected = JSON.parse(JSON.stringify(before));
         Object.assign(expected.parameters, pp);
         for (const [id, patch] of Object.entries(ps as Record<string, Record<string, unknown>>)) {
-          Object.assign(expected.sliceStates[id], patch);
+          Object.assign(expected.sliceStates[id], asState(id, patch));
         }
 
         act(() => applyThemeSnapshot(t.result.current, { schemaVersion: 1, parameters: pp as never, sliceStates: ps as never }));

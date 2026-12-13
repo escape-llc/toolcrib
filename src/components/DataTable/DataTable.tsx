@@ -35,7 +35,8 @@ import { useStableId } from '../shared/useStableId';
 import { usePagination } from '../shared/usePagination';
 import { aiBus } from '../../eventBus/eventBus';
 import { useAIEvent } from '../../eventBus/useAIEvent';
-import { DataTableThemeSlice, type TableSliceState, type TableDensity, densityMetrics, DENSITY_SELECTION_HEADER_PADDING_V } from './DataTableSlice';
+import { DataTableThemeSlice, type TableSliceState, type TableSlicePatch, type TableDensity, densityMetrics, DENSITY_SELECTION_HEADER_PADDING_V } from './DataTableSlice';
+import { setTo } from '../../theme/patchAlgebra';
 import { useStepFactors } from '../../theme/stepFactorsContext';
 import { columnsToCsv, downloadCsvFile } from './csvExport';
 import { useLocaleStrings } from '../Locale/LocaleContext';
@@ -598,8 +599,8 @@ export interface DataTableProps<T = any> extends DataAttributes {
    * `localStorage` write without flooding it mid-drag.
    */
   onColumnWidthsChange?: (widths: Record<string, number>) => void;
-  /** Per-instance overrides for density, border style, and striping. */
-  overrides?: Partial<TableSliceState>;
+  /** Per-instance overrides for density, row and column lines, and striping: a patch per group (`{ density: shift(+1) }` is one step roomier than the theme). */
+  overrides?: TableSlicePatch;
   /**
    * Renders a built-in compact/normal/spacious toggle-button-group above
    * the table (in the same bar `quickFilter`'s search box occupies) that
@@ -920,9 +921,13 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
   // density at all, which is exactly the class of regression `overrides`'s
   // own sparse-CSS-variable design (useSliceOverrides) exists to avoid.
   const densityFeatureActive = densitySelector || controlledDensity !== undefined || defaultDensity !== undefined;
+  // The overrides resolved against the theme's own table state (a `shift` is relative to it), for the few JS reads below.
+  const themeTableState = useThemeSliceContext()?.sliceStates?.table as TableSliceState | undefined;
+  const effectiveTable = DataTableThemeSlice.applyPatch!(themeTableState ?? DataTableThemeSlice.defaultState, overrides ?? {});
+  const overriddenDensity = overrides?.density ? effectiveTable.density.step : undefined;
   const { density: liveDensity, handleDensityChange } = useTableDensity({
     density: controlledDensity,
-    defaultDensity: defaultDensity ?? overrides?.density?.step,
+    defaultDensity: defaultDensity ?? overriddenDensity,
     onDensityChange,
     tableId: id,
   });
@@ -931,11 +936,11 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
   // the current global theme) for the non-feature case, and additionally
   // folds in the live toggle state when the feature is engaged.
   const effectiveDensity = fieldStep(
-    densityFeatureActive ? liveDensity : overrides?.density?.step,
+    densityFeatureActive ? liveDensity : overriddenDensity,
     SIZE5_STEPS,
     DataTableThemeSlice.defaultState.density.step,
   ) as TableDensity;
-  const mergedOverrides = densityFeatureActive ? { ...overrides, density: { step: liveDensity } } : overrides;
+  const mergedOverrides: TableSlicePatch | undefined = densityFeatureActive ? { ...overrides, density: setTo({ step: liveDensity }) } : overrides;
   // The JS px layout numbers follow the live step factors from the theme (the default
   // kit with no provider), so a kit change re-lays the table out.
   const stepFactors = useStepFactors();
@@ -962,8 +967,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
   const tonedAttrs: { 'data-ai-domain'?: ContrastDomainName } = toneLevel === null ? {} : { 'data-ai-domain': `surface-${toneLevel}` };
   // Whether stripes are on: the instance override, else the theme's table state, else the slice default. Only the
   // domain attribute needs it in JS (a stripe row carries a domain only when it paints a tone).
-  const themeTableState = useThemeSliceContext()?.sliceStates?.table as Partial<TableSliceState> | undefined;
-  const striped = (overrides?.stripes ?? themeTableState?.stripes ?? DataTableThemeSlice.defaultState.stripes).on;
+  const striped = effectiveTable.stripes.on;
   const stripeAttrs = striped ? tonedAttrs : {};
   // At a level the stripe fill is the toned level directly (no --ai-table-stripe-bg read, so a region's level always
   // wins over an inherited consumer value); striped off at a level paints nothing. With no level the stripe variable
@@ -980,7 +984,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
   // 'none' }}` instead of always drawing a border regardless.
   // Only the dashed subtheme row border still needs the row line in JS; plain row and column lines come from the
   // slice's `--ai-table-row-border` / `--ai-table-column-border`. Read like `striped`: instance, then theme, then default.
-  const effectiveBorderStyle = (overrides?.rowLines ?? themeTableState?.rowLines ?? DataTableThemeSlice.defaultState.rowLines).line;
+  const effectiveBorderStyle = effectiveTable.rowLines.line;
   // Column show/hide (issue #340). `visibleColumns` is what every render
   // loop below (colgroup, header row, body cells) actually iterates over --
   // a hidden column occupies no grid position at all, not just a

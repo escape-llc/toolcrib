@@ -32,7 +32,7 @@ const junk = fc.oneof(
   fc.record({ line: fc.oneof(fc.string(), fc.constantFrom('none', 'solid')), width: fc.oneof(fc.string(), fc.constantFrom('xs', 'md', 'hairline', 'none')) }, { requiredKeys: [] }),
 );
 
-function checkGroup<G>(name: string, group: Group<G, string>, arbValid: fc.Arbitrary<unknown>) {
+function checkGroup<G>(name: string, group: Group<G, string, boolean>, arbValid: fc.Arbitrary<unknown>) {
   describe(`group builder: ${name}`, () => {
     const arbG = arbValid as fc.Arbitrary<G>;
     const domain: Domain<G, G | undefined> = {

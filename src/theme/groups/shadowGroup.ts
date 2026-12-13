@@ -13,7 +13,7 @@ export type ShadowLayers = Parameters<typeof shadowValue>[1];
  * No Card, DataTable, Modal or Drawer field uses it (the menus and popups own shadow depth); it exists so the
  * next slice that has one reuses the definition.
  */
-export function shadowGroup<const V extends string>(opts: { var: V; layers: ShadowLayers; defaultStep?: 'sm' | 'md' | 'lg' }): Group<ShadowDepth, V> {
+export function shadowGroup<const V extends string>(opts: { var: V; layers: ShadowLayers; defaultStep?: 'sm' | 'md' | 'lg' }): Group<ShadowDepth, V, true> {
   return stepGroup({
     var: opts.var,
     kind: 'shadow',

@@ -1,0 +1,180 @@
+import { z, type ZodType } from 'zod';
+
+/**
+ * The patch algebra of one group (spike #1307). A group's patch is an element of a submonoid of `End(G)` under
+ * composition: the identity, every constant, and, for a group whose value is a position on a finite chain,
+ * the clamped shifts. `last` (right-biased replacement) is exactly `{ id } U { const v }`, so replacement is the
+ * special case, not a separate mechanism.
+ *
+ * Composition is written in diagrammatic order, like `fold.ts`: `then(f, g)` applies `f` first, then `g`.
+ *
+ * Laws (see src/__tests__/patchAlgebra.law.property.test.ts):
+ *  - `then` is associative with `id` as identity, on canonical forms;
+ *  - `act(act(g, p), q) = act(g, then(p, q))`;
+ *  - `canon` is idempotent and preserves the function a patch denotes;
+ *  - clamped shifts are closed under composition: `composeShift` below.
+ *
+ * Pure: no React, no module-scope side effects.
+ */
+
+/** A group whose value is a position on a finite chain `0 .. size-1` (a step ladder). */
+export interface Chain<G> {
+  readonly size: number;
+  /** `densityShift` moves every `spacing` chain; a `step` chain is any other ladder-driven group. */
+  readonly axis: 'spacing' | 'step';
+  /** Position of a VALID value. */
+  index(g: G): number;
+  /** The value at a position in `0 .. size-1`. */
+  at(i: number): G;
+}
+
+export interface IdPatch {
+  readonly kind: 'id';
+}
+export interface ConstPatch<G> {
+  readonly kind: 'const';
+  readonly value: G;
+}
+/** `x -> min(hi, max(lo, x + by))` on chain positions. `lo`/`hi` may be +-Infinity before normalizing. */
+export interface ShiftPatch {
+  readonly kind: 'shift';
+  readonly by: number;
+  readonly lo: number;
+  readonly hi: number;
+}
+
+/** The patch of a group with no order: the identity, or a constant. */
+export type Patch<G> = IdPatch | ConstPatch<G>;
+/** The patch of a chain group: the above, plus clamped shifts. Only chain groups may carry `shift`. */
+export type ChainPatch<G> = Patch<G> | ShiftPatch;
+
+/** The identity patch: the theme's own value. */
+export const keep: IdPatch = { kind: 'id' };
+/**
+ * The constant patch: replace the group with `value`, whatever the theme has.
+ * @barrelExport
+ */
+export const setTo = <const G>(value: G): ConstPatch<G> => ({ kind: 'const', value });
+/**
+ * One step roomier (or tighter, when negative) than whatever the theme has, clamped to the ladder.
+ * Usable in an instance's `overrides`: `overrides={{ spacing: shift(+1) }}`.
+ * @barrelExport
+ */
+export const shift = (by: number, lo = -Infinity, hi = Infinity): ShiftPatch => ({ kind: 'shift', by, lo, hi });
+
+/**
+ * The closed form of composing two clamped shifts, `f` first then `g`, over unbounded integers:
+ * `clamp(clamp(x + a1, l1, u1) + a2, l2, u2) = clamp(x + a1 + a2, clamp(l1 + a2, l2, u2), clamp(u1 + a2, l2, u2))`.
+ * Requires `l1 <= u1` and `l2 <= u2`; the result keeps `l <= u` because clamping is monotone.
+ */
+export function composeShift(f: ShiftPatch, g: ShiftPatch): ShiftPatch {
+  const clampG = (v: number) => Math.min(g.hi, Math.max(g.lo, v));
+  return { kind: 'shift', by: f.by + g.by, lo: clampG(f.lo + g.by), hi: clampG(f.hi + g.by) };
+}
+
+/** The shift as a function on integers. */
+export const evalShift = (s: ShiftPatch, x: number): number => Math.min(s.hi, Math.max(s.lo, x + s.by));
+
+export interface PatchOps<G> {
+  /** The action of a patch on a valid value. */
+  act(value: G, patch: ChainPatch<G>): G;
+  /** `then(p, q)`: `p` first, then `q`; returns the canonical form. */
+  then(p: ChainPatch<G>, q: ChainPatch<G>): ChainPatch<G>;
+  /** The canonical form: same function, one representation. */
+  canon(p: ChainPatch<G>): ChainPatch<G>;
+  /** Untrusted input to a canonical patch; never throws, anything unreadable is the identity. */
+  parse(input: unknown): ChainPatch<G>;
+  /** Strict schema of exactly the canonical, non-identity patches (`id` is "group absent"). A builder: no zod call at import. */
+  schema(): ZodType<ChainPatch<G>>;
+}
+
+const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
+
+/** Structural equality of JSON-like values, key order ignored. */
+export function deepEqual(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true;
+  if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every((v, i) => deepEqual(v, b[i]));
+  if (isRecord(a) && isRecord(b)) {
+    const ka = Object.keys(a).filter((k) => a[k] !== undefined);
+    const kb = Object.keys(b).filter((k) => b[k] !== undefined);
+    return ka.length === kb.length && ka.every((k) => deepEqual(a[k], b[k]));
+  }
+  return false;
+}
+
+const isInt = (x: unknown): x is number => typeof x === 'number' && Number.isInteger(x);
+const isBound = (x: unknown): x is number => isInt(x) || x === Infinity || x === -Infinity;
+
+/** What a group must offer to have patches. */
+export interface PatchedGroup<G> {
+  readonly normalize: (input: unknown) => G;
+  readonly schema: () => ZodType<G>;
+  readonly chain?: Chain<G>;
+}
+
+export function patchOps<G>(group: PatchedGroup<G>): PatchOps<G> {
+  const chain = group.chain;
+  const top = chain ? chain.size - 1 : 0;
+  const clamp = (v: number) => Math.min(top, Math.max(0, v));
+  /** The same function on the chain, with `lo <= hi` both inside `0 .. size-1`. */
+  const bound = (s: ShiftPatch): ShiftPatch => {
+    const lo = Math.min(s.lo, s.hi);
+    return { kind: 'shift', by: s.by, lo: clamp(lo), hi: clamp(s.hi) };
+  };
+  const constant = (value: G): ConstPatch<G> => ({ kind: 'const', value });
+
+  const canon: PatchOps<G>['canon'] = (p) => {
+    if (p.kind === 'const') return constant(group.normalize(p.value));
+    if (p.kind === 'id' || !chain) return p.kind === 'id' ? p : keep;
+    const b = bound(p);
+    const lo = evalShift(b, 0);
+    const hi = evalShift(b, top);
+    if (lo === hi) return constant(chain.at(lo));
+    if (b.by === 0 && lo === 0 && hi === top) return keep;
+    return { kind: 'shift', by: b.by, lo, hi };
+  };
+
+  const act: PatchOps<G>['act'] = (value, p) => {
+    if (p.kind === 'id') return value;
+    if (p.kind === 'const') return p.value;
+    return chain ? chain.at(evalShift(bound(p), chain.index(value))) : value;
+  };
+
+  const then: PatchOps<G>['then'] = (p, q) => {
+    if (q.kind === 'id') return canon(p);
+    if (q.kind === 'const') return canon(q);
+    if (p.kind === 'id') return canon(q);
+    if (p.kind === 'const') return canon(constant(act(p.value, q)));
+    return canon(composeShift(bound(p), bound(q)));
+  };
+
+  const parse: PatchOps<G>['parse'] = (input) => {
+    if (!isRecord(input)) return keep;
+    if (input.kind === 'const' && 'value' in input) return canon(constant(group.normalize(input.value)));
+    if (chain && input.kind === 'shift' && isInt(input.by) && isBound(input.lo) && isBound(input.hi)) {
+      return canon({ kind: 'shift', by: input.by, lo: input.lo, hi: input.hi });
+    }
+    return keep;
+  };
+
+  const schema: PatchOps<G>['schema'] = () => {
+    const constSchema = z.strictObject({ kind: z.literal('const'), value: group.schema() });
+    const shiftSchema = z.strictObject({ kind: z.literal('shift'), by: z.number().int(), lo: z.number().int(), hi: z.number().int() });
+    // A discriminated union, so an error names the leaf inside the variant (`...density.value.step`), not just the group.
+    const base = (chain ? z.discriminatedUnion('kind', [constSchema, shiftSchema]) : constSchema) as unknown as ZodType<ChainPatch<G>>;
+    // Only the canonical form, and never `id`: an `id` group is an absent key.
+    return base.refine((x) => deepEqual(canon(x), x), 'a patch must be in normal form');
+  };
+
+  return { act, then, canon, parse, schema };
+}
+
+/** The chain of a `{ step }` group over an ordered list of steps (a ladder, with `none` first when legal). */
+export function stepChain<S extends string>(order: readonly S[], axis: Chain<{ step: S }>['axis']): Chain<{ step: S }> {
+  return {
+    size: order.length,
+    axis,
+    index: (g) => Math.max(0, order.indexOf(g.step)),
+    at: (i) => ({ step: order[Math.min(order.length - 1, Math.max(0, i))] }),
+  };
+}

@@ -10,6 +10,9 @@ declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
     table: Partial<TableSliceState>;
   }
+  interface ToolcribSlicePatchMap {
+    table: TableSlicePatch;
+  }
 }
 
 /** @barrelExport */
@@ -188,7 +191,7 @@ export function getTableVariables(state: TableSliceState, globalContext?: ThemeS
 }
 
 // An object literal (with literal id and name) because the docs generator reads slice id/name statically.
-export const DataTableThemeSlice: ThemeSlice<TableSliceState, Record<string, string>> = {
+export const DataTableThemeSlice: ThemeSlice<TableSliceState, Record<string, string>, TableSlicePatch> = {
   ...tableGrouped.theme,
   id: 'table',
   name: 'Data Table Layout & Cell Density',

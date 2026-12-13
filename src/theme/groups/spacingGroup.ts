@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { defineKindedGroup, type Group } from '../groupedSlice';
 import type { Css } from '../cssKinds';
+import { stepChain, type Chain } from '../patchAlgebra';
 import { fieldStep, spaceTokens, SIZE5_STEPS, type Size5, type SizeNone } from '../scale';
 
 /**
@@ -26,25 +27,29 @@ export function spacingGroup<const V extends string, const N extends boolean>(op
   sites: { readonly [P in V]: SpacingSite };
   none: N;
   defaultStep: Size5;
-}): Group<SpacingValue<N>, V> {
+}): Group<SpacingValue<N>, V, true> {
   type G = SpacingValue<N>;
   const names = Object.keys(opts.sites) as V[];
   const members = [...SIZE5_STEPS, ...(opts.none ? ['none' as const] : [])] as [string, ...string[]];
   const coerce = (v: unknown) => fieldStep(v, SIZE5_STEPS, opts.defaultStep, { none: opts.none });
-  const group = defineKindedGroup({
-    vars: Object.fromEntries(names.map((n) => [n, 'length'])) as { [P in V]: 'length' },
-    defaultValue: { step: opts.defaultStep } as G,
-    emit: (value: G) => {
-      const step = coerce(value.step);
-      return Object.fromEntries(
-        names.map((n) => {
-          const site = opts.sites[n];
-          return [n, typeof site === 'function' && step !== 'none' ? site(step) : spaceTokens(step, typeof site === 'function' ? [0] : site)];
-        }),
-      ) as { [P in V]: Css<'length'> };
+  const group = defineKindedGroup(
+    {
+      vars: Object.fromEntries(names.map((n) => [n, 'length'])) as { [P in V]: 'length' },
+      defaultValue: { step: opts.defaultStep } as G,
+      emit: (value: G) => {
+        const step = coerce(value.step);
+        return Object.fromEntries(
+          names.map((n) => {
+            const site = opts.sites[n];
+            return [n, typeof site === 'function' && step !== 'none' ? site(step) : spaceTokens(step, typeof site === 'function' ? [0] : site)];
+          }),
+        ) as { [P in V]: Css<'length'> };
+      },
+      normalize: (input): G => ({ step: coerce(isRecord(input) ? input.step : undefined) }) as G,
+      schema: () => z.strictObject({ step: z.enum(members) }) as unknown as z.ZodType<G>,
     },
-    normalize: (input): G => ({ step: coerce(isRecord(input) ? input.step : undefined) }) as G,
-    schema: () => z.strictObject({ step: z.enum(members) }) as unknown as z.ZodType<G>,
-  });
-  return group as unknown as Group<G, V>;
+    // `none` is a real zero, below the smallest step.
+    stepChain([...(opts.none ? ['none'] : []), ...SIZE5_STEPS], 'spacing') as unknown as Chain<G>,
+  );
+  return group as unknown as Group<G, V, true>;
 }

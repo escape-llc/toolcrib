@@ -33,17 +33,16 @@ export function useResolvedSubtheme(instanceSubtheme?: SubthemeName): SubthemeNa
  * resolved subtheme (instance beats style domain). One hook, reused by
  * every migrated component — not component-specific.
  */
-export function useSliceOverrides<TState, TVars extends Record<string, string>>(
-  slice: ThemeSlice<TState, TVars>,
-  overrides?: Partial<TState> & { subtheme?: SubthemeName }
+export function useSliceOverrides<TState, TVars extends Record<string, string>, TPatch = Partial<TState>>(
+  slice: ThemeSlice<TState, TVars, TPatch>,
+  overrides?: TPatch & { subtheme?: SubthemeName }
 ): SliceOverridesResult<TVars> {
-  const { subtheme: instanceSubtheme, ...stateOverrides } = (overrides ?? {}) as Partial<TState> & {
-    subtheme?: SubthemeName;
-  };
+  const { subtheme: instanceSubtheme, ...stateOverrides } = (overrides ?? {}) as { subtheme?: SubthemeName };
   const subtheme = useResolvedSubtheme(instanceSubtheme);
   const hasStateOverrides = Object.keys(stateOverrides).length > 0;
   const sliceContext = useThemeSliceContext();
-  const vars = hasStateOverrides ? getSparseVariables(slice, stateOverrides as Partial<TState>, sliceContext) : {};
+  // A grouped slice resolves a relative patch (`shift`) against the theme's state, which the slice context carries.
+  const vars = hasStateOverrides ? getSparseVariables(slice, stateOverrides as TPatch, sliceContext) : {};
 
   return { vars, subtheme };
 }

@@ -27,6 +27,7 @@ import type { DrawerWidth } from '../components/Overlay/DrawerSlice';
 import { Drawer } from '../components/Overlay/Drawer';
 import { SLICE_EDITOR_CONTROLS } from '../components/ThemeEditor/sliceEditorControls';
 import { getSparseVariables } from '../theme/slice';
+import { setTo } from '../theme/patchAlgebra';
 import { resolveExtent, extentCSS, scaleVariables, SIZE5_STEPS, type Size5 } from '../theme/scale';
 import { ThemeProvider } from '../theme/themeContext';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
@@ -159,19 +160,19 @@ describe('fieldVars and sparse overrides', () => {
   });
 
   it('getSparseVariables with only { size: extent lg } emits exactly the two extent variables, with the lg values', () => {
-    const s = getSparseVariables(DrawerThemeSlice, { size: { fill: false, extent: 'lg' } }) as Record<string, string>;
+    const s = getSparseVariables(DrawerThemeSlice, { size: setTo({ fill: false, extent: 'lg' }) }) as Record<string, string>;
     expect(Object.keys(s).sort()).toEqual([HEIGHT, WIDTH]);
     expect(s[WIDTH]).toBe(resolveExtent('lg', 'inline'));
     expect(s[HEIGHT]).toBe(resolveExtent('lg', 'block'));
   });
 
   it('getSparseVariables with only { fill: true } emits exactly the two extent variables at 100vw / 100vh', () => {
-    const s = getSparseVariables(DrawerThemeSlice, { size: { fill: true } }) as Record<string, string>;
+    const s = getSparseVariables(DrawerThemeSlice, { size: setTo({ fill: true }) }) as Record<string, string>;
     expect(s).toEqual({ [WIDTH]: '100vw', [HEIGHT]: '100vh' });
   });
 
   it('an unrelated override emits no extent variable', () => {
-    const s = getSparseVariables(DrawerThemeSlice, { backdrop: { step: 'lg' } }) as Record<string, string>;
+    const s = getSparseVariables(DrawerThemeSlice, { backdrop: setTo({ step: 'lg' }) }) as Record<string, string>;
     expect(Object.keys(s)).not.toContain(WIDTH);
     expect(Object.keys(s)).not.toContain(HEIGHT);
   });
@@ -211,7 +212,8 @@ interface Call { prev: Rec; next: Rec }
 
 function Host({ defaults, log }: { defaults: Rec; log: Call[] }): ReactNode {
   const [s, setS] = useState<Rec>({ ...defaults });
-  return <>{SLICE_EDITOR_CONTROLS.drawer(s as never, (n: any) => { log.push({ prev: s, next: n as Rec }); setS(n as Rec); })}</>;
+  // The control emits a patch (compiled from moves); the harness lands it on the state like `setSliceState` does.
+  return <>{SLICE_EDITOR_CONTROLS.drawer(s as never, (patch: any) => { const n = DrawerThemeSlice.applyPatch!(s as never, patch) as unknown as Rec; log.push({ prev: s, next: n }); setS(n); })}</>;
 }
 
 describe('Theme Editor: the Drawer control shows an extent ladder and a fill toggle, not the old width', () => {
@@ -304,7 +306,7 @@ describe('the extent stylesheet is always on (client)', () => {
   });
 
   it('a Drawer slice state { fill: true } writes 100vw / 100vh to the root sheet', () => {
-    render(<ThemeProvider initialSliceStates={{ drawer: { size: { fill: true } } }}><div>x</div></ThemeProvider>);
+    render(<ThemeProvider initialSliceStates={{ drawer: { size: setTo({ fill: true }) } }}><div>x</div></ThemeProvider>);
     expect(rootVar(WIDTH)).toBe('100vw');
     expect(rootVar(HEIGHT)).toBe('100vh');
   });
@@ -342,7 +344,7 @@ describe('the extent stylesheet is in the SSR output, the extent variables are n
   });
 
   it('a Drawer fill state reaches the SSR root declarations as 100vw / 100vh', () => {
-    const vars = parse(computeServerThemeCSS(undefined, { drawer: { size: { fill: true } } }).rootVariablesCSS);
+    const vars = parse(computeServerThemeCSS(undefined, { drawer: { size: setTo({ fill: true }) } }).rootVariablesCSS);
     expect(vars[WIDTH]).toBe('100vw');
     expect(vars[HEIGHT]).toBe('100vh');
   });

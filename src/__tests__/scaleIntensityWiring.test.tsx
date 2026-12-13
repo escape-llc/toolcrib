@@ -13,9 +13,11 @@ import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import { render, renderHook, screen, fireEvent, within, act } from '@testing-library/react';
 import { useState, type ReactNode } from 'react';
 import { ThemeProvider, useTheme, TOOLCRIB_SCALE_STYLE_ID } from '../theme/themeContext';
+import { setTo } from '../theme/patchAlgebra';
 import { rootVar } from './testUtils/documentStyles';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
 import { SLICE_EDITOR_CONTROLS } from '../components/ThemeEditor/sliceEditorControls';
+import { landEditorChange } from './testUtils/landEditorChange';
 import { ScrollArea } from '../components/ScrollArea/ScrollArea';
 import { settleOverlay } from './testUtils/overlay';
 import { FIELDS, SLICE_IDS, validValues, sliceOf, varsFor, parseVar, REM_LITERAL, patchWith, fieldPath } from './testUtils/intensityFields';
@@ -48,7 +50,7 @@ interface Call { prev: Rec; next: Rec }
 
 function Host({ id, log }: { id: string; log: Call[] }): ReactNode {
   const [s, setS] = useState<Rec>(sliceOf(id).defaultState as Rec);
-  return <>{SLICE_EDITOR_CONTROLS[id](s, (n: Rec) => { log.push({ prev: s, next: n }); setS(n); })}</>;
+  return <>{SLICE_EDITOR_CONTROLS[id](s, (change: Rec) => { const n = landEditorChange(id, s, change); log.push({ prev: s, next: n }); setS(n); })}</>;
 }
 
 const isRec = (x: unknown): x is Rec => typeof x === 'object' && x !== null && !Array.isArray(x);
@@ -156,7 +158,7 @@ describe('ruling 3 + 4: ThemeProvider paints the slice output and falls back for
 
   it('the overlay darkness paints an alpha that does not move with --ai-scale', () => {
     const f = FIELDS.find((x) => x.name === 'ModalOverlayDarkness')!;
-    render(<ThemeProvider initialSliceStates={{ modal: { overlay: { step: 'lg' } } } as never}><div>x</div></ThemeProvider>);
+    render(<ThemeProvider initialSliceStates={{ modal: { overlay: setTo({ step: 'lg' }) } } as never}><div>x</div></ThemeProvider>);
     const v = rootVar('--ai-modal-overlay-bg');
     expect(v).toBe(varsFor(f, 'lg')['--ai-modal-overlay-bg']);
     expect(parseVar(v, 1).alphas).toEqual(parseVar(v, 3).alphas);
@@ -253,7 +255,7 @@ describe('ruling 5: CSP, the migration adds no un-nonced style', () => {
     const { container } = render(
       <ThemeProvider
         nonce="n-1212"
-        initialSliceStates={{ modal: { backdrop: { step: 'none' }, overlay: { step: 'lg' } }, popup: { shadowDepth: 'lg' }, toast: { shadowDepth: 'none' }, chart: { hoverEmphasis: 'sm' } } as never}
+        initialSliceStates={{ modal: { backdrop: setTo({ step: 'none' }), overlay: setTo({ step: 'lg' }) }, popup: { shadowDepth: 'lg' }, toast: { shadowDepth: 'none' }, chart: { hoverEmphasis: 'sm' } } as never}
       >
         <div>x</div>
       </ThemeProvider>,

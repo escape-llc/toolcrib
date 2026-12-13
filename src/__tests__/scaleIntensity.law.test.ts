@@ -20,6 +20,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { getSparseVariables } from '../theme/slice';
+import { setTo } from '../theme/patchAlgebra';
 import { STEP_MULTIPLIERS, resolveSize, type Size3, type Size5, type SizeNone } from '../theme/scale';
 import { stripComments } from './testUtils/cssCalc';
 import {
@@ -373,9 +374,9 @@ describe('ruling 3: overrides and getSparseVariables emit only touched variables
   });
 
   it('changing one field leaves the other fields of the same slice out (modal, chart)', () => {
-    expect(sparseKeys('modal', { backdrop: { step: 'lg' } })).toEqual(['--ai-modal-backdrop-blur']);
-    expect(sparseKeys('modal', { overlay: { step: 'lg' } })).toEqual(['--ai-modal-overlay-bg']);
-    expect(sparseKeys('modal', { recede: { step: 'lg' } })).toEqual(['--ai-modal-nested-scale-step']);
+    expect(sparseKeys('modal', { backdrop: setTo({ step: 'lg' }) })).toEqual(['--ai-modal-backdrop-blur']);
+    expect(sparseKeys('modal', { overlay: setTo({ step: 'lg' }) })).toEqual(['--ai-modal-overlay-bg']);
+    expect(sparseKeys('modal', { recede: setTo({ step: 'lg' }) })).toEqual(['--ai-modal-nested-scale-step']);
     expect(sparseKeys('chart', { tooltipShadow: 'lg' })).toEqual(['--ai-chart-tooltip-shadow']);
     expect(sparseKeys('chart', { hoverEmphasis: 'lg' })).toEqual(['--ai-chart-hover-brightness', '--ai-chart-hover-ring-width']);
   });

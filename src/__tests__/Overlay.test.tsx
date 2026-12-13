@@ -7,6 +7,7 @@ import { Drawer } from '../components/Overlay/Drawer';
 import { Modal } from '../components/Overlay/Modal';
 import { ModalThemeSlice, getModalVariables, defaultModalState } from '../components/Overlay/ModalSlice';
 import { getSparseVariables } from '../theme/slice';
+import { setTo } from '../theme/patchAlgebra';
 import { Button } from '../components/Form/FormComponents';
 import { aiBus } from '../eventBus/eventBus';
 import { axe } from './testUtils/axe';
@@ -505,7 +506,7 @@ describe('Modal nested recede (slice)', () => {
     expect(getModalVariables({ ...defaultModalState, recede: { step: 'none' } })['--ai-modal-nested-scale-step']).toBe('0');
     expect(step('lg')).toBeCloseTo(0.04 * 1.5, 9);
     expect(step('strong')).toBeCloseTo(0.04, 9);
-    expect(getSparseVariables(ModalThemeSlice, { recede: { step: 'none' } })).toEqual({ '--ai-modal-nested-scale-step': '0' });
+    expect(getSparseVariables(ModalThemeSlice, { recede: setTo({ step: 'none' }) })).toEqual({ '--ai-modal-nested-scale-step': '0' });
   });
 
   it('injects the recede rule when a Modal renders', async () => {

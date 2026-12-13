@@ -1,6 +1,7 @@
 import { z, type ZodType } from 'zod';
 import type { ThemeSlice,ThemeSliceCategory, ThemeSliceContext } from './slice';
 import type { Css, VarKind } from './cssKinds';
+import { keep, patchOps, setTo, shift as shiftPatch, type Chain, type ChainPatch, type Patch, type PatchedGroup, type PatchOps } from './patchAlgebra';
 
 /**
  * Grouped slices (spike #1307). A slice's state is a product of groups
@@ -10,16 +11,21 @@ import type { Css, VarKind } from './cssKinds';
  * override, so a partial override can never mix one field of the theme with a
  * default for a coupled sibling.
  *
- * Laws (see src/__tests__/groupedSlice.law.property.test.ts):
+ * A slice PATCH is a product of group patches (`patchAlgebra.ts`): each group's patch is the identity, a
+ * constant, or (a chain group only) a clamped shift, all endomorphisms of the group's value. Every theme
+ * operation is a list of `Move`s (the free monoid), interpreted by `run` into a patch.
+ *
+ * Laws (see src/__tests__/groupedSlice.law.property.test.ts and moves.law.property.test.ts):
  *  - the `V_g` of one slice are pairwise disjoint (type-checked, `AllDisjoint`);
  *  - `emit` is total over each sum (`assertNever`) and returns every `V_g`;
- *  - overrides are a monoid under right-biased per-group replacement, acting on state;
- *  - emission is a homomorphism: `emit(apply(s, p)) = emit(s) (+) sparse(p)`;
+ *  - patches are a monoid under group-wise composition, acting on state;
+ *  - emission is a homomorphism: `emit(apply(s, p)) = emit(s) (+) sparse(s, p)`;
+ *  - `run(xs ++ ys) = run(ys) . run(xs)`, and `apply(s, compile(ms))` is the moves applied one by one;
  *  - `normalize` is an idempotent retraction onto valid values.
  */
 
 /** A group: owns the variables `V`, holds a value of type `G`. A `null` variable means "deliberately not written" (e.g. surface mode paints it from a level). */
-export interface Group<G, V extends string> {
+export interface Group<G, V extends string, Ch extends boolean = false> {
   /** Runtime list of the variables this group owns; its element type IS `V`. */
   readonly vars: readonly V[];
   readonly defaultValue: G;
@@ -32,11 +38,20 @@ export interface Group<G, V extends string> {
    * A builder, not a value, so no zod call runs at import time (tree-shaking).
    */
   readonly schema: () => ZodType<G>;
+  /** The order of a chain group (a step ladder); `undefined` for every other group. Only a chain group may carry a `shift` patch. */
+  readonly chain: Ch extends true ? Chain<G> : undefined;
 }
 
+type GroupInput<G, V extends string> = Omit<Group<G, V>, 'chain'>;
+
 /** Declares a group; `V` is inferred as the literal union of `vars`. */
-export function defineGroup<G, const V extends string>(group: Group<G, V>): Group<G, V> {
-  return group;
+export function defineGroup<G, const V extends string>(group: GroupInput<G, V>): Group<G, V> {
+  return { ...group, chain: undefined };
+}
+
+/** Declares a chain group: its value is a position on `chain`, so patches may shift it. */
+export function defineChainGroup<G, const V extends string>(group: GroupInput<G, V>, chain: Chain<G>): Group<G, V, true> {
+  return { ...group, chain };
 }
 
 // ---- phantom kinds (spike #1307) ---------------------------------------------------------------------------------
@@ -46,24 +61,29 @@ export type VarKinds = Readonly<Record<string, VarKind>>;
 /** What `emit` must return for a declaration: every variable, at its declared kind (or `null`, not written). */
 export type KindedVars<K extends VarKinds> = { [V in keyof K]: Css<K[V]> | null };
 
-/**
- * `defineGroup` with the variables declared as `{ [var]: kind }`. `emit` is then typed so each variable gets a
- * value of its own kind: a color cannot be written to a length variable.
- */
-export function defineKindedGroup<G, const K extends VarKinds>(group: {
+interface KindedInput<G, K extends VarKinds> {
   readonly vars: K;
   readonly defaultValue: G;
   readonly emit: (value: G, ctx?: ThemeSliceContext) => KindedVars<K>;
   readonly normalize: (input: unknown) => G;
   readonly schema: () => ZodType<G>;
-}): Group<G, keyof K & string> {
-  return defineGroup<G, keyof K & string>({
+}
+
+/**
+ * `defineGroup` with the variables declared as `{ [var]: kind }`. `emit` is then typed so each variable gets a
+ * value of its own kind: a color cannot be written to a length variable. Given a `chain`, the group is a chain group.
+ */
+export function defineKindedGroup<G, const K extends VarKinds>(group: KindedInput<G, K>): Group<G, keyof K & string>;
+export function defineKindedGroup<G, const K extends VarKinds>(group: KindedInput<G, K>, chain: Chain<G>): Group<G, keyof K & string, true>;
+export function defineKindedGroup<G, const K extends VarKinds>(group: KindedInput<G, K>, chain?: Chain<G>): Group<G, keyof K & string, boolean> {
+  const plain = {
     vars: Object.keys(group.vars) as (keyof K & string)[],
     defaultValue: group.defaultValue,
     emit: group.emit as Group<G, keyof K & string>['emit'],
     normalize: group.normalize,
     schema: group.schema,
-  });
+  };
+  return (chain ? defineChainGroup<G, keyof K & string>(plain, chain) : defineGroup<G, keyof K & string>(plain)) as Group<G, keyof K & string, boolean>;
 }
 
 /** Exhaustiveness guard for a switch over a group's tag: a new variant nobody handles is a compile error. */
@@ -71,16 +91,37 @@ export function assertNever(x: never): never {
   throw new Error(`Unhandled group variant: ${JSON.stringify(x)}`);
 }
 
-export type GroupDefs = Record<string, Group<any, string>>;
-export type GroupValue<T> = T extends Group<infer G, any> ? G : never;
-export type GroupVars<T> = T extends Group<any, infer V> ? V : never;
+export type GroupDefs = Record<string, Group<any, string, boolean>>;
+export type GroupValue<T> = T extends Group<infer G, any, any> ? G : never;
+export type GroupVars<T> = T extends Group<any, infer V, any> ? V : never;
+/** `true` for a chain group. */
+export type IsChain<T> = T extends { readonly chain: Chain<any> } ? true : false;
 
 /** The slice state: one value per group. */
 export type SliceState<D extends GroupDefs> = { [K in keyof D]: GroupValue<D[K]> };
-/** An override: any subset of the groups; a provided group replaces that group whole. */
-export type SlicePatch<D extends GroupDefs> = Partial<SliceState<D>>;
+/** The patch of one group: the identity or a constant, plus a clamped shift for a chain group (and only for one). */
+export type GroupPatch<T> = IsChain<T> extends true ? ChainPatch<GroupValue<T>> : Patch<GroupValue<T>>;
+/** An override: any subset of the groups, each an endomorphism of that group's value. */
+export type SlicePatch<D extends GroupDefs> = { [K in keyof D]?: GroupPatch<D[K]> };
 /** Every variable the slice owns. */
 export type SliceVars<D extends GroupDefs> = { [K in keyof D]: GroupVars<D[K]> }[keyof D];
+/** The names of the chain groups of `D`. */
+export type ChainKeys<D extends GroupDefs> = { [K in keyof D & string]: IsChain<D[K]> extends true ? K : never }[keyof D & string];
+
+/** One theme operation on one slice: the free monoid is `Move<D>[]`. `shift` exists for chain groups only. */
+export type Move<D extends GroupDefs> =
+  | { [K in keyof D & string]: { readonly kind: 'set'; readonly group: K; readonly value: GroupValue<D[K]> } }[keyof D & string]
+  | { [K in ChainKeys<D>]: { readonly kind: 'shift'; readonly group: K; readonly by: number } }[ChainKeys<D>]
+  | { [K in keyof D & string]: { readonly kind: 'reset'; readonly group: K } }[keyof D & string]
+  | { readonly kind: 'resetAll' };
+
+/** The constructors of a slice's moves; `shift` only accepts a chain group's name. */
+export interface MoveBuilders<D extends GroupDefs> {
+  set<K extends keyof D & string>(group: K, value: GroupValue<D[K]>): Move<D>;
+  shift<K extends ChainKeys<D>>(group: K, by: number): Move<D>;
+  reset<K extends keyof D & string>(group: K): Move<D>;
+  resetAll(): Move<D>;
+}
 
 /** `true` when `A` and `B` share no member. */
 export type Disjoint<A extends string, B extends string> = [Extract<A, B>] extends [never] ? true : false;
@@ -99,16 +140,27 @@ export interface GroupedSlice<D extends GroupDefs> {
   readonly defaultState: SliceState<D>;
   /** `(x)_g emit_g(s_g)`: every owned variable, in one product. */
   emit(state: SliceState<D>, ctx?: ThemeSliceContext): GroupedVars<D>;
-  /** Only the groups named by `patch`; needs no default and no theme state. */
-  sparse(patch: SlicePatch<D>, ctx?: ThemeSliceContext): Partial<GroupedVars<D>>;
-  /** The action of a patch on a state (right-biased per-group replacement). */
+  /** Only the groups the patch names, each emitted from the patch resolved against `state` (a shift is relative to it). */
+  sparse(state: SliceState<D>, patch: SlicePatch<D>, ctx?: ThemeSliceContext): Partial<GroupedVars<D>>;
+  /** The action of a patch on a state. */
   apply(state: SliceState<D>, patch: SlicePatch<D>): SliceState<D>;
-  /** Monoid product of patches (identity `{}`, associative, right-biased). */
+  /** Group-wise composition of patches, left first: identity `{}`, associative, canonical (an `id` group is an absent key). */
   compose(...patches: SlicePatch<D>[]): SlicePatch<D>;
+  /** A partial STATE (an initial value) to a full valid state. */
   normalizeState(input: unknown): SliceState<D>;
+  /** Untrusted input (a saved theme) to a canonical patch; never throws. */
   normalizePatch(input: unknown): SlicePatch<D>;
+  /** The constant patch that sets every group to `state`'s value. */
+  statePatch(state: SliceState<D>): SlicePatch<D>;
+  readonly moves: MoveBuilders<D>;
+  /** `run(moves)(patch)` folds the moves over a patch; `run(xs ++ ys) = run(ys) . run(xs)`. */
+  run(moves: readonly Move<D>[]): (patch: SlicePatch<D>) => SlicePatch<D>;
+  /** `run(moves)` from the identity. */
+  compile(moves: readonly Move<D>[]): SlicePatch<D>;
+  /** The moves applied to a state one by one; `reset` returns a group to the BASE state's value. Equals `apply(base, compile(moves))`. */
+  applyMoves(base: SliceState<D>, moves: readonly Move<D>[]): SliceState<D>;
   /** The adapter that registers in `globalThemeSliceRegistry`. */
-  readonly theme: ThemeSlice<SliceState<D>, Record<string, string>>;
+  readonly theme: ThemeSlice<SliceState<D>, Record<string, string>, SlicePatch<D>>;
 }
 
 const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
@@ -117,6 +169,8 @@ const dropNull = (vars: Record<string, string | null>): Record<string, string> =
   for (const [k, v] of Object.entries(vars)) if (v !== null) out[k] = v;
   return out;
 };
+
+type Untyped = Record<string, ChainPatch<unknown> | undefined>;
 
 export function defineGroupedSlice<D extends GroupDefs>(def: {
   id: string;
@@ -128,28 +182,86 @@ export function defineGroupedSlice<D extends GroupDefs>(def: {
   const groups = def.groups as D;
   const keys = Object.keys(groups) as (keyof D & string)[];
   const defaultState = Object.fromEntries(keys.map((k) => [k, groups[k].defaultValue])) as SliceState<D>;
+  const ops = Object.fromEntries(keys.map((k) => [k, patchOps(groups[k] as PatchedGroup<unknown>)])) as Record<string, PatchOps<unknown>>;
+  const chainKeys = keys.filter((k) => groups[k].chain !== undefined);
 
-  const provided = (patch: SlicePatch<D>) => keys.filter((k) => patch[k] !== undefined);
+  /** The named, non-identity groups of a patch. */
+  const named = (patch: SlicePatch<D>) => keys.filter((k) => (patch as Untyped)[k] !== undefined && (patch as Untyped)[k]!.kind !== 'id');
 
   const emit: GroupedSlice<D>['emit'] = (state, ctx) =>
     Object.assign({}, ...keys.map((k) => groups[k].emit(state[k], ctx))) as GroupedVars<D>;
-  const sparse: GroupedSlice<D>['sparse'] = (patch, ctx) =>
-    Object.assign({}, ...provided(patch).map((k) => groups[k].emit(patch[k], ctx))) as Partial<GroupedVars<D>>;
-  const compose: GroupedSlice<D>['compose'] = (...patches) => {
-    const out: Record<string, unknown> = {};
-    for (const p of patches) for (const k of provided(p)) out[k] = p[k];
-    return out as SlicePatch<D>;
+  const act = (value: unknown, k: string, p: ChainPatch<unknown>) => ops[k].act(value, p);
+  const sparse: GroupedSlice<D>['sparse'] = (state, patch, ctx) =>
+    Object.assign({}, ...named(patch).map((k) => groups[k].emit(act(state[k], k, (patch as Untyped)[k]!), ctx))) as Partial<GroupedVars<D>>;
+  const compose: GroupedSlice<D>['compose'] = (...patches) =>
+    patches.reduce<Untyped>((acc, p) => {
+      const out: Untyped = { ...acc };
+      for (const k of keys) {
+        const x = (p as Untyped)[k];
+        if (x === undefined) continue;
+        const r = ops[k].then(acc[k] ?? keep, x);
+        if (r.kind === 'id') delete out[k];
+        else out[k] = r;
+      }
+      return out;
+    }, {}) as SlicePatch<D>;
+  const apply: GroupedSlice<D>['apply'] = (state, patch) => {
+    const out = { ...state } as Record<string, unknown>;
+    for (const k of named(patch)) out[k] = act(state[k], k, (patch as Untyped)[k]!);
+    return out as SliceState<D>;
   };
-  const apply: GroupedSlice<D>['apply'] = (state, patch) => ({ ...state, ...compose(patch) });
-  const normalizePatch: GroupedSlice<D>['normalizePatch'] = (input) => {
+  const normalizePartialState = (input: unknown): Record<string, unknown> => {
     const out: Record<string, unknown> = {};
     if (isRecord(input)) for (const k of keys) if (input[k] !== undefined) out[k] = groups[k].normalize(input[k]);
+    return out;
+  };
+  const normalizeState: GroupedSlice<D>['normalizeState'] = (input) => ({ ...defaultState, ...normalizePartialState(input) }) as SliceState<D>;
+  const normalizePatch: GroupedSlice<D>['normalizePatch'] = (input) => {
+    const out: Untyped = {};
+    if (isRecord(input)) {
+      for (const k of keys) {
+        if (input[k] === undefined) continue;
+        const p = ops[k].parse(input[k]);
+        if (p.kind !== 'id') out[k] = p;
+      }
+    }
     return out as SlicePatch<D>;
   };
-  const normalizeState: GroupedSlice<D>['normalizeState'] = (input) =>
-    ({ ...defaultState, ...normalizePatch(input) }) as SliceState<D>;
+  const statePatch: GroupedSlice<D>['statePatch'] = (state) =>
+    Object.fromEntries(keys.map((k) => [k, setTo(state[k])])) as SlicePatch<D>;
 
-  const theme: ThemeSlice<SliceState<D>, Record<string, string>> = {
+  // ---- moves: the free monoid, interpreted into patches ----
+  const moves: MoveBuilders<D> = {
+    set: (group, value) => ({ kind: 'set', group, value }) as Move<D>,
+    shift: (group, by) => ({ kind: 'shift', group, by }) as Move<D>,
+    reset: (group) => ({ kind: 'reset', group }) as Move<D>,
+    resetAll: () => ({ kind: 'resetAll' }) as Move<D>,
+  };
+  /** One move acting on a patch. `reset` is a projection (the group's patch becomes the identity), not a composition on the right. */
+  const step = (patch: SlicePatch<D>, m: Move<D>): SlicePatch<D> => {
+    if (m.kind === 'resetAll') return {} as SlicePatch<D>;
+    const group = m.group as string;
+    const out: Untyped = { ...(patch as Untyped) };
+    if (m.kind === 'reset') delete out[group];
+    else {
+      const next = m.kind === 'set' ? ops[group].canon(setTo(groups[group].normalize(m.value))) : ops[group].then(out[group] ?? keep, shiftPatch(m.by));
+      if (next.kind === 'id') delete out[group];
+      else out[group] = next;
+    }
+    return out as SlicePatch<D>;
+  };
+  const run: GroupedSlice<D>['run'] = (ms) => (patch) => ms.reduce(step, patch);
+  const compile: GroupedSlice<D>['compile'] = (ms) => run(ms)({} as SlicePatch<D>);
+  const applyMoves: GroupedSlice<D>['applyMoves'] = (base, ms) =>
+    ms.reduce<SliceState<D>>((cur, m) => {
+      if (m.kind === 'resetAll') return base;
+      const group = m.group as string;
+      if (m.kind === 'reset') return { ...cur, [group]: base[group] };
+      if (m.kind === 'set') return { ...cur, [group]: groups[group].normalize(m.value) };
+      return { ...cur, [group]: act((cur as Record<string, unknown>)[group], group, shiftPatch(m.by)) };
+    }, base);
+
+  const theme: ThemeSlice<SliceState<D>, Record<string, string>, SlicePatch<D>> = {
     id: def.id,
     name: def.name,
     category: def.category,
@@ -157,11 +269,20 @@ export function defineGroupedSlice<D extends GroupDefs>(def: {
     // Normalized first: a stale or corrupted persisted state must never throw (the registry contract). The identity on a valid state.
     getCSSVariables: (state, ctx) => dropNull(emit(normalizeState(state), ctx)),
     fieldVars: Object.fromEntries(keys.map((k) => [k, [...groups[k].vars]])) as ThemeSlice<SliceState<D>>['fieldVars'],
-    sparseVariables: (patch, ctx) => dropNull(sparse(patch, ctx) as Record<string, string | null>),
+    // A shift is relative to the theme: the state comes from the context a provider passes, else the slice's default.
+    sparseVariables: (patch, ctx) => {
+      const state = normalizeState(ctx?.sliceStates?.[def.id]);
+      return dropNull(sparse(state, normalizePatch(patch), ctx) as Record<string, string | null>);
+    },
     normalizePatch,
-    // Strict: a key that is not a group name (an old flat field) is a rejection, and each present group must parse.
-    patchSchema: () => z.strictObject(Object.fromEntries(keys.map((k) => [k, groups[k].schema().optional()]))),
+    // The state is the live one (already valid: it began as a default or the result of an earlier patch), so groups the patch does not name keep their identity.
+    applyPatch: (state, patch) => apply(state, normalizePatch(patch)),
+    statePatch,
+    compileMoves: (ms) => compile(ms as Move<D>[]),
+    spacingGroups: chainKeys.filter((k) => groups[k].chain!.axis === 'spacing'),
+    // Strict: a key that is not a group name (an old flat field) is a rejection, and each present group must be a normal-form patch.
+    patchSchema: () => z.strictObject(Object.fromEntries(keys.map((k) => [k, ops[k].schema().optional()]))),
   };
 
-  return { id: def.id, groups, defaultState, emit, sparse, apply, compose, normalizeState, normalizePatch, theme };
+  return { id: def.id, groups, defaultState, emit, sparse, apply, compose, normalizeState, normalizePatch, statePatch, moves, run, compile, applyMoves, theme };
 }

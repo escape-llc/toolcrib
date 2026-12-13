@@ -7,7 +7,7 @@ import { type ShadowMode } from './shadow';
 import { defaultParameters, resolveSurfaceContrast, resolveSeparation, type Separation } from './defaultParameters';
 import { globalThemeSliceRegistry } from './slice';
 import { scaleVariables, toStepFactors, type StepFactors, type Size3 } from './scale';
-import { type ToolcribSliceStateMap, type ToolcribSliceStates } from './sliceStateMap';
+import { type ToolcribSlicePatches, type ToolcribSliceStates } from './sliceStateMap';
 import { type ResponsiveThemeInput, isResponsiveConfig, resolveBaseMode, getResponsiveVariableKeys } from './responsive';
 import { contrastRootVariables } from './contrastDomains';
 import { ensureThemeSlicesRegistered } from './registerThemeSlices';
@@ -39,15 +39,16 @@ export function resolveThemeParameters(
 }
 
 /** Every registered slice's state: its own `defaultState` merged with the matching initial override. */
-export function initialSliceStatesFor(initialSliceStates?: Partial<ToolcribSliceStateMap>): ToolcribSliceStates {
+export function initialSliceStatesFor(initialSliceStates?: ToolcribSlicePatches): ToolcribSliceStates {
   // Registration is lazy (#1033); this is the first registry read.
   ensureThemeSlicesRegistered();
   const states = {} as Record<string, unknown>;
   for (const slice of globalThemeSliceRegistry.getAll()) {
     if (PARAMETER_DRIVEN_SLICE_IDS.has(slice.id)) continue;
     const override = (initialSliceStates as Record<string, unknown> | undefined)?.[slice.id];
-    // A grouped slice parses what it is given (parse, don't validate), so a stale or bad group never reaches `emit`.
-    states[slice.id] = { ...slice.defaultState, ...(slice.normalizePatch && override !== undefined ? slice.normalizePatch(override) : (override as object | undefined)) };
+    // A grouped slice's initial value is a patch on its default (parse, don't validate), so a stale or bad group never reaches `emit`
+    // and a relative patch (`shift`) is relative to the default.
+    states[slice.id] = slice.applyPatch && override !== undefined ? slice.applyPatch(slice.defaultState, override as never) : { ...slice.defaultState, ...(override as object | undefined) };
   }
   return states as ToolcribSliceStates;
 }

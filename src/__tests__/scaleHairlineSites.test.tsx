@@ -20,6 +20,7 @@ import { render } from '@testing-library/react';
 import { ThemeProvider } from '../theme/themeContext';
 import { rootVar } from './testUtils/documentStyles';
 import { getSparseVariables } from '../theme/slice';
+import { setTo } from '../theme/patchAlgebra';
 import { SIZE5_STEPS, resolveSize } from '../theme/scale';
 import { AccordionThemeSlice } from '../components/Accordion/AccordionSlice';
 import { CardThemeSlice } from '../components/Card/CardSlice';
@@ -111,7 +112,7 @@ describe.each(SITES)('$name', (site) => {
   });
 
   it('the field drives exactly its border variables: a sparse override emits those and nothing else', () => {
-    const patch = site.group ? { [site.group]: { ...site.shown, [site.field]: 'lg' } } : { [site.field]: 'lg' };
+    const patch = site.group ? { [site.group]: setTo({ ...site.shown, [site.field]: 'lg' }) } : { [site.field]: 'lg' };
     const sparse = getSparseVariables(site.slice as never, patch as never);
     expect(Object.keys(sparse).sort()).toEqual([...site.sparseVars].sort());
   });
@@ -178,7 +179,7 @@ describe('rendered through the ThemeProvider: the variable the components read i
 
   it('a stored thickness step and `none` reach :root', () => {
     render(
-      <ThemeProvider initialSliceStates={{ accordion: { borderWidth: 'lg' }, card: { headerEdge: { line: 'none' } }, table: { rowLines: { line: 'solid', width: 'sm' } } } as never}>
+      <ThemeProvider initialSliceStates={{ accordion: { borderWidth: 'lg' }, card: { headerEdge: setTo({ line: 'none' }) }, table: { rowLines: setTo({ line: 'solid', width: 'sm' }) } } as never}>
         <div>x</div>
       </ThemeProvider>,
     );

@@ -10,6 +10,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { render, cleanup } from '@testing-library/react';
 import { Card } from '../components/Card/Card';
 import { ThemeProvider } from '../theme/themeContext';
+import { setTo } from '../theme/patchAlgebra';
 import { getCardVariables, defaultCardState } from '../components/Card/CardSlice';
 
 afterEach(cleanup);
@@ -27,7 +28,7 @@ describe('observed, not yet ruled: instance overrides fold along the DOM path in
   it('an inner Card.Content resolves --ai-card-padding to the OUTER Card override (the override leaks)', () => {
     const { getByText } = render(
       <ThemeProvider>
-        <Card overrides={{ spacing: { step: 'xl' } }}>
+        <Card overrides={{ spacing: setTo({ step: 'xl' }) }}>
           <Card>
             <Card.Content>x</Card.Content>
           </Card>
