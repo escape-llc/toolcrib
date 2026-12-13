@@ -85,12 +85,12 @@ describe('fold.kinds: phantom kinds are a cast, not a transform', () => {
 export const spaceIsLength: Css<'length'> = spaceTokens('md', [1]);
 export const sizeIsLength: Css<'length'> = sizeTokens('thickness', 'hairline', [1]);
 export const blurIsLength: Css<'length'> = resolveSize('blur', 'md', 0.5);
-export const alphaIsNumber: Css<'number'> = resolveSize('alpha', 'md', 1);
-export const recedeIsNumber: Css<'number'> = unitlessValue('md', 0.08);
+export const alphaIsAlpha: Css<'alpha'> = resolveSize('alpha', 'md', 1);
+export const recedeIsRatio: Css<'ratio'> = unitlessValue('md', 0.08);
 export const shadowIsShadow: Css<'shadow'> = shadowValue('md', [[1, 2, 3, 0.1]]);
 // @ts-expect-error a length token is not a color
 export const lengthAsColor: Css<'color'> = spaceTokens('md', [1]);
-// @ts-expect-error an alpha token is a number, not a length
+// @ts-expect-error an alpha token is an alpha, not a length
 export const alphaAsLength: Css<'length'> = resolveSize('alpha', 'md', 1);
 
 describe('fold.kinds: the scale tokens are kinded', () => {

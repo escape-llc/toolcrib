@@ -162,9 +162,9 @@ export function normalizeSize(
  * variables. `'none'` is exactly `'0'`; an unknown step falls back to `md`.
  * `alpha` ignores the global scale and is clamped to 1.
  */
-export function resolveSize(domain: 'alpha', step: Size5 | SizeNone | SizeHairline, factor?: number): Css<'number'>;
+export function resolveSize(domain: 'alpha', step: Size5 | SizeNone | SizeHairline, factor?: number): Css<'alpha'>;
 export function resolveSize(domain: Exclude<ScaleDomain, 'alpha'>, step: Size5 | SizeNone | SizeHairline, factor?: number): Css<'length'>;
-export function resolveSize(domain: ScaleDomain, step: Size5 | SizeNone | SizeHairline, factor?: number): Css<'length'> | Css<'number'>;
+export function resolveSize(domain: ScaleDomain, step: Size5 | SizeNone | SizeHairline, factor?: number): Css<'length'> | Css<'alpha'>;
 export function resolveSize(domain: ScaleDomain, step: Size5 | SizeNone | SizeHairline, factor = 1): string {
   if (step === 'none') return '0';
   if (step === 'hairline') return 'thin';
@@ -247,11 +247,11 @@ export function shadowValue(
  * the step-scaled part, e.g. a brightness `1 + ...` or a recede amount. `'none'`
  * is a bare `0`.
  */
-export function unitlessValue(step: Size5 | SizeNone, factor: number, offset = 0): Css<'number'> {
-  if (step === 'none') return css.number('0');
+export function unitlessValue(step: Size5 | SizeNone, factor: number, offset = 0): Css<'ratio'> {
+  if (step === 'none') return css.ratio('0');
   const s = (SIZE5_STEPS as readonly string[]).includes(step) ? step : 'md';
   const part = `var(--ai-unit-alpha) * var(--ai-scale-${s}) * ${factor}`;
-  return css.number(offset === 0 ? `calc(${part})` : `calc(${offset} + ${part})`);
+  return css.ratio(offset === 0 ? `calc(${part})` : `calc(${offset} + ${part})`);
 }
 
 /** The CSS custom properties for a given scale (default scale when missing or invalid). */

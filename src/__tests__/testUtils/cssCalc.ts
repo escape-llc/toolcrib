@@ -113,7 +113,9 @@ export function evalCss(expr: string, vars: VarMap): number {
  * is an alpha expression; a `calc(` is a length. Anything between them (for
  * example `0` offsets, `rgba(` wrappers, `inset`) is ignored.
  */
-export function topLevelExprs(value: string): string[] {
+export function topLevelExprs(rawValue: string): string[] {
+  // `withAlpha` writes `color-mix(in srgb, <color> calc(<alpha> * 100%), transparent)`; the alpha is what is measured.
+  const value = rawValue.replace(/color-mix\(in srgb, [^\s,]+ calc\((.+) \* 100%\), transparent\)/g, '$1');
   const out: string[] = [];
   let i = 0;
   while (i < value.length) {
