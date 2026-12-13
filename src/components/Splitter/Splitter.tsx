@@ -8,11 +8,6 @@ import { useAIEvent } from '../../eventBus/useAIEvent';
 import { LayoutDomainProvider, useCornerSquaring } from './LayoutDomainContext';
 import { useStableId } from '../shared/useStableId';
 import { useLocaleStrings } from '../Locale/LocaleContext';
-import { injectGlobalStyle } from '../../theme/injectGlobalStyle';
-import { useTargetDocument } from '../../theme/targetDocumentContext';
-import { useNonce } from '../../theme/nonceContext';
-
-const CORNER_SQUARING_STYLE_ID = 'toolcrib-corner-squaring';
 
 // The gutter/handle's own fixed cross-axis size (both orientations use the
 // same constant -- see its flex-basis below). Named here, not just inlined
@@ -81,59 +76,6 @@ const CORNER_SQUARING_STYLE_ID = 'toolcrib-corner-squaring';
 export const SPLITTER_HANDLE_SIZE_REM = 0.625;
 const HALF_HANDLE_SIZE_REM = SPLITTER_HANDLE_SIZE_REM / 2;
 
-/**
- * Automatic corner-squaring for the two panels this Splitter renders,
- * expressed as attribute-selector CSS rather than the JS-computed inline
- * style `useCornerSquaring` (`LayoutDomainContext.tsx`) returns for
- * components that call it. Both exist because they cover different cases:
- * `useCornerSquaring` only reaches a component that explicitly calls the
- * hook (`Card`, `Content`, and — one level deep only — a plain DOM element
- * child of `Splitter.Panel` via its own `cloneElement` forwarding). It
- * does NOT reach a plain child passed directly to `<Splitter>` without
- * `<Splitter.Panel>` at all, a non-toolcrib React component child (opted
- * out of deliberately, see `Splitter.Panel`'s own comment), or anything
- * nested two or more levels deep — this CSS is the catch-all for exactly
- * those cases, keyed off the `data-ai-layout-orientation`/
- * `data-ai-layout-slot`/`data-ai-layout-auto` attributes rendered below
- * and on `Card`/`Content`. Used to live only in the demo app's own
- * index.css, which happened to cover the demo's own markup but left any
- * other consumer's plain/non-hook-calling children with square-less
- * corners butting up against the splitter handle.
- */
-function injectCornerSquaringStyles(targetDocument?: Document, nonce?: string): void {
-  injectGlobalStyle(
-    CORNER_SQUARING_STYLE_ID,
-    `
-    [data-ai-layout-orientation="vertical"][data-ai-layout-slot="first"] [data-ai-layout-auto="true"],
-    [data-ai-layout-orientation="vertical"][data-ai-layout-slot="first"] > :last-child,
-    [data-ai-layout-orientation="vertical"][data-ai-layout-slot="first"] > :last-child > :last-child {
-      border-bottom-left-radius: 0px !important;
-      border-bottom-right-radius: 0px !important;
-    }
-    [data-ai-layout-orientation="vertical"][data-ai-layout-slot="second"] [data-ai-layout-auto="true"],
-    [data-ai-layout-orientation="vertical"][data-ai-layout-slot="second"] > :first-child,
-    [data-ai-layout-orientation="vertical"][data-ai-layout-slot="second"] > :first-child > :first-child {
-      border-top-left-radius: 0px !important;
-      border-top-right-radius: 0px !important;
-    }
-    [data-ai-layout-orientation="horizontal"][data-ai-layout-slot="first"] [data-ai-layout-auto="true"],
-    [data-ai-layout-orientation="horizontal"][data-ai-layout-slot="first"] > :last-child,
-    [data-ai-layout-orientation="horizontal"][data-ai-layout-slot="first"] > :last-child > :last-child {
-      border-top-right-radius: 0px !important;
-      border-bottom-right-radius: 0px !important;
-    }
-    [data-ai-layout-orientation="horizontal"][data-ai-layout-slot="second"] [data-ai-layout-auto="true"],
-    [data-ai-layout-orientation="horizontal"][data-ai-layout-slot="second"] > :first-child,
-    [data-ai-layout-orientation="horizontal"][data-ai-layout-slot="second"] > :first-child > :first-child {
-      border-top-left-radius: 0px !important;
-      border-bottom-left-radius: 0px !important;
-    }
-    `,
-    targetDocument,
-    nonce
-  );
-}
-
 export type SplitterOrientation = 'horizontal' | 'vertical';
 
 /**
@@ -196,11 +138,6 @@ const SplitterRoot: React.FC<SplitterProps> = ({
   children,
   ...rest
 }) => {
-  const targetDocument = useTargetDocument();
-  const nonce = useNonce();
-  useEffect(() => {
-    injectCornerSquaringStyles(targetDocument, nonce);
-  }, [targetDocument, nonce]);
   // useStableId (React's useId() under the hood) rather than the previous
   // Math.random()-in-a-useRef: domainId is rendered directly into
   // `data-ai-layout-domain` below, on both panel wrappers, so a value that

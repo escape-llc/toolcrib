@@ -18,6 +18,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { render } from '@testing-library/react';
 import { ThemeProvider } from '../theme/themeContext';
+import { rootVar } from './testUtils/documentStyles';
 import { getSparseVariables } from '../theme/slice';
 import { SIZE5_STEPS, resolveSize } from '../theme/scale';
 import { AccordionThemeSlice } from '../components/Accordion/AccordionSlice';
@@ -141,7 +142,6 @@ describe('the sites that must keep other behaviour are untouched', () => {
 
 describe('rendered through the ThemeProvider: the variable the components read is the keyword', () => {
   afterEach(() => document.documentElement.removeAttribute('style'));
-  const rootVar = (n: string) => document.documentElement.style.getPropertyValue(n).trim();
 
   it('the default theme sets each border variable to `thin solid ...` on :root', () => {
     render(<ThemeProvider><div>x</div></ThemeProvider>);

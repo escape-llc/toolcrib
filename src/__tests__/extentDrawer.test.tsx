@@ -31,6 +31,7 @@ import { resolveExtent, extentCSS, scaleVariables, SIZE5_STEPS, type Size5 } fro
 import { ThemeProvider } from '../theme/themeContext';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
 import { stripComments } from './testUtils/cssCalc';
+import { rootVar } from './testUtils/documentStyles';
 
 const SRC = path.resolve(__dirname, '..');
 const readSrc = (p: string) => fs.readFileSync(path.join(SRC, p), 'utf8');
@@ -266,7 +267,6 @@ describe('Theme Editor: the Drawer control shows an extent ladder and a fill tog
 describe('the extent stylesheet is always on (client)', () => {
   afterEach(() => {
     document.documentElement.removeAttribute('style');
-    document.querySelectorAll('style').forEach((s) => s.remove());
   });
   const allStyleText = (doc: Document) => [...doc.querySelectorAll('style')].map((s) => s.textContent ?? '').join('\n');
 
@@ -282,23 +282,25 @@ describe('the extent stylesheet is always on (client)', () => {
     expect(allStyleText(document)).not.toContain('--ai-unit-extent');
   });
 
-  it('the extent variables are NOT written inline on :root (an inline value would defeat every media block)', () => {
+  it('the extent variables are NOT in the root sheet or inline on :root (either would defeat the media blocks)', () => {
     render(<ThemeProvider><div>x</div></ThemeProvider>);
+    expect(rootVar('--ai-unit-extent')).toBe('');
+    expect(rootVar('--ai-unit-extent-block')).toBe('');
     expect(document.documentElement.style.getPropertyValue('--ai-unit-extent')).toBe('');
     expect(document.documentElement.style.getPropertyValue('--ai-unit-extent-block')).toBe('');
     for (const k of Object.keys(scaleVariables(1))) expect(k.startsWith('--ai-unit-extent')).toBe(false);
   });
 
-  it('the Drawer variables ARE written inline and reference the extent through resolveExtent', () => {
+  it('the Drawer variables ARE in the root sheet and reference the extent through resolveExtent', () => {
     render(<ThemeProvider><div>x</div></ThemeProvider>);
-    expect(document.documentElement.style.getPropertyValue(WIDTH)).toBe(resolveExtent('md', 'inline'));
-    expect(document.documentElement.style.getPropertyValue(HEIGHT)).toBe(resolveExtent('md', 'block'));
+    expect(rootVar(WIDTH)).toBe(resolveExtent('md', 'inline'));
+    expect(rootVar(HEIGHT)).toBe(resolveExtent('md', 'block'));
   });
 
-  it('a Drawer slice state { fill: true } writes 100vw / 100vh inline', () => {
+  it('a Drawer slice state { fill: true } writes 100vw / 100vh to the root sheet', () => {
     render(<ThemeProvider initialSliceStates={{ drawer: { fill: true } }}><div>x</div></ThemeProvider>);
-    expect(document.documentElement.style.getPropertyValue(WIDTH)).toBe('100vw');
-    expect(document.documentElement.style.getPropertyValue(HEIGHT)).toBe('100vh');
+    expect(rootVar(WIDTH)).toBe('100vw');
+    expect(rootVar(HEIGHT)).toBe('100vh');
   });
 });
 

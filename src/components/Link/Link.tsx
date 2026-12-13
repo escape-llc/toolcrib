@@ -3,7 +3,6 @@
 import React, { type AnchorHTMLAttributes, type CSSProperties } from 'react';
 import { type StyleFree } from '../../theme/safeProps';
 import { useResolvedSubtheme } from '../../theme/useSliceOverrides';
-import { useInjectInteractionStyles } from '../../theme/interactionStyles';
 import { resolveSubtheme, type SubthemeName } from '../../theme/subtheme';
 import { type ColorVariant } from '../../theme/colorVariant';
 
@@ -48,8 +47,6 @@ const VARIANT_LINK_VARS: Record<ColorVariant, CSSProperties> = {
 export const Link = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwardRef<HTMLAnchorElement, LinkProps>(
   ({ variant = 'primary', subtheme: instanceSubtheme, target, rel, children, ...props }, ref) => {
     const subtheme = useResolvedSubtheme(instanceSubtheme);
-    useInjectInteractionStyles();
-
     const subthemeColors = subtheme ? resolveSubtheme(subtheme) : undefined;
     const colorVars: CSSProperties = {
       ...(subthemeColors

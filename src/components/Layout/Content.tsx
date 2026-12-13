@@ -1,10 +1,7 @@
 'use client';
 
-import React, { useEffect, type ReactNode } from 'react';
+import React, { type ReactNode } from 'react';
 import { type MarginMode, resolveMargin } from '../../theme/margin';
-import { injectGlobalStyle } from '../../theme/injectGlobalStyle';
-import { useTargetDocument } from '../../theme/targetDocumentContext';
-import { useNonce } from '../../theme/nonceContext';
 import { type SquareCornerOption, resolveSquareCorners } from '../Card/Card';
 import { useCornerSquaring } from '../Splitter/LayoutDomainContext';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
@@ -66,23 +63,6 @@ export interface ContentGrowProps extends StyleFreeAttributes<HTMLDivElement> {
   children: ReactNode;
 }
 
-const CONTENT_GROW_STYLE_ID = 'toolcrib-content-grow-styles';
-
-// Same fix as TabStrip.Panel's (see injectTabPanelStyles there): this box
-// scrolls its overflow, but its direct children default to flex-shrink:1,
-// so taller-than-available content gets crushed to fit instead of
-// overflowing into the scroll (issue #690). A child that sets its own
-// inline `flex` (Card layout="auto", TabStrip.Panel) still wins over this
-// stylesheet rule, so fill-the-region children keep working.
-function injectContentGrowStyles(targetDocument?: Document, nonce?: string): void {
-  injectGlobalStyle(
-    CONTENT_GROW_STYLE_ID,
-    `.ai-content-grow > * { flex-shrink: 0; }`,
-    targetDocument,
-    nonce
-  );
-}
-
 /**
  * Participates in an already-established flex domain (typically a
  * `<Content>` or `<VStack>` ancestor) and flex-grows to fill whatever
@@ -95,12 +75,6 @@ function injectContentGrowStyles(targetDocument?: Document, nonce?: string): voi
  * fixed-height header).
  */
 const ContentGrow: React.FC<ContentGrowProps> = ({ children, ...props }) => {
-  const targetDocument = useTargetDocument();
-  const nonce = useNonce();
-  useEffect(() => {
-    injectContentGrowStyles(targetDocument, nonce);
-  }, [targetDocument, nonce]);
-
   return (
     <div
       // Focusable by default so a keyboard-only user can actually reach and

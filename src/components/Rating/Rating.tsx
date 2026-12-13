@@ -7,7 +7,6 @@ import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 import { getSparseVariables } from '../../theme/slice';
-import { useInjectInteractionStyles } from '../../theme/interactionStyles';
 import { FieldContext } from '../Form/FieldContext';
 import { useFieldsetDisabled } from '../Fieldset/FieldsetContext';
 import { useOptionalFormContext } from '../Form/FormContext';
@@ -102,7 +101,6 @@ export const Rating: React.FC<RatingProps> = ({
   const isControlled = externalValue !== undefined || isFormBound;
   const value = externalValue !== undefined ? externalValue : isFormBound ? formValue ?? internalValue : internalValue;
   const ratingVars = getSparseVariables(RatingThemeSlice, overrides ?? {});
-  useInjectInteractionStyles();
 
   const handleChange = (val: unknown) => {
     const numeric = Number(val);

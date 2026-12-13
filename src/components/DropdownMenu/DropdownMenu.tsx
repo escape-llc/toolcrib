@@ -14,13 +14,14 @@ import { Menu } from '@base-ui/react/menu';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { useStableId } from '../shared/useStableId';
+import { ResetPositionDomains } from '../shared/ResetPositionDomains';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { useSurfaceOverlay } from '../../theme/SurfaceContext';
 import { computeCornerSquaring, renderTriggerWithCornerSquaring, useActualPopoverSide } from '../../theme/connectedPopoverStyles';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
 import { type SubthemeName } from '../../theme/subtheme';
 import { DropdownMenuThemeSlice, type DropdownMenuSliceState } from './DropdownMenuSlice';
-import { ANCHORED_POP, DROPDOWN_COLLISION, OverlayCSP, triggerRenderProps, useAnchoredBoundary, useOverlayAnimations, useOverlayLayer } from '../Overlay/baseui/overlayLayer';
+import { ANCHORED_POP, DROPDOWN_COLLISION, OverlayAnimationSheet, OverlayCSP, triggerRenderProps, useAnchoredBoundary, useOverlayLayer } from '../Overlay/baseui/overlayLayer';
 import { MENU_POPUP_CLASS, MenuItemList, menuPopupStyle } from './menuParts';
 
 /** Data shape for each item in a `<DropdownMenu>`. */
@@ -87,7 +88,6 @@ export const DropdownMenu: React.FC<DropdownMenuProps> = ({
   const surface = useSurfaceOverlay();
   const { container, zIndex } = useOverlayLayer('DROPDOWN');
   const boundary = useAnchoredBoundary();
-  useOverlayAnimations('toolcrib-menu-animations-baseui', [{ className: MENU_POPUP_CLASS, ...ANCHORED_POP }]);
   const [isOpen, setIsOpen] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
   // Base UI's popup carries data-side, so the collision-aware
@@ -99,6 +99,7 @@ export const DropdownMenu: React.FC<DropdownMenuProps> = ({
 
   return (
     <OverlayCSP>
+      <OverlayAnimationSheet styleId="toolcrib-menu-animations-baseui" parts={[{ className: MENU_POPUP_CLASS, ...ANCHORED_POP }]} />
       <Menu.Root
         onOpenChange={open => {
           setIsOpen(open);
@@ -106,6 +107,7 @@ export const DropdownMenu: React.FC<DropdownMenuProps> = ({
         }}
       >
         <Menu.Trigger {...triggerRenderProps(renderedTrigger)} />
+        <ResetPositionDomains>
         <Menu.Portal container={container}>
           <Menu.Positioner {...boundary} side={side} align={align} sideOffset={squaring.sideOffset} collisionAvoidance={DROPDOWN_COLLISION} style={{ zIndex }}>
             <Menu.Popup
@@ -124,6 +126,7 @@ export const DropdownMenu: React.FC<DropdownMenuProps> = ({
             </Menu.Popup>
           </Menu.Positioner>
         </Menu.Portal>
+        </ResetPositionDomains>
       </Menu.Root>
     </OverlayCSP>
   );

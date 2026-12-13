@@ -546,13 +546,10 @@ interface WireframeDef {
  *     `<head>` into it once the iframe loads, so the portaled content gets
  *     the same base CSS (resets, keyframes) as the rest of the app.
  *  2. Its own `<ThemeProvider targetDocument={mountDoc}>`, not a shared
- *     one — `ThemeProvider` writes CSS custom properties onto
- *     `(targetDocument ?? document).documentElement`; without passing the
- *     iframe's own document explicitly here, the default (the bare global
- *     `document`) would inject this instance's variables onto the *outer*
- *     page's `<html>` instead, fighting with the real page's own
- *     `ThemeProvider` in main.tsx. See themeContext.tsx's own comment on
- *     why the prop exists.
+ *     one — with `targetDocument` the provider writes its sheets into that
+ *     document's `<head>`, by id, so it takes over the cloned copies of the
+ *     outer provider's sheets, and components below it put their own sheets
+ *     there too. See themeContext.tsx's own comment on why the prop exists.
  */
 const LiveIframe: React.FC<{ title: string; height: string; children: ReactNode }> = ({ title, height, children }) => {
   const iframeRef = useRef<HTMLIFrameElement>(null);

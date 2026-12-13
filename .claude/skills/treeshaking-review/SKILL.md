@@ -58,9 +58,9 @@ a new observer, a refactor of the registration mechanism).
 **`src/theme/registerThemeSlices.ts` no longer runs anything at import
 time.** It exports `ensureThemeSlicesRegistered()`, an idempotent function
 that makes the ~50 `globalThemeSliceRegistry.register(XSlice)` calls. Every
-reader of the registry calls it first: `ThemeProvider`'s state initialiser
-(`themeContext.tsx`), `computeServerThemeCSS` (`serverThemeCSS.ts`) and
-`ThemeEditor`. A new reader of `globalThemeSliceRegistry.getAll()` /
+reader of the registry calls it first: `themeVariables.ts`
+(`initialSliceStatesFor`, used by `ThemeProvider`'s state initialiser, and
+`themeVariables`, used by `computeServerThemeCSS` too) and `ThemeEditor`. A new reader of `globalThemeSliceRegistry.getAll()` /
 `computeAllVariables()` must call it too (an empty registry is the symptom).
 So a consumer that never renders a `ThemeProvider` no longer bundles the
 slices, and one that does gets exactly the same registrations as before:

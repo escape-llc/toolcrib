@@ -130,10 +130,10 @@ describe('#1206 generated laws', () => {
         } catch {
           return; // refusing to produce output cannot violate the law
         }
-        // rootVariablesCSS: flat `:root { decl; ... }`, no declaration carries < > { } ;
+        // rootVariablesCSS: flat `:where(:root) { decl; ... }`, no declaration carries < > { } ;
         const css = out.rootVariablesCSS;
         const lines = css.split('\n');
-        expect(lines[0]).toBe(':root {');
+        expect(lines[0]).toBe(':where(:root) {');
         expect(lines[lines.length - 1]).toBe('}');
         for (const line of lines.slice(1, -1)) expect(line).toMatch(/^ {2}--[\w-]+: [^;{}<>]*;$/);
         for (const css2 of [css, out.responsiveCSS ?? '']) {

@@ -1,14 +1,19 @@
-import { describe, it, expect, afterEach } from 'vitest';
-import { injectInteractionStyles } from '../theme/interactionStyles';
+import { describe, it, expect } from 'vitest';
+import { createElement } from 'react';
+import { render } from '@testing-library/react';
+import { ThemeProvider } from '../theme/themeContext';
 import { resolveSize } from '../theme/scale';
+import { requireSheet } from './testUtils/documentStyles';
 
 const STYLE_ID = 'toolcrib-interaction-styles';
 
-describe('interactionStyles — shared .ai-btn/.ai-tab-trigger/.ai-focus-ring transition rule', () => {
-  afterEach(() => {
-    document.getElementById(STYLE_ID)?.remove();
-  });
+// ThemeProvider renders this sheet (#1303), so it is read where it lands.
+function renderedCSS(): string {
+  render(createElement(ThemeProvider, null, createElement('div')));
+  return requireSheet(document, STYLE_ID).textContent!;
+}
 
+describe('interactionStyles — shared .ai-btn/.ai-tab-trigger/.ai-focus-ring transition rule', () => {
   // Issue #411: the base rule's own `transition` used to be
   // `outline-color` ONLY -- a shorthand `!important` declaration, which
   // wins the whole transition-property/-duration/-timing-function set for
@@ -26,8 +31,7 @@ describe('interactionStyles — shared .ai-btn/.ai-tab-trigger/.ai-focus-ring tr
   // Issue #1047: DateSegment discards inline `style`, so the segment's
   // padding, alignment and text colours live in this class, themed only.
   it('styles .ai-date-segment padding, alignment and placeholder colour from theme variables', () => {
-    injectInteractionStyles(document);
-    const css = document.getElementById(STYLE_ID)!.textContent!;
+    const css = renderedCSS();
     const base = css.match(/\.ai-date-segment\s*\{([^}]+)\}/)![1];
     expect(base).toContain('padding: 0 0.0625rem');
     expect(base).toContain('text-align: end');
@@ -37,8 +41,7 @@ describe('interactionStyles — shared .ai-btn/.ai-tab-trigger/.ai-focus-ring tr
   });
 
   it('extends transition-property beyond outline-color to the real visual properties components need', () => {
-    injectInteractionStyles(document);
-    const css = document.getElementById(STYLE_ID)!.textContent!;
+    const css = renderedCSS();
 
     // The base rule block (immediately after the :focus-visible/outline
     // longhand-form comment) -- isolate it so an unrelated `outline-color`
@@ -71,8 +74,7 @@ describe('interactionStyles — shared .ai-btn/.ai-tab-trigger/.ai-focus-ring tr
   });
 
   it('does not regress the pre-existing outline/outline-offset declarations', () => {
-    injectInteractionStyles(document);
-    const css = document.getElementById(STYLE_ID)!.textContent!;
+    const css = renderedCSS();
 
     // #1232: the ring is the thickness md calc, with no provider-only variable.
     const ring = resolveSize('thickness', 'md');
@@ -82,8 +84,7 @@ describe('interactionStyles — shared .ai-btn/.ai-tab-trigger/.ai-focus-ring tr
   });
 
   it('leaves the :active press-scale and .ai-menu-item hover rules untouched', () => {
-    injectInteractionStyles(document);
-    const css = document.getElementById(STYLE_ID)!.textContent!;
+    const css = renderedCSS();
 
     expect(css).toContain('transform: var(--ai-transform-active, scale(0.98));');
     expect(css).toContain('.ai-menu-item[data-highlighted]');

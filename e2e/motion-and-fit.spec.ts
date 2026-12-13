@@ -22,16 +22,23 @@ test('TabStrip: the active-tab indicator glides to the clicked tab (#734)', asyn
 
   // Moves by a transition (not a jump), and ends on the clicked tab.
   expect(await indicator.evaluate(el => getComputedStyle(el).transitionDuration)).not.toBe('0s');
-  const moved = indicator.evaluate(el => new Promise<void>(resolve => {
+  // Armed (and awaited) before the click. It counts only the glide to the
+  // clicked tab: an earlier movement of the indicator that ends before the
+  // click, or just as it lands, fires the same `transitionend` with the
+  // indicator still at its start.
+  await indicator.evaluate(el => {
     el.addEventListener('transitionend', function handler(e) {
-      if ((e as TransitionEvent).propertyName === 'left') {
-        el.removeEventListener('transitionend', handler);
-        resolve();
-      }
+      if ((e as TransitionEvent).propertyName !== 'left') return;
+      const selected = el.parentElement!.querySelector('[role="tab"][aria-selected="true"]');
+      if (!selected?.textContent?.includes('Activity')) return;
+      // A `left` transition still running means the one that ended was stale.
+      if (el.getAnimations().some(a => (a as CSSTransition).transitionProperty === 'left')) return;
+      el.removeEventListener('transitionend', handler);
+      el.setAttribute('data-glided', '');
     });
-  }));
+  });
   await target.click();
-  await moved;
+  await expect(indicator).toHaveAttribute('data-glided', '');
   const [ind1, tab1] = [await box(indicator), await box(target)];
   expect(Math.abs(ind1.x - tab1.x)).toBeLessThan(1.5);
   expect(Math.abs(ind1.width - tab1.width)).toBeLessThan(1.5);

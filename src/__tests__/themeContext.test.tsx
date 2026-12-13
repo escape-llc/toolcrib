@@ -1,8 +1,13 @@
-import { describe, it, expect, afterEach, beforeEach } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, renderHook, act } from '@testing-library/react';
+import { useEffect } from 'react';
+import { renderToString } from 'react-dom/server';
+import { hydrateRoot, type Root } from 'react-dom/client';
+import { rootVar } from './testUtils/documentStyles';
 import {
   ThemeProvider,
   useTheme,
+  type ThemeProviderProps,
   TOOLCRIB_TYPOGRAPHY_BASE_STYLE_ID,
   TOOLCRIB_LINK_STYLE_ID,
   TOOLCRIB_RESPONSIVE_STYLE_ID,
@@ -16,9 +21,6 @@ import { hsvToCSS } from '../theme/hsv';
 
 describe('ThemeProvider targetDocument', () => {
   afterEach(() => {
-    // Provider effects only ever set custom properties (--ai-*), never
-    // remove them — clean the real document between tests so one test's
-    // injected values can't leak into another's assertions.
     document.documentElement.removeAttribute('style');
   });
 
@@ -29,7 +31,7 @@ describe('ThemeProvider targetDocument', () => {
       </ThemeProvider>
     );
 
-    expect(document.documentElement.style.getPropertyValue('--ai-font-size-base')).not.toBe('');
+    expect(rootVar('--ai-font-size-base')).not.toBe('');
   });
 
   // Regression: targetDocument didn't exist — the effect always wrote to
@@ -47,7 +49,8 @@ describe('ThemeProvider targetDocument', () => {
       </ThemeProvider>
     );
 
-    expect(otherDoc.documentElement.style.getPropertyValue('--ai-font-size-base')).not.toBe('');
+    expect(rootVar('--ai-font-size-base', otherDoc)).not.toBe('');
+    expect(document.querySelectorAll('style')).toHaveLength(0);
     expect(document.documentElement.style.getPropertyValue('--ai-font-size-base')).toBe('');
   });
 });
@@ -175,8 +178,7 @@ describe('computeServerThemeCSS', () => {
         <div>content</div>
       </ThemeProvider>
     );
-    const mounted = document.documentElement.style.getPropertyValue('--ai-font-size-base');
-    document.documentElement.removeAttribute('style');
+    const mounted = rootVar('--ai-font-size-base');
 
     expect(mounted).not.toBe('');
     expect(rootVariablesCSS).toContain(`--ai-font-size-base: ${mounted};`);
@@ -267,134 +269,109 @@ describe('computeServerThemeCSS', () => {
 const CONTRAST_DOMAINS_STYLE_ID = 'toolcrib-contrast-domains';
 
 describe('computeServerThemeCSS hydration safety', () => {
-  // Also a beforeEach, not just afterEach: earlier tests in this file mount
-  // a real <ThemeProvider>, whose own effects inject these same ids and
-  // (correctly, by design — injectGlobalStyle is "create once, ever") never
-  // remove them. Without clearing first, a test here would seed its "SSR"
-  // element alongside an already-real leftover one from a prior test,
-  // making every assertion below count stale pollution as a false failure.
-  const clearInjectedStyles = () => {
-    document.getElementById(TOOLCRIB_TYPOGRAPHY_BASE_STYLE_ID)?.remove();
-    document.getElementById(TOOLCRIB_LINK_STYLE_ID)?.remove();
-    document.getElementById(TOOLCRIB_SHARED_KEYFRAMES_STYLE_ID)?.remove();
-    document.getElementById(TOOLCRIB_RESPONSIVE_STYLE_ID)?.remove();
-    document.getElementById(TOOLCRIB_THEME_TRANSITIONS_STYLE_ID)?.remove();
-    document.getElementById(TOOLCRIB_SCROLLBAR_STYLE_ID)?.remove();
-    document.getElementById(CONTRAST_DOMAINS_STYLE_ID)?.remove();
-    document.documentElement.removeAttribute('style');
+  // The provider's own sheets are in the server HTML (#1303), so the elements a
+  // client mount must recognize are the ones renderToString put there.
+  let root: Root | undefined;
+  let container: HTMLDivElement | undefined;
+  let theme: ReturnType<typeof useTheme> | undefined;
+
+  const Probe = () => {
+    const value = useTheme();
+    useEffect(() => {
+      theme = value;
+    });
+    return <div>content</div>;
   };
-  beforeEach(clearInjectedStyles);
-  afterEach(clearInjectedStyles);
+
+  afterEach(() => {
+    act(() => root?.unmount());
+    container?.remove();
+    root = container = theme = undefined;
+    document.documentElement.removeAttribute('style');
+  });
+
+  /** Server-renders the provider into the document, lets the test alter the markup, then hydrates it. */
+  function hydrate(props: Omit<ThemeProviderProps, 'children'> = {}, beforeHydration?: (server: HTMLDivElement) => void) {
+    const make = () => (
+      <ThemeProvider {...props}>
+        <Probe />
+      </ThemeProvider>
+    );
+    const host = document.createElement('div');
+    host.innerHTML = renderToString(make());
+    document.body.appendChild(host);
+    container = host;
+    beforeHydration?.(host);
+    const serverElement = (id: string) => host.querySelector(`style[id="${id}"]`);
+    const before = new Map([...host.querySelectorAll('style')].map((s) => [s.id, s]));
+    act(() => {
+      root = hydrateRoot(host, make());
+    });
+    return { before, element: serverElement };
+  }
+
+  const only = (id: string) => {
+    const found = document.querySelectorAll(`#${id}`);
+    expect(found.length, id).toBe(1);
+    return found[0];
+  };
 
   it('does not duplicate SSR-rendered <style> tags on client mount', () => {
     const ssr = computeServerThemeCSS();
+    const { before } = hydrate();
 
-    const typographyEl = document.createElement('style');
-    typographyEl.id = TOOLCRIB_TYPOGRAPHY_BASE_STYLE_ID;
-    typographyEl.textContent = ssr.typographyCSS;
-    document.head.appendChild(typographyEl);
-
-    const linkEl = document.createElement('style');
-    linkEl.id = TOOLCRIB_LINK_STYLE_ID;
-    linkEl.textContent = ssr.linkCSS;
-    document.head.appendChild(linkEl);
-
-    const keyframesEl = document.createElement('style');
-    keyframesEl.id = TOOLCRIB_SHARED_KEYFRAMES_STYLE_ID;
-    keyframesEl.textContent = ssr.keyframesCSS;
-    document.head.appendChild(keyframesEl);
-
-    const transitionsEl = document.createElement('style');
-    transitionsEl.id = TOOLCRIB_THEME_TRANSITIONS_STYLE_ID;
-    transitionsEl.textContent = ssr.transitionsCSS;
-    document.head.appendChild(transitionsEl);
-
-    const scrollbarEl = document.createElement('style');
-    scrollbarEl.id = TOOLCRIB_SCROLLBAR_STYLE_ID;
-    scrollbarEl.textContent = ssr.scrollbarCSS;
-    document.head.appendChild(scrollbarEl);
-
-    render(
-      <ThemeProvider>
-        <div>content</div>
-      </ThemeProvider>
-    );
-
-    expect(document.querySelectorAll(`#${TOOLCRIB_TYPOGRAPHY_BASE_STYLE_ID}`).length).toBe(1);
-    expect(document.querySelectorAll(`#${TOOLCRIB_SHARED_KEYFRAMES_STYLE_ID}`).length).toBe(1);
-    expect(document.querySelectorAll(`#${TOOLCRIB_THEME_TRANSITIONS_STYLE_ID}`).length).toBe(1);
-    expect(document.querySelectorAll(`#${TOOLCRIB_SCROLLBAR_STYLE_ID}`).length).toBe(1);
-    // injectGlobalStyle no-op'd against the pre-existing element rather
-    // than re-creating it — content is exactly what was seeded, untouched.
-    expect(document.getElementById(TOOLCRIB_TYPOGRAPHY_BASE_STYLE_ID)!.textContent).toBe(ssr.typographyCSS);
-    expect(document.getElementById(TOOLCRIB_LINK_STYLE_ID)!.textContent).toBe(ssr.linkCSS);
-    expect(document.getElementById(TOOLCRIB_SCROLLBAR_STYLE_ID)!.textContent).toBe(ssr.scrollbarCSS);
+    for (const id of [
+      TOOLCRIB_TYPOGRAPHY_BASE_STYLE_ID,
+      TOOLCRIB_LINK_STYLE_ID,
+      TOOLCRIB_SHARED_KEYFRAMES_STYLE_ID,
+      TOOLCRIB_THEME_TRANSITIONS_STYLE_ID,
+      TOOLCRIB_SCROLLBAR_STYLE_ID,
+    ]) {
+      expect(before.get(id), `${id} in the server HTML`).toBeDefined();
+      expect(only(id), `${id} is the server's element`).toBe(before.get(id));
+    }
+    expect(only(TOOLCRIB_TYPOGRAPHY_BASE_STYLE_ID).textContent).toBe(ssr.typographyCSS);
+    expect(only(TOOLCRIB_LINK_STYLE_ID).textContent).toBe(ssr.linkCSS);
+    expect(only(TOOLCRIB_SCROLLBAR_STYLE_ID).textContent).toBe(ssr.scrollbarCSS);
   });
 
-  // #1262: the contrast-domain sheet is injected with upsertGlobalStyle, so a server-rendered tag is
-  // recognized (one tag, server text) and a stale one is brought up to date rather than duplicated.
   it('#1262: recognizes the server-rendered contrast-domains <style> tag on mount (one tag, the server text)', () => {
-    const ssr = computeServerThemeCSS() as unknown as { contrastDomainsCSS: string };
-    expect(typeof ssr.contrastDomainsCSS).toBe('string');
+    const ssr = computeServerThemeCSS();
     expect(ssr.contrastDomainsCSS.length).toBeGreaterThan(0);
+    const { before } = hydrate();
 
-    const el = document.createElement('style');
-    el.id = CONTRAST_DOMAINS_STYLE_ID;
-    el.textContent = ssr.contrastDomainsCSS;
-    document.head.appendChild(el);
-
-    render(
-      <ThemeProvider>
-        <div>content</div>
-      </ThemeProvider>
-    );
-
-    expect(document.querySelectorAll(`#${CONTRAST_DOMAINS_STYLE_ID}`).length).toBe(1);
-    expect(document.getElementById(CONTRAST_DOMAINS_STYLE_ID)).toBe(el);
+    const el = only(CONTRAST_DOMAINS_STYLE_ID);
+    expect(el).toBe(before.get(CONTRAST_DOMAINS_STYLE_ID));
     expect(el.textContent).toBe(ssr.contrastDomainsCSS);
   });
 
   it('#1262: a stale pre-existing contrast-domains <style> tag is updated in place to the current text, not duplicated', () => {
-    const ssr = computeServerThemeCSS({ isDarkMode: true }) as unknown as { contrastDomainsCSS: string };
-    const el = document.createElement('style');
-    el.id = CONTRAST_DOMAINS_STYLE_ID;
-    el.textContent = '/* stale */';
-    document.head.appendChild(el);
+    const ssr = computeServerThemeCSS({ isDarkMode: true });
+    // React reports the server text it did not expect; the writer assigns the
+    // current text anyway, which is what is asserted below.
+    const reported = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { before } = hydrate({ initialParameters: { isDarkMode: true } }, (server) => {
+      server.querySelector(`#${CONTRAST_DOMAINS_STYLE_ID}`)!.textContent = '/* stale */';
+    });
+    expect(reported.mock.calls.map((call) => String(call[0]))).toEqual([expect.stringContaining('A tree hydrated')]);
+    reported.mockRestore();
 
-    render(
-      <ThemeProvider initialParameters={{ isDarkMode: true }}>
-        <div>content</div>
-      </ThemeProvider>
-    );
-
-    expect(document.querySelectorAll(`#${CONTRAST_DOMAINS_STYLE_ID}`).length).toBe(1);
-    expect(document.getElementById(CONTRAST_DOMAINS_STYLE_ID)!.textContent).toBe(ssr.contrastDomainsCSS);
+    const el = only(CONTRAST_DOMAINS_STYLE_ID);
+    expect(el).toBe(before.get(CONTRAST_DOMAINS_STYLE_ID));
+    expect(el.textContent).toBe(ssr.contrastDomainsCSS);
   });
 
   it('recognizes the pre-existing responsive <style> tag on mount (no duplicate), then removes it once a live setter switches away from responsive control', () => {
-    const responsiveConfig = { base: 'xs' as const, lg: 'xl' as const };
-    const ssr = computeServerThemeCSS({ paddingMode: responsiveConfig });
+    const paddingMode = { base: 'xs' as const, lg: 'xl' as const };
+    const { before } = hydrate({ initialParameters: { paddingMode } });
 
-    const el = document.createElement('style');
-    el.id = TOOLCRIB_RESPONSIVE_STYLE_ID;
-    el.textContent = ssr.responsiveCSS!;
-    document.head.appendChild(el);
+    expect(before.get(TOOLCRIB_RESPONSIVE_STYLE_ID)).toBeDefined();
+    expect(only(TOOLCRIB_RESPONSIVE_STYLE_ID)).toBe(before.get(TOOLCRIB_RESPONSIVE_STYLE_ID));
 
-    const { result } = renderHook(() => useTheme(), {
-      wrapper: ({ children }) => (
-        <ThemeProvider initialParameters={{ paddingMode: responsiveConfig }}>{children}</ThemeProvider>
-      ),
-    });
-
-    // upsertGlobalStyle found the pre-existing (SSR-rendered) element and
-    // left it as the one tag, rather than inserting a second copy.
-    expect(document.querySelectorAll(`#${TOOLCRIB_RESPONSIVE_STYLE_ID}`).length).toBe(1);
-
-    // A real, typed live update — switching paddingMode away from
-    // responsive control entirely — must clean up the tag it owned
-    // (removeGlobalStyle's branch), not leave a stale SSR copy behind.
+    // A real, typed live update: switching paddingMode away from responsive
+    // control must remove the sheet, not leave the server's copy behind.
     act(() => {
-      result.current.setPaddingMode('md');
+      theme!.setPaddingMode('md');
     });
 
     expect(document.getElementById(TOOLCRIB_RESPONSIVE_STYLE_ID)).toBeNull();

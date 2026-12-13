@@ -67,10 +67,8 @@ describe('C6: TOOLCRIB_LINK_CSS underlines `a, .ai-link` with text-decoration-li
 
   it('server and client emit the same constant: computeServerThemeCSS().linkCSS and the provider\'s injected tag', () => {
     expect(computeServerThemeCSS().linkCSS).toBe(TOOLCRIB_LINK_CSS);
-    document.getElementById(TOOLCRIB_LINK_STYLE_ID)?.remove();
     render(<ThemeProvider><div>content</div></ThemeProvider>);
     expect(document.getElementById(TOOLCRIB_LINK_STYLE_ID)!.textContent).toBe(TOOLCRIB_LINK_CSS);
-    document.getElementById(TOOLCRIB_LINK_STYLE_ID)?.remove();
   });
 });
 

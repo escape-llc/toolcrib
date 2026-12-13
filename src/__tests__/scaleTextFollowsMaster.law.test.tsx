@@ -18,6 +18,7 @@ import { ThemeProvider, useTheme } from '../theme/themeContext';
 import { fontSizeVariables, fontDegrees } from '../theme/scale';
 import { getTextVariables, type TextScale } from '../components/Text/TextSlice';
 import { evalCss } from './testUtils/cssCalc';
+import { rootVar } from './testUtils/documentStyles';
 
 const STEPS = ['xs', 'sm', 'md', 'lg', 'xl'] as const;
 const TEXT = (s: string) => `--ai-text-size-${s}`;
@@ -32,7 +33,6 @@ function resolveText(scale: TextScale, ladder: Record<string, string>): Record<s
   return Object.fromEntries(STEPS.map((s) => [s, evalCss(vars[TEXT(s) as keyof typeof vars], ladder)]));
 }
 
-const rootVar = (name: string) => document.documentElement.style.getPropertyValue(name);
 afterEach(() => {
   document.documentElement.removeAttribute('style');
 });

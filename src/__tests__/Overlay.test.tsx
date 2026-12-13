@@ -10,6 +10,7 @@ import { getSparseVariables } from '../theme/slice';
 import { Button } from '../components/Form/FormComponents';
 import { aiBus } from '../eventBus/eventBus';
 import { axe } from './testUtils/axe';
+import { requireSheet } from './testUtils/documentStyles';
 import { evalCss } from './testUtils/cssCalc';
 import { scaleVariables } from '../theme/scale';
 
@@ -510,6 +511,6 @@ describe('Modal nested recede (slice)', () => {
   it('injects the recede rule when a Modal renders', async () => {
     render(<Modal isOpen={true} aria-label="Recede test"><p>Body</p></Modal>);
     await settleOverlay();
-    expect(document.getElementById('toolcrib-modal-nested-recede')?.textContent).toContain('[data-nested-dialog-open]');
+    expect(requireSheet(document, 'toolcrib-modal-nested-recede').textContent).toContain('[data-nested-dialog-open]');
   });
 });

@@ -2,8 +2,6 @@
 
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { aiBus } from '../../eventBus/eventBus';
-import { injectInteractionStyles } from '../../theme/interactionStyles';
-import { TargetDocumentContext } from '../../theme/targetDocumentContext';
 import { Button } from '../Form/FormComponents';
 
 /**
@@ -49,44 +47,7 @@ interface AIErrorBoundaryState {
 export class AIErrorBoundary extends Component<AIErrorBoundaryProps, AIErrorBoundaryState> {
   static displayName = 'AIErrorBoundary';
 
-  // Class component, no useContext — `static contextType` is the class
-  // equivalent, giving `this.context` the nearest <ThemeProvider
-  // targetDocument>'s value (undefined outside one), same as every other
-  // component's own `useTargetDocument()` call reads.
-  static contextType = TargetDocumentContext;
-  declare context: Document | undefined;
-
   state: AIErrorBoundaryState = { hasError: false, error: null };
-
-  // Tracks the targetDocument last passed to injectInteractionStyles, so
-  // componentDidUpdate can tell a real context change apart from an
-  // unrelated re-render. Functional siblings get this for free via
-  // useEffect's dependency array; a class component with static
-  // contextType has no equivalent built-in comparison.
-  private lastInjectedDocument: Document | undefined = undefined;
-
-  componentDidMount(): void {
-    // Class component, no useEffect — this is its equivalent "on mount"
-    // hook, needed independently of whatever parent mounts it (Modal/
-    // Drawer/AlertDialog already call this themselves, but this boundary
-    // is documented as usable standalone too, wrapping any AI-generated
-    // section directly).
-    this.lastInjectedDocument = this.context;
-    injectInteractionStyles(this.context);
-  }
-
-  componentDidUpdate(): void {
-    // Covers the case where this boundary mounts before its <ThemeProvider
-    // targetDocument> value is known (e.g. an iframe whose contentDocument
-    // is only available after a later 'load' event) — componentDidMount's
-    // this.context would be undefined at that point, and without this,
-    // interaction styles would stay injected into the wrong document
-    // forever once the real targetDocument arrives.
-    if (this.context !== this.lastInjectedDocument) {
-      this.lastInjectedDocument = this.context;
-      injectInteractionStyles(this.context);
-    }
-  }
 
   static getDerivedStateFromError(error: Error): AIErrorBoundaryState {
     return { hasError: true, error };

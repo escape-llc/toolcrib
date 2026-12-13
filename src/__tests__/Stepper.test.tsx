@@ -10,6 +10,7 @@ import { FormField, Input } from '../components/Form/FormComponents';
 import { aiBus } from '../eventBus/eventBus';
 import { LocaleProvider } from '../components/Locale/LocaleContext';
 import { axe } from './testUtils/axe';
+import { requireSheet } from './testUtils/documentStyles';
 
 describe('Stepper', () => {
   it('renders the first step active by default', async () => {
@@ -328,6 +329,6 @@ describe('Stepper step transition (slice)', () => {
   it('marks its panels and injects the direction rules', () => {
     const { container } = render(<Stepper steps={[{ id: 'a', label: 'A', content: 'Step A' }, { id: 'b', label: 'B', content: 'Step B' }]} />);
     expect(container.querySelector('.ai-stepper-panel')).not.toBeNull();
-    expect(document.getElementById('toolcrib-stepper-styles')?.textContent).toContain('[data-activation-direction="right"]');
+    expect(requireSheet(document, 'toolcrib-stepper-styles').textContent).toContain('[data-activation-direction="right"]');
   });
 });

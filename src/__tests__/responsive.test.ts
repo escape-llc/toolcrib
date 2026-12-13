@@ -43,9 +43,9 @@ describe('getResponsiveVariableKeys', () => {
 });
 
 describe('generateResponsiveCSS', () => {
-  it('emits the base tier as an unconditional :root block, before any @media block', () => {
+  it('emits the base tier as an unconditional :where(:root) block, before any @media block', () => {
     const css = generateResponsiveCSS({ padding: { base: 'xs', lg: 'xl' } });
-    const rootIndex = css.indexOf(':root {');
+    const rootIndex = css.indexOf(':where(:root) {');
     const mediaIndex = css.indexOf('@media');
     expect(rootIndex).toBeGreaterThanOrEqual(0);
     expect(mediaIndex).toBeGreaterThan(rootIndex);

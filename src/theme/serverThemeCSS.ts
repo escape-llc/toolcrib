@@ -1,66 +1,49 @@
-import {
-  type ThemeParameters,
-  generateHarmonyPalette,
-  paletteToCSSVariables,
-} from './harmonies';
+import { type ThemeParameters, generateHarmonyPalette } from './harmonies';
 import { type ShadowMode } from './shadow';
 import { defaultParameters } from './defaultParameters';
-import { globalThemeSliceRegistry } from './slice';
-import { scaleVariables, extentCSS } from './scale';
-import { type ToolcribSliceStateMap, type ToolcribSliceStates } from './sliceStateMap';
-import {
-  type ResponsiveThemeInput,
-  isResponsiveConfig,
-  resolveBaseMode,
-  getResponsiveVariableKeys,
-  generateResponsiveCSS,
-} from './responsive';
+import { extentCSS } from './scale';
+import { type ToolcribSliceStateMap } from './sliceStateMap';
+import { generateResponsiveCSS } from './responsive';
 import { TOOLCRIB_SHARED_KEYFRAMES_CSS } from './animationKeyframes';
 import { TOOLCRIB_LIVING_COLOR_CSS } from './livingColorStyles';
-import { buildContrastDomainsCSS, contrastRootVariables } from './contrastDomains';
-// Populates globalThemeSliceRegistry on first call. themeContext.tsx (a 'use
-// client' file) calls the same function for the same reason; see
-// registerThemeSlices.ts's own header comment for why this is split out.
-import { ensureThemeSlicesRegistered } from './registerThemeSlices';
+import { buildContrastDomainsCSS } from './contrastDomains';
+import {
+  resolveThemeParameters,
+  initialSliceStatesFor,
+  responsiveInputFor,
+  themeVariables,
+  rootVariablesCSS,
+  PARAMETER_DRIVEN_SLICE_IDS,
+} from './themeVariables';
 
 /**
- * `computeServerThemeCSS`'s return shape — separate strings rather
- * than one blob, specifically so each can be rendered under the id (see
- * `TOOLCRIB_TYPOGRAPHY_BASE_STYLE_ID`/`TOOLCRIB_RESPONSIVE_STYLE_ID`, both
- * exported from `./themeContext`) that makes `injectGlobalStyle`/
- * `upsertGlobalStyle`'s client-side dedup recognize it as already-present
- * on hydration, instead of duplicating it.
+ * `computeServerThemeCSS`'s return shape: the text of each sheet
+ * `ThemeProvider` renders from a theme. The provider renders them itself, on
+ * the server too, so an app does not render these strings.
  * @barrelExport
  */
 export interface ServerThemeCSS {
-  /**
-   * A `:root { ... }` rule containing every computed CSS custom property
-   * — the SSR equivalent of the client's inline `root.style.setProperty`
-   * writes (the injection effect in `ThemeProvider` itself). No fixed id
-   * needed: an inline style write is idempotent (setting the same property
-   * to the same value twice has no effect), so this isn't subject to any
-   * id-based dedup at all — render it under any `<style>` tag.
-   */
+  /** A `:where(:root) { ... }` rule containing every computed CSS custom property that is not under responsive control. */
   rootVariablesCSS: string;
-  /** Render as `<style id={TOOLCRIB_RESPONSIVE_STYLE_ID}>`, or omit entirely when `null` (matches the client's `removeGlobalStyle` branch, which runs when nothing is under responsive control). */
+  /** The `@media` tiers of the responsive modes, or `null` when no mode is responsive. */
   responsiveCSS: string | null;
-  /** Render as `<style id={TOOLCRIB_EXTENT_STYLE_ID}>`, always: the viewport-relative extent tiers (`:root` base plus `@media` blocks). */
+  /** The viewport-relative extent tiers (`:where(:root)` base plus `@media` blocks). */
   extentCSS: string;
-  /** Render as `<style id={TOOLCRIB_TYPOGRAPHY_BASE_STYLE_ID}>`. */
+  /** The ambient typography rule. */
   typographyCSS: string;
-  /** Render as `<style id={TOOLCRIB_LINK_STYLE_ID}>`. */
+  /** Link and visited-link colors. */
   linkCSS: string;
-  /** Render as `<style id={TOOLCRIB_SHARED_KEYFRAMES_STYLE_ID}>` (that id is exported from `./animationKeyframes`, not this file). */
+  /** The shared `@keyframes`. */
   keyframesCSS: string;
-  /** Render as `<style id={TOOLCRIB_THEME_TRANSITIONS_STYLE_ID}>`. */
+  /** The ambient theme-change transition. */
   transitionsCSS: string;
-  /** Render as `<style id={TOOLCRIB_LIVING_COLOR_STYLE_ID}>` (that id is exported from `./livingColorStyles`, not this file). */
+  /** The opt-in living-color classes. */
   livingColorCSS: string;
-  /** Render as `<style id={TOOLCRIB_SCROLLBAR_STYLE_ID}>`. */
+  /** The themed scrollbar color. */
   scrollbarCSS: string;
-  /** Render as `<style id={TOOLCRIB_CONTRAST_DOMAINS_STYLE_ID}>` (that id is exported from `./contrastDomains`, not this file): the `[data-ai-domain]` rules, identical to the client's. */
+  /** The `[data-ai-domain]` rules. */
   contrastDomainsCSS: string;
-  /** Render as `<style id={TOOLCRIB_EDGE_STYLE_ID}>`: the one rule that zeroes a dropped container edge in surface mode, off under forced colors. A constant: it does not depend on any parameter. */
+  /** The one rule that zeroes a dropped container edge in surface mode, off under forced colors. A constant: it does not depend on any parameter. */
   edgeCSS: string;
 }
 
@@ -69,8 +52,7 @@ export interface ServerThemeCSS {
  * string (references only `var(--ai-*, fallback)`, no per-instance
  * computation) exported so `computeServerThemeCSS` can return the exact
  * same text for SSR rendering rather than a second, hand-copied literal
- * that could drift. Also consumed by `ThemeProvider`'s own injection
- * effect in `./themeContext`, which imports it back from here.
+ * that could drift. `ThemeProvider` (`./themeContext`) renders it from here.
  * @barrelExport
  */
 export const TOOLCRIB_TYPOGRAPHY_BASE_CSS = `:root { font-family: var(--ai-font-sans, Inter, system-ui, Avenir, Helvetica, Arial, sans-serif); font-size: var(--ai-font-size-base, 16px); line-height: var(--ai-line-height, 1.5); color: var(--ai-color-text, #111827); }`;
@@ -104,8 +86,8 @@ export const TOOLCRIB_TYPOGRAPHY_BASE_CSS = `:root { font-family: var(--ai-font-
  *
  * `.ai-link` alongside the bare `a` selector: `<Link>` renders `className="ai-link"`
  * so this same rule (and its per-instance variable overrides) applies to it
- * too, without a second, duplicate rule. Also consumed by `ThemeProvider`'s
- * own injection effect in `./themeContext`, which imports it back from here.
+ * too, without a second, duplicate rule. `ThemeProvider` (`./themeContext`)
+ * renders it from here.
  * @barrelExport
  */
 export const TOOLCRIB_LINK_CSS = `a, .ai-link { color: var(--ai-color-link, var(--ai-color-primary-readable, #1e3a8a)); text-decoration-line: underline; }
@@ -145,9 +127,8 @@ a:visited, .ai-link:visited { color: var(--ai-color-link-visited, var(--ai-color
  * real history of subtle animation bugs from over-broad transitions (see
  * AGENTS.md's Toast/SlideOut/Splitter races and `tabstrip-jitter.spec.ts`),
  * so the default only ever covers purely visual/color-bearing properties,
- * never anything a layout/drag/resize mechanism elsewhere depends on. Also
- * consumed by `ThemeProvider`'s own injection effect in `./themeContext`,
- * which imports it back from here.
+ * never anything a layout/drag/resize mechanism elsewhere depends on.
+ * `ThemeProvider` (`./themeContext`) renders it from here.
  * @barrelExport
  */
 export const TOOLCRIB_THEME_TRANSITIONS_CSS = `:where(*) {
@@ -202,7 +183,7 @@ export const TOOLCRIB_SCROLLBAR_CSS = `:root {
  * when forced colors are off: under forced colors the variable stays unset, so the border returns at its
  * normal width and stays visible (the same condition that turns the contrast domains off). A constant, the
  * same on the server and the client, and independent of the separation: the attribute is what asks for it.
- * Also consumed by `ThemeProvider`'s own injection effect in `./themeContext`, which imports it back from here.
+ * `ThemeProvider` (`./themeContext`) renders it from here.
  * @barrelExport
  */
 export const TOOLCRIB_EDGE_CSS = `@media not (forced-colors: active) {
@@ -210,37 +191,15 @@ export const TOOLCRIB_EDGE_CSS = `@media not (forced-colors: active) {
 }`;
 
 // Defined in ./defaultParameters (so harmonies.ts can use it without an
-// import cycle); re-exported here, where it has always been importable.
-export { defaultParameters };
-
-// These four slices are driven by `parameters`/`initialParameters` instead
-// of `sliceStates`/`initialSliceStates` -- a distinct, pre-existing
-// category (global HSV/spacing/corner-radius parameters), not a
-// per-component override slice. Excluded here, and from
-// `ToolcribSliceStateMap` (see sliceStateMap.ts), for the same reason.
-export const PARAMETER_DRIVEN_SLICE_IDS = new Set(['padding', 'margin', 'radius', 'shadow']);
-
-// `rootVariablesCSS` is meant to be rendered straight into a `<style>` tag
-// (often via `dangerouslySetInnerHTML`), so a variable whose value could
-// close the tag or the rule would be markup/CSS injection. The client path
-// is immune (`style.setProperty` goes through the CSSOM); this is the one
-// place theme values are concatenated into text. Every value toolcrib
-// generates is a plain token (colors, lengths, font stacks, shadows), so a
-// declaration with `<`, `>`, `{`, `}` or `;` in its value, or a name that
-// isn't a `--custom-property`, can only come from a hostile or corrupted
-// input (a saved per-user theme, say) and is dropped.
-function isSafeRootDeclaration(key: string, value: unknown): boolean {
-  return /^--[\w-]+$/.test(key) && typeof value === 'string' && !/[<>{};]/.test(value);
-}
+// import cycle) and ./themeVariables; re-exported here, where they have
+// always been importable.
+export { defaultParameters, PARAMETER_DRIVEN_SLICE_IDS };
 
 /**
- * The SSR-safe counterpart to `<ThemeProvider>`'s own client-only CSS
- * injection — a pure, DOM-free function computing the exact same CSS
- * `ThemeProvider` would eventually apply, as plain text, for a consumer's
- * own SSR framework (Next.js, Remix, ...) to render synchronously in the
- * initial server-rendered HTML. Without this, a server-rendered page ships
- * default/unthemed markup that visibly flashes to the real theme once
- * `ThemeProvider`'s client-side effects run after hydration.
+ * The text of every theme sheet `ThemeProvider` renders for these arguments,
+ * as a pure, DOM-free function. It is the builder behind the provider's own
+ * sheets: the provider renders them itself, on the server too, so an app does
+ * not call this to style its server HTML.
  *
  * Deliberately kept in its own module without a `'use client'` directive
  * (unlike `./themeContext`, where `ThemeProvider` lives): a file-level
@@ -249,77 +208,20 @@ function isSafeRootDeclaration(key: string, value: unknown): boolean {
  * makes it impossible to call from a Server Component at all ("attempted
  * to call a client function from the server") — confirmed for real
  * building `cli/integration-test/run-nextjs-fixture.mjs`. This module (and
- * its own `./registerThemeSlices` import) has to stay reachable
- * without ever importing `./themeContext`.
- *
- * Pass the exact same `initialParameters`/`initialSliceStates` you give
- * `<ThemeProvider>` — mirrors that component's own parameter-merging and
- * variable-computation logic line for line (reusing the same
- * `defaultParameters`/`PARAMETER_DRIVEN_SLICE_IDS` constants and the same
- * pure helpers `ThemeProvider` itself calls), so the two can't drift out
- * of sync with each other. See `ai-docs/examples/ssr-theme-injection.md`
- * for the full rendering pattern, including why matching ids matter for
- * hydration and why `rootVariablesCSS` doesn't need one.
+ * its imports) has to stay reachable without ever importing `./themeContext`.
  * @barrelExport
  */
 export function computeServerThemeCSS(
   initialParameters?: Partial<ThemeParameters & { shadowMode?: ShadowMode }>,
   initialSliceStates?: Partial<ToolcribSliceStateMap>
 ): ServerThemeCSS {
-  ensureThemeSlicesRegistered();
-  const parameters = { ...defaultParameters, ...initialParameters };
-
-  const sliceStates = {} as Record<string, unknown>;
-  for (const slice of globalThemeSliceRegistry.getAll()) {
-    if (PARAMETER_DRIVEN_SLICE_IDS.has(slice.id)) continue;
-    const override = (initialSliceStates as Record<string, unknown> | undefined)?.[slice.id];
-    sliceStates[slice.id] = { ...slice.defaultState, ...(override as object | undefined) };
-  }
-
+  const parameters = resolveThemeParameters(initialParameters);
+  const sliceStates = initialSliceStatesFor(initialSliceStates);
   const palette = generateHarmonyPalette(parameters);
-  const resolvedPaddingMode = resolveBaseMode(parameters.paddingMode);
-  // marginMode is optional on ThemeParameters (unlike paddingMode/cornerRadiusMode) —
-  // must replicate the same `|| 'md'` fallback the provider's own effect uses.
-  const resolvedMarginMode = resolveBaseMode(parameters.marginMode || 'md');
-  const resolvedCornerRadiusMode = resolveBaseMode(parameters.cornerRadiusMode);
-
-  const responsiveInput: ResponsiveThemeInput = {};
-  if (isResponsiveConfig(parameters.paddingMode)) responsiveInput.padding = parameters.paddingMode;
-  if (isResponsiveConfig(parameters.marginMode)) responsiveInput.margin = parameters.marginMode;
-  if (isResponsiveConfig(parameters.cornerRadiusMode)) responsiveInput.radius = parameters.cornerRadiusMode;
-  const responsiveVariableKeys = getResponsiveVariableKeys(responsiveInput);
-
-  const baseVars = paletteToCSSVariables(
-    palette,
-    resolvedPaddingMode,
-    resolvedCornerRadiusMode,
-    resolvedMarginMode,
-    parameters.isDarkMode,
-    parameters.surfaceContrast
-  );
-  const sliceVars = globalThemeSliceRegistry.computeAllVariables({
-    padding: resolvedPaddingMode,
-    margin: resolvedMarginMode,
-    radius: resolvedCornerRadiusMode,
-    shadow: parameters.shadowMode,
-    ...(sliceStates as ToolcribSliceStates),
-  }, { palette, isDarkMode: parameters.isDarkMode, separation: parameters.separation });
-  const domainVars = contrastRootVariables(palette, parameters.isDarkMode, parameters.surfaceContrast);
-  const cssVariables = { ...baseVars, ...domainVars, ...sliceVars, ...scaleVariables(parameters.scale, parameters.stepFactors) };
-
-  // Same exclusion as the provider's own injection effect: a variable
-  // family under responsive control lives in the @media-guarded stylesheet
-  // instead — an inline value always wins the cascade regardless of
-  // specificity, so including it here too would permanently defeat its
-  // own @media rules the moment the client's effects run.
-  const rootDeclarations = Object.entries(cssVariables)
-    .filter(([key]) => !responsiveVariableKeys.has(key))
-    .filter(([key, value]) => isSafeRootDeclaration(key, value))
-    .map(([key, value]) => `  ${key}: ${value};`)
-    .join('\n');
+  const responsiveInput = responsiveInputFor(parameters);
 
   return {
-    rootVariablesCSS: `:root {\n${rootDeclarations}\n}`,
+    rootVariablesCSS: rootVariablesCSS(themeVariables(parameters, sliceStates, palette), responsiveInput),
     responsiveCSS: Object.keys(responsiveInput).length === 0 ? null : generateResponsiveCSS(responsiveInput),
     extentCSS: extentCSS(),
     typographyCSS: TOOLCRIB_TYPOGRAPHY_BASE_CSS,

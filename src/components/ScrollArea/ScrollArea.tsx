@@ -1,12 +1,11 @@
 'use client';
 
-import React, { useEffect, type ReactNode } from 'react';
+import React, { type ReactNode } from 'react';
 import { ScrollArea as BaseScrollArea } from '@base-ui/react/scroll-area';
 import { getSparseVariables } from '../../theme/slice';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
-import { useNonce } from '../../theme/nonceContext';
-import { useTargetDocument } from '../../theme/targetDocumentContext';
-import { injectGlobalStyle } from '../../theme/injectGlobalStyle';
+import { ComponentSheet } from '../../theme/styleWriter';
+import { SCROLLAREA_SCROLLBAR_CLASS as SCROLLBAR_CLASS } from './scrollAreaFirstPaint';
 import { OverlayCSP } from '../Overlay/baseui/overlayLayer';
 import { ScrollAreaThemeSlice, type ScrollAreaSliceState } from './ScrollAreaSlice';
 
@@ -30,8 +29,6 @@ export interface ScrollAreaProps extends DataAttributes {
   overrides?: Partial<ScrollAreaSliceState>;
 }
 
-const SCROLLBAR_CLASS = 'ai-scrollarea-scrollbar';
-
 // Edge fade (#737). Base UI writes how far the viewport is from each edge
 // (--scroll-area-overflow-{x,y}-{start,end}) onto the viewport itself, so a
 // mask there fades an edge by min(fade size, distance left to scroll): no
@@ -49,10 +46,9 @@ const FADE_X = /* @__PURE__ */ fadeGradient('right', 'x');
 // (pointer over the area) and data-scrolling; showing and hiding it is left
 // to CSS. `auto` is visible whenever it's mounted, i.e. whenever there's
 // overflow; `always` is also kept mounted without overflow (keepMounted).
+// The hiding rule is in scrollAreaFirstPaint.ts; this is only the fade.
 const SCROLLBAR_CSS = `
 .${SCROLLBAR_CLASS} { transition: opacity var(--ai-duration-fast, 160ms) var(--ai-easing, ease); }
-.${SCROLLBAR_CLASS}[data-ai-visibility="hover"]:not([data-hovering]):not([data-scrolling]),
-.${SCROLLBAR_CLASS}[data-ai-visibility="scroll"]:not([data-scrolling]) { opacity: 0; }
 `;
 
 /**
@@ -74,11 +70,6 @@ export const ScrollArea: React.FC<ScrollAreaProps> = ({
   const scrollAreaVars = getSparseVariables(ScrollAreaThemeSlice, overrides ?? {});
   // Issue #625: the viewport's own injected <style> (hiding the native
   // scrollbar) needs the CSP nonce; OverlayCSP below hands it to Base UI.
-  const nonce = useNonce();
-  const targetDocument = useTargetDocument();
-  useEffect(() => {
-    injectGlobalStyle('toolcrib-scrollarea-styles', SCROLLBAR_CSS, targetDocument, nonce);
-  }, [targetDocument, nonce]);
   const showVertical = orientation === 'vertical' || orientation === 'both';
   const showHorizontal = orientation === 'horizontal' || orientation === 'both';
 
@@ -86,6 +77,7 @@ export const ScrollArea: React.FC<ScrollAreaProps> = ({
 
   return (
     <OverlayCSP>
+    <ComponentSheet id="toolcrib-scrollarea-styles" css={SCROLLBAR_CSS} />
     <BaseScrollArea.Root
       {...pickDataAttributes(rest)}
       style={{

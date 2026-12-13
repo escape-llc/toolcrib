@@ -9,20 +9,19 @@
 //   2. a z-index from the toolkit's tiers, stacked strictly upward for nested
 //      or simultaneous instances of the same tier (useStackedZIndex);
 //   3. the CSP nonce, handed to Base UI's own injected styles via CSPProvider
-//      (toolcrib's injectGlobalStyle already takes it);
+//      (toolcrib's own sheets take it through styleWriter);
 //   4. enter/exit keyframes keyed on Base UI's state attributes: data-open
 //      while open, data-closed through the exit. Base UI keeps the node mounted
 //      until the element's running animations finish, the same guarantee a
 //      Presence component gives (measured in the #670 Popup spike: animationend, no cancel).
-import React, { useEffect, type ReactElement, type ReactNode } from 'react';
+import React, { type ReactElement, type ReactNode } from 'react';
 import { CSPProvider } from '@base-ui/react/csp-provider';
 import { useStackedZIndex } from '../../../theme/zIndexStack';
 import { type ZIndexScale } from '../../../theme/zIndex';
 import { useTargetDocument } from '../../../theme/targetDocumentContext';
 import { safeAreaPositionerProps, useSafeAreaBoundary } from '../../../theme/safeAreaBoundary';
 import { useNonce } from '../../../theme/nonceContext';
-import { injectGlobalStyle } from '../../../theme/injectGlobalStyle';
-import { useInjectInteractionStyles } from '../../../theme/interactionStyles';
+import { ComponentSheet } from '../../../theme/styleWriter';
 
 export interface OverlayLayer {
   /** Where the portal renders: the target document's body (undefined = Base UI's default, document.body). */
@@ -39,7 +38,6 @@ export interface OverlayLayer {
 export function useOverlayLayer(tier: ZIndexScale, zIndexOverride?: number): OverlayLayer {
   const targetDocument = useTargetDocument();
   const stacked = useStackedZIndex(tier);
-  useInjectInteractionStyles();
   return { container: targetDocument?.body, zIndex: zIndexOverride ?? stacked };
 }
 
@@ -109,7 +107,7 @@ export const ANCHORED_POP = { enter: 'ai-pop-in', exit: 'ai-pop-out', fromAnchor
 const TIMING = 'var(--ai-duration-normal, 0.2s) var(--ai-easing, ease)';
 const list = (names: string | string[], timing = TIMING, fill = '') => (Array.isArray(names) ? names : [names]).map(n => `${n} ${timing}${fill}`).join(', ');
 
-/** Class for a Base UI `*.Arrow` part styled by `useOverlayArrowStyles`. */
+/** Class for a Base UI `*.Arrow` part styled by `OverlayArrowSheet`. */
 export const OVERLAY_ARROW_CLASS = 'ai-overlay-arrow';
 
 const ARROW_SIZE = 0.625; // rem
@@ -132,26 +130,21 @@ const ARROW_OUTER_EDGES: Record<string, [string, string]> = {
  * Keep the popup's `contain` to `layout style`: paint containment clips
  * descendants to the popup's box, which cuts the arrow off.
  */
-export function useOverlayArrowStyles(): void {
-  const targetDocument = useTargetDocument();
-  const nonce = useNonce();
-  useEffect(() => {
-    const half = `-${ARROW_SIZE / 2}rem`;
-    const opposite: Record<string, string> = { bottom: 'top', top: 'bottom', right: 'left', left: 'right' };
-    const css = [
-      `.${OVERLAY_ARROW_CLASS} { width: ${ARROW_SIZE}rem; height: ${ARROW_SIZE}rem; transform: rotate(45deg); background: var(--ai-arrow-bg); }`,
-      ...Object.entries(ARROW_OUTER_EDGES).map(
-        ([side, [a, b]]) =>
-          `.${OVERLAY_ARROW_CLASS}[data-side="${side}"] { ${opposite[side]}: ${half}; border-${a}: var(--ai-arrow-border, none); border-${b}: var(--ai-arrow-border, none); }`
-      ),
-    ].join('\n');
-    injectGlobalStyle('toolcrib-overlay-arrow-baseui', css, targetDocument, nonce);
-  }, [targetDocument, nonce]);
-}
+export const OverlayArrowSheet: React.FC = () => {
+  const half = `-${ARROW_SIZE / 2}rem`;
+  const opposite: Record<string, string> = { bottom: 'top', top: 'bottom', right: 'left', left: 'right' };
+  const css = [
+    `.${OVERLAY_ARROW_CLASS} { width: ${ARROW_SIZE}rem; height: ${ARROW_SIZE}rem; transform: rotate(45deg); background: var(--ai-arrow-bg); }`,
+    ...Object.entries(ARROW_OUTER_EDGES).map(
+      ([side, [a, b]]) =>
+        `.${OVERLAY_ARROW_CLASS}[data-side="${side}"] { ${opposite[side]}: ${half}; border-${a}: var(--ai-arrow-border, none); border-${b}: var(--ai-arrow-border, none); }`
+    ),
+  ].join('\n');
+  return <ComponentSheet id="toolcrib-overlay-arrow-baseui" css={css} />;
+};
 
-export function useOverlayAnimations(styleId: string, parts: PartAnimation[]): void {
-  const targetDocument = useTargetDocument();
-  const nonce = useNonce();
+/** The sheet of enter/exit keyframe rules for one overlay's parts. */
+export const OverlayAnimationSheet: React.FC<{ styleId: string; parts: PartAnimation[] }> = ({ styleId, parts }) => {
   const css = parts
     .map(
       p =>
@@ -159,7 +152,5 @@ export function useOverlayAnimations(styleId: string, parts: PartAnimation[]): v
         `.${p.className}[data-open] { animation: ${list(p.enter, p.timing)}; }\n.${p.className}[data-closed] { animation: ${list(p.exit, p.timing, ' forwards')}; }`
     )
     .join('\n');
-  useEffect(() => {
-    injectGlobalStyle(styleId, css, targetDocument, nonce);
-  }, [styleId, css, targetDocument, nonce]);
-}
+  return <ComponentSheet id={styleId} css={css} />;
+};

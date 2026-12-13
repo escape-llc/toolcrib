@@ -5,6 +5,7 @@ import { useSurfaceContainer, nextLevel, levelBackground } from '../../theme/Sur
 import { type PaddingMode, resolvePadding } from '../../theme/padding';
 import { useCornerSquaring, useLayoutDomain } from '../Splitter/LayoutDomainContext';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
+import { ResetPositionDomains } from '../shared/ResetPositionDomains';
 import { type StyleFreeAttributes } from '../../theme/safeProps';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { resolveSubtheme, type SubthemeName } from '../../theme/subtheme';
@@ -77,6 +78,9 @@ export interface CardOverrides extends Partial<CardSliceState> {
  * Props for the root `<Card>` container.
  *
  * Slot sub-components: `Card.Header`, `Card.Content`, `Card.Footer`, `Card.Actions`.
+ *
+ * A Card takes the corner-squaring of its own position (Splitter panel,
+ * `<UIGroup>`) and passes it to nothing inside.
  */
 export interface CardProps extends StyleFreeAttributes<HTMLDivElement> {
   children: ReactNode;
@@ -185,7 +189,10 @@ const CardRoot: React.FC<CardProps> = ({ children, layout = 'default', squareCor
         ...vars,
       }}
     >
-      <CardLevelContext.Provider value={surface.level}>{surface.wrap(children)}</CardLevelContext.Provider>
+      {/* The Card has taken its position's corners; what it holds is not in that position. */}
+      <ResetPositionDomains>
+        <CardLevelContext.Provider value={surface.level}>{surface.wrap(children)}</CardLevelContext.Provider>
+      </ResetPositionDomains>
     </div>
   );
 };

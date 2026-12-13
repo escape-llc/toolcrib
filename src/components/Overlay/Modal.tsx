@@ -5,7 +5,7 @@
 // CSP nonce and enter/exit keyframes come from the shared overlay layer
 // (./baseui/overlayLayer). Base UI supplies the focus trap, scroll lock,
 // outside-press and Escape dismissal, and native nested-dialog handling.
-import React, { useEffect, useState, type ReactNode, type ReactElement } from 'react';
+import React, { useState, type ReactNode, type ReactElement } from 'react';
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
@@ -19,10 +19,9 @@ import { type SubthemeName } from '../../theme/subtheme';
 import { Button } from '../Form/FormComponents';
 import { ModalThemeSlice, type ModalSliceState } from './ModalSlice';
 import { VIEWPORT_EDGES, VIEWPORT_INSET } from '../../theme/viewport';
-import { OverlayCSP, triggerRenderProps, useOverlayAnimations, useOverlayLayer } from './baseui/overlayLayer';
-import { useNonce } from '../../theme/nonceContext';
-import { useTargetDocument } from '../../theme/targetDocumentContext';
-import { injectGlobalStyle } from '../../theme/injectGlobalStyle';
+import { OverlayAnimationSheet, OverlayCSP, triggerRenderProps, useOverlayLayer } from './baseui/overlayLayer';
+import { ComponentSheet } from '../../theme/styleWriter';
+import { ResetPositionDomains } from '../shared/ResetPositionDomains';
 
 // #738: while another dialog is open on top of this one, it recedes.
 // Base UI marks the parent popup [data-nested-dialog-open] and sets
@@ -132,18 +131,9 @@ const ModalRoot: React.FC<ModalProps> = ({
 }) => {
   const id = useStableId(propId, 'modal');
   const { container, zIndex } = useOverlayLayer('MODAL', zIndexProp);
-  useOverlayAnimations('toolcrib-modal-animations-baseui', [
-    { className: 'ai-modal-overlay', enter: 'ai-fade-in', exit: 'ai-fade-out' },
-    { className: 'ai-modal-content', enter: 'ai-scale-in', exit: 'ai-scale-out' },
-  ]);
   const { vars: modalVars } = useSliceOverrides(ModalThemeSlice, overrides);
   // Surface mode (from React context, so the portal follows): level 2, no border, content one level deeper.
   const surface = useSurfaceOverlay();
-  const nonce = useNonce();
-  const targetDocument = useTargetDocument();
-  useEffect(() => {
-    injectGlobalStyle('toolcrib-modal-nested-recede', NESTED_RECEDE_CSS, targetDocument, nonce);
-  }, [targetDocument, nonce]);
   const [internalIsOpen, setInternalIsOpen] = useState(false);
   const isOpen = externalIsOpen !== undefined ? externalIsOpen : internalIsOpen;
 
@@ -163,11 +153,20 @@ const ModalRoot: React.FC<ModalProps> = ({
 
   return (
     <OverlayCSP>
+      <OverlayAnimationSheet
+        styleId="toolcrib-modal-animations-baseui"
+        parts={[
+          { className: 'ai-modal-overlay', enter: 'ai-fade-in', exit: 'ai-fade-out' },
+          { className: 'ai-modal-content', enter: 'ai-scale-in', exit: 'ai-scale-out' },
+        ]}
+      />
+      <ComponentSheet id="toolcrib-modal-nested-recede" css={NESTED_RECEDE_CSS} />
       <BaseDialog.Root open={isOpen} onOpenChange={open => handleOpenChange(open)}>
         {/* render, not a wrapper div: the dialog's trigger semantics
             (aria-haspopup/expanded, focus return on close) land on the
             consumer's own element. */}
         {trigger && <BaseDialog.Trigger {...triggerRenderProps(trigger)} />}
+        <ResetPositionDomains>
         <BaseDialog.Portal container={container}>
           <BaseDialog.Backdrop
             className="ai-modal-overlay"
@@ -225,6 +224,7 @@ const ModalRoot: React.FC<ModalProps> = ({
             </BaseDialog.Popup>
           </BaseDialog.Viewport>
         </BaseDialog.Portal>
+        </ResetPositionDomains>
       </BaseDialog.Root>
     </OverlayCSP>
   );

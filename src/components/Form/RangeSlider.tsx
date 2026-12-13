@@ -6,7 +6,6 @@ import { Slider as BaseSlider } from '@base-ui/react/slider';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { getSparseVariables } from '../../theme/slice';
-import { useInjectInteractionStyles } from '../../theme/interactionStyles';
 import { useSeparation } from '../../theme/SurfaceContext';
 import { FieldContext } from './FieldContext';
 import { useOptionalFormContext } from './FormContext';
@@ -139,7 +138,6 @@ export const RangeSlider: React.FC<RangeSliderProps> = ({
   const currentVal = commitOnRelease ? localValue : (value ?? localValue);
   const sliderVars = getSparseVariables(SliderThemeSlice, overrides ?? {});
   const separation = useSeparation();
-  useInjectInteractionStyles();
 
   // Each thumb points at the FormField error it's invalid for (see Slider).
   const mergedDescribedBy = useFieldDescribedBy(ariaDescribedBy, isError, name ? `${name}-error` : undefined);

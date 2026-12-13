@@ -1,5 +1,3 @@
-import { injectGlobalStyle } from './injectGlobalStyle';
-
 /** @barrelExport */
 export const TOOLCRIB_SHARED_KEYFRAMES_STYLE_ID = 'toolcrib-shared-keyframes';
 
@@ -18,10 +16,8 @@ export const TOOLCRIB_SHARED_KEYFRAMES_STYLE_ID = 'toolcrib-shared-keyframes';
  * consumed via the `.ai-living-accent`/`.ai-living-glow` marker classes
  * (`livingColorStyles.ts`) and driven by their own `--ai-living-color-*`
  * variables (`livingColor.tsx`) — same reasoning as the loading loops for
- * not reusing `--ai-transition-*`. Exported as a named
- * constant (rather than inlined only in `injectSharedAnimationKeyframes`
- * below) so `computeServerThemeCSS` (`themeContext.tsx`) can return the
- * exact same CSS text for SSR rendering, with no second copy to drift.
+ * not reusing `--ai-transition-*`. `ThemeProvider` renders this text, and
+ * `computeServerThemeCSS` returns it, so there is no second copy to drift.
  * @barrelExport
  */
 export const TOOLCRIB_SHARED_KEYFRAMES_CSS = `
@@ -98,25 +94,3 @@ export const TOOLCRIB_SHARED_KEYFRAMES_CSS = `
       50% { box-shadow: 0 0 1.5rem 0.25rem var(--ai-color-secondary); }
     }
     `;
-
-/**
- * `ThemeProvider` calls this on mount, passing its own `targetDocument`
- * and `nonce` — that call is the sole injection point. There used to also
- * be an eager, no-args call at the bottom of this module (running the
- * instant the module was first imported, before any `ThemeProvider` could
- * mount) so the keyframes existed even with zero `ThemeProvider`
- * involvement — but `injectGlobalStyle`'s create-once-per-id dedup meant
- * that eager call always won the race against `ThemeProvider`'s own
- * nonce-aware one for the default document, so a real nonce-based CSP
- * could never actually reach this tag: the un-nonced eager copy had
- * already claimed the id. Removed once it was confirmed (via a real
- * strict-CSP e2e run — see `e2e/csp-nonce.spec.ts`) that this was the
- * literal cause of a genuine, browser-enforced CSP violation, not just a
- * theoretical gap. `ThemeProvider` is already a required root wrapper for
- * every other part of toolcrib's styling (CSS variables, typography, ...),
- * so relying on it here too doesn't lose real coverage — nothing in this
- * codebase renders `Modal`/`Drawer`/etc. without one.
- */
-export function injectSharedAnimationKeyframes(targetDocument?: Document, nonce?: string): void {
-  injectGlobalStyle(TOOLCRIB_SHARED_KEYFRAMES_STYLE_ID, TOOLCRIB_SHARED_KEYFRAMES_CSS, targetDocument, nonce);
-}

@@ -7,13 +7,10 @@ import { useAIEvent } from '../../eventBus/useAIEvent';
 import { type StyleFreeAttributes, type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { useSurfaceContainer } from '../../theme/SurfaceContext';
-import { useInjectInteractionStyles } from '../../theme/interactionStyles';
 import { useScrollOverflow } from '../shared/useScrollOverflow';
 import { ChoiceSeparator } from '../shared/ChoiceSeparator';
 import { TabThemeSlice, type TabSliceState } from './TabSlice';
-import { injectGlobalStyle } from '../../theme/injectGlobalStyle';
-import { useTargetDocument } from '../../theme/targetDocumentContext';
-import { useNonce } from '../../theme/nonceContext';
+import { ComponentSheet } from '../../theme/styleWriter';
 
 /** Data shape for each tab in a `<TabStrip>`. */
 export interface TabItem {
@@ -80,7 +77,6 @@ export interface TabStripTabProps extends DataAttributes {
 
 const TabStripRoot: React.FC<TabStripProps> = ({ id: groupId, items, activeId: controlledActiveId, defaultActiveId, onChange, overrides, ...rest }) => {
   const { vars } = useSliceOverrides(TabThemeSlice, overrides);
-  useInjectInteractionStyles();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const { canScrollLeft, canScrollRight, scrollBy } = useScrollOverflow(scrollContainerRef, [items]);
 
@@ -424,31 +420,20 @@ const TAB_PANEL_STYLE_ID = 'toolcrib-tabstrip-panel-styles';
 // fix, not an inline style -- Panel can't set `style` on arbitrary
 // `children`, only a CSS selector reaches them generically regardless of
 // what a consumer puts inside.
-function injectTabPanelStyles(targetDocument?: Document, nonce?: string): void {
-  injectGlobalStyle(
-    TAB_PANEL_STYLE_ID,
-    `.ai-tabstrip-panel > * { flex-shrink: 0; }`,
-    targetDocument,
-    nonce
-  );
-}
+const TAB_PANEL_CSS = `.ai-tabstrip-panel > * { flex-shrink: 0; }`;
 
 export const TabPanel: React.FC<TabPanelProps> = ({ groupId, value, fill = false, children, ...props }) => {
   const [isActive, setIsActive] = useState(false);
-  const targetDocument = useTargetDocument();
-  const nonce = useNonce();
-  useEffect(() => {
-    injectTabPanelStyles(targetDocument, nonce);
-  }, [targetDocument, nonce]);
 
   useAIEvent('tab:changed', (event) => {
     if (event.id === groupId) setIsActive(event.activeId === value);
   });
 
-  if (!isActive) return null;
-
+  // An inactive panel renders its sheet only.
   return (
-    <div
+    <>
+    <ComponentSheet id={TAB_PANEL_STYLE_ID} css={TAB_PANEL_CSS} />
+    {isActive && <div
       key={value}
       {...props}
       role="tabpanel"
@@ -475,7 +460,8 @@ export const TabPanel: React.FC<TabPanelProps> = ({ groupId, value, fill = false
       }}
     >
       {children}
-    </div>
+    </div>}
+    </>
   );
 };
 

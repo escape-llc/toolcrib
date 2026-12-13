@@ -21,8 +21,7 @@ export const TOOLCRIB_CONTRAST_DOMAINS_STYLE_ID = 'toolcrib-contrast-domains';
  * rule also sets `color` so inherited text follows the domain. The rule never
  * paints a background; the component that sets the attribute does.
  *
- * Put the attribute on descendants of `<html>`, not on `<html>` itself: the
- * provider's inline root variables beat a stylesheet rule on the same element.
+ * Put the attribute on descendants of `<html>`, not on `<html>` itself.
  *
  * Every value is an `rgb()` literal solved here from the palette (see
  * `solveLiteral`), never a relative-color expression and never a `var()` of a

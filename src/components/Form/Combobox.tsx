@@ -25,7 +25,7 @@ import { useFieldsetDisabled } from '../Fieldset/FieldsetContext';
 // Base UI's Combobox (mui/base-ui#5528: its non-modal popup aria-hides outside
 // content that stays tabbable).
 import { Popover as BasePopover } from '@base-ui/react/popover';
-import { ANCHORED_POP, DROPDOWN_COLLISION, OverlayCSP, useAnchoredBoundary, useOverlayAnimations, useOverlayLayer } from '../Overlay/baseui/overlayLayer';
+import { ANCHORED_POP, DROPDOWN_COLLISION, OverlayAnimationSheet, OverlayCSP, useAnchoredBoundary, useOverlayLayer } from '../Overlay/baseui/overlayLayer';
 import { useOptionalFormContext } from './FormContext';
 import { useFieldInvalid, INVALID_COLOR } from './useFieldInvalid';
 import { useFieldDescribedBy } from './useFieldDescribedBy';
@@ -34,17 +34,15 @@ import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { getSparseVariables } from '../../theme/slice';
 import { useSurfaceOverlay, useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
-import { useInjectInteractionStyles } from '../../theme/interactionStyles';
 import { computeCornerSquaring, useActualPopoverSide } from '../../theme/connectedPopoverStyles';
 import { useTargetDocument } from '../../theme/targetDocumentContext';
-import { injectGlobalStyle } from '../../theme/injectGlobalStyle';
-import { useNonce } from '../../theme/nonceContext';
-import { resolveSize } from '../../theme/scale';
+import { ComponentSheet } from '../../theme/styleWriter';
 import { type SquareCornerOption, resolveSquareCorners } from '../Card/Card';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
 import { ComboboxThemeSlice, type ComboboxSliceState } from './ComboboxSlice';
 import { CONTROL_FONT_SIZE_VAR, resolveControlPadding, type ControlSize } from '../../theme/controlSize';
 import { Listbox, type ListboxOptionData } from '../Listbox/Listbox';
+import { ResetPositionDomains } from '../shared/ResetPositionDomains';
 import { type SubthemeName } from '../../theme/subtheme';
 import { resolveColorVariant, type ColorVariant, type Appearance, type ResolvedColorVariant } from '../../theme/colorVariant';
 import { useLocaleStrings } from '../Locale/LocaleContext';
@@ -69,23 +67,14 @@ const COMBOBOX_CHIP_REMOVE_STYLE_ID = 'toolcrib-combobox-chip-remove-focus';
 // contrasts against whichever background its own chip actually has, per
 // chip, with no per-color lookup here. #425's original version hardcoded
 // --ai-color-on-primary, correct only while every chip was primary.
-function injectComboboxChipRemoveStyles(targetDocument?: Document, nonce?: string): void {
-  injectGlobalStyle(
-    COMBOBOX_CHIP_REMOVE_STYLE_ID,
-    `
+const COMBOBOX_CHIP_REMOVE_CSS = `
     .ai-combobox-chip-remove {
-      outline: ${resolveSize('thickness', 'md')} solid transparent;
-      outline-offset: ${resolveSize('thickness', 'md')};
       transition: outline-color var(--ai-duration-normal, 0.2s) var(--ai-easing, ease);
     }
     .ai-combobox-chip-remove:focus-visible {
       outline-color: currentColor;
     }
-    `,
-    targetDocument,
-    nonce
-  );
-}
+`;
 
 /**
  * Color for one multi-select chip, returned by `<Combobox chipColor>`. Same
@@ -243,13 +232,6 @@ export const Combobox: React.FC<ComboboxProps> = ({
   const separation = useSeparation();
   const { container, zIndex } = useOverlayLayer('DROPDOWN');
   const boundary = useAnchoredBoundary();
-  useOverlayAnimations('toolcrib-combobox-animations', [{ className: 'ai-combobox-popup', ...ANCHORED_POP }]);
-  useInjectInteractionStyles();
-  const nonce = useNonce();
-  useEffect(() => {
-    injectComboboxChipRemoveStyles(targetDocument, nonce);
-  }, [targetDocument, nonce]);
-
   const baseId = useId();
   const listboxId = `${baseId}-listbox`;
 
@@ -527,6 +509,8 @@ export const Combobox: React.FC<ComboboxProps> = ({
 
   return (
     <OverlayCSP>
+    <OverlayAnimationSheet styleId="toolcrib-combobox-animations" parts={[{ className: 'ai-combobox-popup', ...ANCHORED_POP }]} />
+    <ComponentSheet id={COMBOBOX_CHIP_REMOVE_STYLE_ID} css={COMBOBOX_CHIP_REMOVE_CSS} />
     <BasePopover.Root open={open && !disabled} onOpenChange={handleOpenChange}>
         <div
           ref={anchorRef}
@@ -759,6 +743,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
           )}
         </div>
 
+      <ResetPositionDomains>
       <BasePopover.Portal container={container}>
         <BasePopover.Positioner
           {...boundary}
@@ -826,6 +811,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
         </BasePopover.Popup>
         </BasePopover.Positioner>
       </BasePopover.Portal>
+      </ResetPositionDomains>
     </BasePopover.Root>
     </OverlayCSP>
   );

@@ -1,7 +1,3 @@
-import { injectGlobalStyle } from './injectGlobalStyle';
-
-const STYLE_ID = 'toolcrib-living-color-styles';
-
 /**
  * Opt-in ambient decorative loop — two shared marker classes running the
  * shared `ai-color-breathe`/`ai-glow-pulse` keyframes (animationKeyframes.ts),
@@ -40,8 +36,4 @@ export const TOOLCRIB_LIVING_COLOR_CSS = `
 `;
 
 /** @barrelExport */
-export function injectLivingColorStyles(targetDocument?: Document, nonce?: string): void {
-  injectGlobalStyle(STYLE_ID, TOOLCRIB_LIVING_COLOR_CSS, targetDocument, nonce);
-}
-
-export const TOOLCRIB_LIVING_COLOR_STYLE_ID = STYLE_ID;
+export const TOOLCRIB_LIVING_COLOR_STYLE_ID = 'toolcrib-living-color-styles';

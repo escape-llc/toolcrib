@@ -7,15 +7,16 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { render } from '@testing-library/react';
 import { ThemeProvider } from '../theme/themeContext';
 import { resolveSize } from '../theme/scale';
-import { injectInteractionStyles } from '../theme/interactionStyles';
+import { rootVar as declared, requireSheet } from './testUtils/documentStyles';
 
 const T_MD = resolveSize('thickness', 'md');
 const STYLE_ID = 'toolcrib-interaction-styles';
 
 describe('the interaction stylesheet writes the focus ring from thickness md', () => {
+  // The provider renders the sheet (#1303), so it is read where it lands.
   const css = () => {
-    injectInteractionStyles(document);
-    return document.getElementById(STYLE_ID)!.textContent!;
+    render(<ThemeProvider><div>x</div></ThemeProvider>);
+    return requireSheet(document, STYLE_ID).textContent!;
   };
 
   it('the base outline width and the offset are the md calc, not a var() with a literal fallback', () => {
@@ -43,7 +44,7 @@ describe('the interaction stylesheet writes the focus ring from thickness md', (
 
 describe('through the ThemeProvider: the variables reach :root and no ring width/offset variable is emitted', () => {
   afterEach(() => document.documentElement.removeAttribute('style'));
-  const rootVar = (n: string) => document.documentElement.style.getPropertyValue(n).trim();
+  const rootVar = (n: string) => declared(n).trim();
 
   it('Kbd and Toast defaults reach :root as the thickness expressions', () => {
     render(<ThemeProvider><div>x</div></ThemeProvider>);

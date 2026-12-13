@@ -4,7 +4,6 @@ import React, { useRef, useState, useEffect, type ReactNode } from 'react';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
-import { useInjectInteractionStyles } from '../../theme/interactionStyles';
 import { useScrollOverflow } from '../shared/useScrollOverflow';
 import { useStableId } from '../shared/useStableId';
 import { useLocaleStrings } from '../Locale/LocaleContext';
@@ -83,7 +82,6 @@ export const Filmstrip: React.FC<FilmstripProps> = ({
   const id = useStableId(propId, 'filmstrip');
   const strings = useLocaleStrings().filmstrip;
   const { vars } = useSliceOverrides(TabThemeSlice, overrides);
-  useInjectInteractionStyles();
   const surface = useSurfaceContainer({ drawsBorder: false });
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const { canScrollLeft, canScrollRight, scrollBy } = useScrollOverflow(scrollContainerRef, [items]);

@@ -72,7 +72,9 @@ test('fixtures are a board of their own, in a distinct hue, and mark the last on
   const board = page.getByTestId('main-content-scroll');
 
   const fixtures = board.locator('[data-shadow-tile="fixture"]');
-  expect(await fixtures.count()).toBeGreaterThan(3);
+  // gotoTab only clicks the sidebar link; the board renders when the app handles
+  // the route change, so the count has to be polled.
+  await expect.poll(() => fixtures.count()).toBeGreaterThan(3);
   await expect(fixtures.first()).toContainText('FX-01');
 
   // The fixture tiles take their color from the board's style domain, so

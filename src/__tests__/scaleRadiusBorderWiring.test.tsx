@@ -14,7 +14,8 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, renderHook, screen, fireEvent, within, act } from '@testing-library/react';
 import { useState, type ReactNode } from 'react';
-import { ThemeProvider, useTheme, TOOLCRIB_RESPONSIVE_STYLE_ID, TOOLCRIB_SCALE_STYLE_ID } from '../theme/themeContext';
+import { ThemeProvider, useTheme, TOOLCRIB_SCALE_STYLE_ID } from '../theme/themeContext';
+import { rootVar } from './testUtils/documentStyles';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
 import { SLICE_EDITOR_CONTROLS } from '../components/ThemeEditor/sliceEditorControls';
 import { Progress } from '../components/Progress/Progress';
@@ -33,8 +34,6 @@ if (typeof window !== 'undefined' && !window.ResizeObserver) {
   (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = ResizeObserverMock;
 }
 
-const rootVar = (n: string) => document.documentElement.style.getPropertyValue(n);
-
 function parseRootVars(css: string): Record<string, string> {
   const out: Record<string, string> = {};
   for (const m of css.matchAll(/(--[\w-]+)\s*:\s*([^;}]+)/g)) out[m[1]] = m[2].trim();
@@ -43,8 +42,6 @@ function parseRootVars(css: string): Record<string, string> {
 
 afterEach(() => {
   document.documentElement.removeAttribute('style');
-  document.getElementById(TOOLCRIB_SCALE_STYLE_ID)?.remove();
-  document.getElementById(TOOLCRIB_RESPONSIVE_STYLE_ID)?.remove();
 });
 
 type Rec = Record<string, unknown>;

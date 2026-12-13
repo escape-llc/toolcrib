@@ -38,10 +38,9 @@
  *    Variable at all), and a guarded/isomorphic reference like
  *    `typeof document === 'undefined' ? undefined : document` is
  *    correctly *still* flagged, since it's a real reference to the actual
- *    global, just conditionally used. That specific shape exists live in
- *    Toolcrib's own `src/theme/injectGlobalStyle.ts` today (no directive,
- *    by design — it degrades safely on the server) — the fix for a
- *    confirmed-safe case like that is a scoped `eslint-disable-next-line`
+ *    global, just conditionally used. A helper of that shape can be safe
+ *    without the directive (it degrades safely on the server) — the fix for
+ *    a confirmed-safe case like that is a scoped `eslint-disable-next-line`
  *    with a comment explaining why, this repo's own already-established
  *    escape hatch (see `AGENTS.md`'s Linting section), not a rule-level
  *    carve-out that would blind the rule to a real unguarded reference

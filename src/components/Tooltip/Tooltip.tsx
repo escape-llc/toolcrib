@@ -4,17 +4,16 @@
 // implementation (same export, props, events and forwardRef). Portal container,
 // stacked z-index, CSP nonce, enter/exit keyframes and the arrow come from the
 // shared overlay layer (../Overlay/baseui/overlayLayer).
-import React, { useEffect, useId, useState, type HTMLAttributes, type ReactNode, type ReactElement } from 'react';
+import React, { useId, useState,type HTMLAttributes, type ReactNode, type ReactElement } from 'react';
 import { type StyleFree } from '../../theme/safeProps';
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
 import { aiBus } from '../../eventBus/eventBus';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
-import { useNonce } from '../../theme/nonceContext';
-import { useTargetDocument } from '../../theme/targetDocumentContext';
-import { injectGlobalStyle } from '../../theme/injectGlobalStyle';
+import { ComponentSheet } from '../../theme/styleWriter';
 import { mergeDescribedBy } from '../shared/mergeDescribedBy';
+import { ResetPositionDomains } from '../shared/ResetPositionDomains';
 import { TooltipThemeSlice, type TooltipSliceState } from './TooltipSlice';
-import { ANCHORED_POP, OVERLAY_ARROW_CLASS, OverlayCSP, useAnchoredBoundary, useOverlayAnimations, useOverlayArrowStyles, useOverlayLayer } from '../Overlay/baseui/overlayLayer';
+import { ANCHORED_POP, OVERLAY_ARROW_CLASS, OverlayAnimationSheet, OverlayArrowSheet, OverlayCSP, useAnchoredBoundary, useOverlayLayer } from '../Overlay/baseui/overlayLayer';
 
 // #739: inside a <TooltipGroup>, a tooltip that opens (or closes) while the
 // group is warm carries [data-instant], and skips its pop animation, so
@@ -110,15 +109,6 @@ export const Tooltip = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwa
   const { vars } = useSliceOverrides(TooltipThemeSlice, overrides);
   const { container, zIndex } = useOverlayLayer('TOOLTIP');
   const boundary = useAnchoredBoundary();
-  useOverlayArrowStyles();
-  useOverlayAnimations('toolcrib-tooltip-animations-baseui', [
-    { className: 'ai-tooltip-content', ...ANCHORED_POP, timing: 'var(--ai-duration-fast, 120ms) var(--ai-easing, ease)' },
-  ]);
-  const nonce = useNonce();
-  const targetDocument = useTargetDocument();
-  useEffect(() => {
-    injectGlobalStyle('toolcrib-tooltip-instant', INSTANT_CSS, targetDocument, nonce);
-  }, [targetDocument, nonce]);
   const [isOpen, setIsOpen] = useState(false);
   const popupId = useId();
 
@@ -145,6 +135,12 @@ export const Tooltip = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwa
 
   return (
     <OverlayCSP>
+      <OverlayArrowSheet />
+      <OverlayAnimationSheet
+        styleId="toolcrib-tooltip-animations-baseui"
+        parts={[{ className: 'ai-tooltip-content', ...ANCHORED_POP, timing: 'var(--ai-duration-fast, 120ms) var(--ai-easing, ease)' }]}
+      />
+      <ComponentSheet id="toolcrib-tooltip-instant" css={INSTANT_CSS} />
       {/* No Provider of its own: grouping is opt-in through an enclosing
           <TooltipGroup> (or <Toolbar>); outside one, each Tooltip keeps its
           own delay. delayDuration still sets the first open in a group.
@@ -156,6 +152,7 @@ export const Tooltip = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwa
             props' handlers with its own, and closes the tooltip on click
             (closeOnClick, on by default). */}
         <BaseTooltip.Trigger {...triggerProps} aria-describedby={describedBy} ref={ref as React.Ref<HTMLButtonElement>} render={trigger} delay={delayDuration} closeDelay={0} />
+        <ResetPositionDomains>
         <BaseTooltip.Portal container={container}>
           <BaseTooltip.Positioner {...boundary} side={side} align={align} sideOffset={5} style={{ zIndex }}>
             <BaseTooltip.Popup
@@ -176,7 +173,7 @@ export const Tooltip = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwa
                 userSelect: 'none',
                 pointerEvents: 'none',
                 // Not paint containment: it would clip the arrow (see
-                // useOverlayArrowStyles).
+                // OverlayArrowSheet).
                 contain: 'layout style',
                 ...vars,
               }}
@@ -189,6 +186,7 @@ export const Tooltip = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwa
             </BaseTooltip.Popup>
           </BaseTooltip.Positioner>
         </BaseTooltip.Portal>
+        </ResetPositionDomains>
       </BaseTooltip.Root>
     </OverlayCSP>
   );

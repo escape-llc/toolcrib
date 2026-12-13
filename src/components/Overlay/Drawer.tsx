@@ -14,10 +14,11 @@ import { useAIEvent } from '../../eventBus/useAIEvent';
 import { useOwnEmit } from '../../eventBus/useOwnEmit';
 import { AIErrorBoundary } from '../ErrorBoundary/AIErrorBoundary';
 import { useStableId } from '../shared/useStableId';
+import { ResetPositionDomains } from '../shared/ResetPositionDomains';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 import { VIEWPORT_EDGES, VIEWPORT_INSET } from '../../theme/viewport';
 import { useSurfaceOverlay } from '../../theme/SurfaceContext';
-import { OverlayCSP, triggerRenderProps, useOverlayAnimations, useOverlayLayer } from './baseui/overlayLayer';
+import { OverlayAnimationSheet, OverlayCSP, triggerRenderProps, useOverlayLayer } from './baseui/overlayLayer';
 
 const POSITIONS = ['top', 'right', 'bottom', 'left'] as const;
 const DRAWER_TIMING = 'var(--ai-drawer-duration, 250ms) var(--ai-drawer-easing, ease)';
@@ -89,7 +90,6 @@ export const Drawer: React.FC<DrawerProps> = ({
   const id = useStableId(propId, 'drawer');
   const strings = useLocaleStrings().drawer;
   const { container, zIndex } = useOverlayLayer('DRAWER', zIndexProp);
-  useOverlayAnimations('toolcrib-drawer-animations', DRAWER_ANIMATIONS);
   // Surface mode (from React context, so the portal follows): level 2, content one level deeper. The panel has no edge to drop.
   const surface = useSurfaceOverlay();
   const [internalIsOpen, setInternalIsOpen] = useState(false);
@@ -137,10 +137,12 @@ export const Drawer: React.FC<DrawerProps> = ({
 
   return (
     <OverlayCSP>
+      <OverlayAnimationSheet styleId="toolcrib-drawer-animations" parts={DRAWER_ANIMATIONS} />
       <BaseDialog.Root open={isOpen} onOpenChange={open => toggle(open)}>
         {/* render, not a wrapper div: trigger semantics and focus return land
             on the consumer's own element (see Modal). */}
         {trigger && <BaseDialog.Trigger {...triggerRenderProps(trigger)} />}
+        <ResetPositionDomains>
         <BaseDialog.Portal container={container}>
           <BaseDialog.Backdrop
             // Test point (AGENTS.md: a data-ai-testid over a guessed selector).
@@ -214,6 +216,7 @@ export const Drawer: React.FC<DrawerProps> = ({
             </div>
           </BaseDialog.Popup>
         </BaseDialog.Portal>
+        </ResetPositionDomains>
       </BaseDialog.Root>
     </OverlayCSP>
   );

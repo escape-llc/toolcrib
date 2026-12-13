@@ -11,7 +11,6 @@ import { type StyleFree, type DataAttributes, pickDataAttributes } from '../../t
 import { useResolvedSubtheme, useSliceOverrides } from '../../theme/useSliceOverrides';
 import { getSparseVariables } from '../../theme/slice';
 import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
-import { useInjectInteractionStyles } from '../../theme/interactionStyles';
 import { resolveSubtheme, type SubthemeName } from '../../theme/subtheme';
 import { ICON_WRAPPER_STYLE } from '../../theme/iconWrapperStyle';
 import { FONT_MONO_FALLBACK } from '../../theme/typography';
@@ -396,7 +395,6 @@ export const Button = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwar
   // concern for this slice to fold in.
   const buttonVars = getSparseVariables(ButtonThemeSlice, overrides ?? {});
   const separation = useSeparation();
-  useInjectInteractionStyles();
 
   const getSizeStyles = (): React.CSSProperties => ({
     padding: resolvePadding(paddingMode, size),
@@ -609,7 +607,6 @@ export const Input = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forward
   const { vars: inputVars } = useSliceOverrides(InputThemeSlice, overrides);
   const separation = useSeparation();
   const strings = useLocaleStrings().input;
-  useInjectInteractionStyles();
   const inputRef = useRef<HTMLInputElement>(null);
   // The clear button and the section click-to-focus need their own ref to
   // the same <input>; hand the consumer that element rather than merging refs.
@@ -959,7 +956,6 @@ export const Checkbox = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forw
   const registerField = formContext?.registerField;
   const checkboxVars = getSparseVariables(ToggleControlThemeSlice, overrides ?? {});
   const separation = useSeparation();
-  useInjectInteractionStyles();
   const uiGroupSquareCorners = useUIGroupSquareCorners();
   const cornerOverrides = resolveSquareCorners(squareCorners ?? uiGroupSquareCorners);
 
@@ -1081,7 +1077,6 @@ export const Switch = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwar
   const registerField = formContext?.registerField;
   const switchVars = getSparseVariables(ToggleControlThemeSlice, overrides ?? {});
   const separation = useSeparation();
-  useInjectInteractionStyles();
   const uiGroupSquareCorners = useUIGroupSquareCorners();
   const cornerOverrides = resolveSquareCorners(squareCorners ?? uiGroupSquareCorners);
 
@@ -1283,7 +1278,6 @@ export const Textarea = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forw
   const registerField = formContext?.registerField;
   const { vars: textareaVars } = useSliceOverrides(InputThemeSlice, overrides);
   const separation = useSeparation();
-  useInjectInteractionStyles();
 
   // Depends on registerField itself, not the whole formContext object —
   // see RadioGroup.tsx for why (Form recreates that object on every render,

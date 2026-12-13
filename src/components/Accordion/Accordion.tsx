@@ -1,6 +1,6 @@
 'use client';
 
-import React, { type ReactNode, useEffect, useRef } from 'react';
+import React, { type ReactNode, useRef } from 'react';
 import { Accordion as BaseAccordion } from '@base-ui/react/accordion';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
@@ -8,42 +8,25 @@ import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { useSurfaceContainer } from '../../theme/SurfaceContext';
 import { AccordionThemeSlice, type AccordionSliceState } from './AccordionSlice';
 import { useStableId } from '../shared/useStableId';
-import { injectGlobalStyle } from '../../theme/injectGlobalStyle';
-import { useTargetDocument } from '../../theme/targetDocumentContext';
-import { useNonce } from '../../theme/nonceContext';
+import { ComponentSheet } from '../../theme/styleWriter';
 
 const ACCORDION_STYLE_ID = 'toolcrib-accordion-styles';
 
-// Same rationale as Toast's injectToastAnimations(): the expand/collapse
-// animation needs to play a *different* keyframe depending on the panel's
-// state (Base UI: `[data-open]` while open, `[data-ending-style]` through
-// the close, #702), which an inline `style.animation` can't
-// express (its value doesn't change between renders just because a
-// data-attribute did, so the browser never restarts it) — only a real
-// stylesheet rule can react to the attribute change. This used to live
-// only in the demo app's own index.css, which worked for the demo but left
-// any other consumer with an Accordion whose content panel never actually
-// animated (no @keyframes anywhere) and no hover/chevron-rotation styling
-// either.
-function injectAccordionStyles(targetDocument?: Document, nonce?: string): void {
-  injectGlobalStyle(
-    ACCORDION_STYLE_ID,
-    `
-    @keyframes ai-accordion-slide-down {
-      from { height: 0; opacity: 0; transform: translateY(-0.25rem); }
-      to { height: var(--accordion-panel-height); opacity: 1; transform: translateY(0); }
-    }
+// The expand/collapse animation needs to play a *different* keyframe depending
+// on the panel's state (Base UI: `[data-open]` while open,
+// `[data-ending-style]` through the close, #702), which an inline
+// `style.animation` can't express (its value doesn't change between renders
+// just because a data-attribute did, so the browser never restarts it) — only
+// a real stylesheet rule can react to the attribute change. The open half is
+// in accordionFirstPaint.ts.
+const ACCORDION_CSS = `
     @keyframes ai-accordion-slide-up {
       from { height: var(--accordion-panel-height); opacity: 1; transform: translateY(0); }
       to { height: 0; opacity: 0; transform: translateY(-0.25rem); }
     }
     .ai-accordion-content {
-      overflow: hidden;
       /* Keyframe-driven: the theme-wide transition rule would give Base UI a second animation type to detect on this panel (it warns, and has to guess which one to wait on). */
       transition: none;
-    }
-    .ai-accordion-content[data-open] {
-      animation: var(--ai-accordion-animation, ai-accordion-slide-down 0.25s cubic-bezier(0.16, 1, 0.3, 1));
     }
     .ai-accordion-content[data-ending-style],
     .ai-accordion-content[data-closed] {
@@ -55,17 +38,8 @@ function injectAccordionStyles(targetDocument?: Document, nonce?: string): void 
     }
     .ai-accordion-chevron {
       transition: transform var(--ai-duration-normal, 0.22s) var(--ai-easing, cubic-bezier(0.16, 1, 0.3, 1));
-      display: inline-block;
     }
-    .ai-accordion-trigger[data-panel-open] .ai-accordion-chevron {
-      transform: rotate(180deg);
-      color: var(--ai-color-primary, #3b82f6);
-    }
-    `,
-    targetDocument,
-    nonce
-  );
-}
+`;
 
 /** Data shape for each item in a data-driven `<Accordion>`. */
 export interface AccordionItemData {
@@ -123,11 +97,6 @@ export const Accordion: React.FC<AccordionProps> = ({
     (overrides?.borderWidth !== undefined && overrides.borderWidth !== defaults.borderWidth) ||
     (overrides?.variant !== undefined && overrides.variant !== defaults.variant);
   const surface = useSurfaceContainer({ explicitBorder });
-  const targetDocument = useTargetDocument();
-  const nonce = useNonce();
-  useEffect(() => {
-    injectAccordionStyles(targetDocument, nonce);
-  }, [targetDocument, nonce]);
 
   // Tracks which item values are currently open so onValueChange can emit
   // one accordion:opened/closed per item that actually changed state —
@@ -137,6 +106,8 @@ export const Accordion: React.FC<AccordionProps> = ({
   const previousOpenRef = useRef<Set<string>>(new Set(defaultValue ? [defaultValue] : []));
 
   return (
+    <>
+    <ComponentSheet id={ACCORDION_STYLE_ID} css={ACCORDION_CSS} />
     <BaseAccordion.Root
       {...pickDataAttributes(rest)}
       multiple={type === 'multiple'}
@@ -247,5 +218,6 @@ export const Accordion: React.FC<AccordionProps> = ({
         </BaseAccordion.Item>
       )))}
     </BaseAccordion.Root>
+    </>
   );
 };

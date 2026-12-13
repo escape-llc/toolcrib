@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render } from '@testing-library/react';
+import { rootVar } from './testUtils/documentStyles';
 
 // #1033: importing the barrel's theme modules must not populate the global
 // slice registry (a module-scope side effect no bundler can drop); every
@@ -38,13 +39,12 @@ describe('theme slice registration is lazy and idempotent (#1033)', () => {
     const { ThemeProvider } = await import('../theme/themeContext');
     document.documentElement.removeAttribute('style');
     render(<ThemeProvider><div /></ThemeProvider>);
-    const style = document.documentElement.style;
     // Every variable the server computed is applied identically by the provider.
     const decls = server.rootVariablesCSS.match(/(--ai-[\w-]+):\s*([^;]+);/g) ?? [];
     expect(decls.length).toBeGreaterThan(50);
     for (const d of decls) {
       const [, name, value] = d.match(/(--ai-[\w-]+):\s*([^;]+);/)!;
-      if (style.getPropertyValue(name)) expect(style.getPropertyValue(name).trim()).toBe(value.trim());
+      expect(rootVar(name), name).toBe(value.trim());
     }
   });
 

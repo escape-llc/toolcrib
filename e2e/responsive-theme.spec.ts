@@ -7,11 +7,10 @@ import { test, expect } from '@playwright/test';
 // real viewport, so a jsdom test could only assert the generated CSS
 // *string* (already covered by src/__tests__/responsive.test.ts), never
 // that the browser's cascade actually applies it. That distinction matters
-// concretely here: ThemeProvider's own CSS-variable injection sets an
-// INLINE style on :root, and an inline style always beats any stylesheet
-// rule regardless of @media/specificity, so the one way this feature can
-// silently do nothing is if a responsive-controlled variable is *also*
-// left set inline. The inline-value assertions below exist specifically to
+// concretely here: ThemeProvider writes every other variable into its root
+// variables sheet, so the way this feature can silently do nothing is if a
+// responsive-controlled variable is *also* declared there, or set inline on
+// <html>. The root-sheet and inline assertions below exist specifically to
 // catch that failure mode, not just to double-check the visible number.
 
 // --ai-margin-md is a calc() over the scale variables (#1206), so the value is
@@ -41,6 +40,8 @@ async function readMarginMd(page: import('@playwright/test').Page) {
     return {
       rem: px / parseFloat(getComputedStyle(document.documentElement).fontSize),
       inline: document.documentElement.style.getPropertyValue('--ai-margin-md').trim(),
+      // The provider's root sheet, which holds every variable no tier controls.
+      root: document.getElementById('toolcrib-root-variables')!.textContent!,
     };
   });
 }
@@ -51,7 +52,10 @@ test('a responsive marginMode config resolves to its base tier below the configu
 
   const result = await readMarginMd(page);
   expect(result.rem).toBeCloseTo(SM_MARGIN_REM, 3);
-  expect(result.inline).toBe(''); // the load-bearing assertion -- see header comment
+  // The load-bearing assertions -- see header comment.
+  expect(result.inline).toBe('');
+  expect(result.root).toContain('--ai-');
+  expect(result.root).not.toContain('--ai-margin-md:');
 });
 
 test('the same config resolves to its overridden tier above the configured breakpoint, and back again on resize -- live re-matching, not a value baked in once at load', async ({ page }) => {

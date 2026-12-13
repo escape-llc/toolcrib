@@ -1,61 +1,52 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useLayoutEffect, useMemo, type ReactNode } from 'react';
 import { type HSVColor } from './hsv';
 import {
   type HarmonyMode,
   type ThemeParameters,
   type GeneratedPalette,
   generateHarmonyPalette,
-  paletteToCSSVariables,
 } from './harmonies';
 import { type PaddingMode } from './padding';
 import { type MarginMode } from './margin';
 import { type CornerRadiusMode } from './radius';
 import { type ShadowMode } from './shadow';
-import { globalThemeSliceRegistry } from './slice';
 import { type ToolcribSliceStateMap, type ToolcribSliceStates } from './sliceStateMap';
 import { aiBus } from '../eventBus/eventBus';
-import { injectGlobalStyle, upsertGlobalStyle, removeGlobalStyle } from './injectGlobalStyle';
-import {
-  type ResponsiveThemeInput,
-  isResponsiveConfig,
-  resolveBaseMode,
-  getResponsiveVariableKeys,
-  generateResponsiveCSS,
-} from './responsive';
-import { injectSharedAnimationKeyframes } from './animationKeyframes';
-import { injectLivingColorStyles } from './livingColorStyles';
+import { generateResponsiveCSS } from './responsive';
+import { TOOLCRIB_SHARED_KEYFRAMES_STYLE_ID, TOOLCRIB_SHARED_KEYFRAMES_CSS } from './animationKeyframes';
+import { TOOLCRIB_LIVING_COLOR_STYLE_ID, TOOLCRIB_LIVING_COLOR_CSS } from './livingColorStyles';
+import { TOOLCRIB_INTERACTION_STYLE_ID, TOOLCRIB_INTERACTION_CSS } from './interactionStyles';
+import { TOOLCRIB_FIRST_PAINT_STYLE_ID, TOOLCRIB_FIRST_PAINT_CSS } from './firstPaintStyles';
+import { ProviderSheets, type ProviderSheet } from './styleWriter';
 import { TargetDocumentContext } from './targetDocumentContext';
 import { NonceContext } from './nonceContext';
 import { ThemeSliceContextContext } from './SliceContextContext';
-// defaultParameters/PARAMETER_DRIVEN_SLICE_IDS/the three TOOLCRIB_*_CSS
-// constants below are shared with computeServerThemeCSS (./serverThemeCSS)
-// so the two can never drift out of sync -- see that module's own header
-// comment for why computeServerThemeCSS had to move out of this ('use
-// client') file instead of just living here alongside ThemeProvider. The
-// ensureThemeSlicesRegistered() (./registerThemeSlices, which
-// ./serverThemeCSS also calls independently) replaces this file's own former
-// `globalThemeSliceRegistry.register(...)` calls.
+// The sheet text and the variable computation below are shared with
+// computeServerThemeCSS (./serverThemeCSS) so the two can never drift out of
+// sync -- see that module's own comment for why computeServerThemeCSS cannot
+// live in this ('use client') file.
 import {
   defaultParameters,
-  PARAMETER_DRIVEN_SLICE_IDS,
   TOOLCRIB_TYPOGRAPHY_BASE_CSS,
   TOOLCRIB_LINK_CSS,
   TOOLCRIB_THEME_TRANSITIONS_CSS,
   TOOLCRIB_SCROLLBAR_CSS,
   TOOLCRIB_EDGE_CSS,
 } from './serverThemeCSS';
-import { ThemeSeparationProvider } from './SurfaceContext';
-import { ensureThemeSlicesRegistered } from './registerThemeSlices';
-import { StepFactorsContext } from './stepFactorsContext';
-import { scaleVariables, scaleInitialValuesCSS, extentCSS, toStepFactors, type StepFactors, type Size3 } from './scale';
-import { resolveSurfaceContrast, resolveSeparation, type Separation } from './defaultParameters';
 import {
-  TOOLCRIB_CONTRAST_DOMAINS_STYLE_ID,
-  buildContrastDomainsCSS,
-  contrastRootVariables,
-} from './contrastDomains';
+  resolveThemeParameters,
+  initialSliceStatesFor,
+  responsiveInputFor,
+  themeVariables,
+  rootVariablesCSS,
+} from './themeVariables';
+import { ThemeSeparationProvider } from './SurfaceContext';
+import { StepFactorsContext } from './stepFactorsContext';
+import { scaleInitialValuesCSS, extentCSS, toStepFactors, type StepFactors, type Size3 } from './scale';
+import { resolveSurfaceContrast, resolveSeparation, type Separation } from './defaultParameters';
+import { TOOLCRIB_CONTRAST_DOMAINS_STYLE_ID, buildContrastDomainsCSS } from './contrastDomains';
 
 // useLayoutEffect where a DOM exists, useEffect under server rendering
 // (where neither runs, but useLayoutEffect warns) -- for the csp-nonce meta
@@ -109,16 +100,12 @@ export interface ThemeContextType {
 }
 
 /**
- * Element ids `ThemeProvider` gives the two `<style>` tags it owns —
- * exported so `computeServerThemeCSS`'s SSR output can be rendered under
- * the exact same ids: `injectGlobalStyle`/`upsertGlobalStyle` dedup by
- * `getElementById(id)`, so a server-rendered `<style>` tag using these ids
- * verbatim is recognized as already-present on hydration (no duplicate
- * tag, and — for the responsive one — later live updates via
- * `upsertGlobalStyle` correctly update that same tag instead of a stale
- * copy). A consumer-chosen id would silently defeat this.
+ * Element ids of the `<style>` elements `ThemeProvider` renders (or writes
+ * into its `targetDocument`), in the order of the constants below.
  * @barrelExport
  */
+export const TOOLCRIB_ROOT_STYLE_ID = 'toolcrib-root-variables';
+/** @barrelExport */
 export const TOOLCRIB_TYPOGRAPHY_BASE_STYLE_ID = 'toolcrib-typography-base';
 /** @barrelExport */
 export const TOOLCRIB_RESPONSIVE_STYLE_ID = 'toolcrib-responsive-theme';
@@ -163,31 +150,21 @@ export interface ThemeProviderProps {
    */
   initialSliceStates?: Partial<ToolcribSliceStateMap>;
   /**
-   * The `Document` whose `<html>` element gets this provider's CSS custom
-   * properties. Defaults to the global `document` — correct for the
-   * overwhelmingly common case of one `ThemeProvider` at the root of an
-   * app. Pass a different `Document` explicitly (e.g. an `<iframe>`'s own
-   * `contentDocument`) when portaling a second, independent
-   * `ThemeProvider` instance into a different document's DOM — using the
-   * default here would inject that instance's variables onto the
-   * *outer* page's `<html>` instead of the iframe's own `:root`, silently
-   * fighting with (and corrupting) whichever `ThemeProvider` owns the
-   * outer page, since `document` always resolves to it regardless of
-   * where the component instance actually renders.
+   * The `Document` this provider's sheets are written into. Without it the
+   * provider renders them as `<style>` elements before its children, so they
+   * are part of server HTML. Pass a `Document` (e.g. an `<iframe>`'s own
+   * `contentDocument`) when portaling a second, independent `ThemeProvider`
+   * into another document: its sheets are then written into that document's
+   * head and nothing is rendered in place.
    */
   targetDocument?: Document;
   /**
-   * A Content-Security-Policy nonce, set on every `<style>` tag this
-   * provider creates (the typography base rule, responsive `@media`
-   * blocks) so they aren't silently dropped under a strict, nonce-based
-   * `style-src` (no `'unsafe-inline'`). Only needed for that specific
-   * policy shape — everything else about toolcrib's styling (inline
-   * `style` props, the overwhelming majority of it) goes through React's
-   * own CSSOM-property-assignment path, which CSP's `style-src-attr`
-   * enforcement doesn't intercept regardless of this prop. See CORE.md's
-   * CSP note for the full picture. The value itself has to come from
-   * your own server-rendered nonce (CSP nonces must be unique per
-   * request) — this prop only threads it through, it doesn't generate one.
+   * A Content-Security-Policy nonce, set on every `<style>` element toolcrib
+   * creates under this provider, for a nonce-based `style-src` (no
+   * `'unsafe-inline'`). The value has to come from your own server-rendered
+   * nonce (unique per request) — this prop only threads it through. It does
+   * not cover `style` attributes in server HTML: an app that server-renders
+   * under such a policy also needs `style-src-attr 'unsafe-inline'`.
    */
   nonce?: string;
 }
@@ -199,175 +176,85 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
   targetDocument,
   nonce,
 }) => {
-  const [parameters, setParameters] = useState<ThemeContextType['parameters']>({
-    ...defaultParameters,
-    ...initialParameters,
-    stepFactors: toStepFactors(initialParameters?.stepFactors),
-    surfaceContrast: resolveSurfaceContrast(initialParameters?.surfaceContrast),
-    separation: resolveSeparation(initialParameters?.separation),
-  });
+  const [parameters, setParameters] = useState<ThemeContextType['parameters']>(() =>
+    resolveThemeParameters(initialParameters)
+  );
 
   // One state object for every registered slice except the four
-  // parameter-driven ones, seeded by looping the registry and merging each
-  // slice's own `defaultState` with `initialSliceStates`'s matching entry
-  // (if any) -- replaces what used to be 28 separate useState calls, each
-  // hand-importing its own `default<X>State` constant. The lazy initializer
-  // form (a function, not a plain object) means this loop only ever runs
-  // once, on mount, same cost as the 28 individual useState calls it
-  // replaces.
-  const [sliceStates, setSliceStatesInternal] = useState<ToolcribSliceStates>(() => {
-    // Registration is lazy (#1033); this is the first registry read.
-    ensureThemeSlicesRegistered();
-    const initial = {} as Record<string, unknown>;
-    for (const slice of globalThemeSliceRegistry.getAll()) {
-      if (PARAMETER_DRIVEN_SLICE_IDS.has(slice.id)) continue;
-      const override = (initialSliceStates as Record<string, unknown> | undefined)?.[slice.id];
-      initial[slice.id] = { ...slice.defaultState, ...(override as object | undefined) };
-    }
-    return initial as ToolcribSliceStates;
-  });
+  // parameter-driven ones. The lazy initializer form means the registry is
+  // only looped once, on mount.
+  const [sliceStates, setSliceStatesInternal] = useState<ToolcribSliceStates>(() =>
+    initialSliceStatesFor(initialSliceStates)
+  );
 
   const palette = useMemo(() => {
     return generateHarmonyPalette(parameters);
   }, [parameters]);
 
-  // A ResponsiveModeConfig's `base` tier resolved to a bare mode string --
-  // this is what feeds every consumer downstream that only ever expected
-  // a bare string (paletteToCSSVariables, computeAllVariables, and this
-  // memo's own inline-style application). It's also the correct SSR/
-  // first-paint value: `base` is unconditional, matching this codebase's
-  // established pattern (useStableId/Splitter) of a static deterministic
-  // default rather than anything measured.
-  const resolvedPaddingMode = resolveBaseMode(parameters.paddingMode);
-  const resolvedMarginMode = resolveBaseMode(parameters.marginMode || 'md');
-  const resolvedCornerRadiusMode = resolveBaseMode(parameters.cornerRadiusMode);
+  // Which of the three mode families are under responsive control right now
+  // (a live Theme Editor setter can flip one between static and responsive at
+  // any time, not just at mount).
+  const responsiveInput = useMemo(
+    () =>
+      responsiveInputFor({
+        paddingMode: parameters.paddingMode,
+        marginMode: parameters.marginMode,
+        cornerRadiusMode: parameters.cornerRadiusMode,
+      }),
+    [parameters.paddingMode, parameters.marginMode, parameters.cornerRadiusMode]
+  );
 
-  // Which of the three families are under responsive control right now,
-  // in the small flat shape generateResponsiveCSS/getResponsiveVariableKeys
-  // (responsive.ts) expect -- recomputed whenever any of the three
-  // parameters changes (a live Theme Editor setter can flip a mode
-  // between static and responsive at any time, not just at mount).
-  const responsiveInput = useMemo(() => {
-    const input: ResponsiveThemeInput = {};
-    if (isResponsiveConfig(parameters.paddingMode)) input.padding = parameters.paddingMode;
-    if (isResponsiveConfig(parameters.marginMode)) input.margin = parameters.marginMode;
-    if (isResponsiveConfig(parameters.cornerRadiusMode)) input.radius = parameters.cornerRadiusMode;
-    return input;
-  }, [parameters.paddingMode, parameters.marginMode, parameters.cornerRadiusMode]);
+  const cssVariables = useMemo(
+    () => themeVariables(parameters, sliceStates, palette),
+    [parameters, sliceStates, palette]
+  );
 
-  // The CSS variable names owned by whichever families are responsive --
-  // these must never also be set inline (see the injection effect below):
-  // an inline style always beats a stylesheet rule, @media or not,
-  // regardless of specificity, so a key left in both places would make
-  // its @media rules permanently dead code.
-  const responsiveVariableKeys = useMemo(() => getResponsiveVariableKeys(responsiveInput), [responsiveInput]);
-  const prevResponsiveKeysRef = useRef<Set<string>>(new Set());
-
-  const cssVariables = useMemo(() => {
-    const baseVars = paletteToCSSVariables(
-      palette,
-      resolvedPaddingMode,
-      resolvedCornerRadiusMode,
-      resolvedMarginMode,
-      parameters.isDarkMode,
-      parameters.surfaceContrast
-    );
-    const sliceVars = globalThemeSliceRegistry.computeAllVariables({
-      padding: resolvedPaddingMode,
-      margin: resolvedMarginMode,
-      radius: resolvedCornerRadiusMode,
-      shadow: parameters.shadowMode,
-      ...sliceStates,
-    }, { palette, isDarkMode: parameters.isDarkMode, separation: parameters.separation });
-    const domainVars = contrastRootVariables(palette, parameters.isDarkMode, parameters.surfaceContrast);
-    return { ...baseVars, ...domainVars, ...sliceVars, ...scaleVariables(parameters.scale, parameters.stepFactors) };
-  }, [palette, parameters, sliceStates, resolvedPaddingMode, resolvedMarginMode, resolvedCornerRadiusMode]);
-
-  // Inject CSS variables into root document element
+  // Notify Event Bus of theme change
   useEffect(() => {
-    const root = (targetDocument ?? document).documentElement;
-
-    // A key that just became responsive-controlled (a live setter flipped
-    // it from a bare mode to a ResponsiveModeConfig) may still carry a
-    // stale inline value from before the flip -- an inline value that
-    // predates going responsive still wins the cascade forever unless
-    // explicitly cleared, since nothing else ever removes it on its own.
-    for (const key of responsiveVariableKeys) {
-      if (!prevResponsiveKeysRef.current.has(key)) root.style.removeProperty(key);
-    }
-    prevResponsiveKeysRef.current = responsiveVariableKeys;
-
-    Object.entries(cssVariables).forEach(([key, value]) => {
-      if (responsiveVariableKeys.has(key)) return; // owned by the responsive <style> block instead, see below
-      root.style.setProperty(key, value);
-    });
-
-    // Notify Event Bus of theme change
     aiBus.emit('theme:changed', { parameters, palette, cssVariables });
-  }, [cssVariables, parameters, palette, targetDocument, responsiveVariableKeys]);
+  }, [cssVariables, parameters, palette, targetDocument]);
 
-  // The @media-guarded counterpart to the inline loop above -- generates
-  // real CSS text (base :root {} + one @media block per configured
-  // breakpoint) via responsive.ts and upserts it into a single <style>
-  // tag. upsertGlobalStyle, not injectGlobalStyle: a live setter
-  // (setPaddingMode etc.) can change this content at any point in the
-  // provider's lifetime, unlike every other injectGlobalStyle caller's
-  // genuinely static content.
-  useEffect(() => {
-    const doc = targetDocument ?? document;
-    if (Object.keys(responsiveInput).length === 0) {
-      removeGlobalStyle(TOOLCRIB_RESPONSIVE_STYLE_ID, doc);
-      return;
-    }
-    upsertGlobalStyle(TOOLCRIB_RESPONSIVE_STYLE_ID, generateResponsiveCSS(responsiveInput), doc, nonce);
-  }, [responsiveInput, targetDocument, nonce]);
-
-  // The [data-ai-domain] rules (#1262), rebuilt whenever the palette or mode
-  // changes, so upsertGlobalStyle, like the responsive sheet above.
-  useEffect(() => {
-    const doc = targetDocument ?? document;
-    upsertGlobalStyle(
-      TOOLCRIB_CONTRAST_DOMAINS_STYLE_ID,
-      buildContrastDomainsCSS(palette, parameters.isDarkMode, parameters.surfaceContrast),
-      doc,
-      nonce
-    );
-  }, [palette, parameters.isDarkMode, parameters.surfaceContrast, targetDocument, nonce]);
-
-  // `--ai-font-sans`/`--ai-font-size-base`/`--ai-color-text` above are
-  // written as CSS custom properties on :root, but a custom property alone
-  // does nothing — nothing actually *uses* `var(--ai-font-sans)`/
-  // `var(--ai-font-size-base)` as a real `font-family`/`font-size` unless
-  // some rule references it. That rule used to live only in the demo app's
-  // own index.css; a real consumer got the variables updating correctly
-  // (visible via devtools) with zero visual effect anywhere, including on
-  // this toolkit's own `rem`-based sizing throughout every component,
-  // which can only ever scale via :root's actual resolved font-size
-  // (that's inherent to what `rem` means — no scoped rule can substitute
-  // for it). One rule, injected once per target document (typically once
-  // total — the common case is a single ThemeProvider).
+  // The provider's sheets, in cascade order. They are rendered (or, for a
+  // `targetDocument`, written) by styleWriter, so they are in server HTML.
   //
-  // `color` on :root is the same story for a different reason: unlike
-  // font-family/font-size, `color` genuinely *is* an inherited CSS
-  // property, so setting it here does make it ambient for every plain
-  // element in a consumer's own app, not just toolcrib's own components
-  // (which already resolve their own text color explicitly, same as
-  // every other themed value). Without this, a consumer's own hand-written
-  // `<div>` never picked up the theme's text color at all unless they
-  // separately set it themselves — asymmetric with font-family, which
-  // already worked this way, for no principled reason.
-  //
-  // `line-height` closes the same gap again: `--ai-line-height`
-  // (typography.tsx's `baseLineHeight`, exposed in the Theme Editor as
-  // "Line Height (Text Density)") is a real, inherited CSS property with
-  // its own theme control, but before this only `Card.Content` ever read
-  // `var(--ai-line-height)` explicitly — every other component's text, and
-  // any plain consumer markup, silently ignored it, so moving that slider
-  // had zero visible effect anywhere else despite reading as a global
-  // control. Ambient injection here is what actually makes it one.
-  useEffect(() => {
-    injectGlobalStyle(TOOLCRIB_TYPOGRAPHY_BASE_STYLE_ID, TOOLCRIB_TYPOGRAPHY_BASE_CSS, targetDocument, nonce);
-  }, [targetDocument, nonce]);
+  // The typography sheet is what gives the font and colour variables a visible
+  // effect: a custom property alone does nothing until a rule uses it. It sets
+  // `font-family`, `font-size`, `line-height` and `color` on `:root`, so they
+  // are ambient for a consumer's own plain markup too, and `rem` follows the
+  // theme's base size.
+  const sheets = useMemo<ProviderSheet[]>(
+    () => [
+      // `:where(:root)`, so a consumer's own unlayered `:root` rule wins.
+      { id: TOOLCRIB_ROOT_STYLE_ID, css: rootVariablesCSS(cssVariables, responsiveInput) },
+      // Real @media blocks per configured breakpoint; no sheet when nothing is responsive.
+      {
+        id: TOOLCRIB_RESPONSIVE_STYLE_ID,
+        css: Object.keys(responsiveInput).length === 0 ? null : generateResponsiveCSS(responsiveInput),
+      },
+      // The [data-ai-domain] rules (#1262).
+      {
+        id: TOOLCRIB_CONTRAST_DOMAINS_STYLE_ID,
+        css: buildContrastDomainsCSS(palette, parameters.isDarkMode, parameters.surfaceContrast),
+      },
+      { id: TOOLCRIB_TYPOGRAPHY_BASE_STYLE_ID, css: TOOLCRIB_TYPOGRAPHY_BASE_CSS },
+      // Ambient: every plain `<a>`, not just `<Link>` (see TOOLCRIB_LINK_CSS).
+      { id: TOOLCRIB_LINK_STYLE_ID, css: TOOLCRIB_LINK_CSS },
+      { id: TOOLCRIB_THEME_TRANSITIONS_STYLE_ID, css: TOOLCRIB_THEME_TRANSITIONS_CSS },
+      // Surface mode's dropped-edge rule: a constant, whatever the separation is.
+      { id: TOOLCRIB_EDGE_STYLE_ID, css: TOOLCRIB_EDGE_CSS },
+      { id: TOOLCRIB_SCROLLBAR_STYLE_ID, css: TOOLCRIB_SCROLLBAR_CSS },
+      // The `@property` initial values for the scale variables (scale.ts).
+      { id: TOOLCRIB_SCALE_STYLE_ID, css: scaleInitialValuesCSS() },
+      // Always on, never inline, so the browser's media queries pick the tier.
+      { id: TOOLCRIB_EXTENT_STYLE_ID, css: extentCSS() },
+      { id: TOOLCRIB_SHARED_KEYFRAMES_STYLE_ID, css: TOOLCRIB_SHARED_KEYFRAMES_CSS },
+      // Opt-in only (.ai-living-accent/.ai-living-glow).
+      { id: TOOLCRIB_LIVING_COLOR_STYLE_ID, css: TOOLCRIB_LIVING_COLOR_CSS },
+      { id: TOOLCRIB_INTERACTION_STYLE_ID, css: TOOLCRIB_INTERACTION_CSS },
+      { id: TOOLCRIB_FIRST_PAINT_STYLE_ID, css: TOOLCRIB_FIRST_PAINT_CSS },
+    ],
+    [cssVariables, responsiveInput, palette, parameters.isDarkMode, parameters.surfaceContrast]
+  );
 
   // Issue #625: react-aria-components (DatePicker/Calendar/TimeField/
   // Breadcrumb) injects its own <style id="react-aria-pressable-style">, and
@@ -388,68 +275,6 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     meta.setAttribute('content', nonce);
     doc.head.appendChild(meta);
     return () => meta.remove();
-  }, [targetDocument, nonce]);
-
-  // See TOOLCRIB_LINK_CSS's own doc comment for why this is ambient (every
-  // plain `<a>`, not just `<Link>`) and why per-instance overrides go
-  // through a CSS custom property rather than an inline `color`.
-  useEffect(() => {
-    injectGlobalStyle(TOOLCRIB_LINK_STYLE_ID, TOOLCRIB_LINK_CSS, targetDocument, nonce);
-  }, [targetDocument, nonce]);
-
-  // See TOOLCRIB_THEME_TRANSITIONS_CSS's own doc comment for why this is
-  // safe to apply ambiently (zero-specificity selector, inline styles
-  // always win) and why it only covers color-bearing properties.
-  useEffect(() => {
-    injectGlobalStyle(TOOLCRIB_THEME_TRANSITIONS_STYLE_ID, TOOLCRIB_THEME_TRANSITIONS_CSS, targetDocument, nonce);
-  }, [targetDocument, nonce]);
-
-  // Surface mode's dropped-edge rule (see TOOLCRIB_EDGE_CSS): a constant, whatever the separation is.
-  useEffect(() => {
-    injectGlobalStyle(TOOLCRIB_EDGE_STYLE_ID, TOOLCRIB_EDGE_CSS, targetDocument, nonce);
-  }, [targetDocument, nonce]);
-
-  // See TOOLCRIB_SCROLLBAR_CSS's own doc comment for why this is safe to
-  // apply ambiently at :root (scrollbar-color/-width are inherited, no
-  // inline-style collision risk the way the transitions rule above has to
-  // guard against) and why ::-webkit-scrollbar pseudo-elements are
-  // deliberately out of scope for this first pass.
-  useEffect(() => {
-    injectGlobalStyle(TOOLCRIB_SCROLLBAR_STYLE_ID, TOOLCRIB_SCROLLBAR_CSS, targetDocument, nonce);
-  }, [targetDocument, nonce]);
-
-  // The `@property` initial values for the scale variables (scale.ts): the
-  // single fallback, so a component reading one before the :root write has
-  // landed still resolves to the default scale.
-  useIsomorphicLayoutEffect(() => {
-    injectGlobalStyle(TOOLCRIB_SCALE_STYLE_ID, scaleInitialValuesCSS(), targetDocument, nonce);
-  }, [targetDocument, nonce]);
-
-  // The extent tiers (scale.ts's extentCSS): always on, never inline, so the
-  // browser's media queries pick the tier.
-  useIsomorphicLayoutEffect(() => {
-    injectGlobalStyle(TOOLCRIB_EXTENT_STYLE_ID, extentCSS(), targetDocument, nonce);
-  }, [targetDocument, nonce]);
-
-  // The sole injection point for the shared entrance/exit @keyframes
-  // (Modal/Drawer/Popup/AlertDialog/TabStrip.Panel/Accordion) — see
-  // animationKeyframes.ts's own doc comment for why this used to also run
-  // eagerly at module-load time, and why that was removed (it silently
-  // defeated `nonce` for the default, un-portaled document by winning
-  // injectGlobalStyle's create-once-per-id dedup before this effect could
-  // ever run). This one call now correctly covers both the common case
-  // (the default `document`) and a `targetDocument` pointing somewhere
-  // else entirely (e.g. an <iframe>'s own document via
-  // ReactDOM.createPortal).
-  useEffect(() => {
-    injectSharedAnimationKeyframes(targetDocument, nonce);
-  }, [targetDocument, nonce]);
-
-  // Opt-in-only decorative loop (.ai-living-accent/.ai-living-glow) — see
-  // livingColorStyles.ts's own doc comment for why this isn't ambiently
-  // applied to every element the way TOOLCRIB_THEME_TRANSITIONS_CSS is.
-  useEffect(() => {
-    injectLivingColorStyles(targetDocument, nonce);
   }, [targetDocument, nonce]);
 
   const setBaseColor = (baseColor: HSVColor) => setParameters(p => ({ ...p, baseColor }));
@@ -523,6 +348,8 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
         <NonceContext.Provider value={nonce}>
           <ThemeSliceContextContext.Provider value={sliceContextValue}>
             <StepFactorsContext.Provider value={parameters.stepFactors}>
+              {/* Before the children, so they are styled from the first paint. */}
+              <ProviderSheets sheets={sheets} targetDocument={targetDocument} nonce={nonce} />
               <ThemeSeparationProvider separation={parameters.separation}>{children}</ThemeSeparationProvider>
             </StepFactorsContext.Provider>
           </ThemeSliceContextContext.Provider>

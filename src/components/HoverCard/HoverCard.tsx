@@ -11,9 +11,10 @@ import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { useSurfaceOverlay } from '../../theme/SurfaceContext';
 import { AIErrorBoundary } from '../ErrorBoundary/AIErrorBoundary';
+import { ResetPositionDomains } from '../shared/ResetPositionDomains';
 import { HoverCardThemeSlice, defaultHoverCardState, type HoverCardSliceState } from './HoverCardSlice';
 import { resolveSize, fieldStep, SIZE3_STEPS } from '../../theme/scale';
-import { ANCHORED_POP, OVERLAY_ARROW_CLASS, OverlayCSP, useAnchoredBoundary, useOverlayAnimations, useOverlayArrowStyles, useOverlayLayer } from '../Overlay/baseui/overlayLayer';
+import { ANCHORED_POP, OVERLAY_ARROW_CLASS, OverlayAnimationSheet, OverlayArrowSheet, OverlayCSP, useAnchoredBoundary, useOverlayLayer } from '../Overlay/baseui/overlayLayer';
 
 const BORDER = 'var(--ai-hovercard-border)';
 // The border-mode width the slice default resolves to: the dropped edge's inline fallback.
@@ -78,13 +79,13 @@ export const HoverCard: React.FC<HoverCardProps> = ({
   const border = surface.dropEdge ? `var(--ai-edge-width, ${EDGE_WIDTH}) solid var(--ai-color-border, #e5e7eb)` : BORDER;
   const { container, zIndex } = useOverlayLayer('TOOLTIP');
   const boundary = useAnchoredBoundary();
-  useOverlayArrowStyles();
-  useOverlayAnimations('toolcrib-hovercard-animations-baseui', [{ className: 'ai-hovercard-content', ...ANCHORED_POP }]);
-
   return (
     <OverlayCSP>
+      <OverlayArrowSheet />
+      <OverlayAnimationSheet styleId="toolcrib-hovercard-animations-baseui" parts={[{ className: 'ai-hovercard-content', ...ANCHORED_POP }]} />
       <PreviewCard.Root onOpenChange={open => aiBus.emit(open ? 'hovercard:shown' : 'hovercard:hidden', { id })}>
         <PreviewCard.Trigger render={children} delay={openDelay} closeDelay={closeDelay} />
+        <ResetPositionDomains>
         <PreviewCard.Portal container={container}>
           <PreviewCard.Positioner {...boundary} side={side} align={align} sideOffset={8} style={{ zIndex }}>
             <PreviewCard.Popup
@@ -101,7 +102,7 @@ export const HoverCard: React.FC<HoverCardProps> = ({
                 maxWidth: '20rem',
                 outline: 'none',
                 // Not paint containment: it would clip the arrow (see
-                // useOverlayArrowStyles).
+                // OverlayArrowSheet).
                 contain: 'layout style',
                 ...vars,
               }}
@@ -114,6 +115,7 @@ export const HoverCard: React.FC<HoverCardProps> = ({
             </PreviewCard.Popup>
           </PreviewCard.Positioner>
         </PreviewCard.Portal>
+        </ResetPositionDomains>
       </PreviewCard.Root>
     </OverlayCSP>
   );

@@ -4,6 +4,7 @@ import { Splitter } from '../components/Splitter/Splitter';
 import { Card } from '../components/Card/Card';
 import { Content } from '../components/Layout/Content';
 import { aiBus } from '../eventBus/eventBus';
+import { ThemeProvider } from '../theme/themeContext';
 import { axe } from './testUtils/axe';
 
 describe('Layout Domain & Event Bus Corner Coordination', () => {
@@ -110,12 +111,15 @@ describe('Content squareCorners override inside a Splitter domain', () => {
 
 describe('Content.Grow children do not shrink', () => {
   it('marks the scroll box and injects a flex-shrink: 0 rule for its direct children', () => {
+    // A first-paint rule, so the provider renders it (#1303).
     render(
-      <Content>
-        <Content.Grow data-testid="grow">
-          <div>row</div>
-        </Content.Grow>
-      </Content>
+      <ThemeProvider>
+        <Content>
+          <Content.Grow data-testid="grow">
+            <div>row</div>
+          </Content.Grow>
+        </Content>
+      </ThemeProvider>
     );
     expect(screen.getByTestId('grow').classList.contains('ai-content-grow')).toBe(true);
     const css = Array.from(document.querySelectorAll('style')).map((s) => s.textContent).join('\n');

@@ -21,8 +21,8 @@ const NONCE = 'demo-csp-nonce';
 // The `.nonce` IDL property, not `getAttribute('nonce')` -- the `nonce`
 // *content* attribute is deliberately unreadable via generic attribute
 // APIs in modern browsers (security measure against leaking it back out
-// via a CSS attribute selector), documented in injectGlobalStyle.ts's own
-// comment on why it sets `.nonce =` rather than `setAttribute('nonce', ...)`.
+// via a CSS attribute selector), which is also why styleWriter.tsx sets
+// `.nonce =` rather than `setAttribute('nonce', ...)`.
 // A test using getAttribute here would always read back empty/null even
 // when the implementation is completely correct -- confirmed the hard way,
 // see this file's own history.
@@ -83,8 +83,7 @@ test('every <style> tag present on initial load carries the configured nonce', a
     'toolcrib-typography-base',
     'toolcrib-interaction-styles',
     'toolcrib-responsive-theme', // present because demo/main.tsx's marginMode is responsive
-    'toolcrib-corner-squaring',
-    'toolcrib-group-styles',
+    'toolcrib-first-paint-styles', // Splitter's corner-squaring and UIGroup's rules, among others (#1303)
     'toolcrib-tooltip-animations-baseui',
     'toolcrib-overlay-arrow-baseui', // Tooltip's arrow (#700)
     'toolcrib-theme-transitions',
@@ -104,6 +103,12 @@ test('every <style> tag present on initial load carries the configured nonce', a
     const nonce = await nonceOf(page, id);
     expect(nonce, `#${id}'s nonce attribute`).toBe(NONCE);
   }
+
+  // The corner-squaring and group rules had elements of their own, checked
+  // above by id; they are now parts of the first-paint sheet.
+  const firstPaint = await page.locator('#toolcrib-first-paint-styles').textContent();
+  expect(firstPaint).toContain('[data-ai-layout-slot="first"]');
+  expect(firstPaint).toContain('.toolcrib-group[data-ai-orientation');
 
   await gotoTab(page, 'Forms & Zod Engine'); // a real multi-tab sidebar group
   const tabPanelNonce = await nonceOf(page, 'toolcrib-tabstrip-panel-styles');

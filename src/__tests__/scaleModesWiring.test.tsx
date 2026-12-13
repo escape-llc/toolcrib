@@ -13,6 +13,7 @@ import { render, renderHook, screen, fireEvent, within, act, waitFor } from '@te
 import { useEffect, type ReactNode } from 'react';
 import { ThemeProvider, useTheme, TOOLCRIB_RESPONSIVE_STYLE_ID, TOOLCRIB_SCALE_STYLE_ID, type ThemeContextType } from '../theme/themeContext';
 import { ThemeEditor } from '../components/ThemeEditor/ThemeEditor';
+import { rootVar } from './testUtils/documentStyles';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
 import { applyThemeSnapshot } from '../theme/themePersistence';
 import { getPaddingVariables } from '../theme/padding';
@@ -31,7 +32,6 @@ if (typeof window !== 'undefined' && !window.ResizeObserver) {
   (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = ResizeObserverMock;
 }
 
-const rootVar = (n: string) => document.documentElement.style.getPropertyValue(n);
 // words that only the removed vocabularies used; "normal"/"subtle"/"rounded" are left out
 // because ordinary descriptive text in a new label could contain them
 const LEGACY_WORDS = /compact|spacious|sharp|pill|glass/i;
@@ -44,8 +44,6 @@ function parseRootVars(css: string): Record<string, string> {
 
 afterEach(() => {
   document.documentElement.removeAttribute('style');
-  document.getElementById(TOOLCRIB_SCALE_STYLE_ID)?.remove();
-  document.getElementById(TOOLCRIB_RESPONSIVE_STYLE_ID)?.remove();
 });
 
 let captured: ThemeContextType | undefined;

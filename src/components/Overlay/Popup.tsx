@@ -15,6 +15,7 @@ import { useAIEvent } from '../../eventBus/useAIEvent';
 import { useOwnEmit } from '../../eventBus/useOwnEmit';
 import { AIErrorBoundary } from '../ErrorBoundary/AIErrorBoundary';
 import { useStableId } from '../shared/useStableId';
+import { ResetPositionDomains } from '../shared/ResetPositionDomains';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { useSurfaceOverlay } from '../../theme/SurfaceContext';
 import { isDevBuild, type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
@@ -26,7 +27,7 @@ import { resolveSize, fieldStep, SIZE3_STEPS } from '../../theme/scale';
 
 // The border-mode width the slice default resolves to: the dropped edge's inline fallback.
 const POPUP_EDGE_WIDTH = resolveSize('thickness', fieldStep(defaultPopupState.borderStyle, SIZE3_STEPS, 'md'), 0.5);
-import { ANCHORED_POP, OverlayCSP, triggerRenderProps, useAnchoredBoundary, useOverlayAnimations, useOverlayLayer } from './baseui/overlayLayer';
+import { ANCHORED_POP, OverlayAnimationSheet, OverlayCSP, triggerRenderProps, useAnchoredBoundary, useOverlayLayer } from './baseui/overlayLayer';
 
 // The popup renders as role="presentation" (a generic container, not a dialog),
 // so the trigger must not keep Base UI's own aria-haspopup="dialog". Base UI
@@ -126,7 +127,6 @@ const PopupRoot: React.FC<PopupProps> = ({
   const surface = useSurfaceOverlay(overrides?.borderStyle !== undefined && overrides.borderStyle !== PopupThemeSlice.defaultState.borderStyle);
   const { container, zIndex } = useOverlayLayer('DROPDOWN', zIndexProp);
   const boundary = useAnchoredBoundary();
-  useOverlayAnimations('toolcrib-popup-animations-baseui', [{ className: 'ai-popup-content', ...ANCHORED_POP }]);
   const [internalIsOpen, setInternalIsOpen] = useState(false);
   const isOpen = externalIsOpen !== undefined ? externalIsOpen : internalIsOpen;
 
@@ -157,8 +157,10 @@ const PopupRoot: React.FC<PopupProps> = ({
 
   return (
     <OverlayCSP>
+      <OverlayAnimationSheet styleId="toolcrib-popup-animations-baseui" parts={[{ className: 'ai-popup-content', ...ANCHORED_POP }]} />
       <BasePopover.Root open={isOpen} onOpenChange={open => handleOpenChange(open)}>
         {anchor ? renderedAnchor : renderedTrigger && <BasePopover.Trigger aria-haspopup={POPUP_HASPOPUP} {...triggerRenderProps(renderedTrigger as ReactElement)} />}
+        <ResetPositionDomains>
         <BasePopover.Portal container={container}>
           <BasePopover.Positioner {...boundary} side={side} align={align} sideOffset={squaring.sideOffset} anchor={anchor ? anchorRef : undefined} style={{ zIndex }}>
             {/* role="presentation": Popup is a generic non-modal container
@@ -188,6 +190,7 @@ const PopupRoot: React.FC<PopupProps> = ({
             </BasePopover.Popup>
           </BasePopover.Positioner>
         </BasePopover.Portal>
+        </ResetPositionDomains>
       </BasePopover.Root>
     </OverlayCSP>
   );

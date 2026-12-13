@@ -13,6 +13,8 @@ Situational, not needed for most changes — see the section named for each: `co
 
 ## The sequence
 
+**A work item is one issue, one conversation and one PR.** Do not break it across several of any of these. Work found along the way that belongs to the item is added to its issue's scope, not filed as a follow-up; ask the maintainer before filing anything that looks unrelated. Subagents working within the conversation do not split it. (#1303)
+
 1. **Open an issue** describing what's changing and why. Label it with whatever existing labels fit (`gh label list` for the current set) via `gh issue edit <N> --add-label "x,y"` — don't leave it unlabeled, and don't invent a new label without asking first.
 2. **Branch off an up-to-date `main`** (`git checkout main && git pull --ff-only` first — never branch off a stale local copy).
 3. **Make the change, verify it locally** before pushing — the relevant subset of: `npm test`, `npx tsc --noEmit`, `npm run lint`, `npm run check-manifest`/`check-docs`/`check-index`. Files that none of these validate (workflow YAML, docs) need their own check: see the Operational Log below.

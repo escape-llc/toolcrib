@@ -12,7 +12,8 @@
 import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import { render, renderHook, screen, fireEvent, within, act } from '@testing-library/react';
 import { useState, type ReactNode } from 'react';
-import { ThemeProvider, useTheme, TOOLCRIB_RESPONSIVE_STYLE_ID, TOOLCRIB_SCALE_STYLE_ID } from '../theme/themeContext';
+import { ThemeProvider, useTheme, TOOLCRIB_SCALE_STYLE_ID } from '../theme/themeContext';
+import { rootVar } from './testUtils/documentStyles';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
 import { SLICE_EDITOR_CONTROLS } from '../components/ThemeEditor/sliceEditorControls';
 import { ScrollArea } from '../components/ScrollArea/ScrollArea';
@@ -29,7 +30,6 @@ if (typeof window !== 'undefined' && !window.ResizeObserver) {
   (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = ResizeObserverMock;
 }
 
-const rootVar = (n: string) => document.documentElement.style.getPropertyValue(n);
 /** Words only the removed vocabularies used; none of them may label a ladder option. */
 const LEGACY_WORDS = /subtle|elevated|heavy|strong|bold|\blight\b|\bnormal\b|\bdark\b|compact|spacious|\bthin\b|\bthick\b|\blarge\b|\bsmall\b|\bmedium\b|rem\b/i;
 
@@ -41,8 +41,6 @@ function parseRootVars(css: string): Record<string, string> {
 
 afterEach(() => {
   document.documentElement.removeAttribute('style');
-  document.getElementById(TOOLCRIB_SCALE_STYLE_ID)?.remove();
-  document.getElementById(TOOLCRIB_RESPONSIVE_STYLE_ID)?.remove();
 });
 
 type Rec = Record<string, unknown>;

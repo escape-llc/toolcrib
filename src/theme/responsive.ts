@@ -66,10 +66,9 @@ function formatDeclarations(vars: Record<string, string>, indent: string): strin
  * whichever families are configured in `input` -- every mode variant of
  * a given family shares the exact same key set (only values differ), so
  * this only needs one representative call (`.base`) per configured
- * family, not one per tier. ThemeProvider uses this to know which keys
- * to exclude from its own inline root.style.setProperty loop entirely --
- * an inline value always beats a stylesheet rule regardless of @media,
- * so a key left in both places would make its @media rules dead code.
+ * family, not one per tier. The root-variables sheet leaves these keys
+ * out: both sheets use the same zero-specificity selector, so a key left
+ * in both would depend on sheet order.
  * @barrelExport
  */
 export function getResponsiveVariableKeys(input: ResponsiveThemeInput): Set<string> {
@@ -81,9 +80,9 @@ export function getResponsiveVariableKeys(input: ResponsiveThemeInput): Set<stri
 }
 
 /**
- * Renders `input` into real CSS text: one unconditional `:root {}` block
+ * Renders `input` into real CSS text: one unconditional `:where(:root) {}` block
  * for the `base` tier of every configured family, followed by one
- * `@media (min-width: ...) { :root {} }` block per breakpoint that has
+ * `@media (min-width: ...) { :where(:root) {} }` block per breakpoint that has
  * at least one family setting a value for it. A tier only emits the
  * specific variables a family actually configured for it -- not every
  * variable that family owns -- so an unset tier for one family correctly
@@ -101,7 +100,7 @@ export function generateResponsiveCSS(input: ResponsiveThemeInput): string {
     ...(input.radius ? getRadiusVariables(input.radius.base) : {}),
   };
   if (Object.keys(baseVars).length > 0) {
-    blocks.push(`:root {\n${formatDeclarations(baseVars, '  ')}\n}`);
+    blocks.push(`:where(:root) {\n${formatDeclarations(baseVars, '  ')}\n}`);
   }
 
   for (const bp of BREAKPOINT_ORDER) {
@@ -111,7 +110,7 @@ export function generateResponsiveCSS(input: ResponsiveThemeInput): string {
       ...(input.radius?.[bp] ? getRadiusVariables(input.radius[bp]) : {}),
     };
     if (Object.keys(tierVars).length > 0) {
-      blocks.push(`@media (min-width: ${BREAKPOINTS[bp]}px) {\n  :root {\n${formatDeclarations(tierVars, '    ')}\n  }\n}`);
+      blocks.push(`@media (min-width: ${BREAKPOINTS[bp]}px) {\n  :where(:root) {\n${formatDeclarations(tierVars, '    ')}\n  }\n}`);
     }
   }
 

@@ -15,6 +15,7 @@ import type { ZodType } from 'zod';
 import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox';
 import { Menu } from '@base-ui/react/menu';
 import { DROPDOWN_COLLISION, OverlayCSP, useAnchoredBoundary } from '../Overlay/baseui/overlayLayer';
+import { ResetPositionDomains } from '../shared/ResetPositionDomains';
 import { menuItemStyle, menuPopupStyle } from '../DropdownMenu/menuParts';
 import { Rows2, Rows3, Rows4, Download, Columns3, ChevronRight, ChevronDown } from 'lucide-react';
 import { UIGroup } from '../UIGroup/UIGroup';
@@ -28,7 +29,6 @@ import { useAdaptiveSize } from '../../observer/useAdaptiveSize';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { useThemeSliceContext } from '../../theme/SliceContextContext';
 import { useSurfaceContainer, useSurfaceOverlay, nextLevel, levelBackground } from '../../theme/SurfaceContext';
-import { useInjectInteractionStyles } from '../../theme/interactionStyles';
 import { resolveSubtheme, type SubthemeName, type SubthemeColors } from '../../theme/subtheme';
 import { useStableId } from '../shared/useStableId';
 import { usePagination } from '../shared/usePagination';
@@ -978,8 +978,6 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
   // read of the effective borderStyle to respect `overrides={{ borderStyle:
   // 'none' }}` instead of always drawing a border regardless.
   const effectiveBorderStyle = overrides?.borderStyle ?? DataTableThemeSlice.defaultState.borderStyle;
-  useInjectInteractionStyles();
-
   // Column show/hide (issue #340). `visibleColumns` is what every render
   // loop below (colgroup, header row, body cells) actually iterates over --
   // a hidden column occupies no grid position at all, not just a
@@ -2470,6 +2468,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                   <OverlayCSP>
                   <Menu.Root>
                     <Menu.Trigger render={<Button type="button" size="sm" variant="outline" aria-label={strings.columnsButtonLabel} title={strings.columnsButtonLabel} icon={<Columns3 size="1em" />} />} />
+                    <ResetPositionDomains>
                     <Menu.Portal container={targetDocument?.body}>
                       <Menu.Positioner {...boundary} align="end" sideOffset={4} collisionAvoidance={DROPDOWN_COLLISION} style={{ zIndex: Z_INDEX.DROPDOWN }}>
                       <Menu.Popup
@@ -2563,6 +2562,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                       </Menu.Popup>
                       </Menu.Positioner>
                     </Menu.Portal>
+                    </ResetPositionDomains>
                   </Menu.Root>
                   </OverlayCSP>
                 )}

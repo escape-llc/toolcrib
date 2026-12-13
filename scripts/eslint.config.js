@@ -2,6 +2,7 @@ import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 import { themeTokensPlugin } from './eslint-rules/theme-tokens.js';
+import { noRawStyleWrites } from './eslint-rules/local/no-raw-style-writes.js';
 
 // Lives here, not at root, for the same reason typescript@6.0.3 (this
 // directory's own package.json) does: typescript-eslint hard-fails at
@@ -125,6 +126,19 @@ export default tseslint.config(
     },
     rules: {
       'toolcrib-internal/no-missing-use-client': 'error',
+    },
+  },
+  {
+    // This repository's own rule, never vendored (see its header): toolkit
+    // source writes document CSS through theme/styleWriter.tsx only (#1303).
+    // Tests build documents however they need to.
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/__tests__/**', 'src/**/*.test.{ts,tsx}'],
+    plugins: {
+      'toolcrib-local': { rules: { 'no-raw-style-writes': noRawStyleWrites } },
+    },
+    rules: {
+      'toolcrib-local/no-raw-style-writes': 'error',
     },
   },
   {

@@ -7,6 +7,7 @@ import { Select } from '../components/Form/Select';
 import { Slider } from '../components/Form/Slider';
 import { aiBus } from '../eventBus/eventBus';
 import { axe } from './testUtils/axe';
+import { requireSheet } from './testUtils/documentStyles';
 
 if (typeof window !== 'undefined' && !window.ResizeObserver) {
   class ResizeObserverMock {
@@ -170,7 +171,7 @@ describe('Primitives Subsystem', () => {
     fireEvent.mouseEnter(screen.getByText('One'));
     fireEvent.mouseMove(screen.getByText('One'));
     expect(await waitFor(() => screen.getByRole('tooltip'))).toHaveTextContent('First');
-    expect(document.getElementById('toolcrib-tooltip-instant')?.textContent).toContain('[data-instant]');
+    expect(requireSheet(document, 'toolcrib-tooltip-instant').textContent).toContain('[data-instant]');
   });
 
   it('renders Select component with its options', () => {

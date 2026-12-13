@@ -11,7 +11,6 @@ import { useFieldInvalid } from '../Form/useFieldInvalid';
 import { useFieldDescribedBy } from '../Form/useFieldDescribedBy';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
-import { useInjectInteractionStyles } from '../../theme/interactionStyles';
 import { Popup } from '../Overlay/Popup';
 import { Z_INDEX } from '../../theme/zIndex';
 import { Calendar } from './Calendar';
@@ -182,7 +181,6 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   const registerField = formContext?.registerField;
   const isError = useFieldInvalid(fieldName, ariaInvalid);
   const describedBy = useFieldDescribedBy(ariaDescribedBy, isError, fieldName ? `${fieldName}-error` : undefined);
-  useInjectInteractionStyles();
 
   // Seeded like NumberField (#880): without it an untouched picker showed
   // its defaultValue but submitted nothing, and submit never marked it

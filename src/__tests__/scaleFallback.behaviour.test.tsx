@@ -22,6 +22,7 @@ import { Modal } from '../components/Overlay/Modal';
 import { Toolbar } from '../components/Toolbar/Toolbar';
 import { Form } from '../components/Form/FormContext';
 import { FormField, Input } from '../components/Form/FormComponents';
+import { rootVar } from './testUtils/documentStyles';
 
 const FALLBACKED = /var\(\s*--ai-(?:radius|padding|margin|shadow)-[A-Za-z0-9-]+\s*,/;
 const BARE = /var\(--ai-(?:radius|padding|margin|shadow)-[A-Za-z0-9-]+\)/;
@@ -47,19 +48,26 @@ const CASES: Array<{ name: string; tree: () => React.ReactElement; bare: string[
 
 afterEach(() => {
   document.documentElement.removeAttribute('style');
-  document.getElementById('toolcrib-scale')?.remove();
 });
+
+/** The markup without the style elements the provider renders in it (#1303): the law is about component reads. */
+const markupOnly = (html: string) => {
+  const template = document.createElement('template');
+  template.innerHTML = html;
+  template.content.querySelectorAll('style').forEach(style => style.remove());
+  return template.innerHTML;
+};
 
 describe('under a default ThemeProvider (client)', () => {
   it.each(CASES)('$name: bare var reads, no comma-fallback, and the provider supplies each read token', ({ tree, bare }) => {
     render(<ThemeProvider>{tree()}</ThemeProvider>);
-    const html = document.body.innerHTML;
+    const html = markupOnly(document.body.innerHTML);
     expect(html).not.toMatch(FALLBACKED);
     expect(html).toMatch(BARE);
     for (const token of bare) {
       expect(html, token).toContain(`var(${token})`);
       // the value those reads resolve to is the provider's, equal to the emit function's default
-      expect(document.documentElement.style.getPropertyValue(token), token).toBe(DEFAULTS[token]);
+      expect(rootVar(token), token).toBe(DEFAULTS[token]);
     }
   });
 });
@@ -68,7 +76,7 @@ const SSR_CASES = CASES.filter((c) => c.ssr !== false);
 
 describe('under a default ThemeProvider (renderToString SSR)', () => {
   it.each(SSR_CASES)('$name: bare var reads, no comma-fallback', ({ tree, bare }) => {
-    const html = renderToString(<ThemeProvider>{tree()}</ThemeProvider>);
+    const html = markupOnly(renderToString(<ThemeProvider>{tree()}</ThemeProvider>));
     expect(html).not.toMatch(FALLBACKED);
     for (const token of bare) expect(html, token).toContain(`var(${token})`);
   });

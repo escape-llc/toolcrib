@@ -11,7 +11,6 @@ import { useFieldInvalid } from '../Form/useFieldInvalid';
 import { useFieldDescribedBy } from '../Form/useFieldDescribedBy';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
-import { useInjectInteractionStyles } from '../../theme/interactionStyles';
 import { Popup } from '../Overlay/Popup';
 import { Z_INDEX } from '../../theme/zIndex';
 import { RangeCalendar, type CalendarDateRange } from './RangeCalendar';
@@ -160,7 +159,6 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
   const registerField = formContext?.registerField;
   const isError = useFieldInvalid(fieldName, ariaInvalid);
   const describedBy = useFieldDescribedBy(ariaDescribedBy, isError, fieldName ? `${fieldName}-error` : undefined);
-  useInjectInteractionStyles();
 
   // Seeded like NumberField (#880); see DatePicker.
   React.useEffect(() => {

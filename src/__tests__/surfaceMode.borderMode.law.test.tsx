@@ -9,6 +9,9 @@
  * Oracle: the frozen fixture `fixtures/borderModePre1289.json`, captured from `main` at 4c8120d before any
  * #1289 change (procedure and warning in `fixtures/borderModePre1289.generate.test.tsx`; kit `narrow-oracle`).
  * The expected values come from the code as it was BEFORE the change, not from the code under test.
+ * One narrowing (#1303 amendment 4, law T81; owner ruling 2026-12-12): the closed date fields'
+ * `border-bottom-left-radius` was hand edited from `var(--ai-radius-lg)` to `var(--ai-radius-md)`, because a
+ * closed popup changes no corner. Every other line is as captured.
  * Over-specification guard: only the declarations 2c could touch (border, background, color, shadow, outline)
  * and the two attributes are compared, so an unrelated style change does not fail this file.
  *

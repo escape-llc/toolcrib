@@ -10,6 +10,11 @@
 // overlays), the relevant inline declarations and the `data-ai-domain` / `data-ai-edge` attributes of every
 // rendered element. DO NOT re-run this against #1289 code: that would overwrite the oracle with the code's
 // own output. Without the env var the test below is skipped.
+//
+// HAND EDIT (#1303 amendment 4, law T81; owner ruling 2026-12-12: a closed popup changes no corner): in the
+// `control:DatePicker` and `control:DateRangePicker` cases the closed field's `border-bottom-left-radius` was
+// changed from `var(--ai-radius-lg)` to `var(--ai-radius-md)`. 4c8120d wrote the popup's radius onto the
+// closed field; the ruling says it must not. Nothing else in the fixture was edited.
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { it, expect } from 'vitest';

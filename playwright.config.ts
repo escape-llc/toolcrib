@@ -47,6 +47,14 @@ export default defineConfig({
       name: 'webkit',
       use: { ...devices['Desktop Safari'] },
     },
+    // Firefox runs only the no-unstyled-content laws (issue #1303), whose
+    // contract names all three engines. It needs `npx playwright install
+    // firefox` once.
+    {
+      name: 'firefox',
+      testMatch: '**/fouc.spec.ts',
+      use: { ...devices['Desktop Firefox'] },
+    },
   ],
   // Two servers, not one -- `webServer` accepts an array of processes
   // since Playwright 1.24, each with its own `url` Playwright waits on

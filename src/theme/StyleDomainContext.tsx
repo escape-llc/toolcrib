@@ -30,10 +30,17 @@ export interface StyleDomainProviderProps extends StyleDomainInfo {
  * ancestor in JSX would never reach portaled descendants. React Context
  * follows the component tree regardless of portals, so it's the only
  * mechanism that works uniformly for every component, portaled or not.
+ *
+ * Domains nest: a provider whose `subtheme` is omitted or `undefined` keeps
+ * the outer one; a defined `subtheme` replaces it. There is no way to clear an
+ * outer subtheme.
  */
-export const StyleDomainProvider: React.FC<StyleDomainProviderProps> = ({ children, ...domain }) => (
-  <StyleDomainContext.Provider value={domain}>{children}</StyleDomainContext.Provider>
-);
+export const StyleDomainProvider: React.FC<StyleDomainProviderProps> = ({ children, subtheme }) => {
+  const outer = useContext(StyleDomainContext);
+  return (
+    <StyleDomainContext.Provider value={{ subtheme: subtheme ?? outer?.subtheme }}>{children}</StyleDomainContext.Provider>
+  );
+};
 
 /**
  * useStyleDomain Hook
