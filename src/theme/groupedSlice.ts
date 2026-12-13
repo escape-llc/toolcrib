@@ -227,8 +227,9 @@ export function defineGroupedSlice<D extends GroupDefs>(def: {
     }
     return out as SlicePatch<D>;
   };
+  // Canonical: a unit group's constant is the identity (an absent key), so the patch is in normal form.
   const statePatch: GroupedSlice<D>['statePatch'] = (state) =>
-    Object.fromEntries(keys.map((k) => [k, setTo(state[k])])) as SlicePatch<D>;
+    Object.fromEntries(keys.map((k) => [k, ops[k].canon(setTo(state[k]))]).filter(([, p]) => (p as ChainPatch<unknown>).kind !== 'id')) as SlicePatch<D>;
 
   // ---- moves: the free monoid, interpreted into patches ----
   const moves: MoveBuilders<D> = {

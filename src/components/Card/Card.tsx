@@ -8,9 +8,9 @@ import { useCornerSquaring, useLayoutDomain } from '../Splitter/LayoutDomainCont
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
 import { ResetPositionDomains } from '../shared/ResetPositionDomains';
 import { type StyleFreeAttributes } from '../../theme/safeProps';
-import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { resolveSubtheme, type SubthemeName } from '../../theme/subtheme';
-import { CardThemeSlice, type CardSlicePatch } from './CardSlice';
+import { cardGrouped, type CardSlicePatch } from './CardSlice';
 
 /**
  * Controls which corners of a Card are squared off (border-radius: 0).
@@ -65,12 +65,14 @@ export function resolveSquareCorners(squareCorners?: SquareCornerOption): React.
 
 /**
  * Per-instance override for a `<Card>`'s theme-driven values — a sparse
- * patch applied as CSS variables on this Card's own root node only (see
- * `theme/useSliceOverrides.ts`), so it never affects any other Card and
- * never shadows the global Theme Editor state for fields it doesn't
- * mention. Each group is a patch: `{ spacing: shift(+1) }` is one step
- * roomier than the theme (it stays relative when the theme changes), and a
- * constant replaces the group whole. `subtheme` is resolved instance-first, falling back to the
+ * patch applied as CSS variables on this Card's own root node (see
+ * `theme/instanceScope.tsx`), so it never affects any other Card, not even a
+ * Card nested inside this one (a nested Card re-emits the theme's value for
+ * the groups this one overrides), and never shadows the global Theme Editor
+ * state for fields it doesn't mention. Each group is a patch:
+ * `{ spacing: shift(+1) }` is one step roomier than the theme (it stays
+ * relative when the theme changes), and a constant replaces the group whole.
+ * `subtheme` is resolved instance-first, falling back to the
  * nearest `<StyleDomainProvider>` if this Card doesn't set one itself.
  */
 export interface CardOverrides extends CardSlicePatch {
@@ -142,7 +144,7 @@ const CardRoot: React.FC<CardProps> = ({ children, layout = 'default', squareCor
   const domainInfo = useLayoutDomain();
   const { style: domainCornerStyle } = useCornerSquaring(isAuto);
   const uiGroupSquareCorners = useUIGroupSquareCorners();
-  const { vars, subtheme } = useSliceOverrides(CardThemeSlice, overrides);
+  const { vars, subtheme, groups: overriddenGroups } = useInstanceScopedOverrides(cardGrouped, overrides);
   // A subtheme-colored edge is kept (an explicit choice), so such a Card takes no level.
   const surface = useSurfaceContainer({ explicitBorder: subtheme !== undefined });
   // All four corner longhands on every render, never the borderRadius
@@ -194,7 +196,9 @@ const CardRoot: React.FC<CardProps> = ({ children, layout = 'default', squareCor
     >
       {/* The Card has taken its position's corners; what it holds is not in that position. */}
       <ResetPositionDomains>
-        <CardLevelContext.Provider value={surface.level}>{surface.wrap(children)}</CardLevelContext.Provider>
+        <InstanceOverrideScope sliceId={cardGrouped.id} groups={overriddenGroups}>
+          <CardLevelContext.Provider value={surface.level}>{surface.wrap(children)}</CardLevelContext.Provider>
+        </InstanceOverrideScope>
       </ResetPositionDomains>
     </div>
   );

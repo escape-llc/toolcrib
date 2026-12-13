@@ -26,12 +26,13 @@ const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'obj
 export function spacingGroup<const V extends string, const N extends boolean>(opts: {
   sites: { readonly [P in V]: SpacingSite };
   none: N;
-  defaultStep: Size5;
+  /** `none` is a legal default only when the group opts into `none`. */
+  defaultStep: N extends true ? Size5 | SizeNone : Size5;
 }): Group<SpacingValue<N>, V, true> {
   type G = SpacingValue<N>;
   const names = Object.keys(opts.sites) as V[];
   const members = [...SIZE5_STEPS, ...(opts.none ? ['none' as const] : [])] as [string, ...string[]];
-  const coerce = (v: unknown) => fieldStep(v, SIZE5_STEPS, opts.defaultStep, { none: opts.none });
+  const coerce = (v: unknown) => fieldStep(v, SIZE5_STEPS, opts.defaultStep as Size5 | SizeNone, { none: opts.none });
   const group = defineKindedGroup(
     {
       vars: Object.fromEntries(names.map((n) => [n, 'length'])) as { [P in V]: 'length' },

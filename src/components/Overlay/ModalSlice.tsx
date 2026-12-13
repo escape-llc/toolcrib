@@ -1,6 +1,6 @@
 import { type ThemeSlice } from '../../theme/slice';
 import { defineGroupedSlice, type SliceState, type SlicePatch } from '../../theme/groupedSlice';
-import { css } from '../../theme/cssKinds';
+import { css, withAlpha } from '../../theme/cssKinds';
 import { resolveSize, unitlessValue, type Size3, type SizeNone } from '../../theme/scale';
 import { blurGroup } from '../../theme/groups/blurGroup';
 import { stepGroup } from '../../theme/groups/stepGroup';
@@ -22,19 +22,19 @@ export type ModalNestedRecede = Size3 | SizeNone;
 // Three independent fields (every combination is valid, none is computed from another), so three groups.
 /** The backdrop blur step. */
 const backdrop = blurGroup({ var: '--ai-modal-backdrop-blur', factor: 0.375 });
-/** How dark the overlay is: an alpha step, rendered as a black `rgba`. */
+/** How dark the overlay is: an alpha step, applied to black through `withAlpha` (an alpha is never a color by itself). */
 const overlay = stepGroup({
   var: '--ai-modal-overlay-bg',
   kind: 'color',
   ladder: 'size3',
   none: false,
   defaultStep: 'md',
-  render: (step) => css.color(`rgba(0, 0, 0, ${resolveSize('alpha', step, 1)})`),
+  render: (step) => withAlpha(css.color('black'), resolveSize('alpha', step, 1)),
 });
 /** How far a Modal shrinks back, per level, while a dialog is open on top of it: scale(1 - step * --nested-dialogs). */
 const recede = stepGroup({
   var: '--ai-modal-nested-scale-step',
-  kind: 'number',
+  kind: 'ratio',
   ladder: 'size3',
   none: true,
   defaultStep: 'md',

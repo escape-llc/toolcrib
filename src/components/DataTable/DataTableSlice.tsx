@@ -4,6 +4,8 @@ import { defineKindedGroup, defineGroupedSlice, type SliceState, type SlicePatch
 import { css } from '../../theme/cssKinds';
 import { resolveSize, SIZE5_STEPS, STEP_KITS, normalizeStepFactors, type Size5 } from '../../theme/scale';
 import { spacingGroup } from '../../theme/groups/spacingGroup';
+import { mapStep } from '../../theme/groups/mapStep';
+import { surfaceFill } from '../../theme/groups/surfaceRoleGroup';
 import { edgeGroup, type EdgeWidth } from '../../theme/groups/edgeGroup';
 
 declare module '../../theme/sliceStateMap' {
@@ -146,16 +148,19 @@ export interface TableStripes {
 const DEFAULT_STRIPES: TableStripes = { on: true };
 const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 
-/** Cell and header padding are ladder multiples; the row height is the one site that is not (see the comment on `ROW_BASE`). */
-const density = spacingGroup({
-  sites: {
-    '--ai-table-cell-padding': CELL_PADDING_FACTORS,
-    '--ai-table-header-padding': HEADER_PADDING_FACTORS,
-    '--ai-table-row-height': (step) => css.length(`calc(var(--ai-unit-space) * var(--ai-scale) * (${ROW_BASE} + ${ROW_SLOPE} * var(--ai-scale-${step})))`),
-  },
-  none: false,
-  defaultStep: 'md',
-});
+/** The row height at a density step: `unit * scale * (ROW_BASE + ROW_SLOPE * step multiplier)`, increasing along the chain (the slope is positive). */
+export const rowHeightAt = (step: Size5) =>
+  css.length(`calc(var(--ai-unit-space) * var(--ai-scale) * (${ROW_BASE} + ${ROW_SLOPE} * var(--ai-scale-${step})))`);
+
+/** Cell and header padding are ladder multiples; the row height is the one site that is not, so it is a monotone map of the same step (`mapStep`; see the comment on `ROW_BASE`). */
+const density = mapStep(
+  spacingGroup({
+    sites: { '--ai-table-cell-padding': CELL_PADDING_FACTORS, '--ai-table-header-padding': HEADER_PADDING_FACTORS },
+    none: false,
+    defaultStep: 'md',
+  }),
+  { var: '--ai-table-row-height', kind: 'length', f: rowHeightAt },
+);
 
 /** Row lines (between rows): a horizontal line under each row. Independent of the column lines. */
 const rowLines = edgeGroup({ var: '--ai-table-row-border', defaultValue: { line: 'solid', width: 'hairline' } });
@@ -167,7 +172,7 @@ const stripes = defineKindedGroup({
   defaultValue: DEFAULT_STRIPES,
   // Surface mode paints a stripe from the frame's level, so the variable is only written to switch the stripes off (T70).
   emit: (s: TableStripes, ctx) => ({
-    '--ai-table-stripe-bg': !s.on ? css.color('transparent') : ctx?.separation === 'surface' ? null : css.color('var(--ai-color-surface-container, #f9fafb)'),
+    '--ai-table-stripe-bg': !s.on ? surfaceFill('none') : ctx?.separation === 'surface' ? null : surfaceFill('container'),
   }),
   normalize: (input): TableStripes => ({ on: isRecord(input) && typeof input.on === 'boolean' ? input.on : DEFAULT_STRIPES.on }),
   schema: () => z.strictObject({ on: z.boolean() }),

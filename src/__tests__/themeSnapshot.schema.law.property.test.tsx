@@ -32,7 +32,7 @@ import { renderHook, act } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { ThemeProvider, useTheme } from '../theme/themeContext';
 import { globalThemeSliceRegistry } from '../theme/slice';
-import { GROUP_ARBS } from './testUtils/groupedSliceArbs';
+import { GROUP_ARBS, withoutUnits } from './testUtils/groupedSliceArbs';
 import type { ThemeProviderProps } from '../theme/themeContext';
 import {
   captureThemeSnapshot,
@@ -340,7 +340,7 @@ const fullSlices = fc.record(
   Object.fromEntries(
     SLICE_IDS.map((id) => [
       id,
-      fc.record(Object.fromEntries(Object.keys(DEFAULT_SLICES[id]).map((k) => [k, fieldArb(id, k)]))) as fc.Arbitrary<Record<string, unknown>>,
+      fc.record(Object.fromEntries(withoutUnits(id, Object.keys(DEFAULT_SLICES[id])).map((k) => [k, fieldArb(id, k)]))) as fc.Arbitrary<Record<string, unknown>>,
     ]),
   ),
 );
@@ -349,7 +349,7 @@ const partialSlices = fc.record(
     SLICE_IDS.map((id) => [
       id,
       fc.record(
-        Object.fromEntries(Object.keys(DEFAULT_SLICES[id]).map((k) => [k, fieldArb(id, k)])),
+        Object.fromEntries(withoutUnits(id, Object.keys(DEFAULT_SLICES[id])).map((k) => [k, fieldArb(id, k)])),
         { requiredKeys: [] },
       ),
     ]),
@@ -451,7 +451,7 @@ describe('T30/T31/T32 zod-validated snapshots (seed 20261204)', { timeout: 60_00
     for (const id of GROUPED_IDS) {
       expect(Object.keys(GROUP_ARBS[id]).sort(), id).toEqual(Object.keys(DEFAULT_SLICES[id]).sort());
       fc.assert(
-        fc.property(fc.record(Object.fromEntries(Object.keys(GROUP_ARBS[id]).map((k) => [k, fieldArb(id, k)])), { requiredKeys: [] }), (patch) => {
+        fc.property(fc.record(Object.fromEntries(withoutUnits(id, Object.keys(GROUP_ARBS[id])).map((k) => [k, fieldArb(id, k)])), { requiredKeys: [] }), (patch) => {
           expect(isThemeSnapshotLike({ schemaVersion: 1, sliceStates: { [id]: patch } }), JSON.stringify(patch)).toBe(true);
         }),
         { numRuns: 100 },

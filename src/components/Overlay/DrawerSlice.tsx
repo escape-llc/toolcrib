@@ -1,9 +1,12 @@
 import { z } from 'zod';
 import { type ThemeSlice } from '../../theme/slice';
-import { defineKindedGroup, defineGroupedSlice, assertNever, type SliceState, type SlicePatch } from '../../theme/groupedSlice';
+import { defineKindedGroup, defineGroupedSlice, type SliceState, type SlicePatch } from '../../theme/groupedSlice';
 import { css } from '../../theme/cssKinds';
-import { fieldStep, resolveExtent, spaceTokens, SIZE5_STEPS, type Size3, type Size5, type SizeNone } from '../../theme/scale';
+import { fieldStep, resolveExtent, SIZE5_STEPS, type Size3, type Size5, type SizeNone } from '../../theme/scale';
 import { blurGroup } from '../../theme/groups/blurGroup';
+import { constGroup, type Unit } from '../../theme/groups/constGroup';
+import { spacingGroup } from '../../theme/groups/spacingGroup';
+import { leafGroup, sumGroup } from '../../theme/groups/sumGroup';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -34,12 +37,11 @@ export interface DrawerPlacement {
  * follow `detached`, so they are one group. Owns `--ai-drawer-header-margin` and `--ai-drawer-header-border-radius`.
  */
 export type DrawerHeader = { detached: false; margin: Size5 | SizeNone } | { detached: true; margin: Size5 };
-/** The constant motion tokens. No field, so no state; the group exists so the slice owns the variables. */
-export type DrawerMotion = Record<string, never>;
+/** The constant motion tokens: the unit, no field and no state. */
+export type DrawerMotion = Unit;
 
 const DEFAULT_SIZE: DrawerSize = { fill: false, extent: 'md' };
 const DEFAULT_PLACEMENT: DrawerPlacement = { position: 'right' };
-const DEFAULT_HEADER: DrawerHeader = { detached: false, margin: 'none' };
 const POSITIONS: [DrawerPosition, ...DrawerPosition[]] = ['right', 'left', 'top', 'bottom'];
 const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 
@@ -68,42 +70,36 @@ const placement = defineKindedGroup({
 
 const backdrop = blurGroup({ var: '--ai-drawer-backdrop-blur', factor: 0.25 });
 
-const header = defineKindedGroup({
-  vars: { '--ai-drawer-header-margin': 'length', '--ai-drawer-header-border-radius': 'length' },
-  defaultValue: DEFAULT_HEADER,
-  emit: (h: DrawerHeader) => {
-    // An override reaches `emit` unparsed, so the margin is coerced here too (an unknown step is the default `none`).
-    const margin = fieldStep(h.margin, SIZE5_STEPS, 'none', { none: true });
-    switch (h.detached) {
-      case true:
-        return { '--ai-drawer-header-margin': spaceTokens(margin === 'none' ? 'md' : margin, [1.5, 1.5, 1, 1.5]), '--ai-drawer-header-border-radius': css.length('var(--ai-radius-md)') };
-      case false:
-        return { '--ai-drawer-header-margin': spaceTokens(margin, [0, 0, 2, 0]), '--ai-drawer-header-border-radius': css.length('0') };
-      default:
-        return assertNever(h);
-    }
-  },
-  normalize: (input): DrawerHeader => {
-    const margin = fieldStep(isRecord(input) ? input.margin : undefined, SIZE5_STEPS, 'none', { none: true });
-    // A detached header always floats inset: a missing margin is `md`.
-    return isRecord(input) && input.detached === true ? { detached: true, margin: margin === 'none' ? 'md' : margin } : { detached: false, margin };
-  },
-  schema: () =>
-    z.discriminatedUnion('detached', [
-      z.strictObject({ detached: z.literal(false), margin: z.enum([...SIZE5_STEPS, 'none']) }),
-      z.strictObject({ detached: z.literal(true), margin: z.enum(SIZE5_STEPS) }),
-    ]),
+/**
+ * Both cases own the same two variables (the margin and the radius), so switching `detached` never leaves one
+ * stale. The margin is a shared spacing group seen as a bare step (`leafGroup`); the radius is a constant of its case.
+ * A detached margin is never `none` (its spacing group has no `none`, so `none` normalizes to the default `md`).
+ */
+const header = sumGroup({
+  tag: 'detached',
+  defaultTag: false,
+  cases: [
+    {
+      tag: false,
+      fields: {
+        margin: leafGroup(spacingGroup({ sites: { '--ai-drawer-header-margin': [0, 0, 2, 0] }, none: true, defaultStep: 'none' }), 'step'),
+        radius: constGroup({ '--ai-drawer-header-border-radius': css.length('0') }),
+      },
+    },
+    {
+      tag: true,
+      fields: {
+        margin: leafGroup(spacingGroup({ sites: { '--ai-drawer-header-margin': [1.5, 1.5, 1, 1.5] }, none: false, defaultStep: 'md' }), 'step'),
+        radius: constGroup({ '--ai-drawer-header-border-radius': css.length('var(--ai-radius-md)') }),
+      },
+    },
+  ],
 });
 
-const motion = defineKindedGroup({
-  vars: { '--ai-drawer-duration': 'other', '--ai-drawer-easing': 'other' },
-  defaultValue: {} as DrawerMotion,
-  emit: () => ({
-    '--ai-drawer-duration': css.other('var(--ai-duration-normal, 250ms)'),
-    '--ai-drawer-easing': css.other('var(--ai-easing, cubic-bezier(0.4, 0, 0.2, 1))'),
-  }),
-  normalize: (): DrawerMotion => ({}),
-  schema: () => z.strictObject({}) as unknown as z.ZodType<DrawerMotion>,
+/** The constant motion tokens: the terminal group (no value), so the slice owns the variables and nothing can override them. */
+const motion = constGroup({
+  '--ai-drawer-duration': css.other('var(--ai-duration-normal, 250ms)'),
+  '--ai-drawer-easing': css.other('var(--ai-easing, cubic-bezier(0.4, 0, 0.2, 1))'),
 });
 
 export const drawerGrouped = defineGroupedSlice({

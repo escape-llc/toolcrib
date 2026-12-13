@@ -26,7 +26,7 @@ import { VisuallyHidden } from '../Layout/VisuallyHidden';
 import { Toolbar } from '../Toolbar/Toolbar';
 import { Z_INDEX } from '../../theme/zIndex';
 import { useAdaptiveSize } from '../../observer/useAdaptiveSize';
-import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { useThemeSliceContext } from '../../theme/SliceContextContext';
 import { useSurfaceContainer, useSurfaceOverlay, nextLevel, levelBackground } from '../../theme/SurfaceContext';
 import type { ContrastDomainName } from '../../theme/contrastDomainName';
@@ -35,7 +35,7 @@ import { useStableId } from '../shared/useStableId';
 import { usePagination } from '../shared/usePagination';
 import { aiBus } from '../../eventBus/eventBus';
 import { useAIEvent } from '../../eventBus/useAIEvent';
-import { DataTableThemeSlice, type TableSliceState, type TableSlicePatch, type TableDensity, densityMetrics, DENSITY_SELECTION_HEADER_PADDING_V } from './DataTableSlice';
+import { DataTableThemeSlice, tableGrouped, type TableSliceState, type TableSlicePatch, type TableDensity, densityMetrics, DENSITY_SELECTION_HEADER_PADDING_V } from './DataTableSlice';
 import { setTo } from '../../theme/patchAlgebra';
 import { useStepFactors } from '../../theme/stepFactorsContext';
 import { columnsToCsv, downloadCsvFile } from './csvExport';
@@ -954,7 +954,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
   // its own, so it keeps the original, unscaled 28px rather than guessing
   // at a fit against a row height this table didn't choose.
   const rowCommandButtonSizePx = explicitItemHeight ? 28 : metrics.rowCommandButtonPx[effectiveDensity];
-  const { vars } = useSliceOverrides(DataTableThemeSlice, mergedOverrides);
+  const { vars, groups: overriddenGroups } = useInstanceScopedOverrides(tableGrouped, mergedOverrides);
   // Surface mode: the frame takes a level and drops its edge (the table's own row and column lines stay).
   const surface = useSurfaceContainer();
   // Interior fills in surface mode: a base fill (the pinned cells' opaque underlay) paints the frame's level L; a
@@ -2254,6 +2254,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
         ...vars,
       }}
     >
+      <InstanceOverrideScope sliceId={tableGrouped.id} groups={overriddenGroups}>
       {surface.wrap(<>
       {/* Top Toolbar — a single, always-mounted (not toggled by any
           runtime state as a WHOLE) bar combining search, bulk-selection
@@ -3757,6 +3758,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
       </div>
       )}
       </>)}
+      </InstanceOverrideScope>
     </div>
   );
 }

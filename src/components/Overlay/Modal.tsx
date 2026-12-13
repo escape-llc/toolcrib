@@ -13,11 +13,11 @@ import { useAIEvent } from '../../eventBus/useAIEvent';
 import { useOwnEmit } from '../../eventBus/useOwnEmit';
 import { AIErrorBoundary } from '../ErrorBoundary/AIErrorBoundary';
 import { useStableId } from '../shared/useStableId';
-import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { useSurfaceOverlay, useOverlayFooterSurface } from '../../theme/SurfaceContext';
 import { type SubthemeName } from '../../theme/subtheme';
 import { Button } from '../Form/FormComponents';
-import { ModalThemeSlice, type ModalSlicePatch } from './ModalSlice';
+import { modalGrouped, type ModalSlicePatch } from './ModalSlice';
 import { VIEWPORT_EDGES, VIEWPORT_INSET } from '../../theme/viewport';
 import { OverlayAnimationSheet, OverlayCSP, triggerRenderProps, useOverlayLayer } from './baseui/overlayLayer';
 import { ComponentSheet } from '../../theme/styleWriter';
@@ -131,7 +131,7 @@ const ModalRoot: React.FC<ModalProps> = ({
 }) => {
   const id = useStableId(propId, 'modal');
   const { container, zIndex } = useOverlayLayer('MODAL', zIndexProp);
-  const { vars: modalVars } = useSliceOverrides(ModalThemeSlice, overrides);
+  const { vars: modalVars, groups: overriddenGroups } = useInstanceScopedOverrides(modalGrouped, overrides);
   // Surface mode (from React context, so the portal follows): level 2, no border, content one level deeper.
   const surface = useSurfaceOverlay();
   const [internalIsOpen, setInternalIsOpen] = useState(false);
@@ -220,7 +220,11 @@ const ModalRoot: React.FC<ModalProps> = ({
               }}
             >
               <BaseDialog.Title style={{ display: 'none' }}>{ariaLabel}</BaseDialog.Title>
-              <AIErrorBoundary componentName="Modal">{surface.wrap(children)}</AIErrorBoundary>
+              <AIErrorBoundary componentName="Modal">
+                <InstanceOverrideScope sliceId={modalGrouped.id} groups={overriddenGroups}>
+                  {surface.wrap(children)}
+                </InstanceOverrideScope>
+              </AIErrorBoundary>
             </BaseDialog.Popup>
           </BaseDialog.Viewport>
         </BaseDialog.Portal>

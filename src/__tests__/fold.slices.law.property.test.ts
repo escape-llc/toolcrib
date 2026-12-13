@@ -16,6 +16,7 @@ import { drawerGrouped, type DrawerSliceGroups } from '../components/Overlay/Dra
 import { globalThemeSliceRegistry } from '../theme/slice';
 import { ensureThemeSlicesRegistered } from '../theme/registerThemeSlices';
 import { GROUP_ARBS } from './testUtils/groupedSliceArbs';
+import { isUnitGroup } from '../theme/groups/constGroup';
 import { slicePatchArb } from './testUtils/patchArbs';
 import { setTo } from '../theme/patchAlgebra';
 import type { GroupDefs, GroupedSlice, SlicePatch, SliceState } from '../theme/groupedSlice';
@@ -83,11 +84,12 @@ function checkSlice<D extends GroupDefs>({ name, slice, arb }: Case<D>) {
       const lastMonoid = product<Record<string, unknown>>(Object.fromEntries(keys.map((k) => [k, last<unknown>()])));
       const arbValues = fc.record(Object.fromEntries(keys.map((k) => [k, maybe(arb[k])])));
       const asPatch = (values: Record<string, unknown>) =>
-        Object.fromEntries(Object.entries(values).filter(([, v]) => v !== undefined).map(([k, v]) => [k, setTo(v)])) as P;
+        // a unit group has one value, so its only patch is the identity (an absent key): it is not a `last` contribution
+        Object.fromEntries(Object.entries(values).filter(([k, v]) => v !== undefined && !isUnitGroup(slice.groups[k])).map(([k, v]) => [k, setTo(v)])) as P;
       const asValues = (p: P) => Object.fromEntries(Object.entries(p).map(([k, c]) => [k, (c as { value: unknown }).value]));
       fc.assert(
         fc.property(arbValues, arbValues, (a, b) => {
-          const viaLast = Object.fromEntries(Object.entries(lastMonoid.concat(a, b)).filter(([, v]) => v !== undefined));
+          const viaLast = Object.fromEntries(Object.entries(lastMonoid.concat(a, b)).filter(([k, v]) => v !== undefined && !isUnitGroup(slice.groups[k])));
           const viaCompose = asValues(slice.compose(asPatch(a), asPatch(b)));
           expect(viaCompose).toEqual(viaLast);
         }),

@@ -40,7 +40,7 @@ import type { ThemeProviderProps } from '../theme/themeContext';
 import { captureThemeSnapshot, applyThemeSnapshot } from '../theme/themePersistence';
 import type { ThemeSnapshot } from '../theme/themePersistence';
 import { downloadThemeSnapshot, readThemeSnapshotFromFile } from '../theme/themeFileTransfer';
-import { GROUP_ARBS } from './testUtils/groupedSliceArbs';
+import { GROUP_ARBS, withoutUnits } from './testUtils/groupedSliceArbs';
 import type { HarmonyMode } from '../theme/harmonies';
 import type { PaddingMode } from '../theme/padding';
 import type { MarginMode } from '../theme/margin';
@@ -117,7 +117,7 @@ const fullSlices = fc.record(
   Object.fromEntries(
     SLICE_IDS.map((id) => [
       id,
-      fc.record(Object.fromEntries(Object.keys(DEFAULT_SLICES[id]).map((k) => [k, fieldArb(id, k)]))) as fc.Arbitrary<Record<string, unknown>>,
+      fc.record(Object.fromEntries(withoutUnits(id, Object.keys(DEFAULT_SLICES[id])).map((k) => [k, fieldArb(id, k)]))) as fc.Arbitrary<Record<string, unknown>>,
     ]),
   ),
 );
@@ -126,7 +126,7 @@ const partialSlices = fc.record(
     SLICE_IDS.map((id) => [
       id,
       fc.record(
-        Object.fromEntries(Object.keys(DEFAULT_SLICES[id] ?? {}).map((k) => [k, fieldArb(id, k)])),
+        Object.fromEntries(withoutUnits(id, Object.keys(DEFAULT_SLICES[id] ?? {})).map((k) => [k, fieldArb(id, k)])),
         { requiredKeys: [] },
       ),
     ]),

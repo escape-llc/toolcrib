@@ -110,6 +110,8 @@ export interface PatchedGroup<G> {
   readonly normalize: (input: unknown) => G;
   readonly schema: () => ZodType<G>;
   readonly chain?: Chain<G>;
+  /** A group of the unit type (`constGroup`): it has one value, so every patch of it is the identity. */
+  readonly unit?: boolean;
 }
 
 export function patchOps<G>(group: PatchedGroup<G>): PatchOps<G> {
@@ -124,6 +126,8 @@ export function patchOps<G>(group: PatchedGroup<G>): PatchOps<G> {
   const constant = (value: G): ConstPatch<G> => ({ kind: 'const', value });
 
   const canon: PatchOps<G>['canon'] = (p) => {
+    // The terminal group: End(1) is trivial, so the only patch is the identity (an absent key).
+    if (group.unit === true) return keep;
     if (p.kind === 'const') return constant(group.normalize(p.value));
     if (p.kind === 'id' || !chain) return p.kind === 'id' ? p : keep;
     const b = bound(p);
@@ -158,6 +162,8 @@ export function patchOps<G>(group: PatchedGroup<G>): PatchOps<G> {
   };
 
   const schema: PatchOps<G>['schema'] = () => {
+    // No non-identity patch exists, so nothing but an absent key is valid.
+    if (group.unit === true) return z.never() as unknown as ZodType<ChainPatch<G>>;
     const constSchema = z.strictObject({ kind: z.literal('const'), value: group.schema() });
     const shiftSchema = z.strictObject({ kind: z.literal('shift'), by: z.number().int(), lo: z.number().int(), hi: z.number().int() });
     // A discriminated union, so an error names the leaf inside the variant (`...density.value.step`), not just the group.

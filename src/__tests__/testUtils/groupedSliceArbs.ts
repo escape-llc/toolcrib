@@ -25,6 +25,11 @@ export const spacingArb = (none: boolean): fc.Arbitrary<unknown> => fc.record({ 
 /** The shared ladder-step groups (blur, shadow, overlay, recede): a Size3 step, with or without `none`. */
 export const step3Arb = (none: boolean): fc.Arbitrary<unknown> => fc.record({ step: fc.constantFrom(...(none ? [...SIZE3, 'none'] : SIZE3)) });
 
+/** The unit groups (`constGroup`) of each grouped slice: they have one value, so no patch of them exists (an absent key). */
+export const UNIT_GROUPS: Record<string, readonly string[]> = { drawer: ['motion'] };
+/** `keys` without the slice's unit groups: what a snapshot or a patch can name. */
+export const withoutUnits = (id: string, keys: string[]): string[] => keys.filter((k) => !(UNIT_GROUPS[id] ?? []).includes(k));
+
 export const GROUP_ARBS: Record<string, Record<string, fc.Arbitrary<unknown>>> = {
   card: {
     spacing: spacingArb(true),
