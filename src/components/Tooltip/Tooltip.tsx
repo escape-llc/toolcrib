@@ -11,7 +11,8 @@ import { aiBus } from '../../eventBus/eventBus';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { ComponentSheet } from '../../theme/styleWriter';
 import { mergeDescribedBy } from '../shared/mergeDescribedBy';
-import { ResetPositionDomains } from '../shared/ResetPositionDomains';
+import { PortalBoundary } from '../../theme/portalBoundary';
+import { type SubthemeName } from '../../theme/subtheme';
 import { TooltipThemeSlice, type TooltipSliceState } from './TooltipSlice';
 import { ANCHORED_POP, OVERLAY_ARROW_CLASS, OverlayAnimationSheet, OverlayArrowSheet, OverlayCSP, useAnchoredBoundary, useOverlayLayer } from '../Overlay/baseui/overlayLayer';
 
@@ -88,7 +89,7 @@ export interface TooltipProps extends Omit<StyleFree<HTMLAttributes<HTMLElement>
    */
   delayDuration?: number;
   /** Per-instance overrides for theme (dark/light/accent) and size. */
-  overrides?: Partial<TooltipSliceState>;
+  overrides?: Partial<TooltipSliceState> & { subtheme?: SubthemeName };
 }
 
 /**
@@ -152,8 +153,8 @@ export const Tooltip = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwa
             props' handlers with its own, and closes the tooltip on click
             (closeOnClick, on by default). */}
         <BaseTooltip.Trigger {...triggerProps} aria-describedby={describedBy} ref={ref as React.Ref<HTMLButtonElement>} render={trigger} delay={delayDuration} closeDelay={0} />
-        <ResetPositionDomains>
         <BaseTooltip.Portal container={container}>
+        <PortalBoundary instance={{ subtheme: overrides?.subtheme }}>
           <BaseTooltip.Positioner {...boundary} side={side} align={align} sideOffset={5} style={{ zIndex }}>
             <BaseTooltip.Popup
               id={popupId}
@@ -185,8 +186,8 @@ export const Tooltip = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwa
               />
             </BaseTooltip.Popup>
           </BaseTooltip.Positioner>
+        </PortalBoundary>
         </BaseTooltip.Portal>
-        </ResetPositionDomains>
       </BaseTooltip.Root>
     </OverlayCSP>
   );

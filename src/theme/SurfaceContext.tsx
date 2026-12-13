@@ -36,10 +36,10 @@ export interface SurfaceInfo {
   depth: number;
 }
 
-const SurfaceStateContext = /* @__PURE__ */ createContext<SurfaceState | null>(null);
+export const SurfaceStateContext = /* @__PURE__ */ createContext<SurfaceState | null>(null);
 
 /** The outermost state: the theme's separation, no container above. Read at call time so `defaultParameters` stays the one fallback source. */
-const rootState = (): SurfaceState => rootSurface(defaultParameters.separation);
+export const rootState = (): SurfaceState => rootSurface(defaultParameters.separation);
 
 function useSurfaceState(): SurfaceState {
   return useContext(SurfaceStateContext) ?? rootState();

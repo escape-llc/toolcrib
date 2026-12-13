@@ -13,7 +13,7 @@ import { useAIEvent } from '../../eventBus/useAIEvent';
 import { useOwnEmit } from '../../eventBus/useOwnEmit';
 import { AIErrorBoundary } from '../ErrorBoundary/AIErrorBoundary';
 import { useStableId } from '../shared/useStableId';
-import { ResetPositionDomains } from '../shared/ResetPositionDomains';
+import { PortalBoundary } from '../../theme/portalBoundary';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { useSurfaceOverlay, useOverlayFooterSurface } from '../../theme/SurfaceContext';
 import { type SubthemeName } from '../../theme/subtheme';
@@ -146,8 +146,8 @@ const AlertDialogRoot: React.FC<AlertDialogProps> = ({
         {/* render, not a wrapper div: trigger semantics and focus return
             land on the consumer's own element (see Modal). */}
         {trigger && <BaseAlertDialog.Trigger {...triggerRenderProps(trigger)} />}
-        <ResetPositionDomains>
         <BaseAlertDialog.Portal container={container}>
+        <PortalBoundary instance={{ subtheme: overrides?.subtheme }}>
           <BaseAlertDialog.Backdrop
             className="ai-alertdialog-overlay"
             style={{
@@ -193,14 +193,16 @@ const AlertDialogRoot: React.FC<AlertDialogProps> = ({
                 outline: 'none',
                 // See Modal.tsx: the same self-contained dialog-panel shape.
                 contain: 'content',
+                // The popup reads the overridden variables too, not just the backdrop.
+                ...alertDialogVars,
               }}
             >
               <BaseAlertDialog.Title style={{ display: 'none' }}>{ariaLabel}</BaseAlertDialog.Title>
               <AIErrorBoundary componentName="AlertDialog">{surface.wrap(children)}</AIErrorBoundary>
             </BaseAlertDialog.Popup>
           </BaseAlertDialog.Viewport>
+        </PortalBoundary>
         </BaseAlertDialog.Portal>
-        </ResetPositionDomains>
       </BaseAlertDialog.Root>
     </OverlayCSP>
   );

@@ -42,7 +42,7 @@ import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
 import { ComboboxThemeSlice, type ComboboxSliceState } from './ComboboxSlice';
 import { CONTROL_FONT_SIZE_VAR, resolveControlPadding, type ControlSize } from '../../theme/controlSize';
 import { Listbox, type ListboxOptionData } from '../Listbox/Listbox';
-import { ResetPositionDomains } from '../shared/ResetPositionDomains';
+import { PortalBoundary } from '../../theme/portalBoundary';
 import { type SubthemeName } from '../../theme/subtheme';
 import { resolveColorVariant, type ColorVariant, type Appearance, type ResolvedColorVariant } from '../../theme/colorVariant';
 import { useLocaleStrings } from '../Locale/LocaleContext';
@@ -743,8 +743,8 @@ export const Combobox: React.FC<ComboboxProps> = ({
           )}
         </div>
 
-      <ResetPositionDomains>
       <BasePopover.Portal container={container}>
+      <PortalBoundary>
         <BasePopover.Positioner
           {...boundary}
           anchor={anchorRef}
@@ -810,8 +810,8 @@ export const Combobox: React.FC<ComboboxProps> = ({
           />
         </BasePopover.Popup>
         </BasePopover.Positioner>
+      </PortalBoundary>
       </BasePopover.Portal>
-      </ResetPositionDomains>
     </BasePopover.Root>
     </OverlayCSP>
   );

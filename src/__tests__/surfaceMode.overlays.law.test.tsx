@@ -126,7 +126,9 @@ describe('T60 narrowed: border mode is unchanged', () => {
   });
 });
 
-describe('T60: Tooltip carries no domain in either mode', () => {
+// #1307: the portal boundary stamps the overlay's region, so a Tooltip sits in `surface-2` in surface mode (it
+// painted nothing of its own before and inherited `body`'s domain); in border mode it still stamps nothing (N4).
+describe('T60 (#1307): Tooltip is in a surface-2 region in surface mode and carries no domain in border mode', () => {
   it.each(['border', 'surface'] as const)('%s', async (mode) => {
     render(
       region(
@@ -139,6 +141,7 @@ describe('T60: Tooltip carries no domain in either mode', () => {
     fireEvent.mouseMove(target);
     const tip = await waitFor(() => screen.getByRole('tooltip'));
     expect(tip).toHaveTextContent('Help text');
-    expect(document.querySelectorAll(`[${DOMAIN_ATTR}]`)).toHaveLength(0);
+    const stamped = tip.closest(`[${DOMAIN_ATTR}]`);
+    expect(stamped?.getAttribute(DOMAIN_ATTR) ?? null).toBe(mode === 'surface' ? 'surface-2' : null);
   });
 });

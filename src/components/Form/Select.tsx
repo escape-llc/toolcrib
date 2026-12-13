@@ -10,7 +10,7 @@ import { useFieldsetDisabled } from '../Fieldset/FieldsetContext';
 import { Popover as BasePopover } from '@base-ui/react/popover';
 import { ANCHORED_POP, DROPDOWN_COLLISION, OverlayAnimationSheet, OverlayCSP, useAnchoredBoundary, useOverlayLayer } from '../Overlay/baseui/overlayLayer';
 import { Listbox, type ListboxOptionData } from '../Listbox/Listbox';
-import { ResetPositionDomains } from '../shared/ResetPositionDomains';
+import { PortalBoundary } from '../../theme/portalBoundary';
 import { useOptionalFormContext } from './FormContext';
 import { FieldContext } from './FieldContext';
 import { useFieldInvalid, INVALID_COLOR } from './useFieldInvalid';
@@ -345,8 +345,8 @@ export const Select: React.FC<SelectProps> = ({
           </span>
         </button>
 
-        <ResetPositionDomains>
         <BasePopover.Portal container={container}>
+        <PortalBoundary instance={{ subtheme: overrides?.subtheme }}>
           <BasePopover.Positioner {...boundary} anchor={triggerRef} side="bottom" align="start" sideOffset={4} collisionAvoidance={DROPDOWN_COLLISION} style={{ zIndex }}>
             {/* selectVars again: the popup portals away from the trigger, and
                 CSS variables only inherit through the real DOM tree. */}
@@ -395,8 +395,8 @@ export const Select: React.FC<SelectProps> = ({
               />
             </BasePopover.Popup>
           </BasePopover.Positioner>
+        </PortalBoundary>
         </BasePopover.Portal>
-        </ResetPositionDomains>
       </BasePopover.Root>
     </OverlayCSP>
   );

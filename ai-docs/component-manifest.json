@@ -2986,7 +2986,7 @@
           "description": "Delay in milliseconds before the card closes after the pointer leaves."
         },
         "overrides": {
-          "type": "Partial<HoverCardSliceState>",
+          "type": "Partial<HoverCardSliceState> & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for shadow depth and border."
         }
       },
@@ -5268,7 +5268,7 @@
           "description": "Delay in milliseconds before the tooltip appears on hover."
         },
         "overrides": {
-          "type": "Partial<TooltipSliceState>",
+          "type": "Partial<TooltipSliceState> & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for theme (dark/light/accent) and size."
         }
       },
