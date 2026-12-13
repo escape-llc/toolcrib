@@ -1,5 +1,5 @@
 import { type ThemeSlice, type ThemeSliceContext } from '../../theme/slice';
-import { defineGroup, defineGroupedSlice, assertNever, type SliceState, type SlicePatch } from '../../theme/groupedSlice';
+import { css, defineKindedGroup, defineGroupedSlice, assertNever, type SliceState, type SlicePatch } from '../../theme/groupedSlice';
 import { fieldStep, spaceTokens, resolveSize, sizeTokens, SIZE5_STEPS, STEP_KITS, normalizeStepFactors, type Size5, type SizeHairline, type SizeNone } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
@@ -157,15 +157,15 @@ const DEFAULT_LINES: TableLines = { style: 'horizontal', width: 'hairline' };
 const DEFAULT_STRIPES: TableStripes = { on: true };
 const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 
-const density = defineGroup({
-  vars: ['--ai-table-cell-padding', '--ai-table-header-padding', '--ai-table-row-height'],
+const density = defineKindedGroup({
+  vars: { '--ai-table-cell-padding': 'length', '--ai-table-header-padding': 'length', '--ai-table-row-height': 'length' },
   defaultValue: DEFAULT_DENSITY,
   emit: (d: TableDensityGroup) => {
     const step = fieldStep(d.step, SIZE5_STEPS, 'md') as Size5;
     return {
-      '--ai-table-cell-padding': spaceTokens(step, CELL_PADDING_FACTORS),
-      '--ai-table-header-padding': spaceTokens(step, HEADER_PADDING_FACTORS),
-      '--ai-table-row-height': `calc(var(--ai-unit-space) * var(--ai-scale) * (${ROW_BASE} + ${ROW_SLOPE} * var(--ai-scale-${step})))`,
+      '--ai-table-cell-padding': css.length(spaceTokens(step, CELL_PADDING_FACTORS)),
+      '--ai-table-header-padding': css.length(spaceTokens(step, HEADER_PADDING_FACTORS)),
+      '--ai-table-row-height': css.length(`calc(var(--ai-unit-space) * var(--ai-scale) * (${ROW_BASE} + ${ROW_SLOPE} * var(--ai-scale-${step})))`),
     };
   },
   normalize: (input): TableDensityGroup => ({
@@ -173,17 +173,18 @@ const density = defineGroup({
   }),
 });
 
-const lines = defineGroup({
-  vars: ['--ai-table-row-border', '--ai-table-column-border'],
+const lines = defineKindedGroup({
+  vars: { '--ai-table-row-border': 'border', '--ai-table-column-border': 'border' },
   defaultValue: DEFAULT_LINES,
   emit: (l: TableLines) => {
     const line = (width: TableBorderWidth) =>
-      `${sizeTokens('thickness', fieldStep(width, SIZE5_STEPS, 'hairline', { none: true, hairline: true }), [1])} solid var(--ai-color-border, #e5e7eb)`;
+      css.border(`${sizeTokens('thickness', fieldStep(width, SIZE5_STEPS, 'hairline', { none: true, hairline: true }), [1])} solid var(--ai-color-border, #e5e7eb)`);
+    const none = css.border('none');
     switch (l.style) {
       case 'none':
-        return { '--ai-table-row-border': 'none', '--ai-table-column-border': 'none' };
+        return { '--ai-table-row-border': none, '--ai-table-column-border': none };
       case 'horizontal':
-        return { '--ai-table-row-border': line(l.width), '--ai-table-column-border': 'none' };
+        return { '--ai-table-row-border': line(l.width), '--ai-table-column-border': none };
       case 'grid':
         return { '--ai-table-row-border': line(l.width), '--ai-table-column-border': line(l.width) };
       default:
@@ -198,12 +199,12 @@ const lines = defineGroup({
   },
 });
 
-const stripes = defineGroup({
-  vars: ['--ai-table-stripe-bg'],
+const stripes = defineKindedGroup({
+  vars: { '--ai-table-stripe-bg': 'color' },
   defaultValue: DEFAULT_STRIPES,
   // Surface mode paints a stripe from the frame's level, so the variable is only written to switch the stripes off (T70).
   emit: (s: TableStripes, ctx) => ({
-    '--ai-table-stripe-bg': !s.on ? 'transparent' : ctx?.separation === 'surface' ? null : 'var(--ai-color-surface-container, #f9fafb)',
+    '--ai-table-stripe-bg': !s.on ? css.color('transparent') : ctx?.separation === 'surface' ? null : css.color('var(--ai-color-surface-container, #f9fafb)'),
   }),
   normalize: (input): TableStripes => ({ on: isRecord(input) && typeof input.on === 'boolean' ? input.on : DEFAULT_STRIPES.on }),
 });

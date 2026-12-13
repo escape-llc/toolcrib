@@ -29,6 +29,7 @@ import { useAdaptiveSize } from '../../observer/useAdaptiveSize';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { useThemeSliceContext } from '../../theme/SliceContextContext';
 import { useSurfaceContainer, useSurfaceOverlay, nextLevel, levelBackground } from '../../theme/SurfaceContext';
+import type { ContrastDomainName } from '../../theme/contrastDomainName';
 import { resolveSubtheme, type SubthemeName, type SubthemeColors } from '../../theme/subtheme';
 import { useStableId } from '../shared/useStableId';
 import { usePagination } from '../shared/usePagination';
@@ -958,7 +959,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
   const toneLevel = fillLevel === null ? null : nextLevel(fillLevel);
   const baseFill = fillLevel === null ? 'var(--ai-color-surface, #ffffff)' : levelBackground(fillLevel);
   const tonedFill = toneLevel === null ? 'var(--ai-color-surface-container, #f9fafb)' : levelBackground(toneLevel);
-  const tonedAttrs: { 'data-ai-domain'?: string } = toneLevel === null ? {} : { 'data-ai-domain': `surface-${toneLevel}` };
+  const tonedAttrs: { 'data-ai-domain'?: ContrastDomainName } = toneLevel === null ? {} : { 'data-ai-domain': `surface-${toneLevel}` };
   // Whether stripes are on: the instance override, else the theme's table state, else the slice default. Only the
   // domain attribute needs it in JS (a stripe row carries a domain only when it paints a tone).
   const themeTableState = useThemeSliceContext()?.sliceStates?.table as Partial<TableSliceState> | undefined;

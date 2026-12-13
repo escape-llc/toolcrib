@@ -3,6 +3,7 @@ import { hsvToCSS, hsvToHslPercents } from './hsv';
 import { solveRatio } from './cssContrast';
 import { resolveSurfaceContrast } from './defaultParameters';
 import { type Size3 } from './scale';
+import type { ContrastDomainName } from './contrastDomainName';
 
 /**
  * The id of the contrast-domain `<style>` element (`ThemeProvider` injects it,
@@ -54,7 +55,7 @@ export function buildContrastDomainsCSS(
  * @barrelExport
  */
 export function contrastDomainRule(
-  domain: string,
+  domain: ContrastDomainName,
   background: { color: string; luminance: number },
   palette: GeneratedPalette,
   isDarkMode: boolean,
@@ -100,7 +101,7 @@ export function contrastRootVariables(
 // ---- domains ------------------------------------------------------------------------
 
 /** Domain name to the root token that is its background. Neutral first, then filled. */
-const DOMAIN_BACKGROUND_TOKEN: Record<string, string> = {
+const DOMAIN_BACKGROUND_TOKEN = {
   page: '--ai-color-bg',
   surface: '--ai-color-surface',
   'surface-container': '--ai-color-surface-container',
@@ -120,12 +121,14 @@ const DOMAIN_BACKGROUND_TOKEN: Record<string, string> = {
   success: '--ai-color-success',
   warning: '--ai-color-warning',
   info: '--ai-color-info',
-};
+} satisfies Record<ContrastDomainName, string>;
+/** The names this table has a rule for (a type-level equality with `ContrastDomainName` is asserted in a test). */
+export type ContrastDomainKeys = keyof typeof DOMAIN_BACKGROUND_TOKEN;
 // Computed on use, not at module scope: a call here would survive tree-shaking.
 const NEUTRAL_COUNT = 11;
-const domainNames = () => Object.keys(DOMAIN_BACKGROUND_TOKEN);
+const domainNames = () => Object.keys(DOMAIN_BACKGROUND_TOKEN) as ContrastDomainName[];
 const neutralNames = () => domainNames().slice(0, NEUTRAL_COUNT);
-const isNeutral = (domain: string) => neutralNames().includes(domain);
+const isNeutral = (domain: string) => (neutralNames() as string[]).includes(domain);
 
 // ---- color helpers (painted 8-bit sRGB) ---------------------------------------------
 

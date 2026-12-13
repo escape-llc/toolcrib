@@ -76,7 +76,7 @@ function mountAt(ui: ReactElement, depth: number, setup: Setup, themeInit?: obje
 /** Every violation of "stripe rows paint the toned level" for a table at level `L`. */
 function tonedStripeFailures(root: HTMLElement, L: number): string[] {
   const f: string[] = [];
-  const T = nextLevel(L);
+  const T = nextLevel(L as 1 | 2 | 3);
   const want = resolveFill(levelBackground(T), root); // the oracle: `--ai-color-surface-T`
   const rows = bodyRows(root).filter((r) => r.stripe);
   if (rows.length < 2) f.push(`only ${rows.length} stripe rows found: the check would be vacuous`);

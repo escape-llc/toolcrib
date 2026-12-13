@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, type ReactNode } from 'react';
 import { useAIEvent } from '../../eventBus/useAIEvent';
+import { positionDomain } from '../shared/positionDomain';
 
 /** @barrelExport */
 export interface SquaredCornersState {
@@ -18,6 +19,9 @@ export interface LayoutDomainInfo {
 }
 
 export const LayoutDomainContext = /* @__PURE__ */ createContext<LayoutDomainInfo | null>(null);
+
+/** The Splitter layout position as a fold (`set` by a panel, `reset` by an overlay, a Card or a Grid). */
+export const layoutDomain = /* @__PURE__ */ positionDomain<LayoutDomainInfo>();
 
 export interface LayoutDomainProviderProps {
   domainId: string;
@@ -37,8 +41,9 @@ export const LayoutDomainProvider: React.FC<LayoutDomainProviderProps> = ({
   orientation,
   children,
 }) => {
+  const outer = useContext(LayoutDomainContext);
   return (
-    <LayoutDomainContext.Provider value={{ domainId, slot, orientation }}>
+    <LayoutDomainContext.Provider value={layoutDomain.act(outer, { kind: 'set', value: { domainId, slot, orientation } })}>
       {children}
     </LayoutDomainContext.Provider>
   );
