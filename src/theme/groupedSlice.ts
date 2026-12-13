@@ -66,12 +66,14 @@ export function defineKindedGroup<G, const K extends VarKinds>(group: {
   readonly defaultValue: G;
   readonly emit: (value: G, ctx?: ThemeSliceContext) => KindedVars<K>;
   readonly normalize: (input: unknown) => G;
+  readonly schema: () => ZodType<G>;
 }): Group<G, keyof K & string> {
   return defineGroup<G, keyof K & string>({
     vars: Object.keys(group.vars) as (keyof K & string)[],
     defaultValue: group.defaultValue,
     emit: group.emit as Group<G, keyof K & string>['emit'],
     normalize: group.normalize,
+    schema: group.schema,
   });
 }
 

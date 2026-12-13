@@ -5,10 +5,13 @@
  * emitted strings are unchanged.
  */
 import { describe, it, expect } from 'vitest';
+import { z } from 'zod';
 import { css, defineKindedGroup, type Css, type KindedVars } from '../theme/groupedSlice';
 import { cardGrouped } from '../components/Card/CardSlice';
 import { tableGrouped } from '../components/DataTable/DataTableSlice';
 
+// Every fixture carries a schema, so each `@ts-expect-error` below fails for its stated reason only.
+const schema = () => z.number();
 const padding = css.length('1rem');
 const bg = css.color('transparent');
 
@@ -18,6 +21,7 @@ export const ok = defineKindedGroup({
   defaultValue: 0,
   emit: () => ({ '--x-pad': padding, '--x-bg': bg }),
   normalize: () => 0,
+  schema,
 });
 
 // The error the design is for: a color written to a length variable.
@@ -27,6 +31,7 @@ export const colorInLength = defineKindedGroup({
   // @ts-expect-error Css<'color'> is not assignable to Css<'length'>
   emit: () => ({ '--x-pad': bg }),
   normalize: () => 0,
+  schema,
 });
 
 // A bare string is not a kinded value either: the kind has to be chosen where the value is built.
@@ -36,6 +41,7 @@ export const bareString = defineKindedGroup({
   // @ts-expect-error a plain string carries no kind
   emit: () => ({ '--x-pad': '1rem' }),
   normalize: () => 0,
+  schema,
 });
 
 // A declared variable that emit forgets is still an error (the totality the plain group already had).
@@ -45,6 +51,7 @@ export const missingVar = defineKindedGroup({
   // @ts-expect-error '--x-bg' is declared but not emitted
   emit: () => ({ '--x-pad': padding }),
   normalize: () => 0,
+  schema,
 });
 
 // `null` ("deliberately not written") stays allowed at any kind.
