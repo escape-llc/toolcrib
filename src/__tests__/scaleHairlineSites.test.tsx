@@ -28,10 +28,15 @@ import { DataTableThemeSlice } from '../components/DataTable/DataTableSlice';
 import { TabThemeSlice } from '../components/TabStrip/TabSlice';
 import { InputThemeSlice, getInputVariables } from '../components/Form/InputSlice';
 
-const COLOR = 'var(--ai-color-border, #e5e7eb)';
-const THIN = `thin solid ${COLOR}`;
-const ZERO = `0 solid ${COLOR}`;
-const calcFor = (step: string) => `calc(var(--ai-unit-thickness) * var(--ai-scale) * var(--ai-scale-${step}) * 1) solid ${COLOR}`;
+// The colour half of each border. edgeGroup (#1307) emits the bare token, with no literal fallback (#1308 step 4).
+// The Accordion item and Tab active border still emit their literal fallback until step 7 (#1308), so they keep it.
+const TOKEN = 'var(--ai-color-border)';
+const LITERAL = 'var(--ai-color-border, #e5e7eb)';
+const thinOf = (color: string) => `thin solid ${color}`;
+const zeroOf = (color: string) => `0 solid ${color}`;
+const calcFor = (step: string, color: string) => `calc(var(--ai-unit-thickness) * var(--ai-scale) * var(--ai-scale-${step}) * 1) solid ${color}`;
+const THIN_TOKEN = thinOf(TOKEN);
+const THIN_LITERAL = thinOf(LITERAL);
 
 interface Site {
   name: string;
@@ -48,14 +53,16 @@ interface Site {
   absent: Array<Record<string, unknown>>;
   /** Whether a width of `none` is a zero-width border (false: the field is an `Edge`, whose zero width is the no-line variant). */
   zero?: boolean;
+  /** The colour half of the emitted border: `TOKEN` for an edge group, `LITERAL` for a site that still emits its fallback. */
+  color: string;
 }
 
 const SITES: Site[] = [
-  { name: 'Accordion item border', slice: AccordionThemeSlice as never, field: 'borderWidth', cssVar: '--ai-accordion-border', sparseVars: ['--ai-accordion-border'], shown: { variant: 'cards' }, absent: [{ variant: 'ghost' }] },
+  { name: 'Accordion item border', slice: AccordionThemeSlice as never, field: 'borderWidth', cssVar: '--ai-accordion-border', sparseVars: ['--ai-accordion-border'], shown: { variant: 'cards' }, absent: [{ variant: 'ghost' }], color: LITERAL },
   // The shared `Edge` group (#1307): a zero width is the no-line variant, never a width, so these sites have no zero-width case.
-  { name: 'Card header border', slice: CardThemeSlice as never, field: 'width', group: 'headerEdge', cssVar: '--ai-card-header-border', sparseVars: ['--ai-card-header-border'], shown: { line: 'solid' }, absent: [{ line: 'none' }], zero: false },
-  { name: 'DataTable row border', slice: DataTableThemeSlice as never, field: 'width', group: 'rowLines', cssVar: '--ai-table-row-border', sparseVars: ['--ai-table-row-border'], shown: { line: 'solid' }, absent: [{ line: 'none' }], zero: false },
-  { name: 'Tab active border (cards variant)', slice: TabThemeSlice as never, field: 'activeBorderWidth', cssVar: '--ai-tab-active-border', sparseVars: ['--ai-tab-active-border'], shown: { variant: 'cards' }, absent: [{ variant: 'pills' }, { variant: 'segment' }] },
+  { name: 'Card header border', slice: CardThemeSlice as never, field: 'width', group: 'headerEdge', cssVar: '--ai-card-header-border', sparseVars: ['--ai-card-header-border'], shown: { line: 'solid' }, absent: [{ line: 'none' }], zero: false, color: TOKEN },
+  { name: 'DataTable row border', slice: DataTableThemeSlice as never, field: 'width', group: 'rowLines', cssVar: '--ai-table-row-border', sparseVars: ['--ai-table-row-border'], shown: { line: 'solid' }, absent: [{ line: 'none' }], zero: false, color: TOKEN },
+  { name: 'Tab active border (cards variant)', slice: TabThemeSlice as never, field: 'activeBorderWidth', cssVar: '--ai-tab-active-border', sparseVars: ['--ai-tab-active-border'], shown: { variant: 'cards' }, absent: [{ variant: 'pills' }, { variant: 'segment' }], color: LITERAL },
 ];
 
 const MISSING = Symbol('field key absent');
@@ -68,17 +75,20 @@ const emit = (s: Site, width: unknown, variant?: Record<string, unknown>) => s.s
 const defaultWidth = (s: Site) => (s.group ? s.slice.defaultState[s.group][s.field] : s.slice.defaultState[s.field]);
 
 describe.each(SITES)('$name', (site) => {
+  const THIN = thinOf(site.color);
+  const ZERO = zeroOf(site.color);
+
   it(`the new field ${'`'}${site.slice.id}.${site.group ? `${site.group}.` : ''}${site.field}${'`'} defaults to 'hairline'`, () => {
     expect(defaultWidth(site)).toBe('hairline');
   });
 
-  it('the default state emits exactly `thin solid var(--ai-color-border, #e5e7eb)` (the keyword, not the word hairline, not 0.0625rem)', () => {
+  it('the default state emits exactly `thin solid <colour>` (the keyword, not the word hairline, not 0.0625rem)', () => {
     expect(emit(site, MISSING)).toBe(THIN);
     expect(emit(site, 'hairline')).toBe(THIN);
   });
 
   it.each(SIZE5_STEPS)('step %s emits the thickness calc in place of `thin`, colour half unchanged', (step) => {
-    expect(emit(site, step)).toBe(calcFor(step));
+    expect(emit(site, step)).toBe(calcFor(step, site.color));
   });
 
   it('a step never leaks `thin` or the word hairline, and the hairline never leaks a calc', () => {
@@ -139,20 +149,20 @@ describe('the sites that must keep other behaviour are untouched', () => {
     const solid = { line: 'solid', width: 'hairline' };
     const none = { line: 'none' };
     const v = (rowLines: unknown, columnLines: unknown) => DataTableThemeSlice.getCSSVariables({ ...DataTableThemeSlice.defaultState, rowLines, columnLines } as never);
-    expect(v(solid, solid)['--ai-table-row-border']).toBe(THIN);
-    expect(v(solid, solid)['--ai-table-column-border']).toBe(THIN);
-    expect(v(solid, none)['--ai-table-row-border']).toBe(THIN);
+    expect(v(solid, solid)['--ai-table-row-border']).toBe(THIN_TOKEN);
+    expect(v(solid, solid)['--ai-table-column-border']).toBe(THIN_TOKEN);
+    expect(v(solid, none)['--ai-table-row-border']).toBe(THIN_TOKEN);
     expect(v(solid, none)['--ai-table-column-border']).toBe('none');
     expect(v(none, none)['--ai-table-row-border']).toBe('none');
     expect(v(none, none)['--ai-table-column-border']).toBe('none');
     // An unknown edge normalizes to that group's default (rows: hairline; columns: no line).
-    expect(v('anything else', 'anything else')['--ai-table-row-border']).toBe(THIN);
+    expect(v('anything else', 'anything else')['--ai-table-row-border']).toBe(THIN_TOKEN);
     expect(v('anything else', 'anything else')['--ai-table-column-border']).toBe('none');
   });
 
   it('Card: a tinted header keeps its bottom line, and the hairline too (fill and line are independent groups)', () => {
     const state = { ...CardThemeSlice.defaultState, headerPaint: { paint: 'tone' } } as never;
-    expect(CardThemeSlice.getCSSVariables(state)['--ai-card-header-border']).toBe(THIN);
+    expect(CardThemeSlice.getCSSVariables(state)['--ai-card-header-border']).toBe(THIN_TOKEN);
     expect(CardThemeSlice.getCSSVariables(state)['--ai-card-header-bg']).toContain('surface-container');
   });
 
@@ -170,9 +180,9 @@ describe('rendered through the ThemeProvider: the variable the components read i
 
   it('the default theme sets each border variable to `thin solid ...` on :root', () => {
     render(<ThemeProvider><div>x</div></ThemeProvider>);
-    expect(rootVar('--ai-accordion-border')).toBe(THIN);
-    expect(rootVar('--ai-card-header-border')).toBe(THIN);
-    expect(rootVar('--ai-table-row-border')).toBe(THIN);
+    expect(rootVar('--ai-accordion-border')).toBe(THIN_LITERAL);
+    expect(rootVar('--ai-card-header-border')).toBe(THIN_TOKEN);
+    expect(rootVar('--ai-table-row-border')).toBe(THIN_TOKEN);
     // Tab's default variant is pills (no active border); the cards variant is covered above
     expect(rootVar('--ai-tab-active-border')).toBe('none');
   });
@@ -183,13 +193,13 @@ describe('rendered through the ThemeProvider: the variable the components read i
         <div>x</div>
       </ThemeProvider>,
     );
-    expect(rootVar('--ai-accordion-border')).toBe(calcFor('lg'));
+    expect(rootVar('--ai-accordion-border')).toBe(calcFor('lg', LITERAL));
     expect(rootVar('--ai-card-header-border')).toBe('none');
-    expect(rootVar('--ai-table-row-border')).toBe(calcFor('sm'));
+    expect(rootVar('--ai-table-row-border')).toBe(calcFor('sm', TOKEN));
   });
 
   it('a tab cards-variant theme emits the keyword for the active border', () => {
     render(<ThemeProvider initialSliceStates={{ tab: { variant: 'cards' } } as never}><div>x</div></ThemeProvider>);
-    expect(rootVar('--ai-tab-active-border')).toBe(THIN);
+    expect(rootVar('--ai-tab-active-border')).toBe(THIN_LITERAL);
   });
 });

@@ -139,7 +139,7 @@ describe('DataTable lines: row and column lines are independent; surface-mode st
 
   it('the default is unchanged: horizontal hairline rows, no column lines', () => {
     const v = tableGrouped.theme.getCSSVariables(tableGrouped.defaultState);
-    expect(v['--ai-table-row-border']).toBe('thin solid var(--ai-color-border, #e5e7eb)');
+    expect(v['--ai-table-row-border']).toBe('thin solid var(--ai-color-border)');
     expect(v['--ai-table-column-border']).toBe('none');
   });
 

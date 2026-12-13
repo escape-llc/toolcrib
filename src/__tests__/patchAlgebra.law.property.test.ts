@@ -246,8 +246,8 @@ describe.each([3, 4, 6])('patch algebra of 1 + C, the point `a` plus a chain C o
 describe('a group with no order has only the identity and constants', () => {
   const g = cardGrouped.groups.headerPaint;
   const ops = patchOps(g as never);
-  it('a shift on it normalizes away (the type forbids it; untrusted input is repaired, never obeyed)', () => {
-    expect(ops.parse({ kind: 'shift', by: 1, lo: 0, hi: 3 })).toEqual(keep);
+  it('a shift on it is refused (parse throws; the type forbids it, untrusted input is refused, never obeyed or repaired)', () => {
+    expect(() => ops.parse({ kind: 'shift', by: 1, lo: 0, hi: 3 })).toThrow();
     expect(ops.parse({ kind: 'const', value: { paint: 'tone' } })).toEqual(setTo({ paint: 'tone' }));
   });
 });

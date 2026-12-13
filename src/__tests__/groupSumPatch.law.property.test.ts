@@ -237,9 +237,9 @@ describe('type level: shift needs a chain, or a sum with a chain field', () => {
     expect(trial.groups.mode.chain).toBeUndefined();
   });
 
-  it('a shift on a sum the type forbids is repaired, never obeyed, when it arrives untrusted', () => {
-    expect(mode.patches.ops.parse(shift(1))).toEqual(keep);
-    expect(mode.patches.ops.parse({ kind: 'shift', by: 1, lo: 0, hi: 3 })).toEqual(keep);
+  it('a shift on a sum the type forbids is refused (parse throws), never repaired or obeyed, when it arrives untrusted', () => {
+    expect(() => mode.patches.ops.parse(shift(1))).toThrow();
+    expect(() => mode.patches.ops.parse({ kind: 'shift', by: 1, lo: 0, hi: 3 })).toThrow();
   });
 });
 

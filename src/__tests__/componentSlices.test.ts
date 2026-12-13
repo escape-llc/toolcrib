@@ -52,7 +52,7 @@ describe('Component Slices Engine (Accordion, Card, Tooltip)', () => {
 
     // Old md (normal) was 1.25rem 1.5rem; lg is 1.5x md on the ladder (#1208).
     expect(pxTokens(vars['--ai-card-padding'])).toEqual([20 * 1.5, 24 * 1.5]);
-    expect(vars['--ai-card-header-bg']).toBe('var(--ai-color-surface-container, #f9fafb)');
+    expect(vars['--ai-card-header-bg']).toBe('var(--ai-color-surface-container)');
   });
 
   // Regression for issue #402: theme: 'accent' used to resolve to
