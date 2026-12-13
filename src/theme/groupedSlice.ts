@@ -71,11 +71,8 @@ export function assertNever(x: never): never {
   throw new Error(`Unhandled group variant: ${JSON.stringify(x)}`);
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type GroupDefs = Record<string, Group<any, string>>;
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type GroupValue<T> = T extends Group<infer G, any> ? G : never;
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type GroupVars<T> = T extends Group<any, infer V> ? V : never;
 
 /** The slice state: one value per group. */
