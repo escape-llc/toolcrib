@@ -1,4 +1,5 @@
-import type { ThemeSlice, ThemeSliceCategory, ThemeSliceContext } from './slice';
+import { z, type ZodType } from 'zod';
+import type { ThemeSlice,ThemeSliceCategory, ThemeSliceContext } from './slice';
 
 /**
  * Grouped slices (spike #1307). A slice's state is a product of groups
@@ -25,6 +26,11 @@ export interface Group<G, V extends string> {
   readonly emit: (value: G, ctx?: ThemeSliceContext) => Record<V, string | null>;
   /** Idempotent retraction `unknown -> G`: the identity on a valid value, the default's data for anything else. Never throws. */
   readonly normalize: (input: unknown) => G;
+  /**
+   * Strict schema of a valid `G` (a persisted theme is checked against it; unknown keys are rejected, nothing is repaired).
+   * A builder, not a value, so no zod call runs at import time (tree-shaking).
+   */
+  readonly schema: () => ZodType<G>;
 }
 
 /** Declares a group; `V` is inferred as the literal union of `vars`. */
@@ -128,6 +134,8 @@ export function defineGroupedSlice<D extends GroupDefs>(def: {
     fieldVars: Object.fromEntries(keys.map((k) => [k, [...groups[k].vars]])) as ThemeSlice<SliceState<D>>['fieldVars'],
     sparseVariables: (patch, ctx) => dropNull(sparse(patch, ctx) as Record<string, string | null>),
     normalizePatch,
+    // Strict: a key that is not a group name (an old flat field) is a rejection, and each present group must parse.
+    patchSchema: () => z.strictObject(Object.fromEntries(keys.map((k) => [k, groups[k].schema().optional()]))),
   };
 
   return { id: def.id, groups, defaultState, emit, sparse, apply, compose, normalizeState, normalizePatch, theme };

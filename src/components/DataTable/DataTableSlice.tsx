@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { type ThemeSlice, type ThemeSliceContext } from '../../theme/slice';
 import { defineGroup, defineGroupedSlice, assertNever, type SliceState, type SlicePatch } from '../../theme/groupedSlice';
 import { fieldStep, spaceTokens, resolveSize, sizeTokens, SIZE5_STEPS, STEP_KITS, normalizeStepFactors, type Size5, type SizeHairline, type SizeNone } from '../../theme/scale';
@@ -171,6 +172,7 @@ const density = defineGroup({
   normalize: (input): TableDensityGroup => ({
     step: fieldStep(isRecord(input) ? input.step : undefined, SIZE5_STEPS, DEFAULT_DENSITY.step) as TableDensity,
   }),
+  schema: () => z.strictObject({ step: z.enum(SIZE5_STEPS) }),
 });
 
 const lines = defineGroup({
@@ -196,6 +198,14 @@ const lines = defineGroup({
     if (style !== 'horizontal' && style !== 'grid') return DEFAULT_LINES;
     return { style, width: fieldStep((input as Record<string, unknown>).width, SIZE5_STEPS, 'hairline', { none: true, hairline: true }) };
   },
+  schema: () => {
+    const width = z.enum([...SIZE5_STEPS, 'none', 'hairline']);
+    return z.discriminatedUnion('style', [
+      z.strictObject({ style: z.literal('none') }),
+      z.strictObject({ style: z.literal('horizontal'), width }),
+      z.strictObject({ style: z.literal('grid'), width }),
+    ]);
+  },
 });
 
 const stripes = defineGroup({
@@ -206,6 +216,7 @@ const stripes = defineGroup({
     '--ai-table-stripe-bg': !s.on ? 'transparent' : ctx?.separation === 'surface' ? null : 'var(--ai-color-surface-container, #f9fafb)',
   }),
   normalize: (input): TableStripes => ({ on: isRecord(input) && typeof input.on === 'boolean' ? input.on : DEFAULT_STRIPES.on }),
+  schema: () => z.strictObject({ on: z.boolean() }),
 });
 
 export const tableGrouped = defineGroupedSlice({

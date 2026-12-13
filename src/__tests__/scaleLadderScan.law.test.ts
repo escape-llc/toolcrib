@@ -50,12 +50,12 @@ const NOT_ON_A_LADDER: RegisterEntry[] = [
   r('GallerySliceState.thumbnailAspectRatio', 'css-passthrough', 'aspect-ratio keyword, not a size'),
   // #1240: DrawerSliceState.width is deleted; `extent` is a Size5 ladder field and passes Law A with no entry.
   r('DrawerSliceState.position', 'css-passthrough', 'screen edge, a placement not a size'),
-  // The issue says `DataTableSlice.borderStyle`; the interface in DataTableSlice.tsx is named TableSliceState.
-  r('TableSliceState.borderStyle', 'css-passthrough', 'grid / horizontal / none line layout, not a size'),
+  // The issue says `DataTableSlice.borderStyle`; the state in DataTableSlice.tsx is named TableSliceState and (#1307) is grouped: the style is the `lines` group's tag.
+  r('TableSliceState.lines.style', 'css-passthrough', 'grid / horizontal / none line layout, not a size'),
 
   r('AccordionSliceState.variant', 'kind', 'visual variant'),
   r('TabSliceState.variant', 'kind', 'visual variant'),
-  r('CardSliceState.headerStyle', 'kind', 'header treatment kind'),
+  r('CardSliceState.header.style', 'kind', 'header treatment kind'),
   r('KbdSliceState.appearance', 'kind', 'raised or flat kind'),
   r('ViewerSliceState.captionStyle', 'kind', 'caption treatment kind'),
   r('ToastSliceState.accentStyle', 'kind', 'stripe or border-only kind'),
@@ -148,8 +148,8 @@ describe('Law A on the real source: every enum field is on a ladder or declared 
   // #1228: four new fields opt in to 'hairline'. Proposed names are U (see the report).
   const HAIRLINE_FIELDS = [
     ['AccordionSliceState', 'borderWidth'],
-    ['CardSliceState', 'headerBorderWidth'],
-    ['TableSliceState', 'borderWidth'],
+    ['CardSliceState', 'header.width'],
+    ['TableSliceState', 'lines.width'],
     ['TabSliceState', 'activeBorderWidth'],
   ] as const;
   it.each(HAIRLINE_FIELDS)('%s.%s is exactly Size5 | none | hairline, passing by the ladder rule, not by a register entry', (iface, field) => {
@@ -191,8 +191,8 @@ describe('Law A on the real source: every enum field is on a ladder or declared 
     expect(checkLadderLaw(census, bad).join('\n')).toMatch(/SliderSliceState\.renamedField.*stale/);
   });
   it('fails for an entry whose field is now on a ladder (misreading 3, moved case)', () => {
-    const bad = [...NOT_ON_A_LADDER, r('CardSliceState.padding', 'kind', 'padding is a Size5 | none ladder')];
-    expect(checkLadderLaw(census, bad).join('\n')).toMatch(/CardSliceState\.padding.*now on a ladder/);
+    const bad = [...NOT_ON_A_LADDER, r('CardSliceState.spacing.padding', 'kind', 'padding is a Size5 | none ladder')];
+    expect(checkLadderLaw(census, bad).join('\n')).toMatch(/CardSliceState\.spacing\.padding.*now on a ladder/);
   });
   it('fails for an entry whose field is not an enum at all (synthetic: boolean, number, plain string)', () => {
     const c = censusOfSources(ts, { 'a.ts': `export interface FooSliceState { on: boolean; n: number; s: string; e: 'a' | 'b' }` });

@@ -10,7 +10,7 @@ import fc from 'fast-check';
 import { getSparseVariables } from '../theme/slice';
 import { STEP_MULTIPLIERS, scaleVariables, type Size5 } from '../theme/scale';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
-import { FIELDS, stepsOf, validValues, sliceOf, varsFor, evalTokens, REM_LITERAL } from './testUtils/spacingFields';
+import { FIELDS, stepsOf, validValues, sliceOf, varsFor, evalTokens, REM_LITERAL, patchWith } from './testUtils/spacingFields';
 
 const SEED = 20261209;
 const cfg = { seed: SEED, numRuns: 200 } as const;
@@ -110,7 +110,7 @@ describe('property: ruling 4, a sparse override emits only the touched variables
         const outs = values.map((x) => varsFor(f, x));
         const touched = new Set<string>();
         for (const k of Object.keys(outs[0])) if (outs.some((o) => o[k] !== outs[0][k])) touched.add(k);
-        const sparse = getSparseVariables(sliceOf(f.slice), { [f.key]: v });
+        const sparse = getSparseVariables(sliceOf(f.slice), patchWith(f, v));
         expect(Object.keys(sparse).sort()).toEqual([...touched].sort());
         const full = varsFor(f, v);
         for (const [k, val] of Object.entries(sparse)) expect(val).toBe(full[k]);
@@ -123,15 +123,22 @@ describe('property: ruling 4, a sparse override emits only the touched variables
 describe('property: ruling 7, LAWS.md T33 holds with the new slice values (SSR output)', () => {
   const NAME_RE = /^--[\w-]+$/;
   const BAD_VALUE_RE = /[<>{};]/;
-  const state = fc.record(Object.fromEntries(
-    [...new Set(FIELDS.map((f) => f.slice))].map((id) => [id, fc.record(
-      Object.fromEntries(FIELDS.filter((f) => f.slice === id).map((f) => [f.key, fc.oneof(
-        fc.constantFrom(...validValues(f)),
-        fc.string(),
-        fc.constantFrom('</style><script>x</script>', 'a; --zz-inject: 1', 'a } b { c', '<', '{', 'compact', 'detached'),
-      )])),
-    )]),
-  ));
+  const valueArb = (f: (typeof FIELDS)[number]) => fc.oneof(
+    fc.constantFrom(...validValues(f)),
+    fc.string(),
+    fc.constantFrom('</style><script>x</script>', 'a; --zz-inject: 1', 'a } b { c', '<', '{', 'compact', 'detached'),
+  );
+  // A grouped slice nests its fields in their group (#1307): slice -> group -> field.
+  const sliceArb = (id: string) => {
+    const fields = FIELDS.filter((f) => f.slice === id);
+    const flat = fields.filter((f) => !f.group);
+    const groups = [...new Set(fields.filter((f) => f.group).map((f) => f.group!))];
+    return fc.record({
+      ...Object.fromEntries(flat.map((f) => [f.key, valueArb(f)])),
+      ...Object.fromEntries(groups.map((g) => [g, fc.record(Object.fromEntries(fields.filter((f) => f.group === g).map((f) => [f.key, valueArb(f)])))])),
+    });
+  };
+  const state = fc.record(Object.fromEntries([...new Set(FIELDS.map((f) => f.slice))].map((id) => [id, sliceArb(id)])));
 
   it('every output declaration has a legal name and an inert value; no new rem literal appears for these fields', () => {
     fc.assert(
@@ -175,11 +182,11 @@ describe('property: ruling 7, LAWS.md T33 holds with the new slice values (SSR o
           for (const x of r.rootVariablesCSS.matchAll(/(--[\w-]+)\s*:\s*([^;}]+);/g)) m.set(x[1], x[2].trim());
           return m;
         };
-        const good = asDecl(computeServerThemeCSS({}, { [f.slice]: { [f.key]: v } } as never));
+        const good = asDecl(computeServerThemeCSS({}, { [f.slice]: patchWith(f, v) } as never));
         const want = varsFor(f, v);
         for (const name of Object.keys(f.old)) expect(good.get(name), name).toBe(want[name]);
         fc.pre(!values.includes(bad));
-        const unk = asDecl(computeServerThemeCSS({}, { [f.slice]: { [f.key]: bad } } as never));
+        const unk = asDecl(computeServerThemeCSS({}, { [f.slice]: patchWith(f, bad) } as never));
         const def = varsFor(f, f.def);
         for (const name of Object.keys(f.old)) expect(unk.get(name), name).toBe(def[name]);
       }),

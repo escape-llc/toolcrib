@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { type ThemeSlice } from '../../theme/slice';
 import { defineGroup, defineGroupedSlice, assertNever, type SliceState, type SlicePatch } from '../../theme/groupedSlice';
 import { fieldStep, sizeTokens, spaceTokens, SIZE5_STEPS, type Size5, type SizeHairline, type SizeNone } from '../../theme/scale';
@@ -41,6 +42,7 @@ const spacing = defineGroup({
   normalize: (input): CardSpacing => ({
     padding: fieldStep(isRecord(input) ? input.padding : undefined, SIZE5_STEPS, DEFAULT_SPACING.padding as Size5, { none: true }),
   }),
+  schema: () => z.strictObject({ padding: z.enum([...SIZE5_STEPS, 'none']) }),
 });
 
 const header = defineGroup({
@@ -65,6 +67,14 @@ const header = defineGroup({
     if (input.style === 'flush') return { style: 'flush' };
     const width = fieldStep(input.width, SIZE5_STEPS, 'hairline', { none: true, hairline: true });
     return { style: input.style as 'bordered' | 'subtle-bg', width };
+  },
+  schema: () => {
+    const width = z.enum([...SIZE5_STEPS, 'none', 'hairline']);
+    return z.discriminatedUnion('style', [
+      z.strictObject({ style: z.literal('flush') }),
+      z.strictObject({ style: z.literal('bordered'), width }),
+      z.strictObject({ style: z.literal('subtle-bg'), width }),
+    ]);
   },
 });
 
