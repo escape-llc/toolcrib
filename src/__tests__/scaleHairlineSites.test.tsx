@@ -36,74 +36,85 @@ interface Site {
   name: string;
   slice: { id: string; defaultState: any; getCSSVariables: (s: any) => Record<string, string>; fieldVars?: Record<string, string[]> };
   field: string;
+  /** Set for a grouped slice: the group that holds the width field (its value is the variant record, e.g. `{ style: 'bordered', width }`). */
+  group?: string;
   cssVar: string;
-  /** State that makes the site's border present (the variant/style that shows it). */
+  /** What a sparse override of the width field emits: the field's own variable, or for a grouped slice every variable its group owns. */
+  sparseVars: string[];
+  /** The variant/style fields that make the site's border present. */
   shown: Record<string, unknown>;
-  /** States in which the site emits no border at all, whatever the width field says. */
+  /** Variants in which the site emits no border at all, whatever the width field says. */
   absent: Array<Record<string, unknown>>;
 }
 
 const SITES: Site[] = [
-  { name: 'Accordion item border', slice: AccordionThemeSlice as never, field: 'borderWidth', cssVar: '--ai-accordion-border', shown: { variant: 'cards' }, absent: [{ variant: 'ghost' }] },
-  { name: 'Card header border', slice: CardThemeSlice as never, field: 'headerBorderWidth', cssVar: '--ai-card-header-border', shown: { headerStyle: 'bordered' }, absent: [{ headerStyle: 'flush' }] },
-  { name: 'DataTable border (both sites, one field)', slice: DataTableThemeSlice as never, field: 'borderWidth', cssVar: '--ai-table-border', shown: { borderStyle: 'horizontal' }, absent: [{ borderStyle: 'none' }] },
-  { name: 'Tab active border (cards variant)', slice: TabThemeSlice as never, field: 'activeBorderWidth', cssVar: '--ai-tab-active-border', shown: { variant: 'cards' }, absent: [{ variant: 'pills' }, { variant: 'segment' }] },
+  { name: 'Accordion item border', slice: AccordionThemeSlice as never, field: 'borderWidth', cssVar: '--ai-accordion-border', sparseVars: ['--ai-accordion-border'], shown: { variant: 'cards' }, absent: [{ variant: 'ghost' }] },
+  { name: 'Card header border', slice: CardThemeSlice as never, field: 'width', group: 'header', cssVar: '--ai-card-header-border', sparseVars: ['--ai-card-header-bg', '--ai-card-header-border'], shown: { style: 'bordered' }, absent: [{ style: 'flush' }] },
+  { name: 'DataTable border (both sites, one field)', slice: DataTableThemeSlice as never, field: 'width', group: 'lines', cssVar: '--ai-table-row-border', sparseVars: ['--ai-table-row-border', '--ai-table-column-border'], shown: { style: 'horizontal' }, absent: [{ style: 'none' }] },
+  { name: 'Tab active border (cards variant)', slice: TabThemeSlice as never, field: 'activeBorderWidth', cssVar: '--ai-tab-active-border', sparseVars: ['--ai-tab-active-border'], shown: { variant: 'cards' }, absent: [{ variant: 'pills' }, { variant: 'segment' }] },
 ];
 
-const emit = (s: Site, state: Record<string, unknown>) => s.slice.getCSSVariables({ ...s.slice.defaultState, ...state })[s.cssVar];
+const MISSING = Symbol('field key absent');
+/** The slice state (default plus this variant plus the width) for a site; a grouped site nests it under its group. */
+const stateFor = (s: Site, width: unknown, variant: Record<string, unknown> = s.shown) => {
+  const v = width === MISSING ? variant : { ...variant, [s.field]: width };
+  return s.group ? { ...s.slice.defaultState, [s.group]: v } : { ...s.slice.defaultState, ...v };
+};
+const emit = (s: Site, width: unknown, variant?: Record<string, unknown>) => s.slice.getCSSVariables(stateFor(s, width, variant))[s.cssVar];
+const defaultWidth = (s: Site) => (s.group ? s.slice.defaultState[s.group][s.field] : s.slice.defaultState[s.field]);
 
 describe.each(SITES)('$name', (site) => {
-  it(`the new field ${'`'}${site.slice.id}.${site.field}${'`'} defaults to 'hairline'`, () => {
-    expect(site.slice.defaultState[site.field]).toBe('hairline');
+  it(`the new field ${'`'}${site.slice.id}.${site.group ? `${site.group}.` : ''}${site.field}${'`'} defaults to 'hairline'`, () => {
+    expect(defaultWidth(site)).toBe('hairline');
   });
 
   it('the default state emits exactly `thin solid var(--ai-color-border, #e5e7eb)` (the keyword, not the word hairline, not 0.0625rem)', () => {
-    expect(emit(site, site.shown)).toBe(THIN);
-    expect(emit(site, { ...site.shown, [site.field]: 'hairline' })).toBe(THIN);
+    expect(emit(site, MISSING)).toBe(THIN);
+    expect(emit(site, 'hairline')).toBe(THIN);
   });
 
   it.each(SIZE5_STEPS)('step %s emits the thickness calc in place of `thin`, colour half unchanged', (step) => {
-    expect(emit(site, { ...site.shown, [site.field]: step })).toBe(calcFor(step));
+    expect(emit(site, step)).toBe(calcFor(step));
   });
 
   it('a step never leaks `thin` or the word hairline, and the hairline never leaks a calc', () => {
-    for (const step of SIZE5_STEPS) expect(emit(site, { ...site.shown, [site.field]: step })).not.toMatch(/\bthin\b|hairline/);
-    expect(emit(site, { ...site.shown, [site.field]: 'hairline' })).not.toMatch(/calc|hairline|0\.0625rem|\*/);
+    for (const step of SIZE5_STEPS) expect(emit(site, step)).not.toMatch(/\bthin\b|hairline/);
+    expect(emit(site, 'hairline')).not.toMatch(/calc|hairline|0\.0625rem|\*/);
   });
 
   it("'none' emits the zero width, as InputSlice's none does (`0`), colour half unchanged", () => {
-    expect(emit(site, { ...site.shown, [site.field]: 'none' })).toBe(ZERO);
+    expect(emit(site, 'none')).toBe(ZERO);
   });
 
   it('an unknown, legacy or non-string stored value resolves to the field default: the hairline', () => {
     for (const bad of ['banana', '', 'Hairline', 'thin', '0.0625rem', '1px', 'xxl', undefined, null, 3, {}]) {
-      expect(emit(site, { ...site.shown, [site.field]: bad }), String(bad)).toBe(THIN);
+      expect(emit(site, bad), String(bad)).toBe(THIN);
     }
   });
 
   it('a state saved before the field existed (the key absent) renders the hairline', () => {
-    const { [site.field]: _drop, ...legacy } = { ...site.slice.defaultState, ...site.shown } as Record<string, unknown>;
-    expect(site.slice.getCSSVariables(legacy)[site.cssVar]).toBe(THIN);
+    expect(emit(site, MISSING)).toBe(THIN);
   });
 
   it('where the variant shows no border, the width field changes nothing (and no thin/calc appears)', () => {
     for (const state of site.absent) {
       for (const w of ['hairline', 'none', 'lg']) {
-        const v = emit(site, { ...state, [site.field]: w });
-        expect(v, `${JSON.stringify(state)} ${w}`).toBe(emit(site, { ...state, [site.field]: 'hairline' }));
+        const v = emit(site, w, state);
+        expect(v, `${JSON.stringify(state)} ${w}`).toBe(emit(site, 'hairline', state));
         expect(v).not.toMatch(/thin|calc/);
       }
     }
   });
 
-  it('the field drives exactly its border variable: a sparse override emits that one variable and nothing else', () => {
-    const sparse = getSparseVariables(site.slice as never, { [site.field]: 'lg' } as never);
-    expect(Object.keys(sparse)).toEqual([site.cssVar]);
+  it('the field drives exactly its border variables: a sparse override emits those and nothing else', () => {
+    const patch = site.group ? { [site.group]: { ...site.shown, [site.field]: 'lg' } } : { [site.field]: 'lg' };
+    const sparse = getSparseVariables(site.slice as never, patch as never);
+    expect(Object.keys(sparse).sort()).toEqual([...site.sparseVars].sort());
   });
 
   it('no emitted variable of the whole slice holds the literal 0.0625rem or the word hairline, at any width', () => {
     for (const w of ['hairline', 'none', ...SIZE5_STEPS]) {
-      const vars = site.slice.getCSSVariables({ ...site.slice.defaultState, ...site.shown, [site.field]: w });
+      const vars = site.slice.getCSSVariables(stateFor(site, w));
       expect(Object.values(vars).join('\n')).not.toMatch(/0\.0625rem|hairline/);
     }
   });
@@ -119,16 +130,20 @@ describe('the sites that must keep other behaviour are untouched', () => {
     expect(v('segment', 'none')).toBe('none');
   });
 
-  it('DataTable: grid and horizontal both emit the same keyword string (both former literal sites converted), none emits none', () => {
-    const v = (borderStyle: string) => DataTableThemeSlice.getCSSVariables({ ...DataTableThemeSlice.defaultState, borderStyle } as never)['--ai-table-border'];
-    expect(v('grid')).toBe(THIN);
-    expect(v('horizontal')).toBe(THIN);
-    expect(v('none')).toBe('none');
-    expect(v('anything else (the old default branch)')).toBe(THIN);
+  it('DataTable: grid draws the keyword on rows and columns, horizontal on rows only, none on neither (the former single --ai-table-border is now two variables)', () => {
+    const v = (style: string) => DataTableThemeSlice.getCSSVariables({ ...DataTableThemeSlice.defaultState, lines: { style, width: 'hairline' } } as never);
+    expect(v('grid')['--ai-table-row-border']).toBe(THIN);
+    expect(v('grid')['--ai-table-column-border']).toBe(THIN);
+    expect(v('horizontal')['--ai-table-row-border']).toBe(THIN);
+    expect(v('horizontal')['--ai-table-column-border']).toBe('none');
+    expect(v('none')['--ai-table-row-border']).toBe('none');
+    expect(v('none')['--ai-table-column-border']).toBe('none');
+    // An unknown style normalizes to the default lines (horizontal, hairline).
+    expect(v('anything else (the old default branch)')['--ai-table-row-border']).toBe(THIN);
   });
 
   it("Card: the 'subtle-bg' header keeps a bottom border and it is a hairline too", () => {
-    expect(emit(SITES[1], { headerStyle: 'subtle-bg' })).toBe(THIN);
+    expect(emit(SITES[1], 'hairline', { style: 'subtle-bg' })).toBe(THIN);
   });
 
   it("Input's borderWidth is unchanged and does NOT opt in: xs default, none is 0, a stored 'hairline' falls back to xs", () => {
@@ -147,20 +162,20 @@ describe('rendered through the ThemeProvider: the variable the components read i
     render(<ThemeProvider><div>x</div></ThemeProvider>);
     expect(rootVar('--ai-accordion-border')).toBe(THIN);
     expect(rootVar('--ai-card-header-border')).toBe(THIN);
-    expect(rootVar('--ai-table-border')).toBe(THIN);
+    expect(rootVar('--ai-table-row-border')).toBe(THIN);
     // Tab's default variant is pills (no active border); the cards variant is covered above
     expect(rootVar('--ai-tab-active-border')).toBe('none');
   });
 
   it('a stored thickness step and `none` reach :root', () => {
     render(
-      <ThemeProvider initialSliceStates={{ accordion: { borderWidth: 'lg' }, card: { headerBorderWidth: 'none' }, table: { borderWidth: 'sm' } } as never}>
+      <ThemeProvider initialSliceStates={{ accordion: { borderWidth: 'lg' }, card: { header: { style: 'bordered', width: 'none' } }, table: { lines: { style: 'horizontal', width: 'sm' } } } as never}>
         <div>x</div>
       </ThemeProvider>,
     );
     expect(rootVar('--ai-accordion-border')).toBe(calcFor('lg'));
     expect(rootVar('--ai-card-header-border')).toBe(ZERO);
-    expect(rootVar('--ai-table-border')).toBe(calcFor('sm'));
+    expect(rootVar('--ai-table-row-border')).toBe(calcFor('sm'));
   });
 
   it('a tab cards-variant theme emits the keyword for the active border', () => {

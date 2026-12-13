@@ -7,6 +7,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
+import { z } from 'zod';
 import { globalThemeSliceRegistry, type ThemeSliceContext } from '../theme/slice';
 import { ensureThemeSlicesRegistered } from '../theme/registerThemeSlices';
 import {
@@ -25,12 +26,13 @@ const pair: Disjoint<'--a', '--b'> = true;
 // @ts-expect-error '--a' is in both unions
 const overlap: Disjoint<'--a' | '--b', '--b'> = true;
 
-const overlapping = defineGroup({ vars: ['--x'], defaultValue: 0, emit: () => ({ '--x': '0' }), normalize: () => 0 });
-const overlapping2 = defineGroup({ vars: ['--x', '--y'], defaultValue: 0, emit: () => ({ '--x': '0', '--y': '0' }), normalize: () => 0 });
+const numberSchema = () => z.number();
+const overlapping = defineGroup({ vars: ['--x'], defaultValue: 0, emit: () => ({ '--x': '0' }), normalize: () => 0, schema: numberSchema });
+const overlapping2 = defineGroup({ vars: ['--x', '--y'], defaultValue: 0, emit: () => ({ '--x': '0', '--y': '0' }), normalize: () => 0, schema: numberSchema });
 // @ts-expect-error two groups own '--x'
 defineGroupedSlice({ id: 'bad', name: 'bad', category: 'Containers', groups: { a: overlapping, b: overlapping2 } });
 // @ts-expect-error emit must return every owned variable ('--y' missing)
-defineGroup({ vars: ['--x', '--y'], defaultValue: 0, emit: () => ({ '--x': '0' }), normalize: () => 0 });
+defineGroup({ vars: ['--x', '--y'], defaultValue: 0, emit: () => ({ '--x': '0' }), normalize: () => 0, schema: numberSchema });
 // Totality over a sum: a variant nobody handles is a compile error at `assertNever`.
 type Sum = { k: 'a' } | { k: 'b' };
 export const totalOverSum = (s: Sum) => {

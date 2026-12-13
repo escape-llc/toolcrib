@@ -39,13 +39,26 @@ function Host({ id, defaults, log }: { id: string; defaults: Rec; log: Call[] })
   return <>{SLICE_EDITOR_CONTROLS[id](s, (n: Rec) => { log.push({ prev: s, next: n }); setS(n); })}</>;
 }
 
+const isRec = (x: unknown): x is Rec => typeof x === 'object' && x !== null && !Array.isArray(x);
+const leafAt = (o: unknown, path: string): unknown => path.split('.').reduce<unknown>((v, k) => (isRec(v) ? v[k] : undefined), o);
+/** Dotted paths of every leaf that differs between two states, descending into records. */
+function changedLeaves(a: unknown, b: unknown, prefix = ''): string[] {
+  if (isRec(a) && isRec(b)) {
+    return [...new Set([...Object.keys(a), ...Object.keys(b)])].flatMap((k) => changedLeaves(a[k], b[k], prefix ? `${prefix}.${k}` : k));
+  }
+  return a === b ? [] : [prefix];
+}
+
 /** Opens every Select of a slice's editor control, picks each option, and records what each offers and writes. */
 function probe(id: string, defaults: Rec) {
   const log: Call[] = [];
-  render(<Host id={id} defaults={defaults} log={log} />);
+  const first = render(<Host id={id} defaults={defaults} log={log} />);
   const count = screen.getAllByRole('combobox').length;
+  first.unmount();
   const result: Array<{ key: string | null; labels: string[]; values: Set<unknown> }> = [];
   for (let i = 0; i < count; i++) {
+    // A fresh editor per Select: picking a sum's other variant (e.g. lines: none) removes the sibling controls that follow it.
+    const fresh = render(<Host id={id} defaults={defaults} log={log} />);
     const start = log.length;
     let labels: string[] = [];
     for (let j = 0; ; j++) {
@@ -60,20 +73,22 @@ function probe(id: string, defaults: Rec) {
       fireEvent.click(opts[j]);
     }
     const calls = log.slice(start);
+    // A grouped slice nests its fields in groups, so a field is identified by its leaf path (`header.width`).
     const keys = new Set<string>();
-    for (const c of calls) for (const k of Object.keys(c.next)) if (c.next[k] !== c.prev[k]) keys.add(k);
+    for (const c of calls) for (const k of changedLeaves(c.prev, c.next)) keys.add(k);
     const key = keys.size === 1 ? [...keys][0] : null;
     const values = new Set<unknown>();
-    if (key) for (const c of calls) { values.add(c.next[key]); values.add(c.prev[key]); }
+    if (key) for (const c of calls) { values.add(leafAt(c.next, key)); values.add(leafAt(c.prev, key)); }
     result.push({ key, labels, values });
+    fresh.unmount();
   }
   return { result, log };
 }
 
 const FIELDS = [
   { slice: AccordionThemeSlice, field: 'borderWidth' },
-  { slice: CardThemeSlice, field: 'headerBorderWidth' },
-  { slice: DataTableThemeSlice, field: 'borderWidth' },
+  { slice: CardThemeSlice, field: 'header.width' },
+  { slice: DataTableThemeSlice, field: 'lines.width' },
   { slice: TabThemeSlice, field: 'activeBorderWidth' },
 ] as const;
 
@@ -100,7 +115,7 @@ describe.each(FIELDS)('Theme Editor, $slice.id: the $field control', ({ slice, f
   });
 
   it('the hairline option is the one written as the string `hairline`, so the default state is shown selected', () => {
-    expect(defaults[field]).toBe('hairline');
+    expect(leafAt(defaults, field)).toBe('hairline');
     const log: Call[] = [];
     render(<Host id={slice.id} defaults={defaults} log={log} />);
     expect(log).toEqual([]);

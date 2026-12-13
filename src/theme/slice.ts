@@ -72,6 +72,8 @@ export interface ThemeSlice<
   sparseVariables?: (partial: Partial<TState>, globalContext?: ThemeSliceContext) => Partial<TVars>;
   /** Set by grouped slices: parses untrusted input (a saved theme) into a valid patch; never throws. */
   normalizePatch?: (input: unknown) => Partial<TState>;
+  /** Set by grouped slices: the strict schema a persisted patch must satisfy (group names only, each group by its own schema). A builder so no zod call runs at import. */
+  patchSchema?: () => import('zod').ZodType;
 }
 
 export class ThemeSliceRegistry {

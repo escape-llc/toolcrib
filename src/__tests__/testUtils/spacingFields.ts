@@ -22,8 +22,10 @@ export interface SpacingField {
   typeName: string;
   /** Registered slice id. */
   slice: string;
-  /** Key in that slice's state. */
+  /** Key in that slice's state, or in its group's value when `group` is set. */
   key: string;
+  /** Set for a grouped slice (#1307): the group whose value holds `key`. An override replaces the whole group. */
+  group?: string;
   ladder: 'S5' | 'S3';
   /** Field opts into `none` (a real zero). */
   none: boolean;
@@ -43,7 +45,7 @@ const S = (typeName: string, slice: string, key: string, ladder: 'S5' | 'S3', no
 
 export const FIELDS: SpacingField[] = [
   // Size5 + none
-  S('CardPadding', 'card', 'padding', 'S5', true, 'md', { '--ai-card-padding': [1.25, 1.5], '--ai-card-header-padding': [1.25, 1.5] }),
+  S('CardPadding', 'card', 'padding', 'S5', true, 'md', { '--ai-card-padding': [1.25, 1.5], '--ai-card-header-padding': [1.25, 1.5] }, { group: 'spacing' }),
   S('AppShellDensity', 'appshell', 'density', 'S5', true, 'md', {
     '--ai-appshell-header-padding': [0.75, 1.5], '--ai-appshell-main-padding': [1],
     '--ai-appshell-sidebar-padding': [1, 0.75], '--ai-appshell-sidebar-width': [16],
@@ -61,9 +63,9 @@ export const FIELDS: SpacingField[] = [
   S('ComboboxPadding', 'combobox', 'padding', 'S5', false, 'md', { '--ai-combobox-input-padding': [0.5, 0.75] }),
   S('FileUploadDensity', 'fileUpload', 'density', 'S5', false, 'md', { '--ai-fileupload-dropzone-padding': [1.5] }),
   // TableDensity: cell/header padding were var(--ai-padding-sm|md) under mode normal (0.375rem 0.75rem / 0.5rem 1rem); row height 44px.
-  S('TableDensity', 'table', 'density', 'S5', false, 'md', {
+  S('TableDensity', 'table', 'step', 'S5', false, 'md', {
     '--ai-table-cell-padding': [0.375, 0.75], '--ai-table-header-padding': [0.5, 1], '--ai-table-row-height': [2.75],
-  }, { noRatio: ['--ai-table-row-height'] }),
+  }, { noRatio: ['--ai-table-row-height'], group: 'density' }),
   S('BreadcrumbGap', 'breadcrumb', 'gap', 'S5', false, 'sm', { '--ai-breadcrumb-gap': [0.5] }),
   S('LabelGap', 'label', 'gap', 'S5', false, 'md', { '--ai-label-gap': [0.5] }),
   S('RadioGroupGap', 'radiogroup', 'gap', 'S5', false, 'md', { '--ai-radiogroup-gap-horizontal': [1.25], '--ai-radiogroup-gap-vertical': [0.625] }),
@@ -105,10 +107,44 @@ export function sliceOf(id: string): ThemeSlice {
   return s;
 }
 
+/** The slice state with exactly one field replaced (a grouped slice nests it in its group). */
+export function stateWith(f: SpacingField, value: unknown): Record<string, unknown> {
+  const s = sliceOf(f.slice);
+  const d = s.defaultState as Record<string, unknown>;
+  return f.group ? { ...d, [f.group]: { ...(d[f.group] as object), [f.key]: value } } : { ...d, [f.key]: value };
+}
+
+/** An override naming just this field (for a grouped slice, the whole group holding it, since a group is the unit of override). */
+export function patchWith(f: SpacingField, value: unknown): Record<string, unknown> {
+  const s = sliceOf(f.slice);
+  const d = s.defaultState as Record<string, Record<string, unknown>>;
+  return f.group ? { [f.group]: { ...d[f.group], [f.key]: value } } : { [f.key]: value };
+}
+
+/** The field's leaf path in the slice state: `key`, or `group.key` for a grouped slice. */
+export function fieldPath(f: SpacingField): string {
+  return f.group ? `${f.group}.${f.key}` : f.key;
+}
+
+/** An override naming every listed field with the same value (the fields of one slice, each group once). */
+export function patchAll(fields: SpacingField[], value: unknown): Record<string, unknown> {
+  return Object.assign({}, ...fields.map((f) => patchWith(f, value)));
+}
+
+/** An override that names the field's owner but gives it no value. */
+export function undefinedPatch(f: SpacingField): Record<string, unknown> {
+  return { [f.group ?? f.key]: undefined };
+}
+
+/** The field's default value in the slice's default state. */
+export function defaultOf(f: SpacingField): unknown {
+  const d = sliceOf(f.slice).defaultState as Record<string, unknown>;
+  return f.group ? (d[f.group] as Record<string, unknown>)[f.key] : d[f.key];
+}
+
 /** The slice's CSS variables with exactly one field replaced. */
 export function varsFor(f: SpacingField, value: unknown): Record<string, string> {
-  const s = sliceOf(f.slice);
-  return s.getCSSVariables({ ...s.defaultState, [f.key]: value }) as Record<string, string>;
+  return sliceOf(f.slice).getCSSVariables(stateWith(f, value)) as Record<string, string>;
 }
 
 /** Splits a declaration value into its top-level whitespace-separated tokens. */

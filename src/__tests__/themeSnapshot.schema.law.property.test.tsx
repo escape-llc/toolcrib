@@ -31,6 +31,8 @@ import fc from 'fast-check';
 import { renderHook, act } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { ThemeProvider, useTheme } from '../theme/themeContext';
+import { globalThemeSliceRegistry } from '../theme/slice';
+import { GROUP_ARBS } from './testUtils/groupedSliceArbs';
 import type { ThemeProviderProps } from '../theme/themeContext';
 import {
   captureThemeSnapshot,
@@ -210,6 +212,26 @@ function sliceMutations(): Bad[] {
   return out;
 }
 
+/**
+ * The old flat shape of the two grouped slices (#1307): saved themes in it are rejected, not repaired.
+ * Each is a snapshot an old export could contain; the decoy parameter makes partial application visible.
+ */
+function oldFlatShapes(): Bad[] {
+  const flat: Array<[string, Record<string, unknown>]> = [
+    ['card, every old field', { padding: 'md', headerStyle: 'bordered', headerBorderWidth: 'hairline' }],
+    ['card, one old field', { headerStyle: 'flush' }],
+    ['card, valid group plus an old field', { spacing: { padding: 'md' }, headerStyle: 'flush' }],
+    ['table, every old field', { density: 'md', borderStyle: 'horizontal', borderWidth: 'hairline', stripedRows: true }],
+    ['table, one old field', { borderStyle: 'grid' }],
+    ['table, an old flat string where the density group now is', { density: 'xl' }],
+  ];
+  return flat.map(([what, patch]) => ({
+    label: `old flat shape: ${what}`,
+    name: what.startsWith('card') ? 'card' : 'table',
+    snapshot: { schemaVersion: 1, parameters: { hueSpread: 123.5 }, sliceStates: { [what.startsWith('card') ? 'card' : 'table']: patch } },
+  }));
+}
+
 const PARAM_BAD = paramMutations();
 const SLICE_BAD = sliceMutations();
 
@@ -285,6 +307,10 @@ const paramGens = {
   isDarkMode: fc.boolean(),
   surfaceContrast: fc.constantFrom('sm' as const, 'md' as const, 'lg' as const),
 };
+// A grouped slice's leaves are closed enums, so a random string is not a valid leaf (#1307): its groups use testUtils/groupedSliceArbs.
+const GROUPED_IDS = SLICE_IDS.filter((id) => globalThemeSliceRegistry.get(id)?.patchSchema);
+/** A valid arbitrary for one top-level field of a slice: a group's own arbitrary for a grouped slice, else derived from the default. */
+const fieldArb = (id: string, k: string): fc.Arbitrary<unknown> => GROUP_ARBS[id]?.[k] ?? likeDefault(DEFAULT_SLICES[id][k]);
 function likeDefault(d: unknown): fc.Arbitrary<unknown> {
   if (typeof d === 'boolean') return fc.boolean();
   if (typeof d === 'number') return dbl(-1e6, 1e6);
@@ -296,14 +322,19 @@ function likeDefault(d: unknown): fc.Arbitrary<unknown> {
   return fc.constant(d);
 }
 const fullSlices = fc.record(
-  Object.fromEntries(SLICE_IDS.map((id) => [id, likeDefault(DEFAULT_SLICES[id]) as fc.Arbitrary<Record<string, unknown>>])),
+  Object.fromEntries(
+    SLICE_IDS.map((id) => [
+      id,
+      fc.record(Object.fromEntries(Object.keys(DEFAULT_SLICES[id]).map((k) => [k, fieldArb(id, k)]))) as fc.Arbitrary<Record<string, unknown>>,
+    ]),
+  ),
 );
 const partialSlices = fc.record(
   Object.fromEntries(
     SLICE_IDS.map((id) => [
       id,
       fc.record(
-        Object.fromEntries(Object.keys(DEFAULT_SLICES[id]).map((k) => [k, likeDefault(DEFAULT_SLICES[id][k])])),
+        Object.fromEntries(Object.keys(DEFAULT_SLICES[id]).map((k) => [k, fieldArb(id, k)])),
         { requiredKeys: [] },
       ),
     ]),
@@ -388,6 +419,31 @@ describe('T30/T31/T32 zod-validated snapshots (seed 20261204)', { timeout: 60_00
     await sweep(SLICE_BAD);
   }, 120_000);
 
+  it('(b) the old flat shape of a grouped slice is rejected through all three entry points, atomically (#1307)', async () => {
+    const list = oldFlatShapes();
+    await sweep(list);
+    const t = mount();
+    const before = state(t.result);
+    for (const b of list) {
+      expect(() => act(() => applyThemeSnapshot(t.result.current, b.snapshot as unknown as ThemeSnapshot)), b.label).toThrow(Error);
+      expect(state(t.result), b.label).toEqual(before);
+    }
+    t.unmount();
+  }, 60_000);
+
+  it('(b) every registered grouped slice has valid-value arbitraries here, and each generated group is accepted', () => {
+    expect(GROUPED_IDS.sort()).toEqual(['card', 'table']);
+    for (const id of GROUPED_IDS) {
+      expect(Object.keys(GROUP_ARBS[id]).sort(), id).toEqual(Object.keys(DEFAULT_SLICES[id]).sort());
+      fc.assert(
+        fc.property(fc.record(GROUP_ARBS[id], { requiredKeys: [] }), (patch) => {
+          expect(isThemeSnapshotLike({ schemaVersion: 1, sliceStates: { [id]: patch } }), JSON.stringify(patch)).toBe(true);
+        }),
+        { numRuns: 100 },
+      );
+    }
+  });
+
   it('(b) a valid ResponsiveModeConfig is accepted for the three *Mode fields', async () => {
     for (const [k, cfg] of [
       ['paddingMode', { base: 'xs', sm: 'md', md: 'xl', lg: 'xs', xl: 'md' }],
@@ -420,7 +476,7 @@ describe('T30/T31/T32 zod-validated snapshots (seed 20261204)', { timeout: 60_00
     const t = mount({ initialParameters: { ...VALID_PARAMS, hueSpread: 10, saturationFactor: 0.5 } as never });
     const before = state(t.result);
     let checked = 0;
-    for (const b of [...PARAM_BAD, ...SLICE_BAD, ...responsiveBad]) {
+    for (const b of [...PARAM_BAD, ...SLICE_BAD, ...responsiveBad, ...oldFlatShapes()]) {
       expect(() => act(() => applyThemeSnapshot(t.result.current, b.snapshot as unknown as ThemeSnapshot)), b.label).toThrow(Error);
       expect(state(t.result), `partial application for ${b.label}`).toEqual(before);
       checked++;
@@ -478,8 +534,8 @@ describe('T30/T31/T32 zod-validated snapshots (seed 20261204)', { timeout: 60_00
     );
   });
 
-  it('(d) unknown slice ids and unknown fields inside a known slice are accepted, not rejected', async () => {
-    const id = SLICE_IDS[0];
+  it('(d) unknown slice ids and unknown fields inside a known flat slice are accepted, not rejected (a grouped slice rejects them: see the old flat shape case)', async () => {
+    const id = SLICE_IDS.find((s) => !GROUPED_IDS.includes(s))!;
     const snap = {
       schemaVersion: 1,
       sliceStates: { 'no-such-slice': { whatever: 1, nested: { a: [1, 2] } }, [id]: { fieldFromTheFuture: 'x' } },

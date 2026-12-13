@@ -19,7 +19,7 @@ import { getSparseVariables } from '../theme/slice';
 import { STEP_MULTIPLIERS, SIZE5_STEPS, SIZE3_STEPS, scaleVariables, resolveSize, type Size5, type Size3, type SizeNone } from '../theme/scale';
 import { stripComments } from './testUtils/cssCalc';
 import {
-  FIELDS, stepsOf, validValues, unknownValues, sliceOf, varsFor, evalTokens, REM_LITERAL, type SpacingField,
+  FIELDS, stepsOf, validValues, unknownValues, sliceOf, varsFor, evalTokens, REM_LITERAL, patchWith, undefinedPatch, defaultOf, type SpacingField,
 } from './testUtils/spacingFields';
 import type { CardPadding } from '../components/Card/CardSlice';
 import type { AppShellDensity } from '../components/AppShell/AppShellSlice';
@@ -113,7 +113,7 @@ describe('ruling 1: each exported type is the ladder (type-level, checked by tsc
 describe('ruling 2: default is the mapped step of the current default', () => {
   for (const f of FIELDS) {
     it(`${f.slice}.${f.key} defaults to '${f.def}'`, () => {
-      expect((sliceOf(f.slice).defaultState as Record<string, unknown>)[f.key]).toBe(f.def);
+      expect(defaultOf(f)).toBe(f.def);
     });
   }
 
@@ -262,7 +262,7 @@ describe('ruling 4: overrides and getSparseVariables emit only touched variables
         expect.arrayContaining(Object.keys(f.old).sort()),
       );
       const step = f.ladder === 'S5' ? 'xl' : 'lg';
-      const sparse = getSparseVariables(slice, { [f.key]: step });
+      const sparse = getSparseVariables(slice, patchWith(f, step));
       expect(Object.keys(sparse).sort()).toEqual([...touched].sort());
       const full = varsFor(f, step);
       for (const [k, v] of Object.entries(sparse)) expect(v, k).toBe(full[k]);
@@ -273,15 +273,15 @@ describe('ruling 4: overrides and getSparseVariables emit only touched variables
     for (const f of FIELDS) {
       const slice = sliceOf(f.slice);
       expect(getSparseVariables(slice, {}), f.slice).toEqual({});
-      expect(getSparseVariables(slice, { [f.key]: undefined }), f.slice).toEqual({});
+      expect(getSparseVariables(slice, undefinedPatch(f)), f.slice).toEqual({});
     }
   });
 
   it('a legacy value in an override falls back to the field default, without throwing', () => {
     for (const f of FIELDS) {
       const slice = sliceOf(f.slice);
-      expect(() => getSparseVariables(slice, { [f.key]: 'compact' }), f.slice).not.toThrow();
-      expect(getSparseVariables(slice, { [f.key]: 'compact' }), f.slice).toEqual(getSparseVariables(slice, { [f.key]: f.def }));
+      expect(() => getSparseVariables(slice, patchWith(f, 'compact')), f.slice).not.toThrow();
+      expect(getSparseVariables(slice, patchWith(f, 'compact')), f.slice).toEqual(getSparseVariables(slice, patchWith(f, f.def)));
     }
   });
 });

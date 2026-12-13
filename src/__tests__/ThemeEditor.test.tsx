@@ -320,7 +320,9 @@ describe('ThemeEditor', () => {
         const comboCount = within(section).queryAllByRole('combobox').length;
         expect(comboCount).toBeGreaterThan(0); // every slice section has at least one FieldRow
 
-        for (let i = 0; i < comboCount; i++) {
+        // Last control first: a grouped slice's variant select (e.g. header style: flush) removes the controls that
+        // follow it, never the ones before it, so walking backwards keeps every remaining index valid (#1307).
+        for (let i = comboCount - 1; i >= 0; i--) {
           const combo = within(section).getAllByRole('combobox')[i];
           fireEvent.click(combo);
 
