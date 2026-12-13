@@ -1,4 +1,5 @@
 import { resolveSize, normalizeSize, SIZE5_STEPS, type Size5, type SizeNone } from './scale';
+import { tierGroup } from './groups/tierGroup';
 
 /** @barrelExport */
 export type CornerRadiusMode = Size5 | SizeNone;
@@ -26,6 +27,12 @@ export function getRadiusVariables(mode: CornerRadiusMode): RadiusVariables {
     '--ai-radius-full': RADIUS_FULL,
   };
 }
+
+/** The corner-radius family as a section over the viewport (`factors.ts`, support `{W}`), like `paddingGroup`. */
+export const radiusGroup = /* @__PURE__ */ tierGroup({
+  vars: { '--ai-radius-sm': 'length', '--ai-radius-md': 'length', '--ai-radius-lg': 'length', '--ai-radius-xl': 'length', '--ai-radius-full': 'length' },
+  emit: (mode) => getRadiusVariables(mode) as never,
+});
 
 export function resolveRadius(
   radiusMode?: CornerRadiusMode,

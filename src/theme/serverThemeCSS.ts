@@ -1,16 +1,15 @@
 import { type ThemeParameters, generateHarmonyPalette } from './harmonies';
 import { type ShadowMode } from './shadow';
 import { defaultParameters } from './defaultParameters';
-import { extentCSS } from './scale';
 import { type ToolcribSlicePatches } from './sliceStateMap';
-import { generateResponsiveCSS } from './responsive';
+import { factorQuery } from './factors';
 import { TOOLCRIB_SHARED_KEYFRAMES_CSS } from './animationKeyframes';
 import { TOOLCRIB_LIVING_COLOR_CSS } from './livingColorStyles';
 import { buildContrastDomainsCSS } from './contrastDomains';
 import {
   resolveThemeParameters,
   initialSliceStatesFor,
-  responsiveInputFor,
+  themeMediaBlocks,
   themeVariables,
   rootVariablesCSS,
   PARAMETER_DRIVEN_SLICE_IDS,
@@ -23,12 +22,12 @@ import {
  * @barrelExport
  */
 export interface ServerThemeCSS {
-  /** A `:where(:root) { ... }` rule containing every computed CSS custom property that is not under responsive control. */
+  /**
+   * A `:where(:root) { ... }` rule of every computed CSS custom property at the default point of the environment,
+   * then one `@media` block per non-default point of each section (the responsive spacing modes, the extent units,
+   * and motion under `prefers-reduced-motion`). Each variable is declared in this one sheet only.
+   */
   rootVariablesCSS: string;
-  /** The `@media` tiers of the responsive modes, or `null` when no mode is responsive. */
-  responsiveCSS: string | null;
-  /** The viewport-relative extent tiers (`:where(:root)` base plus `@media` blocks). */
-  extentCSS: string;
   /** The ambient typography rule. */
   typographyCSS: string;
   /** Link and visited-link colors. */
@@ -94,16 +93,26 @@ export const TOOLCRIB_LINK_CSS = `a, .ai-link { color: var(--ai-color-link, var(
 a:visited, .ai-link:visited { color: var(--ai-color-link-visited, var(--ai-color-secondary-readable, #334155)); }`;
 
 /**
- * Makes a theme/dark-mode/subtheme switch fade smoothly instead of cutting
- * instantly — before this, no theme variable change animated anywhere
- * (confirmed: nothing in this file ever set a `transition`), so toggling
- * dark mode or a subtheme was a hard visual cut everywhere except the
- * handful of components that happened to wire in `--ai-transition-normal`
- * themselves for unrelated hover/press feedback.
+ * The interaction baseline and the swap rule. The baseline gives every element
+ * a color fade (hover, focus and the like) over `--ai-duration-normal`. It is
+ * NOT how a theme change animates: a theme swap (dark mode, a theme replace,
+ * an editor edit) is instant, and the second rule below holds every transition
+ * off for the frame in which the root sheet's text changes. `ThemeProvider`
+ * sets `data-ai-theme-swap` on `<html>` in the same commit as that change and
+ * removes it after the next frame has painted, so no element starts a
+ * transition from the old theme's colors toward the new ones. The optional
+ * cross-fade (`crossFade` in the motion group) is a separate, single root
+ * transition (View Transitions), not these per-element ones.
+ *
+ * The swap selectors' specificity, (0,3,1), is above every other toolkit
+ * `!important` transition rule ((0,3,0) at most), so it wins over inline
+ * transitions too. The root element is named as well as its descendants,
+ * because the baseline's `:where(*)` reaches it; `html:root` is the type
+ * selector that keeps its specificity above the descendants' rules.
  *
  * `:where(*)` (zero specificity) rather than a bare `*`: any component that
  * already manages its own `transition`/`transition-property` inline (e.g.
- * `Button`'s `all var(--ai-transition-normal)`) is completely unaffected —
+ * `Button`'s own `transition-property` list) is completely unaffected —
  * inline `style` always wins the cascade over any external stylesheet rule
  * regardless of selector specificity, so this only ever supplies a baseline
  * for elements that don't already have one of their own.
@@ -132,9 +141,13 @@ a:visited, .ai-link:visited { color: var(--ai-color-link-visited, var(--ai-color
  * @barrelExport
  */
 export const TOOLCRIB_THEME_TRANSITIONS_CSS = `:where(*) {
-  transition-property: var(--ai-theme-transition-properties, background-color, color, border-color, box-shadow, fill, stroke, outline-color, text-decoration-color);
-  transition-duration: var(--ai-duration-normal, 0.2s);
-  transition-timing-function: var(--ai-easing, ease);
+  transition-property: var(--ai-theme-transition-properties);
+  transition-duration: var(--ai-duration-normal);
+  transition-timing-function: var(--ai-easing);
+}
+html:root[data-ai-theme-swap][data-ai-theme-swap],
+:root[data-ai-theme-swap][data-ai-theme-swap] :is(*, *::before, *::after) {
+  transition: none !important;
 }`;
 
 /**
@@ -186,7 +199,7 @@ export const TOOLCRIB_SCROLLBAR_CSS = `:root {
  * `ThemeProvider` (`./themeContext`) renders it from here.
  * @barrelExport
  */
-export const TOOLCRIB_EDGE_CSS = `@media not (forced-colors: active) {
+export const TOOLCRIB_EDGE_CSS = `@media not ${/* @__PURE__ */ factorQuery('F', 'active')} {
   [data-ai-edge="drop"] { --ai-edge-width: 0; }
 }`;
 
@@ -218,12 +231,10 @@ export function computeServerThemeCSS(
   const parameters = resolveThemeParameters(initialParameters);
   const sliceStates = initialSliceStatesFor(initialSliceStates);
   const palette = generateHarmonyPalette(parameters);
-  const responsiveInput = responsiveInputFor(parameters);
+  const blocks = themeMediaBlocks(parameters, sliceStates, palette, parameters.isDarkMode, parameters.separation);
 
   return {
-    rootVariablesCSS: rootVariablesCSS(themeVariables(parameters, sliceStates, palette), responsiveInput),
-    responsiveCSS: Object.keys(responsiveInput).length === 0 ? null : generateResponsiveCSS(responsiveInput),
-    extentCSS: extentCSS(),
+    rootVariablesCSS: rootVariablesCSS(themeVariables(parameters, sliceStates, palette), blocks),
     typographyCSS: TOOLCRIB_TYPOGRAPHY_BASE_CSS,
     linkCSS: TOOLCRIB_LINK_CSS,
     keyframesCSS: TOOLCRIB_SHARED_KEYFRAMES_CSS,

@@ -4,6 +4,7 @@ import { solveRatio } from './cssContrast';
 import { resolveSurfaceContrast } from './defaultParameters';
 import { type Size3 } from './scale';
 import type { ContrastDomainName } from './contrastDomainName';
+import { factorQuery } from './factors';
 
 /**
  * The id of the contrast-domain `<style>` element (`ThemeProvider` injects it,
@@ -45,7 +46,7 @@ export function buildContrastDomainsCSS(
   const rules = domainNames().map((name) => ruleText(name, domainDeclarations(name, ctx.backgrounds[name], ctx))).join('\n');
   // Under forced colors no domain rule applies (system colors win): every declaration, `color` and
   // `color-scheme` included, sits inside the one condition.
-  return `@media not (forced-colors: active) {\n${rules}\n}`;
+  return `@media not ${factorQuery('F', 'active')} {\n${rules}\n}`;
 }
 
 /**

@@ -9,6 +9,7 @@ export * from './theme/contrastDomains';
 export * from './theme/controlSize';
 export * from './theme/defaultParameters';
 export * from './theme/densityShift';
+export * from './theme/factors';
 export * from './theme/harmonies';
 export * from './theme/hsv';
 export * from './theme/iconWrapperStyle';

@@ -1,4 +1,5 @@
 import { resolveSize, normalizeSize, SIZE5_STEPS, type Size5, type SizeNone } from './scale';
+import { tierGroup } from './groups/tierGroup';
 
 /** @barrelExport */
 export type PaddingMode = Size5 | SizeNone;
@@ -21,6 +22,15 @@ export function getPaddingVariables(mode: PaddingMode = 'md'): Record<string, st
     '--ai-padding-xl': twoValue(step, 2),
   };
 }
+
+/**
+ * The padding family as a section over the viewport (`factors.ts`, support `{W}`): a base mode and the tiers that
+ * change it. The root sheet writes the base and one `@media (min-width)` block per tier that changes something.
+ */
+export const paddingGroup = /* @__PURE__ */ tierGroup({
+  vars: { '--ai-padding-xs': 'length', '--ai-padding-sm': 'length', '--ai-padding-md': 'length', '--ai-padding-lg': 'length', '--ai-padding-xl': 'length' },
+  emit: (mode) => getPaddingVariables(mode) as never,
+});
 
 /**
  * Resolves component padding.

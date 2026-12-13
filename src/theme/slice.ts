@@ -73,6 +73,12 @@ export interface ThemeSlice<
    * `fieldVars` is only the group-to-variables ownership map.
    */
   sparseVariables?: (patch: TPatch, globalContext?: ThemeSliceContext) => Partial<TVars>;
+  /**
+   * Set by grouped slices: the `@media` blocks of the groups that vary over a factor (`factors.ts`), one per
+   * non-default point where some variable differs from the point below it. The root sheet appends them to its
+   * `:where(:root)` rule.
+   */
+  mediaBlocks?: (state: TState, globalContext?: ThemeSliceContext) => import('./sections').MediaBlock[];
   /** Set by grouped slices: parses untrusted input (a saved theme) into a canonical patch; never throws. */
   normalizePatch?: (input: unknown) => TPatch;
   /** Set by grouped slices: the action of a patch on a state (a stale state or a bad patch is normalized first, never throws). */

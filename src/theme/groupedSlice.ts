@@ -1,6 +1,8 @@
 import { z, type ZodType } from 'zod';
 import type { ThemeSlice,ThemeSliceCategory, ThemeSliceContext } from './slice';
 import type { Css, VarKind } from './cssKinds';
+import type { Env, Factor } from './factors';
+import { groupBlocks, type MediaBlock } from './sections';
 import { keep, patchOps, setTo, shift as shiftPatch, type Chain, type ChainPatch, type FiberPatch, type Patch, type PatchedGroup, type PatchOps, type SumPatch, type SumPatches } from './patchAlgebra';
 import type { SumCase } from './groups/sumGroup';
 
@@ -36,6 +38,16 @@ export interface Group<G, V extends string, Ch extends boolean = false, R = Reco
    * (`constGroup`, `sumGroup`, `roleFillGroup`, `edgeGroup`, `defineKindedGroup`).
    */
   readonly emit: (value: G, ctx?: ThemeSliceContext) => R;
+  /**
+   * The factors of the environment (`factors.ts`) the group's themed value varies over: its support. Empty for a
+   * constant group. `emit(value)` is `emitAt(value, e)` at the default point of `E`.
+   */
+  readonly support: readonly Factor[];
+  /**
+   * The group's variables at the point `e` of the environment; it reads only the factors of `support`, so with an
+   * empty support it is `emit(value)` at every `e`. The emitter turns it into the root sheet's rules (`sections.ts`).
+   */
+  readonly emitAt: (value: G, e: Env, ctx?: ThemeSliceContext) => R;
   /** Idempotent retraction `unknown -> G`: the identity on a valid value, the default's data for anything else. Never throws. */
   readonly normalize: (input: unknown) => G;
   /**
@@ -49,16 +61,26 @@ export interface Group<G, V extends string, Ch extends boolean = false, R = Reco
   readonly patches?: SumPatches<G>;
 }
 
-type GroupInput<G, V extends string, R extends Record<V, string | null> = Record<V, string | null>> = Omit<Group<G, V, false, R>, 'chain' | 'patches'>;
+type GroupInput<G, V extends string, R extends Record<V, string | null> = Record<V, string | null>> = Omit<Group<G, V, false, R>, 'chain' | 'patches' | 'support' | 'emitAt'> &
+  Partial<Pick<Group<G, V, false, R>, 'support' | 'emitAt'>>;
+
+/** `support` and `emitAt` filled in: a group with no support is constant, so `emitAt` is `emit` at every point. */
+function withSupport<G, V extends string, R extends Record<V, string | null>>(group: GroupInput<G, V, R>) {
+  return {
+    ...group,
+    support: group.support ?? [],
+    emitAt: group.emitAt ?? ((value: G, _e: Env, ctx?: ThemeSliceContext) => group.emit(value, ctx)),
+  };
+}
 
 /** Declares a group; `V` is inferred as the literal union of `vars`. */
 export function defineGroup<G, const V extends string, R extends Record<V, string | null> = Record<V, string | null>>(group: GroupInput<G, V, R>): Group<G, V, false, R> {
-  return { ...group, chain: undefined };
+  return { ...withSupport(group), chain: undefined };
 }
 
 /** Declares a chain group: its value is a position on `chain`, so patches may shift it. */
 export function defineChainGroup<G, const V extends string, R extends Record<V, string | null> = Record<V, string | null>>(group: GroupInput<G, V, R>, chain: Chain<G>): Group<G, V, true, R> {
-  return { ...group, chain };
+  return { ...withSupport(group), chain };
 }
 
 // ---- phantom kinds ---------------------------------------------------------------------------------
@@ -74,6 +96,10 @@ interface KindedInput<G, K extends VarKinds> {
   readonly emit: (value: G, ctx?: ThemeSliceContext) => KindedVars<K>;
   readonly normalize: (input: unknown) => G;
   readonly schema: () => ZodType<G>;
+  /** The factors the value varies over; empty (the default) for a constant group. */
+  readonly support?: readonly Factor[];
+  /** The variables at one point of the environment; the default is `emit` at every point. */
+  readonly emitAt?: (value: G, e: Env, ctx?: ThemeSliceContext) => KindedVars<K>;
 }
 
 /**
@@ -89,6 +115,8 @@ export function defineKindedGroup<G, const K extends VarKinds>(group: KindedInpu
     emit: group.emit,
     normalize: group.normalize,
     schema: group.schema,
+    support: group.support,
+    emitAt: group.emitAt,
   };
   return (chain ? defineChainGroup<G, keyof K & string, KindedVars<K>>(plain, chain) : defineGroup<G, keyof K & string, KindedVars<K>>(plain)) as Group<G, keyof K & string, boolean, KindedVars<K>>;
 }
@@ -298,6 +326,11 @@ export function defineGroupedSlice<D extends GroupDefs>(def: {
     // Normalized first: a stale or corrupted persisted state must never throw (the registry contract). The identity on a valid state.
     getCSSVariables: (state, ctx) => dropNull(emit(normalizeState(state), ctx)),
     fieldVars: Object.fromEntries(keys.map((k) => [k, [...groups[k].vars]])) as ThemeSlice<SliceState<D>>['fieldVars'],
+    // The rules of the groups that vary over a factor (their non-default points); empty for a slice of constant groups.
+    mediaBlocks: (state, ctx): MediaBlock[] => {
+      const s = normalizeState(state);
+      return keys.filter((k) => groups[k].support.length > 0).flatMap((k) => groupBlocks(groups[k], s[k], ctx));
+    },
     // A shift is relative to the theme: the state comes from the context a provider passes, else the slice's default.
     sparseVariables: (patch, ctx) => {
       const state = normalizeState(ctx?.sliceStates?.[def.id]);

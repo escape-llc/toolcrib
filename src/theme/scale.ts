@@ -1,9 +1,12 @@
+import { z } from 'zod';
 import { defaultParameters } from './defaultParameters';
 import { css, type Css } from './cssKinds';
 import { STEP_KITS, normalizeStepFactors } from './stepKits';
+import { defineKindedGroup } from './groupedSlice';
+import { UNIT, type Unit } from './groups/constGroup';
 
 export { STEP_BANDS, STEP_GRID, STEP_KITS, STEP_DECIMALS, normalizeStepFactors, stepFactorsMatchKit, toStepFactors, type StepFactors, type StepFactorKey } from './stepKits';
-import { BREAKPOINTS, BREAKPOINT_ORDER, type Breakpoint } from './responsive';
+import { type Breakpoint } from './responsive';
 
 /**
  * The unified size scale (issue #1204, campaign #1202). The ONLY place sizing
@@ -127,18 +130,26 @@ export function resolveExtent(step: Size5, axis: 'inline' | 'block'): string {
     : `min(100vh, calc(var(--ai-unit-extent-block) * var(--ai-scale) * var(--ai-scale-${s})))`;
 }
 
+const extentRow = (t: 'base' | Breakpoint) => ({
+  '--ai-unit-extent': css.length(`${EXTENT_UNITS[t]}vw`),
+  '--ai-unit-extent-block': css.length(`${EXTENT_UNITS_BLOCK[t]}vh`),
+});
+
 /**
- * The always-on extent stylesheet: `:where(:root)` for the base row, then one mobile-first
- * `@media (min-width)` block per tier. Never inline, so the browser picks the tier.
+ * The extent units as a group with support `{W}` and a constant value: its section over the viewport is the
+ * tables above, one row per point. It is emitted into the root sheet like any section (the base row in the root
+ * rule, one `@media (min-width)` block per tier whose row differs from the one below), never inline, so the
+ * browser picks the tier.
  */
-export function extentCSS(): string {
-  const decls = (t: 'base' | Breakpoint) =>
-    `  --ai-unit-extent: ${EXTENT_UNITS[t]}vw;\n  --ai-unit-extent-block: ${EXTENT_UNITS_BLOCK[t]}vh;`;
-  const blocks = BREAKPOINT_ORDER.map(
-    (bp) => `@media (min-width: ${BREAKPOINTS[bp]}px) {\n  :where(:root) {\n${decls(bp).replace(/^ {2}/gm, '    ')}\n  }\n}`,
-  );
-  return [`:where(:root) {\n${decls('base')}\n}`, ...blocks].join('\n');
-}
+export const extentGroup = /* @__PURE__ */ defineKindedGroup({
+  vars: { '--ai-unit-extent': 'length', '--ai-unit-extent-block': 'length' },
+  defaultValue: UNIT,
+  emit: () => extentRow('base'),
+  emitAt: (_value, e) => extentRow(e.W),
+  support: ['W'],
+  normalize: () => UNIT,
+  schema: () => z.strictObject({}) as unknown as z.ZodType<Unit>,
+});
 
 /** Inline-to-block ratio of two-value paddings (`--ai-space-x-ratio`, unitless). */
 export const SPACE_X_RATIO = '2';

@@ -1,6 +1,7 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, useLayoutEffect, useMemo, type ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { type HSVColor } from './hsv';
 import {
   type HarmonyMode,
@@ -15,7 +16,8 @@ import { type ShadowMode } from './shadow';
 import { type ToolcribSliceStateMap, type ToolcribSliceStates, type ToolcribSlicePatch, type ToolcribSlicePatches } from './sliceStateMap';
 import { globalThemeSliceRegistry } from './slice';
 import { aiBus } from '../eventBus/eventBus';
-import { generateResponsiveCSS } from './responsive';
+import { factorQuery } from './factors';
+import { type MotionValue } from './animation';
 import { TOOLCRIB_SHARED_KEYFRAMES_STYLE_ID, TOOLCRIB_SHARED_KEYFRAMES_CSS } from './animationKeyframes';
 import { TOOLCRIB_LIVING_COLOR_STYLE_ID, TOOLCRIB_LIVING_COLOR_CSS } from './livingColorStyles';
 import { TOOLCRIB_INTERACTION_STYLE_ID, TOOLCRIB_INTERACTION_CSS } from './interactionStyles';
@@ -39,13 +41,13 @@ import {
 import {
   resolveThemeParameters,
   initialSliceStatesFor,
-  responsiveInputFor,
+  themeMediaBlocks,
   themeVariables,
   rootVariablesCSS,
 } from './themeVariables';
 import { ThemeSeparationProvider } from './SurfaceContext';
 import { StepFactorsContext } from './stepFactorsContext';
-import { scaleInitialValuesCSS, extentCSS, toStepFactors, type StepFactors, type Size3 } from './scale';
+import { scaleInitialValuesCSS, toStepFactors, type StepFactors, type Size3 } from './scale';
 import { resolveSurfaceContrast, resolveSeparation, type Separation } from './defaultParameters';
 import { TOOLCRIB_CONTRAST_DOMAINS_STYLE_ID, buildContrastDomainsCSS } from './contrastDomains';
 
@@ -111,9 +113,6 @@ export const TOOLCRIB_ROOT_STYLE_ID = 'toolcrib-root-variables';
 /** @barrelExport */
 export const TOOLCRIB_TYPOGRAPHY_BASE_STYLE_ID = 'toolcrib-typography-base';
 /** @barrelExport */
-export const TOOLCRIB_RESPONSIVE_STYLE_ID = 'toolcrib-responsive-theme';
-
-/** @barrelExport */
 export const TOOLCRIB_LINK_STYLE_ID = 'toolcrib-link-base';
 
 /** @barrelExport */
@@ -128,8 +127,21 @@ export const TOOLCRIB_EDGE_STYLE_ID = 'toolcrib-edge';
 /** @barrelExport */
 export const TOOLCRIB_SCALE_STYLE_ID = 'toolcrib-scale';
 
-/** @barrelExport */
-export const TOOLCRIB_EXTENT_STYLE_ID = 'toolcrib-extent';
+/** The attribute `ThemeProvider` puts on `<html>` for the frame(s) in which the root sheet's text changes. */
+const THEME_SWAP_ATTRIBUTE = 'data-ai-theme-swap';
+
+/** `document.startViewTransition`, which not every lib.dom has. */
+type ViewTransitionDocument = Document & { startViewTransition?: (update: () => void) => unknown };
+
+/**
+ * May a theme swap run as a cross-fade? Only when the motion group turns `crossFade` on and motion is allowed:
+ * not under `'always'` or preset `none`, and under `'auto'` not while the OS asks to reduce motion.
+ */
+function crossFadeAllowed(motion: MotionValue | undefined): boolean {
+  if (!motion?.crossFade || motion.preset === 'none' || motion.reducedMotion === 'always') return false;
+  if (motion.reducedMotion === 'never') return true;
+  return !(typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(factorQuery('R', 'reduce')).matches);
+}
 
 const ThemeContext = /* @__PURE__ */ createContext<ThemeContextType | undefined>(undefined);
 
@@ -194,23 +206,44 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     return generateHarmonyPalette(parameters);
   }, [parameters]);
 
-  // Which of the three mode families are under responsive control right now
-  // (a live Theme Editor setter can flip one between static and responsive at
-  // any time, not just at mount).
-  const responsiveInput = useMemo(
-    () =>
-      responsiveInputFor({
-        paddingMode: parameters.paddingMode,
-        marginMode: parameters.marginMode,
-        cornerRadiusMode: parameters.cornerRadiusMode,
-      }),
-    [parameters.paddingMode, parameters.marginMode, parameters.cornerRadiusMode]
-  );
-
   const cssVariables = useMemo(
     () => themeVariables(parameters, sliceStates, palette),
     [parameters, sliceStates, palette]
   );
+
+  // The root sheet: every variable at the default point of the environment, then the `@media` block of each
+  // non-default point of a section (responsive spacing, extent, motion). A live Theme Editor setter can change
+  // any of them at any time, not just at mount.
+  const rootCSS = useMemo(
+    () =>
+      rootVariablesCSS(
+        cssVariables,
+        themeMediaBlocks(parameters, sliceStates, palette, parameters.isDarkMode, parameters.separation)
+      ),
+    [cssVariables, parameters, sliceStates, palette]
+  );
+
+  // A change of the root sheet's text is a theme swap (dark mode, a theme replace, an editor edit). The swap is
+  // instant: `data-ai-theme-swap` is set on <html> in the same commit, before paint, and the toolkit rule it
+  // matches holds every transition off until a double requestAnimationFrame has painted. Hydration and the first
+  // client render are not a swap: the reference starts at the first text.
+  const swappedRoot = useRef(rootCSS);
+  useIsomorphicLayoutEffect(() => {
+    if (swappedRoot.current === rootCSS) return;
+    swappedRoot.current = rootCSS;
+    const root = (targetDocument ?? document).documentElement;
+    root.setAttribute(THEME_SWAP_ATTRIBUTE, '');
+    let inner: number | undefined;
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => root.removeAttribute(THEME_SWAP_ATTRIBUTE));
+    });
+    // A second swap while one is pending restarts the double frame: only the latest removes the attribute.
+    return () => {
+      cancelAnimationFrame(outer);
+      if (inner !== undefined) cancelAnimationFrame(inner);
+    };
+  }, [rootCSS, targetDocument]);
+  useEffect(() => () => (targetDocument ?? document).documentElement.removeAttribute(THEME_SWAP_ATTRIBUTE), [targetDocument]);
 
   // Notify Event Bus of theme change
   useEffect(() => {
@@ -228,12 +261,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
   const sheets = useMemo<ProviderSheet[]>(
     () => [
       // `:where(:root)`, so a consumer's own unlayered `:root` rule wins.
-      { id: TOOLCRIB_ROOT_STYLE_ID, css: rootVariablesCSS(cssVariables, responsiveInput) },
-      // Real @media blocks per configured breakpoint; no sheet when nothing is responsive.
-      {
-        id: TOOLCRIB_RESPONSIVE_STYLE_ID,
-        css: Object.keys(responsiveInput).length === 0 ? null : generateResponsiveCSS(responsiveInput),
-      },
+      { id: TOOLCRIB_ROOT_STYLE_ID, css: rootCSS },
       // The [data-ai-domain] rules (#1262).
       {
         id: TOOLCRIB_CONTRAST_DOMAINS_STYLE_ID,
@@ -248,15 +276,13 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
       { id: TOOLCRIB_SCROLLBAR_STYLE_ID, css: TOOLCRIB_SCROLLBAR_CSS },
       // The `@property` initial values for the scale variables (scale.ts).
       { id: TOOLCRIB_SCALE_STYLE_ID, css: scaleInitialValuesCSS() },
-      // Always on, never inline, so the browser's media queries pick the tier.
-      { id: TOOLCRIB_EXTENT_STYLE_ID, css: extentCSS() },
       { id: TOOLCRIB_SHARED_KEYFRAMES_STYLE_ID, css: TOOLCRIB_SHARED_KEYFRAMES_CSS },
       // Opt-in only (.ai-living-accent/.ai-living-glow).
       { id: TOOLCRIB_LIVING_COLOR_STYLE_ID, css: TOOLCRIB_LIVING_COLOR_CSS },
       { id: TOOLCRIB_INTERACTION_STYLE_ID, css: TOOLCRIB_INTERACTION_CSS },
       { id: TOOLCRIB_FIRST_PAINT_STYLE_ID, css: TOOLCRIB_FIRST_PAINT_CSS },
     ],
-    [cssVariables, responsiveInput, palette, parameters.isDarkMode, parameters.surfaceContrast]
+    [rootCSS, palette, parameters.isDarkMode, parameters.surfaceContrast]
   );
 
   // Issue #625: react-aria-components (DatePicker/Calendar/TimeField/
@@ -280,26 +306,36 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     return () => meta.remove();
   }, [targetDocument, nonce]);
 
-  const setBaseColor = (baseColor: HSVColor) => setParameters(p => ({ ...p, baseColor }));
-  const setHarmonyMode = (harmonyMode: HarmonyMode) => setParameters(p => ({ ...p, harmonyMode }));
-  const setHueSpread = (hueSpread: number) => setParameters(p => ({ ...p, hueSpread }));
-  const setDarkenLightenFactor = (darkenLightenFactor: number) => setParameters(p => ({ ...p, darkenLightenFactor }));
-  const setSaturationFactor = (saturationFactor: number) => setParameters(p => ({ ...p, saturationFactor }));
-  const setPaddingMode = (paddingMode: PaddingMode) => setParameters(p => ({ ...p, paddingMode }));
-  const setMarginMode = (marginMode: MarginMode) => setParameters(p => ({ ...p, marginMode }));
-  const setCornerRadiusMode = (cornerRadiusMode: CornerRadiusMode) => setParameters(p => ({ ...p, cornerRadiusMode }));
-  const setShadowMode = (shadowMode: ShadowMode) => setParameters(p => ({ ...p, shadowMode }));
+  // Every change of the theme goes through `swap`: with the cross-fade on (and motion allowed) it commits inside
+  // one root View Transition, otherwise it is the instant swap (the attribute effect above).
+  const swap = (update: () => void) => {
+    const doc = targetDocument ?? document;
+    const start = (doc as ViewTransitionDocument).startViewTransition;
+    if (typeof start === 'function' && crossFadeAllowed(sliceStates.animation?.motion)) start.call(doc, () => flushSync(update));
+    else update();
+  };
+  const updateParameters: typeof setParameters = (update) => swap(() => setParameters(update));
+
+  const setBaseColor = (baseColor: HSVColor) => updateParameters(p => ({ ...p, baseColor }));
+  const setHarmonyMode = (harmonyMode: HarmonyMode) => updateParameters(p => ({ ...p, harmonyMode }));
+  const setHueSpread = (hueSpread: number) => updateParameters(p => ({ ...p, hueSpread }));
+  const setDarkenLightenFactor = (darkenLightenFactor: number) => updateParameters(p => ({ ...p, darkenLightenFactor }));
+  const setSaturationFactor = (saturationFactor: number) => updateParameters(p => ({ ...p, saturationFactor }));
+  const setPaddingMode = (paddingMode: PaddingMode) => updateParameters(p => ({ ...p, paddingMode }));
+  const setMarginMode = (marginMode: MarginMode) => updateParameters(p => ({ ...p, marginMode }));
+  const setCornerRadiusMode = (cornerRadiusMode: CornerRadiusMode) => updateParameters(p => ({ ...p, cornerRadiusMode }));
+  const setShadowMode = (shadowMode: ShadowMode) => updateParameters(p => ({ ...p, shadowMode }));
   // A non-finite or non-positive value is ignored and resolves to the default.
   const setScale = (scale: number) =>
-    setParameters(p => ({
+    updateParameters(p => ({
       ...p,
       scale: Number.isFinite(scale) && scale > 0 ? scale : defaultParameters.scale,
     }));
-  const setStepFactors = (factors: StepFactors) => setParameters(p => ({ ...p, stepFactors: toStepFactors(factors) }));
+  const setStepFactors = (factors: StepFactors) => updateParameters(p => ({ ...p, stepFactors: toStepFactors(factors) }));
   const setSurfaceContrast = (contrast: Size3) =>
-    setParameters(p => ({ ...p, surfaceContrast: resolveSurfaceContrast(contrast) }));
+    updateParameters(p => ({ ...p, surfaceContrast: resolveSurfaceContrast(contrast) }));
   const setSeparation = (separation: Separation) =>
-    setParameters(p => ({ ...p, separation: resolveSeparation(separation) }));
+    updateParameters(p => ({ ...p, separation: resolveSeparation(separation) }));
 
   // Immutable by construction -- both the outer object and the touched
   // slice's own value are replaced, never mutated in place. This matters
@@ -309,15 +345,17 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
   // recompute instead of just one field lagging.
   const setSliceState = <K extends keyof ToolcribSliceStateMap>(id: K, patch: ToolcribSlicePatch<K>) => {
     const slice = globalThemeSliceRegistry.get(id);
-    setSliceStatesInternal(prev => ({
-      ...prev,
-      // A grouped slice acts a patch on its state (a `shift` is relative to the state it lands on); another slice merges a partial state.
-      [id]: slice?.applyPatch ? slice.applyPatch(prev[id], patch) : { ...prev[id], ...(patch as object) },
-    }));
+    swap(() =>
+      setSliceStatesInternal(prev => ({
+        ...prev,
+        // A grouped slice acts a patch on its state (a `shift` is relative to the state it lands on); another slice merges a partial state.
+        [id]: slice?.applyPatch ? slice.applyPatch(prev[id], patch) : { ...prev[id], ...(patch as object) },
+      }))
+    );
   };
 
-  const toggleDarkMode = () => setParameters(p => ({ ...p, isDarkMode: !p.isDarkMode }));
-  const setDarkMode = (isDarkMode: boolean) => setParameters(p => ({ ...p, isDarkMode }));
+  const toggleDarkMode = () => updateParameters(p => ({ ...p, isDarkMode: !p.isDarkMode }));
+  const setDarkMode = (isDarkMode: boolean) => updateParameters(p => ({ ...p, isDarkMode }));
 
   const sliceContextValue = useMemo(
     () => ({ palette, isDarkMode: parameters.isDarkMode, separation: parameters.separation, sliceStates: sliceStates as Record<string, unknown> }),

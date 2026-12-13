@@ -1,4 +1,5 @@
 import { resolveSize, normalizeSize, SIZE5_STEPS, type Size5, type SizeNone } from './scale';
+import { tierGroup } from './groups/tierGroup';
 
 /** @barrelExport */
 export type MarginMode = Size5 | SizeNone;
@@ -16,6 +17,12 @@ export function getMarginVariables(mode: MarginMode = 'md'): Record<string, stri
     '--ai-margin-gap': r(1.75),
   };
 }
+
+/** The margin family as a section over the viewport (`factors.ts`, support `{W}`), like `paddingGroup`. */
+export const marginGroup = /* @__PURE__ */ tierGroup({
+  vars: { '--ai-margin-xs': 'length', '--ai-margin-sm': 'length', '--ai-margin-md': 'length', '--ai-margin-lg': 'length', '--ai-margin-xl': 'length', '--ai-margin-gap': 'length' },
+  emit: (mode) => getMarginVariables(mode) as never,
+});
 
 /**
  * Resolves component margin or spacing gap.

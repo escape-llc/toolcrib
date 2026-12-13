@@ -9,7 +9,7 @@
  * multiplier): both are bare numbers in CSS, but they are different things, so neither can stand in for the other
  * or for a color or a length.
  */
-export type VarKind = 'length' | 'color' | 'border' | 'shadow' | 'alpha' | 'ratio' | 'other';
+export type VarKind = 'length' | 'color' | 'border' | 'shadow' | 'alpha' | 'ratio' | 'time' | 'easing' | 'other';
 /** A CSS value tagged with its kind (a phantom: it costs nothing at runtime, `__kind` never exists). */
 export type Css<K extends VarKind> = string & { readonly __kind: K };
 /** The only places a plain string becomes a kinded value: one call at the point the value is built. */
@@ -20,6 +20,10 @@ export const css = {
   shadow: (s: string) => s as Css<'shadow'>,
   alpha: (s: string) => s as Css<'alpha'>,
   ratio: (s: string) => s as Css<'ratio'>,
+  /** `<n>ms`, `<n>s`, or a `var()`/`calc()` of these. */
+  time: (s: string) => s as Css<'time'>,
+  /** `linear` or a `cubic-bezier()` whose x1 and x2 lie in [0, 1]. */
+  easing: (s: string) => s as Css<'easing'>,
   other: (s: string) => s as Css<'other'>,
 };
 

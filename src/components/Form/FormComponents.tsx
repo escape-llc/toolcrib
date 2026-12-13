@@ -90,7 +90,7 @@ export const FormField: React.FC<FormFieldProps> = ({ name, label, helperText, c
   // every render, an earlier version's real infinite-loop bug).
   const currentRegionKind = error ? 'error' : helperText ? 'helper' : undefined;
   const currentRegionValue: unknown = error ?? helperText;
-  const { display: regionDisplay, onTransitionEnd: handleRegionTransitionEnd } = useDeferredCollapseContent(currentRegionKind, currentRegionValue, currentRegionContent);
+  const { display: regionDisplay, onTransitionEnd: handleRegionTransitionEnd, ref: regionRef } = useDeferredCollapseContent(currentRegionKind, currentRegionValue, currentRegionContent);
 
   return (
     <FieldContext.Provider value={fieldContextValue}>
@@ -177,6 +177,7 @@ export const FormField: React.FC<FormFieldProps> = ({ name, label, helperText, c
           // useDeferredCollapseContent needs to stop holding onto the
           // last-shown text and let it actually unmount.
           onTransitionEnd={handleRegionTransitionEnd}
+          ref={regionRef}
           style={{
             display: 'grid',
             gridTemplateRows: error || helperText ? '1fr' : '0fr',
@@ -225,7 +226,7 @@ export const FormError: React.FC<FormErrorProps> = ({ name, ...rest }) => {
   const namedErrorContent: ReactNode = namedError ? (
     <div style={{ color: 'var(--ai-color-error, #ef4444)', fontSize: '0.75rem', marginTop: '0.25rem' }}>{namedError}</div>
   ) : undefined;
-  const { display: namedErrorDisplay, onTransitionEnd: handleNamedErrorTransitionEnd } = useDeferredCollapseContent(namedError ? 'error' : undefined, namedError, namedErrorContent);
+  const { display: namedErrorDisplay, onTransitionEnd: handleNamedErrorTransitionEnd, ref: namedErrorRef } = useDeferredCollapseContent(namedError ? 'error' : undefined, namedError, namedErrorContent);
 
   if (!formContext) return null;
 
@@ -253,6 +254,7 @@ export const FormError: React.FC<FormErrorProps> = ({ name, ...rest }) => {
         // reasoning (both found in review, Gemini, PR #506).
         aria-hidden={!namedError}
         onTransitionEnd={handleNamedErrorTransitionEnd}
+        ref={namedErrorRef}
         style={{
           display: 'grid',
           gridTemplateRows: namedError ? '1fr' : '0fr',

@@ -6,9 +6,14 @@ import { type ThemeParameters, type GeneratedPalette, paletteToCSSVariables } fr
 import { type ShadowMode } from './shadow';
 import { defaultParameters, resolveSurfaceContrast, resolveSeparation, type Separation } from './defaultParameters';
 import { globalThemeSliceRegistry } from './slice';
-import { scaleVariables, toStepFactors, type StepFactors, type Size3 } from './scale';
+import { scaleVariables, toStepFactors, extentGroup, type StepFactors, type Size3 } from './scale';
 import { type ToolcribSlicePatches, type ToolcribSliceStates } from './sliceStateMap';
-import { type ResponsiveThemeInput, isResponsiveConfig, resolveBaseMode, getResponsiveVariableKeys } from './responsive';
+import { resolveBaseMode } from './responsive';
+import { paddingGroup } from './padding';
+import { marginGroup } from './margin';
+import { radiusGroup } from './radius';
+import { UNIT } from './groups/constGroup';
+import { groupBlocks, sortBlocks, type MediaBlock } from './sections';
 import { contrastRootVariables } from './contrastDomains';
 import { ensureThemeSlicesRegistered } from './registerThemeSlices';
 
@@ -54,17 +59,31 @@ export function initialSliceStatesFor(initialSliceStates?: ToolcribSlicePatches)
 }
 
 /**
- * The mode families under responsive control, in the shape
- * `generateResponsiveCSS`/`getResponsiveVariableKeys` expect.
+ * The `@media` blocks of every section of the theme (#1308, A10): the spacing families (padding, margin, corner
+ * radius) and the extent units over the viewport `W`, and every slice group that varies over a factor (motion over
+ * `R`). Each block carries variables of one group only, in rule order (`W` tiers ascending, then `R`, then `F`).
+ * The base values are in `themeVariables`; the root sheet is the base rule followed by these blocks.
  */
-export function responsiveInputFor(
-  parameters: Pick<ThemeParameters, 'paddingMode' | 'marginMode' | 'cornerRadiusMode'>
-): ResponsiveThemeInput {
-  const input: ResponsiveThemeInput = {};
-  if (isResponsiveConfig(parameters.paddingMode)) input.padding = parameters.paddingMode;
-  if (isResponsiveConfig(parameters.marginMode)) input.margin = parameters.marginMode;
-  if (isResponsiveConfig(parameters.cornerRadiusMode)) input.radius = parameters.cornerRadiusMode;
-  return input;
+export function themeMediaBlocks(
+  parameters: Pick<ThemeParameters, 'paddingMode' | 'marginMode' | 'cornerRadiusMode'>,
+  sliceStates: ToolcribSliceStates,
+  palette: GeneratedPalette,
+  isDarkMode: boolean,
+  separation: Separation
+): MediaBlock[] {
+  const ctx = { palette, isDarkMode, separation };
+  const blocks: MediaBlock[] = [
+    ...groupBlocks(paddingGroup, paddingGroup.normalize(parameters.paddingMode), ctx),
+    ...groupBlocks(marginGroup, marginGroup.normalize(parameters.marginMode ?? 'md'), ctx),
+    ...groupBlocks(radiusGroup, radiusGroup.normalize(parameters.cornerRadiusMode), ctx),
+    ...groupBlocks(extentGroup, UNIT, ctx),
+  ];
+  ensureThemeSlicesRegistered();
+  for (const slice of globalThemeSliceRegistry.getAll()) {
+    const state = (sliceStates as Record<string, unknown>)[slice.id];
+    if (slice.mediaBlocks && state !== undefined) blocks.push(...slice.mediaBlocks(state, ctx));
+  }
+  return sortBlocks(blocks);
 }
 
 /** Every custom property of the theme, responsive ones included (their `base` tier). */
@@ -84,7 +103,7 @@ export function themeVariables(
     { palette, isDarkMode: parameters.isDarkMode, separation: parameters.separation }
   );
   const domainVars = contrastRootVariables(palette, parameters.isDarkMode, parameters.surfaceContrast);
-  return { ...baseVars, ...domainVars, ...sliceVars, ...scaleVariables(parameters.scale, parameters.stepFactors) };
+  return { ...baseVars, ...domainVars, ...sliceVars, ...scaleVariables(parameters.scale, parameters.stepFactors), ...(extentGroup.emit(UNIT) as Record<string, string>) };
 }
 
 // Brackets, quotes and comments must close inside the value, or the value
@@ -137,16 +156,23 @@ function isSafeRootDeclaration(key: string, value: unknown): boolean {
   return /^--[\w-]+$/.test(key) && typeof value === 'string' && !/[<>{};]/.test(value) && isBalancedValue(value);
 }
 
-/**
- * The root-variables sheet. `:where(:root)` has no specificity, so a consumer's
- * own unlayered `:root` rule wins. A variable under responsive control lives in
- * the `@media` sheet only.
- */
-export function rootVariablesCSS(cssVariables: Record<string, string>, responsiveInput: ResponsiveThemeInput): string {
-  const responsiveKeys = getResponsiveVariableKeys(responsiveInput);
-  const declarations = Object.entries(cssVariables)
-    .filter(([key, value]) => !responsiveKeys.has(key) && isSafeRootDeclaration(key, value))
-    .map(([key, value]) => `  ${key}: ${value};`)
+const declarationsOf = (vars: Readonly<Record<string, string>>, indent: string): string =>
+  Object.entries(vars)
+    .filter(([key, value]) => isSafeRootDeclaration(key, value))
+    .map(([key, value]) => `${indent}${key}: ${value};`)
     .join('\n');
-  return `:where(:root) {\n${declarations}\n}`;
+
+/**
+ * The root-variables sheet: the `:where(:root)` rule of every variable's default-point value, then one
+ * `@media <query> { :where(:root) { ... } }` block per non-default point of a section (`themeMediaBlocks`), in
+ * order. `:where(:root)` has no specificity, so a consumer's own unlayered `:root` rule wins. Every variable's whole
+ * section is in this one sheet, so its order against the other sheets never matters.
+ */
+export function rootVariablesCSS(cssVariables: Record<string, string>, blocks: readonly MediaBlock[] = []): string {
+  const rule = `:where(:root) {\n${declarationsOf(cssVariables, '  ')}\n}`;
+  const media = blocks
+    .map((b) => ({ query: b.query, body: declarationsOf(b.vars, '    ') }))
+    .filter((b) => b.body !== '')
+    .map((b) => `@media ${b.query} {\n  :where(:root) {\n${b.body}\n  }\n}`);
+  return [rule, ...media].join('\n');
 }
