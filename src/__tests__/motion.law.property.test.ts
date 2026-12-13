@@ -1,6 +1,6 @@
 /**
  * Step 2 of #1308, motion domain: laws T25, T35 and the grouped motion slice (contract A1).
- * Reduced-motion emission (T26, A2, A3, A9) is NOT here: it waits for the media-factor amendment.
+ * Reduced-motion emission (T26, A3, A9) is NOT here: it is `media.motion.law.test.ts` and `media.law.property.test.ts` (A10, step 2b).
  *
  * Sources outside the code:
  *  - T25 (LAWS.md; monotonicity): fast <= normal <= slow, each >= its floor. Floors 150/220/300 ms and the
@@ -10,8 +10,8 @@
  *  - `speed` clamps to [0.5, 2.0] (A1, source: the documented range).
  *  - T35 (CSS Easing Functions 1, section 2.2.1... cubic-bezier): x1 and x2 must lie in [0,1] or the function is invalid.
  *  - `--ai-easing-emphasized` is `cubic-bezier(0.16, 1, 0.3, 1)` except preset `none` where it is `linear` (A1).
- *  - Groups (A1): motion owns durations, easings and three hover vars; loop owns `--ai-duration-loop-spin` (0.8s)
- *    and `--ai-duration-loop-shimmer` (1.5s), unscaled; transitionProperties owns `--ai-theme-transition-properties`
+ *  - Groups (A1, R1): motion owns durations, easings, three hover vars and the switch `--ai-motion-on`; loop owns
+ *    `--ai-duration-loop-spin` (0.8s) and `--ai-duration-loop-shimmer` (`calc(1.5s * var(--ai-motion-on))`), unscaled; transitionProperties owns `--ai-theme-transition-properties`
  *    (the previous default list of `TOOLCRIB_THEME_TRANSITIONS_CSS`, never containing `all`).
  *  - Persisted state is grouped; the flat old shape is rejected (A1, step 1 ruling 5).
  * Fixed seed 20261214 (groupCfg).
@@ -63,14 +63,15 @@ describe('A1: the animation slice is a grouped slice with the motion, loop and t
 
   it('each group owns exactly the variables the contract names', () => {
     const g = motionSlice().groups;
-    expect([...g.motion.vars].sort()).toEqual([...DUR, ...EASINGS, ...HOVER].sort());
+    // R1 (arbiter ruling on 4b90109): the motion group also owns the switch `--ai-motion-on`, a ratio that is 1 when motion is allowed and 0 in the zero form.
+    expect([...g.motion.vars].sort()).toEqual([...DUR, ...EASINGS, ...HOVER, '--ai-motion-on'].sort());
     expect([...g.loop.vars].sort()).toEqual(['--ai-duration-loop-shimmer', '--ai-duration-loop-spin']);
     expect([...g.transitionProperties.vars]).toEqual(['--ai-theme-transition-properties']);
   });
 
-  it('the loop group is constants: 0.8s spin, 1.5s shimmer, whatever the (unit) value', () => {
+  it('the loop group is constants: 0.8s spin, shimmer 1.5s times the motion switch (R1), whatever the (unit) value', () => {
     const g = motionSlice().groups.loop;
-    expect(g.emit(g.defaultValue)).toEqual({ '--ai-duration-loop-spin': '0.8s', '--ai-duration-loop-shimmer': '1.5s' });
+    expect(g.emit(g.defaultValue)).toEqual({ '--ai-duration-loop-spin': '0.8s', '--ai-duration-loop-shimmer': 'calc(1.5s * var(--ai-motion-on))' });
   });
 
   it('transitionProperties emits the previous default list, and never `all`', () => {
