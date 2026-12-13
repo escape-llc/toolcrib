@@ -39,6 +39,8 @@ The nearest domain of a kind wins. Context gives this by construction, and a con
 - **Into a `component:Card`:** the Card takes the corners of its own position and passes no position domain to anything inside it (`law:T79`). Which corners apply is the Card's existing rule: group corners always, Splitter corners when its layout or corner setting is `auto`.
 - **Through `component:Content`:** it is a layout wrapper, so both position domains pass through.
 
+An open popup and the element it attaches to square the corners where they meet. A closed popup changes no corner of that element, so whatever its position or its own style gave it stays (`law:T81`).
+
 `file:src/components/shared/ResetPositionDomains.tsx#ResetPositionDomains` is the one way a position domain stops. An overlay wraps its portal in it, not its trigger, and `Card` wraps what it holds. A new component that renders through a portal does the same. It is not part of the public API.
 
 ### Cascade
@@ -55,6 +57,7 @@ The nearest domain of a kind wins. Context gives this by construction, and a con
 - `law:T78`: overlays.
 - `law:T79`: Card.
 - `law:T80`: style domain nesting.
+- `law:T81`: attached popups' corners.
 
 ## D. Decisions
 
