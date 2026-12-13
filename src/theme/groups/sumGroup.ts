@@ -15,7 +15,7 @@ import {
 import { isUnitGroup, UNIT, type UnitGroup } from './constGroup';
 
 /**
- * Coupled fields as a coproduct of products (spike #1307): `Sigma(tag) prod(fields of the case)`.
+ * Coupled fields as a coproduct of products:`Sigma(tag) prod(fields of the case)`.
  *
  * A sum group has a tag and, per tag value, a record of groups (the shared spacing, edge, step groups, constants).
  * Its value is the tag plus the fields of that case. The laws, checked in `groupSum.law.property.test.ts`:
@@ -64,7 +64,7 @@ const varsOf = (c: SumCase): string[] => Object.values(c.fields).flatMap((g) => 
 const valuedFields = (c: SumCase) => Object.entries(c.fields).filter(([, g]) => !isUnitGroup(g));
 
 /**
- * The patch algebra of a sum (spike #1307): `id | const v | fiberwise(p)`, where `p` maps each tag to a patch of that
+ * The patch algebra of a sum:`id | const v | fiberwise(p)`, where `p` maps each tag to a patch of that
  * fiber's product (a patch per field, each in that field's own algebra, so a shift is clamped by that fiber's chain).
  * A sum is not a chain (its fibers have chains of different lengths), so a bare shift does not exist; a shift acts per fiber.
  */

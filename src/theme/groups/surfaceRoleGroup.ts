@@ -3,7 +3,7 @@ import { defineGroup, type Group } from '../groupedSlice';
 import { css, type Css } from '../cssKinds';
 
 /**
- * Surface-dependent fills as a finite set of ROLES, not a color (spike #1307). A fill in a slice says which
+ * Surface-dependent fills as a finite set of ROLES, not a color. A fill in a slice says which
  * surface it paints (`container`, `level-2`, ...); the group emits a `var(--ai-color-surface-...)` reference, never
  * a literal. Which color that is, is the theme's business (the root sheet writes every surface token; a region
  * or a container's level rebinds the text drawn on it), so a slice cannot drift from the surface model, and a

@@ -1,7 +1,7 @@
 import { z, type ZodType } from 'zod';
 
 /**
- * The patch algebra of one group (spike #1307). A group's patch is an element of a submonoid of `End(G)` under
+ * The patch algebra of one group. A group's patch is an element of a submonoid of `End(G)` under
  * composition: the identity, every constant, and, for a group whose value is a position on a finite chain,
  * the clamped shifts. `last` (right-biased replacement) is exactly `{ id } U { const v }`, so replacement is the
  * special case, not a separate mechanism.

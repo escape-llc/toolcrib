@@ -4,7 +4,7 @@ import { type ContrastDomainName, type Level } from './contrastDomainName';
 import { type SubthemeName } from './subtheme';
 
 /**
- * The surface domain as a fold (#1307). Pure: no React, so the laws can be property-tested directly and
+ * The surface domain as a fold over `(subtheme, surface)` (`jointDomain`). Pure: no React, so the laws can be property-tested directly and
  * `SurfaceContext` computes its context values through these functions.
  *
  * A container's depth only matters through `level = min(depth + 1, 3)`, which cannot tell any `depth >= 2`

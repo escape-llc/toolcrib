@@ -4,7 +4,7 @@ import { type Size5 } from '../scale';
 import type { Step } from './stepGroup';
 
 /**
- * A value that is off the ladder, as a map from the ladder (spike #1307). The Size5 steps are a chain
+ * A value that is off the ladder, as a map from the ladder. The Size5 steps are a chain
  * `xs < sm < md < lg < xl`; a site that is not a pure multiple of the unit (DataTable's row height: a base plus a
  * slope, so a row never collapses below its text) is `f` applied to the step, one more variable driven by the
  * SAME state, so it cannot disagree with its siblings about which step is chosen.

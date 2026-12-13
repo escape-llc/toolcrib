@@ -1,5 +1,5 @@
 /**
- * The fold core (spike #1307). A domain is a monoid of contributions `M` acting on the state `S` a node sees;
+ * The fold core. A domain is a monoid of contributions `M` acting on the state `S` a node sees;
  * the value at a node is `foldl(act, root, contributions on its path)`. The laws every domain must satisfy
  * (`empty` is an identity, `concat` is associative, `act` is a monoid action) are checked by one generic
  * harness, `checkFoldLaws` in `src/__tests__/testUtils/foldLaws.ts`.

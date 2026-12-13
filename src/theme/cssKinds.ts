@@ -1,5 +1,5 @@
 /**
- * Phantom kinds on CSS values (spike #1307). Kept in its own module so both the scale tokens (`scale.ts`)
+ * Phantom kinds on CSS values. Kept in its own module so both the scale tokens (`scale.ts`)
  * and the grouped-slice core (`groupedSlice.ts`) can import it without a cycle. Pure types plus one
  * identity-cast table and one combinator: no module-scope side effects beyond the object literal.
  */

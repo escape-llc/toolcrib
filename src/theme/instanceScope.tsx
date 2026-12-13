@@ -7,13 +7,10 @@ import { useThemeSliceContext } from './SliceContextContext';
 import type { SubthemeName } from './subtheme';
 
 /**
- * Instance-scoped overrides (spike #1307, trouble spot 6).
- *
- * SPIKE RULING, which the owner may reverse: an instance override applies to its own instance and is NOT
- * inherited by a descendant of the same slice. Instance overrides are inline CSS variables, so by default a Card
- * inside an overridden Card inherits them through the CSS cascade (documented in `overrideInheritance.card.test.tsx`
- * as a leak). Here every grouped-slice instance publishes, through a context keyed by slice id, the set of groups
- * it overrides. A descendant of the same slice that does not override group `g`, but whose ancestor does, writes the
+ * Instance-scoped overrides. An instance override applies to its own instance and is never inherited by a
+ * descendant of the same slice. Instance overrides are inline CSS variables, so without this scope a Card inside an
+ * overridden Card would inherit them through the CSS cascade (see `overrideInheritance.card.test.tsx`). Here every
+ * grouped-slice instance publishes, through a context keyed by slice id, the set of groups it overrides. A descendant of the same slice that does not override group `g`, but whose ancestor does, writes the
  * THEME's value for `g`'s variables: `emit(themeState)` restricted to `g`. A variable the theme does not write
  * (`null`) is written as `initial`, the guaranteed-invalid value, so a `var(--x, fallback)` reader takes its fallback.
  *
@@ -23,8 +20,9 @@ import type { SubthemeName } from './subtheme';
  * `fold.ts`. The scope a node passes down is just the groups it overrides itself (not the union with the inherited
  * ones): what it inherited it has already reset.
  *
- * React context follows portals and the DOM does not, so a portaled descendant (Modal inside Modal) is reset too;
- * that is harmless, because the reset value is the one the portal's own root resolves to.
+ * React context follows portals and the DOM does not. The portal boundary gives this domain the `fresh` rule
+ * (`PORTAL_RULES.instanceScope`), so a portaled descendant starts with no inherited scope and writes no resets: its
+ * DOM parent is `<body>`, which carries none of the instance's variables.
  */
 export type Scope = ReadonlyMap<string, ReadonlySet<string>>;
 export const NO_SCOPE: Scope = /* @__PURE__ */ new Map();
@@ -54,7 +52,7 @@ export interface ScopedOverridesResult {
 }
 
 /**
- * `useSliceOverrides` for a grouped slice, with the inheritance ruling above. `vars` is the sparse emission of the
+ * `useSliceOverrides` for a grouped slice, scoped to the instance (see the header). `vars` is the sparse emission of the
  * instance's own groups, plus the theme's value for every group an ancestor overrides and this instance does not.
  */
 export function useInstanceScopedOverrides<D extends GroupDefs>(

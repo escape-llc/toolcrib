@@ -1,7 +1,7 @@
 import { lastOrReset, type Domain, type LastOrReset } from '../../theme/fold';
 
 /**
- * A position domain as a fold (#1307): the state is `Option<P>` (`null` is none), the contribution monoid is
+ * A position domain as a fold: the state is `Option<P>` (`null` is none), the contribution monoid is
  * `Option<Option<P>>` (`keep` is the identity, `set` a position, `reset` clears). `reset` is what an overlay
  * portal, a `<Card>` and a `<Grid>` contribute: where content is no longer in the position, whatever was set
  * above is gone. It is a right zero of `concat` (it absorbs the outer path), and an inner `set` still wins.

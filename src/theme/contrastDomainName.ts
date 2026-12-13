@@ -7,7 +7,7 @@ export type Level = 1 | 2 | 3;
 export type Fill = 'primary' | 'secondary' | 'accent' | 'quaternary';
 
 /**
- * Every value `data-ai-domain` may take (#1307): a closed union, so a name nobody has a rule for does not compile.
+ * Every value `data-ai-domain` may take: a closed union, so a name nobody has a rule for does not compile.
  * `src/theme/contrastDomains.ts` keeps one rule per name; a test pins the two as equal.
  */
 export type ContrastDomainName =

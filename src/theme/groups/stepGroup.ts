@@ -5,7 +5,7 @@ import { stepChain, type Chain } from '../patchAlgebra';
 import { fieldStep, SIZE3_STEPS, SIZE5_STEPS, type Size3, type Size5, type SizeNone } from '../scale';
 
 /**
- * The shared core of every "one ladder step drives one variable" group (spike #1307): a step of the Size3 or
+ * The shared core of every "one ladder step drives one variable" group: a step of the Size3 or
  * Size5 ladder, optionally `none`, rendered to one CSS variable of a declared kind. Blur, shadow depth, overlay
  * darkness and nested recede are all instances; `blurGroup` and `shadowGroup` only fix the rendering.
  */

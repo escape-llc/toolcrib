@@ -5,7 +5,7 @@ import { stepChain, type Chain } from '../patchAlgebra';
 import { fieldStep, spaceTokens, SIZE5_STEPS, type Size5, type SizeNone } from '../scale';
 
 /**
- * One ladder step driving N length variables (spike #1307). `none` is a real zero and only legal when the owning
+ * One ladder step driving N length variables. `none` is a real zero and only legal when the owning
  * slice opts in.
  */
 export interface Spacing<S extends string = Size5 | SizeNone> {

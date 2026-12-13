@@ -4,7 +4,7 @@ import { css } from '../cssKinds';
 import { fieldStep, sizeTokens, SIZE5_STEPS, type Size5, type SizeHairline } from '../scale';
 
 /**
- * A line on one edge (spike #1307), a sum: no line carries no width, a solid line carries one. `width` is a
+ * A line on one edge, a sum: no line carries no width, a solid line carries one. `width` is a
  * Size5 step or the `hairline`; a zero-width line is `{ line: 'none' }`, never a width, so the same look has one
  * representation. The line's color is the theme's border color and is not a field (colors derive from paint).
  */

@@ -13,7 +13,7 @@ import { SurfaceStateContext, rootState } from './SurfaceContext';
 import { ambientPaint, overlayChild, paintedAttrs, type SurfaceState } from './surfaceDomain';
 
 /**
- * The portal boundary (spike #1307, plan section 2).
+ * The portal boundary.
  *
  * React context folds along the React tree and CSS inheritance folds along the DOM tree; they differ only at a
  * portal, where the DOM parent is `<body>` and the React parent is the trigger. Each structural domain `D`
@@ -132,9 +132,9 @@ export const PORTAL_RULES: PortalRules = {
   uiGroup: FRESH,
   // The overlay paints, so it starts its own region (level 2 in surface mode, a bordered region in border mode).
   surface: restart((s) => overlayChild(s.separation, s.depth, false) ?? s),
-  // Owner's ruling (#1307 plan, ruling 2): an overlay starts neutral; its own `overrides.subtheme` tints it.
+  // An overlay starts neutral; its own `overrides.subtheme` tints it.
   subtheme: FRESH,
-  // The instance-scope ruling: an instance's override stops at the instance.
+  // An instance's override stops at the instance, so content in a portal starts with no inherited scope.
   instanceScope: FRESH,
 };
 

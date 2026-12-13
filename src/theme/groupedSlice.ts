@@ -5,7 +5,7 @@ import { keep, patchOps, setTo, shift as shiftPatch, type Chain, type ChainPatch
 import type { SumCase } from './groups/sumGroup';
 
 /**
- * Grouped slices (spike #1307). A slice's state is a product of groups
+ * Grouped slices. A slice's state is a product of groups
  * (`SliceState = prod_g G_g`); each group `G_g` is a sum (a discriminated
  * union) or a single record, owns a closed union of CSS variable names
  * `V_g`, and emits ALL of them from its value alone. Groups are the unit of
@@ -57,7 +57,7 @@ export function defineChainGroup<G, const V extends string>(group: GroupInput<G,
   return { ...group, chain };
 }
 
-// ---- phantom kinds (spike #1307) ---------------------------------------------------------------------------------
+// ---- phantom kinds ---------------------------------------------------------------------------------
 
 /** A group's variable declaration: each owned variable and its kind. */
 export type VarKinds = Readonly<Record<string, VarKind>>;

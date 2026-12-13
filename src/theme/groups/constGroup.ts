@@ -3,7 +3,7 @@ import { defineGroup, type Group } from '../groupedSlice';
 import type { Css, VarKind } from '../cssKinds';
 
 /**
- * The terminal object of groups (spike #1307): a group whose value type is the unit type. It has exactly one
+ * The terminal object of groups: a group whose value type is the unit type. It has exactly one
  * value, `UNIT`, so `normalize` is the constant map to it (every input has one map into the unit), `emit` is a
  * constant, the patch monoid on it is trivial (every patch equals the identity) and there is nothing for an
  * editor to control. A constant is the unit group plus a fixed assignment of values to the variables it owns;
