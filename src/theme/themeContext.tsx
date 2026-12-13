@@ -13,6 +13,7 @@ import { type MarginMode } from './margin';
 import { type CornerRadiusMode } from './radius';
 import { type ShadowMode } from './shadow';
 import { type ToolcribSliceStateMap, type ToolcribSliceStates } from './sliceStateMap';
+import { globalThemeSliceRegistry } from './slice';
 import { aiBus } from '../eventBus/eventBus';
 import { generateResponsiveCSS } from './responsive';
 import { TOOLCRIB_SHARED_KEYFRAMES_STYLE_ID, TOOLCRIB_SHARED_KEYFRAMES_CSS } from './animationKeyframes';
@@ -305,9 +306,11 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
   // reference, so an in-place mutation would silently stop triggering a
   // recompute instead of just one field lagging.
   const setSliceState = <K extends keyof ToolcribSliceStateMap>(id: K, patch: Partial<ToolcribSliceStates[K]>) => {
+    const normalize = globalThemeSliceRegistry.get(id)?.normalizePatch;
+    const parsed = normalize ? normalize(patch) : patch;
     setSliceStatesInternal(prev => ({
       ...prev,
-      [id]: { ...prev[id], ...patch },
+      [id]: { ...prev[id], ...parsed },
     }));
   };
 

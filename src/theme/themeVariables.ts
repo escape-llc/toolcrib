@@ -46,7 +46,8 @@ export function initialSliceStatesFor(initialSliceStates?: Partial<ToolcribSlice
   for (const slice of globalThemeSliceRegistry.getAll()) {
     if (PARAMETER_DRIVEN_SLICE_IDS.has(slice.id)) continue;
     const override = (initialSliceStates as Record<string, unknown> | undefined)?.[slice.id];
-    states[slice.id] = { ...slice.defaultState, ...(override as object | undefined) };
+    // A grouped slice parses what it is given (parse, don't validate), so a stale or bad group never reaches `emit`.
+    states[slice.id] = { ...slice.defaultState, ...(slice.normalizePatch && override !== undefined ? slice.normalizePatch(override) : (override as object | undefined)) };
   }
   return states as ToolcribSliceStates;
 }

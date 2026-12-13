@@ -47,7 +47,7 @@ const PLAIN: Array<[string, () => ReactElement]> = [
   ...(['flush', 'bordered', 'subtle-bg'] as const).flatMap((headerStyle) =>
     (['none', 'hairline', 'md'] as const).map((headerBorderWidth): [string, () => ReactElement] => [
       `Card header ${headerStyle} ${headerBorderWidth}`,
-      () => <Card overrides={{ headerStyle, headerBorderWidth }}><Card.Header>H</Card.Header><Card.Content>B</Card.Content><Card.Footer>F</Card.Footer></Card>,
+      () => <Card overrides={{ header: headerStyle === 'flush' ? { style: 'flush' } : { style: headerStyle, width: headerBorderWidth } }}><Card.Header>H</Card.Header><Card.Content>B</Card.Content><Card.Footer>F</Card.Footer></Card>,
     ])
   ),
   ['Card subtheme', () => <Card overrides={{ subtheme: 'success' }}><Card.Header>H</Card.Header><Card.Content>B</Card.Content></Card>],

@@ -137,7 +137,7 @@ describe('T70 (#1295): a table with a level paints its stripes from the level, i
   });
 
   it.each(cases)('%s: overrides striped true paints the level in a border-mode theme region (the instance-root variable overrides writes cannot defeat it)', (_n, cfg) => {
-    run((d, setup) => tonedStripeFailures(mountAt(cfg.ui({ overrides: { striped: true } }), d, setup), levelAt(d)), SETUPS);
+    run((d, setup) => tonedStripeFailures(mountAt(cfg.ui({ overrides: { stripes: { on: true } } }), d, setup), levelAt(d)), SETUPS);
   });
 
   it.each(cases)('%s: a consumer --ai-table-stripe-bg on a wrapper is ignored at a level (T70 changed)', (_n, cfg) => {
@@ -145,30 +145,30 @@ describe('T70 (#1295): a table with a level paints its stripes from the level, i
   });
 
   it.each(cases)('%s: a consumer variable plus overrides striped true is still ignored at a level', (_n, cfg) => {
-    run((d, setup) => tonedStripeFailures(mountAt(withVar(cfg.ui({ overrides: { striped: true } }), 'rgb(10, 20, 30)'), d, setup), levelAt(d)), SETUPS, [0, 3]);
+    run((d, setup) => tonedStripeFailures(mountAt(withVar(cfg.ui({ overrides: { stripes: { on: true } } }), 'rgb(10, 20, 30)'), d, setup), levelAt(d)), SETUPS, [0, 3]);
   });
 });
 
 describe('T70 (#1295): striped true under a theme with striped false, in surface mode', () => {
   it.each(cases)('%s: overrides striped true paints the toned level, not transparent', (_n, cfg) => {
     run(
-      (d, setup) => tonedStripeFailures(mountAt(cfg.ui({ overrides: { striped: true } }), d, setup, { initialSliceStates: { table: { striped: false } } }), levelAt(d)),
+      (d, setup) => tonedStripeFailures(mountAt(cfg.ui({ overrides: { stripes: { on: true } } }), d, setup, { initialSliceStates: { table: { stripes: { on: false } } } }), levelAt(d)),
       ['surface theme (no region)', 'surface theme + region'],
     );
   });
 
   it.each(cases)('%s: and without the override the theme striped false still gives no stripes', (_n, cfg) => {
-    run((d, setup) => offStripeFailures(mountAt(cfg.ui(), d, setup, { initialSliceStates: { table: { striped: false } } })), SETUPS, [0, 1, 2]);
+    run((d, setup) => offStripeFailures(mountAt(cfg.ui(), d, setup, { initialSliceStates: { table: { stripes: { on: false } } } })), SETUPS, [0, 1, 2]);
   });
 });
 
 describe('T70 (#1295): striped false gives transparent and no domain at a level (M c)', () => {
   it.each(cases)('%s: overrides striped false, in every way of having a level', (_n, cfg) => {
-    run((d, setup) => offStripeFailures(mountAt(cfg.ui({ overrides: { striped: false } }), d, setup)), SETUPS, [0, 1, 2]);
+    run((d, setup) => offStripeFailures(mountAt(cfg.ui({ overrides: { stripes: { on: false } } }), d, setup)), SETUPS, [0, 1, 2]);
   });
 
   it.each(cases)('%s: overrides striped false beats a consumer variable at a level', (_n, cfg) => {
-    run((d, setup) => offStripeFailures(mountAt(withVar(cfg.ui({ overrides: { striped: false } }), 'rgb(10, 20, 30)'), d, setup)), SETUPS, [0, 3]);
+    run((d, setup) => offStripeFailures(mountAt(withVar(cfg.ui({ overrides: { stripes: { on: false } } }), 'rgb(10, 20, 30)'), d, setup)), SETUPS, [0, 3]);
   });
 });
 
@@ -185,7 +185,7 @@ describe('T70 (#1295): border mode with no level is unchanged (M b)', () => {
   it.each(cases)('%s: stripe rows still read the variable with the container-tone fallback and carry no domain', (_n, cfg) => {
     const failures: string[] = [];
     for (const [name, wrap] of ways) {
-      for (const overrides of [undefined, { striped: true }] as const) {
+      for (const overrides of [undefined, { stripes: { on: true } }] as const) {
         const { container } = render(wrap(subject(cfg.ui(overrides ? { overrides } : undefined))));
         const root = subjectRoot(container);
         const rows = bodyRows(root).filter((r) => r.stripe);

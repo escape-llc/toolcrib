@@ -138,7 +138,11 @@ function slicePatchSchema(defaultState: unknown): z.ZodType {
 function buildSnapshotSchema() {
   ensureThemeSlicesRegistered();
   const slices = Object.fromEntries(
-    globalThemeSliceRegistry.getAll().map((s) => [s.id, slicePatchSchema(s.defaultState).optional()]),
+    globalThemeSliceRegistry.getAll().map((s) => [
+      s.id,
+      // A grouped slice parses on apply (`normalizePatch`: parse, don't validate); here a group only has to be present as a value.
+      (s.normalizePatch ? z.looseObject(Object.fromEntries(Object.keys(s.defaultState as object).map((k) => [k, z.unknown().optional()]))) : slicePatchSchema(s.defaultState)).optional(),
+    ]),
   );
   return z.looseObject({
     schemaVersion: z.literal(1),
@@ -246,7 +250,9 @@ export function applyThemeSnapshot(theme: ThemeContextType, snapshot: ThemeSnaps
       // typed) -- this is the one deliberate, narrowly-scoped boundary
       // where that trade is made, for the same reason a Redux-style
       // reducer map needs one at its own rehydration boundary.
-      theme.setSliceState(id as keyof ToolcribSliceStateMap, patch as never);
+      // A grouped slice's patch is parsed first: a group from an older or hand-edited file normalizes, never half-applies.
+      const normalize = globalThemeSliceRegistry.get(id)?.normalizePatch;
+      theme.setSliceState(id as keyof ToolcribSliceStateMap, (normalize ? normalize(patch) : patch) as never);
     }
   }
 }

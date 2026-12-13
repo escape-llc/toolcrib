@@ -514,7 +514,7 @@ describe('DataTable Virtualized Component', () => {
         data={testData}
         columns={testColumns}
         defaultPageSize={10}
-        overrides={{ borderStyle: 'none' }}
+        overrides={{ lines: { style: 'none' } }}
         rowSubtheme={(record: TestItem) => (record.id === 1 ? 'error' : undefined)}
       />
     );
@@ -542,7 +542,7 @@ describe('DataTable Virtualized Component', () => {
     expect(flaggedRow.style.backgroundColor).toBe('rebeccapurple');
     // border/color weren't set in the slice, so they fall back to the
     // row's normal unflagged appearance rather than to any preset.
-    expect(flaggedRow.style.borderBottom).toBe('thin solid var(--ai-color-border, #f3f4f6)');
+    expect(flaggedRow.style.borderBottom).toBe('var(--ai-table-row-border, thin solid var(--ai-color-border, #f3f4f6))');
 
     const flaggedCell = screen.getByText('Item 1');
     expect(flaggedCell.style.color).toBe('var(--ai-color-text, #111827)');
@@ -1721,7 +1721,7 @@ describe('DataTable Virtualized Component', () => {
           pagination={false}
           containerHeight={200}
           rowKey={r => r.id}
-          overrides={{ density: 'sm' }}
+          overrides={{ density: { step: 'sm' } }}
         />
       );
       const row = screen.getByText('Item 1').closest('tr')!;
@@ -1736,7 +1736,7 @@ describe('DataTable Virtualized Component', () => {
           pagination={false}
           containerHeight={200}
           rowKey={r => r.id}
-          overrides={{ density: 'sm' }}
+          overrides={{ density: { step: 'sm' } }}
           itemHeight={100}
         />
       );
@@ -1871,7 +1871,7 @@ describe('DataTable Virtualized Component', () => {
           pagination={false}
           containerHeight={200}
           rowKey={r => r.id}
-          overrides={{ density: 'lg' }}
+          overrides={{ density: { step: 'lg' } }}
           densitySelector
         />
       );
@@ -1925,7 +1925,7 @@ describe('DataTable Virtualized Component', () => {
 
     it('inserts an inert, aria-hidden snapshot clone of the outgoing table when density changes with a real transition duration in effect', () => {
       const { container } = render(
-        <DataTable data={testData} columns={testColumns} defaultPageSize={10} densitySelector overrides={{ density: 'md' }} />
+        <DataTable data={testData} columns={testColumns} defaultPageSize={10} densitySelector overrides={{ density: { step: 'md' } }} />
       );
       setRealTransitionDuration(container);
 
@@ -1942,7 +1942,7 @@ describe('DataTable Virtualized Component', () => {
 
     it('strips every id from the snapshot clone so it can never collide with the live table\'s own ids', () => {
       const { container } = render(
-        <DataTable id="density-id-table" data={testData} columns={testColumns} defaultPageSize={10} densitySelector overrides={{ density: 'md' }} />
+        <DataTable id="density-id-table" data={testData} columns={testColumns} defaultPageSize={10} densitySelector overrides={{ density: { step: 'md' } }} />
       );
       setRealTransitionDuration(container);
       fireEvent.click(screen.getByRole('radio', { name: 'Compact' }));
@@ -1955,7 +1955,7 @@ describe('DataTable Virtualized Component', () => {
 
     it('removes the snapshot once a real transitionend fires for its own opacity', () => {
       const { container } = render(
-        <DataTable data={testData} columns={testColumns} defaultPageSize={10} densitySelector overrides={{ density: 'md' }} />
+        <DataTable data={testData} columns={testColumns} defaultPageSize={10} densitySelector overrides={{ density: { step: 'md' } }} />
       );
       setRealTransitionDuration(container);
       fireEvent.click(screen.getByRole('radio', { name: 'Compact' }));
@@ -1968,7 +1968,7 @@ describe('DataTable Virtualized Component', () => {
 
     it('does not clone anything when --ai-duration-normal resolves to 0s (reduced motion)', () => {
       const { container } = render(
-        <DataTable data={testData} columns={testColumns} defaultPageSize={10} densitySelector overrides={{ density: 'md' }} />
+        <DataTable data={testData} columns={testColumns} defaultPageSize={10} densitySelector overrides={{ density: { step: 'md' } }} />
       );
       setRealTransitionDuration(container, '0s');
       fireEvent.click(screen.getByRole('radio', { name: 'Compact' }));
@@ -1978,7 +1978,7 @@ describe('DataTable Virtualized Component', () => {
 
     it('does not clone anything when no real transition duration is in effect (no ThemeProvider mounted) -- the established default for every other density test in this file', () => {
       const { container } = render(
-        <DataTable data={testData} columns={testColumns} defaultPageSize={10} densitySelector overrides={{ density: 'md' }} />
+        <DataTable data={testData} columns={testColumns} defaultPageSize={10} densitySelector overrides={{ density: { step: 'md' } }} />
       );
       fireEvent.click(screen.getByRole('radio', { name: 'Compact' }));
 

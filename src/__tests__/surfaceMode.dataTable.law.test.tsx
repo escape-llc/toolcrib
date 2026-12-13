@@ -269,7 +269,7 @@ describe('stripes: striped false, the consumer variable and the slice', () => {
     const failures: string[] = [];
     for (const way of WAYS) {
       for (const d of [0, 1, 2]) {
-        const { root, frame } = mount(cfg.ui({ overrides: { striped: false } }), d, way);
+        const { root, frame } = mount(cfg.ui({ overrides: { stripes: { on: false } } }), d, way);
         for (const m of fillFailures(root, frame, levelAt(d), cfg, 'off')) failures.push(`${way}, depth ${d}: ${m}`);
         cleanup();
         document.documentElement.removeAttribute('style');
@@ -294,7 +294,7 @@ describe('stripes: striped false, the consumer variable and the slice', () => {
   });
 
   it('an override of another field (density) does not bring the stripe variable back as the old container tone', () => {
-    const { root, frame } = mount(CONFIGS[0].ui({ overrides: { density: 'sm' } }), 1, 'themed');
+    const { root, frame } = mount(CONFIGS[0].ui({ overrides: { density: { step: 'sm' } } }), 1, 'themed');
     expect(fillFailures(root, frame, 2, CONFIGS[0], 'toned')).toEqual([]);
   });
 
@@ -317,14 +317,14 @@ describe('stripes: striped false, the consumer variable and the slice', () => {
   });
 
   it('striped false in the theme slice state still emits transparent in surface mode (client and server), so stripes stay off', () => {
-    render(<ThemeProvider initialParameters={{ separation: 'surface' } as never} initialSliceStates={{ table: { striped: false } }}><div /></ThemeProvider>);
+    render(<ThemeProvider initialParameters={{ separation: 'surface' } as never} initialSliceStates={{ table: { stripes: { on: false } } }}><div /></ThemeProvider>);
     expect(rootVar('--ai-table-stripe-bg')).toBe('transparent');
     cleanup();
-    expect(computeServerThemeCSS({ separation: 'surface' } as never, { table: { striped: false } }).rootVariablesCSS).toMatch(/--ai-table-stripe-bg: transparent;/);
+    expect(computeServerThemeCSS({ separation: 'surface' } as never, { table: { stripes: { on: false } } }).rootVariablesCSS).toMatch(/--ai-table-stripe-bg: transparent;/);
   });
 
   it.each(CONFIGS.map((c) => [c.name, c] as const))('%s: with the theme slice striped false and surface mode, no stripe row is toned', (_n, cfg) => {
-    const { root, frame } = mount(cfg.ui(), 1, 'themed', { initialSliceStates: { table: { striped: false } } });
+    const { root, frame } = mount(cfg.ui(), 1, 'themed', { initialSliceStates: { table: { stripes: { on: false } } } });
     expect(fillFailures(root, frame, 2, cfg, 'off')).toEqual([]);
   });
 });

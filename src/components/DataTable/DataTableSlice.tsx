@@ -1,4 +1,5 @@
 import { type ThemeSlice, type ThemeSliceContext } from '../../theme/slice';
+import { defineGroup, defineGroupedSlice, assertNever, type SliceState, type SlicePatch } from '../../theme/groupedSlice';
 import { fieldStep, spaceTokens, resolveSize, sizeTokens, SIZE5_STEPS, STEP_KITS, normalizeStepFactors, type Size5, type SizeHairline, type SizeNone } from '../../theme/scale';
 
 declare module '../../theme/sliceStateMap' {
@@ -132,59 +133,102 @@ export const DENSITY_SELECTION_HEADER_PADDING_V: Record<TableDensity, string> = 
 
 export type TableBorderWidth = Size5 | SizeNone | SizeHairline;
 
-export interface TableSliceState {
-  density: TableDensity;
-  borderStyle: TableBorderStyle;
-  borderWidth: TableBorderWidth;
-  striped: boolean;
+/** The density group: owns the cell and header padding and the row height. */
+export interface TableDensityGroup {
+  step: TableDensity;
 }
 
-export function getTableVariables(state: TableSliceState, globalContext?: ThemeSliceContext): Record<string, string> {
-  const step = fieldStep(state.density, SIZE5_STEPS, 'md') as Size5;
-  const rowHeight = `calc(var(--ai-unit-space) * var(--ai-scale) * (${ROW_BASE} + ${ROW_SLOPE} * var(--ai-scale-${step})))`;
+/**
+ * The lines group, a sum: `none` has no width; `horizontal` draws row lines only; `grid` draws row and column
+ * lines. Owns `--ai-table-row-border` and `--ai-table-column-border`.
+ */
+export type TableLines =
+  | { style: 'none' }
+  | { style: 'horizontal'; width: TableBorderWidth }
+  | { style: 'grid'; width: TableBorderWidth };
 
-  const width = sizeTokens('thickness', fieldStep(state.borderWidth, SIZE5_STEPS, 'hairline', { none: true, hairline: true }), [1]);
-  let borderCss: string;
-  switch (state.borderStyle) {
-    case 'grid':
-      borderCss = `${width} solid var(--ai-color-border, #e5e7eb)`;
-      break;
-    case 'none':
-      borderCss = 'none';
-      break;
-    case 'horizontal':
-    default:
-      borderCss = `${width} solid var(--ai-color-border, #e5e7eb)`;
-      break;
-  }
-
-  const vars: Record<string, string> = {
-    '--ai-table-cell-padding': spaceTokens(step, CELL_PADDING_FACTORS),
-    '--ai-table-header-padding': spaceTokens(step, HEADER_PADDING_FACTORS),
-    '--ai-table-row-height': rowHeight,
-    '--ai-table-border': borderCss,
-  };
-  // Surface mode paints a stripe from the frame's level, so the variable is only written to switch the stripes off.
-  if (!state.striped) vars['--ai-table-stripe-bg'] = 'transparent';
-  else if (globalContext?.separation !== 'surface') vars['--ai-table-stripe-bg'] = 'var(--ai-color-surface-container, #f9fafb)';
-  return vars;
+/** The stripes group: owns `--ai-table-stripe-bg`. */
+export interface TableStripes {
+  on: boolean;
 }
 
-export const DataTableThemeSlice: ThemeSlice<TableSliceState> = {
+const DEFAULT_DENSITY: TableDensityGroup = { step: 'md' };
+const DEFAULT_LINES: TableLines = { style: 'horizontal', width: 'hairline' };
+const DEFAULT_STRIPES: TableStripes = { on: true };
+const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
+
+const density = defineGroup({
+  vars: ['--ai-table-cell-padding', '--ai-table-header-padding', '--ai-table-row-height'],
+  defaultValue: DEFAULT_DENSITY,
+  emit: (d: TableDensityGroup) => {
+    const step = fieldStep(d.step, SIZE5_STEPS, 'md') as Size5;
+    return {
+      '--ai-table-cell-padding': spaceTokens(step, CELL_PADDING_FACTORS),
+      '--ai-table-header-padding': spaceTokens(step, HEADER_PADDING_FACTORS),
+      '--ai-table-row-height': `calc(var(--ai-unit-space) * var(--ai-scale) * (${ROW_BASE} + ${ROW_SLOPE} * var(--ai-scale-${step})))`,
+    };
+  },
+  normalize: (input): TableDensityGroup => ({
+    step: fieldStep(isRecord(input) ? input.step : undefined, SIZE5_STEPS, DEFAULT_DENSITY.step) as TableDensity,
+  }),
+});
+
+const lines = defineGroup({
+  vars: ['--ai-table-row-border', '--ai-table-column-border'],
+  defaultValue: DEFAULT_LINES,
+  emit: (l: TableLines) => {
+    const line = (width: TableBorderWidth) =>
+      `${sizeTokens('thickness', fieldStep(width, SIZE5_STEPS, 'hairline', { none: true, hairline: true }), [1])} solid var(--ai-color-border, #e5e7eb)`;
+    switch (l.style) {
+      case 'none':
+        return { '--ai-table-row-border': 'none', '--ai-table-column-border': 'none' };
+      case 'horizontal':
+        return { '--ai-table-row-border': line(l.width), '--ai-table-column-border': 'none' };
+      case 'grid':
+        return { '--ai-table-row-border': line(l.width), '--ai-table-column-border': line(l.width) };
+      default:
+        return assertNever(l);
+    }
+  },
+  normalize: (input): TableLines => {
+    const style = isRecord(input) ? input.style : undefined;
+    if (style === 'none') return { style: 'none' };
+    if (style !== 'horizontal' && style !== 'grid') return DEFAULT_LINES;
+    return { style, width: fieldStep((input as Record<string, unknown>).width, SIZE5_STEPS, 'hairline', { none: true, hairline: true }) };
+  },
+});
+
+const stripes = defineGroup({
+  vars: ['--ai-table-stripe-bg'],
+  defaultValue: DEFAULT_STRIPES,
+  // Surface mode paints a stripe from the frame's level, so the variable is only written to switch the stripes off (T70).
+  emit: (s: TableStripes, ctx) => ({
+    '--ai-table-stripe-bg': !s.on ? 'transparent' : ctx?.separation === 'surface' ? null : 'var(--ai-color-surface-container, #f9fafb)',
+  }),
+  normalize: (input): TableStripes => ({ on: isRecord(input) && typeof input.on === 'boolean' ? input.on : DEFAULT_STRIPES.on }),
+});
+
+export const tableGrouped = defineGroupedSlice({
   id: 'table',
   name: 'Data Table Layout & Cell Density',
   category: 'Data Display',
-  defaultState: {
-    density: 'md',
-    borderStyle: 'horizontal',
-    borderWidth: 'hairline',
-    striped: true,
-  },
-  getCSSVariables: (state, globalContext) => getTableVariables(state, globalContext),
-  fieldVars: {
-    density: ['--ai-table-cell-padding', '--ai-table-header-padding', '--ai-table-row-height'],
-    borderStyle: ['--ai-table-border'],
-    borderWidth: ['--ai-table-border'],
-    striped: ['--ai-table-stripe-bg'],
-  },
+  groups: { density, lines, stripes },
+});
+
+export type TableSliceGroups = typeof tableGrouped.groups;
+/** The table slice state: `{ density: TableDensityGroup; lines: TableLines; stripes: TableStripes }`. */
+export type TableSliceState = SliceState<TableSliceGroups>;
+/** A table override: any subset of the groups; a group replaces the theme's whole. */
+export type TableSlicePatch = SlicePatch<TableSliceGroups>;
+
+export function getTableVariables(state: TableSliceState, globalContext?: ThemeSliceContext): Record<string, string> {
+  return tableGrouped.theme.getCSSVariables(state, globalContext);
+}
+
+// An object literal (with literal id and name) because the docs generator reads slice id/name statically.
+export const DataTableThemeSlice: ThemeSlice<TableSliceState, Record<string, string>> = {
+  ...tableGrouped.theme,
+  id: 'table',
+  name: 'Data Table Layout & Cell Density',
 };
+

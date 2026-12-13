@@ -921,7 +921,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
   const densityFeatureActive = densitySelector || controlledDensity !== undefined || defaultDensity !== undefined;
   const { density: liveDensity, handleDensityChange } = useTableDensity({
     density: controlledDensity,
-    defaultDensity: defaultDensity ?? overrides?.density,
+    defaultDensity: defaultDensity ?? overrides?.density?.step,
     onDensityChange,
     tableId: id,
   });
@@ -930,11 +930,11 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
   // the current global theme) for the non-feature case, and additionally
   // folds in the live toggle state when the feature is engaged.
   const effectiveDensity = fieldStep(
-    densityFeatureActive ? liveDensity : overrides?.density,
+    densityFeatureActive ? liveDensity : overrides?.density?.step,
     SIZE5_STEPS,
-    DataTableThemeSlice.defaultState.density,
+    DataTableThemeSlice.defaultState.density.step,
   ) as TableDensity;
-  const mergedOverrides = densityFeatureActive ? { ...overrides, density: liveDensity } : overrides;
+  const mergedOverrides = densityFeatureActive ? { ...overrides, density: { step: liveDensity } } : overrides;
   // The JS px layout numbers follow the live step factors from the theme (the default
   // kit with no provider), so a kit change re-lays the table out.
   const stepFactors = useStepFactors();
@@ -962,7 +962,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
   // Whether stripes are on: the instance override, else the theme's table state, else the slice default. Only the
   // domain attribute needs it in JS (a stripe row carries a domain only when it paints a tone).
   const themeTableState = useThemeSliceContext()?.sliceStates?.table as Partial<TableSliceState> | undefined;
-  const striped = overrides?.striped ?? themeTableState?.striped ?? DataTableThemeSlice.defaultState.striped;
+  const striped = (overrides?.stripes ?? themeTableState?.stripes ?? DataTableThemeSlice.defaultState.stripes).on;
   const stripeAttrs = striped ? tonedAttrs : {};
   // At a level the stripe fill is the toned level directly (no --ai-table-stripe-bg read, so a region's level always
   // wins over an inherited consumer value); striped off at a level paints nothing. With no level the stripe variable
@@ -977,7 +977,9 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
   // usage further down), so a flagged row's dashed border needs its own
   // read of the effective borderStyle to respect `overrides={{ borderStyle:
   // 'none' }}` instead of always drawing a border regardless.
-  const effectiveBorderStyle = overrides?.borderStyle ?? DataTableThemeSlice.defaultState.borderStyle;
+  // Only the dashed subtheme row border still needs the line style in JS; plain row and column lines come from the
+  // slice's `--ai-table-row-border` / `--ai-table-column-border`. Read like `striped`: instance, then theme, then default.
+  const effectiveBorderStyle = (overrides?.lines ?? themeTableState?.lines ?? DataTableThemeSlice.defaultState.lines).style;
   // Column show/hide (issue #340). `visibleColumns` is what every render
   // loop below (colgroup, header row, body cells) actually iterates over --
   // a hidden column occupies no grid position at all, not just a
@@ -1700,7 +1702,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
     const slot = blocks.getRow(actualIndex);
     const rowStyle: React.CSSProperties = {
       height: `${itemHeight}px`,
-      borderBottom: 'thin solid var(--ai-color-border, #f3f4f6)',
+      borderBottom: 'var(--ai-table-row-border, thin solid var(--ai-color-border, #f3f4f6))',
       backgroundColor: actualIndex % 2 === 0 ? 'transparent' : stripeFill,
     };
     const stripeRowAttrs = actualIndex % 2 === 0 ? {} : stripeAttrs;
@@ -1762,7 +1764,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                 style={{
                   padding: 'var(--ai-table-cell-padding)',
                   overflow: isFirst && showRetry ? 'visible' : 'hidden',
-                  borderRight: 'var(--ai-table-border, none)',
+                  borderRight: 'var(--ai-table-column-border, none)',
                   color: resolveSubtheme('error').color,
                   ...getPinnedCellStyle(col, false, pinnedBackground),
                 }}
@@ -1798,7 +1800,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
               style={{
                 padding: 'var(--ai-table-cell-padding)',
                 overflow: 'hidden',
-                borderRight: 'var(--ai-table-border, none)',
+                borderRight: 'var(--ai-table-column-border, none)',
                 ...getPinnedCellStyle(col, false, pinnedBackground),
               }}
             >
@@ -3222,7 +3224,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                           ? effectiveBorderStyle === 'none'
                             ? 'none'
                             : `thin dashed ${subthemeColors.border}`
-                          : 'thin solid var(--ai-color-border, #f3f4f6)',
+                          : 'var(--ai-table-row-border, thin solid var(--ai-color-border, #f3f4f6))',
                         backgroundColor: rowBackgroundColor,
                         // Selection no longer washes the row's own
                         // background at all (issue #360) -- a custom
@@ -3380,7 +3382,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                               whiteSpace: 'nowrap',
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
-                              borderRight: 'var(--ai-table-border, none)',
+                              borderRight: 'var(--ai-table-column-border, none)',
                               // Only the true first cell of the row (this
                               // column when there's no selection <td>
                               // rendered before it) carries the left accent

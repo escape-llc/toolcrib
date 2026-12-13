@@ -94,7 +94,7 @@ describe('densityMetrics: a pure function of the normalized factors', () => {
       const m = densityMetrics(normalizeStepFactors(kit));
       const vars = scaleVariables(1, kit);
       for (const s of ['sm', 'md', 'lg', 'xl']) {
-        const css = getTableVariables({ density: s as never, borderStyle: 'horizontal', striped: true, borderWidth: 'hairline' });
+        const css = getTableVariables({ density: { step: s as never }, lines: { style: 'horizontal', width: 'hairline' }, stripes: { on: true } });
         const rowCss = evalCss(css['--ai-table-row-height'], vars) * 16;
         expect(Math.abs(m.rowHeightPx[s as 'md'] - rowCss), `row ${s} (css ${rowCss})`).toBeLessThanOrEqual(0.5 + 1e-9);
         expect(rowCss, `css row ${s}`).toBeCloseTo(8 * (2.5 + 3 * factorOf(kit, s)), 6);
@@ -146,14 +146,14 @@ describe('<DataTable> reads the live factors from the theme context', () => {
   const showing = () => screen.getByText(/^Showing 1 to \d+ of 50 entries$/).textContent;
 
   it('no provider: the default kit (xl density shows 4 auto rows, md shows 6)', () => {
-    render(<DataTable data={data} columns={columns} defaultPageSize="auto" overrides={{ density: 'xl' }} />);
+    render(<DataTable data={data} columns={columns} defaultPageSize="auto" overrides={{ density: { step: 'xl' } }} />);
     expect(showing()).toBe('Showing 1 to 4 of 50 entries');
   });
 
   it('a provider with the default kit agrees with no provider', () => {
     render(
       <ThemeProvider initialParameters={{ stepFactors: STEP_KITS.default }}>
-        <DataTable data={data} columns={columns} defaultPageSize="auto" overrides={{ density: 'xl' }} />
+        <DataTable data={data} columns={columns} defaultPageSize="auto" overrides={{ density: { step: 'xl' } }} />
       </ThemeProvider>,
     );
     expect(showing()).toBe('Showing 1 to 4 of 50 entries');
@@ -162,7 +162,7 @@ describe('<DataTable> reads the live factors from the theme context', () => {
   it('the wide kit (xl 3.00) makes xl rows taller, so the fixed auto height fits 2 rows, not 4', () => {
     render(
       <ThemeProvider initialParameters={{ stepFactors: STEP_KITS.wide }}>
-        <DataTable data={data} columns={columns} defaultPageSize="auto" overrides={{ density: 'xl' }} />
+        <DataTable data={data} columns={columns} defaultPageSize="auto" overrides={{ density: { step: 'xl' } }} />
       </ThemeProvider>,
     );
     expect(showing()).toBe('Showing 1 to 2 of 50 entries');
@@ -177,7 +177,7 @@ describe('<DataTable> reads the live factors from the theme context', () => {
     render(
       <ThemeProvider>
         <Probe />
-        <DataTable data={data} columns={columns} defaultPageSize="auto" overrides={{ density: 'xl' }} />
+        <DataTable data={data} columns={columns} defaultPageSize="auto" overrides={{ density: { step: 'xl' } }} />
       </ThemeProvider>,
     );
     expect(showing()).toBe('Showing 1 to 4 of 50 entries');
@@ -199,7 +199,7 @@ describe('<DataTable> reads the live factors from the theme context', () => {
   it("an explicit itemHeight still wins over the kit (the table's own override is not a theme value)", () => {
     render(
       <ThemeProvider initialParameters={{ stepFactors: STEP_KITS.wide }}>
-        <DataTable data={data} columns={columns} defaultPageSize="auto" itemHeight={35} overrides={{ density: 'xl' }} />
+        <DataTable data={data} columns={columns} defaultPageSize="auto" itemHeight={35} overrides={{ density: { step: 'xl' } }} />
       </ThemeProvider>,
     );
     // header at xl under the wide kit is 93px: floor((350 - 93) / 35) = 7

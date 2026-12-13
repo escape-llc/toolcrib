@@ -273,53 +273,67 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           <FieldRow
             label="Table Cell Density"
             tooltip="Configures padding and row height across all Data Table instances"
-            value={state.density}
-            onChange={val => onChange({ ...state, density: val as TableDensity })}
+            value={state.density.step}
+            onChange={val => onChange({ ...state, density: { step: val as TableDensity } })}
             options={SIZE5_OPTIONS}
           />
           <FieldRow
             label="Grid Border Lines"
-            value={state.borderStyle}
-            onChange={val => onChange({ ...state, borderStyle: val as TableBorderStyle })}
+            value={state.lines.style}
+            onChange={val => {
+              const style = val as TableBorderStyle;
+              // A borderless table carries no width; leaving it starts from the hairline.
+              const width = state.lines.style === 'none' ? 'hairline' : state.lines.width;
+              onChange({ ...state, lines: style === 'none' ? { style } : { style, width } });
+            }}
             options={[
               { label: 'Horizontal Rows Only', value: 'horizontal' },
               { label: 'Full Grid Borders', value: 'grid' },
               { label: 'No Borders (Borderless)', value: 'none' },
             ]}
           />
-          <FieldRow
-            label="Table Border Width"
-            value={state.borderWidth}
-            onChange={val => onChange({ ...state, borderWidth: val as TableBorderWidth })}
-            options={BORDER_WIDTH_OPTIONS}
-          />
+          {state.lines.style !== 'none' && (
+            <FieldRow
+              label="Table Border Width"
+              value={state.lines.width}
+              onChange={val => onChange({ ...state, lines: { style: (state.lines as { style: 'horizontal' | 'grid' }).style, width: val as TableBorderWidth } })}
+              options={BORDER_WIDTH_OPTIONS}
+            />
+          )}
         </div>
   ),
   card: (state: CardSliceState, onChange: (next: CardSliceState) => void) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <FieldRow
             label="Card Padding"
-            value={state.padding}
-            onChange={val => onChange({ ...state, padding: val as CardPadding })}
+            value={state.spacing.padding}
+            onChange={val => onChange({ ...state, spacing: { padding: val as CardPadding } })}
             options={SIZE5_NONE_OPTIONS}
           />
           <FieldRow
             label="Card Header Style"
             tooltip="Controls the header's background and bottom border across all Card components"
-            value={state.headerStyle}
-            onChange={val => onChange({ ...state, headerStyle: val as CardHeaderStyle })}
+            value={state.header.style}
+            onChange={val => {
+              const style = val as CardHeaderStyle;
+              // A flush header carries no width; leaving flush starts from the default width (the sum's other arms need one).
+              const width = state.header.style === 'flush' ? 'hairline' : state.header.width;
+              onChange({ ...state, header: style === 'flush' ? { style } : { style, width } });
+            }}
             options={[
               { label: 'Flush (No Border)', value: 'flush' },
               { label: 'Bordered (Bottom Border)', value: 'bordered' },
               { label: 'Subtle Background (Tinted Header)', value: 'subtle-bg' },
             ]}
           />
-          <FieldRow
-            label="Card Header Border Width"
-            value={state.headerBorderWidth}
-            onChange={val => onChange({ ...state, headerBorderWidth: val as CardHeaderBorderWidth })}
-            options={BORDER_WIDTH_OPTIONS}
-          />
+          {state.header.style !== 'flush' && (
+            <FieldRow
+              label="Card Header Border Width"
+              value={state.header.width}
+              onChange={val => onChange({ ...state, header: { style: (state.header as { style: 'bordered' | 'subtle-bg' }).style, width: val as CardHeaderBorderWidth } })}
+              options={BORDER_WIDTH_OPTIONS}
+            />
+          )}
         </div>
   ),
   commandpalette: (state: CommandPaletteSliceState, onChange: (next: CommandPaletteSliceState) => void) => (

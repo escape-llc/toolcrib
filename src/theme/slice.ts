@@ -62,6 +62,16 @@ export interface ThemeSlice<
    * (still correct, just over-shadowing).
    */
   fieldVars?: { [K in keyof TState]?: string[] };
+
+  /**
+   * Set by grouped slices (`groupedSlice.ts`): the sparse variables for a
+   * patch computed from the patch alone, with no default or theme state
+   * merged in. When present, `getSparseVariables` uses it and `fieldVars`
+   * is only the group-to-variables ownership map.
+   */
+  sparseVariables?: (partial: Partial<TState>, globalContext?: ThemeSliceContext) => Partial<TVars>;
+  /** Set by grouped slices: parses untrusted input (a saved theme) into a valid patch; never throws. */
+  normalizePatch?: (input: unknown) => Partial<TState>;
 }
 
 export class ThemeSliceRegistry {
@@ -110,6 +120,7 @@ export function getSparseVariables<TState, TVars extends Record<string, string>>
   partial: Partial<TState>,
   globalContext?: ThemeSliceContext
 ): Partial<TVars> {
+  if (slice.sparseVariables) return slice.sparseVariables(partial, globalContext);
   const merged = { ...slice.defaultState, ...partial } as TState;
   const full = slice.getCSSVariables(merged, globalContext);
 
