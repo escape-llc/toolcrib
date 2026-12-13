@@ -5,6 +5,7 @@ import { css } from '../../theme/cssKinds';
 import { resolveSize, SIZE5_STEPS, STEP_KITS, normalizeStepFactors, type Size5 } from '../../theme/scale';
 import { spacingGroup } from '../../theme/groups/spacingGroup';
 import { mapStep } from '../../theme/groups/mapStep';
+import { surfaceFill } from '../../theme/groups/surfaceRoleGroup';
 import { edgeGroup, type EdgeWidth } from '../../theme/groups/edgeGroup';
 
 declare module '../../theme/sliceStateMap' {
@@ -168,7 +169,7 @@ const stripes = defineKindedGroup({
   defaultValue: DEFAULT_STRIPES,
   // Surface mode paints a stripe from the frame's level, so the variable is only written to switch the stripes off (T70).
   emit: (s: TableStripes, ctx) => ({
-    '--ai-table-stripe-bg': !s.on ? css.color('transparent') : ctx?.separation === 'surface' ? null : css.color('var(--ai-color-surface-container, #f9fafb)'),
+    '--ai-table-stripe-bg': !s.on ? surfaceFill('none') : ctx?.separation === 'surface' ? null : surfaceFill('container'),
   }),
   normalize: (input): TableStripes => ({ on: isRecord(input) && typeof input.on === 'boolean' ? input.on : DEFAULT_STRIPES.on }),
   schema: () => z.strictObject({ on: z.boolean() }),
