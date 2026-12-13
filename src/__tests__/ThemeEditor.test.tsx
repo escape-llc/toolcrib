@@ -74,7 +74,9 @@ describe('ThemeEditor', () => {
     // "renders Select component with its options").
     // Card padding is a ladder step now (#1208); its default is the old normal, md.
     expect(screen.getByText('md')).toBeInTheDocument();
-    expect(screen.getByText('Bordered (Bottom Border)')).toBeInTheDocument();
+    // The header is a fill group and a line group (#1307): default is no tint, a solid line.
+    expect(screen.getByText('None (Card Surface)')).toBeInTheDocument();
+    expect(screen.getByText('Solid')).toBeInTheDocument();
     // Different structural branch from the default-open scan above: a
     // second, non-default top-level category plus a nested section
     // actually expanded, not just the initial default render.

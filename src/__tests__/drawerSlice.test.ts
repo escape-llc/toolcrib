@@ -6,12 +6,11 @@ import { evalCss } from './testUtils/cssCalc';
 describe('DrawerThemeSlice Engine', () => {
   it('generates correct CSS variables for md extent and md backdrop blur', () => {
     const vars = getDrawerVariables({
-      extent: 'md',
-      fill: false,
-      position: 'right',
-      backdropBlur: 'md',
-      headerMargin: 'none',
-      detached: false,
+      size: { fill: false, extent: 'md' },
+      placement: { position: 'right' },
+      backdrop: { step: 'md' },
+      header: { detached: false, margin: 'none' },
+      motion: {},
     });
 
     // #1240: the width is the viewport-relative extent, not a rem preset; the height is its block twin.
@@ -26,12 +25,11 @@ describe('DrawerThemeSlice Engine', () => {
 
   it('generates a filled viewport width and detached header margin', () => {
     const vars = getDrawerVariables({
-      extent: 'xl',
-      fill: true,
-      position: 'left',
-      backdropBlur: 'lg',
-      headerMargin: 'md',
-      detached: true,
+      size: { fill: true },
+      placement: { position: 'left' },
+      backdrop: { step: 'lg' },
+      header: { detached: true, margin: 'md' },
+      motion: {},
     });
 
     expect(vars['--ai-drawer-width']).toBe('100vw');
@@ -40,7 +38,7 @@ describe('DrawerThemeSlice Engine', () => {
     // 'subtle' default; the old 'heavy' value is not asserted exact (#1212 ruling 1).
     expect(evalCss(vars['--ai-drawer-backdrop-blur'], scaleVariables())).toBeCloseTo(0.125 * 1.5, 9);
     // a legacy word falls back to the default step
-    expect(evalCss(getDrawerVariables({ ...defaultDrawerState, backdropBlur: 'heavy' as never })['--ai-drawer-backdrop-blur'], scaleVariables())).toBeCloseTo(0.125, 9);
+    expect(evalCss(getDrawerVariables({ ...defaultDrawerState, backdrop: { step: 'heavy' as never } })['--ai-drawer-backdrop-blur'], scaleVariables())).toBeCloseTo(0.125, 9);
     // The old 'detached' margin, 0.75rem 0.75rem 0.5rem 0.75rem; `detached`
     // is its own boolean now (#1208) and md is the identity step.
     expect(vars['--ai-drawer-header-margin'].split(/ (?=calc\()/).map((t) => evalCss(t, scaleVariables()) * 16)).toEqual([12, 12, 8, 12]);
@@ -54,9 +52,13 @@ describe('DrawerThemeSlice Engine', () => {
 
   it('exports correct ThemeSlice metadata', () => {
     expect(DrawerThemeSlice.id).toBe('drawer');
-    expect(DrawerThemeSlice.defaultState.extent).toBe('md');
-    expect(DrawerThemeSlice.defaultState.fill).toBe(false);
-    expect(DrawerThemeSlice.defaultState.headerMargin).toBe('none');
-    expect(DrawerThemeSlice.defaultState.detached).toBe(false);
+    expect(DrawerThemeSlice.defaultState.size).toEqual({ fill: false, extent: 'md' });
+    expect(DrawerThemeSlice.defaultState.placement).toEqual({ position: 'right' });
+    expect(DrawerThemeSlice.defaultState.header).toEqual({ detached: false, margin: 'none' });
+  });
+
+  it('a filled drawer carries no extent, and a detached header carries no `none` margin (the sums)', () => {
+    expect(DrawerThemeSlice.normalizePatch!({ size: { fill: true, extent: 'xl' } })).toEqual({ size: { fill: true } });
+    expect(DrawerThemeSlice.normalizePatch!({ header: { detached: true, margin: 'none' } })).toEqual({ header: { detached: true, margin: 'md' } });
   });
 });

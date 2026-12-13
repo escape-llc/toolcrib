@@ -1,5 +1,6 @@
 import { z, type ZodType } from 'zod';
 import type { ThemeSlice,ThemeSliceCategory, ThemeSliceContext } from './slice';
+import type { Css, VarKind } from './cssKinds';
 
 /**
  * Grouped slices (spike #1307). A slice's state is a product of groups
@@ -40,18 +41,6 @@ export function defineGroup<G, const V extends string>(group: Group<G, V>): Grou
 
 // ---- phantom kinds (spike #1307) ---------------------------------------------------------------------------------
 
-/** What a CSS variable holds. */
-export type VarKind = 'length' | 'color' | 'border' | 'number' | 'other';
-/** A CSS value tagged with its kind (a phantom: it costs nothing at runtime, `__kind` never exists). */
-export type Css<K extends VarKind> = string & { readonly __kind: K };
-/** The only places a plain string becomes a kinded value: one call at the point the value is built. */
-export const css = {
-  length: (s: string) => s as Css<'length'>,
-  color: (s: string) => s as Css<'color'>,
-  border: (s: string) => s as Css<'border'>,
-  number: (s: string) => s as Css<'number'>,
-  other: (s: string) => s as Css<'other'>,
-};
 /** A group's variable declaration: each owned variable and its kind. */
 export type VarKinds = Readonly<Record<string, VarKind>>;
 /** What `emit` must return for a declaration: every variable, at its declared kind (or `null`, not written). */

@@ -16,12 +16,17 @@ import {
 } from '../theme/groupedSlice';
 import { cardGrouped, type CardSliceGroups } from '../components/Card/CardSlice';
 import { tableGrouped, type TableSliceGroups } from '../components/DataTable/DataTableSlice';
+import { modalGrouped, type ModalSliceGroups } from '../components/Overlay/ModalSlice';
+import { drawerGrouped, type DrawerSliceGroups } from '../components/Overlay/DrawerSlice';
+import { GROUP_ARBS } from './testUtils/groupedSliceArbs';
 
 const cfg = { seed: 20261214, numRuns: 200 } as const;
 
 // ---- compile-time laws -----------------------------------------------------------------------------------------
 const cardDisjoint: AllDisjoint<CardSliceGroups> = true;
 const tableDisjoint: AllDisjoint<TableSliceGroups> = true;
+const modalDisjoint: AllDisjoint<ModalSliceGroups> = true;
+const drawerDisjoint: AllDisjoint<DrawerSliceGroups> = true;
 const pair: Disjoint<'--a', '--b'> = true;
 // @ts-expect-error '--a' is in both unions
 const overlap: Disjoint<'--a' | '--b', '--b'> = true;
@@ -42,26 +47,9 @@ export const totalOverSum = (s: Sum) => {
     default: return assertNever(s);
   }
 };
-void [cardDisjoint, tableDisjoint, pair, overlap];
+void [cardDisjoint, tableDisjoint, modalDisjoint, drawerDisjoint, pair, overlap];
 
 // ---- arbitraries -------------------------------------------------------------------------------------------------
-const size5 = fc.constantFrom('xs', 'sm', 'md', 'lg', 'xl' as const);
-const width = fc.constantFrom('none', 'hairline', 'xs', 'sm', 'md', 'lg', 'xl' as const);
-const cardGroups = {
-  spacing: fc.record({ padding: fc.constantFrom('none', 'xs', 'sm', 'md', 'lg', 'xl' as const) }),
-  header: fc.oneof(
-    fc.constant({ style: 'flush' as const }),
-    fc.record({ style: fc.constantFrom('bordered' as const, 'subtle-bg' as const), width }),
-  ),
-};
-const tableGroups = {
-  density: fc.record({ step: size5 }),
-  lines: fc.oneof(
-    fc.constant({ style: 'none' as const }),
-    fc.record({ style: fc.constantFrom('horizontal' as const, 'grid' as const), width }),
-  ),
-  stripes: fc.record({ on: fc.boolean() }),
-};
 const ctxArb = fc.constantFrom('border', 'surface', undefined).map((separation) => ({ separation }) as unknown as ThemeSliceContext);
 
 interface Case<D extends GroupDefs> {
@@ -70,8 +58,10 @@ interface Case<D extends GroupDefs> {
   arb: { [K in keyof D]: fc.Arbitrary<unknown> };
 }
 const CASES = [
-  { name: 'card', slice: cardGrouped, arb: cardGroups },
-  { name: 'table', slice: tableGrouped, arb: tableGroups },
+  { name: 'card', slice: cardGrouped, arb: GROUP_ARBS.card },
+  { name: 'table', slice: tableGrouped, arb: GROUP_ARBS.table },
+  { name: 'modal', slice: modalGrouped, arb: GROUP_ARBS.modal },
+  { name: 'drawer', slice: drawerGrouped, arb: GROUP_ARBS.drawer },
 ] as unknown as Case<GroupDefs>[];
 
 describe.each(CASES)('grouped slice laws: $name', ({ slice, arb }) => {
@@ -127,13 +117,27 @@ describe.each(CASES)('grouped slice laws: $name', ({ slice, arb }) => {
   });
 });
 
-describe('DataTable lines: grid and horizontal differ; surface-mode stripes (T70)', () => {
-  it('horizontal draws rows only, grid draws rows and columns, none draws neither', () => {
-    const v = (lines: unknown) => tableGrouped.sparse({ lines } as never);
-    expect(v({ style: 'horizontal', width: 'hairline' })['--ai-table-column-border']).toBe('none');
-    expect(v({ style: 'horizontal', width: 'hairline' })['--ai-table-row-border']).toContain('solid');
-    expect(v({ style: 'grid', width: 'hairline' })['--ai-table-column-border']).toContain('solid');
-    expect(v({ style: 'none' })).toEqual({ '--ai-table-row-border': 'none', '--ai-table-column-border': 'none' });
+describe('DataTable lines: row and column lines are independent; surface-mode stripes (T70)', () => {
+  const solid = { line: 'solid', width: 'hairline' } as const;
+  const none = { line: 'none' } as const;
+  it('the three old looks are row x column: horizontal = solid x none, grid = solid x solid, none = none x none', () => {
+    const v = (rowLines: unknown, columnLines: unknown) => tableGrouped.sparse({ rowLines, columnLines } as never);
+    expect(v(solid, none)['--ai-table-column-border']).toBe('none');
+    expect(v(solid, none)['--ai-table-row-border']).toContain('solid');
+    expect(v(solid, solid)['--ai-table-column-border']).toContain('solid');
+    expect(v(none, none)).toEqual({ '--ai-table-row-border': 'none', '--ai-table-column-border': 'none' });
+  });
+
+  it('the combination the old sum could not say (columns only) is valid and emits exactly that', () => {
+    const v = tableGrouped.sparse({ rowLines: none, columnLines: solid });
+    expect(v['--ai-table-row-border']).toBe('none');
+    expect(v['--ai-table-column-border']).toContain('solid');
+  });
+
+  it('the default is unchanged: horizontal hairline rows, no column lines', () => {
+    const v = tableGrouped.theme.getCSSVariables(tableGrouped.defaultState);
+    expect(v['--ai-table-row-border']).toBe('thin solid var(--ai-color-border, #e5e7eb)');
+    expect(v['--ai-table-column-border']).toBe('none');
   });
 
   it('in surface mode the stripe variable is only ever "transparent" (stripes off) or unset', () => {
@@ -149,8 +153,9 @@ describe('registry partition: no CSS variable is owned by two groups', () => {
     return globalThemeSliceRegistry.getAll().filter((s) => s.sparseVariables !== undefined);
   };
 
-  it('the grouped slices include card and table', () => {
-    expect(grouped().map((s) => s.id)).toEqual(expect.arrayContaining(['card', 'table']));
+  it('the grouped slices include every slice ported so far (a newly ported slice is added here and to CASES)', () => {
+    expect(grouped().map((s) => s.id).sort()).toEqual(['card', 'drawer', 'modal', 'table']);
+    expect(CASES.map((c) => c.slice.id).sort()).toEqual(grouped().map((s) => s.id).sort());
   });
 
   it('every variable has exactly one owning group across all grouped slices', () => {

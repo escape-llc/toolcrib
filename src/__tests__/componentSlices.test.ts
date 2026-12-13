@@ -45,8 +45,9 @@ describe('Component Slices Engine (Accordion, Card, Tooltip)', () => {
 
   it('generates correct Card variables for padding and header style', () => {
     const vars = getCardVariables({
-      spacing: { padding: 'lg' },
-      header: { style: 'subtle-bg', width: 'hairline' },
+      spacing: { step: 'lg' },
+      headerPaint: { paint: 'tone' },
+      headerEdge: { line: 'solid', width: 'hairline' },
     });
 
     // Old md (normal) was 1.25rem 1.5rem; lg is 1.5x md on the ladder (#1208).

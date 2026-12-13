@@ -500,12 +500,12 @@ describe('Modal nested recede (slice)', () => {
     // md reproduces the old default (0.04); lg = 1.5x it (ladder multiplier,
     // alpha unit 0.5, no global scale: #1212 ruling 2); legacy words -> md.
     const step = (nestedRecede?: string) =>
-      evalCss(getModalVariables(nestedRecede ? { ...defaultModalState, nestedRecede: nestedRecede as never } : undefined)['--ai-modal-nested-scale-step'], scaleVariables());
+      evalCss(getModalVariables(nestedRecede ? { ...defaultModalState, recede: { step: nestedRecede as never } } : undefined)['--ai-modal-nested-scale-step'], scaleVariables());
     expect(step()).toBeCloseTo(0.04, 9);
-    expect(getModalVariables({ ...defaultModalState, nestedRecede: 'none' })['--ai-modal-nested-scale-step']).toBe('0');
+    expect(getModalVariables({ ...defaultModalState, recede: { step: 'none' } })['--ai-modal-nested-scale-step']).toBe('0');
     expect(step('lg')).toBeCloseTo(0.04 * 1.5, 9);
     expect(step('strong')).toBeCloseTo(0.04, 9);
-    expect(getSparseVariables(ModalThemeSlice, { nestedRecede: 'none' })).toEqual({ '--ai-modal-nested-scale-step': '0' });
+    expect(getSparseVariables(ModalThemeSlice, { recede: { step: 'none' } })).toEqual({ '--ai-modal-nested-scale-step': '0' });
   });
 
   it('injects the recede rule when a Modal renders', async () => {

@@ -10,7 +10,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { render, cleanup } from '@testing-library/react';
 import { Card } from '../components/Card/Card';
 import { ThemeProvider } from '../theme/themeContext';
-import { getCardVariables } from '../components/Card/CardSlice';
+import { getCardVariables, defaultCardState } from '../components/Card/CardSlice';
 
 afterEach(cleanup);
 
@@ -27,7 +27,7 @@ describe('observed, not yet ruled: instance overrides fold along the DOM path in
   it('an inner Card.Content resolves --ai-card-padding to the OUTER Card override (the override leaks)', () => {
     const { getByText } = render(
       <ThemeProvider>
-        <Card overrides={{ spacing: { padding: 'xl' } }}>
+        <Card overrides={{ spacing: { step: 'xl' } }}>
           <Card>
             <Card.Content>x</Card.Content>
           </Card>
@@ -43,7 +43,7 @@ describe('observed, not yet ruled: instance overrides fold along the DOM path in
     // The inner Card sets nothing itself, so the value comes from the outer Card's root.
     expect(inner.style.getPropertyValue('--ai-card-padding')).toBe('');
     expect(resolved!.owner).toBe(outer);
-    expect(resolved!.value).toBe(getCardVariables({ spacing: { padding: 'xl' }, header: { style: 'bordered', width: 'hairline' } })['--ai-card-padding']);
+    expect(resolved!.value).toBe(getCardVariables({ ...defaultCardState, spacing: { step: 'xl' } })['--ai-card-padding']);
     // ...and it differs from the theme default the inner Card would otherwise read.
     expect(resolved!.value).not.toBe(getCardVariables()['--ai-card-padding']);
   });

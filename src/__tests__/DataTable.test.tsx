@@ -514,7 +514,7 @@ describe('DataTable Virtualized Component', () => {
         data={testData}
         columns={testColumns}
         defaultPageSize={10}
-        overrides={{ lines: { style: 'none' } }}
+        overrides={{ rowLines: { line: 'none' }, columnLines: { line: 'none' } }}
         rowSubtheme={(record: TestItem) => (record.id === 1 ? 'error' : undefined)}
       />
     );

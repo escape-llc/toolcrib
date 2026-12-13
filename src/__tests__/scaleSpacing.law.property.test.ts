@@ -111,7 +111,8 @@ describe('property: ruling 4, a sparse override emits only the touched variables
         const touched = new Set<string>();
         for (const k of Object.keys(outs[0])) if (outs.some((o) => o[k] !== outs[0][k])) touched.add(k);
         const sparse = getSparseVariables(sliceOf(f.slice), patchWith(f, v));
-        expect(Object.keys(sparse).sort()).toEqual([...touched].sort());
+        // A group is the unit of override (#1307): variables the group owns but this field never changes ride along.
+        expect(Object.keys(sparse).sort()).toEqual([...touched, ...(f.groupVars ?? [])].sort());
         const full = varsFor(f, v);
         for (const [k, val] of Object.entries(sparse)) expect(val).toBe(full[k]);
       }),

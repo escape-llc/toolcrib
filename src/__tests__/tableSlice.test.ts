@@ -15,7 +15,8 @@ describe('DataTable Theme Slice Engine', () => {
   it('generates correct CSS variables for md table density (the old normal)', () => {
     const vars = getTableVariables({
       density: { step: 'md' },
-      lines: { style: 'horizontal', width: 'hairline' },
+      rowLines: { line: 'solid', width: 'hairline' },
+      columnLines: { line: 'none' },
       stripes: { on: true },
     });
 
@@ -28,7 +29,8 @@ describe('DataTable Theme Slice Engine', () => {
   it('generates correct CSS variables for sm table density (the old compact)', () => {
     const vars = getTableVariables({
       density: { step: 'sm' },
-      lines: { style: 'grid', width: 'hairline' },
+      rowLines: { line: 'solid', width: 'hairline' },
+      columnLines: { line: 'solid', width: 'hairline' },
       stripes: { on: false },
     });
 
@@ -48,7 +50,7 @@ describe('DataTable Theme Slice Engine', () => {
   // CSS row height it's supposed to match can silently drift apart again.
   it('--ai-table-row-height equals DENSITY_ROW_HEIGHT_PX for every density, at scale 1 and a 16px root font-size', () => {
     SIZE5_STEPS.forEach((density: TableDensity) => {
-      const vars = getTableVariables({ density: { step: density }, lines: { style: 'horizontal', width: 'hairline' }, stripes: { on: true } });
+      const vars = getTableVariables({ density: { step: density }, rowLines: { line: 'solid', width: 'hairline' }, columnLines: { line: 'none' }, stripes: { on: true } });
       expect(px(vars['--ai-table-row-height'])).toBeCloseTo(DENSITY_ROW_HEIGHT_PX[density], 9);
     });
   });
@@ -76,7 +78,7 @@ describe('DataTable Theme Slice Engine', () => {
   it('every density\'s row height comfortably fits a 14px/1.5-line-height cell plus its own vertical padding', () => {
     const TEXT_LINE_HEIGHT_PX = 21; // 14px font-size * 1.5 default --ai-line-height
     SIZE5_STEPS.forEach((density: TableDensity) => {
-      const vars = getTableVariables({ density: { step: density }, lines: { style: 'horizontal', width: 'hairline' }, stripes: { on: true } });
+      const vars = getTableVariables({ density: { step: density }, rowLines: { line: 'solid', width: 'hairline' }, columnLines: { line: 'none' }, stripes: { on: true } });
       const rowHeightPx = px(vars['--ai-table-row-height']);
       const verticalPaddingPx = pxTokens(vars['--ai-table-cell-padding'])[0];
       expect(rowHeightPx, density).toBeGreaterThanOrEqual(TEXT_LINE_HEIGHT_PX + 2 * verticalPaddingPx);

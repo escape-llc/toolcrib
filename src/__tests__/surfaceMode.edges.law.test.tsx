@@ -76,7 +76,7 @@ describe('N7: data-ai-edge="drop" always comes with a width written through --ai
 
 describe('A5/Q4: explicit choices beat surface mode, a default restated is not a choice', () => {
   it('a Card whose overrides restate every slice default still drops its edge and takes its level', () => {
-    const { container } = render(region(<Card overrides={{ spacing: { padding: 'md' }, header: { style: 'bordered', width: 'hairline' } }}>x</Card>));
+    const { container } = render(region(<Card overrides={{ spacing: { step: 'md' }, headerPaint: { paint: 'none' }, headerEdge: { line: 'solid', width: 'hairline' } }}>x</Card>));
     const [card] = expectCarriers(container, 1);
     expect(hasLevel(card, 1)).toBe(true);
     expect(dropsEdge(card)).toBe(true);

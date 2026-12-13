@@ -19,7 +19,7 @@ import { useState, type ReactNode } from 'react';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  getDrawerVariables, DrawerThemeSlice, defaultDrawerState,
+  getDrawerVariables, DrawerThemeSlice, defaultDrawerState, drawerGrouped,
   type DrawerSliceState,
 } from '../components/Overlay/DrawerSlice';
 // @ts-expect-error the old DrawerWidth type is deleted along with the presets
@@ -42,8 +42,10 @@ const POSITIONS = ['right', 'left', 'top', 'bottom'] as const;
 type Eq<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? (<T>() => T extends B ? 1 : 2) extends (<T>() => T extends A ? 1 : 2) ? true : false : false;
 
 describe('DrawerSliceState: extent and fill replace width', () => {
-  it('extent is a Size5 and fill a boolean (type level)', () => {
-    const ok: [Eq<DrawerSliceState['extent'], Size5>, Eq<DrawerSliceState['fill'], boolean>] = [true, true];
+  // #1307: extent and fill are one sum, so a filled drawer carries no extent.
+  it('the size is `{ fill: true }` or `{ fill: false; extent: Size5 }` (type level)', () => {
+    type Size = DrawerSliceState['size'];
+    const ok: [Eq<Size, { fill: true } | { fill: false; extent: Size5 }>, Eq<Extract<Size, { fill: false }>['extent'], Size5>] = [true, true];
     expect(ok).toEqual([true, true]);
   });
 
@@ -52,15 +54,16 @@ describe('DrawerSliceState: extent and fill replace width', () => {
     const bad: DrawerSliceState = { ...defaultDrawerState, width: 'md' };
     expect(bad).toBeTruthy();
     // @ts-expect-error a Size5 is not a legacy width word
-    const legacy: DrawerSliceState['extent'] = 'full';
+    const legacy: Extract<DrawerSliceState['size'], { fill: false }>['extent'] = 'full';
     expect(legacy).toBe('full');
+    // @ts-expect-error a filled drawer carries no extent
+    const filled: DrawerSliceState['size'] = { fill: true, extent: 'md' };
+    expect(filled).toBeTruthy();
   });
 
   it('defaults: extent md, fill false, and no width key', () => {
-    expect(defaultDrawerState.extent).toBe('md');
-    expect(defaultDrawerState.fill).toBe(false);
-    expect(DrawerThemeSlice.defaultState.extent).toBe('md');
-    expect(DrawerThemeSlice.defaultState.fill).toBe(false);
+    expect(defaultDrawerState.size).toEqual({ fill: false, extent: 'md' });
+    expect(DrawerThemeSlice.defaultState.size).toEqual({ fill: false, extent: 'md' });
     expect(defaultDrawerState).not.toHaveProperty('width');
     expect(DrawerThemeSlice.defaultState).not.toHaveProperty('width');
   });
@@ -76,7 +79,7 @@ describe('DrawerSliceState: extent and fill replace width', () => {
 describe('getDrawerVariables: both extent variables, always', () => {
   it('emits --ai-drawer-width and --ai-drawer-height at the default (md) for every position', () => {
     for (const position of POSITIONS) {
-      const v = getDrawerVariables({ ...defaultDrawerState, position });
+      const v = getDrawerVariables({ ...defaultDrawerState, placement: { position } });
       expect(v[WIDTH], position).toBe(resolveExtent('md', 'inline'));
       expect(v[HEIGHT], position).toBe(resolveExtent('md', 'block'));
     }
@@ -87,7 +90,7 @@ describe('getDrawerVariables: both extent variables, always', () => {
 
   it('each step maps to its own extent on its own axis: width from the inline axis, height from the block axis', () => {
     for (const step of SIZE5_STEPS) {
-      const v = getDrawerVariables({ ...defaultDrawerState, extent: step });
+      const v = getDrawerVariables({ ...defaultDrawerState, size: { fill: false, extent: step } });
       expect(v[WIDTH], step).toBe(resolveExtent(step, 'inline'));
       expect(v[HEIGHT], step).toBe(resolveExtent(step, 'block'));
       expect(v[WIDTH]).toContain('100vw');
@@ -98,15 +101,15 @@ describe('getDrawerVariables: both extent variables, always', () => {
   });
 
   it('the scale is applied once, through the calc, not baked in: the value is a calc over var(--ai-scale)', () => {
-    const v = getDrawerVariables({ ...defaultDrawerState, extent: 'lg' });
+    const v = getDrawerVariables({ ...defaultDrawerState, size: { fill: false, extent: 'lg' } });
     expect(v[WIDTH].split('var(--ai-scale)').length - 1).toBe(1);
     expect(v[HEIGHT].split('var(--ai-scale)').length - 1).toBe(1);
     expect(v[WIDTH]).toContain('var(--ai-scale-lg)');
   });
 
   it('is independent of position (the Drawer picks the axis, not the slice)', () => {
-    const a = getDrawerVariables({ ...defaultDrawerState, position: 'left', extent: 'xs' });
-    const b = getDrawerVariables({ ...defaultDrawerState, position: 'bottom', extent: 'xs' });
+    const a = getDrawerVariables({ ...defaultDrawerState, placement: { position: 'left' }, size: { fill: false, extent: 'xs' } });
+    const b = getDrawerVariables({ ...defaultDrawerState, placement: { position: 'bottom' }, size: { fill: false, extent: 'xs' } });
     expect(a[WIDTH]).toBe(b[WIDTH]);
     expect(a[HEIGHT]).toBe(b[HEIGHT]);
   });
@@ -122,20 +125,21 @@ describe('getDrawerVariables: both extent variables, always', () => {
 describe('fill: the whole viewport, on the right axis, ignoring extent and scale', () => {
   it.each(POSITIONS)('position %s with fill: width is exactly 100vw and height exactly 100vh', (position) => {
     for (const extent of SIZE5_STEPS) {
-      const v = getDrawerVariables({ ...defaultDrawerState, position, extent, fill: true });
+      // Extent is ignored by a filled drawer; the sum drops it, so any extent normalizes to the same fill.
+      const v = getDrawerVariables({ ...defaultDrawerState, placement: { position }, size: drawerGrouped.groups.size.normalize({ fill: true, extent }) });
       expect(v[WIDTH], `${position} ${extent}`).toBe('100vw');
       expect(v[HEIGHT], `${position} ${extent}`).toBe('100vh');
     }
   });
 
   it('the fill value ignores the scale: no var() and no calc in it', () => {
-    const v = getDrawerVariables({ ...defaultDrawerState, fill: true });
+    const v = getDrawerVariables({ ...defaultDrawerState, size: { fill: true } });
     expect(v[WIDTH]).not.toMatch(/var\(|calc\(/);
     expect(v[HEIGHT]).not.toMatch(/var\(|calc\(/);
   });
 
   it('fill false (the default) is the extent, not the viewport', () => {
-    const v = getDrawerVariables({ ...defaultDrawerState, fill: false });
+    const v = getDrawerVariables({ ...defaultDrawerState, size: { fill: false, extent: 'md' } });
     expect(v[WIDTH]).not.toBe('100vw');
     expect(v[HEIGHT]).not.toBe('100vh');
   });
@@ -147,26 +151,27 @@ describe('fill: the whole viewport, on the right axis, ignoring extent and scale
 });
 
 describe('fieldVars and sparse overrides', () => {
-  it('extent and fill each map to both extent variables', () => {
-    expect([...(DrawerThemeSlice.fieldVars!.extent as string[])].sort()).toEqual([HEIGHT, WIDTH]);
-    expect([...(DrawerThemeSlice.fieldVars!.fill as string[])].sort()).toEqual([HEIGHT, WIDTH]);
+  it('the size group (extent and fill together) owns both extent variables', () => {
+    expect([...(DrawerThemeSlice.fieldVars!.size as string[])].sort()).toEqual([HEIGHT, WIDTH]);
     expect(DrawerThemeSlice.fieldVars).not.toHaveProperty('width');
+    expect(DrawerThemeSlice.fieldVars).not.toHaveProperty('extent');
+    expect(DrawerThemeSlice.fieldVars).not.toHaveProperty('fill');
   });
 
-  it('getSparseVariables with only { extent: lg } emits exactly the two extent variables, with the lg values', () => {
-    const s = getSparseVariables(DrawerThemeSlice, { extent: 'lg' }) as Record<string, string>;
+  it('getSparseVariables with only { size: extent lg } emits exactly the two extent variables, with the lg values', () => {
+    const s = getSparseVariables(DrawerThemeSlice, { size: { fill: false, extent: 'lg' } }) as Record<string, string>;
     expect(Object.keys(s).sort()).toEqual([HEIGHT, WIDTH]);
     expect(s[WIDTH]).toBe(resolveExtent('lg', 'inline'));
     expect(s[HEIGHT]).toBe(resolveExtent('lg', 'block'));
   });
 
   it('getSparseVariables with only { fill: true } emits exactly the two extent variables at 100vw / 100vh', () => {
-    const s = getSparseVariables(DrawerThemeSlice, { fill: true }) as Record<string, string>;
+    const s = getSparseVariables(DrawerThemeSlice, { size: { fill: true } }) as Record<string, string>;
     expect(s).toEqual({ [WIDTH]: '100vw', [HEIGHT]: '100vh' });
   });
 
   it('an unrelated override emits no extent variable', () => {
-    const s = getSparseVariables(DrawerThemeSlice, { backdropBlur: 'lg' }) as Record<string, string>;
+    const s = getSparseVariables(DrawerThemeSlice, { backdrop: { step: 'lg' } }) as Record<string, string>;
     expect(Object.keys(s)).not.toContain(WIDTH);
     expect(Object.keys(s)).not.toContain(HEIGHT);
   });
@@ -236,9 +241,10 @@ describe('Theme Editor: the Drawer control shows an extent ladder and a fill tog
         written.push({ key, values, labels });
       }
     });
-    const extent = written.filter((w) => w.key === 'extent');
+    // The extent is the `extent` leaf of the `size` group (#1307): the written value is the whole group.
+    const extent = written.filter((w) => w.key === 'size');
     expect(extent).toHaveLength(1);
-    expect([...extent[0].values].sort()).toEqual([...SIZE5_STEPS].sort());
+    expect([...new Set([...extent[0].values].map((v) => (v as { extent: Size5 }).extent))].sort()).toEqual([...SIZE5_STEPS].sort());
     expect(extent[0].labels).toHaveLength(5);
     expect(extent[0].labels.some((l) => /vw|vh|\d/.test(l))).toBe(false);
     expect(written.some((w) => w.key === 'width')).toBe(false);
@@ -252,7 +258,7 @@ describe('Theme Editor: the Drawer control shows an extent ladder and a fill tog
     expect(fill, 'a fill toggle is present').toBeTruthy();
     fireEvent.click(fill!);
     const last = log[log.length - 1];
-    expect(last.next.fill).toBe(true);
+    expect(last.next.size).toEqual({ fill: true });
     expect(last.next).not.toHaveProperty('width');
   });
 
@@ -298,7 +304,7 @@ describe('the extent stylesheet is always on (client)', () => {
   });
 
   it('a Drawer slice state { fill: true } writes 100vw / 100vh to the root sheet', () => {
-    render(<ThemeProvider initialSliceStates={{ drawer: { fill: true } }}><div>x</div></ThemeProvider>);
+    render(<ThemeProvider initialSliceStates={{ drawer: { size: { fill: true } } }}><div>x</div></ThemeProvider>);
     expect(rootVar(WIDTH)).toBe('100vw');
     expect(rootVar(HEIGHT)).toBe('100vh');
   });
@@ -336,7 +342,7 @@ describe('the extent stylesheet is in the SSR output, the extent variables are n
   });
 
   it('a Drawer fill state reaches the SSR root declarations as 100vw / 100vh', () => {
-    const vars = parse(computeServerThemeCSS(undefined, { drawer: { fill: true } }).rootVariablesCSS);
+    const vars = parse(computeServerThemeCSS(undefined, { drawer: { size: { fill: true } } }).rootVariablesCSS);
     expect(vars[WIDTH]).toBe('100vw');
     expect(vars[HEIGHT]).toBe('100vh');
   });

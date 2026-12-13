@@ -4,7 +4,7 @@ import { getChartVariables } from '../components/Chart/ChartSlice';
 import { getPopupVariables } from '../components/Overlay/PopupSlice';
 import { getHoverCardVariables } from '../components/HoverCard/HoverCardSlice';
 import { getToastVariables } from '../components/Toast/ToastSlice';
-import { getDrawerVariables, defaultDrawerState } from '../components/Overlay/DrawerSlice';
+import { getDrawerVariables, defaultDrawerState, drawerGrouped } from '../components/Overlay/DrawerSlice';
 
 // Pinned-behaviour tests (#1215). They lock in current output for behaviour that no
 // contract covers, produced by a mutation-driven gap-fill pass (phase 2C).
@@ -75,12 +75,12 @@ describe('non-intensity fields of the touched slices', () => {
 
   it('Drawer detached header always floats inset, unset margin counts as md (documented in slice comment)', () => {
     const md = 'calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * ';
-    const detachedNone = getDrawerVariables({ ...defaultDrawerState, detached: true, headerMargin: 'none' })['--ai-drawer-header-margin'];
+    const detachedNone = getDrawerVariables({ ...defaultDrawerState, header: drawerGrouped.groups.header.normalize({ detached: true, margin: 'none' }) })['--ai-drawer-header-margin'];
     expect(detachedNone, `${P} - detached, unset margin`).toBe(`${md}1.5) ${md}1.5) ${md}1) ${md}1.5)`);
     const lg = 'calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * ';
-    expect(getDrawerVariables({ ...defaultDrawerState, detached: true, headerMargin: 'lg' })['--ai-drawer-header-margin'], `${P} - detached, lg margin`).toBe(`${lg}1.5) ${lg}1.5) ${lg}1) ${lg}1.5)`);
+    expect(getDrawerVariables({ ...defaultDrawerState, header: { detached: true, margin: 'lg' } })['--ai-drawer-header-margin'], `${P} - detached, lg margin`).toBe(`${lg}1.5) ${lg}1.5) ${lg}1) ${lg}1.5)`);
     // not detached and unset: bare zeros, never md
-    expect(getDrawerVariables({ ...defaultDrawerState, detached: false, headerMargin: 'none' })['--ai-drawer-header-margin'], `${P} - not detached, unset margin`).toBe('0 0 0 0');
+    expect(getDrawerVariables({ ...defaultDrawerState, header: { detached: false, margin: 'none' } })['--ai-drawer-header-margin'], `${P} - not detached, unset margin`).toBe('0 0 0 0');
   });
 
   it('Drawer easing keeps its css fallback', () => {

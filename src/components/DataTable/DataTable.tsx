@@ -978,9 +978,9 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
   // usage further down), so a flagged row's dashed border needs its own
   // read of the effective borderStyle to respect `overrides={{ borderStyle:
   // 'none' }}` instead of always drawing a border regardless.
-  // Only the dashed subtheme row border still needs the line style in JS; plain row and column lines come from the
+  // Only the dashed subtheme row border still needs the row line in JS; plain row and column lines come from the
   // slice's `--ai-table-row-border` / `--ai-table-column-border`. Read like `striped`: instance, then theme, then default.
-  const effectiveBorderStyle = (overrides?.lines ?? themeTableState?.lines ?? DataTableThemeSlice.defaultState.lines).style;
+  const effectiveBorderStyle = (overrides?.rowLines ?? themeTableState?.rowLines ?? DataTableThemeSlice.defaultState.rowLines).line;
   // Column show/hide (issue #340). `visibleColumns` is what every render
   // loop below (colgroup, header row, body cells) actually iterates over --
   // a hidden column occupies no grid position at all, not just a

@@ -121,8 +121,9 @@ describe('ruling 6: each field\'s Theme Editor control offers exactly its ladder
     expect(toggle, 'a switch or checkbox for detached').not.toBeNull();
     fireEvent.click(toggle!);
     const last = log[log.length - 1];
-    expect(last?.next.detached).toBe(true);
-    expect(last?.next.headerMargin).toBe(last?.prev.headerMargin);
+    // The header is one sum (#1307): detaching floats it inset, and an unset margin becomes `md`.
+    expect(last?.next.header).toEqual({ detached: true, margin: 'md' });
+    expect(last?.next.size).toBe(last?.prev.size);
   });
 });
 
@@ -216,7 +217,7 @@ describe('ruling 7: SSR output (LAWS.md T33)', () => {
 describe('ruling 7: CSP, the migration adds no un-nonced style', () => {
   it('rendering with the new values adds no style attribute, and the nonce stays on the scale tag', () => {
     const { container } = render(
-      <ThemeProvider nonce="n-1208" initialSliceStates={{ card: { spacing: { padding: 'xl' } }, tree: { itemGap: 'none' }, drawer: { detached: true } } as never}><div>x</div></ThemeProvider>,
+      <ThemeProvider nonce="n-1208" initialSliceStates={{ card: { spacing: { step: 'xl' } }, tree: { itemGap: 'none' }, drawer: { header: { detached: true, margin: 'md' } } } as never}><div>x</div></ThemeProvider>,
     );
     expect(document.getElementById(TOOLCRIB_SCALE_STYLE_ID)!.nonce).toBe('n-1208');
     expect(container.querySelectorAll('[style]')).toHaveLength(0);

@@ -49,13 +49,15 @@ const NOT_ON_A_LADDER: RegisterEntry[] = [
   r('LabelSliceState.weight', 'css-passthrough', 'CSS font-weight keyword passed through, not a size'),
   r('GallerySliceState.thumbnailAspectRatio', 'css-passthrough', 'aspect-ratio keyword, not a size'),
   // #1240: DrawerSliceState.width is deleted; `extent` is a Size5 ladder field and passes Law A with no entry.
-  r('DrawerSliceState.position', 'css-passthrough', 'screen edge, a placement not a size'),
-  // The issue says `DataTableSlice.borderStyle`; the state in DataTableSlice.tsx is named TableSliceState and (#1307) is grouped: the style is the `lines` group's tag.
-  r('TableSliceState.lines.style', 'css-passthrough', 'grid / horizontal / none line layout, not a size'),
+  r('DrawerSliceState.placement.position', 'css-passthrough', 'screen edge, a placement not a size'),
+  // The issue says `DataTableSlice.borderStyle`; the state in DataTableSlice.tsx is named TableSliceState and (#1307) is grouped: the line is each shared `Edge` group's tag.
+  r('TableSliceState.rowLines.line', 'kind', 'line present or absent, not a size'),
+  r('TableSliceState.columnLines.line', 'kind', 'line present or absent, not a size'),
+  r('CardSliceState.headerEdge.line', 'kind', 'line present or absent, not a size'),
+  r('CardSliceState.headerPaint.paint', 'kind', 'header fill kind'),
 
   r('AccordionSliceState.variant', 'kind', 'visual variant'),
   r('TabSliceState.variant', 'kind', 'visual variant'),
-  r('CardSliceState.header.style', 'kind', 'header treatment kind'),
   r('KbdSliceState.appearance', 'kind', 'raised or flat kind'),
   r('ViewerSliceState.captionStyle', 'kind', 'caption treatment kind'),
   r('ToastSliceState.accentStyle', 'kind', 'stripe or border-only kind'),
@@ -128,8 +130,8 @@ describe('Law A on the real source: every enum field is on a ladder or declared 
     expect(census.interfaces.get('TabSliceState')!.fields.get('variant')!.members).toEqual(['cards', 'pills', 'segment', 'underline']);
   });
 
-  it('the register is exactly the issue\'s corrected list (25 entries after #1244 drops AvatarSliceState.shape) with valid categories and reasons', () => {
-    expect(NOT_ON_A_LADDER).toHaveLength(25);
+  it('the register is exactly the issue\'s corrected list (25 entries after #1244 drops AvatarSliceState.shape, 27 once #1307 groups add the edge lines and the header fill) with valid categories and reasons', () => {
+    expect(NOT_ON_A_LADDER).toHaveLength(27);
     for (const e of NOT_ON_A_LADDER) {
       expect(CATEGORIES_A as readonly string[]).toContain(e.category);
       expect(e.reason.trim().length).toBeGreaterThan(0);
@@ -146,16 +148,18 @@ describe('Law A on the real source: every enum field is on a ladder or declared 
   });
 
   // #1228: four new fields opt in to 'hairline'. Proposed names are U (see the report).
+  // The shared `Edge` group (#1307) writes a zero width as `line: 'none'`, so its width is Size5 | hairline.
   const HAIRLINE_FIELDS = [
-    ['AccordionSliceState', 'borderWidth'],
-    ['CardSliceState', 'header.width'],
-    ['TableSliceState', 'lines.width'],
-    ['TabSliceState', 'activeBorderWidth'],
+    ['AccordionSliceState', 'borderWidth', 'Size5|none|hairline'],
+    ['CardSliceState', 'headerEdge.width', 'Size5|hairline'],
+    ['TableSliceState', 'rowLines.width', 'Size5|hairline'],
+    ['TableSliceState', 'columnLines.width', 'Size5|hairline'],
+    ['TabSliceState', 'activeBorderWidth', 'Size5|none|hairline'],
   ] as const;
-  it.each(HAIRLINE_FIELDS)('%s.%s is exactly Size5 | none | hairline, passing by the ladder rule, not by a register entry', (iface, field) => {
+  it.each(HAIRLINE_FIELDS)('%s.%s is exactly %s, passing by the ladder rule, not by a register entry', (iface, field, ladder) => {
     const m = census.interfaces.get(iface)?.fields.get(field)?.members;
     expect(m, `${iface}.${field} is an enum field`).toBeTruthy();
-    expect(ladderOf(m!)).toBe('Size5|none|hairline');
+    expect(ladderOf(m!)).toBe(ladder);
     expect(NOT_ON_A_LADDER.some((e) => e.key === `${iface}.${field}`)).toBe(false);
   });
   it('opt-in is no wider than the four sites: no other enum field carries the hairline member', () => {
@@ -164,13 +168,14 @@ describe('Law A on the real source: every enum field is on a ladder or declared 
       for (const [field, f] of info.fields) if (f.members?.includes('hairline')) carriers.push(`${iface}.${field}`);
     }
     expect(carriers.sort()).toEqual(HAIRLINE_FIELDS.map(([i, f]) => `${i}.${f}`).sort());
+    // (each shared Edge group is one carrier; a slice that reuses it adds one entry above)
   });
 
   // #1240: the mixed `width` union is gone; the Drawer's size is a Size5 `extent`, on the ladder by the rule.
   it('DrawerSliceState has no width field, and extent is exactly Size5, on the ladder without a register entry', () => {
     const fields = census.interfaces.get('DrawerSliceState')!.fields;
     expect(fields.has('width')).toBe(false);
-    expect(ladderOf(fields.get('extent')!.members!)).toBe('Size5');
+    expect(ladderOf(fields.get('size.extent')!.members!)).toBe('Size5');
     expect(NOT_ON_A_LADDER.some((e) => e.key === 'DrawerSliceState.extent' || e.key === 'DrawerSliceState.width')).toBe(false);
   });
   it('the Drawer slice holds no rem literal at all (its widths are the extent domain)', () => {
@@ -191,8 +196,8 @@ describe('Law A on the real source: every enum field is on a ladder or declared 
     expect(checkLadderLaw(census, bad).join('\n')).toMatch(/SliderSliceState\.renamedField.*stale/);
   });
   it('fails for an entry whose field is now on a ladder (misreading 3, moved case)', () => {
-    const bad = [...NOT_ON_A_LADDER, r('CardSliceState.spacing.padding', 'kind', 'padding is a Size5 | none ladder')];
-    expect(checkLadderLaw(census, bad).join('\n')).toMatch(/CardSliceState\.spacing\.padding.*now on a ladder/);
+    const bad = [...NOT_ON_A_LADDER, r('CardSliceState.spacing.step', 'kind', 'padding is a Size5 | none ladder')];
+    expect(checkLadderLaw(census, bad).join('\n')).toMatch(/CardSliceState\.spacing\.step.*now on a ladder/);
   });
   it('fails for an entry whose field is not an enum at all (synthetic: boolean, number, plain string)', () => {
     const c = censusOfSources(ts, { 'a.ts': `export interface FooSliceState { on: boolean; n: number; s: string; e: 'a' | 'b' }` });

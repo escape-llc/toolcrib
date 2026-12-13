@@ -18,7 +18,7 @@ import { computeServerThemeCSS } from '../theme/serverThemeCSS';
 import { SLICE_EDITOR_CONTROLS } from '../components/ThemeEditor/sliceEditorControls';
 import { ScrollArea } from '../components/ScrollArea/ScrollArea';
 import { settleOverlay } from './testUtils/overlay';
-import { FIELDS, SLICE_IDS, validValues, sliceOf, varsFor, parseVar, REM_LITERAL } from './testUtils/intensityFields';
+import { FIELDS, SLICE_IDS, validValues, sliceOf, varsFor, parseVar, REM_LITERAL, patchWith, fieldPath } from './testUtils/intensityFields';
 
 if (typeof window !== 'undefined' && !window.ResizeObserver) {
   class ResizeObserverMock {
@@ -51,6 +51,16 @@ function Host({ id, log }: { id: string; log: Call[] }): ReactNode {
   return <>{SLICE_EDITOR_CONTROLS[id](s, (n: Rec) => { log.push({ prev: s, next: n }); setS(n); })}</>;
 }
 
+const isRec = (x: unknown): x is Rec => typeof x === 'object' && x !== null && !Array.isArray(x);
+const leafAt = (o: unknown, path: string): unknown => path.split('.').reduce<unknown>((v, k) => (isRec(v) ? v[k] : undefined), o);
+/** Dotted paths of every leaf that differs between two states, descending into records (a grouped slice nests its fields, #1307). */
+function changedLeaves(a: unknown, b: unknown, prefix = ''): string[] {
+  if (isRec(a) && isRec(b)) {
+    return [...new Set([...Object.keys(a), ...Object.keys(b)])].flatMap((k) => changedLeaves(a[k], b[k], prefix ? `${prefix}.${k}` : k));
+  }
+  return a === b ? [] : [prefix];
+}
+
 /** Opens every Select of a slice's editor control and records what each one offers and writes. */
 function probe(id: string) {
   const log: Call[] = [];
@@ -73,10 +83,10 @@ function probe(id: string) {
     }
     const calls = log.slice(start);
     const keys = new Set<string>();
-    for (const c of calls) for (const k of Object.keys(c.next)) if (c.next[k] !== c.prev[k]) keys.add(k);
+    for (const c of calls) for (const k of changedLeaves(c.prev, c.next)) keys.add(k);
     const key = keys.size === 1 ? [...keys][0] : null;
     const values = new Set<unknown>();
-    if (key) for (const c of calls) { values.add(c.next[key]); values.add(c.prev[key]); }
+    if (key) for (const c of calls) { values.add(leafAt(c.next, key)); values.add(leafAt(c.prev, key)); }
     result.push({ key, labels, values });
   }
   return { result, log };
@@ -87,7 +97,7 @@ describe("ruling 4: each field's Theme Editor control offers exactly its ladder"
     it(`${id}: one Select per ladder field, with exactly the ladder (plus none where opted in), labelled by step name`, () => {
       const { result } = probe(id);
       for (const f of FIELDS.filter((x) => x.slice === id)) {
-        const hits = result.filter((r) => r.key === f.key);
+        const hits = result.filter((r) => r.key === fieldPath(f));
         expect(hits, `${id}.${f.key} has exactly one control`).toHaveLength(1);
         const h = hits[0];
         const want = validValues(f);
@@ -108,7 +118,7 @@ describe('ruling 3 + 4: ThemeProvider paints the slice output and falls back for
     for (const f of FIELDS) {
       for (const v of validValues(f)) {
         const { unmount } = render(
-          <ThemeProvider initialSliceStates={{ [f.slice]: { [f.key]: v } } as never}><div>x</div></ThemeProvider>,
+          <ThemeProvider initialSliceStates={{ [f.slice]: patchWith(f, v) } as never}><div>x</div></ThemeProvider>,
         );
         const want = varsFor(f, v);
         for (const name of Object.keys(f.old)) {
@@ -122,7 +132,7 @@ describe('ruling 3 + 4: ThemeProvider paints the slice output and falls back for
   });
 
   it('legacy stored values paint the default-step variables, without throwing', () => {
-    const legacy = Object.fromEntries(SLICE_IDS.map((id) => [id, Object.fromEntries(FIELDS.filter((f) => f.slice === id).map((f) => [f.key, 'subtle']))]));
+    const legacy = Object.fromEntries(SLICE_IDS.map((id) => [id, Object.assign({}, ...FIELDS.filter((f) => f.slice === id).map((f) => patchWith(f, 'subtle')))]));
     expect(() => render(<ThemeProvider initialSliceStates={legacy as never}><div>x</div></ThemeProvider>)).not.toThrow();
     for (const f of FIELDS) {
       const want = varsFor(f, 'md');
@@ -146,7 +156,7 @@ describe('ruling 3 + 4: ThemeProvider paints the slice output and falls back for
 
   it('the overlay darkness paints an alpha that does not move with --ai-scale', () => {
     const f = FIELDS.find((x) => x.name === 'ModalOverlayDarkness')!;
-    render(<ThemeProvider initialSliceStates={{ modal: { overlayDarkness: 'lg' } } as never}><div>x</div></ThemeProvider>);
+    render(<ThemeProvider initialSliceStates={{ modal: { overlay: { step: 'lg' } } } as never}><div>x</div></ThemeProvider>);
     const v = rootVar('--ai-modal-overlay-bg');
     expect(v).toBe(varsFor(f, 'lg')['--ai-modal-overlay-bg']);
     expect(parseVar(v, 1).alphas).toEqual(parseVar(v, 3).alphas);
@@ -212,8 +222,8 @@ describe('ruling 5: SSR output (LAWS.md T33)', () => {
   it('server and client agree on every field variable at every valid value', () => {
     for (const f of FIELDS) {
       for (const v of validValues(f)) {
-        const server = parseRootVars(computeServerThemeCSS({}, { [f.slice]: { [f.key]: v } } as never).rootVariablesCSS);
-        const { unmount } = render(<ThemeProvider initialSliceStates={{ [f.slice]: { [f.key]: v } } as never}><div>x</div></ThemeProvider>);
+        const server = parseRootVars(computeServerThemeCSS({}, { [f.slice]: patchWith(f, v) } as never).rootVariablesCSS);
+        const { unmount } = render(<ThemeProvider initialSliceStates={{ [f.slice]: patchWith(f, v) } as never}><div>x</div></ThemeProvider>);
         for (const name of Object.keys(f.old)) {
           expect(rootVar(name), `${f.slice}.${f.key}=${v} ${name}`).toBe(server[name]);
           expect(server[name], `${f.slice}.${f.key}=${v} ${name} server is not a rem literal`).not.toMatch(REM_LITERAL);
@@ -225,7 +235,7 @@ describe('ruling 5: SSR output (LAWS.md T33)', () => {
   });
 
   it('legacy stored values produce the same server output as the defaults', () => {
-    const legacy = Object.fromEntries(SLICE_IDS.map((id) => [id, Object.fromEntries(FIELDS.filter((f) => f.slice === id).map((f) => [f.key, 'elevated']))]));
+    const legacy = Object.fromEntries(SLICE_IDS.map((id) => [id, Object.assign({}, ...FIELDS.filter((f) => f.slice === id).map((f) => patchWith(f, 'elevated')))]));
     const a = parseRootVars(computeServerThemeCSS({}, legacy as never).rootVariablesCSS);
     const b = parseRootVars(computeServerThemeCSS().rootVariablesCSS);
     for (const f of FIELDS) for (const name of Object.keys(f.old)) expect(a[name], name).toBe(b[name]);
@@ -243,7 +253,7 @@ describe('ruling 5: CSP, the migration adds no un-nonced style', () => {
     const { container } = render(
       <ThemeProvider
         nonce="n-1212"
-        initialSliceStates={{ modal: { backdropBlur: 'none', overlayDarkness: 'lg' }, popup: { shadowDepth: 'lg' }, toast: { shadowDepth: 'none' }, chart: { hoverEmphasis: 'sm' } } as never}
+        initialSliceStates={{ modal: { backdrop: { step: 'none' }, overlay: { step: 'lg' } }, popup: { shadowDepth: 'lg' }, toast: { shadowDepth: 'none' }, chart: { hoverEmphasis: 'sm' } } as never}
       >
         <div>x</div>
       </ThemeProvider>,
@@ -261,7 +271,7 @@ describe('ruling 5: CSP, the migration adds no un-nonced style', () => {
     const before = snap();
     act(() => {
       result.current.setSliceState('popup', { shadowDepth: 'sm' } as never);
-      result.current.setSliceState('modal', { backdropBlur: 'none' } as never);
+      result.current.setSliceState('modal', { backdrop: { step: 'none' } } as never);
       result.current.setSliceState('scrollArea', { edgeFade: 'lg' } as never);
     });
     expect(snap()).toEqual(before);

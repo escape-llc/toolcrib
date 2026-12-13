@@ -17,15 +17,16 @@ import { getRadiusVariables } from '../../theme/radius';
 import { SIZE3_STEPS, SIZE5_STEPS, scaleVariables } from '../../theme/scale';
 import { evalCss } from './cssCalc';
 
-export interface SpacingField {
+/** Where a field lives: a registered slice, and its key (inside `group`'s value for a grouped slice). */
+export interface FieldRef {
+  slice: string;
+  key: string;
+  group?: string;
+}
+
+export interface SpacingField extends FieldRef {
   /** Exported type name, as in the source today (ruling 1). */
   typeName: string;
-  /** Registered slice id. */
-  slice: string;
-  /** Key in that slice's state, or in its group's value when `group` is set. */
-  key: string;
-  /** Set for a grouped slice (#1307): the group whose value holds `key`. An override replaces the whole group. */
-  group?: string;
   ladder: 'S5' | 'S3';
   /** Field opts into `none` (a real zero). */
   none: boolean;
@@ -35,6 +36,8 @@ export interface SpacingField {
   old: Record<string, number[]>;
   /** Variables exempt from the strict ratio law (row height is clamped by content). */
   noRatio?: string[];
+  /** Other variables the field's group owns that this field never changes: a sparse override of the group emits them too. */
+  groupVars?: string[];
   /** Variables whose value at `none` is not required to be zero. */
   noneNonZero?: string[];
 }
@@ -45,7 +48,7 @@ const S = (typeName: string, slice: string, key: string, ladder: 'S5' | 'S3', no
 
 export const FIELDS: SpacingField[] = [
   // Size5 + none
-  S('CardPadding', 'card', 'padding', 'S5', true, 'md', { '--ai-card-padding': [1.25, 1.5], '--ai-card-header-padding': [1.25, 1.5] }, { group: 'spacing' }),
+  S('CardPadding', 'card', 'step', 'S5', true, 'md', { '--ai-card-padding': [1.25, 1.5], '--ai-card-header-padding': [1.25, 1.5] }, { group: 'spacing' }),
   S('AppShellDensity', 'appshell', 'density', 'S5', true, 'md', {
     '--ai-appshell-header-padding': [0.75, 1.5], '--ai-appshell-main-padding': [1],
     '--ai-appshell-sidebar-padding': [1, 0.75], '--ai-appshell-sidebar-width': [16],
@@ -53,7 +56,8 @@ export const FIELDS: SpacingField[] = [
   S('ToolbarSlotGap', 'toolbar', 'slotGap', 'S5', true, 'md', { '--ai-toolbar-slot-gap': [0.5] }),
   S('ButtonIconGap', 'button', 'iconGap', 'S5', true, 'md', { '--ai-button-icon-gap': [0.5] }),
   S('TreeIndent', 'tree', 'indent', 'S5', true, 'md', { '--ai-tree-indent': [1.25] }),
-  S('DrawerHeaderMargin', 'drawer', 'headerMargin', 'S5', true, 'none', { '--ai-drawer-header-margin': [0, 0, 1, 0] }),
+  // The margin leaf of the header sum (#1307), at its non-detached arm (the arm whose margin offers `none`).
+  S('DrawerHeaderMargin', 'drawer', 'margin', 'S5', true, 'none', { '--ai-drawer-header-margin': [0, 0, 1, 0] }, { group: 'header', groupVars: ['--ai-drawer-header-border-radius'] }),
   // Size5
   S('CollapsiblePadding', 'collapsible', 'padding', 'S5', false, 'md', { '--ai-collapsible-header-padding': [0.875, 1.125], '--ai-collapsible-content-padding': [1, 1.125] }),
   S('AccordionHeaderPadding', 'accordion', 'headerPadding', 'S5', false, 'md', { '--ai-accordion-header-padding': [0.875, 1.125] }),
@@ -108,42 +112,42 @@ export function sliceOf(id: string): ThemeSlice {
 }
 
 /** The slice state with exactly one field replaced (a grouped slice nests it in its group). */
-export function stateWith(f: SpacingField, value: unknown): Record<string, unknown> {
+export function stateWith(f: FieldRef, value: unknown): Record<string, unknown> {
   const s = sliceOf(f.slice);
   const d = s.defaultState as Record<string, unknown>;
   return f.group ? { ...d, [f.group]: { ...(d[f.group] as object), [f.key]: value } } : { ...d, [f.key]: value };
 }
 
 /** An override naming just this field (for a grouped slice, the whole group holding it, since a group is the unit of override). */
-export function patchWith(f: SpacingField, value: unknown): Record<string, unknown> {
+export function patchWith(f: FieldRef, value: unknown): Record<string, unknown> {
   const s = sliceOf(f.slice);
   const d = s.defaultState as Record<string, Record<string, unknown>>;
   return f.group ? { [f.group]: { ...d[f.group], [f.key]: value } } : { [f.key]: value };
 }
 
 /** The field's leaf path in the slice state: `key`, or `group.key` for a grouped slice. */
-export function fieldPath(f: SpacingField): string {
+export function fieldPath(f: FieldRef): string {
   return f.group ? `${f.group}.${f.key}` : f.key;
 }
 
 /** An override naming every listed field with the same value (the fields of one slice, each group once). */
-export function patchAll(fields: SpacingField[], value: unknown): Record<string, unknown> {
+export function patchAll(fields: FieldRef[], value: unknown): Record<string, unknown> {
   return Object.assign({}, ...fields.map((f) => patchWith(f, value)));
 }
 
 /** An override that names the field's owner but gives it no value. */
-export function undefinedPatch(f: SpacingField): Record<string, unknown> {
+export function undefinedPatch(f: FieldRef): Record<string, unknown> {
   return { [f.group ?? f.key]: undefined };
 }
 
 /** The field's default value in the slice's default state. */
-export function defaultOf(f: SpacingField): unknown {
+export function defaultOf(f: FieldRef): unknown {
   const d = sliceOf(f.slice).defaultState as Record<string, unknown>;
   return f.group ? (d[f.group] as Record<string, unknown>)[f.key] : d[f.key];
 }
 
 /** The slice's CSS variables with exactly one field replaced. */
-export function varsFor(f: SpacingField, value: unknown): Record<string, string> {
+export function varsFor(f: FieldRef, value: unknown): Record<string, string> {
   return sliceOf(f.slice).getCSSVariables(stateWith(f, value)) as Record<string, string>;
 }
 

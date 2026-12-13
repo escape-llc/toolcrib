@@ -45,12 +45,15 @@ interface Site {
   shown: Record<string, unknown>;
   /** Variants in which the site emits no border at all, whatever the width field says. */
   absent: Array<Record<string, unknown>>;
+  /** Whether a width of `none` is a zero-width border (false: the field is an `Edge`, whose zero width is the no-line variant). */
+  zero?: boolean;
 }
 
 const SITES: Site[] = [
   { name: 'Accordion item border', slice: AccordionThemeSlice as never, field: 'borderWidth', cssVar: '--ai-accordion-border', sparseVars: ['--ai-accordion-border'], shown: { variant: 'cards' }, absent: [{ variant: 'ghost' }] },
-  { name: 'Card header border', slice: CardThemeSlice as never, field: 'width', group: 'header', cssVar: '--ai-card-header-border', sparseVars: ['--ai-card-header-bg', '--ai-card-header-border'], shown: { style: 'bordered' }, absent: [{ style: 'flush' }] },
-  { name: 'DataTable border (both sites, one field)', slice: DataTableThemeSlice as never, field: 'width', group: 'lines', cssVar: '--ai-table-row-border', sparseVars: ['--ai-table-row-border', '--ai-table-column-border'], shown: { style: 'horizontal' }, absent: [{ style: 'none' }] },
+  // The shared `Edge` group (#1307): a zero width is the no-line variant, never a width, so these sites have no zero-width case.
+  { name: 'Card header border', slice: CardThemeSlice as never, field: 'width', group: 'headerEdge', cssVar: '--ai-card-header-border', sparseVars: ['--ai-card-header-border'], shown: { line: 'solid' }, absent: [{ line: 'none' }], zero: false },
+  { name: 'DataTable row border', slice: DataTableThemeSlice as never, field: 'width', group: 'rowLines', cssVar: '--ai-table-row-border', sparseVars: ['--ai-table-row-border'], shown: { line: 'solid' }, absent: [{ line: 'none' }], zero: false },
   { name: 'Tab active border (cards variant)', slice: TabThemeSlice as never, field: 'activeBorderWidth', cssVar: '--ai-tab-active-border', sparseVars: ['--ai-tab-active-border'], shown: { variant: 'cards' }, absent: [{ variant: 'pills' }, { variant: 'segment' }] },
 ];
 
@@ -83,7 +86,8 @@ describe.each(SITES)('$name', (site) => {
   });
 
   it("'none' emits the zero width, as InputSlice's none does (`0`), colour half unchanged", () => {
-    expect(emit(site, 'none')).toBe(ZERO);
+    // An edge has no zero width: `none` is not a width, so it is the field default (the hairline).
+    expect(emit(site, 'none')).toBe(site.zero === false ? THIN : ZERO);
   });
 
   it('an unknown, legacy or non-string stored value resolves to the field default: the hairline', () => {
@@ -130,20 +134,25 @@ describe('the sites that must keep other behaviour are untouched', () => {
     expect(v('segment', 'none')).toBe('none');
   });
 
-  it('DataTable: grid draws the keyword on rows and columns, horizontal on rows only, none on neither (the former single --ai-table-border is now two variables)', () => {
-    const v = (style: string) => DataTableThemeSlice.getCSSVariables({ ...DataTableThemeSlice.defaultState, lines: { style, width: 'hairline' } } as never);
-    expect(v('grid')['--ai-table-row-border']).toBe(THIN);
-    expect(v('grid')['--ai-table-column-border']).toBe(THIN);
-    expect(v('horizontal')['--ai-table-row-border']).toBe(THIN);
-    expect(v('horizontal')['--ai-table-column-border']).toBe('none');
-    expect(v('none')['--ai-table-row-border']).toBe('none');
-    expect(v('none')['--ai-table-column-border']).toBe('none');
-    // An unknown style normalizes to the default lines (horizontal, hairline).
-    expect(v('anything else (the old default branch)')['--ai-table-row-border']).toBe(THIN);
+  it('DataTable: grid is both edges solid, horizontal is rows only, none is neither (the former single --ai-table-border is now two edge groups)', () => {
+    const solid = { line: 'solid', width: 'hairline' };
+    const none = { line: 'none' };
+    const v = (rowLines: unknown, columnLines: unknown) => DataTableThemeSlice.getCSSVariables({ ...DataTableThemeSlice.defaultState, rowLines, columnLines } as never);
+    expect(v(solid, solid)['--ai-table-row-border']).toBe(THIN);
+    expect(v(solid, solid)['--ai-table-column-border']).toBe(THIN);
+    expect(v(solid, none)['--ai-table-row-border']).toBe(THIN);
+    expect(v(solid, none)['--ai-table-column-border']).toBe('none');
+    expect(v(none, none)['--ai-table-row-border']).toBe('none');
+    expect(v(none, none)['--ai-table-column-border']).toBe('none');
+    // An unknown edge normalizes to that group's default (rows: hairline; columns: no line).
+    expect(v('anything else', 'anything else')['--ai-table-row-border']).toBe(THIN);
+    expect(v('anything else', 'anything else')['--ai-table-column-border']).toBe('none');
   });
 
-  it("Card: the 'subtle-bg' header keeps a bottom border and it is a hairline too", () => {
-    expect(emit(SITES[1], 'hairline', { style: 'subtle-bg' })).toBe(THIN);
+  it('Card: a tinted header keeps its bottom line, and the hairline too (fill and line are independent groups)', () => {
+    const state = { ...CardThemeSlice.defaultState, headerPaint: { paint: 'tone' } } as never;
+    expect(CardThemeSlice.getCSSVariables(state)['--ai-card-header-border']).toBe(THIN);
+    expect(CardThemeSlice.getCSSVariables(state)['--ai-card-header-bg']).toContain('surface-container');
   });
 
   it("Input's borderWidth is unchanged and does NOT opt in: xs default, none is 0, a stored 'hairline' falls back to xs", () => {
@@ -169,12 +178,12 @@ describe('rendered through the ThemeProvider: the variable the components read i
 
   it('a stored thickness step and `none` reach :root', () => {
     render(
-      <ThemeProvider initialSliceStates={{ accordion: { borderWidth: 'lg' }, card: { header: { style: 'bordered', width: 'none' } }, table: { lines: { style: 'horizontal', width: 'sm' } } } as never}>
+      <ThemeProvider initialSliceStates={{ accordion: { borderWidth: 'lg' }, card: { headerEdge: { line: 'none' } }, table: { rowLines: { line: 'solid', width: 'sm' } } } as never}>
         <div>x</div>
       </ThemeProvider>,
     );
     expect(rootVar('--ai-accordion-border')).toBe(calcFor('lg'));
-    expect(rootVar('--ai-card-header-border')).toBe(ZERO);
+    expect(rootVar('--ai-card-header-border')).toBe('none');
     expect(rootVar('--ai-table-row-border')).toBe(calcFor('sm'));
   });
 

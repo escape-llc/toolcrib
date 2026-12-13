@@ -6,20 +6,50 @@
  * tests use these for the slices that have them and derive the rest from `defaultState`. The schema
  * law test asserts every registered grouped slice has an entry, so a new grouped slice cannot be
  * skipped silently.
+ *
+ * The shared group types (`Spacing`, `Edge`, `Step`) have one arbitrary each, reused by every slice that
+ * uses the group: the arbitrary is part of the group's definition as far as the tests go.
  */
 import fc from 'fast-check';
 
 const SIZE5 = ['xs', 'sm', 'md', 'lg', 'xl'] as const;
-const border = fc.constantFrom(...SIZE5, 'none', 'hairline');
+const SIZE3 = ['sm', 'md', 'lg'] as const;
+
+/** The shared `Edge` group: no line, or a solid line of a width (a step or the hairline). */
+export const edgeArb: fc.Arbitrary<unknown> = fc.oneof(
+  fc.constant({ line: 'none' }),
+  fc.record({ line: fc.constant('solid'), width: fc.constantFrom(...SIZE5, 'hairline') }),
+);
+/** The shared `Spacing` group, with or without `none`. */
+export const spacingArb = (none: boolean): fc.Arbitrary<unknown> => fc.record({ step: fc.constantFrom(...(none ? [...SIZE5, 'none'] : SIZE5)) });
+/** The shared ladder-step groups (blur, shadow, overlay, recede): a Size3 step, with or without `none`. */
+export const step3Arb = (none: boolean): fc.Arbitrary<unknown> => fc.record({ step: fc.constantFrom(...(none ? [...SIZE3, 'none'] : SIZE3)) });
 
 export const GROUP_ARBS: Record<string, Record<string, fc.Arbitrary<unknown>>> = {
   card: {
-    spacing: fc.record({ padding: fc.constantFrom(...SIZE5, 'none') }),
-    header: fc.oneof(fc.constant({ style: 'flush' }), fc.record({ style: fc.constantFrom('bordered', 'subtle-bg'), width: border })),
+    spacing: spacingArb(true),
+    headerPaint: fc.record({ paint: fc.constantFrom('none', 'tone') }),
+    headerEdge: edgeArb,
   },
   table: {
-    density: fc.record({ step: fc.constantFrom(...SIZE5) }),
-    lines: fc.oneof(fc.constant({ style: 'none' }), fc.record({ style: fc.constantFrom('horizontal', 'grid'), width: border })),
+    density: spacingArb(false),
+    rowLines: edgeArb,
+    columnLines: edgeArb,
     stripes: fc.record({ on: fc.boolean() }),
+  },
+  modal: {
+    backdrop: step3Arb(true),
+    overlay: step3Arb(false),
+    recede: step3Arb(true),
+  },
+  drawer: {
+    size: fc.oneof(fc.constant({ fill: true }), fc.record({ fill: fc.constant(false), extent: fc.constantFrom(...SIZE5) })),
+    placement: fc.record({ position: fc.constantFrom('right', 'left', 'top', 'bottom') }),
+    backdrop: step3Arb(true),
+    header: fc.oneof(
+      fc.record({ detached: fc.constant(false), margin: fc.constantFrom(...SIZE5, 'none') }),
+      fc.record({ detached: fc.constant(true), margin: fc.constantFrom(...SIZE5) }),
+    ),
+    motion: fc.constant({}),
   },
 };

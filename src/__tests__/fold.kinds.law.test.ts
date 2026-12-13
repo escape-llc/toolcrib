@@ -6,7 +6,9 @@
  */
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
-import { css, defineKindedGroup, type Css, type KindedVars } from '../theme/groupedSlice';
+import { defineKindedGroup, type KindedVars } from '../theme/groupedSlice';
+import { css, type Css } from '../theme/cssKinds';
+import { spaceTokens, sizeTokens, resolveSize, unitlessValue, shadowValue } from '../theme/scale';
 import { cardGrouped } from '../components/Card/CardSlice';
 import { tableGrouped } from '../components/DataTable/DataTableSlice';
 
@@ -73,6 +75,30 @@ describe('fold.kinds: phantom kinds are a cast, not a transform', () => {
 
   it('a kinded group lists its variables from the declaration', () => {
     expect(ok.vars).toEqual(['--x-pad', '--x-bg']);
-    expect(cardGrouped.groups.header.vars).toEqual(['--ai-card-header-bg', '--ai-card-header-border']);
+    expect(cardGrouped.groups.headerPaint.vars).toEqual(['--ai-card-header-bg']);
+    expect(cardGrouped.groups.headerEdge.vars).toEqual(['--ai-card-header-border']);
+  });
+});
+
+// The scale tokens return kinded values, so a token can be written to a variable of its kind without a wrapper,
+// and a length cannot be written to a color variable.
+export const spaceIsLength: Css<'length'> = spaceTokens('md', [1]);
+export const sizeIsLength: Css<'length'> = sizeTokens('thickness', 'hairline', [1]);
+export const blurIsLength: Css<'length'> = resolveSize('blur', 'md', 0.5);
+export const alphaIsNumber: Css<'number'> = resolveSize('alpha', 'md', 1);
+export const recedeIsNumber: Css<'number'> = unitlessValue('md', 0.08);
+export const shadowIsShadow: Css<'shadow'> = shadowValue('md', [[1, 2, 3, 0.1]]);
+// @ts-expect-error a length token is not a color
+export const lengthAsColor: Css<'color'> = spaceTokens('md', [1]);
+// @ts-expect-error an alpha token is a number, not a length
+export const alphaAsLength: Css<'length'> = resolveSize('alpha', 'md', 1);
+
+describe('fold.kinds: the scale tokens are kinded', () => {
+  it('a kinded token is the same string it always was', () => {
+    expect(spaceTokens('none', [1, 2])).toBe('0 0');
+    expect(sizeTokens('thickness', 'hairline', [1])).toBe('thin');
+    expect(resolveSize('alpha', 'none')).toBe('0');
+    expect(unitlessValue('none', 0.08)).toBe('0');
+    expect(shadowValue('none', [])).toBe('none');
   });
 });

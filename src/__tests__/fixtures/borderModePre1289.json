@@ -121,7 +121,7 @@
    "div||border-top: thin solid var(--ai-color-border, #e5e7eb); background: var(--ai-color-surface-container, #f9fafb)|domain=|edge="
   ],
   "plain:Card header bordered none": [
-   "div||background: var(--ai-color-surface, #ffffff); border-top-left-radius: var(--ai-radius-lg); border-top-right-radius: var(--ai-radius-lg); border-bottom-left-radius: var(--ai-radius-lg); border-bottom-right-radius: var(--ai-radius-lg); border: thin solid var(--ai-color-border, #e5e7eb); box-shadow: var(--ai-shadow-sm); --ai-card-header-border: 0 solid var(--ai-color-border, #e5e7eb)|domain=|edge=",
+   "div||background: var(--ai-color-surface, #ffffff); border-top-left-radius: var(--ai-radius-lg); border-top-right-radius: var(--ai-radius-lg); border-bottom-left-radius: var(--ai-radius-lg); border-bottom-right-radius: var(--ai-radius-lg); border: thin solid var(--ai-color-border, #e5e7eb); box-shadow: var(--ai-shadow-sm); --ai-card-header-border: none|domain=|edge=",
    "div||background: var(--ai-card-header-bg, transparent); border-bottom: var(--ai-card-header-border, thin solid var(--ai-color-border, #e5e7eb)); color: var(--ai-color-text, #111827)|domain=|edge=",
    "div||color: var(--ai-color-text, #111827)|domain=|edge=",
    "div||border-top: thin solid var(--ai-color-border, #e5e7eb); background: var(--ai-color-surface-container, #f9fafb)|domain=|edge="
@@ -139,7 +139,7 @@
    "div||border-top: thin solid var(--ai-color-border, #e5e7eb); background: var(--ai-color-surface-container, #f9fafb)|domain=|edge="
   ],
   "plain:Card header subtle-bg none": [
-   "div||background: var(--ai-color-surface, #ffffff); border-top-left-radius: var(--ai-radius-lg); border-top-right-radius: var(--ai-radius-lg); border-bottom-left-radius: var(--ai-radius-lg); border-bottom-right-radius: var(--ai-radius-lg); border: thin solid var(--ai-color-border, #e5e7eb); box-shadow: var(--ai-shadow-sm); --ai-card-header-border: 0 solid var(--ai-color-border, #e5e7eb)|domain=|edge=",
+   "div||background: var(--ai-color-surface, #ffffff); border-top-left-radius: var(--ai-radius-lg); border-top-right-radius: var(--ai-radius-lg); border-bottom-left-radius: var(--ai-radius-lg); border-bottom-right-radius: var(--ai-radius-lg); border: thin solid var(--ai-color-border, #e5e7eb); box-shadow: var(--ai-shadow-sm); --ai-card-header-border: none|domain=|edge=",
    "div||background: var(--ai-card-header-bg, transparent); border-bottom: var(--ai-card-header-border, thin solid var(--ai-color-border, #e5e7eb)); color: var(--ai-color-text, #111827)|domain=|edge=",
    "div||color: var(--ai-color-text, #111827)|domain=|edge=",
    "div||border-top: thin solid var(--ai-color-border, #e5e7eb); background: var(--ai-color-surface-container, #f9fafb)|domain=|edge="

@@ -94,7 +94,7 @@ describe('densityMetrics: a pure function of the normalized factors', () => {
       const m = densityMetrics(normalizeStepFactors(kit));
       const vars = scaleVariables(1, kit);
       for (const s of ['sm', 'md', 'lg', 'xl']) {
-        const css = getTableVariables({ density: { step: s as never }, lines: { style: 'horizontal', width: 'hairline' }, stripes: { on: true } });
+        const css = getTableVariables({ density: { step: s as never }, rowLines: { line: 'solid', width: 'hairline' }, columnLines: { line: 'none' }, stripes: { on: true } });
         const rowCss = evalCss(css['--ai-table-row-height'], vars) * 16;
         expect(Math.abs(m.rowHeightPx[s as 'md'] - rowCss), `row ${s} (css ${rowCss})`).toBeLessThanOrEqual(0.5 + 1e-9);
         expect(rowCss, `css row ${s}`).toBeCloseTo(8 * (2.5 + 3 * factorOf(kit, s)), 6);

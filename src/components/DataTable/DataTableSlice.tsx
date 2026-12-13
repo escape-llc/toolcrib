@@ -1,7 +1,10 @@
 import { z } from 'zod';
 import { type ThemeSlice, type ThemeSliceContext } from '../../theme/slice';
-import { css, defineKindedGroup, defineGroupedSlice, assertNever, type SliceState, type SlicePatch } from '../../theme/groupedSlice';
-import { fieldStep, spaceTokens, resolveSize, sizeTokens, SIZE5_STEPS, STEP_KITS, normalizeStepFactors, type Size5, type SizeHairline, type SizeNone } from '../../theme/scale';
+import { defineKindedGroup, defineGroupedSlice, type SliceState, type SlicePatch } from '../../theme/groupedSlice';
+import { css } from '../../theme/cssKinds';
+import { resolveSize, SIZE5_STEPS, STEP_KITS, normalizeStepFactors, type Size5 } from '../../theme/scale';
+import { spacingGroup } from '../../theme/groups/spacingGroup';
+import { edgeGroup, type EdgeWidth } from '../../theme/groups/edgeGroup';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -11,7 +14,7 @@ declare module '../../theme/sliceStateMap' {
 
 /** @barrelExport */
 export type TableDensity = Size5;
-export type TableBorderStyle = 'grid' | 'horizontal' | 'none';
+export type TableBorderWidth = EdgeWidth;
 
 /**
  * Cell and header padding are `--ai-unit-space` multiples like every other
@@ -132,82 +135,29 @@ export const DENSITY_SELECTION_HEADER_PADDING_V: Record<TableDensity, string> = 
   return out;
 })();
 
-export type TableBorderWidth = Size5 | SizeNone | SizeHairline;
-
-/** The density group: owns the cell and header padding and the row height. */
-export interface TableDensityGroup {
-  step: TableDensity;
-}
-
-/**
- * The lines group, a sum: `none` has no width; `horizontal` draws row lines only; `grid` draws row and column
- * lines. Owns `--ai-table-row-border` and `--ai-table-column-border`.
- */
-export type TableLines =
-  | { style: 'none' }
-  | { style: 'horizontal'; width: TableBorderWidth }
-  | { style: 'grid'; width: TableBorderWidth };
-
 /** The stripes group: owns `--ai-table-stripe-bg`. */
 export interface TableStripes {
   on: boolean;
 }
 
-const DEFAULT_DENSITY: TableDensityGroup = { step: 'md' };
-const DEFAULT_LINES: TableLines = { style: 'horizontal', width: 'hairline' };
 const DEFAULT_STRIPES: TableStripes = { on: true };
 const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 
-const density = defineKindedGroup({
-  vars: { '--ai-table-cell-padding': 'length', '--ai-table-header-padding': 'length', '--ai-table-row-height': 'length' },
-  defaultValue: DEFAULT_DENSITY,
-  emit: (d: TableDensityGroup) => {
-    const step = fieldStep(d.step, SIZE5_STEPS, 'md') as Size5;
-    return {
-      '--ai-table-cell-padding': css.length(spaceTokens(step, CELL_PADDING_FACTORS)),
-      '--ai-table-header-padding': css.length(spaceTokens(step, HEADER_PADDING_FACTORS)),
-      '--ai-table-row-height': css.length(`calc(var(--ai-unit-space) * var(--ai-scale) * (${ROW_BASE} + ${ROW_SLOPE} * var(--ai-scale-${step})))`),
-    };
+/** Cell and header padding are ladder multiples; the row height is the one site that is not (see the comment on `ROW_BASE`). */
+const density = spacingGroup({
+  sites: {
+    '--ai-table-cell-padding': CELL_PADDING_FACTORS,
+    '--ai-table-header-padding': HEADER_PADDING_FACTORS,
+    '--ai-table-row-height': (step) => css.length(`calc(var(--ai-unit-space) * var(--ai-scale) * (${ROW_BASE} + ${ROW_SLOPE} * var(--ai-scale-${step})))`),
   },
-  normalize: (input): TableDensityGroup => ({
-    step: fieldStep(isRecord(input) ? input.step : undefined, SIZE5_STEPS, DEFAULT_DENSITY.step) as TableDensity,
-  }),
-  schema: () => z.strictObject({ step: z.enum(SIZE5_STEPS) }),
+  none: false,
+  defaultStep: 'md',
 });
 
-const lines = defineKindedGroup({
-  vars: { '--ai-table-row-border': 'border', '--ai-table-column-border': 'border' },
-  defaultValue: DEFAULT_LINES,
-  emit: (l: TableLines) => {
-    const line = (width: TableBorderWidth) =>
-      css.border(`${sizeTokens('thickness', fieldStep(width, SIZE5_STEPS, 'hairline', { none: true, hairline: true }), [1])} solid var(--ai-color-border, #e5e7eb)`);
-    const none = css.border('none');
-    switch (l.style) {
-      case 'none':
-        return { '--ai-table-row-border': none, '--ai-table-column-border': none };
-      case 'horizontal':
-        return { '--ai-table-row-border': line(l.width), '--ai-table-column-border': none };
-      case 'grid':
-        return { '--ai-table-row-border': line(l.width), '--ai-table-column-border': line(l.width) };
-      default:
-        return assertNever(l);
-    }
-  },
-  normalize: (input): TableLines => {
-    const style = isRecord(input) ? input.style : undefined;
-    if (style === 'none') return { style: 'none' };
-    if (style !== 'horizontal' && style !== 'grid') return DEFAULT_LINES;
-    return { style, width: fieldStep((input as Record<string, unknown>).width, SIZE5_STEPS, 'hairline', { none: true, hairline: true }) };
-  },
-  schema: () => {
-    const width = z.enum([...SIZE5_STEPS, 'none', 'hairline']);
-    return z.discriminatedUnion('style', [
-      z.strictObject({ style: z.literal('none') }),
-      z.strictObject({ style: z.literal('horizontal'), width }),
-      z.strictObject({ style: z.literal('grid'), width }),
-    ]);
-  },
-});
+/** Row lines (between rows): a horizontal line under each row. Independent of the column lines. */
+const rowLines = edgeGroup({ var: '--ai-table-row-border', defaultValue: { line: 'solid', width: 'hairline' } });
+/** Column lines (between cells): off by default; a grid is both on. */
+const columnLines = edgeGroup({ var: '--ai-table-column-border', defaultValue: { line: 'none' } });
 
 const stripes = defineKindedGroup({
   vars: { '--ai-table-stripe-bg': 'color' },
@@ -224,11 +174,11 @@ export const tableGrouped = defineGroupedSlice({
   id: 'table',
   name: 'Data Table Layout & Cell Density',
   category: 'Data Display',
-  groups: { density, lines, stripes },
+  groups: { density, rowLines, columnLines, stripes },
 });
 
 export type TableSliceGroups = typeof tableGrouped.groups;
-/** The table slice state: `{ density: TableDensityGroup; lines: TableLines; stripes: TableStripes }`. */
+/** The table slice state: `{ density; rowLines; columnLines; stripes }`. */
 export type TableSliceState = SliceState<TableSliceGroups>;
 /** A table override: any subset of the groups; a group replaces the theme's whole. */
 export type TableSlicePatch = SlicePatch<TableSliceGroups>;

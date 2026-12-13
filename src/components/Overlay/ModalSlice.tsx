@@ -1,5 +1,9 @@
 import { type ThemeSlice } from '../../theme/slice';
-import { fieldStep, resolveSize, unitlessValue, SIZE3_STEPS, type Size3, type SizeNone } from '../../theme/scale';
+import { defineGroupedSlice, type SliceState, type SlicePatch } from '../../theme/groupedSlice';
+import { css } from '../../theme/cssKinds';
+import { resolveSize, unitlessValue, type Size3, type SizeNone } from '../../theme/scale';
+import { blurGroup } from '../../theme/groups/blurGroup';
+import { stepGroup } from '../../theme/groups/stepGroup';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
@@ -12,46 +16,50 @@ export type ModalBackdropBlur = Size3 | SizeNone;
 export type ModalOverlayDarkness = Size3;
 export type ModalNestedRecede = Size3 | SizeNone;
 
-export interface ModalSliceState {
-  backdropBlur: ModalBackdropBlur;
-  overlayDarkness: ModalOverlayDarkness;
-  /** How far a Modal shrinks back, per level, while a dialog is open on top of it. */
-  nestedRecede: ModalNestedRecede;
-}
+// Three independent fields (every combination is valid, none is computed from another), so three groups.
+/** The backdrop blur step. */
+const backdrop = blurGroup({ var: '--ai-modal-backdrop-blur', factor: 0.375 });
+/** How dark the overlay is: an alpha step, rendered as a black `rgba`. */
+const overlay = stepGroup({
+  var: '--ai-modal-overlay-bg',
+  kind: 'color',
+  ladder: 'size3',
+  none: false,
+  defaultStep: 'md',
+  render: (step) => css.color(`rgba(0, 0, 0, ${resolveSize('alpha', step, 1)})`),
+});
+/** How far a Modal shrinks back, per level, while a dialog is open on top of it: scale(1 - step * --nested-dialogs). */
+const recede = stepGroup({
+  var: '--ai-modal-nested-scale-step',
+  kind: 'number',
+  ladder: 'size3',
+  none: true,
+  defaultStep: 'md',
+  render: (step) => unitlessValue(step, 0.08),
+});
 
-export interface ModalCSSVariables extends Record<string, string> {
-  '--ai-modal-backdrop-blur': string;
-  '--ai-modal-overlay-bg': string;
-  '--ai-modal-nested-scale-step': string;
-}
-
-export const defaultModalState: ModalSliceState = {
-  backdropBlur: 'md',
-  overlayDarkness: 'md',
-  nestedRecede: 'md',
-};
-
-export function getModalVariables(state: ModalSliceState = defaultModalState): ModalCSSVariables {
-  const blur = fieldStep(state.backdropBlur, SIZE3_STEPS, 'md', { none: true });
-  const dark = fieldStep(state.overlayDarkness, SIZE3_STEPS, 'md');
-  const recede = fieldStep(state.nestedRecede, SIZE3_STEPS, 'md', { none: true });
-  return {
-    '--ai-modal-backdrop-blur': resolveSize('blur', blur, 0.375),
-    '--ai-modal-overlay-bg': `rgba(0, 0, 0, ${resolveSize('alpha', dark, 1)})`,
-    // Scale lost per open child dialog: scale(1 - step * --nested-dialogs).
-    '--ai-modal-nested-scale-step': unitlessValue(recede, 0.08),
-  };
-}
-
-export const ModalThemeSlice: ThemeSlice<ModalSliceState, ModalCSSVariables> = {
+export const modalGrouped = defineGroupedSlice({
   id: 'modal',
   name: '🪧 Modal Backdrop & Overlay',
   category: 'Overlays',
-  defaultState: defaultModalState,
-  getCSSVariables: getModalVariables,
-  fieldVars: {
-    backdropBlur: ['--ai-modal-backdrop-blur'],
-    overlayDarkness: ['--ai-modal-overlay-bg'],
-    nestedRecede: ['--ai-modal-nested-scale-step'],
-  },
+  groups: { backdrop, overlay, recede },
+});
+
+export type ModalSliceGroups = typeof modalGrouped.groups;
+/** The modal slice state: `{ backdrop; overlay; recede }`, each a `{ step }`. */
+export type ModalSliceState = SliceState<ModalSliceGroups>;
+/** A modal override: any subset of the groups; a group replaces the theme's whole. */
+export type ModalSlicePatch = SlicePatch<ModalSliceGroups>;
+
+export const defaultModalState: ModalSliceState = modalGrouped.defaultState;
+
+export function getModalVariables(state: ModalSliceState = defaultModalState): Record<string, string> {
+  return modalGrouped.theme.getCSSVariables(state);
+}
+
+// An object literal (with literal id and name) because the docs generator reads slice id/name statically.
+export const ModalThemeSlice: ThemeSlice<ModalSliceState, Record<string, string>> = {
+  ...modalGrouped.theme,
+  id: 'modal',
+  name: '🪧 Modal Backdrop & Overlay',
 };

@@ -1,4 +1,5 @@
 import { defaultParameters } from './defaultParameters';
+import { css, type Css } from './cssKinds';
 import { STEP_KITS, normalizeStepFactors } from './stepKits';
 
 export { STEP_BANDS, STEP_GRID, STEP_KITS, STEP_DECIMALS, normalizeStepFactors, stepFactorsMatchKit, toStepFactors, type StepFactors, type StepFactorKey } from './stepKits';
@@ -161,6 +162,9 @@ export function normalizeSize(
  * variables. `'none'` is exactly `'0'`; an unknown step falls back to `md`.
  * `alpha` ignores the global scale and is clamped to 1.
  */
+export function resolveSize(domain: 'alpha', step: Size5 | SizeNone | SizeHairline, factor?: number): Css<'number'>;
+export function resolveSize(domain: Exclude<ScaleDomain, 'alpha'>, step: Size5 | SizeNone | SizeHairline, factor?: number): Css<'length'>;
+export function resolveSize(domain: ScaleDomain, step: Size5 | SizeNone | SizeHairline, factor?: number): Css<'length'> | Css<'number'>;
 export function resolveSize(domain: ScaleDomain, step: Size5 | SizeNone | SizeHairline, factor = 1): string {
   if (step === 'none') return '0';
   if (step === 'hairline') return 'thin';
@@ -205,7 +209,7 @@ export function fieldStep(
  * per token (a multiple of `--ai-unit-space`). `'none'` is a bare `0` per token,
  * so the token count never changes.
  */
-export function spaceTokens(step: Size5 | SizeNone, factors: readonly number[]): string {
+export function spaceTokens(step: Size5 | SizeNone, factors: readonly number[]): Css<'length'> {
   return sizeTokens('space', step, factors);
 }
 
@@ -213,10 +217,10 @@ export function spaceTokens(step: Size5 | SizeNone, factors: readonly number[]):
  * Like `spaceTokens`, for any length domain (`control`, `thickness`, ...): one
  * factor per whitespace-separated token; `'none'` is a bare `0` per token.
  */
-export function sizeTokens(domain: ScaleDomain, step: Size5 | SizeNone | SizeHairline, factors: readonly number[]): string {
-  if (step === 'none') return factors.map(() => '0').join(' ');
-  if (step === 'hairline') return factors.map(() => 'thin').join(' ');
-  return factors.map((f) => resolveSize(domain, step, f)).join(' ');
+export function sizeTokens(domain: Exclude<ScaleDomain, 'alpha'>, step: Size5 | SizeNone | SizeHairline, factors: readonly number[]): Css<'length'> {
+  if (step === 'none') return css.length(factors.map(() => '0').join(' '));
+  if (step === 'hairline') return css.length(factors.map(() => 'thin').join(' '));
+  return css.length(factors.map((f) => resolveSize(domain, step, f)).join(' '));
 }
 
 /**
@@ -227,13 +231,15 @@ export function sizeTokens(domain: ScaleDomain, step: Size5 | SizeNone | SizeHai
 export function shadowValue(
   step: Size5 | SizeNone,
   layers: ReadonlyArray<readonly [y: number, blur: number, spread: number, alpha: number]>,
-): string {
-  if (step === 'none') return 'none';
-  return layers
-    .map(([y, blur, spread, alpha]) =>
-      `0 ${resolveSize('blur', step, y)} ${resolveSize('blur', step, blur)} ${resolveSize('blur', step, spread)} rgba(0, 0, 0, ${resolveSize('alpha', step, alpha)})`,
-    )
-    .join(', ');
+): Css<'shadow'> {
+  if (step === 'none') return css.shadow('none');
+  return css.shadow(
+    layers
+      .map(([y, blur, spread, alpha]) =>
+        `0 ${resolveSize('blur', step, y)} ${resolveSize('blur', step, blur)} ${resolveSize('blur', step, spread)} rgba(0, 0, 0, ${resolveSize('alpha', step, alpha)})`,
+      )
+      .join(', '),
+  );
 }
 
 /**
@@ -241,11 +247,11 @@ export function shadowValue(
  * the step-scaled part, e.g. a brightness `1 + ...` or a recede amount. `'none'`
  * is a bare `0`.
  */
-export function unitlessValue(step: Size5 | SizeNone, factor: number, offset = 0): string {
-  if (step === 'none') return '0';
+export function unitlessValue(step: Size5 | SizeNone, factor: number, offset = 0): Css<'number'> {
+  if (step === 'none') return css.number('0');
   const s = (SIZE5_STEPS as readonly string[]).includes(step) ? step : 'md';
   const part = `var(--ai-unit-alpha) * var(--ai-scale-${s}) * ${factor}`;
-  return offset === 0 ? `calc(${part})` : `calc(${offset} + ${part})`;
+  return css.number(offset === 0 ? `calc(${part})` : `calc(${offset} + ${part})`);
 }
 
 /** The CSS custom properties for a given scale (default scale when missing or invalid). */

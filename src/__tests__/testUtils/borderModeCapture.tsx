@@ -44,10 +44,21 @@ const PLAIN: Array<[string, () => ReactElement]> = [
     [`Block ${background} subtheme soft`, () => <Block background={background} subtheme="error">x</Block>],
     [`Block ${background} subtheme edge`, () => <Block background={background} subtheme="info" border edge>x</Block>],
   ]),
+  // The old `flush | bordered | subtle-bg` header and its width: the same twelve combinations, now `paint` x `edge`
+  // (flush = none/no line, bordered = none/solid, subtle-bg = tone/solid; a zero width is the no-line edge).
   ...(['flush', 'bordered', 'subtle-bg'] as const).flatMap((headerStyle) =>
     (['none', 'hairline', 'md'] as const).map((headerBorderWidth): [string, () => ReactElement] => [
       `Card header ${headerStyle} ${headerBorderWidth}`,
-      () => <Card overrides={{ header: headerStyle === 'flush' ? { style: 'flush' } : { style: headerStyle, width: headerBorderWidth } }}><Card.Header>H</Card.Header><Card.Content>B</Card.Content><Card.Footer>F</Card.Footer></Card>,
+      () => (
+        <Card
+          overrides={{
+            headerPaint: { paint: headerStyle === 'subtle-bg' ? 'tone' : 'none' },
+            headerEdge: headerStyle === 'flush' || headerBorderWidth === 'none' ? { line: 'none' } : { line: 'solid', width: headerBorderWidth },
+          }}
+        >
+          <Card.Header>H</Card.Header><Card.Content>B</Card.Content><Card.Footer>F</Card.Footer>
+        </Card>
+      ),
     ])
   ),
   ['Card subtheme', () => <Card overrides={{ subtheme: 'success' }}><Card.Header>H</Card.Header><Card.Content>B</Card.Content></Card>],

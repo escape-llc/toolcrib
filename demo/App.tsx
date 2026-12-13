@@ -3024,7 +3024,7 @@ export const App: React.FC = () => {
       parts: ['overrides', 'ThemeSlice', 'useSliceOverrides', 'StyleDomainProvider', 'subtheme', 'colorVariant', 'controlSize', 'radius', 'padding', 'shadow', 'typography'],
       demo: (
         <Grid columns={2} gap="lg">
-          <Card overrides={{ spacing: { padding: 'sm' }, header: { style: 'subtle-bg', width: 'hairline' } }}>
+          <Card overrides={{ spacing: { step: 'sm' }, headerPaint: { paint: 'tone' } }}>
             <Card.Header>Per-Instance Override (`overrides`)</Card.Header>
             <Card.Content>
               <Text>
@@ -3468,19 +3468,19 @@ export const App: React.FC = () => {
                       <Card.Header>🗺️ How the crib is laid out</Card.Header>
                       <Card.Content>
                         <Grid columns={3} gap="sm">
-                          <CardSimple title="🔧 Shadow board" overrides={{ spacing: { padding: 'sm' } }}>
+                          <CardSimple title="🔧 Shadow board" overrides={{ spacing: { step: 'sm' } }}>
                             <VStack gap="sm">
                               <Text size="sm">Every tool in its outline, grouped by drawer: layout, containers, overlays, data display, form controls. Open one for its full bin.</Text>
                               <Link href={routeHref({ page: 'catalog' })}>Go to the shadow board</Link>
                             </VStack>
                           </CardSimple>
-                          <CardSimple title="🔌 Fixtures" overrides={{ spacing: { padding: 'sm' } }}>
+                          <CardSimple title="🔌 Fixtures" overrides={{ spacing: { step: 'sm' } }}>
                             <VStack gap="sm">
                               <Text size="sm">What every tool plugs into: the theme engine, the event bus, the form engine, toasts, motion. An app built from the tools inherits all of it.</Text>
                               <Link href={routeHref({ page: 'catalog', system: 'theme' })}>Start with the theme engine</Link>
                             </VStack>
                           </CardSimple>
-                          <CardSimple title="📦 Kits" overrides={{ spacing: { padding: 'sm' } }}>
+                          <CardSimple title="📦 Kits" overrides={{ spacing: { step: 'sm' } }}>
                             <VStack gap="sm">
                               <Text size="sm">Tools pre-assembled for a common job: a live analytics dashboard, and wireframes of the page layouts you'll build most.</Text>
                               <Link href={routeHref({ page: 'kits' })}>Open the kits</Link>
@@ -3516,7 +3516,7 @@ export const App: React.FC = () => {
                             Two real, deployed products built entirely from the crib: fully client-side PWAs, no backend, no code shared with this demo.
                           </Text>
                           <Grid columns={2} gap="sm">
-                            <CardSimple title="📰 feed-farmer-pwa" overrides={{ spacing: { padding: 'sm' } }}>
+                            <CardSimple title="📰 feed-farmer-pwa" overrides={{ spacing: { step: 'sm' } }}>
                               <VStack gap="md">
                                 <Text size="sm">
                                   An RSS/Atom feed reader: Zod-driven forms, the event bus, <code>Tree</code>, <code>CommandPalette</code>, <code>Combobox</code>, the live Theme Editor, <code>UIGroup</code>, <code>Skeleton</code>, and the responsive breakpoint framework.
@@ -3524,7 +3524,7 @@ export const App: React.FC = () => {
                                 <Link href="https://escape-llc.github.io/feed-farmer-pwa/" target="_blank">Live demo ↗</Link>
                               </VStack>
                             </CardSimple>
-                            <CardSimple title="🏢 founders-desk" overrides={{ spacing: { padding: 'sm' } }}>
+                            <CardSimple title="🏢 founders-desk" overrides={{ spacing: { step: 'sm' } }}>
                               <VStack gap="md">
                                 <Text size="sm">
                                   A personal command center: <code>Tree</code> + <code>TabStrip</code> + <code>Splitter</code> for a notebook, <code>DataTable</code> + a bar chart + <code>DatePicker</code> for a ledger, and <code>CommandPalette</code> quick-open across both.
@@ -3578,7 +3578,7 @@ export const App: React.FC = () => {
                                   body: <>Vendored into your repo, not locked in a package. Per-instance <code>overrides</code> and style domains give fine control without a raw <code>style</code>/<code>className</code> escape hatch.</>,
                                 },
                               ].map(item => (
-                                <CardSimple key={item.title} title={<>{item.icon} {item.title}</>} overrides={{ spacing: { padding: 'sm' } }}>
+                                <CardSimple key={item.title} title={<>{item.icon} {item.title}</>} overrides={{ spacing: { step: 'sm' } }}>
                                   <Text size="sm">{item.body}</Text>
                                 </CardSimple>
                               ))}

@@ -36,8 +36,9 @@ import { type DatePickerSliceState, type DatePickerCellSize } from '../DatePicke
 import { type AccordionSliceState, type AccordionHeaderPadding, type AccordionItemGap, type AccordionBorderWidth, type AccordionPanelAnimation } from '../Accordion/AccordionSlice';
 import { type ChartSliceState, type ChartGridStyle, type ChartTooltipShadow, type ChartHoverEmphasis } from '../Chart/ChartSlice';
 import { type CarouselSliceState, type CarouselArrowSize, type CarouselDotSize, type CarouselDotSubtheme } from '../Carousel/CarouselSlice';
-import { type TableSliceState, type TableDensity, type TableBorderStyle, type TableBorderWidth } from '../DataTable/DataTableSlice';
-import { type CardSliceState, type CardPadding, type CardHeaderStyle, type CardHeaderBorderWidth } from '../Card/CardSlice';
+import { type TableSliceState, type TableDensity } from '../DataTable/DataTableSlice';
+import { type CardSliceState, type CardPadding, type CardHeaderPaint } from '../Card/CardSlice';
+import { type Edge } from '../../theme/groups/edgeGroup';
 import { type CommandPaletteSliceState, type CommandPaletteItemDensity } from '../CommandPalette/CommandPaletteSlice';
 import { type BreadcrumbSliceState, type BreadcrumbGap } from '../Breadcrumb/BreadcrumbSlice';
 import { type DropdownMenuSliceState, type DropdownMenuShadowDepth, type DropdownMenuItemDensity } from '../DropdownMenu/DropdownMenuSlice';
@@ -96,6 +97,33 @@ const SIZE3_NONE_OPTIONS = [NONE_OPTION, ...SIZE3_OPTIONS];
 /** A border width that opted into the hairline: the implementation-defined width, not a step. */
 const HAIRLINE_OPTION = { label: 'hairline (thin)', value: 'hairline' };
 const BORDER_WIDTH_OPTIONS = [HAIRLINE_OPTION, ...SIZE5_NONE_OPTIONS];
+/** The width of a solid edge: a zero width is the `none` line, never a width. */
+const EDGE_WIDTH_OPTIONS = [HAIRLINE_OPTION, ...SIZE5_OPTIONS];
+
+/** The one control for a shared `Edge` group (#1307): a line switch, and the width only while the line is solid. */
+function EdgeControl({ label, edge, onChange }: { label: string; edge: Edge; onChange: (next: Edge) => void }) {
+  return (
+    <>
+      <FieldRow
+        label={label}
+        value={edge.line}
+        onChange={val => onChange(val === 'none' ? { line: 'none' } : { line: 'solid', width: edge.line === 'solid' ? edge.width : 'hairline' })}
+        options={[
+          { label: 'None', value: 'none' },
+          { label: 'Solid', value: 'solid' },
+        ]}
+      />
+      {edge.line === 'solid' && (
+        <FieldRow
+          label={`${label} Width`}
+          value={edge.width}
+          onChange={val => onChange({ line: 'solid', width: val as Extract<Edge, { line: 'solid' }>['width'] })}
+          options={EDGE_WIDTH_OPTIONS}
+        />
+      )}
+    </>
+  );
+}
 
 /** The VuMeter slice's control: a labelled slider, the label tied to the slider by id like FieldRow does for its select. */
 function VuMeterThicknessControl({ state, onChange }: { state: VuMeterSliceState; onChange: (next: VuMeterSliceState) => void }) {
@@ -277,63 +305,29 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             onChange={val => onChange({ ...state, density: { step: val as TableDensity } })}
             options={SIZE5_OPTIONS}
           />
-          <FieldRow
-            label="Grid Border Lines"
-            value={state.lines.style}
-            onChange={val => {
-              const style = val as TableBorderStyle;
-              // A borderless table carries no width; leaving it starts from the hairline.
-              const width = state.lines.style === 'none' ? 'hairline' : state.lines.width;
-              onChange({ ...state, lines: style === 'none' ? { style } : { style, width } });
-            }}
-            options={[
-              { label: 'Horizontal Rows Only', value: 'horizontal' },
-              { label: 'Full Grid Borders', value: 'grid' },
-              { label: 'No Borders (Borderless)', value: 'none' },
-            ]}
-          />
-          {state.lines.style !== 'none' && (
-            <FieldRow
-              label="Table Border Width"
-              value={state.lines.width}
-              onChange={val => onChange({ ...state, lines: { style: (state.lines as { style: 'horizontal' | 'grid' }).style, width: val as TableBorderWidth } })}
-              options={BORDER_WIDTH_OPTIONS}
-            />
-          )}
+          <EdgeControl label="Row Lines" edge={state.rowLines} onChange={rowLines => onChange({ ...state, rowLines })} />
+          <EdgeControl label="Column Lines" edge={state.columnLines} onChange={columnLines => onChange({ ...state, columnLines })} />
         </div>
   ),
   card: (state: CardSliceState, onChange: (next: CardSliceState) => void) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <FieldRow
             label="Card Padding"
-            value={state.spacing.padding}
-            onChange={val => onChange({ ...state, spacing: { padding: val as CardPadding } })}
+            value={state.spacing.step}
+            onChange={val => onChange({ ...state, spacing: { step: val as CardPadding } })}
             options={SIZE5_NONE_OPTIONS}
           />
           <FieldRow
-            label="Card Header Style"
-            tooltip="Controls the header's background and bottom border across all Card components"
-            value={state.header.style}
-            onChange={val => {
-              const style = val as CardHeaderStyle;
-              // A flush header carries no width; leaving flush starts from the default width (the sum's other arms need one).
-              const width = state.header.style === 'flush' ? 'hairline' : state.header.width;
-              onChange({ ...state, header: style === 'flush' ? { style } : { style, width } });
-            }}
+            label="Card Header Fill"
+            tooltip="The header's background across all Card components, independent of its bottom line"
+            value={state.headerPaint.paint}
+            onChange={val => onChange({ ...state, headerPaint: { paint: val as CardHeaderPaint } })}
             options={[
-              { label: 'Flush (No Border)', value: 'flush' },
-              { label: 'Bordered (Bottom Border)', value: 'bordered' },
-              { label: 'Subtle Background (Tinted Header)', value: 'subtle-bg' },
+              { label: 'None (Card Surface)', value: 'none' },
+              { label: 'Subtle Tint', value: 'tone' },
             ]}
           />
-          {state.header.style !== 'flush' && (
-            <FieldRow
-              label="Card Header Border Width"
-              value={state.header.width}
-              onChange={val => onChange({ ...state, header: { style: (state.header as { style: 'bordered' | 'subtle-bg' }).style, width: val as CardHeaderBorderWidth } })}
-              options={BORDER_WIDTH_OPTIONS}
-            />
-          )}
+          <EdgeControl label="Card Header Line" edge={state.headerEdge} onChange={headerEdge => onChange({ ...state, headerEdge })} />
         </div>
   ),
   commandpalette: (state: CommandPaletteSliceState, onChange: (next: CommandPaletteSliceState) => void) => (
@@ -518,33 +512,36 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
   ),
   drawer: (state: DrawerSliceState, onChange: (next: DrawerSliceState) => void) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <FieldRow
-            label="Drawer Panel Extent"
-            tooltip="How much of the screen a Drawer panel takes on its own axis; shrinks as the screen grows"
-            value={state.extent}
-            onChange={val => onChange({ ...state, extent: val as Size5 })}
-            options={SIZE5_OPTIONS}
-          />
+          {!state.size.fill && (
+            <FieldRow
+              label="Drawer Panel Extent"
+              tooltip="How much of the screen a Drawer panel takes on its own axis; shrinks as the screen grows"
+              value={state.size.extent}
+              onChange={val => onChange({ ...state, size: { fill: false, extent: val as Size5 } })}
+              options={SIZE5_OPTIONS}
+            />
+          )}
           <Checkbox
             label="Fill the screen"
-            checked={state.fill === true}
-            onChange={fill => onChange({ ...state, fill })}
+            checked={state.size.fill}
+            onChange={fill => onChange({ ...state, size: fill ? { fill: true } : { fill: false, extent: 'md' } })}
           />
           <FieldRow
             label="Drawer Header Margin"
-            value={state.headerMargin}
-            onChange={val => onChange({ ...state, headerMargin: val as DrawerHeaderMargin })}
-            options={SIZE5_NONE_OPTIONS}
+            value={state.header.margin}
+            onChange={val => onChange({ ...state, header: state.header.detached ? { detached: true, margin: val as Size5 } : { detached: false, margin: val as DrawerHeaderMargin } })}
+            options={state.header.detached ? SIZE5_OPTIONS : SIZE5_NONE_OPTIONS}
           />
           <Switch
             label="Floating card header"
-            checked={state.detached === true}
-            onChange={detached => onChange({ ...state, detached })}
+            checked={state.header.detached}
+            // A floating header is never flush: an unset margin becomes `md`.
+            onChange={detached => onChange({ ...state, header: detached ? { detached: true, margin: state.header.margin === 'none' ? 'md' : state.header.margin } : { detached: false, margin: state.header.margin } })}
           />
           <FieldRow
             label="Backdrop Glassmorphism Blur"
-            value={state.backdropBlur}
-            onChange={val => onChange({ ...state, backdropBlur: val as DrawerBackdrop })}
+            value={state.backdrop.step}
+            onChange={val => onChange({ ...state, backdrop: { step: val as DrawerBackdrop } })}
             options={SIZE3_NONE_OPTIONS}
           />
         </div>
@@ -682,20 +679,20 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <FieldRow
             label="Modal Backdrop Blur"
-            value={state.backdropBlur}
-            onChange={val => onChange({ ...state, backdropBlur: val as ModalBackdropBlur })}
+            value={state.backdrop.step}
+            onChange={val => onChange({ ...state, backdrop: { step: val as ModalBackdropBlur } })}
             options={SIZE3_NONE_OPTIONS}
           />
           <FieldRow
             label="Modal Overlay Darkness"
-            value={state.overlayDarkness}
-            onChange={val => onChange({ ...state, overlayDarkness: val as ModalOverlayDarkness })}
+            value={state.overlay.step}
+            onChange={val => onChange({ ...state, overlay: { step: val as ModalOverlayDarkness } })}
             options={SIZE3_OPTIONS}
           />
           <FieldRow
             label="Recede Behind a Nested Dialog"
-            value={state.nestedRecede}
-            onChange={val => onChange({ ...state, nestedRecede: val as ModalNestedRecede })}
+            value={state.recede.step}
+            onChange={val => onChange({ ...state, recede: { step: val as ModalNestedRecede } })}
             options={SIZE3_NONE_OPTIONS}
           />
         </div>

@@ -19,10 +19,11 @@
  * The per-field factor is unknown to the tests, so every law is factor-free.
  */
 import { SIZE3_STEPS, scaleVariables, type ScaleDomain } from '../../theme/scale';
-import { sliceOf, REM_LITERAL, tokenize } from './spacingFields';
+import { sliceOf, REM_LITERAL, tokenize, varsFor, patchWith, undefinedPatch, defaultOf, fieldPath, stateWith } from './spacingFields';
 import { evalCss, evalValue, topLevelExprs } from './cssCalc';
 
-export { sliceOf, REM_LITERAL, tokenize, topLevelExprs };
+// The grouped-slice helpers are shared with the spacing fixture (#1307): a field is `group.key` in a grouped slice.
+export { sliceOf, REM_LITERAL, tokenize, topLevelExprs, varsFor, patchWith, undefinedPatch, defaultOf, fieldPath, stateWith };
 
 /**
  * How one output variable is built:
@@ -55,6 +56,8 @@ export interface IntensityField {
   typeName: string;
   slice: string;
   key: string;
+  /** Set for a grouped slice (#1307): the group whose value holds `key`. */
+  group?: string;
   /** Field opts into `none`. */
   none: boolean;
   /** Mapped step of the field's current default: always `md` (ruling 1). */
@@ -76,8 +79,8 @@ const MENU_SHADOW = shadow([0.625, 1.5625, -0.3125], [0.15]);
 const MENU_OTHER = ['elevated: 0 1.25rem 2.5rem -0.5rem rgba(0,0,0,0.28)'];
 
 const S = (
-  name: string, slice: string, key: string, none: boolean, old: Record<string, IntensityVar>, oldOther: string[], flag?: string,
-): IntensityField => ({ name, typeName: name, slice, key, none, def: 'md', old, oldOther, flag });
+  name: string, slice: string, key: string, none: boolean, old: Record<string, IntensityVar>, oldOther: string[], flag?: string, group?: string,
+): IntensityField => ({ name, typeName: name, slice, key, none, def: 'md', old, oldOther, flag, ...(group ? { group } : {}) });
 
 export const FIELDS: IntensityField[] = [
   // shadow depth, Size3 + none (old subtle | elevated; the old default subtle becomes md)
@@ -90,17 +93,17 @@ export const FIELDS: IntensityField[] = [
   S('ToastShadowDepth', 'toast', 'shadowDepth', true, { '--ai-toast-shadow': shadow([0.625, 0.9375, -0.1875, 0.25, 0.375, -0.125], [0.12, 0.06]) },
     ['elevated: 0 1.25rem 1.875rem -0.375rem rgba(0,0,0,0.22), 0 0.5rem 0.75rem -0.25rem rgba(0,0,0,0.12)']),
   // backdrop blur, Size3 + none (old none | subtle | heavy; the old default subtle becomes md)
-  S('ModalBackdropBlur', 'modal', 'backdropBlur', true, { '--ai-modal-backdrop-blur': length(0.1875) }, ['heavy: 0.5rem']),
+  S('ModalBackdropBlur', 'modal', 'step', true, { '--ai-modal-backdrop-blur': length(0.1875) }, ['heavy: 0.5rem'], undefined, 'backdrop'),
   S('AlertDialogBackdropBlur', 'alertdialog', 'backdropBlur', true, { '--ai-alertdialog-backdrop-blur': length(0.1875) }, ['heavy: 0.5rem']),
-  S('DrawerBackdrop', 'drawer', 'backdropBlur', true, { '--ai-drawer-backdrop-blur': length(0.125) }, ['heavy: 0.5rem']),
-  S('ModalNestedRecede', 'modal', 'nestedRecede', true, { '--ai-modal-nested-scale-step': unitless(0.04, 0) }, ['strong: 0.08']),
+  S('DrawerBackdrop', 'drawer', 'step', true, { '--ai-drawer-backdrop-blur': length(0.125) }, ['heavy: 0.5rem'], undefined, 'backdrop'),
+  S('ModalNestedRecede', 'modal', 'step', true, { '--ai-modal-nested-scale-step': unitless(0.04, 0) }, ['strong: 0.08'], undefined, 'recede'),
   S('ScrollAreaEdgeFade', 'scrollArea', 'edgeFade', true, { '--ai-scrollarea-fade-size': length(1.5) }, ['strong: 3rem', 'none: 0px']),
   // emphasis, Size3 (old subtle | bold)
   S('ChartHoverEmphasis', 'chart', 'hoverEmphasis', false,
     { '--ai-chart-hover-ring-width': length(0.125), '--ai-chart-hover-brightness': unitless(1.1, 1) },
     ['bold: ring 0.1875rem, brightness 1.2']),
   // overlay darkness, Size3 (alpha unit; old light | normal | dark; the old default normal becomes md)
-  S('ModalOverlayDarkness', 'modal', 'overlayDarkness', false, { '--ai-modal-overlay-bg': alpha(0.5) }, ['light: 0.3', 'dark: 0.7']),
+  S('ModalOverlayDarkness', 'modal', 'step', false, { '--ai-modal-overlay-bg': alpha(0.5) }, ['light: 0.3', 'dark: 0.7'], undefined, 'overlay'),
   S('AlertDialogOverlayDarkness', 'alertdialog', 'overlayDarkness', false, { '--ai-alertdialog-overlay-bg': alpha(0.5) }, ['light: 0.3', 'dark: 0.7']),
 ];
 
@@ -118,12 +121,6 @@ export function unknownValues(f: IntensityField): unknown[] {
   ];
   if (!f.none) out.push('none');
   return out;
-}
-
-/** The slice's CSS variables with exactly one field replaced. */
-export function varsFor(f: IntensityField, value: unknown): Record<string, string> {
-  const s = sliceOf(f.slice);
-  return s.getCSSVariables({ ...s.defaultState, [f.key]: value }) as Record<string, string>;
 }
 
 export interface Parsed {
