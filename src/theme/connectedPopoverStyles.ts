@@ -301,12 +301,49 @@ function mergeSquareCorners(a?: SquareCornerOption, b?: SquareCornerOption): Squ
   return corners.length > 0 ? corners : 'none';
 }
 
+// Whether a `borderRadius` shorthand states more than one value. Spaces inside
+// `calc()`/`var()` don't count, so function arguments are stripped first.
+function isMultiValueRadius(radius: unknown): boolean {
+  if (typeof radius !== 'string') return false;
+  let rest = radius.trim();
+  let previous: string;
+  do {
+    previous = rest;
+    rest = rest.replace(/\([^()]*\)/g, '');
+  } while (rest !== previous);
+  return /[\s/]/.test(rest);
+}
+
+const CORNER_PROPERTIES = ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius'] as const;
+
+// The style of an element a popup attaches to: its connecting corners are 0
+// while open, and a closed popup changes no corner (#1303). A single-value
+// `borderRadius` shorthand is written out as four longhands in both states, so
+// that opening and closing never leaves React removing a longhand from over a
+// shorthand, which would lose that corner. A multi-value shorthand can't be
+// split per corner: it is kept, with the default radius on the closed
+// connecting corner.
+function styleWithConnectingCorners(own: Record<string, unknown>, squaring: CornerSquaringResult): Record<string, unknown> {
+  const style = { ...own };
+  const multiValue = isMultiValueRadius(own.borderRadius);
+  if (!multiValue && own.borderRadius !== undefined) {
+    delete style.borderRadius;
+    for (const key of CORNER_PROPERTIES) style[key] = own[key] ?? own.borderRadius;
+  }
+  for (const [key, value] of Object.entries(squaring.triggerCornerStyle)) {
+    if (value === 0) style[key] = 0;
+    else if (multiValue) style[key] = own[key] === 0 ? 0 : value;
+  }
+  return style;
+}
+
 /**
  * Applies a `CornerSquaringResult`'s trigger-side corner to an arbitrary
  * `trigger` element: a toolcrib-native component (anything not a bare
  * `"div"`/`"button"`/etc. string element type) gets `squareCorners` cloned
  * in as a typed prop it already understands; a plain DOM element gets a
- * direct `style` patch instead, since it has no such prop to consult. Same
+ * direct `style` patch instead, since it has no such prop to consult (only
+ * an open popup changes its corners; closed, it keeps its own). Same
  * dispatch `Popup` already used, extracted so `DropdownMenu` doesn't have
  * to duplicate it to get the same trigger-squaring `Popup` has.
  *
@@ -329,8 +366,7 @@ export function renderTriggerWithCornerSquaring(
     ? cloneElement(element, { squareCorners: mergeSquareCorners(squaring.triggerSquareCorners, uiGroupSquareCorners) })
     : cloneElement(element, {
         style: {
-          ...(element.props as any).style,
-          ...squaring.triggerCornerStyle,
+          ...styleWithConnectingCorners((element.props as any).style ?? {}, squaring),
           ...resolveSquareCorners(uiGroupSquareCorners),
           transition: 'border-radius 0.15s ease',
         },
@@ -374,17 +410,11 @@ export function renderTriggerWithCornerSquaring(
 export function renderAnchorWithCornerSquaring(anchor: ReactNode, squaring: CornerSquaringResult): ReactNode {
   if (!isValidElement(anchor)) return anchor;
   const element = anchor as ReactElement<any>;
-  const own: Record<string, unknown> = (element.props as any).style ?? {};
-  // A corner the anchor has already squared (a field's `<UIGroup>` or
-  // `squareCorners` shape) stays square while the popup is closed, instead of
-  // being rounded again.
-  const corners = Object.fromEntries(
-    Object.entries(squaring.triggerCornerStyle).map(([key, value]) => [key, own[key] === 0 ? 0 : value]),
-  );
+  // Closed, the anchor keeps its own corners, including one a field's
+  // `<UIGroup>` or `squareCorners` shape has already squared.
   return cloneElement(element, {
     style: {
-      ...own,
-      ...corners,
+      ...styleWithConnectingCorners((element.props as any).style ?? {}, squaring),
       transition: 'border-radius 0.15s ease',
     },
   });
