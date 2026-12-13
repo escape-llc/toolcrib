@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { getDrawerVariables, DrawerThemeSlice, defaultDrawerState } from '../components/Overlay/DrawerSlice';
 import { scaleVariables, resolveExtent } from '../theme/scale';
+import { setTo } from '../theme/patchAlgebra';
 import { evalCss } from './testUtils/cssCalc';
 
 describe('DrawerThemeSlice Engine', () => {
@@ -58,7 +59,7 @@ describe('DrawerThemeSlice Engine', () => {
   });
 
   it('a filled drawer carries no extent, and a detached header carries no `none` margin (the sums)', () => {
-    expect(DrawerThemeSlice.normalizePatch!({ size: { fill: true, extent: 'xl' } })).toEqual({ size: { fill: true } });
-    expect(DrawerThemeSlice.normalizePatch!({ header: { detached: true, margin: 'none' } })).toEqual({ header: { detached: true, margin: 'md' } });
+    expect(DrawerThemeSlice.normalizePatch!({ size: setTo({ fill: true, extent: 'xl' }) } as never)).toEqual({ size: setTo({ fill: true }) });
+    expect(DrawerThemeSlice.normalizePatch!({ header: setTo({ detached: true, margin: 'none' }) } as never)).toEqual({ header: setTo({ detached: true, margin: 'md' }) });
   });
 });

@@ -2226,8 +2226,8 @@
           "description": "Called once a resize completes (mouse/touch release, or an\narrow-key/Home/End press), whether controlled or uncontrolled -- never\non every intermediate drag tick, so this is safe to wire straight to a\n`localStorage` write without flooding it mid-drag."
         },
         "overrides": {
-          "type": "Partial<TableSliceState>",
-          "description": "Per-instance overrides for density, border style, and striping."
+          "type": "TableSlicePatch",
+          "description": "Per-instance overrides for density, row and column lines, and striping: a patch per group (`{ density: shift(+1) }` is one step roomier than the theme)."
         },
         "densitySelector": {
           "type": "boolean",
@@ -3421,7 +3421,7 @@
           "description": "`'center'` (default) vertically centers the dialog, the standard\nconfirm/form-dialog placement. `'top'` anchors it near the top of the\nviewport instead — a command palette or quick-switcher reads as a\nlighter, keyboard-driven overlay there (VS Code's Ctrl/Cmd+K palette is\nthe reference point) rather than a dialog the user is expected to read\ntop-to-bottom and dismiss. Same focus trap, backdrop, and Escape-to-\nclose either way — only the position changes."
         },
         "overrides": {
-          "type": "Partial<ModalSliceState> & { subtheme?: SubthemeName }",
+          "type": "ModalSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for backdrop blur and overlay darkness."
         }
       },

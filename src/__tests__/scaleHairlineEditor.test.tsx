@@ -15,6 +15,7 @@ import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { useState, type ReactNode } from 'react';
 import { SLICE_EDITOR_CONTROLS } from '../components/ThemeEditor/sliceEditorControls';
+import { landEditorChange } from './testUtils/landEditorChange';
 import { AccordionThemeSlice } from '../components/Accordion/AccordionSlice';
 import { CardThemeSlice } from '../components/Card/CardSlice';
 import { DataTableThemeSlice } from '../components/DataTable/DataTableSlice';
@@ -36,7 +37,7 @@ interface Call { prev: Rec; next: Rec }
 
 function Host({ id, defaults, log }: { id: string; defaults: Rec; log: Call[] }): ReactNode {
   const [s, setS] = useState<Rec>({ ...defaults });
-  return <>{SLICE_EDITOR_CONTROLS[id](s, (n: Rec) => { log.push({ prev: s, next: n }); setS(n); })}</>;
+  return <>{SLICE_EDITOR_CONTROLS[id](s, (change: Rec) => { const n = landEditorChange(id, s, change); log.push({ prev: s, next: n }); setS(n); })}</>;
 }
 
 const isRec = (x: unknown): x is Rec => typeof x === 'object' && x !== null && !Array.isArray(x);

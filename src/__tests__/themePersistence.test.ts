@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { ThemeProvider, useTheme } from '../theme/themeContext';
+import { setTo } from '../theme/patchAlgebra';
 import { captureThemeSnapshot, applyThemeSnapshot, isThemeSnapshotLike } from '../theme/themePersistence';
 
 function renderTheme() {
@@ -17,7 +18,7 @@ describe('isThemeSnapshotLike', () => {
       isThemeSnapshotLike({
         schemaVersion: 1,
         parameters: { baseColor: { h: 1, s: 2, v: 3 } },
-        sliceStates: { table: { density: { step: 'sm' } } },
+        sliceStates: { table: { density: setTo({ step: 'sm' }) } },
       })
     ).toBe(true);
   });
@@ -48,18 +49,19 @@ describe('captureThemeSnapshot / applyThemeSnapshot round trip', () => {
 
     act(() => {
       result.current.setBaseColor({ h: 42, s: 60, v: 70 });
-      result.current.setSliceState('table', { density: { step: 'sm' } });
+      result.current.setSliceState('table', { density: setTo({ step: 'sm' }) });
     });
 
     const snapshot = captureThemeSnapshot(result.current, 'My Theme');
     expect(snapshot.schemaVersion).toBe(1);
     expect(snapshot.name).toBe('My Theme');
     expect(snapshot.parameters?.baseColor).toEqual({ h: 42, s: 60, v: 70 });
-    expect(snapshot.sliceStates?.table?.density).toEqual({ step: 'sm' });
+    // A grouped slice persists as a patch: every group set to its live value.
+    expect(snapshot.sliceStates?.table?.density).toEqual(setTo({ step: 'sm' }));
 
     act(() => {
       result.current.setBaseColor({ h: 0, s: 0, v: 0 });
-      result.current.setSliceState('table', { density: { step: 'lg' } });
+      result.current.setSliceState('table', { density: setTo({ step: 'lg' }) });
     });
     expect(result.current.parameters.baseColor).toEqual({ h: 0, s: 0, v: 0 });
 
@@ -75,7 +77,7 @@ describe('captureThemeSnapshot / applyThemeSnapshot round trip', () => {
     const { result } = renderTheme();
 
     act(() => {
-      result.current.setSliceState('table', { density: { step: 'sm' } });
+      result.current.setSliceState('table', { density: setTo({ step: 'sm' }) });
     });
 
     act(() => {
@@ -99,7 +101,7 @@ describe('captureThemeSnapshot / applyThemeSnapshot round trip', () => {
     act(() => {
       applyThemeSnapshot(result.current, {
         schemaVersion: 1,
-        sliceStates: { table: { density: { step: 'sm' } } },
+        sliceStates: { table: { density: setTo({ step: 'sm' }) } },
       });
     });
 

@@ -69,6 +69,17 @@ const DEFAULT_SLICES = JSON.parse(JSON.stringify(defaults.result.current.sliceSt
 const SLICE_IDS = Object.keys(DEFAULT_SLICES);
 defaults.unmount();
 
+/**
+ * What a snapshot holds for each slice at the default state: a grouped slice persists as a patch (every group a
+ * constant, #1307), any other slice as its state. The mutation sweeps start from this.
+ */
+const SNAPSHOT_DEFAULTS = Object.fromEntries(
+  SLICE_IDS.map((id) => {
+    const slice = globalThemeSliceRegistry.get(id);
+    return [id, slice?.statePatch ? JSON.parse(JSON.stringify(slice.statePatch(slice.defaultState))) : DEFAULT_SLICES[id]];
+  }),
+) as Record<string, Record<string, unknown>>;
+
 const harmony: HarmonyMode[] = ['monochromatic', 'analogous', 'split-complementary', 'triadic', 'tetradic'];
 const padding: PaddingMode[] = ['none', 'xs', 'sm', 'md', 'lg', 'xl'];
 const margin: MarginMode[] = ['none', 'xs', 'sm', 'md', 'lg', 'xl'];
@@ -193,10 +204,10 @@ function sliceMutations(): Bad[] {
   const out: Bad[] = [];
   for (const id of SLICE_IDS) {
     const ms: Mutation[] = [];
-    walk(DEFAULT_SLICES[id], [], ms);
+    walk(SNAPSHOT_DEFAULTS[id], [], ms);
     for (const m of ms) {
       if (m.path.length === 0) continue;
-      const mutated = setAt(DEFAULT_SLICES[id], m);
+      const mutated = setAt(SNAPSHOT_DEFAULTS[id], m);
       const top = m.path[0] as string;
       out.push({
         label: `sliceStates.${id}.${m.label}`,
@@ -310,7 +321,11 @@ const paramGens = {
 // A grouped slice's leaves are closed enums, so a random string is not a valid leaf (#1307): its groups use testUtils/groupedSliceArbs.
 const GROUPED_IDS = SLICE_IDS.filter((id) => globalThemeSliceRegistry.get(id)?.patchSchema);
 /** A valid arbitrary for one top-level field of a slice: a group's own arbitrary for a grouped slice, else derived from the default. */
-const fieldArb = (id: string, k: string): fc.Arbitrary<unknown> => GROUP_ARBS[id]?.[k] ?? likeDefault(DEFAULT_SLICES[id][k]);
+const fieldArb = (id: string, k: string): fc.Arbitrary<unknown> =>
+  GROUP_ARBS[id]?.[k]?.map((value) => ({ kind: 'const', value })) ?? likeDefault(DEFAULT_SLICES[id][k]);
+/** What a snapshot entry for slice `id` leaves in the state: a grouped slice's constants are the values themselves. */
+const asState = (id: string, patch: Record<string, unknown>): Record<string, unknown> =>
+  GROUP_ARBS[id] ? Object.fromEntries(Object.entries(patch).map(([k, p]) => [k, (p as { value: unknown }).value])) : patch;
 function likeDefault(d: unknown): fc.Arbitrary<unknown> {
   if (typeof d === 'boolean') return fc.boolean();
   if (typeof d === 'number') return dbl(-1e6, 1e6);
@@ -436,7 +451,7 @@ describe('T30/T31/T32 zod-validated snapshots (seed 20261204)', { timeout: 60_00
     for (const id of GROUPED_IDS) {
       expect(Object.keys(GROUP_ARBS[id]).sort(), id).toEqual(Object.keys(DEFAULT_SLICES[id]).sort());
       fc.assert(
-        fc.property(fc.record(GROUP_ARBS[id], { requiredKeys: [] }), (patch) => {
+        fc.property(fc.record(Object.fromEntries(Object.keys(GROUP_ARBS[id]).map((k) => [k, fieldArb(id, k)])), { requiredKeys: [] }), (patch) => {
           expect(isThemeSnapshotLike({ schemaVersion: 1, sliceStates: { [id]: patch } }), JSON.stringify(patch)).toBe(true);
         }),
         { numRuns: 100 },
@@ -487,7 +502,7 @@ describe('T30/T31/T32 zod-validated snapshots (seed 20261204)', { timeout: 60_00
 
   it('(c) a snapshot with several valid slices and one bad leaf later in iteration order changes nothing', () => {
     const id = SLICE_IDS[SLICE_IDS.length - 1];
-    const good = Object.fromEntries(SLICE_IDS.slice(0, -1).map((s) => [s, JSON.parse(JSON.stringify(DEFAULT_SLICES[s]))]));
+    const good = Object.fromEntries(SLICE_IDS.slice(0, -1).map((s) => [s, JSON.parse(JSON.stringify(SNAPSHOT_DEFAULTS[s]))]));
     const topKey = Object.keys(DEFAULT_SLICES[id]).find((k) => typeof DEFAULT_SLICES[id][k] === 'number');
     const bad = topKey ? { [topKey]: NaN } : { __none__: 1 };
     const t = mount();
@@ -561,7 +576,7 @@ describe('T30/T31/T32 zod-validated snapshots (seed 20261204)', { timeout: 60_00
         const expected = JSON.parse(JSON.stringify(before));
         Object.assign(expected.parameters, pp);
         for (const [id, patch] of Object.entries(ps as Record<string, Record<string, unknown>>)) {
-          Object.assign(expected.sliceStates[id], patch);
+          Object.assign(expected.sliceStates[id], asState(id, patch));
         }
         const snap = { schemaVersion: 1, parameters: pp, sliceStates: ps } as unknown as ThemeSnapshot;
         expect(isThemeSnapshotLike(snap)).toBe(true);

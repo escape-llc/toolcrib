@@ -2,7 +2,7 @@
  * Spike #1307: the algebra of grouped slices, over the real Card and DataTable slices, fixed seed.
  *  - State is a product of sums; variables are a partition (type-level `AllDisjoint`, runtime registry test).
  *  - Overrides are a monoid acting on state (identity, associativity, action).
- *  - Emission is a homomorphism: emit(apply(s, p)) = emit(s) (+) sparse(p), with no default or theme state in sparse.
+ *  - Emission is a homomorphism: emit(apply(s, p)) = emit(s) (+) sparse(s, p), a shift resolved against the state s.
  *  - Normalization is an idempotent retraction.
  */
 import { describe, it, expect } from 'vitest';
@@ -19,6 +19,8 @@ import { tableGrouped, type TableSliceGroups } from '../components/DataTable/Dat
 import { modalGrouped, type ModalSliceGroups } from '../components/Overlay/ModalSlice';
 import { drawerGrouped, type DrawerSliceGroups } from '../components/Overlay/DrawerSlice';
 import { GROUP_ARBS } from './testUtils/groupedSliceArbs';
+import { slicePatchArb } from './testUtils/patchArbs';
+import { setTo } from '../theme/patchAlgebra';
 
 const cfg = { seed: 20261214, numRuns: 200 } as const;
 
@@ -66,7 +68,8 @@ const CASES = [
 
 describe.each(CASES)('grouped slice laws: $name', ({ slice, arb }) => {
   const stateArb = fc.record(arb as Record<string, fc.Arbitrary<unknown>>) as fc.Arbitrary<never>;
-  const patchArb = fc.record(arb as Record<string, fc.Arbitrary<unknown>>, { requiredKeys: [] }) as fc.Arbitrary<never>;
+  // Canonical patches: identity, constants and (chain groups) clamped shifts, as `compose` returns them.
+  const patchArb = slicePatchArb(slice, arb as Record<string, fc.Arbitrary<unknown>>) as fc.Arbitrary<never>;
 
   it('patch monoid: identity, associativity', () => {
     fc.assert(fc.property(patchArb, patchArb, patchArb, (p, q, r) => {
@@ -83,16 +86,16 @@ describe.each(CASES)('grouped slice laws: $name', ({ slice, arb }) => {
     }), cfg);
   });
 
-  it('emission homomorphism: emit(apply(s, p)) = emit(s) (+) sparse(p)  [the coupled-override law]', () => {
+  it('emission homomorphism: emit(apply(s, p)) = emit(s) (+) sparse(s, p)  [the coupled-override law, shifts resolved against s]', () => {
     fc.assert(fc.property(stateArb, patchArb, ctxArb, (s, p, ctx) => {
-      expect(slice.emit(slice.apply(s, p), ctx)).toEqual({ ...slice.emit(s, ctx), ...slice.sparse(p, ctx) });
+      expect(slice.emit(slice.apply(s, p), ctx)).toEqual({ ...slice.emit(s, ctx), ...slice.sparse(s, p, ctx) });
     }), cfg);
   });
 
-  it('sparse needs no default: its keys are exactly the variables of the groups named', () => {
-    fc.assert(fc.property(patchArb, (p) => {
+  it('sparse writes only the variables of the groups the patch names', () => {
+    fc.assert(fc.property(stateArb, patchArb, (s, p) => {
       const owned = Object.keys(p as object).flatMap((g) => slice.groups[g].vars);
-      expect(Object.keys(slice.sparse(p)).sort()).toEqual([...owned].sort());
+      expect(Object.keys(slice.sparse(s, p)).sort()).toEqual([...owned].sort());
     }), cfg);
   });
 
@@ -121,7 +124,7 @@ describe('DataTable lines: row and column lines are independent; surface-mode st
   const solid = { line: 'solid', width: 'hairline' } as const;
   const none = { line: 'none' } as const;
   it('the three old looks are row x column: horizontal = solid x none, grid = solid x solid, none = none x none', () => {
-    const v = (rowLines: unknown, columnLines: unknown) => tableGrouped.sparse({ rowLines, columnLines } as never);
+    const v = (rowLines: unknown, columnLines: unknown) => tableGrouped.sparse(tableGrouped.defaultState, { rowLines: setTo(rowLines), columnLines: setTo(columnLines) } as never);
     expect(v(solid, none)['--ai-table-column-border']).toBe('none');
     expect(v(solid, none)['--ai-table-row-border']).toContain('solid');
     expect(v(solid, solid)['--ai-table-column-border']).toContain('solid');
@@ -129,7 +132,7 @@ describe('DataTable lines: row and column lines are independent; surface-mode st
   });
 
   it('the combination the old sum could not say (columns only) is valid and emits exactly that', () => {
-    const v = tableGrouped.sparse({ rowLines: none, columnLines: solid });
+    const v = tableGrouped.sparse(tableGrouped.defaultState, { rowLines: setTo(none), columnLines: setTo(solid) });
     expect(v['--ai-table-row-border']).toBe('none');
     expect(v['--ai-table-column-border']).toContain('solid');
   });
@@ -142,8 +145,8 @@ describe('DataTable lines: row and column lines are independent; surface-mode st
 
   it('in surface mode the stripe variable is only ever "transparent" (stripes off) or unset', () => {
     const ctx = { separation: 'surface' } as unknown as ThemeSliceContext;
-    expect(tableGrouped.theme.getCSSVariables(tableGrouped.apply(tableGrouped.defaultState, { stripes: { on: true } }), ctx)['--ai-table-stripe-bg']).toBeUndefined();
-    expect(tableGrouped.theme.getCSSVariables(tableGrouped.apply(tableGrouped.defaultState, { stripes: { on: false } }), ctx)['--ai-table-stripe-bg']).toBe('transparent');
+    expect(tableGrouped.theme.getCSSVariables(tableGrouped.apply(tableGrouped.defaultState, { stripes: setTo({ on: true }) }), ctx)['--ai-table-stripe-bg']).toBeUndefined();
+    expect(tableGrouped.theme.getCSSVariables(tableGrouped.apply(tableGrouped.defaultState, { stripes: setTo({ on: false }) }), ctx)['--ai-table-stripe-bg']).toBe('transparent');
   });
 });
 

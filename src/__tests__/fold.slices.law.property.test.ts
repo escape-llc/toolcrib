@@ -1,9 +1,11 @@
 /**
- * Spike #1307: a grouped slice's patch monoid IS `product(last per group)`, built here with `fold.ts` and run
- * through the generic harness. The commutation law `emit(apply(s, p)) = emit(s) (+) sparse(p)` is stated as a
- * second action: patches also act on the EMITTED variables (`v -> v (+) sparse(p)`); that action satisfies the
- * same harness laws, and `emit` is the equivariant map between the two actions.
- * Domains: the real Card and DataTable grouped slices.
+ * Spike #1307: a grouped slice's patch monoid, built with `fold.ts` and run through the generic harness. A patch
+ * is a product of endomorphism submonoids, one per group; `compose` is the monoid, `apply` the action on state.
+ * The commutation law `emit(apply(s, p)) = emit(s) (+) sparse(s, p)` is stated as a second action: patches also act
+ * on the EMITTED variables (`v -> v (+) sparse(s, p)`, resolved against the state it lands on); `emit` is the
+ * equivariant map between the two actions.
+ * `last` (right-biased replacement) is the special case `{ id } U { const v }`: checked against the real `last`.
+ * Domains: the real Card, DataTable, Modal and Drawer grouped slices.
  */
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
@@ -14,6 +16,8 @@ import { drawerGrouped, type DrawerSliceGroups } from '../components/Overlay/Dra
 import { globalThemeSliceRegistry } from '../theme/slice';
 import { ensureThemeSlicesRegistered } from '../theme/registerThemeSlices';
 import { GROUP_ARBS } from './testUtils/groupedSliceArbs';
+import { slicePatchArb } from './testUtils/patchArbs';
+import { setTo } from '../theme/patchAlgebra';
 import type { GroupDefs, GroupedSlice, SlicePatch, SliceState } from '../theme/groupedSlice';
 import { last, product, type Domain, type Monoid } from '../theme/fold';
 import { checkFoldLaws } from './testUtils/foldLaws';
@@ -35,54 +39,57 @@ function checkSlice<D extends GroupDefs>({ name, slice, arb }: Case<D>) {
   const keys = Object.keys(slice.groups) as (keyof D & string)[];
 
   const arbState = fc.record(Object.fromEntries(keys.map((k) => [k, arb[k]]))) as unknown as fc.Arbitrary<S>;
-  // Every key present, `undefined` meaning "this group is not overridden": the shape `product` produces.
-  const arbPatch = fc.record(Object.fromEntries(keys.map((k) => [k, maybe(arb[k])]))) as unknown as fc.Arbitrary<P>;
+  const arbPatch = slicePatchArb(slice, arb as Record<string, fc.Arbitrary<unknown>>);
 
-  // The patch monoid: a product of `Last` monoids, one per group.
-  const patchMonoid = product<Record<string, unknown>>(
-    Object.fromEntries(keys.map((k) => [k, last<unknown>()])),
-  ) as unknown as Monoid<P>;
+  // The patch monoid: group-wise composition, the empty patch as identity.
+  const patchMonoid: Monoid<P> = { empty: {} as P, concat: (a, b) => slice.compose(a, b) };
 
   /** Patches act on the theme's state. */
   const stateDomain: Domain<S, P> = { monoid: patchMonoid, root: slice.defaultState, act: (s, p) => slice.apply(s, p) };
-  /** Patches act on the emitted variables: `v -> v (+) sparse(p)`. */
-  type V = ReturnType<typeof slice.emit>;
-  const emitDomain: Domain<V, P> = {
+  /** Patches act on the emitted variables, resolved against the state: a pair `(state, vars)` moves together. */
+  type SV = { s: S; v: ReturnType<typeof slice.emit> };
+  const emitDomain: Domain<SV, P> = {
     monoid: patchMonoid,
-    root: slice.emit(slice.defaultState),
-    act: (v, p) => ({ ...v, ...slice.sparse(p) }) as V,
+    root: { s: slice.defaultState, v: slice.emit(slice.defaultState) },
+    act: ({ s, v }, p) => ({ s: slice.apply(s, p), v: { ...v, ...slice.sparse(s, p) } as SV['v'] }),
   };
-  const arbVars = arbState.map((s) => slice.emit(s));
+  const arbSV = arbState.map((s) => ({ s, v: slice.emit(s) }));
 
-  describe(`fold.slices (${name}): patch monoid = product(last per group)`, () => {
+  describe(`fold.slices (${name}): patch monoid = product of endomorphism submonoids`, () => {
     describe('acting on state', () => checkFoldLaws(stateDomain, arbState, arbPatch));
-    describe('acting on emitted variables', () => checkFoldLaws(emitDomain, arbVars, arbPatch));
+    describe('acting on (state, emitted variables)', () => checkFoldLaws(emitDomain, arbSV, arbPatch));
 
-    it('the product-of-last monoid agrees with the slice`s own `compose` (modulo absent keys)', () => {
-      const strip = (p: P) => Object.fromEntries(Object.entries(p).filter(([, v]) => v !== undefined));
-      fc.assert(
-        fc.property(arbPatch, arbPatch, (a, b) => {
-          expect(strip(patchMonoid.concat(a, b))).toEqual(slice.compose(strip(a) as P, strip(b) as P));
-        }),
-        cfg,
-      );
-    });
-
-    it('commutation: emit(apply(s, p)) = emit(s) (+) sparse(p)', () => {
+    it('commutation: emit(apply(s, p)) = emit(s) (+) sparse(s, p)', () => {
       fc.assert(
         fc.property(arbState, arbPatch, (s, p) => {
-          expect(slice.emit(stateDomain.act(s, p))).toEqual(emitDomain.act(slice.emit(s), p));
+          expect(slice.emit(stateDomain.act(s, p))).toEqual({ ...slice.emit(s), ...slice.sparse(s, p) });
         }),
         cfg,
       );
     });
 
-    it('commutation holds along a whole path: emit(foldl(act, s, ps)) = foldl(act`, emit(s), ps)', () => {
+    it('commutation holds along a whole path: emit(foldl(act, s, ps)) = foldl(act`, emit(s), ps).v', () => {
       fc.assert(
         fc.property(arbState, fc.array(arbPatch, { maxLength: 6 }), (s, ps) => {
           const left = slice.emit(ps.reduce(stateDomain.act, s));
-          const right = ps.reduce(emitDomain.act, slice.emit(s));
+          const right = ps.reduce(emitDomain.act, { s, v: slice.emit(s) }).v;
           expect(left).toEqual(right);
+        }),
+        cfg,
+      );
+    });
+
+    it('`last` is the special case: on constants only, compose is the product of `last` monoids', () => {
+      const lastMonoid = product<Record<string, unknown>>(Object.fromEntries(keys.map((k) => [k, last<unknown>()])));
+      const arbValues = fc.record(Object.fromEntries(keys.map((k) => [k, maybe(arb[k])])));
+      const asPatch = (values: Record<string, unknown>) =>
+        Object.fromEntries(Object.entries(values).filter(([, v]) => v !== undefined).map(([k, v]) => [k, setTo(v)])) as P;
+      const asValues = (p: P) => Object.fromEntries(Object.entries(p).map(([k, c]) => [k, (c as { value: unknown }).value]));
+      fc.assert(
+        fc.property(arbValues, arbValues, (a, b) => {
+          const viaLast = Object.fromEntries(Object.entries(lastMonoid.concat(a, b)).filter(([, v]) => v !== undefined));
+          const viaCompose = asValues(slice.compose(asPatch(a), asPatch(b)));
+          expect(viaCompose).toEqual(viaLast);
         }),
         cfg,
       );
@@ -96,18 +103,17 @@ checkSlice<ModalSliceGroups>({ name: 'modal', slice: modalGrouped, arb: GROUP_AR
 checkSlice<DrawerSliceGroups>({ name: 'drawer', slice: drawerGrouped, arb: GROUP_ARBS.drawer as never });
 
 describe('fold.slices: type level', () => {
-  it('a patch is a partial state, and a state is a full product', () => {
+  it('a patch is a product of group patches, and a state is a full product', () => {
     const state: CardSliceState = cardGrouped.defaultState;
-    const patch: CardSlicePatch = { headerEdge: { line: 'none' } };
+    const patch: CardSlicePatch = { headerEdge: setTo({ line: 'none' }) };
     expect(cardGrouped.apply(state, patch).headerEdge).toEqual({ line: 'none' });
     expect(cardGrouped.apply(state, patch).spacing).toEqual(state.spacing);
   });
 });
 
-// Generic over the registry, no per-slice code: every slice that registers as grouped has a state that is a
-// product of `last` monoids, one factor per group, and the action the app uses (`setSliceState`: parse the
-// patch, then replace the named groups) is that product's action on the state.
-describe('fold.slices (registry): every grouped slice is a product of last monoids', () => {
+// Generic over the registry, no per-slice code: every slice that registers as grouped carries the adapter's patch
+// operations, and the action the app uses (`setSliceState`: `applyPatch` on the live state) agrees with the slice's own.
+describe('fold.slices (registry): every grouped slice acts by patches', () => {
   ensureThemeSlicesRegistered();
   const groupedSlices = globalThemeSliceRegistry.getAll().filter((s) => s.normalizePatch !== undefined);
 
@@ -117,22 +123,21 @@ describe('fold.slices (registry): every grouped slice is a product of last monoi
   });
 
   describe.each(groupedSlices.map((s) => [s.id, s] as const))('%s', (_id, s) => {
-    type S = Record<string, unknown>;
     const keys = Object.keys(s.defaultState as object);
     const arb = GROUP_ARBS[s.id];
-    const arbState = fc.record(Object.fromEntries(keys.map((k) => [k, arb[k]]))) as fc.Arbitrary<S>;
-    const arbPatch = fc.record(Object.fromEntries(keys.map((k) => [k, maybe(arb[k])]))) as fc.Arbitrary<S>;
-    const patchMonoid = product<S>(Object.fromEntries(keys.map((k) => [k, last<unknown>()])) as never);
-    const domain: Domain<S, S> = {
-      monoid: patchMonoid,
-      root: s.defaultState as S,
-      act: (st, p) => ({ ...st, ...(s.normalizePatch!(p as never) as S) }),
-    };
-    checkFoldLaws(domain, arbState, arbPatch);
+    const arbState = fc.record(Object.fromEntries(keys.map((k) => [k, arb[k]]))) as fc.Arbitrary<Record<string, unknown>>;
 
-    it('the product has one factor per group, and the identity patch is the empty product', () => {
-      expect(Object.keys(patchMonoid.empty).sort()).toEqual([...keys].sort());
-      expect(Object.values(patchMonoid.empty).every((v) => v === undefined)).toBe(true);
+    it('applyPatch(s, statePatch(t)) = t: a persisted state restores exactly, over any live state', () => {
+      fc.assert(
+        fc.property(arbState, arbState, (live, target) => {
+          expect(s.applyPatch!(live as never, s.statePatch!(target as never))).toEqual(target);
+        }),
+        cfg,
+      );
+    });
+
+    it('the identity patch (the empty product) leaves any state alone', () => {
+      fc.assert(fc.property(arbState, (st) => { expect(s.applyPatch!(st as never, {} as never)).toEqual(st); }), cfg);
     });
   });
 });

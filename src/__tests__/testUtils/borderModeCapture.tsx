@@ -6,6 +6,7 @@
 import type { ReactElement } from 'react';
 import { render, cleanup } from '@testing-library/react';
 import { Card } from '../../components/Card/Card';
+import { setTo } from '../../theme/patchAlgebra';
 import { Block } from '../../components/Layout/Block';
 import { Separator } from '../../components/Separator/Separator';
 import { CONTAINERS, CONTROLS, OVERLAYS, identity } from './surfaceCases';
@@ -52,8 +53,8 @@ const PLAIN: Array<[string, () => ReactElement]> = [
       () => (
         <Card
           overrides={{
-            headerPaint: { paint: headerStyle === 'subtle-bg' ? 'tone' : 'none' },
-            headerEdge: headerStyle === 'flush' || headerBorderWidth === 'none' ? { line: 'none' } : { line: 'solid', width: headerBorderWidth },
+            headerPaint: setTo({ paint: headerStyle === 'subtle-bg' ? 'tone' : 'none' }),
+            headerEdge: setTo(headerStyle === 'flush' || headerBorderWidth === 'none' ? { line: 'none' } : { line: 'solid', width: headerBorderWidth }),
           }}
         >
           <Card.Header>H</Card.Header><Card.Content>B</Card.Content><Card.Footer>F</Card.Footer>

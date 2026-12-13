@@ -9,6 +9,9 @@ declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
     drawer: Partial<DrawerSliceState>;
   }
+  interface ToolcribSlicePatchMap {
+    drawer: DrawerSlicePatch;
+  }
 }
 
 /** @barrelExport */
@@ -123,7 +126,7 @@ export function getDrawerVariables(state: DrawerSliceState = defaultDrawerState)
 }
 
 // An object literal (with literal id and name) because the docs generator reads slice id/name statically.
-export const DrawerThemeSlice: ThemeSlice<DrawerSliceState, Record<string, string>> = {
+export const DrawerThemeSlice: ThemeSlice<DrawerSliceState, Record<string, string>, DrawerSlicePatch> = {
   ...drawerGrouped.theme,
   id: 'drawer',
   name: '🪟 Drawer & Retract Dynamics',

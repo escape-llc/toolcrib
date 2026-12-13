@@ -2,7 +2,7 @@ import { type ThemeParameters, generateHarmonyPalette } from './harmonies';
 import { type ShadowMode } from './shadow';
 import { defaultParameters } from './defaultParameters';
 import { extentCSS } from './scale';
-import { type ToolcribSliceStateMap } from './sliceStateMap';
+import { type ToolcribSlicePatches } from './sliceStateMap';
 import { generateResponsiveCSS } from './responsive';
 import { TOOLCRIB_SHARED_KEYFRAMES_CSS } from './animationKeyframes';
 import { TOOLCRIB_LIVING_COLOR_CSS } from './livingColorStyles';
@@ -213,7 +213,7 @@ export { defaultParameters, PARAMETER_DRIVEN_SLICE_IDS };
  */
 export function computeServerThemeCSS(
   initialParameters?: Partial<ThemeParameters & { shadowMode?: ShadowMode }>,
-  initialSliceStates?: Partial<ToolcribSliceStateMap>
+  initialSliceStates?: ToolcribSlicePatches
 ): ServerThemeCSS {
   const parameters = resolveThemeParameters(initialParameters);
   const sliceStates = initialSliceStatesFor(initialSliceStates);

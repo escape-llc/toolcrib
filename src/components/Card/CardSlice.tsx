@@ -10,6 +10,9 @@ declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
     card: Partial<CardSliceState>;
   }
+  interface ToolcribSlicePatchMap {
+    card: CardSlicePatch;
+  }
 }
 
 /** @barrelExport */
@@ -67,7 +70,7 @@ export function getCardVariables(state: CardSliceState = defaultCardState): Reco
 }
 
 // An object literal (with literal id and name) because the docs generator reads slice id/name statically.
-export const CardThemeSlice: ThemeSlice<CardSliceState, Record<string, string>> = {
+export const CardThemeSlice: ThemeSlice<CardSliceState, Record<string, string>, CardSlicePatch> = {
   ...cardGrouped.theme,
   id: 'card',
   name: '🃏 Card Padding & Header Layout',

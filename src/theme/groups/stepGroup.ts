@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { defineKindedGroup, type Group } from '../groupedSlice';
 import type { Css, VarKind } from '../cssKinds';
+import { stepChain, type Chain } from '../patchAlgebra';
 import { fieldStep, SIZE3_STEPS, SIZE5_STEPS, type Size3, type Size5, type SizeNone } from '../scale';
 
 /**
@@ -29,17 +30,21 @@ export function stepGroup<const V extends string, const K extends VarKind, const
   defaultStep: LadderStep<L>;
   /** The rendering of a step (never called with `none` unless the group opted in). */
   render: (step: LadderStep<L> | SizeNone) => Css<K>;
-}): Group<StepValue<L, N>, V> {
+}): Group<StepValue<L, N>, V, true> {
   type G = StepValue<L, N>;
   const ladder: readonly Size5[] = opts.ladder === 'size3' ? SIZE3_STEPS : SIZE5_STEPS;
   const members = [...ladder, ...(opts.none ? ['none' as const] : [])] as [string, ...string[]];
   const coerce = (v: unknown) => fieldStep(v, ladder, opts.defaultStep as Size5, { none: opts.none }) as LadderStep<L> | SizeNone;
-  const group = defineKindedGroup({
-    vars: { [opts.var]: opts.kind } as { [P in V]: K },
-    defaultValue: { step: opts.defaultStep } as G,
-    emit: (value: G) => ({ [opts.var]: opts.render(coerce(value.step)) }) as { [P in V]: Css<K> },
-    normalize: (input): G => ({ step: coerce(isRecord(input) ? input.step : undefined) }) as G,
-    schema: () => z.strictObject({ step: z.enum(members) }) as unknown as z.ZodType<G>,
-  });
-  return group as unknown as Group<G, V>;
+  const group = defineKindedGroup(
+    {
+      vars: { [opts.var]: opts.kind } as { [P in V]: K },
+      defaultValue: { step: opts.defaultStep } as G,
+      emit: (value: G) => ({ [opts.var]: opts.render(coerce(value.step)) }) as { [P in V]: Css<K> },
+      normalize: (input): G => ({ step: coerce(isRecord(input) ? input.step : undefined) }) as G,
+      schema: () => z.strictObject({ step: z.enum(members) }) as unknown as z.ZodType<G>,
+    },
+    // `none` is a real zero, below the smallest step.
+    stepChain([...(opts.none ? ['none' as const] : []), ...ladder] as string[], 'step') as unknown as Chain<G>,
+  );
+  return group as unknown as Group<G, V, true>;
 }

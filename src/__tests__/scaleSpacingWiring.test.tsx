@@ -14,9 +14,11 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { render, renderHook, screen, fireEvent, within, act } from '@testing-library/react';
 import { useState, type ReactNode } from 'react';
 import { ThemeProvider, useTheme, TOOLCRIB_SCALE_STYLE_ID } from '../theme/themeContext';
+import { setTo } from '../theme/patchAlgebra';
 import { rootVar } from './testUtils/documentStyles';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
 import { SLICE_EDITOR_CONTROLS } from '../components/ThemeEditor/sliceEditorControls';
+import { landEditorChange } from './testUtils/landEditorChange';
 import { Card } from '../components/Card/Card';
 import { FIELDS, validValues, sliceOf, varsFor, evalTokens, REM_LITERAL, patchWith, patchAll, fieldPath } from './testUtils/spacingFields';
 
@@ -49,7 +51,7 @@ interface Call { prev: Rec; next: Rec }
 
 function Host({ id, log }: { id: string; log: Call[] }): ReactNode {
   const [s, setS] = useState<Rec>(sliceOf(id).defaultState as Rec);
-  return <>{SLICE_EDITOR_CONTROLS[id](s, (n: Rec) => { log.push({ prev: s, next: n }); setS(n); })}</>;
+  return <>{SLICE_EDITOR_CONTROLS[id](s, (change: Rec) => { const n = landEditorChange(id, s, change); log.push({ prev: s, next: n }); setS(n); })}</>;
 }
 
 const isRec = (x: unknown): x is Rec => typeof x === 'object' && x !== null && !Array.isArray(x);
@@ -217,7 +219,7 @@ describe('ruling 7: SSR output (LAWS.md T33)', () => {
 describe('ruling 7: CSP, the migration adds no un-nonced style', () => {
   it('rendering with the new values adds no style attribute, and the nonce stays on the scale tag', () => {
     const { container } = render(
-      <ThemeProvider nonce="n-1208" initialSliceStates={{ card: { spacing: { step: 'xl' } }, tree: { itemGap: 'none' }, drawer: { header: { detached: true, margin: 'md' } } } as never}><div>x</div></ThemeProvider>,
+      <ThemeProvider nonce="n-1208" initialSliceStates={{ card: { spacing: setTo({ step: 'xl' }) }, tree: { itemGap: 'none' }, drawer: { header: setTo({ detached: true, margin: 'md' }) } } as never}><div>x</div></ThemeProvider>,
     );
     expect(document.getElementById(TOOLCRIB_SCALE_STYLE_ID)!.nonce).toBe('n-1208');
     expect(container.querySelectorAll('[style]')).toHaveLength(0);

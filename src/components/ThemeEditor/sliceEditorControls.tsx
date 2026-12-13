@@ -36,8 +36,9 @@ import { type DatePickerSliceState, type DatePickerCellSize } from '../DatePicke
 import { type AccordionSliceState, type AccordionHeaderPadding, type AccordionItemGap, type AccordionBorderWidth, type AccordionPanelAnimation } from '../Accordion/AccordionSlice';
 import { type ChartSliceState, type ChartGridStyle, type ChartTooltipShadow, type ChartHoverEmphasis } from '../Chart/ChartSlice';
 import { type CarouselSliceState, type CarouselArrowSize, type CarouselDotSize, type CarouselDotSubtheme } from '../Carousel/CarouselSlice';
-import { type TableSliceState, type TableDensity } from '../DataTable/DataTableSlice';
-import { type CardSliceState, type CardPadding, type CardHeaderPaint } from '../Card/CardSlice';
+import { tableGrouped, type TableSliceState, type TableSlicePatch, type TableDensity } from '../DataTable/DataTableSlice';
+import { cardGrouped, type CardSliceState, type CardSlicePatch, type CardPadding, type CardHeaderPaint } from '../Card/CardSlice';
+import { type GroupedSlice, type GroupDefs, type Move, type SlicePatch } from '../../theme/groupedSlice';
 import { type Edge } from '../../theme/groups/edgeGroup';
 import { type CommandPaletteSliceState, type CommandPaletteItemDensity } from '../CommandPalette/CommandPaletteSlice';
 import { type BreadcrumbSliceState, type BreadcrumbGap } from '../Breadcrumb/BreadcrumbSlice';
@@ -53,12 +54,12 @@ import { type TextSliceState, type TextScale } from '../Text/TextSlice';
 import { type KbdSliceState, type KbdAppearance } from '../Kbd/KbdSlice';
 import { type VuMeterSliceState, VUMETER_THICKNESS_MIN, VUMETER_THICKNESS_MAX } from '../VuMeter/VuMeterSlice';
 import { type GallerySliceState, type GalleryThumbnailAspectRatio } from '../Gallery/GallerySlice';
-import { type DrawerSliceState, type DrawerHeaderMargin, type DrawerBackdrop } from '../Overlay/DrawerSlice';
+import { drawerGrouped, type DrawerSliceState, type DrawerSlicePatch, type DrawerHeaderMargin, type DrawerBackdrop } from '../Overlay/DrawerSlice';
 import { type TabSliceState, type TabVariant, type TabSize, type TabActiveBorderWidth, type TabPanelTransition } from '../TabStrip/TabSlice';
 import { type PopupSliceState, type PopupShadowDepth, type PopupBorderStyle } from '../Overlay/PopupSlice';
 import { type ButtonSliceState, type ButtonFontWeight, type ButtonIconGap } from '../Form/ButtonSlice';
 import { type StepperSliceState, type StepperSize, type StepperTransition } from '../Stepper/StepperSlice';
-import { type ModalSliceState, type ModalBackdropBlur, type ModalOverlayDarkness, type ModalNestedRecede } from '../Overlay/ModalSlice';
+import { modalGrouped, type ModalSliceState, type ModalSlicePatch, type ModalBackdropBlur, type ModalOverlayDarkness, type ModalNestedRecede } from '../Overlay/ModalSlice';
 import { type ComboboxSliceState, type ComboboxPadding, type ComboboxItemDensity } from '../Form/ComboboxSlice';
 import { type ToastSliceState, type ToastShadowDepth, type ToastAccentStyle } from '../Toast/ToastSlice';
 import { type ToggleSliceState, type TogglePadding } from '../ToggleGroup/ToggleSlice';
@@ -99,6 +100,14 @@ const HAIRLINE_OPTION = { label: 'hairline (thin)', value: 'hairline' };
 const BORDER_WIDTH_OPTIONS = [HAIRLINE_OPTION, ...SIZE5_NONE_OPTIONS];
 /** The width of a solid edge: a zero width is the `none` line, never a width. */
 const EDGE_WIDTH_OPTIONS = [HAIRLINE_OPTION, ...SIZE5_OPTIONS];
+
+/**
+ * A grouped slice's editor change is a list of moves, interpreted into the patch `setSliceState` applies to the
+ * live state (#1307): `change(moves.set('spacing', { step }))`.
+ */
+function movesInto<D extends GroupDefs>(slice: GroupedSlice<D>, onChange: (patch: SlicePatch<D>) => void) {
+  return (...ms: Move<D>[]) => onChange(slice.compile(ms));
+}
 
 /** The one control for a shared `Edge` group (#1307): a line switch, and the width only while the line is solid. */
 function EdgeControl({ label, edge, onChange }: { label: string; edge: Edge; onChange: (next: Edge) => void }) {
@@ -296,40 +305,48 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           />
         </div>
   ),
-  table: (state: TableSliceState, onChange: (next: TableSliceState) => void) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <FieldRow
-            label="Table Cell Density"
-            tooltip="Configures padding and row height across all Data Table instances"
-            value={state.density.step}
-            onChange={val => onChange({ ...state, density: { step: val as TableDensity } })}
-            options={SIZE5_OPTIONS}
-          />
-          <EdgeControl label="Row Lines" edge={state.rowLines} onChange={rowLines => onChange({ ...state, rowLines })} />
-          <EdgeControl label="Column Lines" edge={state.columnLines} onChange={columnLines => onChange({ ...state, columnLines })} />
-        </div>
-  ),
-  card: (state: CardSliceState, onChange: (next: CardSliceState) => void) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <FieldRow
-            label="Card Padding"
-            value={state.spacing.step}
-            onChange={val => onChange({ ...state, spacing: { step: val as CardPadding } })}
-            options={SIZE5_NONE_OPTIONS}
-          />
-          <FieldRow
-            label="Card Header Fill"
-            tooltip="The header's background across all Card components, independent of its bottom line"
-            value={state.headerPaint.paint}
-            onChange={val => onChange({ ...state, headerPaint: { paint: val as CardHeaderPaint } })}
-            options={[
-              { label: 'None (Card Surface)', value: 'none' },
-              { label: 'Subtle Tint', value: 'tone' },
-            ]}
-          />
-          <EdgeControl label="Card Header Line" edge={state.headerEdge} onChange={headerEdge => onChange({ ...state, headerEdge })} />
-        </div>
-  ),
+  table: (state: TableSliceState, onChange: (patch: TableSlicePatch) => void) => {
+    const { moves } = tableGrouped;
+    const change = movesInto(tableGrouped, onChange);
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <FieldRow
+          label="Table Cell Density"
+          tooltip="Configures padding and row height across all Data Table instances"
+          value={state.density.step}
+          onChange={val => change(moves.set('density', { step: val as TableDensity }))}
+          options={SIZE5_OPTIONS}
+        />
+        <EdgeControl label="Row Lines" edge={state.rowLines} onChange={rowLines => change(moves.set('rowLines', rowLines))} />
+        <EdgeControl label="Column Lines" edge={state.columnLines} onChange={columnLines => change(moves.set('columnLines', columnLines))} />
+      </div>
+    );
+  },
+  card: (state: CardSliceState, onChange: (patch: CardSlicePatch) => void) => {
+    const { moves } = cardGrouped;
+    const change = movesInto(cardGrouped, onChange);
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <FieldRow
+          label="Card Padding"
+          value={state.spacing.step}
+          onChange={val => change(moves.set('spacing', { step: val as CardPadding }))}
+          options={SIZE5_NONE_OPTIONS}
+        />
+        <FieldRow
+          label="Card Header Fill"
+          tooltip="The header's background across all Card components, independent of its bottom line"
+          value={state.headerPaint.paint}
+          onChange={val => change(moves.set('headerPaint', { paint: val as CardHeaderPaint }))}
+          options={[
+            { label: 'None (Card Surface)', value: 'none' },
+            { label: 'Subtle Tint', value: 'tone' },
+          ]}
+        />
+        <EdgeControl label="Card Header Line" edge={state.headerEdge} onChange={headerEdge => change(moves.set('headerEdge', headerEdge))} />
+      </div>
+    );
+  },
   commandpalette: (state: CommandPaletteSliceState, onChange: (next: CommandPaletteSliceState) => void) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <FieldRow
@@ -510,42 +527,46 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           ]}
         />
   ),
-  drawer: (state: DrawerSliceState, onChange: (next: DrawerSliceState) => void) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          {!state.size.fill && (
-            <FieldRow
-              label="Drawer Panel Extent"
-              tooltip="How much of the screen a Drawer panel takes on its own axis; shrinks as the screen grows"
-              value={state.size.extent}
-              onChange={val => onChange({ ...state, size: { fill: false, extent: val as Size5 } })}
-              options={SIZE5_OPTIONS}
-            />
-          )}
-          <Checkbox
-            label="Fill the screen"
-            checked={state.size.fill}
-            onChange={fill => onChange({ ...state, size: fill ? { fill: true } : { fill: false, extent: 'md' } })}
-          />
+  drawer: (state: DrawerSliceState, onChange: (patch: DrawerSlicePatch) => void) => {
+    const { moves } = drawerGrouped;
+    const change = movesInto(drawerGrouped, onChange);
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        {!state.size.fill && (
           <FieldRow
-            label="Drawer Header Margin"
-            value={state.header.margin}
-            onChange={val => onChange({ ...state, header: state.header.detached ? { detached: true, margin: val as Size5 } : { detached: false, margin: val as DrawerHeaderMargin } })}
-            options={state.header.detached ? SIZE5_OPTIONS : SIZE5_NONE_OPTIONS}
+            label="Drawer Panel Extent"
+            tooltip="How much of the screen a Drawer panel takes on its own axis; shrinks as the screen grows"
+            value={state.size.extent}
+            onChange={val => change(moves.set('size', { fill: false, extent: val as Size5 }))}
+            options={SIZE5_OPTIONS}
           />
-          <Switch
-            label="Floating card header"
-            checked={state.header.detached}
-            // A floating header is never flush: an unset margin becomes `md`.
-            onChange={detached => onChange({ ...state, header: detached ? { detached: true, margin: state.header.margin === 'none' ? 'md' : state.header.margin } : { detached: false, margin: state.header.margin } })}
-          />
-          <FieldRow
-            label="Backdrop Glassmorphism Blur"
-            value={state.backdrop.step}
-            onChange={val => onChange({ ...state, backdrop: { step: val as DrawerBackdrop } })}
-            options={SIZE3_NONE_OPTIONS}
-          />
-        </div>
-  ),
+        )}
+        <Checkbox
+          label="Fill the screen"
+          checked={state.size.fill}
+          onChange={fill => change(moves.set('size', fill ? { fill: true } : { fill: false, extent: 'md' }))}
+        />
+        <FieldRow
+          label="Drawer Header Margin"
+          value={state.header.margin}
+          onChange={val => change(moves.set('header', state.header.detached ? { detached: true, margin: val as Size5 } : { detached: false, margin: val as DrawerHeaderMargin }))}
+          options={state.header.detached ? SIZE5_OPTIONS : SIZE5_NONE_OPTIONS}
+        />
+        <Switch
+          label="Floating card header"
+          checked={state.header.detached}
+          // A floating header is never flush: an unset margin becomes `md`.
+          onChange={detached => change(moves.set('header', detached ? { detached: true, margin: state.header.margin === 'none' ? 'md' : state.header.margin } : { detached: false, margin: state.header.margin }))}
+        />
+        <FieldRow
+          label="Backdrop Glassmorphism Blur"
+          value={state.backdrop.step}
+          onChange={val => change(moves.set('backdrop', { step: val as DrawerBackdrop }))}
+          options={SIZE3_NONE_OPTIONS}
+        />
+      </div>
+    );
+  },
   viewport: (state: ViewportSliceState, onChange: (next: ViewportSliceState) => void) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <FieldRow
@@ -675,28 +696,32 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           />
     </div>
   ),
-  modal: (state: ModalSliceState, onChange: (next: ModalSliceState) => void) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <FieldRow
-            label="Modal Backdrop Blur"
-            value={state.backdrop.step}
-            onChange={val => onChange({ ...state, backdrop: { step: val as ModalBackdropBlur } })}
-            options={SIZE3_NONE_OPTIONS}
-          />
-          <FieldRow
-            label="Modal Overlay Darkness"
-            value={state.overlay.step}
-            onChange={val => onChange({ ...state, overlay: { step: val as ModalOverlayDarkness } })}
-            options={SIZE3_OPTIONS}
-          />
-          <FieldRow
-            label="Recede Behind a Nested Dialog"
-            value={state.recede.step}
-            onChange={val => onChange({ ...state, recede: { step: val as ModalNestedRecede } })}
-            options={SIZE3_NONE_OPTIONS}
-          />
-        </div>
-  ),
+  modal: (state: ModalSliceState, onChange: (patch: ModalSlicePatch) => void) => {
+    const { moves } = modalGrouped;
+    const change = movesInto(modalGrouped, onChange);
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <FieldRow
+          label="Modal Backdrop Blur"
+          value={state.backdrop.step}
+          onChange={val => change(moves.set('backdrop', { step: val as ModalBackdropBlur }))}
+          options={SIZE3_NONE_OPTIONS}
+        />
+        <FieldRow
+          label="Modal Overlay Darkness"
+          value={state.overlay.step}
+          onChange={val => change(moves.set('overlay', { step: val as ModalOverlayDarkness }))}
+          options={SIZE3_OPTIONS}
+        />
+        <FieldRow
+          label="Recede Behind a Nested Dialog"
+          value={state.recede.step}
+          onChange={val => change(moves.set('recede', { step: val as ModalNestedRecede }))}
+          options={SIZE3_NONE_OPTIONS}
+        />
+      </div>
+    );
+  },
   combobox: (state: ComboboxSliceState, onChange: (next: ComboboxSliceState) => void) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <FieldRow

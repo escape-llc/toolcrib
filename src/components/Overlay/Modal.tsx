@@ -17,7 +17,7 @@ import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { useSurfaceOverlay, useOverlayFooterSurface } from '../../theme/SurfaceContext';
 import { type SubthemeName } from '../../theme/subtheme';
 import { Button } from '../Form/FormComponents';
-import { ModalThemeSlice, type ModalSliceState } from './ModalSlice';
+import { ModalThemeSlice, type ModalSlicePatch } from './ModalSlice';
 import { VIEWPORT_EDGES, VIEWPORT_INSET } from '../../theme/viewport';
 import { OverlayAnimationSheet, OverlayCSP, triggerRenderProps, useOverlayLayer } from './baseui/overlayLayer';
 import { ComponentSheet } from '../../theme/styleWriter';
@@ -102,7 +102,7 @@ export interface ModalProps extends DataAttributes {
    */
   align?: 'center' | 'top';
   /** Per-instance overrides for backdrop blur and overlay darkness. */
-  overrides?: Partial<ModalSliceState> & { subtheme?: SubthemeName };
+  overrides?: ModalSlicePatch & { subtheme?: SubthemeName };
 }
 
 /** Props for the `<Modal.Header>`, `.Body`, `.Footer` and `.Actions` slots. */

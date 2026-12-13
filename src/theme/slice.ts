@@ -36,7 +36,9 @@ export interface ThemeSliceContext {
 /** @barrelExport */
 export interface ThemeSlice<
   TState = any,
-  TVars extends Record<string, string> = Record<string, string>
+  TVars extends Record<string, string> = Record<string, string>,
+  /** What an override of this slice is: a partial state, or (a grouped slice) a product of group patches. */
+  TPatch = Partial<TState>
 > {
   id: string; // e.g. 'padding', 'margin', 'radius', 'shadow', 'color'
   name: string; // Human-readable label for Theme Editor (e.g. "Margin & Spacing")
@@ -65,13 +67,22 @@ export interface ThemeSlice<
 
   /**
    * Set by grouped slices (`groupedSlice.ts`): the sparse variables for a
-   * patch computed from the patch alone, with no default or theme state
-   * merged in. When present, `getSparseVariables` uses it and `fieldVars`
-   * is only the group-to-variables ownership map.
+   * patch, resolved against the theme's own state for this slice
+   * (`globalContext.sliceStates`, else the default) so a relative patch
+   * (`shift`) stays relative. When present, `getSparseVariables` uses it and
+   * `fieldVars` is only the group-to-variables ownership map.
    */
-  sparseVariables?: (partial: Partial<TState>, globalContext?: ThemeSliceContext) => Partial<TVars>;
-  /** Set by grouped slices: parses untrusted input (a saved theme) into a valid patch; never throws. */
-  normalizePatch?: (input: unknown) => Partial<TState>;
+  sparseVariables?: (patch: TPatch, globalContext?: ThemeSliceContext) => Partial<TVars>;
+  /** Set by grouped slices: parses untrusted input (a saved theme) into a canonical patch; never throws. */
+  normalizePatch?: (input: unknown) => TPatch;
+  /** Set by grouped slices: the action of a patch on a state (a stale state or a bad patch is normalized first, never throws). */
+  applyPatch?: (state: TState, patch: TPatch) => TState;
+  /** Set by grouped slices: the constant patch that sets every group to the state's value (how a state is persisted). */
+  statePatch?: (state: TState) => TPatch;
+  /** Set by grouped slices: interprets a list of this slice's moves into a patch. */
+  compileMoves?: (moves: readonly unknown[]) => TPatch;
+  /** Set by grouped slices: the groups on a spacing chain, which a cross-slice density shift moves. */
+  spacingGroups?: readonly string[];
   /** Set by grouped slices: the strict schema a persisted patch must satisfy (group names only, each group by its own schema). A builder so no zod call runs at import. */
   patchSchema?: () => import('zod').ZodType;
 }
@@ -84,9 +95,9 @@ export class ThemeSliceRegistry {
    * registration also moves to the end of the order, so its CSS variables win
    * a collision in `computeAllVariables`.
    */
-  register<TState, TVars extends Record<string, string>>(slice: ThemeSlice<TState, TVars>) {
+  register<TState, TVars extends Record<string, string>, TPatch = Partial<TState>>(slice: ThemeSlice<TState, TVars, TPatch>) {
     this.slices.delete(slice.id);
-    this.slices.set(slice.id, slice);
+    this.slices.set(slice.id, slice as unknown as ThemeSlice);
   }
 
   get(id: string): ThemeSlice | undefined {
@@ -117,12 +128,13 @@ export const globalThemeSliceRegistry = /* @__PURE__ */ new ThemeSliceRegistry()
  * without shadowing `:root` for fields the caller didn't touch. Falls back
  * to the slice's full computed result if it hasn't declared `fieldVars`.
  */
-export function getSparseVariables<TState, TVars extends Record<string, string>>(
-  slice: ThemeSlice<TState, TVars>,
-  partial: Partial<TState>,
+export function getSparseVariables<TState, TVars extends Record<string, string>, TPatch = Partial<TState>>(
+  slice: ThemeSlice<TState, TVars, TPatch>,
+  override: TPatch,
   globalContext?: ThemeSliceContext
 ): Partial<TVars> {
-  if (slice.sparseVariables) return slice.sparseVariables(partial, globalContext);
+  if (slice.sparseVariables) return slice.sparseVariables(override, globalContext);
+  const partial = override as Partial<TState>;
   const merged = { ...slice.defaultState, ...partial } as TState;
   const full = slice.getCSSVariables(merged, globalContext);
 

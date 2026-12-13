@@ -10,7 +10,7 @@ import { ResetPositionDomains } from '../shared/ResetPositionDomains';
 import { type StyleFreeAttributes } from '../../theme/safeProps';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { resolveSubtheme, type SubthemeName } from '../../theme/subtheme';
-import { CardThemeSlice, type CardSliceState } from './CardSlice';
+import { CardThemeSlice, type CardSlicePatch } from './CardSlice';
 
 /**
  * Controls which corners of a Card are squared off (border-radius: 0).
@@ -68,10 +68,12 @@ export function resolveSquareCorners(squareCorners?: SquareCornerOption): React.
  * patch applied as CSS variables on this Card's own root node only (see
  * `theme/useSliceOverrides.ts`), so it never affects any other Card and
  * never shadows the global Theme Editor state for fields it doesn't
- * mention. `subtheme` is resolved instance-first, falling back to the
+ * mention. Each group is a patch: `{ spacing: shift(+1) }` is one step
+ * roomier than the theme (it stays relative when the theme changes), and a
+ * constant replaces the group whole. `subtheme` is resolved instance-first, falling back to the
  * nearest `<StyleDomainProvider>` if this Card doesn't set one itself.
  */
-export interface CardOverrides extends Partial<CardSliceState> {
+export interface CardOverrides extends CardSlicePatch {
   subtheme?: SubthemeName;
 }
 

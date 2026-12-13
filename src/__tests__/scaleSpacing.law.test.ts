@@ -16,6 +16,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { getSparseVariables } from '../theme/slice';
+import { setTo } from '../theme/patchAlgebra';
 import { STEP_MULTIPLIERS, SIZE5_STEPS, SIZE3_STEPS, scaleVariables, resolveSize, type Size5, type Size3, type SizeNone } from '../theme/scale';
 import { stripComments } from './testUtils/cssCalc';
 import {
@@ -320,7 +321,7 @@ describe('ruling 1: the Drawer `detached` tag of the header sum', () => {
   });
 
   it('toggling detached alone is a sparse override that emits the radius variable and nothing from other fields', () => {
-    const sparse = getSparseVariables(drawer(), { header: { detached: true, margin: 'md' } });
+    const sparse = getSparseVariables(drawer(), { header: setTo({ detached: true, margin: 'md' }) });
     expect(Object.keys(sparse)).toContain('--ai-drawer-header-border-radius');
     for (const other of ['--ai-drawer-width', '--ai-drawer-backdrop-blur', '--ai-drawer-duration', '--ai-drawer-easing']) {
       expect(Object.keys(sparse), other).not.toContain(other);

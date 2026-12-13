@@ -1,0 +1,261 @@
+/**
+ * Spike #1307: every theme operation is a list of moves (the free monoid), interpreted into patches.
+ *  - `run(xs ++ ys) = run(ys) . run(xs)`: the interpretation is a homomorphism, Move* acts on Patch;
+ *  - `compile(ms)` acts on a state exactly as the moves applied one by one;
+ *  - `reset g` is a retraction (idempotent), a projection on the patch, not a composition on the right;
+ *  - `densityShift(by)` is a product of per-slice moves, and it acts like one.
+ *  - A shift in an instance's `overrides` is resolved against the theme's state, so it stays relative.
+ */
+import { describe, it, expect } from 'vitest';
+import fc from 'fast-check';
+import { render, renderHook, act } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { ThemeProvider, useTheme } from '../theme/themeContext';
+import { Card } from '../components/Card/Card';
+import { cardGrouped, getCardVariables, defaultCardState } from '../components/Card/CardSlice';
+import { tableGrouped } from '../components/DataTable/DataTableSlice';
+import { modalGrouped } from '../components/Overlay/ModalSlice';
+import { drawerGrouped } from '../components/Overlay/DrawerSlice';
+import type { GroupDefs, GroupedSlice, Move } from '../theme/groupedSlice';
+import { shift, setTo } from '../theme/patchAlgebra';
+import { densityShift, applyDensityShift } from '../theme/densityShift';
+import { captureThemeSnapshot, applyThemeSnapshot, isThemeSnapshotLike } from '../theme/themePersistence';
+import { GROUP_ARBS } from './testUtils/groupedSliceArbs';
+import { slicePatchArb } from './testUtils/patchArbs';
+
+const cfg = { seed: 20261214, numRuns: 300 } as const;
+
+const SLICES = [
+  { name: 'card', slice: cardGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.card },
+  { name: 'table', slice: tableGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.table },
+  { name: 'modal', slice: modalGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.modal },
+  { name: 'drawer', slice: drawerGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.drawer },
+];
+
+function moveArb(slice: GroupedSlice<GroupDefs>, arb: Record<string, fc.Arbitrary<unknown>>): fc.Arbitrary<Move<GroupDefs>> {
+  const groups = Object.keys(slice.groups);
+  const chain = groups.filter((g) => slice.groups[g].chain !== undefined);
+  return fc.oneof(
+    { weight: 4, arbitrary: fc.constantFrom(...groups).chain((group) => arb[group].map((value) => ({ kind: 'set', group, value }))) },
+    { weight: 4, arbitrary: fc.record({ kind: fc.constant('shift'), group: fc.constantFrom(...chain), by: fc.integer({ min: -8, max: 8 }) }) },
+    { weight: 2, arbitrary: fc.record({ kind: fc.constant('reset'), group: fc.constantFrom(...groups) }) },
+    { weight: 1, arbitrary: fc.constant({ kind: 'resetAll' }) },
+  ) as unknown as fc.Arbitrary<Move<GroupDefs>>;
+}
+
+describe.each(SLICES)('moves ($name)', ({ slice, arb }) => {
+  const stateArb = fc.record(arb) as unknown as fc.Arbitrary<never>;
+  const patchArb = slicePatchArb(slice, arb);
+  const movesArb = fc.array(moveArb(slice, arb), { maxLength: 8 });
+
+  it('homomorphism: run(xs ++ ys) = run(ys) . run(xs), on any patch; run([]) is the identity', () => {
+    fc.assert(fc.property(movesArb, movesArb, patchArb, (xs, ys, p) => {
+      expect(slice.run([...xs, ...ys])(p)).toEqual(slice.run(ys)(slice.run(xs)(p)));
+      expect(slice.run([])(p)).toEqual(p);
+    }), cfg);
+  });
+
+  it('compile(ms) is run(ms) from the identity, and compile(xs ++ ys) = run(ys)(compile(xs))', () => {
+    fc.assert(fc.property(movesArb, movesArb, (xs, ys) => {
+      expect(slice.compile(xs)).toEqual(slice.run(xs)({}));
+      expect(slice.compile([...xs, ...ys])).toEqual(slice.run(ys)(slice.compile(xs)));
+    }), cfg);
+  });
+
+  it('what a run returns is canonical (an identity group is an absent key), so equal runs are structurally equal', () => {
+    fc.assert(fc.property(movesArb, patchArb, (ms, p) => {
+      const r = slice.run(ms)(p);
+      expect(slice.compose(r)).toEqual(r);
+      expect(slice.normalizePatch(r)).toEqual(r);
+    }), cfg);
+  });
+
+  it('apply(s, compile(ms)) is the moves applied to the state one by one (reset returns a group to the base)', () => {
+    fc.assert(fc.property(stateArb, movesArb, (s, ms) => {
+      expect(slice.apply(s, slice.compile(ms))).toEqual(slice.applyMoves(s, ms));
+    }), cfg);
+  });
+
+  it('the action law on moves: apply(apply(s, compile(xs)), compile(ys)) = apply(s, compile(xs ++ ys)) when ys never resets', () => {
+    const noReset = movesArb.map((ms) => ms.filter((m) => m.kind !== 'reset' && m.kind !== 'resetAll'));
+    fc.assert(fc.property(stateArb, movesArb, noReset, (s, xs, ys) => {
+      expect(slice.apply(slice.apply(s, slice.compile(xs)), slice.compile(ys))).toEqual(slice.apply(s, slice.compile([...xs, ...ys])));
+    }), cfg);
+  });
+
+  it('reset is a retraction: idempotent, and the identity on a patch that already names nothing of the group', () => {
+    const groups = Object.keys(slice.groups);
+    fc.assert(fc.property(fc.constantFrom(...groups), patchArb, (g, p) => {
+      const reset = [{ kind: 'reset', group: g } as unknown as Move<GroupDefs>];
+      const once = slice.run(reset)(p);
+      expect(slice.run(reset)(once)).toEqual(once);
+      expect(g in once).toBe(false);
+      // a projection: every other group is untouched
+      for (const h of groups.filter((x) => x !== g)) expect((once as Record<string, unknown>)[h]).toEqual((p as Record<string, unknown>)[h]);
+      if (!(g in p)) expect(once).toEqual(p);
+    }), cfg);
+    fc.assert(fc.property(patchArb, (p) => {
+      const all = [{ kind: 'resetAll' } as Move<GroupDefs>];
+      expect(slice.run(all)(p)).toEqual({});
+      expect(slice.run([...all, ...all])(p)).toEqual({});
+    }), cfg);
+  });
+
+  it('reset is a projection, not a composition on the right: the group goes back to the theme, not to a constant', () => {
+    const g = Object.keys(slice.groups).find((k) => slice.groups[k].chain)!;
+    const ms = [{ kind: 'set', group: g, value: slice.defaultState[g as never] }, { kind: 'reset', group: g }] as unknown as Move<GroupDefs>[];
+    expect(slice.compile(ms)).toEqual({});
+    // composing the constant with anything keeps a constant; only reset removes the key
+    expect(Object.keys(slice.compose(slice.compile(ms.slice(0, 1)), {}))).toEqual([g]);
+  });
+
+  it('shift moves clamp at the ends of the ladder and fold with constants: set then shift is a constant', () => {
+    const g = Object.keys(slice.groups).find((k) => slice.groups[k].chain)!;
+    const top = slice.compile([{ kind: 'shift', group: g, by: 99 }] as unknown as Move<GroupDefs>[]);
+    const topState = slice.apply(slice.defaultState, top) as Record<string, { step: string }>;
+    const bottom = slice.apply(slice.defaultState, slice.compile([{ kind: 'shift', group: g, by: -99 }] as unknown as Move<GroupDefs>[])) as Record<string, { step: string }>;
+    expect(topState[g].step).not.toBe(bottom[g].step);
+    const folded = slice.compile([{ kind: 'set', group: g, value: slice.defaultState[g as never] }, { kind: 'shift', group: g, by: 1 }] as unknown as Move<GroupDefs>[]);
+    expect((folded as Record<string, { kind: string }>)[g].kind).toBe('const');
+  });
+});
+
+describe('the typed move builders', () => {
+  it('build the same moves the interpreter reads', () => {
+    const { moves } = cardGrouped;
+    const ms = [moves.set('spacing', { step: 'lg' }), moves.shift('spacing', 1), moves.set('headerPaint', { paint: 'tone' }), moves.reset('headerPaint')];
+    expect(cardGrouped.compile(ms)).toEqual({ spacing: setTo({ step: 'xl' }) });
+    expect(cardGrouped.compile([moves.shift('spacing', 1)])).toEqual({ spacing: expect.objectContaining({ kind: 'shift', by: 1 }) });
+    expect(cardGrouped.compile([moves.shift('spacing', 1), moves.resetAll()])).toEqual({});
+  });
+});
+
+// ---- densityShift: one cross-slice operation as a product of per-slice moves ----------------------------------------
+describe('densityShift(by): a shift on every spacing-chain group of every grouped slice', () => {
+  const bySlice = (d: Record<string, unknown>) => Object.keys(d).sort();
+
+  it('names exactly the slices that have a spacing group (card, table), each by their spacing groups only', () => {
+    const d = densityShift(1) as Record<string, Record<string, { kind: string }>>;
+    expect(bySlice(d)).toEqual(['card', 'table']);
+    expect(Object.keys(d.card)).toEqual(['spacing']);
+    expect(Object.keys(d.table)).toEqual(['density']);
+    expect(d.card.spacing.kind).toBe('shift');
+  });
+
+  it('is a product of per-slice moves: each entry is the slice compiled from shift moves', () => {
+    const d = densityShift(2) as Record<string, unknown>;
+    expect(d.card).toEqual(cardGrouped.compile([cardGrouped.moves.shift('spacing', 2)]));
+    expect(d.table).toEqual(tableGrouped.compile([tableGrouped.moves.shift('density', 2)]));
+  });
+
+  it('moves the default theme one step roomier (or tighter), clamped at the ends', () => {
+    const d = (by: number) => densityShift(by) as { card: never; table: never };
+    expect(cardGrouped.apply(cardGrouped.defaultState, d(1).card).spacing).toEqual({ step: 'lg' });
+    expect(cardGrouped.apply(cardGrouped.defaultState, d(-1).card).spacing).toEqual({ step: 'sm' });
+    expect(cardGrouped.apply(cardGrouped.defaultState, d(99).card).spacing).toEqual({ step: 'xl' });
+    expect(cardGrouped.apply(cardGrouped.defaultState, d(-99).card).spacing).toEqual({ step: 'none' });
+    expect(tableGrouped.apply(tableGrouped.defaultState, d(-99).table).density).toEqual({ step: 'xs' });
+    // the other groups of the slice are untouched
+    expect(cardGrouped.apply(cardGrouped.defaultState, d(1).card).headerEdge).toEqual(cardGrouped.defaultState.headerEdge);
+  });
+
+  it('the action law: shifting by a then by b is shifting by the composite, on every state', () => {
+    fc.assert(fc.property(fc.integer({ min: -6, max: 6 }), fc.integer({ min: -6, max: 6 }), fc.constantFrom('card', 'table'), (a, b, id) => {
+      const { slice, arb } = SLICES.find((s) => s.name === id)!;
+      const da = (densityShift(a) as Record<string, never>)[id];
+      const db = (densityShift(b) as Record<string, never>)[id];
+      fc.assert(fc.property(fc.record(arb) as unknown as fc.Arbitrary<never>, (s) => {
+        expect(slice.apply(slice.apply(s, da), db)).toEqual(slice.apply(s, slice.compose(da, db)));
+      }), { ...cfg, numRuns: 30 });
+    }), { ...cfg, numRuns: 40 });
+  });
+
+  it('applyDensityShift lands on a live theme through setSliceState, relative to the live state', () => {
+    const wrapper = ({ children }: { children: ReactNode }) => <ThemeProvider>{children}</ThemeProvider>;
+    const { result } = renderHook(() => useTheme(), { wrapper });
+    act(() => applyDensityShift(result.current.setSliceState as never, 1));
+    expect(result.current.sliceStates.card.spacing).toEqual({ step: 'lg' });
+    expect(result.current.sliceStates.table.density).toEqual({ step: 'lg' });
+    act(() => applyDensityShift(result.current.setSliceState as never, 1));
+    expect(result.current.sliceStates.card.spacing).toEqual({ step: 'xl' });
+    act(() => applyDensityShift(result.current.setSliceState as never, -2));
+    expect(result.current.sliceStates.card.spacing).toEqual({ step: 'md' });
+  });
+});
+
+// ---- instance overrides: a shift is relative to the theme ----------------------------------------------------------
+describe('an instance override of shift(+1) is one step roomier than the theme, and stays so when the theme changes', () => {
+  const padding = (el: HTMLElement) => el.style.getPropertyValue('--ai-card-padding');
+  const roomier = (step: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'none') => getCardVariables({ ...defaultCardState, spacing: { step } })['--ai-card-padding'];
+
+  it('resolves against the ThemeProvider state, then follows it', () => {
+    function Probe() {
+      const theme = useTheme();
+      return (
+        <>
+          <button data-testid="go" onClick={() => theme.setSliceState('card', { spacing: setTo({ step: 'lg' }) })} />
+          <Card data-testid="c" overrides={{ spacing: shift(1) }}>x</Card>
+        </>
+      );
+    }
+    const { getByTestId } = render(<ThemeProvider initialSliceStates={{ card: { spacing: setTo({ step: 'sm' }) } }}><Probe /></ThemeProvider>);
+    expect(padding(getByTestId('c'))).toBe(roomier('md'));
+    act(() => getByTestId('go').click());
+    expect(padding(getByTestId('c'))).toBe(roomier('xl'));
+  });
+
+  it('with no provider the shift is relative to the slice default', () => {
+    const { getByTestId } = render(<Card data-testid="c" overrides={{ spacing: shift(-1) }}>x</Card>);
+    expect(padding(getByTestId('c'))).toBe(roomier('sm'));
+  });
+
+  it('a shift on a group the override leaves out writes none of that group`s variables, and a constant ignores the theme', () => {
+    const { getByTestId } = render(
+      <ThemeProvider initialSliceStates={{ card: { spacing: setTo({ step: 'sm' }) } }}>
+        <Card data-testid="c" overrides={{ spacing: setTo({ step: 'xl' }) }}>x</Card>
+      </ThemeProvider>,
+    );
+    expect(padding(getByTestId('c'))).toBe(roomier('xl'));
+    expect(getByTestId('c').style.getPropertyValue('--ai-card-header-border')).toBe('');
+  });
+});
+
+// ---- persistence: a relative override persists as relative -----------------------------------------------------------
+describe('persistence keeps a relative patch relative', () => {
+  const relative = { schemaVersion: 1, sliceStates: { card: { spacing: { kind: 'shift', by: 1, lo: 1, hi: 5 } } } } as const;
+
+  it('the schema accepts the normal form of a shift, and rejects a non-normal one', () => {
+    expect(isThemeSnapshotLike(relative)).toBe(true);
+    // not normal: by = 0 over the full range is the identity (an absent key), and lo > hi is not canonical
+    expect(isThemeSnapshotLike({ schemaVersion: 1, sliceStates: { card: { spacing: { kind: 'shift', by: 0, lo: 0, hi: 5 } } } })).toBe(false);
+    expect(isThemeSnapshotLike({ schemaVersion: 1, sliceStates: { card: { spacing: { kind: 'shift', by: 1, lo: 5, hi: 1 } } } })).toBe(false);
+    expect(isThemeSnapshotLike({ schemaVersion: 1, sliceStates: { card: { headerPaint: { kind: 'shift', by: 1, lo: 0, hi: 1 } } } })).toBe(false);
+    expect(isThemeSnapshotLike({ schemaVersion: 1, sliceStates: { card: { spacing: { kind: 'id' } } } })).toBe(false);
+  });
+
+  it('applied to two different themes it lands one step above each', () => {
+    const at = (step: 'sm' | 'lg') => {
+      const { result } = renderHook(() => useTheme(), { wrapper: ({ children }) => <ThemeProvider initialSliceStates={{ card: { spacing: setTo({ step }) } }}>{children}</ThemeProvider> });
+      act(() => applyThemeSnapshot(result.current, relative as never));
+      return result.current.sliceStates.card.spacing.step;
+    };
+    expect(at('sm')).toBe('md');
+    expect(at('lg')).toBe('xl');
+  });
+
+  it('capture persists a grouped slice as constants, and apply(capture(s)) restores it exactly', () => {
+    const { result } = renderHook(() => useTheme(), { wrapper: ThemeProvider });
+    act(() => applyDensityShift(result.current.setSliceState as never, 1));
+    const snap = captureThemeSnapshot(result.current);
+    expect(isThemeSnapshotLike(snap)).toBe(true);
+    expect((snap.sliceStates as Record<string, Record<string, { kind: string }>>).card.spacing.kind).toBe('const');
+    const fresh = renderHook(() => useTheme(), { wrapper: ThemeProvider });
+    act(() => applyThemeSnapshot(fresh.result.current, snap));
+    expect(fresh.result.current.sliceStates.card).toEqual(result.current.sliceStates.card);
+  });
+
+  it('the old flat themes stay rejected', () => {
+    expect(isThemeSnapshotLike({ schemaVersion: 1, sliceStates: { card: { padding: 'md' } } })).toBe(false);
+    expect(isThemeSnapshotLike({ schemaVersion: 1, sliceStates: { card: { spacing: { step: 'md' } } } })).toBe(false);
+  });
+});

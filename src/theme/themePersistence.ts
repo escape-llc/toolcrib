@@ -1,7 +1,7 @@
 'use client';
 
 import type { ThemeContextType } from './themeContext';
-import type { ToolcribSliceStateMap } from './sliceStateMap';
+import type { ToolcribSliceStateMap, ToolcribSlicePatches } from './sliceStateMap';
 import { z } from 'zod';
 import { resolveBaseMode } from './responsive';
 import { globalThemeSliceRegistry } from './slice';
@@ -41,8 +41,9 @@ export interface ThemeSnapshot {
   savedAt?: string;
   parameters?: Partial<ThemeContextType['parameters']>;
   /**
-   * Per-slice overrides, in the exact same `Partial<ToolcribSliceStateMap>`
-   * shape `ThemeProviderProps.initialSliceStates` uses — a preset that only
+   * Per-slice overrides, in the exact same `ToolcribSlicePatches`
+   * shape `ThemeProviderProps.initialSliceStates` uses (a grouped slice's entry is a product of
+   * group patches: identity, constant, or a clamped `shift` that stays relative) — a preset that only
    * cares about `parameters` (see presetThemes.ts) can omit this entirely,
    * and a snapshot that touches a slice doesn't need every one of that
    * slice's own fields either. One field replaces what used to be 28
@@ -50,7 +51,7 @@ export interface ThemeSnapshot {
    * interface, each requiring its own line in `captureThemeSnapshot`,
    * `applyThemeSnapshot`, and `isThemeSnapshotLike`'s validation below.
    */
-  sliceStates?: Partial<ToolcribSliceStateMap>;
+  sliceStates?: ToolcribSlicePatches;
 }
 
 // Runtime membership for each mode union. A Record keyed by the union makes
@@ -193,8 +194,19 @@ export function captureThemeSnapshot(theme: ThemeContextType, name?: string): Th
     name,
     savedAt: new Date().toISOString(),
     parameters: withoutNegativeZero(theme.parameters),
-    sliceStates: withoutNegativeZero(theme.sliceStates),
+    sliceStates: withoutNegativeZero(statesAsPatches(theme.sliceStates)),
   };
+}
+
+/** A grouped slice persists as a patch (every group set to its live value); another slice persists its state as is. */
+function statesAsPatches(states: ThemeContextType['sliceStates']): ThemeSnapshot['sliceStates'] {
+  ensureThemeSlicesRegistered();
+  return Object.fromEntries(
+    Object.entries(states).map(([id, state]) => {
+      const slice = globalThemeSliceRegistry.get(id);
+      return [id, slice?.statePatch ? slice.statePatch(state) : state];
+    }),
+  ) as ThemeSnapshot['sliceStates'];
 }
 
 /**
