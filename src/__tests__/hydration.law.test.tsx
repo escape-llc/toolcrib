@@ -117,6 +117,9 @@ async function serverThenHydrate(
     inspect?.(container);
   } finally {
     spy.mockRestore();
+    // React records a hoisted sheet as loaded for the whole document and never inserts it again, so the server's
+    // sheets must outlive the container: without this, later cases run with component sheets missing.
+    document.head.append(...container.querySelectorAll('style[data-href]'));
     await act(async () => root?.unmount());
     container.remove();
   }
