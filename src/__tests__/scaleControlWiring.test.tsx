@@ -15,6 +15,7 @@ import { render, renderHook, screen, fireEvent, within, act } from '@testing-lib
 import { useState, type ReactNode } from 'react';
 import { ThemeProvider, useTheme, TOOLCRIB_SCALE_STYLE_ID } from '../theme/themeContext';
 import { rootVar } from './testUtils/documentStyles';
+import { rootSheetDeclarationLines } from './testUtils/rootSheet';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
 import { SLICE_EDITOR_CONTROLS } from '../components/ThemeEditor/sliceEditorControls';
 import { Separator } from '../components/Separator/Separator';
@@ -184,7 +185,7 @@ describe('ruling 6: SSR output (LAWS.md T33)', () => {
   it('the default server output carries every field variable at the default step, as an inert declaration', () => {
     const css = computeServerThemeCSS().rootVariablesCSS;
     const vars = parseRootVars(css);
-    for (const line of css.split('\n').slice(1, -1)) expect(line).toMatch(/^ {2}--[\w-]+: [^;{}<>]*;$/);
+    for (const line of rootSheetDeclarationLines(css)) expect(line).toMatch(/^ {2}--[\w-]+: [^;{}<>]*;$/);
     for (const f of PLAIN) {
       const want = varsFor(f, f.def);
       for (const name of Object.keys(f.old)) {

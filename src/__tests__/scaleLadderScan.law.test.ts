@@ -68,8 +68,8 @@ const NOT_ON_A_LADDER: RegisterEntry[] = [
   r('AccordionSliceState.panelAnimation', 'animation-kind', 'animation kind'),
   r('StepperSliceState.stepTransition', 'animation-kind', 'transition kind'),
   r('TabSliceState.panelTransition', 'animation-kind', 'transition kind'),
-  r('AnimationSliceState.preset', 'animation-kind', 'motion preset'),
-  r('AnimationSliceState.reducedMotion', 'animation-kind', 'reduced-motion policy'),
+  r('AnimationSliceState.motion.preset', 'animation-kind', 'motion preset'),
+  r('AnimationSliceState.motion.reducedMotion', 'animation-kind', 'reduced-motion policy'),
 
   r('CarouselSliceState.dotActiveSubtheme', 'color-role', 'subtheme color role'),
   r('TabSliceState.activeSubtheme', 'color-role', 'subtheme color role'),

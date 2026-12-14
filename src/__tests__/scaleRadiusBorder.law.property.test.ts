@@ -11,6 +11,7 @@ import fc from 'fast-check';
 import { getSparseVariables } from '../theme/slice';
 import { STEP_MULTIPLIERS, resolveSize, type Size3, type Size5 } from '../theme/scale';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
+import { rootSheetDeclarationLines } from './testUtils/rootSheet';
 import {
   PROGRESS, BORDERS, PROGRESS_VALUES, BORDER_STEPS, BORDER_VALUES, OLD_ROUND_REM, OLD_BORDER_REM, OTHER_FOR_RADIUS, OTHER_FOR_BORDER,
   REM_LITERAL, sliceOf, radiusOf, borderOf, borderWidth, evalLength, scaledUnits,
@@ -193,7 +194,7 @@ describe('property: SSR output stays inert (LAWS.md T33)', () => {
       fc.property(fc.string(), fc.string(), (a, b) => {
         const css = computeServerThemeCSS({}, { progress: { trackRadius: a, round: false }, hoverCard: { borderStyle: b }, popup: { borderStyle: `</style>${b}` } } as never).rootVariablesCSS;
         expect(css.toLowerCase()).not.toContain('</style');
-        for (const line of css.split('\n').slice(1, -1)) expect(line).toMatch(/^ {2}--[\w-]+: [^;{}<>]*;$/);
+        for (const line of rootSheetDeclarationLines(css)) expect(line).toMatch(/^ {2}--[\w-]+: [^;{}<>]*;$/);
       }),
       cfg,
     );

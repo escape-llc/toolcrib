@@ -437,7 +437,8 @@ describe('ThemeEditor', () => {
       // still match below.
       await settleOverlay();
 
-      const combo = screen.getByRole('combobox');
+      // Named: the section also has the cross-fade select (#1308 A8).
+      const combo = screen.getByRole('combobox', { name: /Transition Physics Preset/ });
       fireEvent.click(combo);
       const listbox = screen.getByRole('listbox');
       const options = within(listbox).getAllByRole('option');

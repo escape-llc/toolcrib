@@ -10,7 +10,7 @@ import {
   type ThemeProviderProps,
   TOOLCRIB_TYPOGRAPHY_BASE_STYLE_ID,
   TOOLCRIB_LINK_STYLE_ID,
-  TOOLCRIB_RESPONSIVE_STYLE_ID,
+  TOOLCRIB_ROOT_STYLE_ID,
   TOOLCRIB_THEME_TRANSITIONS_STYLE_ID,
   TOOLCRIB_SCROLLBAR_STYLE_ID,
 } from '../theme/themeContext';
@@ -170,6 +170,12 @@ describe('ThemeProvider setSliceState', () => {
 // consumer's SSR framework can render the same CSS synchronously, before
 // hydration — closing the flash-of-unstyled-content gap the client-only
 // injection effects leave otherwise.
+
+// #1308 A10: the tiers are `@media` blocks of rootVariablesCSS itself, after its base rule.
+const tierBlocks = (css: string) =>
+  [...css.matchAll(/@media \(min-width: (\d+)px\) \{\s*:where\(:root\) \{([^}]*)\}/g)].map((m) => ({ width: m[1], body: m[2] }));
+const paddingTiers = (css: string) => tierBlocks(css).filter((b) => /^\s*--ai-padding-\w+:/m.test(b.body));
+
 describe('computeServerThemeCSS', () => {
   it('produces the same --ai-font-size-base a real mounted ThemeProvider injects, for default parameters', () => {
     const { rootVariablesCSS } = computeServerThemeCSS();
@@ -215,26 +221,21 @@ describe('computeServerThemeCSS', () => {
     }).primary));
   });
 
-  it('emits a non-null responsiveCSS with a real @media block, and excludes those keys from rootVariablesCSS, for a responsive paddingMode', () => {
-    const { rootVariablesCSS, responsiveCSS } = computeServerThemeCSS({
+  it('emits a real @media block in rootVariablesCSS, after the base rule, for a responsive paddingMode', () => {
+    const { rootVariablesCSS } = computeServerThemeCSS({
       paddingMode: { base: 'xs', lg: 'xl' },
     });
 
-    expect(responsiveCSS).not.toBeNull();
-    expect(responsiveCSS).toContain('@media (min-width: 1024px)');
-    // Padding-owned keys must not be *declared* in rootVariablesCSS — an
-    // inline value there would permanently win the cascade over any
-    // @media rule, same reasoning as the provider's own injection effect.
-    // Anchored to a real declaration (line start, before the colon), not a
-    // blind substring match: other slices legitimately *reference*
-    // --ai-padding-sm as a var() fallback (e.g. --ai-table-cell-padding),
-    // which isn't the same thing as padding's own key being declared here.
-    expect(rootVariablesCSS).not.toMatch(/^\s*--ai-padding-\w+:/m);
+    expect(paddingTiers(rootVariablesCSS).map((b) => b.width)).toEqual(['1024']);
+    // The base tier is declared too, before any @media block, so the block wins at its width.
+    expect(rootVariablesCSS.slice(0, rootVariablesCSS.indexOf('@media'))).toMatch(/^\s*--ai-padding-md:/m);
   });
 
-  it('returns responsiveCSS: null when nothing is under responsive control', () => {
-    const { responsiveCSS } = computeServerThemeCSS();
-    expect(responsiveCSS).toBeNull();
+  it('emits no padding @media block when nothing is under responsive control', () => {
+    const { rootVariablesCSS } = computeServerThemeCSS();
+    // The extent tiers are always there, so this is not vacuous.
+    expect(tierBlocks(rootVariablesCSS).length).toBeGreaterThan(0);
+    expect(paddingTiers(rootVariablesCSS)).toEqual([]);
   });
 
   it('does not crash when initialParameters omits marginMode entirely, and behaves as "md"', () => {
@@ -362,19 +363,20 @@ describe('computeServerThemeCSS hydration safety', () => {
     expect(el.textContent).toBe(ssr.contrastDomainsCSS);
   });
 
-  it('recognizes the pre-existing responsive <style> tag on mount (no duplicate), then removes it once a live setter switches away from responsive control', () => {
+  it('recognizes the pre-existing root <style> tag with its responsive tier on mount (no duplicate), then drops the tier once a live setter switches away from responsive control', () => {
     const paddingMode = { base: 'xs' as const, lg: 'xl' as const };
     const { before } = hydrate({ initialParameters: { paddingMode } });
 
-    expect(before.get(TOOLCRIB_RESPONSIVE_STYLE_ID)).toBeDefined();
-    expect(only(TOOLCRIB_RESPONSIVE_STYLE_ID)).toBe(before.get(TOOLCRIB_RESPONSIVE_STYLE_ID));
+    expect(before.get(TOOLCRIB_ROOT_STYLE_ID)).toBeDefined();
+    expect(only(TOOLCRIB_ROOT_STYLE_ID)).toBe(before.get(TOOLCRIB_ROOT_STYLE_ID));
+    expect(paddingTiers(only(TOOLCRIB_ROOT_STYLE_ID).textContent!).map((b) => b.width)).toEqual(['1024']);
 
     // A real, typed live update: switching paddingMode away from responsive
-    // control must remove the sheet, not leave the server's copy behind.
+    // control must remove the tier, not leave the server's copy behind.
     act(() => {
       theme!.setPaddingMode('md');
     });
 
-    expect(document.getElementById(TOOLCRIB_RESPONSIVE_STYLE_ID)).toBeNull();
+    expect(paddingTiers(only(TOOLCRIB_ROOT_STYLE_ID).textContent!)).toEqual([]);
   });
 });

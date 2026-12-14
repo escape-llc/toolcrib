@@ -10,8 +10,8 @@
  * Interfaces assumed: DrawerSliceState = { extent: Size5; fill: boolean; position;
  * backdropBlur; headerMargin; detached }, getDrawerVariables emits --ai-drawer-width and
  * --ai-drawer-height always, SLICE_EDITOR_CONTROLS.drawer shows an extent ladder and a fill
- * toggle, scale.ts's extentCSS() is injected always-on (client) and returned by
- * computeServerThemeCSS (SSR) under no fixed field name or style id.
+ * toggle, and the extent tiers are in the root sheet, on the client and in
+ * computeServerThemeCSS (#1308 A10).
  */
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
@@ -28,7 +28,8 @@ import { Drawer } from '../components/Overlay/Drawer';
 import { SLICE_EDITOR_CONTROLS } from '../components/ThemeEditor/sliceEditorControls';
 import { getSparseVariables } from '../theme/slice';
 import { setTo } from '../theme/patchAlgebra';
-import { resolveExtent, extentCSS, scaleVariables, SIZE5_STEPS, type Size5 } from '../theme/scale';
+import { resolveExtent, scaleVariables, SIZE5_STEPS, EXTENT_UNITS, EXTENT_UNITS_BLOCK, type Size5 } from '../theme/scale';
+import { BREAKPOINTS, BREAKPOINT_ORDER } from '../theme/responsive';
 import { ThemeProvider } from '../theme/themeContext';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
 import { stripComments } from './testUtils/cssCalc';
@@ -272,28 +273,35 @@ describe('Theme Editor: the Drawer control shows an extent ladder and a fill tog
 
 // ------------------------------------------------------------------ wiring (client and SSR)
 
-describe('the extent stylesheet is always on (client)', () => {
+// #1308 A10: the extent units are a section over the viewport, in the root sheet (no extent sheet).
+/** The `min-width` blocks of `css` that set the extent units, as [width, inline, block], in source order. */
+const extentTiers = (css: string) =>
+  [...css.matchAll(/@media \(min-width: (\d+)px\) \{\s*:where\(:root\) \{\s*--ai-unit-extent: ([^;]+);\s*--ai-unit-extent-block: ([^;]+);\s*\}\s*\}/g)]
+    .map((m) => [Number(m[1]), m[2], m[3]]);
+const RULED_TIERS = BREAKPOINT_ORDER.map((bp) => [BREAKPOINTS[bp], `${EXTENT_UNITS[bp]}vw`, `${EXTENT_UNITS_BLOCK[bp]}vh`]);
+
+describe('the extent tiers are always on (client)', () => {
   afterEach(() => {
     document.documentElement.removeAttribute('style');
   });
   const allStyleText = (doc: Document) => [...doc.querySelectorAll('style')].map((s) => s.textContent ?? '').join('\n');
 
-  it('a ThemeProvider with no responsive mode configured injects extentCSS() into a style element', () => {
+  it('a ThemeProvider with no responsive mode configured puts every extent tier into a style element', () => {
     render(<ThemeProvider><div>x</div></ThemeProvider>);
-    expect(allStyleText(document)).toContain(extentCSS().trim());
+    expect(extentTiers(allStyleText(document))).toEqual(RULED_TIERS);
   });
 
   it('it honours targetDocument: injected into that document, not the global one', () => {
     const other = document.implementation.createHTMLDocument('other');
     render(<ThemeProvider targetDocument={other}><div>x</div></ThemeProvider>);
-    expect(allStyleText(other)).toContain(extentCSS().trim());
-    expect(allStyleText(document)).not.toContain('--ai-unit-extent');
+    expect(extentTiers(allStyleText(other))).toEqual(RULED_TIERS);
+    expect(extentTiers(allStyleText(document))).toEqual([]);
   });
 
-  it('the extent variables are NOT in the root sheet or inline on :root (either would defeat the media blocks)', () => {
+  it('the root rule holds the base row and nothing is inline on :root (an inline value would defeat the media blocks)', () => {
     render(<ThemeProvider><div>x</div></ThemeProvider>);
-    expect(rootVar('--ai-unit-extent')).toBe('');
-    expect(rootVar('--ai-unit-extent-block')).toBe('');
+    expect(rootVar('--ai-unit-extent')).toBe(`${EXTENT_UNITS.base}vw`);
+    expect(rootVar('--ai-unit-extent-block')).toBe(`${EXTENT_UNITS_BLOCK.base}vh`);
     expect(document.documentElement.style.getPropertyValue('--ai-unit-extent')).toBe('');
     expect(document.documentElement.style.getPropertyValue('--ai-unit-extent-block')).toBe('');
     for (const k of Object.keys(scaleVariables(1))) expect(k.startsWith('--ai-unit-extent')).toBe(false);
@@ -312,28 +320,22 @@ describe('the extent stylesheet is always on (client)', () => {
   });
 });
 
-describe('the extent stylesheet is in the SSR output, the extent variables are not in its root declarations', () => {
+describe('the extent tiers are in the SSR output', () => {
   const parse = (css: string) => {
     const out: Record<string, string> = {};
     for (const m of css.matchAll(/(--[\w-]+)\s*:\s*([^;}]+)/g)) out[m[1]] = m[2].trim();
     return out;
   };
 
-  it('extentCSS() appears in the returned output, under some field', () => {
-    const out = computeServerThemeCSS();
-    const everything = Object.values(out).filter((v): v is string => typeof v === 'string').join('\n');
-    expect(everything).toContain(extentCSS().trim());
+  it('every extent tier is in the root sheet, with no responsive mode configured', () => {
+    expect(extentTiers(computeServerThemeCSS().rootVariablesCSS)).toEqual(RULED_TIERS);
   });
 
-  it('it is present with no responsive mode configured (responsiveCSS stays null)', () => {
-    const out = computeServerThemeCSS();
-    expect(out.responsiveCSS).toBeNull();
-    expect(Object.values(out).some((v) => typeof v === 'string' && v.includes('@media (min-width: 640px)'))).toBe(true);
-  });
-
-  it('rootVariablesCSS declares no --ai-unit-extent* (it would shadow the tiers), but does declare the Drawer variables', () => {
-    const vars = parse(computeServerThemeCSS().rootVariablesCSS);
-    expect(Object.keys(vars).filter((k) => k.startsWith('--ai-unit-extent'))).toEqual([]);
+  it('the root rule declares the base row before any tier (so a tier wins), and the Drawer variables', () => {
+    const css = computeServerThemeCSS().rootVariablesCSS;
+    const vars = parse(css.slice(0, css.indexOf('@media')));
+    expect(vars['--ai-unit-extent']).toBe(`${EXTENT_UNITS.base}vw`);
+    expect(vars['--ai-unit-extent-block']).toBe(`${EXTENT_UNITS_BLOCK.base}vh`);
     expect(vars[WIDTH]).toBe(resolveExtent('md', 'inline'));
     expect(vars[HEIGHT]).toBe(resolveExtent('md', 'block'));
   });

@@ -39,8 +39,9 @@ describe('theme slice registration is lazy and idempotent (#1033)', () => {
     const { ThemeProvider } = await import('../theme/themeContext');
     document.documentElement.removeAttribute('style');
     render(<ThemeProvider><div /></ThemeProvider>);
-    // Every variable the server computed is applied identically by the provider.
-    const decls = server.rootVariablesCSS.match(/(--ai-[\w-]+):\s*([^;]+);/g) ?? [];
+    // Every variable the server computed is applied identically by the provider. The base rule only: the `@media`
+    // blocks after it (#1308 A10) apply at other viewports.
+    const decls = server.rootVariablesCSS.split('@media')[0].match(/(--ai-[\w-]+):\s*([^;]+);/g) ?? [];
     expect(decls.length).toBeGreaterThan(50);
     for (const d of decls) {
       const [, name, value] = d.match(/(--ai-[\w-]+):\s*([^;]+);/)!;

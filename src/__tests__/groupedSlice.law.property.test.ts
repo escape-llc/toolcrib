@@ -14,6 +14,7 @@ import {
   defineGroup, defineGroupedSlice, assertNever,
   type AllDisjoint, type Disjoint, type GroupedSlice, type GroupDefs,
 } from '../theme/groupedSlice';
+import { animationGrouped, type AnimationSliceGroups } from '../theme/animation';
 import { cardGrouped, type CardSliceGroups } from '../components/Card/CardSlice';
 import { tableGrouped, type TableSliceGroups } from '../components/DataTable/DataTableSlice';
 import { modalGrouped, type ModalSliceGroups } from '../components/Overlay/ModalSlice';
@@ -25,6 +26,7 @@ import { setTo } from '../theme/patchAlgebra';
 const cfg = { seed: 20261214, numRuns: 200 } as const;
 
 // ---- compile-time laws -----------------------------------------------------------------------------------------
+const animationDisjoint: AllDisjoint<AnimationSliceGroups> = true;
 const cardDisjoint: AllDisjoint<CardSliceGroups> = true;
 const tableDisjoint: AllDisjoint<TableSliceGroups> = true;
 const modalDisjoint: AllDisjoint<ModalSliceGroups> = true;
@@ -49,7 +51,7 @@ export const totalOverSum = (s: Sum) => {
     default: return assertNever(s);
   }
 };
-void [cardDisjoint, tableDisjoint, modalDisjoint, drawerDisjoint, pair, overlap];
+void [animationDisjoint, cardDisjoint,tableDisjoint, modalDisjoint, drawerDisjoint, pair, overlap];
 
 // ---- arbitraries -------------------------------------------------------------------------------------------------
 const ctxArb = fc.constantFrom('border', 'surface', undefined).map((separation) => ({ separation }) as unknown as ThemeSliceContext);
@@ -60,6 +62,7 @@ interface Case<D extends GroupDefs> {
   arb: { [K in keyof D]: fc.Arbitrary<unknown> };
 }
 const CASES = [
+  { name: 'animation', slice: animationGrouped, arb: GROUP_ARBS.animation },
   { name: 'card', slice: cardGrouped, arb: GROUP_ARBS.card },
   { name: 'table', slice: tableGrouped, arb: GROUP_ARBS.table },
   { name: 'modal', slice: modalGrouped, arb: GROUP_ARBS.modal },
@@ -157,7 +160,7 @@ describe('registry partition: no CSS variable is owned by two groups', () => {
   };
 
   it('the grouped slices include every slice ported so far (a newly ported slice is added here and to CASES)', () => {
-    expect(grouped().map((s) => s.id).sort()).toEqual(['card', 'drawer', 'modal', 'table']);
+    expect(grouped().map((s) => s.id).sort()).toEqual(['animation', 'card', 'drawer', 'modal', 'table']);
     expect(CASES.map((c) => c.slice.id).sort()).toEqual(grouped().map((s) => s.id).sort());
   });
 

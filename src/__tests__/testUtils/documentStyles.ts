@@ -6,13 +6,13 @@
 
 /**
  * The provider's sheets in the order contract amendment 1 lists them (C2):
- * root variables, responsive tiers, contrast domains, typography base, link,
- * transitions, dropped edge, scrollbar, `@property` initial values, extent
- * tiers, keyframes, living color. The ids are today's, plus the new root sheet.
+ * root variables, contrast domains, typography base, link, transitions, dropped
+ * edge, scrollbar, `@property` initial values, keyframes, living color. There is
+ * no responsive-tier or extent sheet: those variables are `@media` blocks of the
+ * root sheet (#1308 A10, L-one-sheet).
  */
 export const PROVIDER_SHEETS = [
   'toolcrib-root-variables',
-  'toolcrib-responsive-theme',
   'toolcrib-contrast-domains',
   'toolcrib-typography-base',
   'toolcrib-link-base',
@@ -20,7 +20,6 @@ export const PROVIDER_SHEETS = [
   'toolcrib-edge',
   'toolcrib-scrollbar',
   'toolcrib-scale',
-  'toolcrib-extent',
   'toolcrib-shared-keyframes',
   'toolcrib-living-color-styles',
 ] as const;
@@ -30,28 +29,24 @@ export const FIRST_PAINT_SHEETS = ['toolcrib-interaction-styles', 'toolcrib-firs
 
 export type ServerField =
   | 'rootVariablesCSS'
-  | 'responsiveCSS'
   | 'contrastDomainsCSS'
   | 'typographyCSS'
   | 'linkCSS'
   | 'transitionsCSS'
   | 'edgeCSS'
   | 'scrollbarCSS'
-  | 'extentCSS'
   | 'keyframesCSS'
   | 'livingColorCSS';
 
 /** Which `computeServerThemeCSS` field each provider sheet's text is (`@property` has none). */
 export const SERVER_FIELD_BY_SHEET: Record<string, ServerField> = {
   'toolcrib-root-variables': 'rootVariablesCSS',
-  'toolcrib-responsive-theme': 'responsiveCSS',
   'toolcrib-contrast-domains': 'contrastDomainsCSS',
   'toolcrib-typography-base': 'typographyCSS',
   'toolcrib-link-base': 'linkCSS',
   'toolcrib-theme-transitions': 'transitionsCSS',
   'toolcrib-edge': 'edgeCSS',
   'toolcrib-scrollbar': 'scrollbarCSS',
-  'toolcrib-extent': 'extentCSS',
   'toolcrib-shared-keyframes': 'keyframesCSS',
   'toolcrib-living-color-styles': 'livingColorCSS',
 };

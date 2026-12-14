@@ -3,9 +3,11 @@
  * (no nonce, no targetDocument).
  *  - T72 (N2): when a layout effect in the provider's subtree runs, the root
  *    variables and every mounted component's rules are in the document.
- *  - C2: a theme change after mount reaches every dynamic sheet (responsive
- *    removed and added back), nothing is written inline on <html>, and after a
- *    server/client parameter mismatch the client's text stands.
+ *  - C2: a theme change after mount reaches every dynamic sheet (the
+ *    responsive `@media` blocks of the root sheet go and come back; there is
+ *    no separate responsive sheet, #1308 A10), nothing is written inline on
+ *    <html>, and after a server/client parameter mismatch the client's text
+ *    stands.
  *  - C3, C4: the error boundary writes no style; component sheets are hoisted
  *    `<style href precedence="toolcrib">`.
  *  - C4 (amendment 1): the old writers are no longer exported.
@@ -33,6 +35,7 @@ import {
   FIRST_PAINT_SHEETS,
   SERVER_FIELD_BY_SHEET,
   findSheet,
+  parseStyleRules,
   requireSheet,
 } from './testUtils/documentStyles';
 
@@ -142,17 +145,21 @@ function renderWithTheme(initialParameters: Params) {
 
 /** Every dynamic sheet's text must be the server builder's for these parameters. */
 function expectDynamicSheets(params: Params, step: string) {
-  const server = computeServerThemeCSS(params as never) as unknown as Record<string, string | null>;
+  const server = computeServerThemeCSS(params as never) as unknown as Record<string, string>;
   for (const id of ['toolcrib-root-variables', 'toolcrib-contrast-domains']) {
     expect(requireSheet(document, id).textContent, `${step}: ${id}`).toBe(server[SERVER_FIELD_BY_SHEET[id]]);
   }
-  const responsive = findSheet(document, 'toolcrib-responsive-theme');
-  if (server.responsiveCSS) expect(responsive?.textContent, `${step}: responsive`).toBe(server.responsiveCSS);
-  else expect(responsive, `${step}: responsive sheet omitted`).toBeNull();
+  // L-one-sheet (#1308 A10): the tiers are @media blocks of the root sheet, present exactly when a mode is responsive.
+  const tiered = parseStyleRules(requireSheet(document, 'toolcrib-root-variables').textContent!).filter(
+    r => r.context.length > 0 && r.declarations.some(([p]) => p.startsWith('--ai-padding-')),
+  );
+  if (typeof params.paddingMode === 'object') expect(tiered.length, `${step}: padding tiers`).toBeGreaterThan(0);
+  else expect(tiered, `${step}: no padding tier`).toEqual([]);
+  expect(findSheet(document, 'toolcrib-responsive-theme'), `${step}: no responsive sheet`).toBeNull();
 }
 
 describe('C2: a theme change after mount reaches every dynamic sheet', () => {
-  it('root variables and contrast domains follow; the responsive sheet goes and comes back', () => {
+  it('root variables and contrast domains follow; the responsive tiers go and come back', () => {
     const responsive = { base: 'sm', lg: 'lg' };
     let params: Params = { paddingMode: responsive };
     const { view, theme } = renderWithTheme(params);
@@ -174,7 +181,7 @@ describe('C2: a theme change after mount reaches every dynamic sheet', () => {
     expectDynamicSheets(params, 'responsive again');
 
     // A dynamic sheet is a plain element, never a hoisted (immutable) one.
-    for (const id of ['toolcrib-root-variables', 'toolcrib-responsive-theme', 'toolcrib-contrast-domains']) {
+    for (const id of ['toolcrib-root-variables', 'toolcrib-contrast-domains']) {
       const el = requireSheet(document, id);
       expect(el.hasAttribute('data-href') || el.hasAttribute('data-precedence'), id).toBe(false);
     }

@@ -16,6 +16,7 @@ import { render, renderHook, screen, fireEvent, within, act } from '@testing-lib
 import { useState, type ReactNode } from 'react';
 import { ThemeProvider, useTheme, TOOLCRIB_SCALE_STYLE_ID } from '../theme/themeContext';
 import { rootVar } from './testUtils/documentStyles';
+import { rootSheetDeclarationLines } from './testUtils/rootSheet';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
 import { SLICE_EDITOR_CONTROLS } from '../components/ThemeEditor/sliceEditorControls';
 import { Progress } from '../components/Progress/Progress';
@@ -208,7 +209,7 @@ describe('SSR output (LAWS.md T33)', () => {
   it('the default server output carries the three variables at their defaults, as inert declarations', () => {
     const css = computeServerThemeCSS().rootVariablesCSS;
     const vars = parseRootVars(css);
-    for (const line of css.split('\n').slice(1, -1)) expect(line).toMatch(/^ {2}--[\w-]+: [^;{}<>]*;$/);
+    for (const line of rootSheetDeclarationLines(css)) expect(line).toMatch(/^ {2}--[\w-]+: [^;{}<>]*;$/);
     expect(vars[PROGRESS.variable]).toBe(radiusOf({}));
     expect(vars[PROGRESS.variable]).not.toMatch(REM_LITERAL);
     for (const b of BORDERS) {

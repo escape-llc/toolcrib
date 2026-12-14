@@ -83,8 +83,8 @@ describe('non-intensity fields of the touched slices', () => {
     expect(getDrawerVariables({ ...defaultDrawerState, header: { detached: false, margin: 'none' } })['--ai-drawer-header-margin'], `${P} - not detached, unset margin`).toBe('0 0 0 0');
   });
 
-  it('Drawer easing keeps its css fallback', () => {
-    expect(getDrawerVariables()['--ai-drawer-easing'], `${P} - easing`).toBe('var(--ai-easing, cubic-bezier(0.4, 0, 0.2, 1))');
-    expect(getDrawerVariables()['--ai-drawer-duration'], `${P} - duration`).toBe('var(--ai-duration-normal, 250ms)');
+  it('Drawer easing and duration are the theme tokens, with no literal fallback (#1308 A6)', () => {
+    expect(getDrawerVariables()['--ai-drawer-easing'], `${P} - easing`).toBe('var(--ai-easing)');
+    expect(getDrawerVariables()['--ai-drawer-duration'], `${P} - duration`).toBe('var(--ai-duration-normal)');
   });
 });

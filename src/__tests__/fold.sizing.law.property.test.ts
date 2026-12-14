@@ -10,7 +10,8 @@ import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import { normalizeStepFactors, STEP_BANDS } from '../theme/stepKits';
 import { SCALE_DOMAINS, SIZE5_STEPS, resolveSize, scaleVariables, type Size5 } from '../theme/scale';
-import { BREAKPOINTS, BREAKPOINT_ORDER, generateResponsiveCSS, type Breakpoint, type ResponsiveModeConfig } from '../theme/responsive';
+import { BREAKPOINTS, BREAKPOINT_ORDER, type Breakpoint, type ResponsiveModeConfig } from '../theme/responsive';
+import { computeServerThemeCSS } from '../theme/serverThemeCSS';
 import { getPaddingVariables, type PaddingMode } from '../theme/padding';
 import { fold, last, product, regular, type Monoid } from '../theme/fold';
 import { evalCss } from './testUtils/cssCalc';
@@ -117,10 +118,12 @@ describe('fold.sizing: responsive tiers are a Last fold over the breakpoints at 
     expect(p.concat(y, x)).toEqual({ '--a': '1', '--b': '2' });
   });
 
-  /** The blocks `generateResponsiveCSS` emits, as (min-width, declarations), in source order. */
+  /** The root sheet's base rule and `min-width` blocks, as (min-width, declarations), in source order. */
   function blocks(css: string): { min: number; vars: Vars }[] {
     const out: { min: number; vars: Vars }[] = [];
     const re = /(?:@media \(min-width: (\d+)px\) \{\s*)?:where\(:root\) \{([^}]*)\}/g;
+    // The motion block (#1308 A10, factor R) is not part of the viewport cascade: drop it (no preference to reduce).
+    css = css.replace(/@media \(prefers-reduced-motion: reduce\) \{\s*:where\(:root\) \{[^}]*\}\s*\}/g, '');
     let m: RegExpExecArray | null;
     while ((m = re.exec(css)) !== null) {
       const vars: Vars = {};
@@ -136,11 +139,12 @@ describe('fold.sizing: responsive tiers are a Last fold over the breakpoints at 
   it('the cascade at width w equals the variables of the last configured tier at or below w', () => {
     fc.assert(
       fc.property(arbConfig, fc.integer({ min: 0, max: 2000 }), (config, width) => {
-        const matching = blocks(generateResponsiveCSS({ padding: config })).filter((b) => b.min <= width);
+        const matching = blocks(computeServerThemeCSS({ paddingMode: config }).rootVariablesCSS).filter((b) => b.min <= width);
         const cascade = fold(varsMonoid, matching.map((b) => b.vars));
         const tiers: (PaddingMode | undefined)[] = [config.base, ...BREAKPOINT_ORDER.filter((bp: Breakpoint) => BREAKPOINTS[bp] <= width).map((bp) => config[bp])];
         const chosen = fold(last<PaddingMode>(), tiers) as PaddingMode;
-        expect(cascade).toEqual(getPaddingVariables(chosen));
+        const expected = getPaddingVariables(chosen);
+        expect(Object.fromEntries(Object.keys(expected).map((k) => [k, cascade[k]]))).toEqual(expected);
       }),
       cfg,
     );

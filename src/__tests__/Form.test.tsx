@@ -1,5 +1,5 @@
 import { getAi } from './testUtils/aiTestId';
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import React from 'react';
 import { render, screen, fireEvent, waitFor, within, act } from '@testing-library/react';
 import { z } from 'zod';
@@ -653,6 +653,22 @@ describe('Form & Zod Validation Engine', () => {
   // simulated here via fireEvent.transitionEnd (jsdom has no real CSS
   // transition engine to fire this on its own).
   describe('regression coverage: validation text stays rendered through the collapse, not unmounted instantly (issue #507)', () => {
+    // #1308 A7: the hold only applies when the wrapper can transition at all. jsdom does not resolve `var()`, so
+    // report a real duration here; the zero/unparseable case is deferredCollapse.zeroDuration.law's.
+    beforeEach(() => {
+      const real = window.getComputedStyle.bind(window);
+      vi.spyOn(window, 'getComputedStyle').mockImplementation((el: Element, pseudo?: string | null) =>
+        new Proxy(real(el, pseudo), {
+          get(target, prop) {
+            if (prop === 'transitionDuration') return '0.22s';
+            const v = Reflect.get(target, prop);
+            return typeof v === 'function' ? v.bind(target) : v;
+          },
+        })
+      );
+    });
+    afterEach(() => vi.restoreAllMocks());
+
     const singleFieldSchema = z.object({ username: z.string().min(3, 'Username must be at least 3 chars') });
 
     function gridWrapper(container: HTMLElement, nth = 0): HTMLElement {

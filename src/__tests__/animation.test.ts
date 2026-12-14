@@ -1,14 +1,15 @@
 import { describe, it, expect } from 'vitest';
-import { getAnimationVariables, AnimationThemeSlice } from '../theme/animation';
+import { getAnimationVariables, defaultAnimationState, AnimationThemeSlice, type AnimationSliceState } from '../theme/animation';
+
+/** The default state with the motion record's fields overridden (#1308 A1: the state is grouped). */
+const motion = (over: Partial<AnimationSliceState['motion']>): AnimationSliceState => ({
+  ...defaultAnimationState,
+  motion: { ...defaultAnimationState.motion, ...over },
+});
 
 describe('Animation & Transition Theme Slice Engine', () => {
   it('generates correct CSS variables for smooth animation preset', () => {
-    const vars = getAnimationVariables({
-      preset: 'smooth',
-      speed: 1.0,
-      enableHoverEffects: true,
-      reducedMotion: 'never',
-    });
+    const vars = getAnimationVariables(motion({ preset: 'smooth', speed: 1.0, enableHoverEffects: true, reducedMotion: 'never' }));
 
     expect(vars['--ai-duration-normal']).toBe('220ms');
     expect(vars['--ai-easing']).toBe('cubic-bezier(0.4, 0, 0.2, 1)');
@@ -16,27 +17,18 @@ describe('Animation & Transition Theme Slice Engine', () => {
   });
 
   it('generates spring cubic-bezier easing for spring preset', () => {
-    const vars = getAnimationVariables({
-      preset: 'spring',
-      speed: 1.0,
-      enableHoverEffects: true,
-      reducedMotion: 'never',
-    });
+    const vars = getAnimationVariables(motion({ preset: 'spring', speed: 1.0, enableHoverEffects: true, reducedMotion: 'never' }));
 
     expect(vars['--ai-duration-normal']).toBe('300ms');
     expect(vars['--ai-easing']).toBe('cubic-bezier(0.34, 1.56, 0.64, 1)');
   });
 
-  it('collapses all transitions to 0s when reducedMotion is set to always', () => {
-    const vars = getAnimationVariables({
-      preset: 'smooth',
-      speed: 1.0,
-      enableHoverEffects: true,
-      reducedMotion: 'always',
-    });
+  it('collapses all durations to 0s when reducedMotion is set to always', () => {
+    const vars = getAnimationVariables(motion({ preset: 'smooth', speed: 1.0, enableHoverEffects: true, reducedMotion: 'always' }));
 
+    expect(vars['--ai-duration-fast']).toBe('0s');
     expect(vars['--ai-duration-normal']).toBe('0s');
-    expect(vars['--ai-transition-fast']).toBe('none');
+    expect(vars['--ai-duration-slow']).toBe('0s');
     expect(vars['--ai-transform-hover']).toBe('none');
   });
 
@@ -50,12 +42,7 @@ describe('Animation & Transition Theme Slice Engine', () => {
     // distinct, individually perceptible durations, not one flat value --
     // three tiers you can't tell apart isn't meaningfully different from
     // having one.
-    const vars = getAnimationVariables({
-      preset: 'snappy',
-      speed: 0.5,
-      enableHoverEffects: true,
-      reducedMotion: 'never',
-    });
+    const vars = getAnimationVariables(motion({ preset: 'snappy', speed: 0.5, enableHoverEffects: true, reducedMotion: 'never' }));
 
     expect(vars['--ai-duration-fast']).toBe('150ms');
     expect(vars['--ai-duration-normal']).toBe('220ms');
@@ -65,7 +52,7 @@ describe('Animation & Transition Theme Slice Engine', () => {
   it.each(['subtle', 'smooth', 'snappy', 'spring'] as const)(
     'keeps fast < normal < slow strictly ordered for %s at the slowest allowed speed (worst case for the floor)',
     preset => {
-      const vars = getAnimationVariables({ preset, speed: 0.5, enableHoverEffects: true, reducedMotion: 'never' });
+      const vars = getAnimationVariables(motion({ preset, speed: 0.5, enableHoverEffects: true, reducedMotion: 'never' }));
       const fast = parseInt(vars['--ai-duration-fast'], 10);
       const normal = parseInt(vars['--ai-duration-normal'], 10);
       const slow = parseInt(vars['--ai-duration-slow'], 10);
@@ -78,15 +65,15 @@ describe('Animation & Transition Theme Slice Engine', () => {
     // preset:'none' and reducedMotion:'always' are a deliberate request for
     // zero motion, not a speed the floor should second-guess -- confirm
     // both still collapse to a real 0s, not the 150ms floor.
-    const none = getAnimationVariables({ preset: 'none', speed: 1.0, enableHoverEffects: true, reducedMotion: 'never' });
+    const none = getAnimationVariables(motion({ preset: 'none', speed: 1.0, enableHoverEffects: true, reducedMotion: 'never' }));
     expect(none['--ai-duration-normal']).toBe('0s');
 
-    const reduced = getAnimationVariables({ preset: 'smooth', speed: 1.0, enableHoverEffects: true, reducedMotion: 'always' });
+    const reduced = getAnimationVariables(motion({ preset: 'smooth', speed: 1.0, enableHoverEffects: true, reducedMotion: 'always' }));
     expect(reduced['--ai-duration-normal']).toBe('0s');
   });
 
   it('exports correct ThemeSlice metadata', () => {
     expect(AnimationThemeSlice.id).toBe('animation');
-    expect(AnimationThemeSlice.defaultState.preset).toBe('smooth');
+    expect(AnimationThemeSlice.defaultState.motion.preset).toBe('smooth');
   });
 });

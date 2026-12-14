@@ -25,14 +25,16 @@ describe('Component Slices Engine (Accordion, Card, Tooltip)', () => {
     expect(pxTokens(vars['--ai-accordion-header-padding'])).toEqual([14 * 0.75, 18 * 0.75]);
     expect(pxTokens(vars['--ai-accordion-item-gap'])).toEqual([12 * 1.5]);
     expect(vars['--ai-accordion-border-radius']).toBe('var(--ai-radius-lg)');
-    expect(vars['--ai-accordion-animation']).toBe('ai-accordion-slide-down 0.25s cubic-bezier(0.16, 1, 0.3, 1)');
-    expect(vars['--ai-accordion-close-animation']).toBe('ai-accordion-slide-up 0.25s cubic-bezier(0.16, 1, 0.3, 1)');
+    // #1308 A6: the old 0.25s literal maps to the normal tier, its curve to the emphasized easing token.
+    expect(vars['--ai-accordion-animation']).toBe('ai-accordion-slide-down var(--ai-duration-normal) var(--ai-easing-emphasized)');
+    expect(vars['--ai-accordion-close-animation']).toBe('ai-accordion-slide-up var(--ai-duration-normal) var(--ai-easing-emphasized)');
   });
 
   it.each([
-    ['slide-fade', 'ai-accordion-slide-down 0.25s cubic-bezier(0.16, 1, 0.3, 1)', 'ai-accordion-slide-up 0.25s cubic-bezier(0.16, 1, 0.3, 1)'],
-    ['expand', 'ai-accordion-slide-down 0.2s ease-out', 'ai-accordion-slide-up 0.2s ease-out'],
-    ['scale-fade', 'ai-scale-in 0.2s ease-out', 'ai-scale-out 0.2s ease-out'],
+    ['slide-fade', 'ai-accordion-slide-down var(--ai-duration-normal) var(--ai-easing-emphasized)', 'ai-accordion-slide-up var(--ai-duration-normal) var(--ai-easing-emphasized)'],
+    // 0.2s ease-out: the nearest tier at the defaults is normal; the easing term is the theme's own.
+    ['expand', 'ai-accordion-slide-down var(--ai-duration-normal) var(--ai-easing)', 'ai-accordion-slide-up var(--ai-duration-normal) var(--ai-easing)'],
+    ['scale-fade', 'ai-scale-in var(--ai-duration-normal) var(--ai-easing)', 'ai-scale-out var(--ai-duration-normal) var(--ai-easing)'],
     ['none', 'none', 'none'],
   ] as const)(
     'panelAnimation=%s: open and close use the same duration/easing (a mismatch is what let a real height-collapse discrete snap slip through undetected), and "none" genuinely closes instantly too',

@@ -2537,15 +2537,16 @@ describe('DataTable Virtualized Component', () => {
     // A plain CSS `animation` (not Presence -- see this wrapper's own
     // comment on why a true two-sided overlap isn't achievable inside a
     // valid <tbody>), reusing the already-shared `ai-scale-in` keyframe and
-    // the same --ai-transition-* tokens the focus-ring fade/Toast's own
+    // the same --ai-duration-* tokens the focus-ring fade/Toast's own
     // animations already use (which collapse to 0s under reducedMotion
     // automatically, with no separate branch needed here).
     it('crossfades the emptyState placeholder in via the shared ai-scale-in keyframe', () => {
       render(<DataTable data={[]} columns={testColumns} emptyState={<span>Nothing here yet</span>} />);
       const wrapper = screen.getByText('Nothing here yet').parentElement as HTMLElement;
       expect(wrapper.style.animation).toContain('ai-scale-in');
-      expect(wrapper.style.animation).toContain('var(--ai-duration-normal, 200ms)');
-      expect(wrapper.style.animation).toContain('var(--ai-easing, ease)');
+      // #1308 A6: closed timing terms, no literal fallback.
+      expect(wrapper.style.animation).toContain('var(--ai-duration-normal)');
+      expect(wrapper.style.animation).toContain('var(--ai-easing)');
     });
 
     // Regression: reported directly -- clicking "Load Data" from the
@@ -2568,8 +2569,8 @@ describe('DataTable Virtualized Component', () => {
 
       const row = screen.getByText('Item 1').closest('tr') as HTMLElement;
       expect(row.style.animation).toContain('ai-fade-in');
-      expect(row.style.animation).toContain('var(--ai-duration-normal, 200ms)');
-      expect(row.style.animation).toContain('var(--ai-easing, ease)');
+      expect(row.style.animation).toContain('var(--ai-duration-normal)');
+      expect(row.style.animation).toContain('var(--ai-easing)');
     });
 
     // The animation only ever applies on an actual empty->populated

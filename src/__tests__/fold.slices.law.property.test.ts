@@ -5,11 +5,12 @@
  * on the EMITTED variables (`v -> v (+) sparse(s, p)`, resolved against the state it lands on); `emit` is the
  * equivariant map between the two actions.
  * `last` (right-biased replacement) is the special case `{ id } U { const v }`: checked against the real `last`.
- * Domains: the real Card, DataTable, Modal and Drawer grouped slices.
+ * Domains: the real Animation, Card, DataTable, Modal and Drawer grouped slices.
  */
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { cardGrouped, type CardSliceState, type CardSlicePatch } from '../components/Card/CardSlice';
+import { animationGrouped, type AnimationSliceGroups } from '../theme/animation';
+import { cardGrouped, type CardSliceState,type CardSlicePatch } from '../components/Card/CardSlice';
 import { tableGrouped, type TableSliceGroups } from '../components/DataTable/DataTableSlice';
 import { modalGrouped, type ModalSliceGroups } from '../components/Overlay/ModalSlice';
 import { drawerGrouped, type DrawerSliceGroups } from '../components/Overlay/DrawerSlice';
@@ -99,6 +100,7 @@ function checkSlice<D extends GroupDefs>({ name, slice, arb }: Case<D>) {
   });
 }
 
+checkSlice<AnimationSliceGroups>({ name: 'animation', slice: animationGrouped, arb: GROUP_ARBS.animation as never });
 checkSlice<typeof cardGrouped.groups>({ name: 'card', slice: cardGrouped, arb: GROUP_ARBS.card as never });
 checkSlice<TableSliceGroups>({ name: 'datatable', slice: tableGrouped, arb: GROUP_ARBS.table as never });
 checkSlice<ModalSliceGroups>({ name: 'modal', slice: modalGrouped, arb: GROUP_ARBS.modal as never });

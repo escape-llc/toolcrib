@@ -26,11 +26,24 @@ export const spacingArb = (none: boolean): fc.Arbitrary<unknown> => fc.record({ 
 export const step3Arb = (none: boolean): fc.Arbitrary<unknown> => fc.record({ step: fc.constantFrom(...(none ? [...SIZE3, 'none'] : SIZE3)) });
 
 /** The unit groups (`constGroup`) of each grouped slice: they have one value, so no patch of them exists (an absent key). */
-export const UNIT_GROUPS: Record<string, readonly string[]> = { drawer: ['motion'] };
+export const UNIT_GROUPS: Record<string, readonly string[]> = { drawer: ['motion'], animation: ['loop', 'transitionProperties'] };
 /** `keys` without the slice's unit groups: what a snapshot or a patch can name. */
 export const withoutUnits = (id: string, keys: string[]): string[] => keys.filter((k) => !(UNIT_GROUPS[id] ?? []).includes(k));
 
 export const GROUP_ARBS: Record<string, Record<string, fc.Arbitrary<unknown>>> = {
+  // #1308 step 2, contract A1: `motion` is one record (speed inside the documented [0.5, 2]); `loop` and
+  // `transitionProperties` are unit groups.
+  animation: {
+    motion: fc.record({
+      preset: fc.constantFrom('none', 'subtle', 'smooth', 'snappy', 'spring'),
+      speed: fc.double({ min: 0.5, max: 2, noNaN: true, noDefaultInfinity: true }),
+      enableHoverEffects: fc.boolean(),
+      reducedMotion: fc.constantFrom('auto', 'always', 'never'),
+      crossFade: fc.boolean(),
+    }),
+    loop: fc.constant({}),
+    transitionProperties: fc.constant({}),
+  },
   card: {
     spacing: spacingArb(true),
     headerPaint: fc.record({ paint: fc.constantFrom('none', 'tone') }),

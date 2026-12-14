@@ -99,7 +99,7 @@ describe('Tab variants, subtheme, transition (out of the sizing-scale contract)'
     expect(t['--ai-tab-active-border'], `${P} - pills active border`).toBe('none');
     expect(t['--ai-tab-active-color'], `${P} - pills active colour`).toBe('var(--ai-color-primary-readable, #1e3a8a)');
     expect(t['--ai-tab-inactive-color'], `${P} - inactive colour`).toBe('var(--ai-color-text-muted, #6b7280)');
-    expect(t['--ai-tab-panel-animation'], `${P} - default panel animation`).toBe('ai-fade-in var(--ai-duration-normal, 0.22s) var(--ai-easing, ease)');
+    expect(t['--ai-tab-panel-animation'], `${P} - default panel animation`).toBe('ai-fade-in var(--ai-duration-normal) var(--ai-easing)');
   });
   it('underline: square, transparent, border in the active hue', () => {
     const rule = 'calc(var(--ai-unit-thickness) * var(--ai-scale) * var(--ai-scale-md) * 1)';
@@ -131,7 +131,7 @@ describe('Tab variants, subtheme, transition (out of the sizing-scale contract)'
   it('panel transition: fade, scale-fade, none', () => {
     expect(v({ panelTransition: 'fade' })['--ai-tab-panel-animation'], `${P} - fade`).toMatch(/^ai-fade-in /);
     expect(v({ panelTransition: 'scale-fade' })['--ai-tab-panel-animation'], `${P} - scale-fade`).toBe(
-      'ai-scale-in var(--ai-duration-normal, 0.22s) var(--ai-easing, ease)',
+      'ai-scale-in var(--ai-duration-normal) var(--ai-easing)',
     );
     expect(v({ panelTransition: 'none' })['--ai-tab-panel-animation'], `${P} - none`).toBe('none');
   });

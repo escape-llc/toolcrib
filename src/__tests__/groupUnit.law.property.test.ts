@@ -91,7 +91,8 @@ describe('Drawer motion is a unit group', () => {
 
   it('it writes the same two tokens in every state', () => {
     const e = drawerGrouped.emit(drawerGrouped.defaultState);
-    expect(e['--ai-drawer-duration']).toBe('var(--ai-duration-normal, 250ms)');
-    expect(e['--ai-drawer-easing']).toBe('var(--ai-easing, cubic-bezier(0.4, 0, 0.2, 1))');
+    // #1308 A6: closed timing terms, no literal fallback inside the var().
+    expect(e['--ai-drawer-duration']).toBe('var(--ai-duration-normal)');
+    expect(e['--ai-drawer-easing']).toBe('var(--ai-easing)');
   });
 });

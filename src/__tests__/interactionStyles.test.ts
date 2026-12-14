@@ -3,6 +3,7 @@ import { createElement } from 'react';
 import { render } from '@testing-library/react';
 import { ThemeProvider } from '../theme/themeContext';
 import { resolveSize } from '../theme/scale';
+import { getAnimationVariables } from '../theme/animation';
 import { requireSheet } from './testUtils/documentStyles';
 
 const STYLE_ID = 'toolcrib-interaction-styles';
@@ -52,12 +53,13 @@ describe('interactionStyles — shared .ai-btn/.ai-tab-trigger/.ai-focus-ring tr
     const baseRule = baseRuleMatch![1];
 
     expect(baseRule).toContain('transition-property:');
-    expect(baseRule).toContain('var(--ai-theme-transition-properties');
-    expect(baseRule).toContain('background-color');
-    expect(baseRule).toContain('border-color');
-    expect(baseRule).toContain('color');
-    expect(baseRule).toContain('box-shadow');
-    expect(baseRule).toContain('outline-color');
+    // #1308 A4: the colour/shadow/outline list comes from the theme's own
+    // variable and is not hard-coded a second time as its fallback.
+    expect(baseRule).toContain('var(--ai-theme-transition-properties)');
+    const ambient = getAnimationVariables()['--ai-theme-transition-properties'].split(',').map((p) => p.trim());
+    for (const property of ['background-color', 'border-color', 'color', 'box-shadow', 'outline-color']) {
+      expect(ambient, property).toContain(property);
+    }
     // Appended as fixed literals (issue #411's own reasoning: functional
     // requirements for THIS shared class specifically -- Combobox's
     // corner-squaring morph, :active's press-scale -- not general ambient
@@ -69,8 +71,9 @@ describe('interactionStyles — shared .ai-btn/.ai-tab-trigger/.ai-focus-ring tr
     // component's own inline style (e.g. Collapsible/Checkbox/RadioGroup/
     // Rating's `all: 'unset'`), not spread onto every consumer individually.
     expect(baseRule).toMatch(/transition-property:[^;]+!important/);
-    expect(baseRule).toMatch(/transition-duration:\s*var\(--ai-duration-normal,\s*0\.2s\)\s*!important/);
-    expect(baseRule).toMatch(/transition-timing-function:\s*var\(--ai-easing,\s*ease\)\s*!important/);
+    // #1308 A6: closed timing terms, the theme always emits these.
+    expect(baseRule).toMatch(/transition-duration:\s*var\(--ai-duration-normal\)\s*!important/);
+    expect(baseRule).toMatch(/transition-timing-function:\s*var\(--ai-easing\)\s*!important/);
   });
 
   it('does not regress the pre-existing outline/outline-offset declarations', () => {

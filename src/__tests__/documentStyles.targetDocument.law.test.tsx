@@ -20,6 +20,7 @@ import {
   FIRST_PAINT_SHEETS,
   SERVER_FIELD_BY_SHEET,
   findSheet,
+  parseStyleRules,
   requireSheet,
   toolkitStyles,
 } from './testUtils/documentStyles';
@@ -115,7 +116,7 @@ describe('targetDocument path', () => {
     view.unmount();
   });
 
-  it('a theme change updates the dynamic sheets in place; the responsive one is removed and added back', () => {
+  it('a theme change updates the dynamic sheets in place; the responsive tiers leave and re-enter the root sheet', () => {
     const doc = newDoc();
     const view = renderHook(() => useTheme(), {
       wrapper: ({ children }) => (
@@ -131,9 +132,13 @@ describe('targetDocument path', () => {
       const server = computeServerThemeCSS(params as never) as unknown as Record<string, string | null>;
       expect(requireSheet(doc, 'toolcrib-root-variables').textContent, step).toBe(server.rootVariablesCSS);
       expect(requireSheet(doc, 'toolcrib-contrast-domains').textContent, step).toBe(server.contrastDomainsCSS);
-      const responsive = findSheet(doc, 'toolcrib-responsive-theme');
-      if (server.responsiveCSS) expect(responsive?.textContent, step).toBe(server.responsiveCSS);
-      else expect(responsive, step).toBeNull();
+      // L-one-sheet (#1308 A10): no separate responsive sheet; the tiers are @media blocks of the root sheet.
+      expect(findSheet(doc, 'toolcrib-responsive-theme'), step).toBeNull();
+      const tiered = parseStyleRules(requireSheet(doc, 'toolcrib-root-variables').textContent!).filter(
+        r => r.context.length > 0 && r.declarations.some(([p]) => p.startsWith('--ai-padding-')),
+      );
+      if (typeof params.paddingMode === 'object') expect(tiered.length, step).toBeGreaterThan(0);
+      else expect(tiered, step).toEqual([]);
     };
 
     let params: Record<string, unknown> = { ...PARAMS, baseColor: { h: 10, s: 80, v: 70 }, paddingMode: 'md' };

@@ -43,15 +43,18 @@ function violations(css: string, opts: { declarations: boolean }): string[] {
   }
   if (depth > 0) out.push('unclosed {');
   if (opts.declarations) {
-    // rootVariablesCSS holds flat `:root { decl; ... }` rules only: any nesting
-    // means a `{` came from a value (CSS Syntax 3), so depth must never exceed 1.
+    // rootVariablesCSS holds flat `:root { decl; ... }` rules, and (#1308 A10) `@media`
+    // blocks of one such rule with a factor's query. Those wrappers are unwrapped here;
+    // any other nesting means a `{` came from a value (CSS Syntax 3), so depth must
+    // never exceed 1.
+    const flat = css.replace(/@media \((?:min-width: \d+px|prefers-reduced-motion: reduce)\) \{\s*(:where\(:root\) \{[^{}]*\})\s*\}/g, '$1');
     let d2 = 0;
-    for (const ch of css) {
+    for (const ch of flat) {
       if (ch === '{' && ++d2 > 1) { out.push('nested block'); break; }
       if (ch === '}') d2--;
     }
     // Split each block body on `;` per CSS Syntax 3.
-    for (const m of css.matchAll(/\{([^{}]*)\}/g)) {
+    for (const m of flat.matchAll(/\{([^{}]*)\}/g)) {
       for (const decl of m[1].split(';')) {
         const d = decl.trim();
         if (!d) continue;
@@ -156,6 +159,10 @@ describe('LAWS.md T33 -- computeServerThemeCSS output is inert inside a <style> 
     for (const css of bad) {
       expect(violations(css, { declarations: true }).length, css).toBeGreaterThan(0);
     }
+    // a factor's `@media` block is lawful, but a hostile declaration inside one is still seen, and so is any other at-rule
+    expect(violations('@media (min-width: 640px) {\n  :where(:root) {\n  --a: 1;\n  }\n}', { declarations: true })).toEqual([]);
+    expect(violations('@media (min-width: 640px) {\n  :where(:root) {\n  --a: 1; color: blue;\n  }\n}', { declarations: true })).not.toEqual([]);
+    expect(violations('@media screen {\n  :where(:root) {\n  --a: 1;\n  }\n}', { declarations: true })).not.toEqual([]);
     // inert marker text inside a value (no `;`/`:` smuggled) obeys the law
     expect(violations(':root {\n  --a: red --zz-inject 1;\n}', { declarations: true })).toEqual([]);
     expect(violations(':root {\n  --ai-ok: 0.5rem;\n  --b: var(--a, 1px);\n}', { declarations: true })).toEqual([]);
