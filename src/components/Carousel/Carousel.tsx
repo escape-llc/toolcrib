@@ -4,6 +4,7 @@ import React, { type ReactNode, useCallback, useEffect, useRef, useState } from 
 import useEmblaCarousel from 'embla-carousel-react';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { factorQuery } from '../../theme/factors';
 import { useStableId } from '../shared/useStableId';
 import { VisuallyHidden } from '../Layout/VisuallyHidden';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
@@ -136,6 +137,12 @@ export const Carousel: React.FC<CarouselProps> = ({
     };
     // Reads an external system's current value (the computed style).
     update();
+    // The OS reduced-motion setting changes the root sheet's `--ai-motion-on`
+    // without any state here changing, so re-read when it flips.
+    if (typeof window.matchMedia !== 'function') return;
+    const mql = window.matchMedia(factorQuery('R', 'reduce'));
+    mql.addEventListener('change', update);
+    return () => mql.removeEventListener('change', update);
   },[autoplay, autoplayPaused, userStopped]);
   const autoplayRunning = !!autoplay && !userStopped && !autoplayPaused && !reducedMotion;
 

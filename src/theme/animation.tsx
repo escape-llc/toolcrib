@@ -55,7 +55,8 @@ const easingMap: Record<AnimationPreset, string> = {
 /** The easing of the enter/exit of an expanding region (Accordion, Collapsible); every preset but `none`. */
 const EMPHASIZED_EASING = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
-const baseDurations: Record<AnimationPreset, { fast: number; normal: number; slow: number }> = {
+/** The base duration table (ms, before speed and the perceptibility floor); livingColor derives its reference slow tier from it. */
+export const baseDurations: Record<AnimationPreset, { fast: number; normal: number; slow: number }> = {
   none: { fast: 0, normal: 0, slow: 0 },
   subtle: { fast: 100, normal: 150, slow: 250 },
   smooth: { fast: 120, normal: 220, slow: 380 },
