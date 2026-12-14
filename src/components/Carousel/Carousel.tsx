@@ -131,7 +131,10 @@ export const Carousel: React.FC<CarouselProps> = ({
   // provider's `targetDocument` (an iframe, a popup) when it has one.
   const targetDocument = useTargetDocument();
   const [autoplayPaused, setAutoplayPaused] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  // `undefined` until the preference has been read (the server render and the
+  // client's first commit): nothing rotates on an unread preference, but the
+  // rotation control is there.
+  const [reducedMotion, setReducedMotion] = useState<boolean | undefined>(undefined);
   // The rotation control (APG) is an explicit user choice that hover and focus
   // never override: once stopped, rotation stays stopped until started again.
   const [userStopped, setUserStopped] = useState(false);
@@ -157,7 +160,7 @@ export const Carousel: React.FC<CarouselProps> = ({
     mql.addEventListener('change', readMotion);
     return () => mql.removeEventListener('change', readMotion);
   }, [readMotion, targetDocument, autoplay, autoplayPaused, userStopped]);
-  const autoplayRunning = !!autoplay && !userStopped && !autoplayPaused && !reducedMotion;
+  const autoplayRunning = !!autoplay && !userStopped && !autoplayPaused && reducedMotion === false;
 
   useEffect(() => {
     if (!emblaApi || !autoplay || !autoplayRunning) return;

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { type ReactNode, useMemo, useState, useRef } from 'react';
+import React, { type ReactNode, useEffect, useMemo, useState, useRef } from 'react';
 import { useTheme } from '../../theme/themeContext';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { cornerRadius } from '../../theme/ruleReads';
@@ -241,7 +241,14 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
   // component (not demo-only code) — anyone who mounts <ThemeEditor> gets
   // save/load with zero wiring of their own.
   const [themeName, setThemeName] = useState('');
-  const [savedThemes, setSavedThemes] = useState<SavedTheme[]>(() => listSavedThemes());
+  // Read after mount, never in the initializer: the server has no storage, so
+  // the first client render must not have these either, or hydration fails.
+  const [savedThemes, setSavedThemes] = useState<SavedTheme[]>([]);
+  useEffect(() => {
+    // Reads an external system (localStorage) once it exists.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSavedThemes(listSavedThemes());
+  }, []);
   const [importError, setImportError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   // "Save current theme" lives in a Popup (name field + OK/Cancel) now, not

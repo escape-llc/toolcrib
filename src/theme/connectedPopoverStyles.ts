@@ -107,9 +107,11 @@ export interface CornerSquaringResult {
  * *actual* side, not the merely-requested one — squaring the corner for
  * "bottom" while the popup silently flipped to "top" squares the wrong edge
  * entirely, reported directly via a real screenshot of exactly that.
- * Falls back to `requestedSide` before the content has mounted/measured
- * (or while closed), so a caller can use the return value unconditionally
- * without an extra null check.
+ * Falls back to `requestedSide` before the content has mounted/measured,
+ * so a caller can use the return value unconditionally without an extra
+ * null check. Closing keeps the last side: the popup is still on screen for
+ * its exit animation and must not change shape. Each opening starts from
+ * `requestedSide` again.
  */
 export function useActualPopoverSide(
   contentRef: RefObject<HTMLElement | null>,
@@ -118,22 +120,21 @@ export function useActualPopoverSide(
 ): PopoverSide {
   const [actualSide, setActualSide] = useState<PopoverSide>(requestedSide);
 
-  // Adjusted during render, not via a useEffect, for the "closed" case --
-  // resets actualSide back to whatever's currently requested whenever
-  // isOpen/requestedSide change while closed, avoiding an extra
-  // render-then-effect-then-rerender cascade for what's really just a
-  // "sync state to a prop" concern. The *open* case below still
-  // genuinely needs an effect (subscribing to the popup's own data-side
-  // attribute via MutationObserver, a real external system) -- its own
-  // setActualSide calls all happen inside that subscription's callback
-  // (readSide, invoked from a MutationObserver/rAF callback), not
-  // synchronously in the effect body, which is the sanctioned "call
-  // setState in a callback when external state changes" shape.
-  const closedResyncKey = `${isOpen}|${requestedSide}`;
-  const [prevClosedResyncKey, setPrevClosedResyncKey] = useState(closedResyncKey);
-  if (closedResyncKey !== prevClosedResyncKey) {
-    setPrevClosedResyncKey(closedResyncKey);
-    if (!isOpen) setActualSide(requestedSide);
+  // Adjusted during render, not via a useEffect, at each opening --
+  // resets actualSide back to whatever's currently requested when isOpen
+  // turns true, avoiding an extra render-then-effect-then-rerender cascade
+  // for what's really just a "sync state to a prop" concern. Reading the
+  // popup's actual side below still genuinely needs an effect (subscribing
+  // to the popup's own data-side attribute via MutationObserver, a real
+  // external system) -- its own setActualSide calls all happen inside that
+  // subscription's callback (readSide, invoked from a MutationObserver/rAF
+  // callback), not synchronously in the effect body, which is the
+  // sanctioned "call setState in a callback when external state changes"
+  // shape.
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+    if (isOpen) setActualSide(requestedSide);
   }
 
   // Reads whatever `data-side` value already exists the moment the ref

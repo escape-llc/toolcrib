@@ -91,8 +91,7 @@ export function useDeferredCollapseContent(kind: string | undefined, rawValue: u
   // Computed locally (not just read back from useState) so THIS render
   // already reflects the setHeldContent call just above, rather than
   // waiting an extra render -- the same "adjust state during render"
-  // idiom `Popup.tsx`'s `useActualPopoverSide`/`closedResyncKey` already
-  // establishes in this codebase.
+  // idiom `useActualPopoverSide` already establishes in this codebase.
   const display = !isEmpty ? content : heldContent;
 
   const onTransitionEnd = (e: TransitionEvent<HTMLElement>) => {
