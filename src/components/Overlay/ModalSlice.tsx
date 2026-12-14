@@ -21,9 +21,9 @@ export type ModalNestedRecede = Size3 | SizeNone;
 
 // Three independent fields (every combination is valid, none is computed from another), so three groups.
 /** The backdrop blur step. */
-const backdrop = blurGroup({ var: '--ai-modal-backdrop-blur', factor: 0.375 });
+const backdrop = /* @__PURE__ */ blurGroup({ var: '--ai-modal-backdrop-blur', factor: 0.375 });
 /** How dark the overlay is: an alpha step, applied to black through `withAlpha` (an alpha is never a color by itself). */
-const overlay = stepGroup({
+const overlay = /* @__PURE__ */ stepGroup({
   var: '--ai-modal-overlay-bg',
   kind: 'color',
   ladder: 'size3',
@@ -32,7 +32,7 @@ const overlay = stepGroup({
   render: (step) => withAlpha(css.color('black'), resolveSize('alpha', step, 1)),
 });
 /** How far a Modal shrinks back, per level, while a dialog is open on top of it: scale(1 - step * --nested-dialogs). */
-const recede = stepGroup({
+const recede = /* @__PURE__ */ stepGroup({
   var: '--ai-modal-nested-scale-step',
   kind: 'ratio',
   ladder: 'size3',
@@ -41,7 +41,7 @@ const recede = stepGroup({
   render: (step) => unitlessValue(step, 0.08),
 });
 
-export const modalGrouped = defineGroupedSlice({
+export const modalGrouped = /* @__PURE__ */ defineGroupedSlice({
   id: 'modal',
   name: '🪧 Modal Backdrop & Overlay',
   category: 'Overlays',
@@ -54,15 +54,15 @@ export type ModalSliceState = SliceState<ModalSliceGroups>;
 /** A modal override: any subset of the groups; a group replaces the theme's whole. */
 export type ModalSlicePatch = SlicePatch<ModalSliceGroups>;
 
-export const defaultModalState: ModalSliceState = modalGrouped.defaultState;
+export const defaultModalState: ModalSliceState = /* @__PURE__ */ (() => modalGrouped.defaultState)();
 
 export function getModalVariables(state: ModalSliceState = defaultModalState): Record<string, string> {
   return modalGrouped.theme.getCSSVariables(state);
 }
 
 // An object literal (with literal id and name) because the docs generator reads slice id/name statically.
-export const ModalThemeSlice: ThemeSlice<ModalSliceState, Record<string, string>, ModalSlicePatch> = {
+export const ModalThemeSlice: ThemeSlice<ModalSliceState, Record<string, string>, ModalSlicePatch> = /* @__PURE__ */ (() => ({
   ...modalGrouped.theme,
   id: 'modal',
   name: '🪧 Modal Backdrop & Overlay',
-};
+}))();

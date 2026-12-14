@@ -199,9 +199,9 @@ export const TOOLCRIB_SCROLLBAR_CSS = `:root {
  * `ThemeProvider` (`./themeContext`) renders it from here.
  * @barrelExport
  */
-export const TOOLCRIB_EDGE_CSS = `@media not ${/* @__PURE__ */ factorQuery('F', 'active')} {
+export const TOOLCRIB_EDGE_CSS = /* @__PURE__ */ (() => `@media not ${factorQuery('F', 'active')} {
   [data-ai-edge="drop"] { --ai-edge-width: 0; }
-}`;
+}`)();
 
 // Defined in ./defaultParameters (so harmonies.ts can use it without an
 // import cycle) and ./themeVariables; re-exported here, where they have

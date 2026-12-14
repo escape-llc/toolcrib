@@ -143,7 +143,7 @@ const emitMotionAt = (m: MotionValue, e: Pick<Env, 'R'>) => (isZero(m, e.R === '
  * and the zero form at `reduce`, so the root sheet carries the zero form in one `prefers-reduced-motion` block.
  * Under `'always'` and for preset `none` the section is constant (zero), under `'never'` constant (computed): no block.
  */
-const motion = defineKindedGroup({
+const motion = /* @__PURE__ */ defineKindedGroup({
   vars: {
     '--ai-duration-fast': 'time',
     '--ai-duration-normal': 'time',
@@ -183,17 +183,17 @@ const motion = defineKindedGroup({
  * The loop tokens: constants, not scaled by `speed`. A spinner's rotation is essential motion, so reduced motion
  * does not zero it; the shimmer reads the motion switch, so it is `1.5s` when motion is allowed and `0s` otherwise.
  */
-const loop = constGroup({
-  '--ai-duration-loop-spin': css.time('0.8s'),
-  '--ai-duration-loop-shimmer': css.time('calc(1.5s * var(--ai-motion-on))'),
+const loop = /* @__PURE__ */ constGroup({
+  '--ai-duration-loop-spin': /* @__PURE__ */ css.time('0.8s'),
+  '--ai-duration-loop-shimmer': /* @__PURE__ */ css.time('calc(1.5s * var(--ai-motion-on))'),
 });
 
 /** The properties the ambient transition animates on a theme swap or hover (never `all`, never layout). */
-const transitionProperties = constGroup({
-  '--ai-theme-transition-properties': css.other('background-color, color, border-color, box-shadow, fill, stroke, outline-color, text-decoration-color'),
+const transitionProperties = /* @__PURE__ */ constGroup({
+  '--ai-theme-transition-properties': /* @__PURE__ */ css.other('background-color, color, border-color, box-shadow, fill, stroke, outline-color, text-decoration-color'),
 });
 
-export const animationGrouped = defineGroupedSlice({
+export const animationGrouped = /* @__PURE__ */ defineGroupedSlice({
   id: 'animation',
   name: '✨ Motion, Transitions & Micro-Animations',
   category: 'Layout Primitives',
@@ -206,15 +206,17 @@ export type AnimationSliceState = SliceState<AnimationSliceGroups>;
 /** An animation override: any subset of the groups; a group replaces the theme's whole. */
 export type AnimationSlicePatch = SlicePatch<AnimationSliceGroups>;
 
-export const defaultAnimationState: AnimationSliceState = animationGrouped.defaultState;
+// The property read and the spread below sit in annotated calls: a bundler keeps either one at module scope,
+// and with it the whole grouped slice and zod.
+export const defaultAnimationState: AnimationSliceState = /* @__PURE__ */ (() => animationGrouped.defaultState)();
 
 export function getAnimationVariables(state: AnimationSliceState = defaultAnimationState): Record<string, string> {
   return animationGrouped.theme.getCSSVariables(state);
 }
 
 // An object literal (with literal id and name) because the docs generator reads slice id/name statically.
-export const AnimationThemeSlice: ThemeSlice<AnimationSliceState, Record<string, string>, AnimationSlicePatch> = {
+export const AnimationThemeSlice: ThemeSlice<AnimationSliceState, Record<string, string>, AnimationSlicePatch> = /* @__PURE__ */ (() => ({
   ...animationGrouped.theme,
   id: 'animation',
   name: '✨ Motion, Transitions & Micro-Animations',
-};
+}))();

@@ -59,7 +59,7 @@ export function getLivingColorVariables(
 }
 
 /** The `--ai-duration-slow` value at the defaults (preset smooth, speed 1), the reference for `duration` seconds. */
-const LIVING_COLOR_REFERENCE_SLOW_MS = baseDurations[defaultMotion.preset].slow;
+const LIVING_COLOR_REFERENCE_SLOW_MS = /* @__PURE__ */ (() => baseDurations[defaultMotion.preset].slow)();
 
 export const LivingColorThemeSlice: ThemeSlice<LivingColorSliceState, LivingColorCSSVariables> = {
   id: 'livingColor',

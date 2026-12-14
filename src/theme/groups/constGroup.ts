@@ -10,7 +10,7 @@ import type { Css, VarKind } from '../cssKinds';
  * a group with no variables at all is `unitGroup()`.
  */
 export type Unit = Readonly<Record<string, never>>;
-export const UNIT: Unit = Object.freeze({});
+export const UNIT: Unit = /* @__PURE__ */ Object.freeze({});
 
 /** A group over `Unit`, marked so builders (`sumGroup`) can leave it out of the value they carry. */
 export interface UnitGroup<V extends string, R = Record<V, string | null>> extends Group<Unit, V, false, R> {

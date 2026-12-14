@@ -28,23 +28,23 @@ export interface CardHeaderFill {
 /** Block, inline factors of `--ai-unit-space`. */
 const PADDING_FACTORS = [2.5, 3];
 
-const spacing = spacingGroup({
+const spacing = /* @__PURE__ */ spacingGroup({
   sites: { '--ai-card-padding': PADDING_FACTORS, '--ai-card-header-padding': PADDING_FACTORS },
   none: true,
   defaultStep: 'md',
 });
 
 /** The header fill is a surface role (`none` is no fill, `tone` is the container surface), never a color. */
-const headerPaint = roleFillGroup({
+const headerPaint = /* @__PURE__ */ roleFillGroup({
   var: '--ai-card-header-bg',
   field: 'paint',
   options: { none: 'none', tone: 'container' },
   defaultOption: 'none',
 });
 
-const headerEdge = edgeGroup({ var: '--ai-card-header-border', defaultValue: { line: 'solid', width: 'hairline' } });
+const headerEdge = /* @__PURE__ */ edgeGroup({ var: '--ai-card-header-border', defaultValue: { line: 'solid', width: 'hairline' } });
 
-export const cardGrouped = defineGroupedSlice({
+export const cardGrouped = /* @__PURE__ */ defineGroupedSlice({
   id: 'card',
   name: '🃏 Card Padding & Header Layout',
   category: 'Containers',
@@ -57,15 +57,15 @@ export type CardSliceState = SliceState<CardSliceGroups>;
 /** A card override: any subset of the groups; a group replaces the theme's whole. */
 export type CardSlicePatch = SlicePatch<CardSliceGroups>;
 
-export const defaultCardState: CardSliceState = cardGrouped.defaultState;
+export const defaultCardState: CardSliceState = /* @__PURE__ */ (() => cardGrouped.defaultState)();
 
 export function getCardVariables(state: CardSliceState = defaultCardState): Record<string, string> {
   return cardGrouped.theme.getCSSVariables(state);
 }
 
 // An object literal (with literal id and name) because the docs generator reads slice id/name statically.
-export const CardThemeSlice: ThemeSlice<CardSliceState, Record<string, string>, CardSlicePatch> = {
+export const CardThemeSlice: ThemeSlice<CardSliceState, Record<string, string>, CardSlicePatch> = /* @__PURE__ */ (() => ({
   ...cardGrouped.theme,
   id: 'card',
   name: '🃏 Card Padding & Header Layout',
-};
+}))();

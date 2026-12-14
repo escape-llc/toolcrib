@@ -153,8 +153,8 @@ export const rowHeightAt = (step: Size5) =>
   css.length(`calc(var(--ai-unit-space) * var(--ai-scale) * (${ROW_BASE} + ${ROW_SLOPE} * var(--ai-scale-${step})))`);
 
 /** Cell and header padding are ladder multiples; the row height is the one site that is not, so it is a monotone map of the same step (`mapStep`; see the comment on `ROW_BASE`). */
-const density = mapStep(
-  spacingGroup({
+const density = /* @__PURE__ */ mapStep(
+  /* @__PURE__ */ spacingGroup({
     sites: { '--ai-table-cell-padding': CELL_PADDING_FACTORS, '--ai-table-header-padding': HEADER_PADDING_FACTORS },
     none: false,
     defaultStep: 'md',
@@ -163,11 +163,11 @@ const density = mapStep(
 );
 
 /** Row lines (between rows): a horizontal line under each row. Independent of the column lines. */
-const rowLines = edgeGroup({ var: '--ai-table-row-border', defaultValue: { line: 'solid', width: 'hairline' } });
+const rowLines = /* @__PURE__ */ edgeGroup({ var: '--ai-table-row-border', defaultValue: { line: 'solid', width: 'hairline' } });
 /** Column lines (between cells): off by default; a grid is both on. */
-const columnLines = edgeGroup({ var: '--ai-table-column-border', defaultValue: { line: 'none' } });
+const columnLines = /* @__PURE__ */ edgeGroup({ var: '--ai-table-column-border', defaultValue: { line: 'none' } });
 
-const stripes = defineKindedGroup({
+const stripes = /* @__PURE__ */ defineKindedGroup({
   vars: { '--ai-table-stripe-bg': 'color' },
   defaultValue: DEFAULT_STRIPES,
   // Surface mode paints a stripe from the frame's level, so the variable is only written to switch the stripes off (T70).
@@ -178,7 +178,7 @@ const stripes = defineKindedGroup({
   schema: () => z.strictObject({ on: z.boolean() }),
 });
 
-export const tableGrouped = defineGroupedSlice({
+export const tableGrouped = /* @__PURE__ */ defineGroupedSlice({
   id: 'table',
   name: 'Data Table Layout & Cell Density',
   category: 'Data Display',
@@ -196,9 +196,9 @@ export function getTableVariables(state: TableSliceState, globalContext?: ThemeS
 }
 
 // An object literal (with literal id and name) because the docs generator reads slice id/name statically.
-export const DataTableThemeSlice: ThemeSlice<TableSliceState, Record<string, string>, TableSlicePatch> = {
+export const DataTableThemeSlice: ThemeSlice<TableSliceState, Record<string, string>, TableSlicePatch> = /* @__PURE__ */ (() => ({
   ...tableGrouped.theme,
   id: 'table',
   name: 'Data Table Layout & Cell Density',
-};
+}))();
 

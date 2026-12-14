@@ -300,6 +300,11 @@ export function generateThemeSlices() {
     if (!stmt) throw new Error(`generateThemeSlices: '${identifier}' not declared in ${sliceFile}`);
     const decl = stmt.declarationList.declarations.find((d) => d.name.getText() === identifier);
     let obj = decl.initializer;
+    // A slice built by spreading another object is wrapped as `(() => ({ ... }))()`, so it tree-shakes.
+    if (obj && ts.isCallExpression(obj) && obj.arguments.length === 0 && ts.isParenthesizedExpression(obj.expression)) {
+      const fn = obj.expression.expression;
+      if (ts.isArrowFunction(fn) && ts.isParenthesizedExpression(fn.body)) obj = fn.body.expression;
+    }
     while (obj && (ts.isAsExpression(obj) || ts.isSatisfiesExpression(obj))) obj = obj.expression;
     if (!obj || !ts.isObjectLiteralExpression(obj)) {
       throw new Error(`generateThemeSlices: '${identifier}' in ${sliceFile} is not an object literal`);

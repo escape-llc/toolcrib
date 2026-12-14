@@ -45,7 +45,7 @@ const DEFAULT_PLACEMENT: DrawerPlacement = { position: 'right' };
 const POSITIONS: [DrawerPosition, ...DrawerPosition[]] = ['right', 'left', 'top', 'bottom'];
 const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 
-const size = defineKindedGroup({
+const size = /* @__PURE__ */ defineKindedGroup({
   vars: { '--ai-drawer-width': 'length', '--ai-drawer-height': 'length' },
   defaultValue: DEFAULT_SIZE,
   emit: (s: DrawerSize) =>
@@ -58,7 +58,7 @@ const size = defineKindedGroup({
     z.discriminatedUnion('fill', [z.strictObject({ fill: z.literal(true) }), z.strictObject({ fill: z.literal(false), extent: z.enum(SIZE5_STEPS) })]),
 });
 
-const placement = defineKindedGroup({
+const placement = /* @__PURE__ */ defineKindedGroup({
   vars: {},
   defaultValue: DEFAULT_PLACEMENT,
   emit: () => ({}),
@@ -68,41 +68,41 @@ const placement = defineKindedGroup({
   schema: () => z.strictObject({ position: z.enum(POSITIONS) }),
 });
 
-const backdrop = blurGroup({ var: '--ai-drawer-backdrop-blur', factor: 0.25 });
+const backdrop = /* @__PURE__ */ blurGroup({ var: '--ai-drawer-backdrop-blur', factor: 0.25 });
 
 /**
  * Both cases own the same two variables (the margin and the radius), so switching `detached` never leaves one
  * stale. The margin is a shared spacing group seen as a bare step (`leafGroup`); the radius is a constant of its case.
  * A detached margin is never `none` (its spacing group has no `none`, so `none` normalizes to the default `md`).
  */
-const header = sumGroup({
+const header = /* @__PURE__ */ sumGroup({
   tag: 'detached',
   defaultTag: false,
   cases: [
     {
       tag: false,
       fields: {
-        margin: leafGroup(spacingGroup({ sites: { '--ai-drawer-header-margin': [0, 0, 2, 0] }, none: true, defaultStep: 'none' }), 'step'),
-        radius: constGroup({ '--ai-drawer-header-border-radius': css.length('0') }),
+        margin: /* @__PURE__ */ leafGroup(/* @__PURE__ */ spacingGroup({ sites: { '--ai-drawer-header-margin': [0, 0, 2, 0] }, none: true, defaultStep: 'none' }), 'step'),
+        radius: /* @__PURE__ */ constGroup({ '--ai-drawer-header-border-radius': /* @__PURE__ */ css.length('0') }),
       },
     },
     {
       tag: true,
       fields: {
-        margin: leafGroup(spacingGroup({ sites: { '--ai-drawer-header-margin': [1.5, 1.5, 1, 1.5] }, none: false, defaultStep: 'md' }), 'step'),
-        radius: constGroup({ '--ai-drawer-header-border-radius': css.length('var(--ai-radius-md)') }),
+        margin: /* @__PURE__ */ leafGroup(/* @__PURE__ */ spacingGroup({ sites: { '--ai-drawer-header-margin': [1.5, 1.5, 1, 1.5] }, none: false, defaultStep: 'md' }), 'step'),
+        radius: /* @__PURE__ */ constGroup({ '--ai-drawer-header-border-radius': /* @__PURE__ */ css.length('var(--ai-radius-md)') }),
       },
     },
   ],
 });
 
 /** The constant motion tokens: the terminal group (no value), so the slice owns the variables and nothing can override them. */
-const motion = constGroup({
-  '--ai-drawer-duration': css.other('var(--ai-duration-normal)'),
-  '--ai-drawer-easing': css.other('var(--ai-easing)'),
+const motion = /* @__PURE__ */ constGroup({
+  '--ai-drawer-duration': /* @__PURE__ */ css.other('var(--ai-duration-normal)'),
+  '--ai-drawer-easing': /* @__PURE__ */ css.other('var(--ai-easing)'),
 });
 
-export const drawerGrouped = defineGroupedSlice({
+export const drawerGrouped = /* @__PURE__ */ defineGroupedSlice({
   id: 'drawer',
   name: '🪟 Drawer & Retract Dynamics',
   category: 'Overlays',
@@ -115,15 +115,15 @@ export type DrawerSliceState = SliceState<DrawerSliceGroups>;
 /** A drawer override: any subset of the groups; a group replaces the theme's whole. */
 export type DrawerSlicePatch = SlicePatch<DrawerSliceGroups>;
 
-export const defaultDrawerState: DrawerSliceState = drawerGrouped.defaultState;
+export const defaultDrawerState: DrawerSliceState = /* @__PURE__ */ (() => drawerGrouped.defaultState)();
 
 export function getDrawerVariables(state: DrawerSliceState = defaultDrawerState): Record<string, string> {
   return drawerGrouped.theme.getCSSVariables(state);
 }
 
 // An object literal (with literal id and name) because the docs generator reads slice id/name statically.
-export const DrawerThemeSlice: ThemeSlice<DrawerSliceState, Record<string, string>, DrawerSlicePatch> = {
+export const DrawerThemeSlice: ThemeSlice<DrawerSliceState, Record<string, string>, DrawerSlicePatch> = /* @__PURE__ */ (() => ({
   ...drawerGrouped.theme,
   id: 'drawer',
   name: '🪟 Drawer & Retract Dynamics',
-};
+}))();
