@@ -40,7 +40,7 @@ export function styleSnapshot(root: ParentNode): string[] {
 //  - what `all: unset` expands to is dropped (every declaration whose value is `unset`), and, on the elements that
 //    carried it in the fixture, the explicit reset values that replace it (`none`, `transparent`, `0px`, ...);
 //  - `outline: none` (serialised `medium`) is dropped: ringed elements no longer declare it.
-// e2e/l-preserve.spec.ts compares the computed values these no longer see.
+// Computed values these no longer see were compared once, in a browser, when step 2c landed (issue #1308).
 
 const RADIUS_LONGHANDS = ['border-top-left-radius', 'border-top-right-radius', 'border-bottom-right-radius', 'border-bottom-left-radius'];
 // The two-corner names jsdom serialises when the two longhands are both set, and the longhands each one's values
