@@ -8,6 +8,7 @@ import { useCornerSquaring, useLayoutDomain } from '../Splitter/LayoutDomainCont
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
 import { ResetPositionDomains } from '../shared/ResetPositionDomains';
 import { type StyleFreeAttributes } from '../../theme/safeProps';
+import { readCorners } from '../../theme/ruleReads';
 import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { resolveSubtheme, type SubthemeName } from '../../theme/subtheme';
 import { cardGrouped, type CardSlicePatch } from './CardSlice';
@@ -173,7 +174,7 @@ const CardRoot: React.FC<CardProps> = ({ children, layout = 'default', squareCor
       {...props}
       data-ai-layout-auto={isAuto && domainInfo ? 'true' : 'false'}
       {...surface.attrs}
-      style={{
+      style={readCorners({
         background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
         borderTopLeftRadius: cornerOverrides.borderTopLeftRadius ?? radius,
         borderTopRightRadius: cornerOverrides.borderTopRightRadius ?? radius,
@@ -192,7 +193,7 @@ const CardRoot: React.FC<CardProps> = ({ children, layout = 'default', squareCor
           boxSizing: 'border-box',
         } : {}),
         ...vars,
-      }}
+      })}
     >
       {/* The Card has taken its position's corners; what it holds is not in that position. */}
       <ResetPositionDomains>

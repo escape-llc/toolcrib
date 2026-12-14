@@ -6,6 +6,7 @@ import { aiBus } from '../../eventBus/eventBus';
 import { useResolvedSubtheme } from '../../theme/useSliceOverrides';
 import { getSparseVariables } from '../../theme/slice';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { cornerRadius } from '../../theme/ruleReads';
 import { resolveSubtheme, type SubthemeName } from '../../theme/subtheme';
 import { ProgressThemeSlice, type ProgressSliceState } from './ProgressSlice';
 
@@ -77,7 +78,7 @@ export const Progress: React.FC<ProgressProps> = ({
         overflow: 'hidden',
         width: '100%',
         height: SIZE_HEIGHT[size],
-        borderRadius: 'var(--ai-progress-radius)',
+        ...cornerRadius('var(--ai-progress-radius)'),
         background: 'var(--ai-color-surface-container, #f3f4f6)',
         ...progressVars,
       }}
@@ -89,7 +90,7 @@ export const Progress: React.FC<ProgressProps> = ({
           top: 0,
           bottom: 0,
           background: subthemeColors ? subthemeColors.main : 'var(--ai-color-primary, #3b82f6)',
-          borderRadius: 'inherit',
+          ...cornerRadius('inherit'),
           // Base UI sizes the fill by `width`; the subtheme can change its color.
           transitionProperty: 'width, background-color',
           transitionDuration: 'var(--ai-duration-normal)',

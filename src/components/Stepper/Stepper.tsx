@@ -8,6 +8,7 @@ import { useStableId } from '../shared/useStableId';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 import { getSparseVariables } from '../../theme/slice';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { CONTROL_RESET, cornerRadius, paintBg } from '../../theme/ruleReads';
 import { ComponentSheet } from '../../theme/styleWriter';
 import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
 import { StepperThemeSlice, type StepperSliceState } from './StepperSlice';
@@ -167,7 +168,7 @@ export const Stepper: React.FC<StepperProps> = ({
                 aria-current={isActive ? 'step' : undefined}
                 className="ai-focus-ring"
                 style={{
-                  all: 'unset',
+                  ...CONTROL_RESET,
                   display: 'flex',
                   alignItems: 'center',
                   gap: '0.5rem',
@@ -179,7 +180,7 @@ export const Stepper: React.FC<StepperProps> = ({
                   style={{
                     width: 'var(--ai-stepper-indicator-size)',
                     height: 'var(--ai-stepper-indicator-size)',
-                    borderRadius: '999rem',
+                    ...cornerRadius('999rem'),
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -235,18 +236,18 @@ export const Stepper: React.FC<StepperProps> = ({
           style={{
             padding: 'var(--ai-padding-md)',
             border: `thin solid ${controlBorderColor(separation, '#d1d5db')}`,
-            background: 'var(--ai-color-surface, #ffffff)',
-            borderRadius: 'var(--ai-radius-md)',
+            background: paintBg('var(--ai-color-surface, #ffffff)'),
+            ...cornerRadius('var(--ai-radius-md)'),
             cursor: activeIndex === 0 ? 'not-allowed' : 'pointer',
             opacity: activeIndex === 0 ? 0.5 : 1,
             // --ai-btn-bg -- toolkit-wide audit (issue found on the
             // DataTable edit co-grid's Save/Cancel buttons, direct
             // feedback): `.ai-btn:hover` reads this custom property
-            // specifically, not the plain `background` above, computing
-            // `color-mix(currentColor 12%, var(--ai-btn-bg, transparent))`
-            // `!important`. Without it, hover replaced this button's real
-            // background with a tint mixed into the transparent fallback
-            // instead of this button's own actual color.
+            // specifically, not the `background` above, painting
+            // `color-mix(currentColor 12%, var(--ai-btn-bg, transparent))`.
+            // Without it, hover replaced this button's real background with
+            // a tint mixed into the transparent fallback instead of this
+            // button's own actual color.
             ['--ai-btn-bg' as string]: 'var(--ai-color-surface, #ffffff)',
           }}
         >
@@ -260,9 +261,9 @@ export const Stepper: React.FC<StepperProps> = ({
           style={{
             padding: 'var(--ai-padding-md)',
             border: 'none',
-            background: 'var(--ai-color-primary, #3b82f6)',
+            background: paintBg('var(--ai-color-primary, #3b82f6)'),
             color: 'var(--ai-color-on-primary, #ffffff)',
-            borderRadius: 'var(--ai-radius-md)',
+            ...cornerRadius('var(--ai-radius-md)'),
             cursor: canAdvance ? 'pointer' : 'not-allowed',
             opacity: canAdvance ? 1 : 0.5,
             // --ai-btn-bg -- see the Back button's identical comment

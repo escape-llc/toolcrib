@@ -6,6 +6,7 @@ import { useOptionalFormContext } from '../Form/FormContext';
 import { useFieldInvalid, INVALID_COLOR } from '../Form/useFieldInvalid';
 import { useFieldDescribedBy } from '../Form/useFieldDescribedBy';
 import { useFieldsetDisabled } from '../Fieldset/FieldsetContext';
+import { cornerRadius } from '../../theme/ruleReads';
 
 /**
  * The Form binding `<Calendar>` and `<RangeCalendar>` share, the same contract
@@ -57,7 +58,7 @@ export function useCalendarFormBinding<V>(propName: string | undefined, seed: V 
       formContext!.setFieldTouched(fieldName, true);
     },
     /** A ring in the error color around the grid: no layout shift, unlike a border. */
-    invalidStyle: isError ? { boxShadow: `0 0 0 0.0625rem ${INVALID_COLOR}`, borderRadius: 'var(--ai-radius-md)' } : {},
+    invalidStyle: isError ? { boxShadow: `0 0 0 0.0625rem ${INVALID_COLOR}`, ...cornerRadius('var(--ai-radius-md)') } : {},
     describedBy,
   };
 }

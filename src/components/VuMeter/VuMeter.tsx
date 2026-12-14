@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { cornerRadius } from '../../theme/ruleReads';
 import { VuMeterThemeSlice, type VuMeterSliceState } from './VuMeterSlice';
 import { FONT_MONO_FALLBACK } from '../../theme/typography';
 import { useLocaleStrings } from '../Locale/LocaleContext';
@@ -145,7 +146,7 @@ export const VuMeter: React.FC<VuMeterProps> = ({
         minHeight: '1.75rem',
         padding: framed ? (sm ? '0 0.35rem' : '0 0.5rem') : 0,
         border: framed ? 'thin solid var(--ai-color-border)' : 0,
-        borderRadius: 'var(--ai-radius-md)',
+        ...cornerRadius('var(--ai-radius-md)'),
         background: 'transparent',
         fontSize: 'var(--ai-text-size-xs)',
         color: 'var(--ai-color-text-muted)',
@@ -163,7 +164,7 @@ export const VuMeter: React.FC<VuMeterProps> = ({
             flex: fill ? '1 1 auto' : 'none',
             width: fill ? 'auto' : sm ? '2.25rem' : '5.5rem',
             height: scaleHeight,
-            borderRadius: '0.125rem',
+            ...cornerRadius('0.125rem'),
             background: 'color-mix(in srgb, var(--ai-color-text-muted) 18%, transparent)',
             overflow: 'hidden',
           }}
@@ -235,7 +236,7 @@ export const VuMeter: React.FC<VuMeterProps> = ({
             flex: 'none',
             width: sm ? '0.4rem' : '0.45rem',
             height: sm ? '0.4rem' : '0.45rem',
-            borderRadius: '50%',
+            ...cornerRadius('50%'),
             background: led ? 'var(--ai-color-error)' : 'color-mix(in srgb, var(--ai-color-error) 20%, transparent)',
             boxShadow: led ? '0 0 0.35rem var(--ai-color-error)' : undefined,
           }}

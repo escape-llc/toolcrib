@@ -5,6 +5,7 @@ import { Meter as BaseMeter } from '@base-ui/react/meter';
 import { useResolvedSubtheme } from '../../theme/useSliceOverrides';
 import { resolveSubtheme, type SubthemeName } from '../../theme/subtheme';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { cornerRadius } from '../../theme/ruleReads';
 
 /**
  * Props for the `<Meter>` gauge.
@@ -157,7 +158,7 @@ export const Meter: React.FC<MeterProps> = ({
           width: '100%',
           height: SIZE_HEIGHT[size],
           // Shares Progress's track shape, so the two read as one family.
-          borderRadius: 'var(--ai-progress-radius)',
+          ...cornerRadius('var(--ai-progress-radius)'),
           background: 'var(--ai-color-surface-container, #f3f4f6)',
         }}
       >
@@ -167,7 +168,7 @@ export const Meter: React.FC<MeterProps> = ({
             top: 0,
             bottom: 0,
             background: subthemeColors ? subthemeColors.main : 'var(--ai-color-primary, #3b82f6)',
-            borderRadius: 'inherit',
+            ...cornerRadius('inherit'),
             // Base UI sizes the fill by `width`; the subtheme can change its color.
             transitionProperty: 'width, background-color',
             transitionDuration: 'var(--ai-duration-normal)',

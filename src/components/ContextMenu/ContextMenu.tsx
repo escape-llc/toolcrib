@@ -8,6 +8,7 @@ import React, { type ReactNode } from 'react';
 import { ContextMenu as BaseContextMenu } from '@base-ui/react/context-menu';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { cornerRadius } from '../../theme/ruleReads';
 import { useStableId } from '../shared/useStableId';
 import { PortalBoundary } from '../../theme/portalBoundary';
 import { type MenuItemData } from '../DropdownMenu/DropdownMenu';
@@ -68,7 +69,7 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
               {...surface.attrs}
               style={{
                 ...menuPopupStyle('--ai-contextmenu-shadow', surface),
-                borderRadius: 'var(--ai-radius-md)',
+                ...cornerRadius('var(--ai-radius-md)'),
                 ...menuVars,
               }}
             >

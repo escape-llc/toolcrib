@@ -2,6 +2,7 @@
 
 import React, { type AriaAttributes, type CSSProperties, type ReactNode } from 'react';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { cornerRadius } from '../../theme/ruleReads';
 import { FONT_MONO_FALLBACK } from '../../theme/typography';
 import { KbdThemeSlice, type KbdSliceState } from './KbdSlice';
 
@@ -50,7 +51,7 @@ function keyCapStyle(size: KbdSize): CSSProperties {
     borderStyle: 'solid',
     borderColor: 'var(--ai-color-border, #e5e7eb)',
     borderWidth: 'thin thin var(--ai-kbd-border-bottom-width, 0.125rem)',
-    borderRadius: 'var(--ai-radius-sm)',
+    ...cornerRadius('var(--ai-radius-sm)'),
   };
 }
 

@@ -4,6 +4,7 @@ import React, { type ReactNode, useState } from 'react';
 import { NavigationMenu as BaseNavigationMenu } from '@base-ui/react/navigation-menu';
 import { getSparseVariables } from '../../theme/slice';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { CONTROL_RESET, cornerRadius, paintBg } from '../../theme/ruleReads';
 import { SidebarThemeSlice, type SidebarSliceState } from './SidebarSlice';
 import { useReportSidebarCollapsed } from '../AppShell/AppShell';
 import { useLocaleStrings } from '../Locale/LocaleContext';
@@ -118,13 +119,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
         aria-expanded={!collapsed}
         className="ai-btn"
         style={{
-          all: 'unset',
+          ...CONTROL_RESET,
           cursor: 'pointer',
           alignSelf: collapsed ? 'center' : 'flex-end',
           padding: '0.375rem',
           marginBottom: '0.5rem',
+          background: paintBg('transparent'),
           color: 'var(--ai-color-text-muted, #6b7280)',
-          borderRadius: 'var(--ai-radius-sm)',
+          ...cornerRadius('var(--ai-radius-sm)'),
         }}
       >
         {collapsed ? '»' : '«'}
@@ -165,7 +167,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   gap: '0.625rem',
                   padding: collapsed ? '0.5rem' : '0.5rem 0.75rem',
                   justifyContent: collapsed ? 'center' : 'flex-start',
-                  borderRadius: 'var(--ai-radius-md)',
+                  ...cornerRadius('var(--ai-radius-md)'),
                   textDecoration: 'none',
                   fontSize: '0.875rem',
                   fontWeight: isActive ? 'var(--ai-font-weight-semibold, 600)' : 'var(--ai-font-weight-normal, 400)',

@@ -8,6 +8,7 @@ import { Input, Label } from '../Form/FormComponents';
 import { UIGroup } from '../UIGroup/UIGroup';
 import { VisuallyHidden } from '../Layout/VisuallyHidden';
 import { Z_INDEX } from '../../theme/zIndex';
+import { paintBg, readCorners } from '../../theme/ruleReads';
 import { useAIEvent } from '../../eventBus/useAIEvent';
 import type { Column, CellContext } from './DataTable';
 
@@ -80,7 +81,7 @@ export interface EditCoGridProps<T extends Record<string, any>> {
 const ACTIONS_COLUMN_WIDTH = 104;
 const GLYPH_BUTTON_PX = 23;
 
-const glyphButtonStyle: CSSProperties = {
+const glyphButtonStyle: CSSProperties = /* @__PURE__ */ readCorners({
   border: 'none',
   padding: 0,
   font: 'inherit',
@@ -92,7 +93,7 @@ const glyphButtonStyle: CSSProperties = {
   borderRadius: 'var(--ai-radius-sm)',
   cursor: 'pointer',
   fontSize: '0.875rem',
-};
+});
 
 /**
  * Discards in-progress changes back to the row's original values
@@ -116,7 +117,7 @@ function ResetEditRowButton() {
       className="ai-btn ai-focus-ring"
       style={{
         ...glyphButtonStyle,
-        background: 'transparent',
+        background: paintBg('transparent'),
         color: 'var(--ai-color-text-muted, #6b7280)',
       }}
       onClick={resetForm}
@@ -164,7 +165,7 @@ function SaveEditRowButton({ formId }: { formId: string }) {
         // green/red for apply/cancel"), reusing this toolkit's own
         // semantic success/error subtheme tokens rather than a one-off
         // literal color.
-        background: 'var(--ai-color-success, #22c55e)',
+        background: paintBg('var(--ai-color-success, #22c55e)'),
         color: 'var(--ai-color-on-success, #ffffff)',
         // --ai-btn-bg -- see the identical comment on the Cancel button
         // below for why this is required, not redundant with
@@ -522,11 +523,8 @@ function EditCoGridRow<T extends Record<string, any>>({
                   extra wiring. `borderRadius` matches these buttons' own
                   existing (smaller) radius scale rather than UIGroup's
                   own larger default -- each button's own
-                  `glyphButtonStyle`-supplied `borderRadius` is
-                  harmlessly redundant now (UIGroup's CSS overrides it
-                  via `!important` regardless), left in place rather
-                  than stripped since it's a shared constant other,
-                  non-grouped buttons in this file also use. */}
+                  `glyphButtonStyle`-supplied radius is read through the
+                  group's corner variables, so the group's rule wins. */}
               <UIGroup borderRadius="var(--ai-radius-sm)">
                 {/* Glyph-only, not text "Save"/"Cancel" -- direct visual
                     feedback ("placement of save/cancel is horrible; go
@@ -557,16 +555,16 @@ function EditCoGridRow<T extends Record<string, any>>({
                     // Red, not transparent/secondary -- direct visual
                     // feedback ("I want green/red for apply/cancel"), same
                     // semantic-subtheme convention as Save's green above.
-                    background: 'var(--ai-color-error, #ef4444)',
+                    background: paintBg('var(--ai-color-error, #ef4444)'),
                     color: 'var(--ai-color-on-error, #ffffff)',
                     // --ai-btn-bg, not just `background` -- direct visual
                     // feedback ("whatever effect is for hover, it loses
                     // contrast on the cancel button, because of the white
                     // glyph"). `.ai-btn:hover` (interactionStyles.ts)
                     // computes its own tint as `color-mix(currentColor
-                    // 12%, var(--ai-btn-bg, transparent))` and applies it
-                    // `!important` -- reading `--ai-btn-bg`, NOT the
-                    // plain `background` property above. Without this
+                    // 12%, var(--ai-btn-bg, transparent))` into the
+                    // paint variable `background` reads -- mixing from
+                    // `--ai-btn-bg`, NOT the plain value above. Without this
                     // set, hover fell back to mixing 12% of currentColor
                     // (white, this button's own text color) into
                     // TRANSPARENT, replacing the real red background

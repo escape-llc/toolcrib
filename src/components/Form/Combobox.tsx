@@ -38,6 +38,7 @@ import { computeCornerSquaring, useActualPopoverSide } from '../../theme/connect
 import { useTargetDocument } from '../../theme/targetDocumentContext';
 import { ComponentSheet } from '../../theme/styleWriter';
 import { type SquareCornerOption, resolveSquareCorners } from '../Card/Card';
+import { cornerRadius, readCorners } from '../../theme/ruleReads';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
 import { ComboboxThemeSlice, type ComboboxSliceState } from './ComboboxSlice';
 import { CONTROL_FONT_SIZE_VAR, resolveControlPadding, type ControlSize } from '../../theme/controlSize';
@@ -516,7 +517,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
           ref={anchorRef}
           className="ai-focus-ring"
           onClick={() => inputRef.current?.focus()}
-          style={{
+          style={readCorners({
             display: 'flex',
             flexWrap: 'wrap',
             alignItems: 'center',
@@ -545,16 +546,14 @@ export const Combobox: React.FC<ComboboxProps> = ({
             boxSizing: 'border-box',
             cursor: disabled ? 'not-allowed' : 'text',
             opacity: disabled ? 0.6 : 1,
-            outline: 'none',
-            // No inline transition -- .ai-focus-ring's own shared rule
-            // (interactionStyles.ts) already covers border-radius
-            // specifically for this reason (Combobox's own corner-squaring
-            // morph) and is !important, so this would be silently
-            // discarded outright, not just redundant (issue #411).
+            // No inline outline or transition -- .ai-focus-ring's own shared
+            // rule (interactionStyles.ts) declares both, border-radius among
+            // the transitioned properties for this corner-squaring morph
+            // (issue #411).
             ...squaring.triggerCornerStyle,
             ...comboboxVars,
             ...cornerOverrides,
-          }}
+          })}
         >
           {multiple &&
             selectedValues.map(v => {
@@ -578,7 +577,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
                   alignItems: 'center',
                   gap: '0.25rem',
                   padding: '0.125rem 0.375rem 0.125rem 0.5rem',
-                  borderRadius: 'var(--ai-radius-xl)',
+                  ...cornerRadius('var(--ai-radius-xl)'),
                   background: chipColors.background,
                   // Inset box-shadow, not `border` -- 'soft'/'outline'
                   // chips need a visible edge, but a real border would
@@ -730,7 +729,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
                 // (reported directly, from a real screenshot).
                 background: 'var(--ai-color-surface-container, #f3f4f6)',
                 border: 'none',
-                borderRadius: 'var(--ai-radius-xl)',
+                ...cornerRadius('var(--ai-radius-xl)'),
                 cursor: 'pointer',
                 color: 'var(--ai-color-text-muted, #6b7280)',
                 fontSize: '0.6875rem',
@@ -786,7 +785,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
             border: `${surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border, #e5e7eb)`,
             boxShadow: 'var(--ai-shadow-md)',
             overflow: 'hidden',
-            ...squaring.popupCornerStyle,
+            ...readCorners(squaring.popupCornerStyle),
             ...comboboxVars,
           }}
         >

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { type StyleFreeAttributes } from '../../theme/safeProps';
+import { cornerRadius } from '../../theme/ruleReads';
 import { type PaddingMode, resolvePadding } from '../../theme/padding';
 import { type CornerRadiusMode, resolveRadius } from '../../theme/radius';
 import { useResolvedSubtheme } from '../../theme/useSliceOverrides';
@@ -130,7 +131,7 @@ export const Block: React.FC<BlockProps> = ({
         background: subthemeColors?.background ?? surface.background ?? BACKGROUND_VAR[background],
         color: subthemeColors?.color ?? 'var(--ai-color-text, #111827)',
         ...(padding !== 'none' ? { padding: resolvePadding(paddingMode, padding) } : {}),
-        ...(radius !== 'none' ? { borderRadius: resolveRadius(cornerRadiusMode, radius) } : {}),
+        ...(radius !== 'none' ? cornerRadius(resolveRadius(cornerRadiusMode, radius)) : {}),
         ...borderStyles,
       }}
     >

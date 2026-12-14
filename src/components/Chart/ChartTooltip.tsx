@@ -2,6 +2,7 @@
 
 import { TooltipWithBounds } from '@visx/tooltip';
 import { useSurfaceOverlay } from '../../theme/SurfaceContext';
+import { cornerRadius } from '../../theme/ruleReads';
 
 export interface ChartTooltipRow {
   label: string;
@@ -48,7 +49,7 @@ export function ChartTooltip({
       style={{
         background: surface.background ?? 'var(--ai-color-surface)',
         border: `${surface.dropEdge ? 'var(--ai-edge-width, 1px)' : '1px'} solid var(--ai-color-border)`,
-        borderRadius: 'var(--ai-radius-sm)',
+        ...cornerRadius('var(--ai-radius-sm)'),
         padding: '0.5rem 0.625rem',
         boxShadow: 'var(--ai-chart-tooltip-shadow)',
         pointerEvents: 'none',

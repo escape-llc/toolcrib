@@ -22,6 +22,7 @@ import { useSurfaceOverlay, useSeparation, controlBorderColor } from '../../them
 import { useTargetDocument } from '../../theme/targetDocumentContext';
 import { type SubthemeName } from '../../theme/subtheme';
 import { type SquareCornerOption, resolveSquareCorners } from '../Card/Card';
+import { cornerRadius, paintBg, readCorners } from '../../theme/ruleReads';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
 import { SelectThemeSlice, type SelectSliceState } from './SelectSlice';
 import { CONTROL_FONT_SIZE_VAR, resolveControlPadding, type ControlSize } from '../../theme/controlSize';
@@ -311,7 +312,7 @@ export const Select: React.FC<SelectProps> = ({
           // list. Presses inside the popup never take focus (see onMouseDown
           // on the Popup), so they don't close it.
           onBlur={() => setOpen(false)}
-          style={{
+          style={readCorners({
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -324,18 +325,17 @@ export const Select: React.FC<SelectProps> = ({
             borderBottomRightRadius: 'var(--ai-radius-md)',
             // The error color when invalid, like Input; it only said so before.
             border: `thin solid ${isError ? INVALID_COLOR : controlBorderColor(separation, '#d1d5db')}`,
-            background: 'var(--ai-color-surface, #ffffff)',
+            background: paintBg('var(--ai-color-surface, #ffffff)'),
             color: selected ? 'var(--ai-color-text, #111827)' : 'var(--ai-color-text-muted, #6b7280)',
             fontSize: CONTROL_FONT_SIZE_VAR[size],
             textAlign: 'left',
-            outline: 'none',
             boxSizing: 'border-box',
             cursor: disabled ? 'not-allowed' : 'pointer',
             opacity: disabled ? 0.6 : 1,
             ['--ai-btn-bg' as string]: 'var(--ai-color-surface, #ffffff)',
             ...selectVars,
             ...cornerOverrides,
-          }}
+          })}
         >
           <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {selected ? selected.label : placeholder}
@@ -372,7 +372,7 @@ export const Select: React.FC<SelectProps> = ({
                 flexDirection: 'column',
                 minWidth: 'max(11.25rem, var(--anchor-width))',
                 background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
-                borderRadius: 'var(--ai-radius-md)',
+                ...cornerRadius('var(--ai-radius-md)'),
                 border: `${surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border, #e5e7eb)`,
                 boxShadow: 'var(--ai-shadow-md)',
                 overflow: 'hidden',

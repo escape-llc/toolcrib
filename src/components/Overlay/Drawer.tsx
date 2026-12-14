@@ -10,6 +10,7 @@ import React, { useState, type ReactNode, type ReactElement } from 'react';
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { cornerRadius, paintBg, readCorners } from '../../theme/ruleReads';
 import { useAIEvent } from '../../eventBus/useAIEvent';
 import { useOwnEmit } from '../../eventBus/useOwnEmit';
 import { AIErrorBoundary } from '../ErrorBoundary/AIErrorBoundary';
@@ -162,7 +163,7 @@ export const Drawer: React.FC<DrawerProps> = ({
             aria-modal="true"
             className={`ai-drawer-panel-${position}`}
             data-ai-domain={surface.attrs['data-ai-domain'] ?? 'surface'}
-            style={{
+            style={readCorners({
               position: 'fixed',
               background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
               boxShadow: 'var(--ai-shadow-lg)',
@@ -176,7 +177,7 @@ export const Drawer: React.FC<DrawerProps> = ({
               // also being a containment boundary for what's inside it.
               contain: 'content',
               ...getPositionStyles(),
-            }}
+            })}
           >
             <div
               style={{
@@ -185,7 +186,7 @@ export const Drawer: React.FC<DrawerProps> = ({
                 justifyContent: 'space-between',
                 padding: 'var(--ai-padding-lg)',
                 margin: 'var(--ai-drawer-header-margin, 0)',
-                borderRadius: 'var(--ai-drawer-header-border-radius, 0)',
+                ...cornerRadius('var(--ai-drawer-header-border-radius, 0)'),
                 borderBottom: 'thin solid var(--ai-color-border, #e5e7eb)',
                 background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
               }}
@@ -199,7 +200,7 @@ export const Drawer: React.FC<DrawerProps> = ({
                 aria-label={strings.closeDrawer}
                 className="ai-btn"
                 style={{
-                  background: 'transparent',
+                  background: paintBg('transparent'),
                   border: 'none',
                   fontSize: '1.25rem',
                   cursor: 'pointer',

@@ -9,6 +9,7 @@ import { useOwnEmit } from '../../eventBus/useOwnEmit';
 import { useStableId } from '../shared/useStableId';
 import { getSparseVariables } from '../../theme/slice';
 import { ComponentSheet } from '../../theme/styleWriter';
+import { CONTROL_RESET, cornerRadius, paintBg } from '../../theme/ruleReads';
 import { CollapsibleThemeSlice, type CollapsibleSliceState } from './CollapsibleSlice';
 
 const COLLAPSIBLE_STYLE_ID = 'toolcrib-collapsible-styles';
@@ -113,24 +114,22 @@ export const Collapsible: React.FC<CollapsibleProps> = ({
       <BaseCollapsible.Trigger
         className="ai-btn"
         style={{
-          all: 'unset',
+          ...CONTROL_RESET,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           width: '100%',
           boxSizing: 'border-box',
           padding: 'var(--ai-collapsible-header-padding)',
-          borderRadius: 'var(--ai-radius-md)',
-          background: 'var(--ai-color-surface-container, #f9fafb)',
+          ...cornerRadius('var(--ai-radius-md)'),
+          background: paintBg('var(--ai-color-surface-container, #f9fafb)'),
           fontWeight: 'var(--ai-font-weight-semibold, 600)',
           fontSize: '0.9rem',
           color: 'var(--ai-color-text, #111827)',
           cursor: disabled ? 'not-allowed' : 'pointer',
           opacity: disabled ? 0.6 : 1,
-          // No inline transition here -- .ai-btn's own shared rule
-          // (interactionStyles.ts) already covers background-color and
-          // is !important, so this component's own attempt would be
-          // silently discarded outright, not just redundant (issue #411).
+          // No inline outline or transition -- .ai-btn's own shared rule
+          // (interactionStyles.ts) declares both (issue #411).
           ['--ai-btn-bg' as string]: 'var(--ai-color-surface-container, #f9fafb)',
         }}
       >

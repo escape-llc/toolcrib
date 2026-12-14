@@ -18,6 +18,7 @@ import { Popup } from '../Overlay/Popup';
 import { controlBorderColor } from '../../theme/SurfaceContext';
 import { type Separation } from '../../theme/defaultParameters';
 import { dateSegmentClassName, focusRingClassName } from './focusRing';
+import { CONTROL_RESET, cornerRadius, paintBg, readCorners } from '../../theme/ruleReads';
 
 // The field pieces shared by <DatePicker> and <DateRangePicker>: the
 // bordered group's style, a date's editable segments, and the button that
@@ -25,7 +26,7 @@ import { dateSegmentClassName, focusRingClassName } from './focusRing';
 
 /** The bordered field group around the segments and the calendar button. `cornerOverrides` squares corners (UIGroup, `squareCorners`). */
 export function fieldGroupStyle(size: ControlSize, cornerOverrides: React.CSSProperties, invalid = false, separation: Separation = 'border'): React.CSSProperties {
-  return {
+  return readCorners({
     display: 'flex',
     alignItems: 'center',
     gap: '0.5rem',
@@ -38,7 +39,7 @@ export function fieldGroupStyle(size: ControlSize, cornerOverrides: React.CSSPro
     background: 'var(--ai-color-surface, #ffffff)',
     width: 'fit-content',
     ...cornerOverrides,
-  };
+  });
 }
 
 /** One date's editable month/day/year segments. `slot` picks the start or end date inside a `<DateRangePicker>`. */
@@ -67,12 +68,12 @@ export const CalendarPopupTrigger: React.FC = () => (
       aria-label="Open calendar"
       // ai-focus-ring was missing here -- reported directly: Tab correctly
       // moves focus onto this button (confirmed via a real browser trace,
-      // both Chromium and WebKit), but `all: 'unset'` resets outline to its
-      // initial (invisible) value with nothing to replace it, so a keyboard
-      // user tabbing here saw no focus indicator at all -- indistinguishable
-      // from "Tab doesn't reach it," which is exactly how it was reported.
+      // both Chromium and WebKit), but an inline reset of its outline left
+      // nothing to replace it, so a keyboard user tabbing here saw no focus
+      // indicator at all -- indistinguishable from "Tab doesn't reach it,"
+      // which is exactly how it was reported.
       className="ai-focus-ring"
-      style={{ all: 'unset', cursor: 'pointer', color: 'var(--ai-color-text-muted, #6b7280)', display: 'flex' }}
+      style={{ ...CONTROL_RESET, cursor: 'pointer', color: 'var(--ai-color-text-muted, #6b7280)', display: 'flex' }}
       // Issue #501: this button relies on the browser's own native
       // Enter/Space -> click translation to open the calendar (via the
       // Trigger's onClick) -- there's no explicit click handler here at all.
@@ -115,13 +116,17 @@ export const CalendarPopupTrigger: React.FC = () => (
 // calendar they sit inside from context, so the same markup serves a
 // single-date calendar and a range calendar; only the cell styling differs.
 
-const NAV_BUTTON_STYLE: React.CSSProperties = {
-  all: 'unset',
-  cursor: 'pointer',
-  padding: '0.25rem 0.5rem',
-  borderRadius: 'var(--ai-radius-sm)',
-  color: 'var(--ai-color-text-muted, #6b7280)',
-};
+// The whole expression is one pure call: a spread at module scope would keep
+// the module in a consumer's bundle.
+const NAV_BUTTON_STYLE: React.CSSProperties = /* @__PURE__ */ (() =>
+  readCorners({
+    ...CONTROL_RESET,
+    cursor: 'pointer',
+    padding: '0.25rem 0.5rem',
+    borderRadius: 'var(--ai-radius-sm)',
+    background: paintBg('transparent'),
+    color: 'var(--ai-color-text-muted, #6b7280)',
+  }))();
 
 /** Previous/next month buttons around the month heading. */
 export const CalendarNav: React.FC<{ size: ControlSize }> = ({ size }) => {
@@ -177,7 +182,7 @@ export const CalendarMonthGrid: React.FC<{ range?: boolean }> = ({ range = false
               alignItems: 'center',
               justifyContent: 'center',
               fontSize: '0.8125rem',
-              borderRadius: 'var(--ai-radius-sm)',
+              ...cornerRadius('var(--ai-radius-sm)'),
               cursor: cellDisabled || isUnavailable ? 'not-allowed' : 'pointer',
               opacity: isOutsideMonth ? 0.35 : cellDisabled ? 0.4 : 1,
               textDecoration: isUnavailable ? 'line-through' : 'none',

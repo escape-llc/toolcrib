@@ -104,9 +104,9 @@ a:visited, .ai-link:visited { color: var(--ai-color-link-visited, var(--ai-color
  * cross-fade (`crossFade` in the motion group) is a separate, single root
  * transition (View Transitions), not these per-element ones.
  *
- * The swap selectors' specificity, (0,3,1), is above every other toolkit
- * `!important` transition rule ((0,3,0) at most), so it wins over inline
- * transitions too. The root element is named as well as its descendants,
+ * The swap rule is the only `!important` transition rule of the toolkit, so it
+ * wins over every other rule and over inline transitions. The root element is
+ * named as well as its descendants,
  * because the baseline's `:where(*)` reaches it; `html:root` is the type
  * selector that keeps its specificity above the descendants' rules.
  *

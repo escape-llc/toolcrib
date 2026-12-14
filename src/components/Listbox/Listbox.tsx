@@ -9,6 +9,7 @@ import { useFieldsetDisabled } from '../Fieldset/FieldsetContext';
 import { CONTROL_FONT_SIZE_VAR, type ControlSize } from '../../theme/controlSize';
 import { VisuallyHidden } from '../Layout/VisuallyHidden';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { cornerRadius } from '../../theme/ruleReads';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 
 /**
@@ -214,7 +215,7 @@ export const Listbox: React.FC<ListboxProps> = ({
           overflowY: 'auto',
           // A ring in the error color when the bound selection is invalid (no
           // layout shift, unlike a border).
-          ...(isError ? { boxShadow: `inset 0 0 0 0.0625rem ${INVALID_COLOR}`, borderRadius: 'var(--ai-radius-md)' } : {}),
+          ...(isError ? { boxShadow: `inset 0 0 0 0.0625rem ${INVALID_COLOR}`, ...cornerRadius('var(--ai-radius-md)') } : {}),
         }}
       >
         {/* role="option" + aria-disabled, not a plain div -- role="listbox"
@@ -264,7 +265,7 @@ export const Listbox: React.FC<ListboxProps> = ({
                   justifyContent: 'space-between',
                   padding: itemPadding,
                   fontSize: CONTROL_FONT_SIZE_VAR[size],
-                  borderRadius: 'var(--ai-radius-sm)',
+                  ...cornerRadius('var(--ai-radius-sm)'),
                   color: 'var(--ai-color-text, #111827)',
                   // A selected row's own tint, independent of multiSelectable
                   // -- single-select needs a persistent "this one is picked"

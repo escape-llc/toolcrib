@@ -3,6 +3,7 @@
 import React, { type ReactNode, useState } from 'react';
 import { useStableId } from '../shared/useStableId';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { cornerRadius, paintBg } from '../../theme/ruleReads';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { type SubthemeName } from '../../theme/subtheme';
 import { Grid } from '../Layout/Grid';
@@ -104,11 +105,14 @@ export const Gallery: React.FC<GalleryProps> = ({
                 width: '100%',
                 padding: 0,
                 border: 'thin solid var(--ai-color-border, #e5e7eb)',
-                borderRadius: 'var(--ai-radius-md)',
+                ...cornerRadius('var(--ai-radius-md)'),
                 overflow: 'hidden',
                 cursor: 'pointer',
                 ['--ai-btn-bg' as string]: surface.background ?? 'transparent',
                 ...frameStyle(surface),
+                // Declared so the hover rule can repaint the tile; unframed,
+                // `revert` leaves it on the browser's own button fill.
+                background: paintBg((surface.level !== null && surface.background) || 'revert'),
               }}
             >
               <img

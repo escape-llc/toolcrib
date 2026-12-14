@@ -2,6 +2,7 @@
 
 import React, { type ReactNode, createContext, useContext, useState } from 'react';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { CONTROL_RESET, cornerRadius } from '../../theme/ruleReads';
 import { useFieldsetDisabled } from '../Fieldset/FieldsetContext';
 import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
 import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
@@ -196,7 +197,6 @@ const RadioGroupRoot: React.FC<RadioGroupProps> = ({
           gap: direction === 'horizontal'
             ? 'var(--ai-radiogroup-gap-horizontal)'
             : 'var(--ai-radiogroup-gap-vertical)',
-          outline: 'none',
           ...radioGroupVars,
         }}
       >
@@ -242,20 +242,17 @@ const RadioGroupOption: React.FC<RadioGroupOptionProps> = ({ value, label, disab
         disabled={isDisabled}
         className="ai-focus-ring"
         style={{
-          all: 'unset',
+          ...CONTROL_RESET,
           width: 'var(--ai-radiogroup-dot-size)',
           height: 'var(--ai-radiogroup-dot-size)',
-          borderRadius: '50%',
+          ...cornerRadius('50%'),
           border: `0.125rem solid ${ctx.invalid ? INVALID_COLOR : isChecked ? 'var(--ai-color-primary, #3b82f6)' : controlBorderColor(separation, '#d1d5db')}`,
           background: 'var(--ai-color-surface, #ffffff)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          // No inline transition -- .ai-focus-ring's own shared rule
-          // (interactionStyles.ts) already covers border-color and
-          // box-shadow and is !important, so this (like the `all: 'unset'`
-          // above) would be silently discarded outright, not just
-          // redundant (issue #411).
+          // No inline outline or transition -- .ai-focus-ring's own shared
+          // rule (interactionStyles.ts) declares both (issue #411).
           boxShadow: isChecked ? '0 0 0 0.125rem var(--ai-color-focus-ring, rgba(59, 130, 246, 0.2))' : 'none',
           marginTop: '0.125rem',
           flexShrink: 0,
@@ -279,7 +276,7 @@ const RadioGroupOption: React.FC<RadioGroupOptionProps> = ({ value, label, disab
             style={{
               width: 'var(--ai-radiogroup-dot-inner-size)',
               height: 'var(--ai-radiogroup-dot-inner-size)',
-              borderRadius: '50%',
+              ...cornerRadius('50%'),
               background: 'var(--ai-color-primary, #3b82f6)',
             }}
           />

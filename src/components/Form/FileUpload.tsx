@@ -25,6 +25,7 @@ import { getSparseVariables } from '../../theme/slice';
 import { FileUploadThemeSlice, type FileUploadSliceState, type FileUploadDensity } from './FileUploadSlice';
 import { CONTROL_FONT_SIZE_VAR, type ControlSize } from '../../theme/controlSize';
 import { type SquareCornerOption, resolveSquareCorners } from '../Card/Card';
+import { cornerRadius, readCorners } from '../../theme/ruleReads';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
 import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
 
@@ -319,7 +320,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           if (!disabled && e.dataTransfer.files.length > 0) addFiles(e.dataTransfer.files);
         }}
         className="ai-focus-ring"
-        style={{
+        style={readCorners({
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -341,15 +342,12 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           boxSizing: 'border-box',
           cursor: disabled ? 'not-allowed' : 'pointer',
           opacity: disabled ? 0.6 : 1,
-          outline: 'none',
           textAlign: 'center',
-          // No inline transition -- .ai-focus-ring's own shared rule
-          // (interactionStyles.ts) already covers background-color and
-          // border-color and is !important, so this would be silently
-          // discarded outright, not just redundant (issue #411).
+          // No inline outline or transition -- .ai-focus-ring's own shared
+          // rule (interactionStyles.ts) declares both (issue #411).
           ...fileUploadVars,
           ...cornerOverrides,
-        }}
+        })}
       >
         <input
           ref={inputRef}
@@ -392,14 +390,14 @@ export const FileUpload: React.FC<FileUploadProps> = ({
                   gap: '0.625rem',
                   padding: '0.5rem',
                   border: 'thin solid var(--ai-color-border, #e5e7eb)',
-                  borderRadius: 'var(--ai-radius-md)',
+                  ...cornerRadius('var(--ai-radius-md)'),
                   background: 'var(--ai-color-surface, #ffffff)',
                 }}
               >
                 {previewUrl && (
                   <div style={{ width: '2.5rem', flexShrink: 0 }}>
                     <AspectRatio ratio={1}>
-                      <img src={previewUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'var(--ai-radius-sm)' }} />
+                      <img src={previewUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', ...cornerRadius('var(--ai-radius-sm)') }} />
                     </AspectRatio>
                   </div>
                 )}

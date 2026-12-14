@@ -4,6 +4,7 @@ import React, { type ReactNode, useEffect, useState } from 'react';
 import { Autocomplete, Header, Input, Menu, MenuItem, MenuSection, TextField, useFilter } from 'react-aria-components';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { cornerRadius } from '../../theme/ruleReads';
 import { useAIEvent } from '../../eventBus/useAIEvent';
 import { useStableId } from '../shared/useStableId';
 import { useLocaleStrings } from '../Locale/LocaleContext';
@@ -188,7 +189,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         padding: 'var(--ai-commandpalette-item-padding)',
         fontSize: '0.875rem',
         fontWeight: 'var(--ai-font-weight-medium, 500)',
-        borderRadius: 'var(--ai-radius-sm)',
+        ...cornerRadius('var(--ai-radius-sm)'),
         color: 'var(--ai-color-text, #111827)',
         cursor: 'pointer',
         outline: 'none',
@@ -246,7 +247,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             style={{
               maxHeight: 'var(--ai-commandpalette-max-list-height, 21.875rem)',
               overflowY: 'auto',
-              outline: 'none',
             }}
           >
           <Menu

@@ -1,3 +1,5 @@
+import { cornerRadius } from '../../theme/ruleReads';
+
 export interface ChartLegendItem {
   label: string;
   color: string;
@@ -40,12 +42,12 @@ export function ChartLegend({
           {markShape === 'line' ? (
             <span
               aria-hidden="true"
-              style={{ display: 'inline-block', width: '0.875rem', height: '0.125rem', background: item.color, borderRadius: '0.0625rem' }}
+              style={{ display: 'inline-block', width: '0.875rem', height: '0.125rem', background: item.color, ...cornerRadius('0.0625rem') }}
             />
           ) : (
             <span
               aria-hidden="true"
-              style={{ display: 'inline-block', width: '0.625rem', height: '0.625rem', background: item.color, borderRadius: '0.125rem' }}
+              style={{ display: 'inline-block', width: '0.625rem', height: '0.625rem', background: item.color, ...cornerRadius('0.125rem') }}
             />
           )}
           <span style={{ fontSize: '0.8125rem', color: 'var(--ai-color-text-muted)' }}>{item.label}</span>

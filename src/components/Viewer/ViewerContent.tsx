@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { aiBus } from '../../eventBus/eventBus';
 import { useStableId } from '../shared/useStableId';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { CONTROL_RESET, cornerRadius, paintBg } from '../../theme/ruleReads';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { type SubthemeName } from '../../theme/subtheme';
 import { ViewerThemeSlice, type ViewerSliceState } from './ViewerSlice';
@@ -190,8 +191,8 @@ export const ViewerContent: React.FC<ViewerContentProps> = ({
             justifyContent: 'center',
             width: '2rem',
             height: '2rem',
-            borderRadius: 'var(--ai-radius-md)',
-            background: 'var(--ai-color-surface-container, #f9fafb)',
+            ...cornerRadius('var(--ai-radius-md)'),
+            background: paintBg('var(--ai-color-surface-container, #f9fafb)'),
             border: 'thin solid var(--ai-color-border, #e5e7eb)',
             color: 'var(--ai-color-text, #111827)',
             cursor: 'pointer',
@@ -236,8 +237,8 @@ export const ViewerContent: React.FC<ViewerContentProps> = ({
               justifyContent: 'center',
               width: 'var(--ai-viewer-nav-button-size)',
               height: 'var(--ai-viewer-nav-button-size)',
-              borderRadius: '50%',
-              background: 'var(--ai-color-surface, #ffffff)',
+              ...cornerRadius('50%'),
+              background: paintBg('var(--ai-color-surface, #ffffff)'),
               border: 'thin solid var(--ai-color-border, #d1d5db)',
               color: 'var(--ai-color-text, #111827)',
               boxShadow: 'var(--ai-shadow-sm)',
@@ -269,7 +270,8 @@ export const ViewerContent: React.FC<ViewerContentProps> = ({
             aria-pressed={isZoomed}
             className="ai-btn"
             style={{
-              all: 'unset',
+              ...CONTROL_RESET,
+              background: paintBg('transparent'),
               cursor: isZoomed ? 'zoom-out' : 'zoom-in',
               margin: 'auto',
               maxWidth: isZoomed ? 'none' : '100%',
@@ -311,8 +313,8 @@ export const ViewerContent: React.FC<ViewerContentProps> = ({
               justifyContent: 'center',
               width: 'var(--ai-viewer-nav-button-size)',
               height: 'var(--ai-viewer-nav-button-size)',
-              borderRadius: '50%',
-              background: 'var(--ai-color-surface, #ffffff)',
+              ...cornerRadius('50%'),
+              background: paintBg('var(--ai-color-surface, #ffffff)'),
               border: 'thin solid var(--ai-color-border, #d1d5db)',
               color: 'var(--ai-color-text, #111827)',
               boxShadow: 'var(--ai-shadow-sm)',

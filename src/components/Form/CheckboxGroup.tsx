@@ -12,6 +12,7 @@ import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
 import { CONTROL_FONT_SIZE_VAR, type ControlSize } from '../../theme/controlSize';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { CONTROL_RESET, cornerRadius } from '../../theme/ruleReads';
 import { ToggleControlThemeSlice, type ToggleControlSliceState } from './ToggleControlSlice';
 
 /** Data shape for each option in a `<CheckboxGroup>`. */
@@ -187,10 +188,10 @@ export const CheckboxGroup: React.FC<CheckboxGroupProps> = ({
                 onCheckedChange={c => toggle(opt.value, c)}
                 className="ai-focus-ring"
                 style={{
-                  all: 'unset',
+                  ...CONTROL_RESET,
                   width: 'var(--ai-togglecontrol-checkbox-size)',
                   height: 'var(--ai-togglecontrol-checkbox-size)',
-                  borderRadius: 'var(--ai-radius-sm)',
+                  ...cornerRadius('var(--ai-radius-sm)'),
                   border: `thin solid ${isError ? INVALID_COLOR : isChecked ? 'var(--ai-color-primary, #3b82f6)' : controlBorderColor(separation, '#d1d5db')}`,
                   background: isChecked ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-color-surface, #ffffff)',
                   display: 'flex',

@@ -2,6 +2,7 @@ import React, { type ReactNode } from 'react';
 import { Avatar as BaseAvatar } from '@base-ui/react/avatar';
 import { getSparseVariables } from '../../theme/slice';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { cornerRadius } from '../../theme/ruleReads';
 import { AvatarThemeSlice, type AvatarSliceState } from './AvatarSlice';
 
 /** Props for the `<Avatar>` user/entity image with fallback. */
@@ -63,7 +64,7 @@ export const Avatar: React.FC<AvatarProps> = ({
       justifyContent: 'center',
       width: SIZE_DIAMETER[size],
       height: SIZE_DIAMETER[size],
-      borderRadius: 'var(--ai-avatar-radius, 50%)',
+      ...cornerRadius('var(--ai-avatar-radius, 50%)'),
       overflow: 'hidden',
       background: 'var(--ai-color-surface-container, #f3f4f6)',
       flexShrink: 0,

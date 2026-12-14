@@ -19,6 +19,7 @@ import { PortalBoundary } from '../../theme/portalBoundary';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { useSurfaceOverlay } from '../../theme/SurfaceContext';
 import { isDevBuild, type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { readCorners } from '../../theme/ruleReads';
 import { type SubthemeName } from '../../theme/subtheme';
 import { computeCornerSquaring, renderTriggerWithCornerSquaring, renderAnchorWithCornerSquaring, useActualPopoverSide, type PopoverSide } from '../../theme/connectedPopoverStyles';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
@@ -174,17 +175,16 @@ const PopupRoot: React.FC<PopupProps> = ({
               className="ai-focus-ring ai-popup-content"
               data-ai-domain="surface"
               {...surface.attrs}
-              style={{
+              style={readCorners({
                 background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
                 border: surface.dropEdge ? `var(--ai-edge-width, ${POPUP_EDGE_WIDTH}) solid var(--ai-color-border, #e5e7eb)` : 'var(--ai-popup-border)',
                 boxShadow: 'var(--ai-popup-shadow)',
                 padding: 'var(--ai-padding-lg)',
                 minWidth: '11.25rem',
-                outline: 'none',
                 contain: 'content',
                 ...squaring.popupCornerStyle,
                 ...popupVars,
-              }}
+              })}
             >
               <AIErrorBoundary componentName="Popup">{surface.wrap(children)}</AIErrorBoundary>
             </BasePopover.Popup>

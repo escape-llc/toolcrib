@@ -6,6 +6,7 @@ import { type PaddingMode, resolvePadding } from '../../theme/padding';
 import { type MarginMode } from '../../theme/margin';
 import { type CornerRadiusMode, resolveRadius } from '../../theme/radius';
 import { type StyleFreeAttributes, type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { cornerRadius } from '../../theme/ruleReads';
 import { getSparseVariables } from '../../theme/slice';
 import { ToolbarThemeSlice, type ToolbarSliceState } from './ToolbarSlice';
 import { Button, type ButtonProps } from '../Form/FormComponents';
@@ -80,7 +81,7 @@ const ToolbarRoot: React.FC<ToolbarProps> = ({ children, paddingMode, marginMode
         boxSizing: 'border-box',
         gap: 'var(--ai-margin-gap)',
         padding: paddingMode ? resolvePadding(paddingMode, 'sm') : undefined,
-        borderRadius: cornerRadiusMode ? resolveRadius(cornerRadiusMode) : undefined,
+        ...(cornerRadiusMode ? cornerRadius(resolveRadius(cornerRadiusMode)) : {}),
         ...toolbarVars,
       }}
     >

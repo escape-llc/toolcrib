@@ -3,6 +3,7 @@ import { type PaddingMode, resolvePadding } from '../../theme/padding';
 import { type MarginMode, resolveMargin } from '../../theme/margin';
 import { type CornerRadiusMode, resolveRadius } from '../../theme/radius';
 import { type StyleFreeAttributes } from '../../theme/safeProps';
+import { cornerRadius } from '../../theme/ruleReads';
 
 /**
  * Props shared by `<VStack>` and `<HStack>` layout containers.
@@ -76,7 +77,7 @@ export const VStack: React.FC<StackProps> = ({
         width: '100%',
         boxSizing: 'border-box',
         padding: paddingMode ? resolvePadding(paddingMode, 'md') : undefined,
-        borderRadius: cornerRadiusMode ? resolveRadius(cornerRadiusMode) : undefined,
+        ...(cornerRadiusMode ? cornerRadius(resolveRadius(cornerRadiusMode)) : {}),
       }}
     >
       {children}
@@ -112,7 +113,7 @@ export const HStack: React.FC<StackProps> = ({
         justifyContent: justifyMap[justify],
         boxSizing: 'border-box',
         padding: paddingMode ? resolvePadding(paddingMode, 'md') : undefined,
-        borderRadius: cornerRadiusMode ? resolveRadius(cornerRadiusMode) : undefined,
+        ...(cornerRadiusMode ? cornerRadius(resolveRadius(cornerRadiusMode)) : {}),
       }}
     >
       {children}

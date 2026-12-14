@@ -5,6 +5,7 @@ import { RadioGroup } from '@base-ui/react/radio-group';
 import { Radio } from '@base-ui/react/radio';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { CONTROL_RESET } from '../../theme/ruleReads';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 import { getSparseVariables } from '../../theme/slice';
 import { FieldContext } from '../Form/FieldContext';
@@ -175,7 +176,7 @@ export const Rating: React.FC<RatingProps> = ({
       aria-labelledby={ariaLabel ? undefined : fieldCtx.labelId}
       aria-invalid={isError || undefined}
       aria-describedby={describedBy}
-      style={{ display: 'inline-flex', gap: 'var(--ai-rating-gap)', outline: 'none', ...ratingVars }}
+      style={{ display: 'inline-flex', gap: 'var(--ai-rating-gap)', ...ratingVars }}
     >
       {Array.from({ length: max }, (_, i) => {
         const position = i + 1;
@@ -187,16 +188,14 @@ export const Rating: React.FC<RatingProps> = ({
             aria-label={strings.starCount(position)}
             className="ai-focus-ring"
             style={{
-              all: 'unset',
+              ...CONTROL_RESET,
               ...iconStyle,
               cursor: disabled ? 'not-allowed' : 'pointer',
               opacity: disabled ? 0.5 : 1,
               color: isFilled ? 'var(--ai-color-primary, #3b82f6)' : isError ? INVALID_COLOR : 'var(--ai-color-border, #d1d5db)',
               // No inline transition -- .ai-focus-ring's own shared rule
-              // (interactionStyles.ts) already covers color and is
-              // !important, so this (like the `all: 'unset'` above) would
-              // be silently discarded outright, not just redundant
-              // (issue #411).
+              // (interactionStyles.ts) already covers color, and an inline
+              // declaration would override it (issue #411).
             }}
           >
             {icon ?? DEFAULT_ICON}

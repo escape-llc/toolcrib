@@ -19,6 +19,7 @@ import { FONT_MONO_FALLBACK } from '../../theme/typography';
 const MONO_FONT_FAMILY = `var(--ai-font-mono, ${FONT_MONO_FALLBACK})`;
 import { CONTROL_FONT_SIZE_VAR, resolveControlPadding, type ControlSize } from '../../theme/controlSize';
 import { type SquareCornerOption, resolveSquareCorners } from '../Card/Card';
+import { CONTROL_RESET, cornerRadius, paintBg, readCorners } from '../../theme/ruleReads';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
 import { FieldContext } from './FieldContext';
 import { useFieldInvalid, INVALID_COLOR } from './useFieldInvalid';
@@ -305,7 +306,7 @@ export const FormError: React.FC<FormErrorProps> = ({ name, ...rest }) => {
       }}
     >
       <div style={{ overflow: 'hidden', minHeight: 0 }}>
-        <div style={{ color: 'var(--ai-color-error, #ef4444)', fontSize: '0.875rem', padding: 'var(--ai-padding-md)', background: 'rgba(239, 68, 68, 0.1)', borderRadius: 'var(--ai-radius-md)' }}>
+        <div style={{ color: 'var(--ai-color-error, #ef4444)', fontSize: '0.875rem', padding: 'var(--ai-padding-md)', background: 'rgba(239, 68, 68, 0.1)', ...cornerRadius('var(--ai-radius-md)') }}>
           {formLevelError || 'Please correct the errors in the form before submitting.'}
         </div>
       </div>
@@ -477,19 +478,20 @@ export const Button = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwar
         justifyContent: 'center',
         gap: 'var(--ai-button-icon-gap)',
         fontWeight: 'var(--ai-button-font-weight, 600)',
-        borderTopLeftRadius: cornerOverrides.borderTopLeftRadius ?? currentRadius,
-        borderTopRightRadius: cornerOverrides.borderTopRightRadius ?? currentRadius,
-        borderBottomLeftRadius: cornerOverrides.borderBottomLeftRadius ?? currentRadius,
-        borderBottomRightRadius: cornerOverrides.borderBottomRightRadius ?? currentRadius,
+        ...readCorners({
+          borderTopLeftRadius: cornerOverrides.borderTopLeftRadius ?? currentRadius,
+          borderTopRightRadius: cornerOverrides.borderTopRightRadius ?? currentRadius,
+          borderBottomLeftRadius: cornerOverrides.borderBottomLeftRadius ?? currentRadius,
+          borderBottomRightRadius: cornerOverrides.borderBottomRightRadius ?? currentRadius,
+        }),
         cursor: inert ? 'not-allowed' : 'pointer',
         opacity: inert ? 0.6 : 1,
         // No inline transition -- .ai-btn's own shared rule
-        // (interactionStyles.ts) already covers background-color,
-        // border-color, border-radius, and transform, and is !important,
-        // so this would be silently discarded outright, not just
-        // redundant (issue #411).
+        // (interactionStyles.ts) declares it (issue #411).
         ...getSizeStyles(),
         ...variantStyles,
+        // Every variant sets a string.
+        background: paintBg(variantStyles.background as string),
         // Hover's actual colour is computed live in CSS (see interactionStyles.ts's
         // `color-mix()` rule) from this element's own currentColor — this
         // just publishes what "normal" already resolved to as the mix base,
@@ -702,12 +704,12 @@ export const Input = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forward
   // Button's own identical pattern (see its comment): a sparse spread would
   // add/remove style keys across renders as squareCorners changes, which
   // React warns about.
-  const cornerStyle: React.CSSProperties = {
+  const cornerStyle = readCorners({
     borderTopLeftRadius: cornerOverrides.borderTopLeftRadius ?? currentRadius,
     borderTopRightRadius: cornerOverrides.borderTopRightRadius ?? currentRadius,
     borderBottomLeftRadius: cornerOverrides.borderBottomLeftRadius ?? currentRadius,
     borderBottomRightRadius: cornerOverrides.borderBottomRightRadius ?? currentRadius,
-  };
+  });
   const borderStyle = `var(--ai-input-border-width) solid ${isError ? INVALID_COLOR : controlBorderColor(separation, '#d1d5db')}`;
   const basePadding = resolveControlPadding(size, 'var(--ai-input-padding)');
   // 'sans' emits no fontFamily at all, so today's font is untouched.
@@ -747,7 +749,7 @@ export const Input = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forward
         // The wrapper already dims; the input just has to not undo its cursor.
         cursor: disabled ? 'not-allowed' : undefined,
         border: 'none',
-        borderRadius: 0,
+        ...cornerRadius(0),
         background: 'transparent',
         color: 'var(--ai-color-text, #111827)',
         fontSize: CONTROL_FONT_SIZE_VAR[size],
@@ -766,16 +768,13 @@ export const Input = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forward
         background: 'var(--ai-color-surface, #ffffff)',
         color: 'var(--ai-color-text, #111827)',
         fontSize: CONTROL_FONT_SIZE_VAR[size],
-        outline: 'none',
         boxSizing: 'border-box',
         // Same dimmed + not-allowed look as the grouped layout's wrapper,
         // Checkbox and Select.
         cursor: disabled ? 'not-allowed' : undefined,
         opacity: disabled ? 0.6 : undefined,
-        // No inline transition -- .ai-focus-ring's own shared rule
-        // (interactionStyles.ts) already covers border-color and
-        // box-shadow and is !important, so this would be silently
-        // discarded outright, not just redundant (issue #411).
+        // No inline outline or transition -- .ai-focus-ring's own shared
+        // rule (interactionStyles.ts) declares both (issue #411).
         ...fontStyle,
         ...inputVars,
       }}
@@ -802,7 +801,7 @@ export const Input = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forward
         height: '1.125rem',
         background: 'var(--ai-color-surface-container, #f3f4f6)',
         border: 'none',
-        borderRadius: 'var(--ai-radius-xl)',
+        ...cornerRadius('var(--ai-radius-xl)'),
         cursor: 'pointer',
         color: 'var(--ai-color-text-muted, #6b7280)',
         fontSize: '0.6875rem',
@@ -899,7 +898,7 @@ export const Input = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forward
             padding: '0 0.625rem',
             background: 'transparent',
             border: 'none',
-            borderRadius: 'var(--ai-radius-sm)',
+            ...cornerRadius('var(--ai-radius-sm)'),
             color: 'var(--ai-color-text-muted, #6b7280)',
             cursor: disabled ? 'not-allowed' : 'pointer',
             fontSize: CONTROL_FONT_SIZE_VAR[size],
@@ -998,7 +997,7 @@ export const Checkbox = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forw
         onCheckedChange={handleCheckedChange}
         className="ai-focus-ring"
         style={{
-          all: 'unset',
+          ...CONTROL_RESET,
           width: 'var(--ai-togglecontrol-checkbox-size)',
           height: 'var(--ai-togglecontrol-checkbox-size)',
           // Explicit per-corner longhands, always all four -- lets
@@ -1006,10 +1005,7 @@ export const Checkbox = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forw
           // corners it names. See Button's own identical comment on why
           // this can't be a plain `borderRadius` shorthand mixed with a
           // sometimes-present longhand override.
-          borderTopLeftRadius: 'var(--ai-radius-sm)',
-          borderTopRightRadius: 'var(--ai-radius-sm)',
-          borderBottomLeftRadius: 'var(--ai-radius-sm)',
-          borderBottomRightRadius: 'var(--ai-radius-sm)',
+          ...cornerRadius('var(--ai-radius-sm)'),
           border: `thin solid ${isError ? INVALID_COLOR : checked ? 'var(--ai-color-primary, #3b82f6)' : controlBorderColor(separation, '#d1d5db')}`,
           background: checked ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-color-surface, #ffffff)',
           display: 'flex',
@@ -1018,13 +1014,10 @@ export const Checkbox = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forw
           cursor: disabled ? 'not-allowed' : 'pointer',
           opacity: disabled ? 0.6 : 1,
           boxSizing: 'border-box',
-          // No inline transition -- .ai-focus-ring's own shared rule
-          // (interactionStyles.ts) already covers background-color and
-          // border-color and is !important, so this (like the `all: 'unset'`
-          // above) would be silently discarded outright, not just
-          // redundant (issue #411).
+          // No inline outline or transition -- .ai-focus-ring's own shared
+          // rule (interactionStyles.ts) declares both (issue #411).
           ...checkboxVars,
-          ...cornerOverrides,
+          ...readCorners(cornerOverrides),
         }}
       >
         <BaseCheckbox.Indicator aria-hidden="true" style={{ color: 'var(--ai-color-on-primary, #ffffff)', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-black, 900)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -1122,7 +1115,7 @@ export const Switch = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwar
         onCheckedChange={handleCheckedChange}
         className="ai-focus-ring"
         style={{
-          all: 'unset',
+          ...CONTROL_RESET,
           width: 'var(--ai-togglecontrol-switch-width)',
           height: 'var(--ai-togglecontrol-switch-height)',
           // Explicit per-corner longhands, always all four -- see
@@ -1130,26 +1123,21 @@ export const Switch = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwar
           // why (a `<UIGroup>` member's cornerOverrides needs to win on
           // just the corners it names, never mixed with a plain
           // `borderRadius` shorthand).
-          borderTopLeftRadius: 'var(--ai-radius-lg)',
-          borderTopRightRadius: 'var(--ai-radius-lg)',
-          borderBottomLeftRadius: 'var(--ai-radius-lg)',
-          borderBottomRightRadius: 'var(--ai-radius-lg)',
+          ...cornerRadius('var(--ai-radius-lg)'),
           background: checked ? 'var(--ai-color-primary, #3b82f6)' : controlBorderColor(separation, '#d1d5db'),
           position: 'relative',
           // An error ring, not a border: the track has none, and the focus
           // indicator owns `outline`.
           boxShadow: isError ? `0 0 0 0.125rem ${INVALID_COLOR}` : undefined,
-          // No inline transition -- .ai-focus-ring's own shared rule
-          // (interactionStyles.ts) already covers background-color and is
-          // !important, so this (like the `all: 'unset'` above) would be
-          // silently discarded outright, not just redundant (issue #411).
+          // No inline outline or transition -- .ai-focus-ring's own shared
+          // rule (interactionStyles.ts) declares both (issue #411).
           cursor: disabled ? 'not-allowed' : 'pointer',
           opacity: disabled ? 0.6 : 1,
           display: 'inline-flex',
           alignItems: 'center',
           boxSizing: 'border-box',
           ...switchVars,
-          ...cornerOverrides,
+          ...readCorners(cornerOverrides),
         }}
       >
         <BaseSwitch.Thumb
@@ -1157,7 +1145,7 @@ export const Switch = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwar
             display: 'block',
             width: 'var(--ai-togglecontrol-switch-thumb-size)',
             height: 'var(--ai-togglecontrol-switch-thumb-size)',
-            borderRadius: '50%',
+            ...cornerRadius('50%'),
             background: '#ffffff',
             // Travel distance is computed alongside width/height in the
             // slice itself (trackWidth - thumb - 2*inset), not hardcoded
@@ -1351,12 +1339,11 @@ export const Textarea = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forw
       style={{
         width: '100%',
         padding: resolveControlPadding(size, 'var(--ai-input-padding)'),
-        borderRadius: resolveRadius(cornerRadiusMode, 'md'),
+        ...cornerRadius(resolveRadius(cornerRadiusMode, 'md')),
         border: `var(--ai-input-border-width) solid ${isError ? INVALID_COLOR : controlBorderColor(separation, '#d1d5db')}`,
         background: 'var(--ai-color-surface, #ffffff)',
         color: 'var(--ai-color-text, #111827)',
         fontSize: CONTROL_FONT_SIZE_VAR[size],
-        outline: 'none',
         boxSizing: 'border-box',
         fontFamily: font === 'mono' ? MONO_FONT_FAMILY : 'inherit',
         resize: autosize ? 'none' : 'vertical',

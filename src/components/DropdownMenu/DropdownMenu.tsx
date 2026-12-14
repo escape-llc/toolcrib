@@ -13,6 +13,7 @@ import React, { useRef, useState, type ReactNode, type ReactElement } from 'reac
 import { Menu } from '@base-ui/react/menu';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { readCorners } from '../../theme/ruleReads';
 import { useStableId } from '../shared/useStableId';
 import { PortalBoundary } from '../../theme/portalBoundary';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
@@ -116,11 +117,11 @@ export const DropdownMenu: React.FC<DropdownMenuProps> = ({
               className={`ai-focus-ring ${MENU_POPUP_CLASS}`}
               data-ai-domain="surface"
               {...surface.attrs}
-              style={{
+              style={readCorners({
                 ...menuPopupStyle('--ai-dropdownmenu-shadow', surface),
                 ...squaring.popupCornerStyle,
                 ...menuVars,
-              }}
+              })}
             >
               <MenuItemList id={id} items={items} paddingVar="--ai-dropdownmenu-item-padding" />
             </Menu.Popup>

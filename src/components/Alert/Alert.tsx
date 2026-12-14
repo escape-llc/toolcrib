@@ -3,6 +3,7 @@
 import React, { type ReactNode } from 'react';
 import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from 'lucide-react';
 import { type StyleFreeAttributes } from '../../theme/safeProps';
+import { cornerRadius } from '../../theme/ruleReads';
 import { useResolvedSubtheme } from '../../theme/useSliceOverrides';
 import { type SubthemeName } from '../../theme/subtheme';
 import { subthemeAttrs } from '../../theme/subthemeDomain';
@@ -86,7 +87,7 @@ const AlertRoot: React.FC<AlertProps> = ({ subtheme: instanceSubtheme, variant, 
         gap: '0.75rem',
         boxSizing: 'border-box',
         padding: resolvePadding(undefined, 'md'),
-        borderRadius: 'var(--ai-radius-md)',
+        ...cornerRadius('var(--ai-radius-md)'),
         border: `thin solid ${colors.border}`,
         background: colors.background,
         color: colors.color,

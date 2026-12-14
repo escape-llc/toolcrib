@@ -8,6 +8,7 @@ import React, { type ReactNode, type ReactElement } from 'react';
 import { PreviewCard } from '@base-ui/react/preview-card';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { cornerRadius } from '../../theme/ruleReads';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { useSurfaceOverlay } from '../../theme/SurfaceContext';
 import { AIErrorBoundary } from '../ErrorBoundary/AIErrorBoundary';
@@ -98,10 +99,9 @@ export const HoverCard: React.FC<HoverCardProps> = ({
                 background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
                 border,
                 boxShadow: 'var(--ai-hovercard-shadow)',
-                borderRadius: 'var(--ai-radius-md)',
+                ...cornerRadius('var(--ai-radius-md)'),
                 padding: 'var(--ai-padding-lg)',
                 maxWidth: '20rem',
-                outline: 'none',
                 // Not paint containment: it would clip the arrow (see
                 // OverlayArrowSheet).
                 contain: 'layout style',

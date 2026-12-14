@@ -6,6 +6,7 @@
 // shared overlay layer (../Overlay/baseui/overlayLayer).
 import React, { useId, useState,type HTMLAttributes, type ReactNode, type ReactElement } from 'react';
 import { type StyleFree } from '../../theme/safeProps';
+import { cornerRadius } from '../../theme/ruleReads';
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
 import { aiBus } from '../../eventBus/eventBus';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
@@ -167,7 +168,7 @@ export const Tooltip = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwa
                 padding: 'var(--ai-tooltip-padding)',
                 fontSize: 'var(--ai-tooltip-font-size, 0.75rem)',
                 fontWeight: 'var(--ai-font-weight-semibold, 600)',
-                borderRadius: 'var(--ai-tooltip-border-radius, var(--ai-radius-md))',
+                ...cornerRadius('var(--ai-tooltip-border-radius, var(--ai-radius-md))'),
                 background: 'var(--ai-tooltip-bg, var(--ai-color-text, #111827))',
                 color: 'var(--ai-tooltip-color, var(--ai-color-surface, #ffffff))',
                 boxShadow: 'var(--ai-shadow-sm)',

@@ -5,6 +5,7 @@ import useEmblaCarousel from 'embla-carousel-react';
 import { aiBus } from '../../eventBus/eventBus';
 import { useAIEvent } from '../../eventBus/useAIEvent';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { cornerRadius, paintBg } from '../../theme/ruleReads';
 import { factorQuery } from '../../theme/factors';
 import { useTargetDocument } from '../../theme/targetDocumentContext';
 import { useStableId } from '../shared/useStableId';
@@ -232,8 +233,8 @@ export const Carousel: React.FC<CarouselProps> = ({
             justifyContent: 'center',
             width: 'var(--ai-carousel-arrow-size)',
             height: 'var(--ai-carousel-arrow-size)',
-            borderRadius: '50%',
-            background: 'var(--ai-color-surface, #ffffff)',
+            ...cornerRadius('50%'),
+            background: paintBg('var(--ai-color-surface, #ffffff)'),
             border: 'thin solid var(--ai-color-border, #d1d5db)',
             color: 'var(--ai-color-text, #111827)',
             cursor: 'pointer',
@@ -311,8 +312,8 @@ export const Carousel: React.FC<CarouselProps> = ({
             justifyContent: 'center',
             width: 'var(--ai-carousel-arrow-size)',
             height: 'var(--ai-carousel-arrow-size)',
-            borderRadius: '50%',
-            background: 'var(--ai-color-surface, #ffffff)',
+            ...cornerRadius('50%'),
+            background: paintBg('var(--ai-color-surface, #ffffff)'),
             border: 'thin solid var(--ai-color-border, #d1d5db)',
             color: 'var(--ai-color-text, #111827)',
             cursor: canScrollPrev ? 'pointer' : 'not-allowed',
@@ -341,8 +342,8 @@ export const Carousel: React.FC<CarouselProps> = ({
             justifyContent: 'center',
             width: 'var(--ai-carousel-arrow-size)',
             height: 'var(--ai-carousel-arrow-size)',
-            borderRadius: '50%',
-            background: 'var(--ai-color-surface, #ffffff)',
+            ...cornerRadius('50%'),
+            background: paintBg('var(--ai-color-surface, #ffffff)'),
             border: 'thin solid var(--ai-color-border, #d1d5db)',
             color: 'var(--ai-color-text, #111827)',
             cursor: canScrollNext ? 'pointer' : 'not-allowed',
@@ -385,12 +386,13 @@ export const Carousel: React.FC<CarouselProps> = ({
                 width: 'var(--ai-carousel-dot-size)',
                 height: 'var(--ai-carousel-dot-size)',
                 padding: 0,
-                borderRadius: '50%',
+                ...cornerRadius('50%'),
                 border: 'none',
-                background:
+                background: paintBg(
                   index === selectedIndex
                     ? 'var(--ai-carousel-dot-active-color, var(--ai-color-primary, #3b82f6))'
-                    : 'var(--ai-color-border, #d1d5db)',
+                    : 'var(--ai-color-border, #d1d5db)'
+                ),
                 cursor: 'pointer',
                 ['--ai-btn-bg' as string]:
                   index === selectedIndex

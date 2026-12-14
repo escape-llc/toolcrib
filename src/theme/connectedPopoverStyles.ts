@@ -3,6 +3,7 @@
 import React, { type ReactElement, type ReactNode, type RefObject, cloneElement, isValidElement, useEffect, useState } from 'react';
 import { type SquareCornerOption, resolveSquareCorners } from '../components/Card/Card';
 import { useMutationObserver } from '../observer/useMutationObserver';
+import { readCorners, splitCorners } from './ruleReads';
 
 /** @barrelExport */
 export type PopoverSide = 'top' | 'right' | 'bottom' | 'left';
@@ -301,40 +302,17 @@ function mergeSquareCorners(a?: SquareCornerOption, b?: SquareCornerOption): Squ
   return corners.length > 0 ? corners : 'none';
 }
 
-// Whether a `borderRadius` shorthand states more than one value. Spaces inside
-// `calc()`/`var()` don't count, so function arguments are stripped first.
-function isMultiValueRadius(radius: unknown): boolean {
-  if (typeof radius !== 'string') return false;
-  let rest = radius.trim();
-  let previous: string;
-  do {
-    previous = rest;
-    rest = rest.replace(/\([^()]*\)/g, '');
-  } while (rest !== previous);
-  return /[\s/]/.test(rest);
-}
-
-const CORNER_PROPERTIES = ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius'] as const;
-
 // The style of an element a popup attaches to: its connecting corners are 0
-// while open, and a closed popup changes no corner (#1303). A single-value
-// `borderRadius` shorthand is written out as four longhands in both states, so
-// that opening and closing never leaves React removing a longhand from over a
-// shorthand, which would lose that corner. A multi-value shorthand can't be
-// split per corner: it is kept, with the default radius on the closed
-// connecting corner.
-function styleWithConnectingCorners(own: Record<string, unknown>, squaring: CornerSquaringResult): Record<string, unknown> {
-  const style = { ...own };
-  const multiValue = isMultiValueRadius(own.borderRadius);
-  if (!multiValue && own.borderRadius !== undefined) {
-    delete style.borderRadius;
-    for (const key of CORNER_PROPERTIES) style[key] = own[key] ?? own.borderRadius;
-  }
+// while open, and a closed popup changes no corner (#1303). A `borderRadius`
+// shorthand is split into its four longhands in both states, so that opening
+// and closing never leaves React removing a longhand from over a shorthand,
+// which would lose that corner.
+function styleWithConnectingCorners(own: React.CSSProperties, squaring: CornerSquaringResult): React.CSSProperties {
+  const style = splitCorners(own) as Record<string, unknown>;
   for (const [key, value] of Object.entries(squaring.triggerCornerStyle)) {
     if (value === 0) style[key] = 0;
-    else if (multiValue) style[key] = own[key] === 0 ? 0 : value;
   }
-  return style;
+  return style as React.CSSProperties;
 }
 
 /**
@@ -365,11 +343,12 @@ export function renderTriggerWithCornerSquaring(
   return isToolcribComponent
     ? cloneElement(element, { squareCorners: mergeSquareCorners(squaring.triggerSquareCorners, uiGroupSquareCorners) })
     : cloneElement(element, {
-        style: {
+        // The sheet's `[data-ai-connected]` rule animates the corners.
+        'data-ai-connected': '',
+        style: readCorners({
           ...styleWithConnectingCorners((element.props as any).style ?? {}, squaring),
           ...resolveSquareCorners(uiGroupSquareCorners),
-          transition: 'border-radius var(--ai-duration-fast) var(--ai-easing)',
-        },
+        }),
       });
 }
 
@@ -413,9 +392,7 @@ export function renderAnchorWithCornerSquaring(anchor: ReactNode, squaring: Corn
   // Closed, the anchor keeps its own corners, including one a field's
   // `<UIGroup>` or `squareCorners` shape has already squared.
   return cloneElement(element, {
-    style: {
-      ...styleWithConnectingCorners((element.props as any).style ?? {}, squaring),
-      transition: 'border-radius var(--ai-duration-fast) var(--ai-easing)',
-    },
+    'data-ai-connected': '',
+    style: readCorners(styleWithConnectingCorners((element.props as any).style ?? {}, squaring)),
   });
 }

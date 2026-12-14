@@ -3,6 +3,7 @@
 import React, { type ReactNode, useMemo, useState, useRef } from 'react';
 import { useTheme } from '../../theme/themeContext';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { cornerRadius } from '../../theme/ruleReads';
 import { type HarmonyMode } from '../../theme/harmonies';
 import { hsvToCSS } from '../../theme/hsv';
 import { type PaddingMode } from '../../theme/padding';
@@ -297,7 +298,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
   const appearanceContent = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
       {/* Light / Dark Mode Toggle */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 'var(--ai-padding-lg)', background: 'var(--ai-color-surface-container, #f9fafb)', borderRadius: 'var(--ai-radius-sm)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 'var(--ai-padding-lg)', background: 'var(--ai-color-surface-container, #f9fafb)', ...cornerRadius('var(--ai-radius-sm)') }}>
         <span style={{ fontWeight: 'var(--ai-font-weight-semibold, 600)', fontSize: '0.875rem' }}>Mode Appearance</span>
         <Button size="sm" variant="outline" onClick={toggleDarkMode}>
           {parameters.isDarkMode ? '🌙 Dark Mode' : '☀️ Light Mode'}
@@ -328,7 +329,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
             style={{
               width: '1.5rem',
               height: '1.5rem',
-              borderRadius: '50%',
+              ...cornerRadius('50%'),
               background: 'var(--ai-color-base)',
               border: '0.125rem solid #ffffff',
               boxShadow: 'var(--ai-shadow-sm)',
@@ -590,7 +591,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
                 padding: 'var(--ai-padding-md)',
                 background: `var(--ai-color-${role})`,
                 color: `var(--ai-color-on-${role})`,
-                borderRadius: 'var(--ai-radius-sm)',
+                ...cornerRadius('var(--ai-radius-sm)'),
                 textAlign: 'center',
               }}
             >
@@ -623,16 +624,16 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
         Monochromatic sub-schemes anchored off Red (0°), Green (140°), Amber (38°), and Blue (210°) carrying base SV axes with WCAG contrast ratios.
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', marginTop: '0.25rem' }}>
-        <div style={{ padding: 'var(--ai-padding-md)', background: 'var(--ai-color-error-bg)', color: 'var(--ai-color-error-text)', border: 'thin solid var(--ai-color-error-border)', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
+        <div style={{ padding: 'var(--ai-padding-md)', background: 'var(--ai-color-error-bg)', color: 'var(--ai-color-error-text)', border: 'thin solid var(--ai-color-error-border)', ...cornerRadius('var(--ai-radius-sm)'), textAlign: 'center', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
           Error Subtheme
         </div>
-        <div style={{ padding: 'var(--ai-padding-md)', background: 'var(--ai-color-success-bg)', color: 'var(--ai-color-success-text)', border: 'thin solid var(--ai-color-success-border)', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
+        <div style={{ padding: 'var(--ai-padding-md)', background: 'var(--ai-color-success-bg)', color: 'var(--ai-color-success-text)', border: 'thin solid var(--ai-color-success-border)', ...cornerRadius('var(--ai-radius-sm)'), textAlign: 'center', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
           Success Subtheme
         </div>
-        <div style={{ padding: 'var(--ai-padding-md)', background: 'var(--ai-color-warning-bg)', color: 'var(--ai-color-warning-text)', border: 'thin solid var(--ai-color-warning-border)', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
+        <div style={{ padding: 'var(--ai-padding-md)', background: 'var(--ai-color-warning-bg)', color: 'var(--ai-color-warning-text)', border: 'thin solid var(--ai-color-warning-border)', ...cornerRadius('var(--ai-radius-sm)'), textAlign: 'center', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
           Warning Subtheme
         </div>
-        <div style={{ padding: 'var(--ai-padding-md)', background: 'var(--ai-color-info-bg)', color: 'var(--ai-color-info-text)', border: 'thin solid var(--ai-color-info-border)', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
+        <div style={{ padding: 'var(--ai-padding-md)', background: 'var(--ai-color-info-bg)', color: 'var(--ai-color-info-text)', border: 'thin solid var(--ai-color-info-border)', ...cornerRadius('var(--ai-radius-sm)'), textAlign: 'center', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
           Info Subtheme
         </div>
       </div>

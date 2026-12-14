@@ -9,6 +9,7 @@ import React, { useState, type ReactNode, type ReactElement } from 'react';
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { cornerRadius } from '../../theme/ruleReads';
 import { useAIEvent } from '../../eventBus/useAIEvent';
 import { useOwnEmit } from '../../eventBus/useOwnEmit';
 import { AIErrorBoundary } from '../ErrorBoundary/AIErrorBoundary';
@@ -200,7 +201,7 @@ const ModalRoot: React.FC<ModalProps> = ({
               className="ai-focus-ring ai-modal-content"
               style={{
                 background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
-                borderRadius: 'var(--ai-radius-lg)',
+                ...cornerRadius('var(--ai-radius-lg)'),
                 border: `${surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border, #e5e7eb)`,
                 boxShadow: 'var(--ai-shadow-lg)',
                 width,
@@ -212,7 +213,6 @@ const ModalRoot: React.FC<ModalProps> = ({
                 overflow: 'hidden',
                 position: 'relative',
                 zIndex: zIndex + 1,
-                outline: 'none',
                 contain: 'content',
                 // The popup reads --ai-modal-nested-scale-step, so an
                 // instance override has to reach it, not just the backdrop.

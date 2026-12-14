@@ -3,6 +3,7 @@
 import React, { type ReactNode, useState, useRef, useMemo, type KeyboardEvent } from 'react';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { cornerRadius } from '../../theme/ruleReads';
 import { useStableId } from '../shared/useStableId';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { DeferredContent } from '../Layout/DeferredContent';
@@ -267,7 +268,7 @@ export const Tree: React.FC<TreeProps> = ({
                 marginLeft: `calc(var(--ai-tree-indent) * ${node.level})`,
                 marginBottom: 'var(--ai-tree-item-gap, 0)',
                 padding: '0.25rem 0.5rem',
-                borderRadius: 'var(--ai-radius-sm)',
+                ...cornerRadius('var(--ai-radius-sm)'),
                 cursor: node.item.disabled ? 'not-allowed' : 'pointer',
                 opacity: node.item.disabled ? 0.5 : 1,
                 background: isSelected ? 'var(--ai-color-info-bg, rgba(59, 130, 246, 0.1))' : 'transparent',

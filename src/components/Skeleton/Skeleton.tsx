@@ -1,5 +1,6 @@
 import React from 'react';
 import { type StyleFreeAttributes } from '../../theme/safeProps';
+import { cornerRadius } from '../../theme/ruleReads';
 
 /** Props for the `<Skeleton>` loading placeholder. */
 export interface SkeletonProps extends StyleFreeAttributes<HTMLDivElement> {
@@ -38,7 +39,7 @@ export const Skeleton: React.FC<SkeletonProps> = ({ shape = 'text', width, heigh
       style={{
         width: resolvedWidth,
         height: resolvedHeight,
-        borderRadius,
+        ...cornerRadius(borderRadius),
         // A moving gradient sweeping across a flat base colour, not a
         // pulsing opacity -- the base colour comes from --ai-color-surface-container,
         // the sweep highlight from --ai-color-surface, so the shimmer already

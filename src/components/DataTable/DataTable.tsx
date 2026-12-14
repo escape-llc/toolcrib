@@ -60,6 +60,7 @@ import { useTableColumnVisibility } from './useTableColumnVisibility';
 import { useTableColumnPinning } from './useTableColumnPinning';
 import { useTargetDocument } from '../../theme/targetDocumentContext';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { CONTROL_RESET, cornerRadius, paintBg } from '../../theme/ruleReads';
 
 /** Argument passed to a `Column.render` callback for one cell. */
 export interface CellContext<T = any> {
@@ -803,7 +804,7 @@ function paginationNavButtonStyle(disabled: boolean): React.CSSProperties {
   return {
     padding: 'var(--ai-padding-xs)',
     border: 'thin solid var(--ai-color-border, #d1d5db)',
-    background: 'var(--ai-color-surface, #ffffff)',
+    background: paintBg('var(--ai-color-surface, #ffffff)'),
     color: 'var(--ai-color-text, #111827)',
     fontSize: '0.75rem',
     cursor: disabled ? 'not-allowed' : 'pointer',
@@ -2223,7 +2224,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
           style={{
             width: '0.125rem',
             height: '100%',
-            borderRadius: 'var(--ai-radius-sm)',
+            ...cornerRadius('var(--ai-radius-sm)'),
             // Issue #402: accent, not primary, once actually resizing --
             // same reasoning as Splitter's own drag-handle and
             // FileUpload's dropzone: a momentary active-resize highlight,
@@ -2243,7 +2244,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
         display: 'flex',
         flexDirection: 'column',
         border: `${surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border, #e5e7eb)`,
-        borderRadius: 'var(--ai-radius-lg)',
+        ...cornerRadius('var(--ai-radius-lg)'),
         overflow: 'hidden',
         background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
         fontFamily: 'inherit',
@@ -2284,7 +2285,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                     boxSizing: 'border-box',
                     padding: 'var(--ai-padding-xs)',
                     border: 'thin solid var(--ai-color-border, #d1d5db)',
-                    borderRadius: 'var(--ai-radius-md)',
+                    ...cornerRadius('var(--ai-radius-md)'),
                     fontSize: '0.875rem',
                     background: 'var(--ai-color-surface, #ffffff)',
                     color: 'var(--ai-color-text, #111827)',
@@ -2485,7 +2486,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                         {...columnMenuSurface.attrs}
                         style={{
                           ...menuPopupStyle('--ai-shadow-md', columnMenuSurface),
-                          borderRadius: 'var(--ai-radius-md)',
+                          ...cornerRadius('var(--ai-radius-md)'),
                         }}
                       >
                         {/*
@@ -2769,10 +2770,10 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                       data-ai-grid-col={0}
                       tabIndex={isFocusedCell(0, 0) ? 0 : -1}
                       style={{
-                        all: 'unset',
+                        ...CONTROL_RESET,
                         width: '1.125rem',
                         height: '1.125rem',
-                        borderRadius: 'var(--ai-radius-sm)',
+                        ...cornerRadius('var(--ai-radius-sm)'),
                         border: `thin solid ${allOnPageSelected || someOnPageSelected ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-color-border, #d1d5db)'}`,
                         background: allOnPageSelected || someOnPageSelected ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-color-surface, #ffffff)',
                         display: 'flex',
@@ -2961,7 +2962,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                                 fontWeight: 'var(--ai-font-weight-bold, 700)',
                                 color: 'var(--ai-color-on-primary, #ffffff)',
                                 background: 'var(--ai-color-primary, #3b82f6)',
-                                borderRadius: 'var(--ai-radius-xl)',
+                                ...cornerRadius('var(--ai-radius-xl)'),
                                 minWidth: '1rem',
                                 height: '1rem',
                                 display: 'inline-flex',
@@ -3311,10 +3312,10 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                               data-ai-grid-col={0}
                               tabIndex={isFocusedCell(gridRow, 0) ? 0 : -1}
                               style={{
-                                all: 'unset',
+                                ...CONTROL_RESET,
                                 width: '1.125rem',
                                 height: '1.125rem',
-                                borderRadius: '50%',
+                                ...cornerRadius('50%'),
                                 border: `thin solid ${isRowSelected ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-color-border, #d1d5db)'}`,
                                 background: 'var(--ai-color-surface, #ffffff)',
                                 display: 'flex',
@@ -3327,7 +3328,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                               {isRowSelected && (
                                 <span
                                   aria-hidden="true"
-                                  style={{ width: '0.5rem', height: '0.5rem', borderRadius: '50%', background: 'var(--ai-color-primary, #3b82f6)' }}
+                                  style={{ width: '0.5rem', height: '0.5rem', ...cornerRadius('50%'), background: 'var(--ai-color-primary, #3b82f6)' }}
                                 />
                               )}
                             </button>
@@ -3341,10 +3342,10 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                               data-ai-grid-col={0}
                               tabIndex={isFocusedCell(gridRow, 0) ? 0 : -1}
                               style={{
-                                all: 'unset',
+                                ...CONTROL_RESET,
                                 width: '1.125rem',
                                 height: '1.125rem',
-                                borderRadius: 'var(--ai-radius-sm)',
+                                ...cornerRadius('var(--ai-radius-sm)'),
                                 border: `thin solid ${isRowSelected ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-color-border, #d1d5db)'}`,
                                 background: isRowSelected ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-color-surface, #ffffff)',
                                 display: 'flex',
@@ -3495,31 +3496,15 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                                   // with no background at rest.
                                   //
                                   // Explicit resets below (border/background/
-                                  // padding/font), NOT `all: 'unset'` --
-                                  // real, Gemini-caught defect on this PR's
-                                  // first pass, confirmed directly: `all:
-                                  // 'unset'` is itself an INLINE declaration,
-                                  // which (per the CSS cascade's origin/
-                                  // importance rules, not a specificity
-                                  // contest) beats any stylesheet rule that
-                                  // ISN'T `!important`. `.ai-btn:hover`'s
-                                  // background and `.ai-focus-ring`'s
-                                  // outline ARE `!important` (confirmed
-                                  // still working, directly, in a real
-                                  // browser), but `.ai-btn:active`'s own
-                                  // press-down `transform` deliberately
-                                  // isn't -- so the inline `all: 'unset'`
-                                  // silently reset `transform` to `none` and
-                                  // no press feedback ever showed. Matching
-                                  // Carousel's/Select's own established
-                                  // pattern (explicit per-property resets,
-                                  // never `all: 'unset'`) leaves `transform`
-                                  // untouched inline, so `.ai-btn:active`'s
-                                  // class rule is free to apply normally.
+                                  // padding/font), NOT `all: 'unset'`: an
+                                  // inline declaration beats a sheet rule, so
+                                  // that reset `transform` too and no press
+                                  // feedback ever showed. These leave
+                                  // `transform` to `.ai-btn:active`.
                                   className="ai-btn ai-focus-ring"
                                   style={{
                                     border: 'none',
-                                    background: 'transparent',
+                                    background: paintBg('transparent'),
                                     padding: 0,
                                     font: 'inherit',
                                     display: 'flex',
@@ -3527,7 +3512,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                                     justifyContent: 'center',
                                     width: `${rowCommandButtonSizePx}px`,
                                     height: `${rowCommandButtonSizePx}px`,
-                                    borderRadius: 'var(--ai-radius-sm)',
+                                    ...cornerRadius('var(--ai-radius-sm)'),
                                     // isDisabled -- direct visual feedback
                                     // ("when a row is in edit, do not hide
                                     // the edit command, just disable it to
@@ -3680,7 +3665,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
               style={{
                 padding: 'var(--ai-padding-xs)',
                 border: 'thin solid var(--ai-color-border, #d1d5db)',
-                background: 'var(--ai-color-surface, #ffffff)',
+                background: paintBg('var(--ai-color-surface, #ffffff)'),
                 color: 'var(--ai-color-text, #111827)',
                 fontSize: '0.75rem',
                 cursor: 'pointer',

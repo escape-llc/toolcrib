@@ -5,6 +5,7 @@ import { Tabs as BaseTabs } from '@base-ui/react/tabs';
 import { aiBus } from '../../eventBus/eventBus';
 import { useAIEvent } from '../../eventBus/useAIEvent';
 import { type StyleFreeAttributes, type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { cornerRadius, paintBg } from '../../theme/ruleReads';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { useSurfaceContainer } from '../../theme/SurfaceContext';
 import { useScrollOverflow } from '../shared/useScrollOverflow';
@@ -140,8 +141,8 @@ const TabStripRoot: React.FC<TabStripProps> = ({ id: groupId, items, activeId: c
         display: 'flex',
         alignItems: 'center',
         background: surface.background ?? 'var(--ai-color-surface-container, #f9fafb)',
-        borderRadius: 'var(--ai-radius-lg)',
-        border: `${surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border, #e5e7eb)`,
+        ...cornerRadius('var(--ai-radius-lg)'),
+        border:`${surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border, #e5e7eb)`,
         // Vertical padding only -- horizontal breathing room now lives on
         // the scrollable <BaseTabs.List> below instead, so the scroll
         // buttons can sit flush against the frame's own left/right edges
@@ -169,8 +170,8 @@ const TabStripRoot: React.FC<TabStripProps> = ({ id: groupId, items, activeId: c
             justifyContent: 'center',
             alignSelf: 'stretch',
             width: '1.75rem',
-            borderRadius: 'var(--ai-radius-lg) 0 0 var(--ai-radius-lg)',
-            background: 'transparent',
+            ...cornerRadius('var(--ai-radius-lg) 0 0 var(--ai-radius-lg)'),
+            background: paintBg('transparent'),
             borderWidth: 0,
             borderRight: 'thin solid var(--ai-color-border, #d1d5db)',
             color: 'var(--ai-color-text, #111827)',
@@ -250,7 +251,7 @@ const TabStripRoot: React.FC<TabStripProps> = ({ id: groupId, items, activeId: c
                   color: isActive ? 'var(--ai-tab-active-color, #ffffff)' : 'var(--ai-tab-inactive-color, var(--ai-color-text, #111827))',
                   // The active background and border are the sliding
                   // indicator's (#734), drawn behind every tab.
-                  background: 'transparent',
+                  background: paintBg('transparent'),
                   border: 'none',
                   position: 'relative',
                   zIndex: 1,
@@ -258,13 +259,10 @@ const TabStripRoot: React.FC<TabStripProps> = ({ id: groupId, items, activeId: c
                   cursor: item.disabled ? 'not-allowed' : 'pointer',
                   opacity: item.disabled ? 0.5 : 1,
                   whiteSpace: 'nowrap',
-                  // No inline transition -- .ai-tab-trigger's own shared
-                  // rule (interactionStyles.ts) already covers
-                  // background-color and is !important, so this would be
-                  // silently discarded outright, not just redundant
-                  // (issue #411).
+                  // No inline transition or outline -- .ai-tab-trigger's own
+                  // shared rules (interactionStyles.ts) set both, and an
+                  // inline declaration would override them (issue #411).
                   flexShrink: 0,
-                  outline: 'none',
                   // Same live color-mix hover as `.ai-btn` (see interactionStyles.ts),
                   // mixed over transparent: on the active tab the tint sits on
                   // top of the indicator.
@@ -317,8 +315,8 @@ const TabStripRoot: React.FC<TabStripProps> = ({ id: groupId, items, activeId: c
             justifyContent: 'center',
             alignSelf: 'stretch',
             width: '1.75rem',
-            borderRadius: '0 var(--ai-radius-lg) var(--ai-radius-lg) 0',
-            background: 'transparent',
+            ...cornerRadius('0 var(--ai-radius-lg) var(--ai-radius-lg) 0'),
+            background: paintBg('transparent'),
             borderWidth: 0,
             borderLeft: 'thin solid var(--ai-color-border, #d1d5db)',
             color: 'var(--ai-color-text, #111827)',
@@ -345,9 +343,9 @@ const TabStripTab: React.FC<TabStripTabProps> = ({ active, onClick, children, di
     className="ai-btn"
     style={{
       padding: 'var(--ai-padding-md)',
-      borderRadius: 'var(--ai-radius-md)',
+      ...cornerRadius('var(--ai-radius-md)'),
       border: 'none',
-      background: active ? 'var(--ai-color-primary, #3b82f6)' : 'transparent',
+      background: paintBg(active ? 'var(--ai-color-primary, #3b82f6)' : 'transparent'),
       color: active ? 'var(--ai-color-on-primary, #ffffff)' : 'var(--ai-color-text, #111827)',
       fontWeight: active ? 'var(--ai-font-weight-bold, 700)' : 'var(--ai-font-weight-medium, 500)',
       cursor: disabled ? 'not-allowed' : 'pointer',

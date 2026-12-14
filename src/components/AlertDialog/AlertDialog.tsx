@@ -9,6 +9,7 @@ import React, { useState, type ReactNode, type ReactElement } from 'react';
 import { AlertDialog as BaseAlertDialog } from '@base-ui/react/alert-dialog';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { cornerRadius } from '../../theme/ruleReads';
 import { useAIEvent } from '../../eventBus/useAIEvent';
 import { useOwnEmit } from '../../eventBus/useOwnEmit';
 import { AIErrorBoundary } from '../ErrorBoundary/AIErrorBoundary';
@@ -179,7 +180,7 @@ const AlertDialogRoot: React.FC<AlertDialogProps> = ({
               className="ai-focus-ring ai-alertdialog-content"
               style={{
                 background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
-                borderRadius: 'var(--ai-radius-lg)',
+                ...cornerRadius('var(--ai-radius-lg)'),
                 border: `${surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border, #e5e7eb)`,
                 boxShadow: 'var(--ai-shadow-lg)',
                 width,
@@ -190,7 +191,6 @@ const AlertDialogRoot: React.FC<AlertDialogProps> = ({
                 overflow: 'hidden',
                 position: 'relative',
                 zIndex: zIndex + 1,
-                outline: 'none',
                 // See Modal.tsx: the same self-contained dialog-panel shape.
                 contain: 'content',
                 // The popup reads the overridden variables too, not just the backdrop.

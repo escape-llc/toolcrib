@@ -19,6 +19,7 @@ import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { CONTROL_FONT_SIZE_VAR, resolveControlPadding, type ControlSize } from '../../theme/controlSize';
 import { type SquareCornerOption, resolveSquareCorners } from '../Card/Card';
+import { readCorners } from '../../theme/ruleReads';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
 import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
 
@@ -171,7 +172,7 @@ export const TimeField: React.FC<TimeFieldProps> = ({
         {/* The ring goes on the bordered field, not the picker's full-width root. */}
         <DateInput
           className={focusRingClassName}
-          style={{
+          style={readCorners({
             display: 'flex',
             padding: resolveControlPadding(size, 'var(--ai-input-padding)'),
             border: `thin solid ${isError ? INVALID_COLOR : controlBorderColor(separation, '#d1d5db')}`,
@@ -186,7 +187,7 @@ export const TimeField: React.FC<TimeFieldProps> = ({
             cursor: isDisabled ? 'not-allowed' : undefined,
             opacity: isDisabled ? 0.6 : undefined,
             ...cornerOverrides,
-          }}
+          })}
         >
           {segment => (
             <DateSegment

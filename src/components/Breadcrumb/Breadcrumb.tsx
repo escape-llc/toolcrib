@@ -8,6 +8,7 @@ import { useLocaleStrings } from '../Locale/LocaleContext';
 import { aiBus } from '../../eventBus/eventBus';
 import { getSparseVariables } from '../../theme/slice';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { CONTROL_RESET } from '../../theme/ruleReads';
 import { BreadcrumbThemeSlice, type BreadcrumbSliceState } from './BreadcrumbSlice';
 
 /** Props for the `<Breadcrumb.Item>` slot. `data-*` attributes land on the crumb's rendered element (the link, or the text for the current page). */
@@ -104,7 +105,7 @@ const BreadcrumbRoot: React.FC<BreadcrumbProps> = ({ children, separator, overri
         content: (
           <DropdownMenu
             trigger={
-              <button type="button" aria-label={strings.showHiddenItems} className="ai-focus-ring" style={{ all: 'unset', cursor: 'pointer', color: 'var(--ai-color-text-muted, #6b7280)' }}>
+              <button type="button" aria-label={strings.showHiddenItems} className="ai-focus-ring" style={{ ...CONTROL_RESET, cursor: 'pointer', color: 'var(--ai-color-text-muted, #6b7280)' }}>
                 …
               </button>
             }

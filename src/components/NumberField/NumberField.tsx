@@ -17,6 +17,7 @@ import { useFieldDescribedBy } from '../Form/useFieldDescribedBy';
 import { FieldContext } from '../Form/FieldContext';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { paintBg, readCorners } from '../../theme/ruleReads';
 import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
 import { CONTROL_FONT_SIZE_VAR, resolveControlPadding, type ControlSize } from '../../theme/controlSize';
 import { type SquareCornerOption, resolveSquareCorners } from '../Card/Card';
@@ -87,7 +88,7 @@ const STEPPER_STYLE: React.CSSProperties = {
   alignSelf: 'stretch',
   padding: 0,
   border: 'none',
-  background: 'transparent',
+  background: /* @__PURE__ */ paintBg('transparent'),
   color: 'var(--ai-color-text-muted, #6b7280)',
   cursor: 'pointer',
 };
@@ -188,7 +189,7 @@ export const NumberField: React.FC<NumberFieldProps> = ({
         )}
         <Group
           className="ai-focus-ring"
-          style={{
+          style={readCorners({
             display: 'flex',
             alignItems: 'stretch',
             boxSizing: 'border-box',
@@ -203,7 +204,7 @@ export const NumberField: React.FC<NumberFieldProps> = ({
             cursor: isDisabled ? 'not-allowed' : undefined,
             opacity: isDisabled ? 0.6 : undefined,
             ...cornerOverrides,
-          }}
+          })}
         >
           <AriaButton slot="decrement" className="ai-btn" style={STEPPER_STYLE}>
             <Minus size="1em" aria-hidden="true" />

@@ -3,6 +3,7 @@
 import React, { useRef, useState, useEffect, type ReactNode } from 'react';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { cornerRadius, paintBg } from '../../theme/ruleReads';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { useScrollOverflow } from '../shared/useScrollOverflow';
 import { useStableId } from '../shared/useStableId';
@@ -179,8 +180,8 @@ export const Filmstrip: React.FC<FilmstripProps> = ({
             justifyContent: 'center',
             width: '1.75rem',
             height: '1.75rem',
-            borderRadius: 'var(--ai-radius-md)',
-            background: 'var(--ai-color-surface, #ffffff)',
+            ...cornerRadius('var(--ai-radius-md)'),
+            background: paintBg('var(--ai-color-surface, #ffffff)'),
             border: 'thin solid var(--ai-color-border, #d1d5db)',
             color: 'var(--ai-color-text, #111827)',
             cursor: canScrollLeft ? 'pointer' : 'not-allowed',
@@ -251,11 +252,13 @@ export const Filmstrip: React.FC<FilmstripProps> = ({
                 cursor: item.disabled ? 'not-allowed' : 'pointer',
                 opacity: item.disabled ? 0.5 : 1,
                 // No inline transition -- .ai-btn's own shared rule
-                // (interactionStyles.ts) already covers border-color and
-                // is !important, so this would be silently discarded
-                // outright, not just redundant (issue #411).
+                // (interactionStyles.ts) already covers border-color, and an
+                // inline declaration would override it (issue #411).
                 ['--ai-btn-bg' as string]: !isActive && surface.background ? surface.background : 'var(--ai-color-surface, #ffffff)',
                 ...(isActive ? {} : frameStyle(surface)),
+                // Declared so the hover rule can repaint the thumbnail;
+                // unframed, `revert` leaves it on the browser's button fill.
+                background: paintBg((!isActive && surface.level !== null && surface.background) || 'revert'),
               }}
             >
               {item.content}
@@ -279,8 +282,8 @@ export const Filmstrip: React.FC<FilmstripProps> = ({
             justifyContent: 'center',
             width: '1.75rem',
             height: '1.75rem',
-            borderRadius: 'var(--ai-radius-md)',
-            background: 'var(--ai-color-surface, #ffffff)',
+            ...cornerRadius('var(--ai-radius-md)'),
+            background: paintBg('var(--ai-color-surface, #ffffff)'),
             border: 'thin solid var(--ai-color-border, #d1d5db)',
             color: 'var(--ai-color-text, #111827)',
             cursor: canScrollRight ? 'pointer' : 'not-allowed',

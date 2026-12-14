@@ -4,6 +4,7 @@ import React, { type ReactNode } from 'react';
 import { ScrollArea as BaseScrollArea } from '@base-ui/react/scroll-area';
 import { getSparseVariables } from '../../theme/slice';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { cornerRadius } from '../../theme/ruleReads';
 import { ComponentSheet } from '../../theme/styleWriter';
 import { SCROLLAREA_SCROLLBAR_CLASS as SCROLLBAR_CLASS } from './scrollAreaFirstPaint';
 import { OverlayCSP } from '../Overlay/baseui/overlayLayer';
@@ -123,7 +124,7 @@ export const ScrollArea: React.FC<ScrollAreaProps> = ({
             style={{
               flex: 1,
               background: 'var(--ai-color-border, #d1d5db)',
-              borderRadius: 'var(--ai-radius-xl)',
+              ...cornerRadius('var(--ai-radius-xl)'),
               position: 'relative',
             }}
           />
@@ -149,7 +150,7 @@ export const ScrollArea: React.FC<ScrollAreaProps> = ({
           <BaseScrollArea.Thumb
             style={{
               background: 'var(--ai-color-border, #d1d5db)',
-              borderRadius: 'var(--ai-radius-xl)',
+              ...cornerRadius('var(--ai-radius-xl)'),
               position: 'relative',
             }}
           />

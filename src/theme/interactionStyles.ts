@@ -63,29 +63,16 @@ const RING = /* @__PURE__ */ resolveSize('thickness', 'md');
  *   considers "this item is the current candidate", rather than
  *   approximating it.
  *
- * `!important` is only used where a component's own inline `style` already
- * sets that exact property (documented per-rule below) — inline style
- * always outranks an external stylesheet rule otherwise, override or not.
+ * No `!important` (#1308): an inline style outranks a sheet rule, so a
+ * component reads what a rule here changes instead. Hover paint is set as
+ * `--ai-paint-bg`, which the component's inline `background` reads first
+ * (`theme/ruleReads.ts`), and a ringed element declares no inline `outline`,
+ * `transition` or `all`.
  *
- * Issue #411 — the base `.ai-btn`/`.ai-tab-trigger`/`.ai-focus-ring` rule's
- * own `transition` declaration is `!important` (see that rule's own comment
- * for why), and `transition` is a shorthand: cascade resolves it as ONE
- * winning declaration per element, never merged across competing rules —
- * confirmed the same way Toast's identical bug (#358) was. That meant
- * EVERY consumer of these three classes that also set its own inline
- * `transition` (for its own background-color/border-color/color/transform
- * hover or selection feedback) had that transition completely discarded,
- * not just shortened — only `outline-color` was ever actually animated.
- * 14 real components had this (ToggleGroup, Button, Input, Checkbox,
- * Switch, RadioGroup, Rating, Combobox, FileUpload, Splitter, Collapsible,
- * Filmstrip, TabStrip — see the issue for the full investigation).
- *
- * Fixed by centralizing here instead of making every consumer's own rule
- * `!important` too (which would just spread the same collision N more
- * times) — this is the ONE shared rule already winning the cascade for
- * these classes, so it now names every property a real consumer needs,
- * and each of those 14 components' own now-fully-redundant inline
- * `transition` was deleted rather than left as dead, misleading code.
+ * Issue #411 — `transition` resolves as ONE winning declaration per element,
+ * never merged across competing rules (confirmed the same way Toast's
+ * identical bug, #358, was), so this ONE shared rule names every property a
+ * ringed element needs and no component adds its own.
  * Longhand `transition-property`/`-duration`/`-timing-function` (not the
  * shorthand), matching `TOOLCRIB_THEME_TRANSITIONS_CSS`'s own established
  * pattern (`serverThemeCSS.ts`) — and reusing that exact same
@@ -110,21 +97,19 @@ const RING = /* @__PURE__ */ resolveSize('thickness', 'md');
  * identical reason).
  */
 export const TOOLCRIB_INTERACTION_CSS = `
-    /* :hover — !important because every .ai-btn/.ai-tab-trigger instance
-       sets its own inline \`background\` for its normal appearance. */
+    /* :hover — sets --ai-paint-bg, which every .ai-btn/.ai-tab-trigger
+       instance reads first in its own inline \`background\`. */
     .ai-btn:hover:not(:disabled):not([aria-disabled="true"]) {
-      background: color-mix(in srgb, currentColor var(--ai-button-hover-amount, 12%), var(--ai-btn-bg, transparent)) !important;
+      --ai-paint-bg: color-mix(in srgb, currentColor var(--ai-button-hover-amount, 12%), var(--ai-btn-bg, transparent));
     }
     .ai-tab-trigger:hover:not(:disabled) {
-      background: color-mix(in srgb, currentColor var(--ai-tab-hover-amount, 12%), var(--ai-tab-bg, transparent)) !important;
+      --ai-paint-bg: color-mix(in srgb, currentColor var(--ai-tab-hover-amount, 12%), var(--ai-tab-bg, transparent));
     }
 
-    /* :focus-visible base + focus state — !important unconditionally: some
-       .ai-btn consumers (e.g. Collapsible's trigger, via \`all: 'unset'\`)
-       reset outline inline same as an explicit \`outline: 'none'\` would,
-       and there's no legitimate case where a .ai-btn user wants its own
-       focus ring suppressed, so this doesn't need tracking per-consumer
-       like :hover's --ai-btn-bg does.
+    /* :focus-visible base + focus state. A ringed element declares no inline
+       outline or transition, so these rules need no !important. The doubled
+       class puts the base rule above a component's one-class transition
+       rule (Modal's).
 
        The base rule declares outline-style: solid (via the outline
        shorthand) UNCONDITIONALLY, with a transparent colour -- only
@@ -150,20 +135,27 @@ export const TOOLCRIB_INTERACTION_CSS = `
        can register at all, so reaching for it for something that must
        always visibly announce itself (a focus indicator, not a hover
        micro-interaction) was the wrong tier regardless of the floor. */
-    .ai-btn,
-    .ai-tab-trigger,
-    .ai-focus-ring {
-      outline: ${RING} solid transparent !important;
+    .ai-btn.ai-btn,
+    .ai-tab-trigger.ai-tab-trigger,
+    .ai-focus-ring.ai-focus-ring {
+      outline: ${RING} solid transparent;
       outline-offset: ${RING};
-      transition-property: var(--ai-theme-transition-properties), border-radius, transform !important;
-      transition-duration: var(--ai-duration-normal) !important;
-      transition-timing-function: var(--ai-easing) !important;
+      transition-property: var(--ai-theme-transition-properties), border-radius, transform;
+      transition-duration: var(--ai-duration-normal);
+      transition-timing-function: var(--ai-easing);
     }
     .ai-btn:focus-visible,
     .ai-tab-trigger:focus-visible,
     .ai-focus-ring:focus-visible,
     .ai-focus-ring:has(:focus-visible) {
-      outline-color: var(--ai-color-focus-ring, #3b82f6) !important;
+      outline-color: var(--ai-color-focus-ring, #3b82f6);
+    }
+
+    /* A plain element a popup attaches to (theme/connectedPopoverStyles.ts):
+       its connecting corner morphs. One attribute, so a ringed one takes the
+       ring rule's transition instead. */
+    [data-ai-connected] {
+      transition: border-radius var(--ai-duration-fast) var(--ai-easing);
     }
 
     /* .ai-date-segment — React Aria's DateSegment drops any \`style\` prop (it

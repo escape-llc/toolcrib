@@ -9,11 +9,13 @@ import { CONTENT_GROW_FIRST_PAINT_CSS } from '../components/Layout/contentFirstP
 import { SCROLLAREA_FIRST_PAINT_CSS } from '../components/ScrollArea/scrollAreaFirstPaint';
 import { SPLITTER_FIRST_PAINT_CSS } from '../components/Splitter/splitterFirstPaint';
 import { UIGROUP_FIRST_PAINT_CSS } from '../components/UIGroup/uiGroupFirstPaint';
+import { RULE_VARIABLES_CSS } from './ruleReads';
 
 /** The id of the first-paint sheet `ThemeProvider` renders. */
 export const TOOLCRIB_FIRST_PAINT_STYLE_ID = 'toolcrib-first-paint-styles';
 
 export const TOOLCRIB_FIRST_PAINT_CSS = /* @__PURE__ */ [
+  RULE_VARIABLES_CSS,
   UIGROUP_FIRST_PAINT_CSS,
   CONTENT_GROW_FIRST_PAINT_CSS,
   SPLITTER_FIRST_PAINT_CSS,

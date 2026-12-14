@@ -9,6 +9,7 @@ import { useSurfaceContainer } from '../../theme/SurfaceContext';
 import { AccordionThemeSlice, type AccordionSliceState } from './AccordionSlice';
 import { useStableId } from '../shared/useStableId';
 import { ComponentSheet } from '../../theme/styleWriter';
+import { CONTROL_RESET, cornerRadius, paintBg, paintColor } from '../../theme/ruleReads';
 
 const ACCORDION_STYLE_ID = 'toolcrib-accordion-styles';
 
@@ -33,8 +34,8 @@ const ACCORDION_CSS = `
       animation: var(--ai-accordion-close-animation, ai-accordion-slide-up var(--ai-duration-normal) var(--ai-easing-emphasized));
     }
     .ai-accordion-trigger:hover {
-      background: var(--ai-accordion-hover-bg, var(--ai-color-surface, #ffffff)) !important;
-      color: var(--ai-color-primary-readable, #1e3a8a) !important;
+      --ai-paint-bg: var(--ai-accordion-hover-bg, var(--ai-color-surface, #ffffff));
+      --ai-paint-color: var(--ai-color-primary-readable, #1e3a8a);
     }
     .ai-accordion-chevron {
       transition: transform var(--ai-duration-normal) var(--ai-easing-emphasized);
@@ -144,7 +145,7 @@ export const Accordion: React.FC<AccordionProps> = ({
           disabled={item.disabled}
           {...surface.attrs}
           style={{
-            borderRadius: 'var(--ai-accordion-border-radius, var(--ai-radius-md))',
+            ...cornerRadius('var(--ai-accordion-border-radius, var(--ai-radius-md))'),
             border: surface.dropEdge
               ? 'var(--ai-edge-width, thin) solid var(--ai-color-border, #e5e7eb)'
               : 'var(--ai-accordion-border, thin solid var(--ai-color-border, #e5e7eb))',
@@ -158,7 +159,7 @@ export const Accordion: React.FC<AccordionProps> = ({
             <BaseAccordion.Trigger
               className="ai-accordion-trigger ai-focus-ring"
               style={{
-                all: 'unset',
+                ...CONTROL_RESET,
                 width: '100%',
                 boxSizing: 'border-box',
                 padding: 'var(--ai-accordion-header-padding)',
@@ -167,10 +168,9 @@ export const Accordion: React.FC<AccordionProps> = ({
                 justifyContent: 'space-between',
                 fontWeight: 'var(--ai-font-weight-semibold, 600)',
                 fontSize: '0.9rem',
-                color: 'var(--ai-color-text, #111827)',
+                color: paintColor('var(--ai-color-text, #111827)'),
                 cursor: item.disabled ? 'not-allowed' : 'pointer',
-                background: surface.level !== null ? 'transparent' : 'var(--ai-color-surface-container, #f9fafb)',
-                transition: 'background var(--ai-duration-fast) var(--ai-easing), color var(--ai-duration-fast) var(--ai-easing)',
+                background: paintBg(surface.level !== null ? 'transparent' : 'var(--ai-color-surface-container, #f9fafb)'),
               }}
             >
               <span>{item.title}</span>
