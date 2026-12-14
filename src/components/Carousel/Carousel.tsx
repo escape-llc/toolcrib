@@ -6,6 +6,7 @@ import { aiBus } from '../../eventBus/eventBus';
 import { useAIEvent } from '../../eventBus/useAIEvent';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { factorQuery } from '../../theme/factors';
+import { useTargetDocument } from '../../theme/targetDocumentContext';
 import { useStableId } from '../shared/useStableId';
 import { VisuallyHidden } from '../Layout/VisuallyHidden';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
@@ -125,7 +126,9 @@ export const Carousel: React.FC<CarouselProps> = ({
   // (1, or 0 in the reduced-motion zero form), so this reads the computed
   // value instead of asking the OS itself. It is re-read whenever that value
   // can change (a theme commit, the OS setting) and whenever the pause or
-  // stop state changes.
+  // stop state changes. Both the value and the OS setting are those of the
+  // provider's `targetDocument` (an iframe, a popup) when it has one.
+  const targetDocument = useTargetDocument();
   const [autoplayPaused, setAutoplayPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   // The rotation control (APG) is an explicit user choice that hover and focus
@@ -133,9 +136,11 @@ export const Carousel: React.FC<CarouselProps> = ({
   const [userStopped, setUserStopped] = useState(false);
   const readMotion = useCallback(() => {
     if (typeof document === 'undefined') return;
-    const motionOn = getComputedStyle(document.documentElement).getPropertyValue('--ai-motion-on').trim();
+    const doc = targetDocument ?? document;
+    const view = doc.defaultView ?? window;
+    const motionOn = view.getComputedStyle(doc.documentElement).getPropertyValue('--ai-motion-on').trim();
     setReducedMotion(motionOn === '0');
-  }, []);
+  }, [targetDocument]);
   // Emitted by ThemeProvider after a theme commit, when the root sheet already
   // holds the new value.
   useAIEvent('theme:changed', readMotion);
@@ -145,11 +150,12 @@ export const Carousel: React.FC<CarouselProps> = ({
     readMotion();
     // The OS reduced-motion setting changes the root sheet's `--ai-motion-on`
     // without any theme commit, so re-read when it flips.
-    if (typeof window.matchMedia !== 'function') return;
-    const mql = window.matchMedia(factorQuery('R', 'reduce'));
+    const view = targetDocument?.defaultView ?? window;
+    if (typeof view.matchMedia !== 'function') return;
+    const mql = view.matchMedia(factorQuery('R', 'reduce'));
     mql.addEventListener('change', readMotion);
     return () => mql.removeEventListener('change', readMotion);
-  }, [readMotion, autoplay, autoplayPaused, userStopped]);
+  }, [readMotion, targetDocument, autoplay, autoplayPaused, userStopped]);
   const autoplayRunning = !!autoplay && !userStopped && !autoplayPaused && !reducedMotion;
 
   useEffect(() => {
