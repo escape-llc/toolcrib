@@ -6,6 +6,7 @@ import { Content } from '../components/Layout/Content';
 import { aiBus } from '../eventBus/eventBus';
 import { ThemeProvider } from '../theme/themeContext';
 import { axe } from './testUtils/axe';
+import { readStyle } from './testUtils/ruleReads';
 
 describe('Layout Domain & Event Bus Corner Coordination', () => {
   it('automatically emits layout domain creation and corner squaring events over aiBus', async () => {
@@ -84,26 +85,26 @@ describe('Content squareCorners override inside a Splitter domain', () => {
 
   it('squares the domain edge by default', () => {
     renderInFirstPanel();
-    const style = screen.getByTestId('content').style;
-    expect(style.borderBottomLeftRadius).toBe('0rem');
-    expect(style.borderBottomRightRadius).toBe('0rem');
+    const style = readStyle(screen.getByTestId('content'));
+    expect(style.borderBottomLeftRadius).toBe('0px');
+    expect(style.borderBottomRightRadius).toBe('0px');
   });
 
   it("squareCorners='auto' still follows the domain", () => {
     renderInFirstPanel('auto');
-    expect(screen.getByTestId('content').style.borderBottomLeftRadius).toBe('0rem');
+    expect(readStyle(screen.getByTestId('content')).borderBottomLeftRadius).toBe('0px');
   });
 
   it("squareCorners='none' drops the domain's squaring", () => {
     renderInFirstPanel('none');
-    const style = screen.getByTestId('content').style;
+    const style = readStyle(screen.getByTestId('content'));
     expect(style.borderBottomLeftRadius).toBe('');
     expect(style.borderBottomRightRadius).toBe('');
   });
 
   it("squareCorners='top' squares only the top, not the domain's bottom edge", () => {
     renderInFirstPanel('top');
-    const style = screen.getByTestId('content').style;
+    const style = readStyle(screen.getByTestId('content'));
     expect(style.borderTopLeftRadius).toBe('0px');
     expect(style.borderBottomLeftRadius).toBe('');
   });

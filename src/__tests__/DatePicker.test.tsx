@@ -7,6 +7,7 @@ import { Modal } from '../components/Overlay/Modal';
 import { UIGroup } from '../components/UIGroup/UIGroup';
 import { aiBus } from '../eventBus/eventBus';
 import { actAndSettle } from './testUtils/overlay';
+import { readStyle } from './testUtils/ruleReads';
 
 function openCalendar() {
   return actAndSettle(() => {
@@ -177,16 +178,16 @@ describe('DatePicker', () => {
       );
       const group = document.querySelector('.react-aria-Group') as HTMLElement;
       // First/leading member -- squares its own trailing (right) side only.
-      expect(group.style.borderTopRightRadius).toBe('0px');
-      expect(group.style.borderBottomRightRadius).toBe('0px');
-      expect(group.style.borderTopLeftRadius).not.toBe('0px');
+      expect(readStyle(group).borderTopRightRadius).toBe('0px');
+      expect(readStyle(group).borderBottomRightRadius).toBe('0px');
+      expect(readStyle(group).borderTopLeftRadius).not.toBe('0px');
     });
 
     it('lets an explicit squareCorners prop win over the automatic UIGroup value', () => {
       render(<DatePicker name="meetingDate" aria-label="Meeting date" squareCorners="all" />);
       const group = document.querySelector('.react-aria-Group') as HTMLElement;
-      expect(group.style.borderTopLeftRadius).toBe('0px');
-      expect(group.style.borderTopRightRadius).toBe('0px');
+      expect(readStyle(group).borderTopLeftRadius).toBe('0px');
+      expect(readStyle(group).borderTopRightRadius).toBe('0px');
     });
   });
 });

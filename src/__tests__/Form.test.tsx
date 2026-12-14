@@ -8,6 +8,7 @@ import { FormField, Input, Textarea, Checkbox, Switch, FormError, SubmitButton, 
 import { UIGroup } from '../components/UIGroup/UIGroup';
 import { aiBus } from '../eventBus/eventBus';
 import { axe } from './testUtils/axe';
+import { readStyle } from './testUtils/ruleReads';
 
 // The form controls can rely on ResizeObserver internally, which jsdom doesn't
 // implement. Same polyfill pattern already used in
@@ -936,7 +937,7 @@ describe('Form & Zod Validation Engine', () => {
     it('renders the secondary variant styling', () => {
       render(<Button variant="secondary">Secondary</Button>);
       const btn = screen.getByText('Secondary');
-      expect(btn.style.background).toBe('var(--ai-color-secondary, #64748b)');
+      expect(readStyle(btn).background).toBe('var(--ai-color-secondary, #64748b)');
     });
 
     it('renders the lg size styling', () => {
@@ -1158,9 +1159,9 @@ describe('Form & Zod Validation Engine', () => {
         </UIGroup>
       );
       const g = group(container)!;
-      expect(g.style.borderTopRightRadius).toBe('0px');
-      expect(g.style.borderBottomRightRadius).toBe('0px');
-      expect(screen.getByRole('textbox', { name: 'Amount' }).style.borderRadius).toBe('0px');
+      expect(readStyle(g).borderTopRightRadius).toBe('0px');
+      expect(readStyle(g).borderBottomRightRadius).toBe('0px');
+      expect(readStyle(screen.getByRole('textbox', { name: 'Amount' })).borderRadius).toBe('0px');
     });
 
     it('binds to Form context and reports errors on the group border', async () => {
@@ -1265,16 +1266,16 @@ describe('Form & Zod Validation Engine', () => {
       );
       const checkbox = screen.getByRole('checkbox');
       // First/leading member -- squares its own trailing (right) side only.
-      expect(checkbox.style.borderTopRightRadius).toBe('0px');
-      expect(checkbox.style.borderBottomRightRadius).toBe('0px');
-      expect(checkbox.style.borderTopLeftRadius).not.toBe('0px');
+      expect(readStyle(checkbox).borderTopRightRadius).toBe('0px');
+      expect(readStyle(checkbox).borderBottomRightRadius).toBe('0px');
+      expect(readStyle(checkbox).borderTopLeftRadius).not.toBe('0px');
     });
 
     it('lets an explicit squareCorners prop win over the automatic UIGroup value for Checkbox', () => {
       render(<Checkbox label="I accept" squareCorners="all" />);
       const checkbox = screen.getByRole('checkbox');
-      expect(checkbox.style.borderTopLeftRadius).toBe('0px');
-      expect(checkbox.style.borderTopRightRadius).toBe('0px');
+      expect(readStyle(checkbox).borderTopLeftRadius).toBe('0px');
+      expect(readStyle(checkbox).borderTopRightRadius).toBe('0px');
     });
 
     it('squares Switch corners as an ambient UIGroup member', () => {
@@ -1286,16 +1287,16 @@ describe('Form & Zod Validation Engine', () => {
       );
       const toggle = screen.getByRole('switch');
       // Last/trailing member -- squares its own leading (left) side only.
-      expect(toggle.style.borderTopLeftRadius).toBe('0px');
-      expect(toggle.style.borderBottomLeftRadius).toBe('0px');
-      expect(toggle.style.borderTopRightRadius).not.toBe('0px');
+      expect(readStyle(toggle).borderTopLeftRadius).toBe('0px');
+      expect(readStyle(toggle).borderBottomLeftRadius).toBe('0px');
+      expect(readStyle(toggle).borderTopRightRadius).not.toBe('0px');
     });
 
     it('lets an explicit squareCorners prop win over the automatic UIGroup value for Switch', () => {
       render(<Switch label="Enable" squareCorners="all" />);
       const toggle = screen.getByRole('switch');
-      expect(toggle.style.borderTopLeftRadius).toBe('0px');
-      expect(toggle.style.borderTopRightRadius).toBe('0px');
+      expect(readStyle(toggle).borderTopLeftRadius).toBe('0px');
+      expect(readStyle(toggle).borderTopRightRadius).toBe('0px');
     });
   });
 });

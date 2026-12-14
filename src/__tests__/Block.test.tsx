@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { Block } from '../components/Layout/Block';
 import { StyleDomainProvider } from '../theme/StyleDomainContext';
 import { axe } from './testUtils/axe';
+import { readStyle } from './testUtils/ruleReads';
 
 describe('Block', () => {
   it('renders its children', async () => {
@@ -36,7 +37,7 @@ describe('Block', () => {
     render(<Block data-testid="block" padding="md" radius="md">x</Block>);
     const block = screen.getByTestId('block');
     expect(block.style.padding).not.toBe('');
-    expect(block.style.borderRadius).not.toBe('');
+    expect(readStyle(block).borderRadius).not.toBe('');
   });
 
   it('only renders a border when border is true', () => {

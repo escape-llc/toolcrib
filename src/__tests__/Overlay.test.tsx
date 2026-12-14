@@ -11,6 +11,7 @@ import { setTo } from '../theme/patchAlgebra';
 import { Button } from '../components/Form/FormComponents';
 import { aiBus } from '../eventBus/eventBus';
 import { axe } from './testUtils/axe';
+import { readStyle } from './testUtils/ruleReads';
 import { requireSheet } from './testUtils/documentStyles';
 import { evalCss } from './testUtils/cssCalc';
 import { scaleVariables } from '../theme/scale';
@@ -83,8 +84,8 @@ describe('Overlay Components (Popup, Drawer, Modal) Extensive Test Suite', () =>
     // style keys stays stable across open/close renders; see Button's own
     // comment on why mixing shorthand + a sometimes-present longhand
     // triggers a real React warning.
-    expect(btn.style.borderBottomLeftRadius).toBe('var(--ai-radius-md)');
-    expect(btn.style.borderTopRightRadius).toBe('var(--ai-radius-md)');
+    expect(readStyle(btn).borderBottomLeftRadius).toBe('var(--ai-radius-md)');
+    expect(readStyle(btn).borderTopRightRadius).toBe('var(--ai-radius-md)');
   });
 
   it('squares off joining corner on trigger button when Popup is opened', () => {
@@ -100,11 +101,11 @@ describe('Overlay Components (Popup, Drawer, Modal) Extensive Test Suite', () =>
     // bottom-start placement squares off borderBottomLeftRadius when open.
     // jsdom 30+ appends 'px' to a unitless numeric style value (matching
     // real browser CSSOM behavior more closely than older jsdom did).
-    expect(btn.style.borderBottomLeftRadius).toBe('0px');
+    expect(readStyle(btn).borderBottomLeftRadius).toBe('0px');
 
     // Light dismiss closes and reverts to the button's own natural radius
     fireEvent.keyDown(document, { key: 'Escape' });
-    expect(btn.style.borderBottomLeftRadius).toBe('var(--ai-radius-md)');
+    expect(readStyle(btn).borderBottomLeftRadius).toBe('var(--ai-radius-md)');
   });
 
   it('renders Drawer and dismisses on close button click', async () => {
@@ -135,8 +136,8 @@ describe('Overlay Components (Popup, Drawer, Modal) Extensive Test Suite', () =>
     );
 
     const dialog = screen.getByRole('dialog');
-    expect(dialog.style.borderTopLeftRadius).toBe('var(--ai-radius-lg)');
-    expect(dialog.style.borderBottomLeftRadius).toBe('var(--ai-radius-lg)');
+    expect(readStyle(dialog).borderTopLeftRadius).toBe('var(--ai-radius-lg)');
+    expect(readStyle(dialog).borderBottomLeftRadius).toBe('var(--ai-radius-lg)');
   });
 
   it('renders Modal dialog with background lockout and focus trap', async () => {
@@ -158,7 +159,7 @@ describe('Overlay Components (Popup, Drawer, Modal) Extensive Test Suite', () =>
     fireEvent.click(screen.getByText('Open Modal'));
     const container = getAi('modal-container');
     expect(container).toBeInTheDocument();
-    expect(container.style.borderRadius).toBe('var(--ai-radius-lg)');
+    expect(readStyle(container).borderRadius).toBe('var(--ai-radius-lg)');
     expect(screen.getByText('Modal Title')).toBeInTheDocument();
     // Open-state scan: full dialog content (header/body/footer/close
     // button) now mounted. aria-hidden-focus disabled: the modal dialog
@@ -245,10 +246,10 @@ describe('Overlay Components (Popup, Drawer, Modal) Extensive Test Suite', () =>
 
       const btn = screen.getByText('Trigger');
       fireEvent.click(btn);
-      expect(btn.style[radiusProp]).toBe('0px');
+      expect(readStyle(btn)[radiusProp]).toBe('0px');
 
       fireEvent.keyDown(document, { key: 'Escape' });
-      expect(btn.style[radiusProp]).toBe('var(--ai-radius-md)');
+      expect(readStyle(btn)[radiusProp]).toBe('var(--ai-radius-md)');
     });
   });
 
@@ -262,7 +263,7 @@ describe('Overlay Components (Popup, Drawer, Modal) Extensive Test Suite', () =>
     const btn = screen.getByText('Plain Trigger');
     expect(btn.style.color).toBe('red'); // original style preserved
     fireEvent.click(btn);
-    expect(btn.style.borderBottomLeftRadius).toBe('0px');
+    expect(readStyle(btn).borderBottomLeftRadius).toBe('0px');
   });
 
   describe('regression coverage: Popup `anchor` mode (issue #502 — a wider positioning anchor, separate from the click trigger)', () => {
@@ -316,7 +317,7 @@ describe('Overlay Components (Popup, Drawer, Modal) Extensive Test Suite', () =>
       // connectedPopoverStyles.ts's own renderAnchorWithCornerSquaring
       // comment for why the two can't share the same
       // isToolcribComponent-dispatching helper).
-      expect(anchor.style.borderBottomLeftRadius).toBe('0px');
+      expect(readStyle(anchor).borderBottomLeftRadius).toBe('0px');
       expect(button.style.borderBottomLeftRadius).toBe('');
     });
 
@@ -369,8 +370,8 @@ describe('Overlay Components (Popup, Drawer, Modal) Extensive Test Suite', () =>
       // longhands, always all four" pattern) -- the documented
       // limitation shows up as "still Button's own unsquared default,"
       // not an empty string, since nothing ever reaches in to override it.
-      expect(anchorBtn.style.borderBottomLeftRadius).not.toBe('0px');
-      expect(anchorBtn.style.borderBottomLeftRadius).toBe('var(--ai-radius-md)');
+      expect(readStyle(anchorBtn).borderBottomLeftRadius).not.toBe('0px');
+      expect(readStyle(anchorBtn).borderBottomLeftRadius).toBe('var(--ai-radius-md)');
     });
   });
 
@@ -386,7 +387,7 @@ describe('Overlay Components (Popup, Drawer, Modal) Extensive Test Suite', () =>
         </Drawer>
       );
       const dialog = screen.getByRole('dialog');
-      expect(dialog.style[radiusProp]).toBe('var(--ai-radius-lg)');
+      expect(readStyle(dialog)[radiusProp]).toBe('var(--ai-radius-lg)');
     });
   });
 

@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
 import { VuMeter } from '../components/VuMeter/VuMeter';
+import { readStyle } from './testUtils/ruleReads';
 import { FONT_MONO_FALLBACK } from '../theme/typography';
 import { StyleDomainProvider } from '../theme/StyleDomainContext';
 import { getVuMeterVariables, VUMETER_THICKNESS_MAX, VUMETER_THICKNESS_MIN } from '../components/VuMeter/VuMeterSlice';
@@ -72,7 +73,7 @@ describe('VuMeter', () => {
     expect(meter.dataset.aiKind).toBe('share');
     expect(meter.dataset.aiZone).toBe('error');
     expect(meter.dataset.aiLive).toBe('true');
-    expect(meter.style.borderRadius).toBe('var(--ai-radius-md)');
+    expect(readStyle(meter).borderRadius).toBe('var(--ai-radius-md)');
     expect(meter.style.padding).not.toBe('0px');
     rerender(<VuMeter label="L" level={0.5} framed={false} fill dimmed />);
     expect(meter.style.padding).toBe('0px');

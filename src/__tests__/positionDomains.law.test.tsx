@@ -55,6 +55,7 @@ import { type SubthemeName } from '../theme/subtheme';
 import { OVERLAYS, OVERLAY_MARK, type Wrap } from './testUtils/surfaceCases';
 import { region, levelAt } from './testUtils/surfaceMode';
 import { actAndSettle, settleOverlay } from './testUtils/overlay';
+import { readValue } from './testUtils/ruleReads';
 
 afterEach(() => cleanup());
 
@@ -74,7 +75,7 @@ const radii = (el: HTMLElement): string =>
 
 /** The corners rendered square. */
 const squared = (el: HTMLElement): Corner[] =>
-  CORNERS.filter(([, p]) => /^0(px|rem|em)?$/.test(el.style[p])).map(([c]) => c);
+  CORNERS.filter(([, p]) => readValue(el.style[p]) === '0px').map(([c]) => c);
 
 const describeEl = (el: HTMLElement): string => {
   const own = Array.from(el.childNodes)

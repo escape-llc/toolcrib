@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { aiBus } from '../eventBus/eventBus';
 import { axe } from './testUtils/axe';
 import { actAndSettle } from './testUtils/overlay';
+import { readStyle } from './testUtils/ruleReads';
 
 // The Toggle/ToggleGroup primitives can use ResizeObserver internally —
 // not implemented in jsdom. Same polyfill pattern already used in
@@ -187,7 +188,7 @@ describe('ToggleGroup Component', () => {
 
       const root = screen.getByRole('radiogroup', { name: 'Align' });
       expect(root.style.borderWidth).toBe('thin');
-      expect(root.style.borderTopLeftRadius).toBe('var(--ai-radius-md)');
+      expect(readStyle(root).borderTopLeftRadius).toBe('var(--ai-radius-md)');
       for (const radio of screen.getAllByRole('radio')) {
         expect(radio.style.borderTopWidth).toBe('0px');
         expect(radio.style.borderLeftWidth).toBe('0px');
@@ -199,12 +200,12 @@ describe('ToggleGroup Component', () => {
       render(<ToggleGroup type="single" defaultValue="left" options={options} />);
       const [left, center, right] = screen.getAllByRole('radio');
 
-      expect(left.style.borderTopLeftRadius).not.toBe('0px');
-      expect(left.style.borderTopRightRadius).toBe('0px');
-      expect(center.style.borderTopLeftRadius).toBe('0px');
-      expect(center.style.borderTopRightRadius).toBe('0px');
-      expect(right.style.borderTopRightRadius).not.toBe('0px');
-      expect(right.style.borderTopLeftRadius).toBe('0px');
+      expect(readStyle(left).borderTopLeftRadius).not.toBe('0px');
+      expect(readStyle(left).borderTopRightRadius).toBe('0px');
+      expect(readStyle(center).borderTopLeftRadius).toBe('0px');
+      expect(readStyle(center).borderTopRightRadius).toBe('0px');
+      expect(readStyle(right).borderTopRightRadius).not.toBe('0px');
+      expect(readStyle(right).borderTopLeftRadius).toBe('0px');
     });
 
     it('inside a <UIGroup> squaring its leading edge, the root and first option square their left corners', () => {
@@ -216,9 +217,9 @@ describe('ToggleGroup Component', () => {
       );
 
       const second = screen.getByRole('radiogroup', { name: 'Second' });
-      expect(second.style.borderTopLeftRadius).toBe('0px');
-      expect(second.style.borderTopRightRadius).not.toBe('0px');
-      expect(second.querySelector<HTMLElement>('[role="radio"]')!.style.borderTopLeftRadius).toBe('0px');
+      expect(readStyle(second).borderTopLeftRadius).toBe('0px');
+      expect(readStyle(second).borderTopRightRadius).not.toBe('0px');
+      expect(readStyle(second.querySelector<HTMLElement>('[role="radio"]')!).borderTopLeftRadius).toBe('0px');
     });
 
     it('paints the root in the error color when its field is invalid', async () => {

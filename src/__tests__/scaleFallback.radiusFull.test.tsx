@@ -6,6 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { getRadiusVariables } from '../theme/radius';
 import { Badge } from '../components/Badge/Badge';
+import { readStyle } from './testUtils/ruleReads';
 
 describe('--ai-radius-full', () => {
   it.each(['none', 'xs', 'sm', 'md', 'lg', 'xl'] as const)('getRadiusVariables(%s) emits --ai-radius-full as 999rem', (mode) => {
@@ -14,6 +15,6 @@ describe('--ai-radius-full', () => {
 
   it('Badge paints its corner radius as the bare var(--ai-radius-full)', () => {
     render(<Badge>pill</Badge>);
-    expect(screen.getByText('pill').style.borderRadius).toBe('var(--ai-radius-full)');
+    expect(readStyle(screen.getByText('pill')).borderRadius).toBe('var(--ai-radius-full)');
   });
 });

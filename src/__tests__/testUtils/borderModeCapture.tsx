@@ -10,6 +10,7 @@ import { setTo } from '../../theme/patchAlgebra';
 import { Block } from '../../components/Layout/Block';
 import { Separator } from '../../components/Separator/Separator';
 import { CONTAINERS, CONTROLS, OVERLAYS, identity } from './surfaceCases';
+import { readThroughVariables, splitTopLevel } from './ruleReads';
 
 const RELEVANT = /^(border|background|color|box-shadow|outline|--ai-[\w-]*border)/;
 
@@ -35,33 +36,23 @@ export function styleSnapshot(root: ParentNode): string[] {
 // Applied to the frozen fixture and to the current capture alike, at comparison time. T65's meaning (border-mode
 // paint unchanged) stays; only the change of mechanism is read through:
 //  - `var(--ai-paint-*, X)` and `var(--ai-corner-*, X)` are read as `X`;
-//  - `border-radius` is compared as its four longhands (CSS Backgrounds 3);
+//  - `border-radius` and jsdom's two-corner names are compared as longhands (CSS Backgrounds 3);
 //  - what `all: unset` expands to is dropped (every declaration whose value is `unset`), and, on the elements that
 //    carried it in the fixture, the explicit reset values that replace it (`none`, `transparent`, `0px`, ...);
 //  - `outline: none` (serialised `medium`) is dropped: ringed elements no longer declare it.
 // e2e/l-preserve.spec.ts compares the computed values these no longer see.
 
-function readThroughVariables(value: string): string {
-  const at = value.search(/var\(\s*--ai-(paint|corner)-/);
-  if (at < 0) return value;
-  let depth = 0;
-  let comma = -1;
-  for (let i = at; i < value.length; i++) {
-    if (value[i] === '(') depth++;
-    else if (value[i] === ',' && depth === 1 && comma < 0) comma = i;
-    else if (value[i] === ')' && --depth === 0) {
-      // Without a fallback there is nothing to read through: keep it, so it shows as a difference.
-      if (comma < 0) return value.slice(0, i + 1) + readThroughVariables(value.slice(i + 1));
-      return value.slice(0, at) + readThroughVariables(value.slice(comma + 1, i).trim() + value.slice(i + 1));
-    }
-  }
-  return value;
-}
-
 const RADIUS_LONGHANDS = ['border-top-left-radius', 'border-top-right-radius', 'border-bottom-right-radius', 'border-bottom-left-radius'];
+// The two-corner names jsdom serialises when the two longhands are both set, and the longhands each one's values
+// belong to, in the order jsdom writes them (the bottom pair is written left first). One value means both.
+const TWO_CORNERS: Record<string, [string, string]> = {
+  'border-top-radius': [RADIUS_LONGHANDS[0], RADIUS_LONGHANDS[1]],
+  'border-right-radius': [RADIUS_LONGHANDS[1], RADIUS_LONGHANDS[2]],
+  'border-bottom-radius': [RADIUS_LONGHANDS[3], RADIUS_LONGHANDS[2]],
+  'border-left-radius': [RADIUS_LONGHANDS[0], RADIUS_LONGHANDS[3]],
+};
 const RESET_VALUE = /^(unset|initial|revert|inherit|none|transparent|medium|currentcolor|0|0px)$/i;
 const isReset = (value: string) => value.split(/\s+/).every((t) => RESET_VALUE.test(t));
-const topLevel = (value: string) => value.split(/\s+(?![^()]*\))/);
 
 const splitLine = (line: string) => {
   const [tag, role, decls, domain, edge] = line.split('|');
@@ -93,8 +84,11 @@ export function normaliseLines(lines: string[], reset: Set<string>): string[] {
       const name = d.slice(0, colon).trim();
       const value = readThroughVariables(d.slice(colon + 1).trim());
       if (name === 'border-radius') {
-        const [a, b = a, c = a, e = b] = topLevel(value);
+        const [a, b = a, c = a, e = b] = splitTopLevel(value);
         [a, b, c, e].forEach((v, i) => map.set(RADIUS_LONGHANDS[i], v));
+      } else if (TWO_CORNERS[name]) {
+        const [a, b = a] = splitTopLevel(value);
+        [a, b].forEach((v, i) => map.set(TWO_CORNERS[name][i], v));
       } else map.set(name, value);
     }
     const kept = [...map]

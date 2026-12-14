@@ -152,6 +152,22 @@ describe('#1308 2c normaliser (F5, A1): the change of mechanism is read through,
     ).toEqual(norm('border-radius: 4px; background: var(--ai-color-surface, #fff)'));
   });
 
+  it('splits a shorthand by parenthesis depth, and reads each two-corner name jsdom emits as its two longhands', () => {
+    const four = (tl: string, tr: string, br: string, bl: string) =>
+      norm(`border-top-left-radius: ${tl}; border-top-right-radius: ${tr}; border-bottom-right-radius: ${br}; border-bottom-left-radius: ${bl}`);
+    const nested = 'var(--ai-a, var(--ai-b))';
+    expect(norm(`border-radius: ${nested} 2px`)).toEqual(four(nested, '2px', nested, '2px'));
+    // What jsdom writes for the four pairs of longhands set to two different values (bottom is left first).
+    const pair = (a: string, b: string) => [`border-${a}-radius: 1px`, `border-${b}-radius: 2px`].sort();
+    const two = (decls: string) => norm(decls)[0].split('|')[2].split('; ');
+    expect(two('border-top-radius: 1px 2px')).toEqual(pair('top-left', 'top-right'));
+    expect(two('border-right-radius: 1px 2px')).toEqual(pair('top-right', 'bottom-right'));
+    expect(two('border-bottom-radius: 1px 2px')).toEqual(pair('bottom-left', 'bottom-right'));
+    expect(two('border-left-radius: 1px 2px')).toEqual(pair('top-left', 'bottom-left'));
+    expect(norm(`border-top-radius: ${nested}; border-bottom-radius: ${nested}`)).toEqual(norm(`border-radius: ${nested}`));
+    expect(norm('border-top-radius: 4px; border-bottom-radius: 4px 6px')).not.toEqual(norm('border-radius: 4px'));
+  });
+
   it('drops the all: unset expansion, and the explicit resets only on an element that carried it', () => {
     const fixtureLines = [line('border: unset; color: unset; outline: unset')];
     const reset = resetElements(fixtureLines);

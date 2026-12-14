@@ -4,15 +4,21 @@
  * Contract: issue #1303, "Contract (step 0)" amendment 4 and the step 0b rulings on it (owner ruling, 2026-12-12).
  * For the element a popup attaches to, when it is styled by a `style` patch (a `Popup` `anchor`, or a plain DOM
  * element `trigger` of a `Popup` or a `DropdownMenu`):
- *  1. Closed: each corner radius is what the element's own style gives it (its longhand, else its `borderRadius`
- *     shorthand when that is a single value). An element whose style states no radius gets none added.
+ *  1. Closed: each corner radius is what the element's own style gives it (its longhand, else that corner of its
+ *     `borderRadius` shorthand). An element whose style states no radius gets none added.
  *  2. Open: the connecting corner is 0, the others as in rule 1.
  *  3. Close after open restores rule 1 (no corner is lost through React's shorthand/longhand update).
  *  4. A corner squared by a `UIGroup`/`squareCorners` stays square in both states.
  * Ruling 3: rule 1 covers the trigger path too, so a plain trigger that squares its own corner stays square.
  *
- * Out of scope, so not asserted: toolcrib-component triggers, a multi-value `borderRadius` shorthand, and a
- * shorthand that changes while the popup is open.
+ * A multi-value shorthand (2, 3 or 4 values) is in scope (#1308 step 2c ruling 2): each corner takes its value by
+ * CSS shorthand expansion, closed, open and closed again.
+ *
+ * Out of scope, so not asserted: toolcrib-component triggers, an elliptical (`/`) radius, and a shorthand that
+ * changes while the popup is open.
+ *
+ * #1308 step 2c also changed how a corner is written: `var(--ai-corner-*, X)`, so that a sheet rule can change it.
+ * The corner asserted is X (`testUtils/ruleReads`).
  *
  * Where the expected values come from:
  *  - the element's corners: `ownCorner` below, rule 1 written as a function of the style the test passed in;
@@ -33,6 +39,7 @@ import type { CSSProperties, ReactElement } from 'react';
 import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { actAndSettle } from './testUtils/overlay';
+import { readValue, splitTopLevel } from './testUtils/ruleReads';
 import { Popup } from '../components/Overlay/Popup';
 import { DropdownMenu } from '../components/DropdownMenu/DropdownMenu';
 import { DatePicker } from '../components/DatePicker/DatePicker';
@@ -55,7 +62,7 @@ const MD = 'var(--ai-radius-md)';
 const LG = 'var(--ai-radius-lg)';
 
 const readCorners = (el: HTMLElement): Corners =>
-  Object.fromEntries(CORNERS.map((c) => [c, el.style[LONGHAND[c]] || el.style.borderRadius])) as Corners;
+  Object.fromEntries(CORNERS.map((c) => [c, readValue(el.style[LONGHAND[c]] || el.style.borderRadius)])) as Corners;
 
 const uniform = (value: string): Corners => Object.fromEntries(CORNERS.map((c) => [c, value])) as Corners;
 
@@ -64,11 +71,21 @@ const squared = (base: Corners, corners: readonly Corner[]): Corners => ({
   ...Object.fromEntries(corners.map((c) => [c, '0px'])),
 });
 
-/** Rule 1, from the contract: the longhand, else the single-value shorthand, else nothing. */
+/**
+ * The `border-radius` shorthand expansion (CSS Backgrounds 3): one to four values give top-left, top-right,
+ * bottom-right, bottom-left; a missing bottom-left copies top-right, a missing bottom-right or top-right copies
+ * top-left. `var()` shorthands here are single values.
+ */
+function expandShorthand(value: string | number, corner: Corner): string | number {
+  if (typeof value === 'number') return value;
+  const [a, b = a, c = a, d = b] = splitTopLevel(value);
+  return { 'top-left': a, 'top-right': b, 'bottom-right': c, 'bottom-left': d }[corner];
+}
+
+/** Rule 1, from the contract: the longhand, else that corner of the shorthand, else nothing. */
 function ownCorner(style: CSSProperties | undefined, corner: Corner): string {
-  const value = style?.[LONGHAND[corner]] ?? style?.borderRadius;
-  if (value === undefined) return '';
-  return typeof value === 'number' ? `${value}px` : value;
+  const shorthand = style?.borderRadius;
+  return readValue(style?.[LONGHAND[corner]] ?? (shorthand === undefined ? undefined : expandShorthand(shorthand, corner)));
 }
 const ownCorners = (style: CSSProperties | undefined): Corners =>
   Object.fromEntries(CORNERS.map((c) => [c, ownCorner(style, c)])) as Corners;
@@ -91,6 +108,9 @@ const STYLES: Array<[string, CSSProperties | undefined]> = [
   ['a numeric shorthand', { borderRadius: 9 }],
   ['a var() shorthand', { borderRadius: 'var(--app-radius)' }],
   ['a shorthand of 0', { borderRadius: 0 }],
+  ['a two-value shorthand', { borderRadius: '1px 2px' }],
+  ['a three-value shorthand', { borderRadius: '1px 2px 3px' }],
+  ['a four-value shorthand', { borderRadius: '1px 2px 3px 4px' }],
   ...CORNERS.map((c): [string, CSSProperties] => [`a shorthand and ${c}`, { borderRadius: '7px', [LONGHAND[c]]: '2px' }]),
   ...CORNERS.map((c): [string, CSSProperties] => [`a shorthand and ${c} at 0`, { borderRadius: '7px', [LONGHAND[c]]: 0 }]),
 ];
