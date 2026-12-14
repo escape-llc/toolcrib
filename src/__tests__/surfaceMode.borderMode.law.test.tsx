@@ -30,7 +30,7 @@ import { join } from 'node:path';
 import { describe, it, expect, afterEach } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { ThemeProvider } from '../theme/themeContext';
-import { captureBorderMode, styleSnapshot } from './testUtils/borderModeCapture';
+import { captureBorderMode, styleSnapshot, normaliseLines, resetElements } from './testUtils/borderModeCapture';
 import { CONTAINERS, CONTROLS, OVERLAYS, identity } from './testUtils/surfaceCases';
 
 interface Fixture { source: string; cases: Record<string, string[]> }
@@ -99,13 +99,18 @@ describe('N4: with no provider, every shipped component emits what it emitted at
     const live = await captureBorderMode();
     expect(Object.keys(live).sort()).toEqual(Object.keys(fixture.cases).sort());
     const failures: string[] = [];
-    for (const [name, want] of Object.entries(fixture.cases)) {
-      const raw = live[name] ?? [];
+    for (const [name, fixtureLines] of Object.entries(fixture.cases)) {
+      // #1308 step 2c: both sides read through the step's change of mechanism (see borderModeCapture.tsx).
+      const reset = resetElements(fixtureLines);
+      const want = normaliseLines(fixtureLines, reset);
+      const raw = normaliseLines(live[name] ?? [], reset);
+      expect(want.length, `${name}: the normalised fixture case is not empty`).toBeGreaterThan(0);
       if (!sameModuloFallbacks(raw, want)) {
         const gotN = raw.map(stripColorFallbacks);
         const wantN = want.map(stripColorFallbacks);
-        const i = wantN.findIndex((l, k) => l !== gotN[k]);
-        failures.push(`${name}: line ${i} differs\n  want: ${want[i]}\n  got:  ${raw[i] ?? '(missing)'}`);
+        let i = wantN.findIndex((l, k) => l !== gotN[k]);
+        if (i < 0) i = wantN.length;
+        failures.push(`${name}: line ${i} differs\n  want: ${want[i] ?? '(none)'}\n  got:  ${raw[i] ?? '(missing)'}`);
       }
     }
     expect(failures, failures.slice(0, 6).join('\n')).toEqual([]);
@@ -134,6 +139,37 @@ describe('N4 comparison normalizer: fallbacks are ignored, real differences are 
 
   it('positive control: a different width still fails after normalizing', () => {
     expect(sameModuloFallbacks(['border: 2px solid var(--ai-color-border, #e5e7eb)'], ['border: 1px solid var(--ai-color-border, #e5e7eb)'])).toBe(false);
+  });
+});
+
+describe('#1308 2c normaliser (F5, A1): the change of mechanism is read through, real differences are not', () => {
+  const line = (decls: string, key = 'button|') => `${key}|${decls}|domain=|edge=`;
+  const norm = (decls: string, reset = new Set<string>()) => normaliseLines([line(decls)], reset);
+
+  it('reads corner and paint variables as their fallbacks, shorthand radius as four longhands', () => {
+    expect(
+      norm('border-top-left-radius: var(--ai-corner-tl, 4px); border-top-right-radius: var(--ai-corner-tr, 4px); border-bottom-right-radius: var(--ai-corner-br, 4px); border-bottom-left-radius: var(--ai-corner-bl, 4px); background: var(--ai-paint-bg, var(--ai-color-surface, #fff))')
+    ).toEqual(norm('border-radius: 4px; background: var(--ai-color-surface, #fff)'));
+  });
+
+  it('drops the all: unset expansion, and the explicit resets only on an element that carried it', () => {
+    const fixtureLines = [line('border: unset; color: unset; outline: unset')];
+    const reset = resetElements(fixtureLines);
+    expect(reset.has('button|')).toBe(true);
+    expect(normaliseLines(fixtureLines, reset)).toEqual([]);
+    expect(norm('border: medium; background: transparent; color: inherit', reset)).toEqual([]);
+    expect(norm('background: transparent')).not.toEqual([]);
+  });
+
+  it('drops outline: none, and nothing else about outlines', () => {
+    expect(norm('outline: medium')).toEqual([]);
+    expect(norm('outline: 2px solid red')).not.toEqual([]);
+  });
+
+  it('positive control: a different paint, radius or variable still differs', () => {
+    expect(norm('background: var(--ai-paint-bg, red)')).not.toEqual(norm('background: blue'));
+    expect(norm('border-top-left-radius: var(--ai-corner-tl, 0px)')).not.toEqual(norm('border-top-left-radius: 4px'));
+    expect(norm('background: var(--ai-other, red)')).not.toEqual(norm('background: red'));
   });
 });
 

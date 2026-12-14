@@ -1429,8 +1429,7 @@ describe('DataTable Virtualized Component', () => {
       // `!important` regardless of that rule's own specificity (a cascade
       // origin/importance rule, not a specificity contest) -- silently
       // resetting `transform` to `none` and killing `.ai-btn:active`'s own
-      // press-down scale effect (deliberately not `!important`, unlike
-      // `.ai-btn:hover`'s background). Confirmed directly in a real
+      // press-down scale effect. Confirmed directly in a real
       // browser before fixing. The fix: explicit per-property resets
       // (border/background/padding/font), matching Carousel's/Select's own
       // established `ai-btn` pattern, never `all: 'unset'`.

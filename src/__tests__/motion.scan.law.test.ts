@@ -3,7 +3,8 @@
  *  - A4 / M7 no `all` as a transition property, and `--ai-transition-{fast,normal,slow}` are gone (M2);
  *  - A6 / M6 closed timing terms: no literal duration except `0s`/`0ms`, no literal easing except `linear`,
  *    in `src/components/**` and `src/theme/**` (excluding `animation.tsx` and tests), literal fallbacks included;
- *  - A5 swap specificity: the swap rule outranks every toolkit `!important` transition rule.
+ *  - A5 swap precedence: the swap rule outranks every toolkit transition rule (since #1308 step 2c it is the only
+ *    `!important` one).
  *
  * Oracles: the contract text (M2, M6, M7, A4, A5, A6); CSS Selectors 4 section 17 for specificity (the evaluator in
  * `testUtils/motionScan.ts` is proven on hand-computed selectors below, including `:is()` taking its most specific
@@ -18,7 +19,7 @@ import { parseRootDeclarations } from './testUtils/themeEmission';
 import { PRESETS, motionState } from './testUtils/motionSlice';
 import {
   toolkitFiles, rel, readCode, stringLiterals, isCssLike, timingViolations, transitionAllHits,
-  specificity, cmpSpec, importantTransitionRules, cssRules,
+  specificity, importantTransitionRules, cssRules,
 } from './testUtils/motionScan';
 
 const files = toolkitFiles();
@@ -136,28 +137,19 @@ describe('A6 / M6: closed timing terms', () => {
 });
 
 // ---------------------------------------------------------------------------------------------------------------
-describe('A5: the swap rule outranks every toolkit !important transition rule', () => {
+describe('A5: the swap rule outranks every toolkit transition rule', () => {
   const rules = files.flatMap((f) => importantTransitionRules(readCode(f)).map((r) => ({ file: rel(f), ...r })));
   const swap = rules.filter((r) => r.selector.includes('data-ai-theme-swap'));
   const others = rules.filter((r) => !r.selector.includes('data-ai-theme-swap'));
 
-  it('the scan finds the swap rule, and the other !important transition rules (interaction styles, Toast)', () => {
+  it('the scan finds the swap rule, and its transition: none is !important', () => {
     expect(swap.length, 'a rule whose selector names data-ai-theme-swap').toBeGreaterThanOrEqual(1);
-    expect(others.length).toBeGreaterThanOrEqual(2);
     for (const r of swap) expect(r.body).toMatch(/transition\s*:\s*none\s*!important/);
   });
 
-  it('each swap selector has a specificity above every other !important transition selector', () => {
-    const swapSpecs = swap.flatMap((r) => r.selector.split(/,(?![^(]*\))/).map((s) => ({ s: s.trim(), spec: specificity(s) })));
-    expect(swapSpecs.length).toBeGreaterThan(0);
-    const losers: string[] = [];
-    for (const sw of swapSpecs) {
-      for (const o of others) {
-        for (const sel of o.selector.split(/,(?![^(]*\))/)) {
-          if (cmpSpec(specificity(sel), sw.spec) >= 0) losers.push(`${o.file}: ${sel.trim()} [${specificity(sel)}] >= swap ${sw.s} [${sw.spec}]`);
-        }
-      }
-    }
-    expect(losers).toEqual([]);
+  // #1308 step 2c (L-important): no other toolkit transition rule is !important, so the swap rule outranks every one
+  // of them by importance, whatever their specificity (CSS Cascade 4).
+  it('no other toolkit transition rule is !important', () => {
+    expect(others.map((r) => `${r.file}: ${r.selector}`)).toEqual([]);
   });
 });

@@ -21,7 +21,7 @@ describe('the interaction stylesheet writes the focus ring from thickness md', (
 
   it('the base outline width and the offset are the md calc, not a var() with a literal fallback', () => {
     const c = css();
-    expect(c).toContain(`outline: ${T_MD} solid transparent !important;`);
+    expect(c).toContain(`outline: ${T_MD} solid transparent;`);
     expect(c).toContain(`outline-offset: ${T_MD};`);
   });
   it('the visible ring rule uses the same width expression', () => {

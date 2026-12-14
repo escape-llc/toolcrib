@@ -30,6 +30,85 @@ export function styleSnapshot(root: ParentNode): string[] {
   return out;
 }
 
+// ---- #1308 step 2c (contract finding F5, amendment A1 "Audit V1"): the comparison normaliser --------------------
+//
+// Applied to the frozen fixture and to the current capture alike, at comparison time. T65's meaning (border-mode
+// paint unchanged) stays; only the change of mechanism is read through:
+//  - `var(--ai-paint-*, X)` and `var(--ai-corner-*, X)` are read as `X`;
+//  - `border-radius` is compared as its four longhands (CSS Backgrounds 3);
+//  - what `all: unset` expands to is dropped (every declaration whose value is `unset`), and, on the elements that
+//    carried it in the fixture, the explicit reset values that replace it (`none`, `transparent`, `0px`, ...);
+//  - `outline: none` (serialised `medium`) is dropped: ringed elements no longer declare it.
+// e2e/l-preserve.spec.ts compares the computed values these no longer see.
+
+function readThroughVariables(value: string): string {
+  const at = value.search(/var\(\s*--ai-(paint|corner)-/);
+  if (at < 0) return value;
+  let depth = 0;
+  let comma = -1;
+  for (let i = at; i < value.length; i++) {
+    if (value[i] === '(') depth++;
+    else if (value[i] === ',' && depth === 1 && comma < 0) comma = i;
+    else if (value[i] === ')' && --depth === 0) {
+      // Without a fallback there is nothing to read through: keep it, so it shows as a difference.
+      if (comma < 0) return value.slice(0, i + 1) + readThroughVariables(value.slice(i + 1));
+      return value.slice(0, at) + readThroughVariables(value.slice(comma + 1, i).trim() + value.slice(i + 1));
+    }
+  }
+  return value;
+}
+
+const RADIUS_LONGHANDS = ['border-top-left-radius', 'border-top-right-radius', 'border-bottom-right-radius', 'border-bottom-left-radius'];
+const RESET_VALUE = /^(unset|initial|revert|inherit|none|transparent|medium|currentcolor|0|0px)$/i;
+const isReset = (value: string) => value.split(/\s+/).every((t) => RESET_VALUE.test(t));
+const topLevel = (value: string) => value.split(/\s+(?![^()]*\))/);
+
+const splitLine = (line: string) => {
+  const [tag, role, decls, domain, edge] = line.split('|');
+  return { key: `${tag}|${role}`, tag, role, decls: decls.split(/;\s*(?![^()]*\))/).filter(Boolean), domain, edge };
+};
+
+/** The `tag|role` of the elements of a case that carried `all: unset` in the fixture. */
+export function resetElements(fixtureLines: string[]): Set<string> {
+  return new Set(
+    fixtureLines
+      .filter((l) => l !== '--portals--')
+      .map(splitLine)
+      .filter((l) => l.decls.some((d) => /^color(-scheme|-interpolation)?: unset$/.test(d)))
+      .map((l) => l.key)
+  );
+}
+
+export function normaliseLines(lines: string[], reset: Set<string>): string[] {
+  const out: string[] = [];
+  for (const line of lines) {
+    if (line === '--portals--') {
+      out.push(line);
+      continue;
+    }
+    const { key, tag, role, decls, domain, edge } = splitLine(line);
+    const map = new Map<string, string>();
+    for (const d of decls) {
+      const colon = d.indexOf(':');
+      const name = d.slice(0, colon).trim();
+      const value = readThroughVariables(d.slice(colon + 1).trim());
+      if (name === 'border-radius') {
+        const [a, b = a, c = a, e = b] = topLevel(value);
+        [a, b, c, e].forEach((v, i) => map.set(RADIUS_LONGHANDS[i], v));
+      } else map.set(name, value);
+    }
+    const kept = [...map]
+      .filter(([, value]) => value !== 'unset')
+      .filter(([name, value]) => !(name.startsWith('outline') && isReset(value)))
+      .filter(([, value]) => !(reset.has(key) && isReset(value)))
+      .map(([name, value]) => `${name}: ${value}`)
+      .sort();
+    if (kept.length === 0 && domain === 'domain=' && edge === 'edge=') continue;
+    out.push(`${tag}|${role}|${kept.join('; ')}|${domain}|${edge}`);
+  }
+  return out;
+}
+
 /** The container's own tree followed by everything portaled into `document.body` outside it. */
 function snapshotWithPortals(container: HTMLElement): string[] {
   const portals = Array.from(document.body.children).filter((c) => c !== container && !container.contains(c));

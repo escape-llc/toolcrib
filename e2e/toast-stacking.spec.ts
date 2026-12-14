@@ -111,14 +111,14 @@ test('a bottom-anchored stack stacks upward -- each earlier toast sits ABOVE the
 // reading the code or by any of this file's own before/after position
 // assertions above (which only ever check the SETTLED state, so they
 // couldn't have caught this either): the shared .ai-focus-ring class
-// (interactionStyles.ts) sets its own `transition` shorthand with
-// `!important`. `transition` doesn't merge across rules -- the cascade
-// picks ONE winning declaration for the whole property -- so without
-// ALSO marking Toast's own `transition: transform ...` rule `!important`
-// (and re-including outline-color's own transition, so winning that
-// cascade doesn't cost the focus ring its fade), .ai-focus-ring's rule
-// silently won outright and every stack-offset change applied with NO
-// transition at all: an instant snap, not motion. jsdom cannot observe
+// (interactionStyles.ts) sets its own `transition` shorthand. `transition`
+// doesn't merge across rules -- the cascade picks ONE winning declaration
+// for the whole property -- so Toast's own `transition: transform ...` rule
+// has to beat it (by specificity since #1308; by `!important` before), and
+// has to re-include outline-color's own transition, so winning that cascade
+// doesn't cost the focus ring its fade. When .ai-focus-ring's rule won
+// outright, every stack-offset change applied with NO transition at all: an
+// instant snap, not motion. jsdom cannot observe
 // this at all (confirmed directly: getComputedStyle(el).transitionProperty
 // on an injected-stylesheet attribute-selector rule comes back as the
 // bare initial value 'all', not the real cascaded result).
@@ -151,7 +151,7 @@ test('a stacked toast\'s transform transition includes BOTH outline-color and tr
   });
 
   // Both properties present in the SAME winning declaration -- if
-  // .ai-focus-ring's !important rule had won instead (the regressed
+  // .ai-focus-ring's rule had won instead (the regressed
   // state), transitionProperty would be just "outline-color", with no
   // "transform" entry at all.
   const properties = transitionProperty.split(',').map(s => s.trim());
