@@ -3,6 +3,7 @@
 import React, { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import useEmblaCarousel from 'embla-carousel-react';
 import { aiBus } from '../../eventBus/eventBus';
+import { useAIEvent } from '../../eventBus/useAIEvent';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { factorQuery } from '../../theme/factors';
 import { useStableId } from '../shared/useStableId';
@@ -122,28 +123,33 @@ export const Carousel: React.FC<CarouselProps> = ({
   // it (WCAG 2.2.2: moving content needs a way to stop), and never runs for a
   // user for whom the theme's motion is off. The theme emits `--ai-motion-on`
   // (1, or 0 in the reduced-motion zero form), so this reads the computed
-  // value instead of asking the OS itself. It is re-read whenever the
-  // pause or stop state changes, which is when the answer matters.
+  // value instead of asking the OS itself. It is re-read whenever that value
+  // can change (a theme commit, the OS setting) and whenever the pause or
+  // stop state changes.
   const [autoplayPaused, setAutoplayPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   // The rotation control (APG) is an explicit user choice that hover and focus
   // never override: once stopped, rotation stays stopped until started again.
   const [userStopped, setUserStopped] = useState(false);
-  useEffect(() => {
+  const readMotion = useCallback(() => {
     if (typeof document === 'undefined') return;
-    const update = () => {
-      const motionOn = getComputedStyle(document.documentElement).getPropertyValue('--ai-motion-on').trim();
-      setReducedMotion(motionOn === '0');
-    };
+    const motionOn = getComputedStyle(document.documentElement).getPropertyValue('--ai-motion-on').trim();
+    setReducedMotion(motionOn === '0');
+  }, []);
+  // Emitted by ThemeProvider after a theme commit, when the root sheet already
+  // holds the new value.
+  useAIEvent('theme:changed', readMotion);
+  useEffect(() => {
     // Reads an external system's current value (the computed style).
-    update();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    readMotion();
     // The OS reduced-motion setting changes the root sheet's `--ai-motion-on`
-    // without any state here changing, so re-read when it flips.
+    // without any theme commit, so re-read when it flips.
     if (typeof window.matchMedia !== 'function') return;
     const mql = window.matchMedia(factorQuery('R', 'reduce'));
-    mql.addEventListener('change', update);
-    return () => mql.removeEventListener('change', update);
-  },[autoplay, autoplayPaused, userStopped]);
+    mql.addEventListener('change', readMotion);
+    return () => mql.removeEventListener('change', readMotion);
+  }, [readMotion, autoplay, autoplayPaused, userStopped]);
   const autoplayRunning = !!autoplay && !userStopped && !autoplayPaused && !reducedMotion;
 
   useEffect(() => {
