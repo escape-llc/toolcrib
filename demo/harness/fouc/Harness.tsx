@@ -31,6 +31,7 @@ import {
   UIGroup,
   useToastActions,
   VStack,
+  setTo,
 } from '#toolcrib';
 
 export interface HarnessProps {
@@ -291,7 +292,7 @@ const Replay = () => {
           id="replay-accordion-multiple"
           type="multiple"
           defaultValue="one"
-          overrides={{ panelAnimation: 'expand' }}
+          overrides={{ panel: setTo({ animation: 'expand' }) }}
           items={[{ value: 'one', title: 'Accordion multiple', content: <p>Body</p> }]}
         />
       </Replayed>

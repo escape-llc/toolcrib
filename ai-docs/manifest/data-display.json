@@ -28,8 +28,8 @@
           "description": "Value of the initially expanded panel (for `type='single'`)."
         },
         "overrides": {
-          "type": "Partial<AccordionSliceState>",
-          "description": "Per-instance overrides for header padding, item gap, variant, and panel animation."
+          "type": "AccordionSlicePatch",
+          "description": "Per-instance overrides for header padding, item gap, frame (variant and edge), and panel animation."
         }
       },
       "constraints": "For a long list of many items, wrap each item's `content` value in `<DeferredContent estimatedHeight={...}>` to defer off-screen ones (each item is content-sized, not flex-fill, so this is safe)",
@@ -580,8 +580,8 @@
           "description": "Id of an element that names the thumbnail listbox; wins over `aria-label`."
         },
         "overrides": {
-          "type": "Partial<TabSliceState>",
-          "description": "Per-instance overrides for the active-item indicator. Reuses\n`<TabStrip>`'s own registered `ThemeSlice` (its active-indicator\ntokens — `variant`/`size` are ignored here) rather than a second,\nparallel slice, so a filmstrip's active-thumbnail ring always matches\nthe app's tab styling."
+          "type": "Omit<TabSlicePatch, 'panel'>",
+          "description": "Per-instance overrides for the active-item indicator. Reuses\n`<TabStrip>`'s own registered `ThemeSlice` (its active-indicator\ntokens; only the `active` group's colour and radius show here) rather\nthan a second, parallel slice, so a filmstrip's active-thumbnail ring\nalways matches the app's tab styling."
         }
       },
       "category": "Data Display",
@@ -1080,7 +1080,7 @@
           "description": "Called whenever the active step changes, whether controlled or uncontrolled."
         },
         "overrides": {
-          "type": "Partial<StepperSliceState>",
+          "type": "StepperSlicePatch",
           "description": "Per-instance override for indicator/label size."
         }
       },
@@ -1129,6 +1129,10 @@
             "type": "boolean",
             "default": "false",
             "description": "Fill the parent's remaining height instead of sizing to the content. Turn\nit on when the panel is the growing region of a full-height layout (e.g.\ninside `<Content.Grow>`), so a `height: 100%` child such as a virtualized\n`<DataTable>` gets a definite height to resolve against. Off by default: in\na content-sized flex column (`<VStack>`, a `<Card>` body) a filling panel\nhas no free space and collapses to 0px."
+          },
+          "overrides": {
+            "type": "Pick<TabSlicePatch, 'panel'>",
+            "description": "Per-instance override for this panel's switch animation; without it the panel reads the theme's."
           }
         }
       },
@@ -1160,8 +1164,8 @@
           "description": "Change callback for controlled usage (e.g. syncing with a router).\nCross-tree panels should not rely on this — they subscribe to\n`tab:changed` via `useAIEvent` instead, which fires regardless of\nwhether this component is controlled or self-managed."
         },
         "overrides": {
-          "type": "Partial<TabSliceState>",
-          "description": "Per-instance overrides for variant, size, active-tab colour, and panel transition."
+          "type": "Omit<TabSlicePatch, 'panel'>",
+          "description": "Per-instance overrides for size and the active tab (variant, colour, edge). The panel transition is `<TabStrip.Panel>`'s own."
         }
       },
       "constraints": "TabStrip.Panel binds to its strip by groupId, so it can be placed anywhere, not only inside the strip",

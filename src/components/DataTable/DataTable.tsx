@@ -28,8 +28,8 @@ import { Z_INDEX } from '../../theme/zIndex';
 import { useAdaptiveSize } from '../../observer/useAdaptiveSize';
 import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { useThemeSliceContext } from '../../theme/SliceContextContext';
-import { useSurfaceContainer, useSurfaceOverlay, nextLevel, levelBackground } from '../../theme/SurfaceContext';
-import type { ContrastDomainName } from '../../theme/contrastDomainName';
+import { useSurfaceContainer, useSurfaceOverlay, nextLevel } from '../../theme/SurfaceContext';
+import { type Painted, PAINTS_NOTHING, paintedAttrs, paintedBackground } from '../../theme/surfaceDomain';
 import { resolveSubtheme, type SubthemeName, type SubthemeColors } from '../../theme/subtheme';
 import { useStableId } from '../shared/useStableId';
 import { usePagination } from '../shared/usePagination';
@@ -963,9 +963,11 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
   // text contrast matches. With no level (border mode) every fill keeps its original token.
   const fillLevel = surface.level;
   const toneLevel = fillLevel === null ? null : nextLevel(fillLevel);
-  const baseFill = fillLevel === null ? 'var(--ai-color-surface, #ffffff)' : levelBackground(fillLevel);
-  const tonedFill = toneLevel === null ? 'var(--ai-color-surface-container, #f9fafb)' : levelBackground(toneLevel);
-  const tonedAttrs: { 'data-ai-domain'?: ContrastDomainName } = toneLevel === null ? {} : { 'data-ai-domain': `surface-${toneLevel}` };
+  const baseFill = surface.background ?? 'var(--ai-color-surface, #ffffff)';
+  // A toned fill keeps its cells' own lines, so it never drops an edge.
+  const toned: Painted = toneLevel === null ? PAINTS_NOTHING : { kind: 'level', level: toneLevel, edge: 'keep' };
+  const tonedFill = paintedBackground(toned) ?? 'var(--ai-color-surface-container, #f9fafb)';
+  const tonedAttrs = paintedAttrs(toned);
   // Whether stripes are on: the instance override, else the theme's table state, else the slice default. Only the
   // domain attribute needs it in JS (a stripe row carries a domain only when it paints a tone).
   const striped = effectiveTable.stripes.on;

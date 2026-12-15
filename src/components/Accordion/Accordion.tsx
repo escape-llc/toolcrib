@@ -4,9 +4,11 @@ import React, { type ReactNode, useRef } from 'react';
 import { Accordion as BaseAccordion } from '@base-ui/react/accordion';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
-import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
+import { useThemeSliceContext } from '../../theme/SliceContextContext';
+import { deepEqual } from '../../theme/patchAlgebra';
 import { useSurfaceContainer } from '../../theme/SurfaceContext';
-import { AccordionThemeSlice, type AccordionSliceState } from './AccordionSlice';
+import { accordionGrouped, type AccordionSlicePatch } from './AccordionSlice';
 import { useStableId } from '../shared/useStableId';
 import { ComponentSheet } from '../../theme/styleWriter';
 import { CONTROL_RESET, cornerRadius, paintBg, paintColor } from '../../theme/ruleReads';
@@ -72,8 +74,21 @@ export interface AccordionProps extends DataAttributes {
   type?: 'single' | 'multiple';
   /** Value of the initially expanded panel (for `type='single'`). */
   defaultValue?: string;
-  /** Per-instance overrides for header padding, item gap, variant, and panel animation. */
-  overrides?: Partial<AccordionSliceState>;
+  /** Per-instance overrides for header padding, item gap, frame (variant and edge), and panel animation. */
+  overrides?: AccordionSlicePatch;
+}
+
+/**
+ * Whether the instance chose its own item frame: a constant other than the slice's default, or a fiber patch that
+ * changes the theme's current frame. A restated default and a theme-level value do not count.
+ */
+function useExplicitFrame(overrides: AccordionSlicePatch | undefined): boolean {
+  const sliceContext = useThemeSliceContext();
+  const patch = accordionGrouped.normalizePatch(overrides).frame;
+  if (patch === undefined || patch.kind === 'id') return false;
+  if (patch.kind === 'const') return !deepEqual(patch.value, accordionGrouped.defaultState.frame);
+  const themeState = accordionGrouped.normalizeState(sliceContext?.sliceStates?.accordion);
+  return !deepEqual(accordionGrouped.apply(themeState, { frame: patch }).frame, themeState.frame);
 }
 
 /**
@@ -90,14 +105,9 @@ export const Accordion: React.FC<AccordionProps> = ({
   ...rest
 }) => {
   const id = useStableId(propId, 'accordion');
-  const { vars } = useSliceOverrides(AccordionThemeSlice, overrides);
-  // An explicit border choice (an instance override of the border width or the variant, other than the slice
-  // default) keeps its line and takes no level. A theme-level slice value never counts, nor does a restated default.
-  const defaults = AccordionThemeSlice.defaultState;
-  const explicitBorder =
-    (overrides?.borderWidth !== undefined && overrides.borderWidth !== defaults.borderWidth) ||
-    (overrides?.variant !== undefined && overrides.variant !== defaults.variant);
-  const surface = useSurfaceContainer({ explicitBorder });
+  const { vars, groups: overriddenGroups } = useInstanceScopedOverrides(accordionGrouped, overrides);
+  // An explicit border choice keeps its line and takes no level.
+  const surface = useSurfaceContainer({ explicitBorder: useExplicitFrame(overrides) });
 
   // Tracks which item values are currently open so onValueChange can emit
   // one accordion:opened/closed per item that actually changed state —
@@ -138,6 +148,7 @@ export const Accordion: React.FC<AccordionProps> = ({
         ...vars,
       }}
     >
+      <InstanceOverrideScope sliceId={accordionGrouped.id} groups={overriddenGroups}>
       {surface.wrap(items.map((item) => (
         <BaseAccordion.Item
           key={item.value}
@@ -217,6 +228,7 @@ export const Accordion: React.FC<AccordionProps> = ({
           </BaseAccordion.Panel>
         </BaseAccordion.Item>
       )))}
+      </InstanceOverrideScope>
     </BaseAccordion.Root>
     </>
   );

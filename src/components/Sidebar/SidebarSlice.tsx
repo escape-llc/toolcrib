@@ -1,40 +1,49 @@
 import { type ThemeSlice } from '../../theme/slice';
-import { fieldStep, spaceTokens, SIZE3_STEPS, type Size3, type SizeNone } from '../../theme/scale';
+import { defineGroupedSlice, type SliceState, type SlicePatch } from '../../theme/groupedSlice';
+import { type Size3, type SizeNone } from '../../theme/scale';
+import { spacingGroup } from '../../theme/groups/spacingGroup';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
     sidebar: Partial<SidebarSliceState>;
+  }
+  interface ToolcribSlicePatchMap {
+    sidebar: SidebarSlicePatch;
   }
 }
 
 /** @barrelExport */
 export type SidebarItemGap = Size3 | SizeNone;
 
-export interface SidebarSliceState {
-  itemGap: SidebarItemGap;
-}
+const itemGap = /* @__PURE__ */ spacingGroup({
+  sites: { '--ai-sidebar-item-gap': [0.75] },
+  ladder: 'size3',
+  none: true,
+  defaultStep: 'sm',
+});
 
-export interface SidebarCSSVariables extends Record<string, string> {
-  '--ai-sidebar-item-gap': string;
-}
-
-export const defaultSidebarState: SidebarSliceState = {
-  itemGap: 'sm',
-};
-
-export function getSidebarVariables(state: SidebarSliceState = defaultSidebarState): SidebarCSSVariables {
-  return {
-    '--ai-sidebar-item-gap': spaceTokens(fieldStep(state.itemGap, SIZE3_STEPS, 'sm', { none: true }), [0.75]),
-  };
-}
-
-export const SidebarThemeSlice: ThemeSlice<SidebarSliceState, SidebarCSSVariables> = {
+export const sidebarGrouped = /* @__PURE__ */ defineGroupedSlice({
   id: 'sidebar',
   name: '🧭 Sidebar Nav Item Spacing',
   category: 'Containers',
-  defaultState: defaultSidebarState,
-  getCSSVariables: getSidebarVariables,
-  fieldVars: {
-    itemGap: ['--ai-sidebar-item-gap'],
-  },
-};
+  groups: { itemGap },
+});
+
+export type SidebarSliceGroups = typeof sidebarGrouped.groups;
+/** The sidebar slice state: `{ itemGap }`. */
+export type SidebarSliceState = SliceState<SidebarSliceGroups>;
+/** A sidebar override: any subset of the groups; a group replaces the theme's whole. */
+export type SidebarSlicePatch = SlicePatch<SidebarSliceGroups>;
+
+export const defaultSidebarState: SidebarSliceState = /* @__PURE__ */ (() => sidebarGrouped.defaultState)();
+
+export function getSidebarVariables(state: SidebarSliceState = defaultSidebarState): Record<string, string> {
+  return sidebarGrouped.theme.getCSSVariables(state);
+}
+
+// An object literal (with literal id and name) because the docs generator reads slice id/name statically.
+export const SidebarThemeSlice: ThemeSlice<SidebarSliceState, Record<string, string>, SidebarSlicePatch> = /* @__PURE__ */ (() => ({
+  ...sidebarGrouped.theme,
+  id: 'sidebar',
+  name: '🧭 Sidebar Nav Item Spacing',
+}))();

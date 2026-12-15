@@ -4,12 +4,12 @@ import React, { useRef, useState, useEffect, type ReactNode } from 'react';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { cornerRadius, paintBg } from '../../theme/ruleReads';
-import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { useScrollOverflow } from '../shared/useScrollOverflow';
 import { useStableId } from '../shared/useStableId';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 import { useSurfaceContainer, frameStyle } from '../../theme/SurfaceContext';
-import { TabThemeSlice, type TabSliceState } from '../TabStrip/TabSlice';
+import { tabGrouped, type TabSlicePatch } from '../TabStrip/TabSlice';
 
 /** Data shape for each thumbnail in a `<Filmstrip>`. */
 export interface FilmstripItem {
@@ -54,11 +54,11 @@ export interface FilmstripProps extends DataAttributes {
   /**
    * Per-instance overrides for the active-item indicator. Reuses
    * `<TabStrip>`'s own registered `ThemeSlice` (its active-indicator
-   * tokens — `variant`/`size` are ignored here) rather than a second,
-   * parallel slice, so a filmstrip's active-thumbnail ring always matches
-   * the app's tab styling.
+   * tokens; only the `active` group's colour and radius show here) rather
+   * than a second, parallel slice, so a filmstrip's active-thumbnail ring
+   * always matches the app's tab styling.
    */
-  overrides?: Partial<TabSliceState>;
+  overrides?: Omit<TabSlicePatch, 'panel'>;
 }
 
 /**
@@ -82,7 +82,7 @@ export const Filmstrip: React.FC<FilmstripProps> = ({
 }) => {
   const id = useStableId(propId, 'filmstrip');
   const strings = useLocaleStrings().filmstrip;
-  const { vars } = useSliceOverrides(TabThemeSlice, overrides);
+  const { vars, groups: overriddenGroups } = useInstanceScopedOverrides(tabGrouped, overrides);
   const surface = useSurfaceContainer({ drawsBorder: false });
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const { canScrollLeft, canScrollRight, scrollBy } = useScrollOverflow(scrollContainerRef, [items]);
@@ -216,6 +216,7 @@ export const Filmstrip: React.FC<FilmstripProps> = ({
           outline: 'none',
         }}
       >
+        <InstanceOverrideScope sliceId={tabGrouped.id} groups={overriddenGroups}>
         {surface.wrap(items.map((item, index) => {
           const isActive = item.id === activeId;
           return (
@@ -265,6 +266,7 @@ export const Filmstrip: React.FC<FilmstripProps> = ({
             </button>
           );
         }))}
+        </InstanceOverrideScope>
       </div>
 
       {(canScrollRight || rightFocused) && (

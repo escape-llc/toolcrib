@@ -29,11 +29,11 @@ import { type ReactNode, useId } from 'react';
 import { FieldRow } from './ThemeEditorFieldRow';
 import { Slider } from '../Form/Slider';
 import { type AlertDialogSliceState, type AlertDialogBackdropBlur, type AlertDialogOverlayDarkness } from '../AlertDialog/AlertDialogSlice';
-import { type AppShellSliceState, type AppShellDensity } from '../AppShell/AppShellSlice';
+import { appShellGrouped, type AppShellSliceState, type AppShellSlicePatch, type AppShellDensity } from '../AppShell/AppShellSlice';
 import { type AvatarSliceState, type AvatarRadius } from '../Avatar/AvatarSlice';
-import { type CollapsibleSliceState, type CollapsiblePadding } from '../Collapsible/CollapsibleSlice';
+import { collapsibleGrouped, type CollapsibleSliceState, type CollapsibleSlicePatch, type CollapsiblePadding } from '../Collapsible/CollapsibleSlice';
 import { type DatePickerSliceState, type DatePickerCellSize } from '../DatePicker/DatePickerSlice';
-import { type AccordionSliceState, type AccordionHeaderPadding, type AccordionItemGap, type AccordionBorderWidth, type AccordionPanelAnimation } from '../Accordion/AccordionSlice';
+import { accordionGrouped, type AccordionSliceState, type AccordionSlicePatch, type AccordionHeaderPadding, type AccordionItemGap, type AccordionPanelAnimation } from '../Accordion/AccordionSlice';
 import { type ChartSliceState, type ChartGridStyle, type ChartTooltipShadow, type ChartHoverEmphasis } from '../Chart/ChartSlice';
 import { type CarouselSliceState, type CarouselArrowSize, type CarouselDotSize, type CarouselDotSubtheme } from '../Carousel/CarouselSlice';
 import { tableGrouped, type TableSliceState, type TableSlicePatch, type TableDensity } from '../DataTable/DataTableSlice';
@@ -48,17 +48,17 @@ import { type HoverCardSliceState, type HoverCardShadowDepth, type HoverCardBord
 import { type ScrollAreaSliceState, type ScrollbarWidth, type ScrollAreaEdgeFade } from '../ScrollArea/ScrollAreaSlice';
 import { type RatingSliceState, type RatingIconSize, type RatingGap } from '../Rating/RatingSlice';
 import { type ProgressSliceState, type ProgressTrackRadius } from '../Progress/ProgressSlice';
-import { type SidebarSliceState, type SidebarItemGap } from '../Sidebar/SidebarSlice';
+import { sidebarGrouped, type SidebarSliceState, type SidebarSlicePatch, type SidebarItemGap } from '../Sidebar/SidebarSlice';
 import { type SeparatorSliceState, type SeparatorThickness } from '../Separator/SeparatorSlice';
 import { type TextSliceState, type TextScale } from '../Text/TextSlice';
 import { type KbdSliceState, type KbdAppearance } from '../Kbd/KbdSlice';
 import { type VuMeterSliceState, VUMETER_THICKNESS_MIN, VUMETER_THICKNESS_MAX } from '../VuMeter/VuMeterSlice';
 import { type GallerySliceState, type GalleryThumbnailAspectRatio } from '../Gallery/GallerySlice';
 import { drawerGrouped, type DrawerSliceState, type DrawerSlicePatch, type DrawerHeaderMargin, type DrawerBackdrop } from '../Overlay/DrawerSlice';
-import { type TabSliceState, type TabVariant, type TabSize, type TabActiveBorderWidth, type TabPanelTransition } from '../TabStrip/TabSlice';
+import { tabGrouped, type TabSliceState, type TabSlicePatch, type TabVariant, type TabSize, type TabPanelTransition } from '../TabStrip/TabSlice';
 import { type PopupSliceState, type PopupShadowDepth, type PopupBorderStyle } from '../Overlay/PopupSlice';
 import { type ButtonSliceState, type ButtonFontWeight, type ButtonIconGap } from '../Form/ButtonSlice';
-import { type StepperSliceState, type StepperSize, type StepperTransition } from '../Stepper/StepperSlice';
+import { stepperGrouped, type StepperSliceState, type StepperSlicePatch, type StepperSize, type StepperTransition } from '../Stepper/StepperSlice';
 import { modalGrouped, type ModalSliceState, type ModalSlicePatch, type ModalBackdropBlur, type ModalOverlayDarkness, type ModalNestedRecede } from '../Overlay/ModalSlice';
 import { type ComboboxSliceState, type ComboboxPadding, type ComboboxItemDensity } from '../Form/ComboboxSlice';
 import { type ToastSliceState, type ToastShadowDepth, type ToastAccentStyle } from '../Toast/ToastSlice';
@@ -97,7 +97,6 @@ const SIZE5_NONE_OPTIONS = [NONE_OPTION, ...SIZE5_OPTIONS];
 const SIZE3_NONE_OPTIONS = [NONE_OPTION, ...SIZE3_OPTIONS];
 /** A border width that opted into the hairline: the implementation-defined width, not a step. */
 const HAIRLINE_OPTION = { label: 'hairline (thin)', value: 'hairline' };
-const BORDER_WIDTH_OPTIONS = [HAIRLINE_OPTION, ...SIZE5_NONE_OPTIONS];
 /** The width of a solid edge: a zero width is the `none` line, never a width. */
 const EDGE_WIDTH_OPTIONS = [HAIRLINE_OPTION, ...SIZE5_OPTIONS];
 
@@ -173,15 +172,19 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           />
         </div>
   ),
-  appshell: (state: AppShellSliceState, onChange: (next: AppShellSliceState) => void) => (
-    <FieldRow
-          label="App Shell Header & Main Density"
-          tooltip="Since AppShell is meant to render once, this mostly exists for consistency with other components"
-          value={state.density}
-          onChange={val => onChange({ ...state, density: val as AppShellDensity })}
-          options={SIZE5_NONE_OPTIONS}
-        />
-  ),
+  appshell: (state: AppShellSliceState, onChange: (patch: AppShellSlicePatch) => void) => {
+    const { moves } = appShellGrouped;
+    const change = movesInto(appShellGrouped, onChange);
+    return (
+      <FieldRow
+        label="App Shell Header & Main Density"
+        tooltip="Since AppShell is meant to render once, this mostly exists for consistency with other components"
+        value={state.density.step}
+        onChange={val => change(moves.set('density', { step: val as AppShellDensity }))}
+        options={SIZE5_NONE_OPTIONS}
+      />
+    );
+  },
   avatar: (state: AvatarSliceState, onChange: (next: AvatarSliceState) => void) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
       <Switch
@@ -197,14 +200,18 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
       />
     </div>
   ),
-  collapsible: (state: CollapsibleSliceState, onChange: (next: CollapsibleSliceState) => void) => (
-    <FieldRow
-          label="Collapsible Header & Content Padding"
-          value={state.padding}
-          onChange={val => onChange({ ...state, padding: val as CollapsiblePadding })}
-          options={SIZE5_OPTIONS}
-        />
-  ),
+  collapsible: (state: CollapsibleSliceState, onChange: (patch: CollapsibleSlicePatch) => void) => {
+    const { moves } = collapsibleGrouped;
+    const change = movesInto(collapsibleGrouped, onChange);
+    return (
+      <FieldRow
+        label="Collapsible Header & Content Padding"
+        value={state.padding.step}
+        onChange={val => change(moves.set('padding', { step: val as CollapsiblePadding }))}
+        options={SIZE5_OPTIONS}
+      />
+    );
+  },
   datepicker: (state: DatePickerSliceState, onChange: (next: DatePickerSliceState) => void) => (
     <FieldRow
           label="Date Picker Grid Cell Size"
@@ -213,39 +220,41 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           options={SIZE3_OPTIONS}
         />
   ),
-  accordion: (state: AccordionSliceState, onChange: (next: AccordionSliceState) => void) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <FieldRow
-            label="Accordion Header Padding"
-            value={state.headerPadding}
-            onChange={val => onChange({ ...state, headerPadding: val as AccordionHeaderPadding })}
-            options={SIZE5_OPTIONS}
-          />
-          <FieldRow
-            label="Inter-Header Item Gap Margin"
-            value={state.itemGap}
-            onChange={val => onChange({ ...state, itemGap: val as AccordionItemGap })}
-            options={SIZE3_NONE_OPTIONS}
-          />
-          <FieldRow
-            label="Accordion Item Border Width"
-            value={state.borderWidth}
-            onChange={val => onChange({ ...state, borderWidth: val as AccordionBorderWidth })}
-            options={BORDER_WIDTH_OPTIONS}
-          />
-          <FieldRow
-            label="Panel Transition & Animation Preset"
-            value={state.panelAnimation}
-            onChange={val => onChange({ ...state, panelAnimation: val as AccordionPanelAnimation })}
-            options={[
-              { label: 'Slide & Fade Down (Smooth 0.25s)', value: 'slide-fade' },
-              { label: 'Quick Expand (Snappy 0.2s)', value: 'expand' },
-              { label: 'Scale & Fade (Pop In)', value: 'scale-fade' },
-              { label: 'None (Instant Toggle)', value: 'none' },
-            ]}
-          />
-        </div>
-  ),
+  accordion: (state: AccordionSliceState, onChange: (patch: AccordionSlicePatch) => void) => {
+    const { moves } = accordionGrouped;
+    const change = movesInto(accordionGrouped, onChange);
+    const { frame } = state;
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <FieldRow
+          label="Accordion Header Padding"
+          value={state.headerPadding.step}
+          onChange={val => change(moves.set('headerPadding', { step: val as AccordionHeaderPadding }))}
+          options={SIZE5_OPTIONS}
+        />
+        <FieldRow
+          label="Inter-Header Item Gap Margin"
+          value={state.itemGap.step}
+          onChange={val => change(moves.set('itemGap', { step: val as AccordionItemGap }))}
+          options={SIZE3_NONE_OPTIONS}
+        />
+        {frame.variant !== 'ghost' && (
+          <EdgeControl label="Accordion Item Border" edge={frame.edge} onChange={edge => change(moves.set('frame', { ...frame, edge }))} />
+        )}
+        <FieldRow
+          label="Panel Transition & Animation Preset"
+          value={state.panel.animation}
+          onChange={val => change(moves.set('panel', { animation: val as AccordionPanelAnimation }))}
+          options={[
+            { label: 'Slide & Fade Down (Smooth 0.25s)', value: 'slide-fade' },
+            { label: 'Quick Expand (Snappy 0.2s)', value: 'expand' },
+            { label: 'Scale & Fade (Pop In)', value: 'scale-fade' },
+            { label: 'None (Instant Toggle)', value: 'none' },
+          ]}
+        />
+      </div>
+    );
+  },
   chart: (state: ChartSliceState, onChange: (next: ChartSliceState) => void) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <FieldRow
@@ -475,14 +484,18 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
       />
     </div>
   ),
-  sidebar: (state: SidebarSliceState, onChange: (next: SidebarSliceState) => void) => (
-    <FieldRow
-          label="Sidebar Nav Item Spacing"
-          value={state.itemGap}
-          onChange={val => onChange({ ...state, itemGap: val as SidebarItemGap })}
-          options={SIZE3_NONE_OPTIONS}
-        />
-  ),
+  sidebar: (state: SidebarSliceState, onChange: (patch: SidebarSlicePatch) => void) => {
+    const { moves } = sidebarGrouped;
+    const change = movesInto(sidebarGrouped, onChange);
+    return (
+      <FieldRow
+        label="Sidebar Nav Item Spacing"
+        value={state.itemGap.step}
+        onChange={val => change(moves.set('itemGap', { step: val as SidebarItemGap }))}
+        options={SIZE3_NONE_OPTIONS}
+      />
+    );
+  },
   separator: (state: SeparatorSliceState, onChange: (next: SeparatorSliceState) => void) => (
     <FieldRow
           label="Separator Thickness"
@@ -602,44 +615,51 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
             ))}
         </div>
   ),
-  tab: (state: TabSliceState, onChange: (next: TabSliceState) => void) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <FieldRow
-            label="Tab Group Variant"
-            tooltip="Configures tab trigger visual styling across all TabStrip components"
-            value={state.variant}
-            onChange={val => onChange({ ...state, variant: val as TabVariant })}
-            options={[
-              { label: 'Pills (Rounded Pill Triggers)', value: 'pills' },
-              { label: 'Underline (Bottom Active Indicator)', value: 'underline' },
-              { label: 'Cards (Folder Tab Header Style)', value: 'cards' },
-              { label: 'Segment (Segmented Control)', value: 'segment' },
-            ]}
-          />
-          <FieldRow
-            label="Tab Density & Size"
-            value={state.size}
-            onChange={val => onChange({ ...state, size: val as TabSize })}
-            options={SIZE3_OPTIONS}
-          />
-          <FieldRow
-            label="Cards Tab Active Border Width"
-            value={state.activeBorderWidth}
-            onChange={val => onChange({ ...state, activeBorderWidth: val as TabActiveBorderWidth })}
-            options={BORDER_WIDTH_OPTIONS}
-          />
-          <FieldRow
-            label="Tab Panel Switch Animation"
-            value={state.panelTransition}
-            onChange={val => onChange({ ...state, panelTransition: val as TabPanelTransition })}
-            options={[
-              { label: 'Fade In (Smooth Dissolve Transition)', value: 'fade' },
-              { label: 'Scale & Fade (Pop & Scale Transition)', value: 'scale-fade' },
-              { label: 'None (Instant Panel Switching)', value: 'none' },
-            ]}
-          />
-        </div>
-  ),
+  tab: (state: TabSliceState, onChange: (patch: TabSlicePatch) => void) => {
+    const { moves } = tabGrouped;
+    const change = movesInto(tabGrouped, onChange);
+    const { active } = state;
+    // A variant change keeps the chosen colour; `cards` alone has an edge, which starts as a solid hairline.
+    const withVariant = (variant: TabVariant): TabSliceState['active'] => {
+      if (variant !== 'cards') return { variant, subtheme: active.subtheme };
+      return { variant, subtheme: active.subtheme, edge: active.variant === 'cards' ? active.edge : { line: 'solid', width: 'hairline' } };
+    };
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <FieldRow
+          label="Tab Group Variant"
+          tooltip="Configures tab trigger visual styling across all TabStrip components"
+          value={active.variant}
+          onChange={val => change(moves.set('active', withVariant(val as TabVariant)))}
+          options={[
+            { label: 'Pills (Rounded Pill Triggers)', value: 'pills' },
+            { label: 'Underline (Bottom Active Indicator)', value: 'underline' },
+            { label: 'Cards (Folder Tab Header Style)', value: 'cards' },
+            { label: 'Segment (Segmented Control)', value: 'segment' },
+          ]}
+        />
+        <FieldRow
+          label="Tab Density & Size"
+          value={state.size.step}
+          onChange={val => change(moves.set('size', { step: val as TabSize }))}
+          options={SIZE3_OPTIONS}
+        />
+        {active.variant === 'cards' && (
+          <EdgeControl label="Cards Tab Active Border" edge={active.edge} onChange={edge => change(moves.set('active', { ...active, edge }))} />
+        )}
+        <FieldRow
+          label="Tab Panel Switch Animation"
+          value={state.panel.transition}
+          onChange={val => change(moves.set('panel', { transition: val as TabPanelTransition }))}
+          options={[
+            { label: 'Fade In (Smooth Dissolve Transition)', value: 'fade' },
+            { label: 'Scale & Fade (Pop & Scale Transition)', value: 'scale-fade' },
+            { label: 'None (Instant Panel Switching)', value: 'none' },
+          ]}
+        />
+      </div>
+    );
+  },
   popup: (state: PopupSliceState, onChange: (next: PopupSliceState) => void) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <FieldRow
@@ -676,26 +696,30 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           />
         </div>
   ),
-  stepper: (state: StepperSliceState, onChange: (next: StepperSliceState) => void) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-      <FieldRow
-            label="Stepper Indicator Size"
-            value={state.size}
-            onChange={val => onChange({ ...state, size: val as StepperSize })}
-            options={SIZE3_OPTIONS}
-          />
-      <FieldRow
-            label="Step Transition"
-            value={state.stepTransition}
-            onChange={val => onChange({ ...state, stepTransition: val as StepperTransition })}
-            options={[
-              { label: 'Slide (direction of travel)', value: 'slide' },
-              { label: 'Fade', value: 'fade' },
-              { label: 'None', value: 'none' },
-            ]}
-          />
-    </div>
-  ),
+  stepper: (state: StepperSliceState, onChange: (patch: StepperSlicePatch) => void) => {
+    const { moves } = stepperGrouped;
+    const change = movesInto(stepperGrouped, onChange);
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <FieldRow
+          label="Stepper Indicator Size"
+          value={state.size.step}
+          onChange={val => change(moves.set('size', { step: val as StepperSize }))}
+          options={SIZE3_OPTIONS}
+        />
+        <FieldRow
+          label="Step Transition"
+          value={state.transition.enter}
+          onChange={val => change(moves.set('transition', { enter: val as StepperTransition }))}
+          options={[
+            { label: 'Slide (direction of travel)', value: 'slide' },
+            { label: 'Fade', value: 'fade' },
+            { label: 'None', value: 'none' },
+          ]}
+        />
+      </div>
+    );
+  },
   modal: (state: ModalSliceState, onChange: (patch: ModalSlicePatch) => void) => {
     const { moves } = modalGrouped;
     const change = movesInto(modalGrouped, onChange);

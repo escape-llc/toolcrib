@@ -1,9 +1,10 @@
 'use client';
 
 import React, { createContext, useContext, type ReactNode } from 'react';
-import { useSurfaceContainer, nextLevel, levelBackground } from '../../theme/SurfaceContext';
+import { useSurfaceContainer, nextLevel } from '../../theme/SurfaceContext';
+import { type Painted, PAINTS_NOTHING, paintedAttrs, paintedBackground, paintedDropsEdge } from '../../theme/surfaceDomain';
 import { type PaddingMode, resolvePadding } from '../../theme/padding';
-import type { ContrastDomainName, Level } from '../../theme/contrastDomainName';
+import type { Level } from '../../theme/contrastDomainName';
 import { useCornerSquaring, useLayoutDomain } from '../Splitter/LayoutDomainContext';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
 import { ResetPositionDomains } from '../shared/ResetPositionDomains';
@@ -254,18 +255,19 @@ const CardFooter: React.FC<CardFooterProps> = ({ children, paddingMode, ...props
   // In surface mode the footer paints the level below its Card's (capped at 3). Where that tone differs from the
   // body's its rule is dropped; at the cap the tones match, so the rule stays, at hairline.
   const cardLevel = useContext(CardLevelContext);
-  const level = cardLevel === null ? null : nextLevel(cardLevel);
-  const dropRule = level !== null && cardLevel !== null && level !== cardLevel;
-  const domainAttr: { 'data-ai-domain'?: ContrastDomainName } = level !== null ? { 'data-ai-domain': `surface-${level}` } : {};
+  let painted: Painted = PAINTS_NOTHING;
+  if (cardLevel !== null) {
+    const level = nextLevel(cardLevel);
+    painted = { kind: 'level', level, edge: level === cardLevel ? 'keep' : 'drop' };
+  }
   return (
     <div
       {...props}
-      {...domainAttr}
-      {...(dropRule ? { 'data-ai-edge': 'drop' } : {})}
+      {...paintedAttrs(painted)}
       style={{
         padding: resolvePadding(paddingMode, 'md'),
-        borderTop: `${dropRule ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border, #e5e7eb)`,
-        background: level !== null ? levelBackground(level) : 'var(--ai-color-surface-container, #f9fafb)',
+        borderTop: `${paintedDropsEdge(painted) ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border, #e5e7eb)`,
+        background: paintedBackground(painted) ?? 'var(--ai-color-surface-container, #f9fafb)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',

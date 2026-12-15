@@ -3,9 +3,9 @@
 import React, { type ReactNode, createContext, useContext } from 'react';
 import { type PaddingMode, resolvePadding } from '../../theme/padding';
 import { type StyleFreeAttributes } from '../../theme/safeProps';
-import { getSparseVariables } from '../../theme/slice';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { useSurfaceContainer } from '../../theme/SurfaceContext';
-import { AppShellThemeSlice, type AppShellSliceState } from './AppShellSlice';
+import { appShellGrouped, type AppShellSlicePatch } from './AppShellSlice';
 
 // AppShell.Sidebar draws a divider border on the side facing AppShell.Main
 // -- which physical side that is depends entirely on the parent
@@ -74,7 +74,7 @@ export interface AppShellProps extends StyleFreeAttributes<HTMLDivElement> {
    */
   layout?: 'default' | 'sidebar-left' | 'sidebar-right';
   /** Per-instance override for Header/Main/Sidebar padding density. Since AppShell is meant to render once, this mostly exists for consistency with other components — the global Theme Editor control is the more typical way to change this. */
-  overrides?: Partial<AppShellSliceState>;
+  overrides?: AppShellSlicePatch;
 }
 
 /** Props for the `<AppShell.Header>` slot. Renders as a `<header>` with themed padding, background, and a bottom border. */
@@ -99,7 +99,12 @@ export interface AppShellSidebarProps extends StyleFreeAttributes<HTMLDivElement
 }
 
 const AppShellRoot: React.FC<AppShellProps> = ({ children, layout = 'default', overrides, ...props }) => {
-  const appShellVars = getSparseVariables(AppShellThemeSlice, overrides ?? {});
+  const { vars: appShellVars, groups: overriddenGroups } = useInstanceScopedOverrides(appShellGrouped, overrides);
+  const scoped = (content: ReactNode) => (
+    <InstanceOverrideScope sliceId={appShellGrouped.id} groups={overriddenGroups}>
+      {content}
+    </InstanceOverrideScope>
+  );
   const rootStyle: React.CSSProperties = {
     height: '100vh',
     width: '100vw',
@@ -114,7 +119,7 @@ const AppShellRoot: React.FC<AppShellProps> = ({ children, layout = 'default', o
   if (layout === 'default') {
     return (
       <div {...props} style={rootStyle}>
-        {children}
+        {scoped(children)}
       </div>
     );
   }
@@ -125,20 +130,22 @@ const AppShellRoot: React.FC<AppShellProps> = ({ children, layout = 'default', o
 
   return (
     <div {...props} style={rootStyle}>
-      {headerChild}
-      <SidebarPositionContext.Provider value={layout === 'sidebar-left' ? SIDEBAR_LEFT : SIDEBAR_RIGHT}>
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'row',
-            flex: '1 1 0px',
-            minHeight: 0,
-            overflow: 'hidden',
-          }}
-        >
-          {bodyChildren}
-        </div>
-      </SidebarPositionContext.Provider>
+      {scoped(<>
+        {headerChild}
+        <SidebarPositionContext.Provider value={layout === 'sidebar-left' ? SIDEBAR_LEFT : SIDEBAR_RIGHT}>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              flex: '1 1 0px',
+              minHeight: 0,
+              overflow: 'hidden',
+            }}
+          >
+            {bodyChildren}
+          </div>
+        </SidebarPositionContext.Provider>
+      </>)}
     </div>
   );
 };

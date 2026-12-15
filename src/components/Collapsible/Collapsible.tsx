@@ -7,10 +7,10 @@ import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { useAIEvent } from '../../eventBus/useAIEvent';
 import { useOwnEmit } from '../../eventBus/useOwnEmit';
 import { useStableId } from '../shared/useStableId';
-import { getSparseVariables } from '../../theme/slice';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { ComponentSheet } from '../../theme/styleWriter';
 import { CONTROL_RESET, cornerRadius, paintBg } from '../../theme/ruleReads';
-import { CollapsibleThemeSlice, type CollapsibleSliceState } from './CollapsibleSlice';
+import { collapsibleGrouped, type CollapsibleSlicePatch } from './CollapsibleSlice';
 
 const COLLAPSIBLE_STYLE_ID = 'toolcrib-collapsible-styles';
 
@@ -57,7 +57,7 @@ export interface CollapsibleProps extends DataAttributes {
   /** If true, the trigger is non-interactive and the panel can't be toggled. */
   disabled?: boolean;
   /** Per-instance override for header/content padding. */
-  overrides?: Partial<CollapsibleSliceState>;
+  overrides?: CollapsibleSlicePatch;
 }
 
 /**
@@ -76,7 +76,7 @@ export const Collapsible: React.FC<CollapsibleProps> = ({
   ...rest
 }) => {
   const id = useStableId(propId, 'collapsible');
-  const collapsibleVars = getSparseVariables(CollapsibleThemeSlice, overrides ?? {});
+  const { vars: collapsibleVars, groups: overriddenGroups } = useInstanceScopedOverrides(collapsibleGrouped, overrides);
   const [internalIsOpen, setInternalIsOpen] = useState(defaultOpen);
   const isOpen = externalIsOpen !== undefined ? externalIsOpen : internalIsOpen;
 
@@ -111,6 +111,7 @@ export const Collapsible: React.FC<CollapsibleProps> = ({
       disabled={disabled}
       style={{ width: '100%', ...collapsibleVars }}
     >
+      <InstanceOverrideScope sliceId={collapsibleGrouped.id} groups={overriddenGroups}>
       <BaseCollapsible.Trigger
         className="ai-btn"
         style={{
@@ -170,6 +171,7 @@ export const Collapsible: React.FC<CollapsibleProps> = ({
           {children}
         </div>
       </BaseCollapsible.Panel>
+      </InstanceOverrideScope>
     </BaseCollapsible.Root>
     </>
   );

@@ -89,7 +89,7 @@
           "description": "`'default'` stacks children vertically (the original behavior).\n`'sidebar-left'`/`'sidebar-right'` separate out `AppShell.Header` (if\npresent, stays full-width on top) and lay out everything else —\n`AppShell.Sidebar` and `AppShell.Main`, written in either order — as a\nrow, with the sidebar on the named side."
         },
         "overrides": {
-          "type": "Partial<AppShellSliceState>",
+          "type": "AppShellSlicePatch",
           "description": "Per-instance override for Header/Main/Sidebar padding density. Since AppShell is meant to render once, this mostly exists for consistency with other components — the global Theme Editor control is the more typical way to change this."
         }
       },
@@ -215,7 +215,7 @@
           "description": "If true, the trigger is non-interactive and the panel can't be toggled."
         },
         "overrides": {
-          "type": "Partial<CollapsibleSliceState>",
+          "type": "CollapsibleSlicePatch",
           "description": "Per-instance override for header/content padding."
         }
       },
@@ -296,7 +296,7 @@
           "description": "Called whenever collapsed state changes, whether controlled or uncontrolled."
         },
         "overrides": {
-          "type": "Partial<SidebarSliceState>",
+          "type": "SidebarSlicePatch",
           "description": "Per-instance override for nav item spacing."
         },
         "aria-label": {

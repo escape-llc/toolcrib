@@ -1,101 +1,120 @@
 import { type ThemeSlice } from '../../theme/slice';
-import { fieldStep, sizeTokens, spaceTokens, SIZE3_STEPS, SIZE5_STEPS, type Size3, type Size5, type SizeHairline, type SizeNone } from '../../theme/scale';
+import { defineGroupedSlice, type SliceState, type SlicePatch } from '../../theme/groupedSlice';
+import { css } from '../../theme/cssKinds';
+import { type Size3, type Size5, type SizeNone } from '../../theme/scale';
+import { spacingGroup } from '../../theme/groups/spacingGroup';
+import { choiceGroup } from '../../theme/groups/choiceGroup';
+import { constGroup } from '../../theme/groups/constGroup';
+import { edgeGroup, type EdgeWidth } from '../../theme/groups/edgeGroup';
+import { sumGroup } from '../../theme/groups/sumGroup';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
     accordion: Partial<AccordionSliceState>;
+  }
+  interface ToolcribSlicePatchMap {
+    accordion: AccordionSlicePatch;
   }
 }
 
 /** @barrelExport */
 export type AccordionHeaderPadding = Size5;
 export type AccordionItemGap = Size3 | SizeNone;
-export type AccordionBorderWidth = Size5 | SizeNone | SizeHairline;
+export type AccordionBorderWidth = EdgeWidth;
 export type AccordionVariant = 'bordered' | 'ghost' | 'cards';
 export type AccordionPanelAnimation = 'slide-fade' | 'expand' | 'scale-fade' | 'none';
 
-export interface AccordionSliceState {
-  headerPadding: AccordionHeaderPadding;
-  itemGap: AccordionItemGap;
-  borderWidth: AccordionBorderWidth;
-  variant: AccordionVariant;
-  panelAnimation: AccordionPanelAnimation;
-}
+const headerPadding = /* @__PURE__ */ spacingGroup({
+  sites: { '--ai-accordion-header-padding': [1.75, 2.25] },
+  none: false,
+  defaultStep: 'md',
+});
 
-export interface AccordionCSSVariables extends Record<string, string> {
-  '--ai-accordion-header-padding': string;
-  '--ai-accordion-item-gap': string;
-  '--ai-accordion-border-radius': string;
-  '--ai-accordion-border': string;
-  '--ai-accordion-animation': string;
-  '--ai-accordion-close-animation': string;
-}
+const itemGap = /* @__PURE__ */ spacingGroup({
+  sites: { '--ai-accordion-item-gap': [1.5] },
+  ladder: 'size3',
+  none: true,
+  defaultStep: 'sm',
+});
 
-export const defaultAccordionState: AccordionSliceState = {
-  headerPadding: 'md',
-  itemGap: 'sm',
-  borderWidth: 'hairline',
-  variant: 'cards',
-  panelAnimation: 'slide-fade',
+const itemEdge = /* @__PURE__ */ edgeGroup({ var: '--ai-accordion-border', defaultValue: { line: 'solid', width: 'hairline' } });
+
+/** The item's frame: the variant decides the corner, and every variant but `ghost` (no line at all) carries an edge. */
+const frame = /* @__PURE__ */ sumGroup({
+  tag: 'variant',
+  defaultTag: 'cards',
+  cases: [
+    {
+      tag: 'ghost',
+      fields: {
+        look: /* @__PURE__ */ constGroup({
+          '--ai-accordion-border-radius': /* @__PURE__ */ css.length('0'),
+          '--ai-accordion-border': /* @__PURE__ */ css.border('none'),
+        }),
+      },
+    },
+    {
+      tag: 'bordered',
+      fields: {
+        corner: /* @__PURE__ */ constGroup({ '--ai-accordion-border-radius': /* @__PURE__ */ css.length('var(--ai-radius-md)') }),
+        edge: itemEdge,
+      },
+    },
+    {
+      tag: 'cards',
+      fields: {
+        corner: /* @__PURE__ */ constGroup({ '--ai-accordion-border-radius': /* @__PURE__ */ css.length('var(--ai-radius-lg)') }),
+        edge: itemEdge,
+      },
+    },
+  ],
+});
+
+// Each preset's close side mirrors its open side (same duration and easing): a mismatch makes the shrinking and
+// growing panels drift apart during a type="single" switch, and `none` ("Instant Toggle") closes instantly too.
+const PANEL_ANIMATIONS: Record<AccordionPanelAnimation, readonly [open: string, close: string]> = {
+  'slide-fade': [
+    'ai-accordion-slide-down var(--ai-duration-normal) var(--ai-easing-emphasized)',
+    'ai-accordion-slide-up var(--ai-duration-normal) var(--ai-easing-emphasized)',
+  ],
+  expand: ['ai-accordion-slide-down var(--ai-duration-normal) var(--ai-easing)', 'ai-accordion-slide-up var(--ai-duration-normal) var(--ai-easing)'],
+  'scale-fade': ['ai-scale-in var(--ai-duration-normal) var(--ai-easing)', 'ai-scale-out var(--ai-duration-normal) var(--ai-easing)'],
+  none: ['none', 'none'],
 };
 
-const animationMap: Record<AccordionPanelAnimation, string> = {
-  'slide-fade': 'ai-accordion-slide-down var(--ai-duration-normal) var(--ai-easing-emphasized)',
-  'expand': 'ai-accordion-slide-down var(--ai-duration-normal) var(--ai-easing)',
-  'scale-fade': 'ai-scale-in var(--ai-duration-normal) var(--ai-easing)',
-  'none': 'none',
-};
+const panel = /* @__PURE__ */ choiceGroup({
+  field: 'animation',
+  vars: { '--ai-accordion-animation': 'other', '--ai-accordion-close-animation': 'other' },
+  options: ['slide-fade', 'expand', 'scale-fade', 'none'],
+  defaultOption: 'slide-fade',
+  emit: (animation) => ({
+    '--ai-accordion-animation': css.other(PANEL_ANIMATIONS[animation][0]),
+    '--ai-accordion-close-animation': css.other(PANEL_ANIMATIONS[animation][1]),
+  }),
+});
 
-// The close side of each preset — same duration/easing as the matching
-// open entry above (a real, measured discrete height-snap only disappears
-// once open/close genuinely mirror each other; a duration/easing mismatch
-// between them means the shrinking and growing panel don't track each
-// other frame-by-frame during a type="single" switch), and 'none' closes
-// instantly too, matching what its own "Instant Toggle" label promises —
-// previously every preset, including 'none', always used the same
-// hardcoded 0.2s slide-up regardless of which open preset was selected.
-const closeAnimationMap: Record<AccordionPanelAnimation, string> = {
-  'slide-fade': 'ai-accordion-slide-up var(--ai-duration-normal) var(--ai-easing-emphasized)',
-  'expand': 'ai-accordion-slide-up var(--ai-duration-normal) var(--ai-easing)',
-  'scale-fade': 'ai-scale-out var(--ai-duration-normal) var(--ai-easing)',
-  'none': 'none',
-};
-
-export function getAccordionVariables(state: AccordionSliceState = defaultAccordionState): AccordionCSSVariables {
-  const { headerPadding, itemGap, variant, borderWidth, panelAnimation = 'slide-fade' } = state;
-
-  let borderRadius = 'var(--ai-radius-md)';
-  const width = sizeTokens('thickness', fieldStep(borderWidth, SIZE5_STEPS, 'hairline', { none: true, hairline: true }), [1]);
-  let border = `${width} solid var(--ai-color-border, #e5e7eb)`;
-
-  if (variant === 'ghost') {
-    border = 'none';
-    borderRadius = '0';
-  } else if (variant === 'cards') {
-    borderRadius = 'var(--ai-radius-lg)';
-  }
-
-  return {
-    '--ai-accordion-header-padding': spaceTokens(fieldStep(headerPadding, SIZE5_STEPS, 'md'), [1.75, 2.25]),
-    '--ai-accordion-item-gap': spaceTokens(fieldStep(itemGap, SIZE3_STEPS, 'sm', { none: true }), [1.5]),
-    '--ai-accordion-border-radius': borderRadius,
-    '--ai-accordion-border': border,
-    '--ai-accordion-animation': animationMap[panelAnimation] || animationMap['slide-fade'],
-    '--ai-accordion-close-animation': closeAnimationMap[panelAnimation] || closeAnimationMap['slide-fade'],
-  };
-}
-
-export const AccordionThemeSlice: ThemeSlice<AccordionSliceState, AccordionCSSVariables> = {
+export const accordionGrouped = /* @__PURE__ */ defineGroupedSlice({
   id: 'accordion',
   name: '🪗 Accordion Header & Gap Spacing',
   category: 'Data Display',
-  defaultState: defaultAccordionState,
-  getCSSVariables: getAccordionVariables,
-  fieldVars: {
-    headerPadding: ['--ai-accordion-header-padding'],
-    itemGap: ['--ai-accordion-item-gap'],
-    borderWidth: ['--ai-accordion-border'],
-    variant: ['--ai-accordion-border-radius', '--ai-accordion-border'],
-    panelAnimation: ['--ai-accordion-animation', '--ai-accordion-close-animation'],
-  },
-};
+  groups: { headerPadding, itemGap, frame, panel },
+});
+
+export type AccordionSliceGroups = typeof accordionGrouped.groups;
+/** The accordion slice state: `{ headerPadding; itemGap; frame; panel }`. */
+export type AccordionSliceState = SliceState<AccordionSliceGroups>;
+/** An accordion override: any subset of the groups; a group replaces the theme's whole. */
+export type AccordionSlicePatch = SlicePatch<AccordionSliceGroups>;
+
+export const defaultAccordionState: AccordionSliceState = /* @__PURE__ */ (() => accordionGrouped.defaultState)();
+
+export function getAccordionVariables(state: AccordionSliceState = defaultAccordionState): Record<string, string> {
+  return accordionGrouped.theme.getCSSVariables(state);
+}
+
+// An object literal (with literal id and name) because the docs generator reads slice id/name statically.
+export const AccordionThemeSlice: ThemeSlice<AccordionSliceState, Record<string, string>, AccordionSlicePatch> = /* @__PURE__ */ (() => ({
+  ...accordionGrouped.theme,
+  id: 'accordion',
+  name: '🪗 Accordion Header & Gap Spacing',
+}))();

@@ -6,12 +6,12 @@ import { aiBus } from '../../eventBus/eventBus';
 import { useAIEvent } from '../../eventBus/useAIEvent';
 import { useStableId } from '../shared/useStableId';
 import { useLocaleStrings } from '../Locale/LocaleContext';
-import { getSparseVariables } from '../../theme/slice';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { CONTROL_RESET, cornerRadius, paintBg } from '../../theme/ruleReads';
 import { ComponentSheet } from '../../theme/styleWriter';
 import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
-import { StepperThemeSlice, type StepperSliceState } from './StepperSlice';
+import { stepperGrouped, type StepperSlicePatch } from './StepperSlice';
 
 // #740: a step's content enters from the direction of travel. Base UI's
 // Tabs panel carries data-activation-direction (right = forward through a
@@ -69,7 +69,7 @@ export interface StepperProps extends DataAttributes {
   /** Called whenever the active step changes, whether controlled or uncontrolled. */
   onActiveIndexChange?: (index: number) => void;
   /** Per-instance override for indicator/label size. */
-  overrides?: Partial<StepperSliceState>;
+  overrides?: StepperSlicePatch;
 }
 
 /**
@@ -92,7 +92,7 @@ export const Stepper: React.FC<StepperProps> = ({
   const strings = useLocaleStrings().stepper;
   const id = useStableId(propId, 'stepper');
   const separation = useSeparation();
-  const stepperVars = getSparseVariables(StepperThemeSlice, overrides ?? {});
+  const { vars: stepperVars, groups: overriddenGroups } = useInstanceScopedOverrides(stepperGrouped, overrides);
   const [internalIndex, setInternalIndex] = useState(() => clampIndex(defaultActiveIndex, steps.length));
   const isControlled = controlledIndex !== undefined;
   const activeIndex = clampIndex(isControlled ? controlledIndex : internalIndex, steps.length);
@@ -221,11 +221,13 @@ export const Stepper: React.FC<StepperProps> = ({
         })}
       </BaseTabs.List>
 
-      {steps.map(step => (
-        <BaseTabs.Panel key={step.id} value={step.id} className={PANEL_CLASS} style={{ flex: 1 }}>
-          {step.content}
-        </BaseTabs.Panel>
-      ))}
+      <InstanceOverrideScope sliceId={stepperGrouped.id} groups={overriddenGroups}>
+        {steps.map(step => (
+          <BaseTabs.Panel key={step.id} value={step.id} className={PANEL_CLASS} style={{ flex: 1 }}>
+            {step.content}
+          </BaseTabs.Panel>
+        ))}
+      </InstanceOverrideScope>
 
       <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '1.25rem' }}>
         <button

@@ -2,10 +2,10 @@
 
 import React, { type ReactNode, useState } from 'react';
 import { NavigationMenu as BaseNavigationMenu } from '@base-ui/react/navigation-menu';
-import { getSparseVariables } from '../../theme/slice';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { CONTROL_RESET, cornerRadius, paintBg } from '../../theme/ruleReads';
-import { SidebarThemeSlice, type SidebarSliceState } from './SidebarSlice';
+import { sidebarGrouped, type SidebarSlicePatch } from './SidebarSlice';
 import { useReportSidebarCollapsed } from '../AppShell/AppShell';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 import { VisuallyHidden } from '../Layout/VisuallyHidden';
@@ -39,7 +39,7 @@ export interface SidebarProps extends DataAttributes {
   /** Called whenever collapsed state changes, whether controlled or uncontrolled. */
   onCollapsedChange?: (collapsed: boolean) => void;
   /** Per-instance override for nav item spacing. */
-  overrides?: Partial<SidebarSliceState>;
+  overrides?: SidebarSlicePatch;
   /** Accessible name for the nav landmark. Required for a meaningful accessible name unless `aria-labelledby` is given instead — without either, the nav landmark has none at all. */
   'aria-label'?: string;
   /** Same as `aria-label`, but referencing an existing visible label element's id instead of a literal string. */
@@ -81,7 +81,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const [internalCollapsed, setInternalCollapsed] = useState(defaultCollapsed);
   const isCollapsedControlled = externalCollapsed !== undefined;
   const collapsed = isCollapsedControlled ? externalCollapsed : internalCollapsed;
-  const sidebarVars = getSparseVariables(SidebarThemeSlice, overrides ?? {});
+  const { vars: sidebarVars, groups: overriddenGroups } = useInstanceScopedOverrides(sidebarGrouped, overrides);
   // Resizes an ancestor <AppShell.Sidebar> alongside this rail, if one is
   // present -- see AppShell.tsx's own comment on why the aside doesn't
   // already know to do this on its own.
@@ -143,6 +143,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           ...sidebarVars,
         }}
       >
+        <InstanceOverrideScope sliceId={sidebarGrouped.id} groups={overriddenGroups}>
         {items.map(item => {
           const isActive = item.id === activeId;
           return (
@@ -196,6 +197,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </BaseNavigationMenu.Item>
           );
         })}
+        </InstanceOverrideScope>
       </BaseNavigationMenu.List>
     </BaseNavigationMenu.Root>
   );
