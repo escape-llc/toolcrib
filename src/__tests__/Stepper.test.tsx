@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { Stepper, type StepperStepData } from '../components/Stepper/Stepper';
 import { StepperThemeSlice, getStepperVariables, defaultStepperState } from '../components/Stepper/StepperSlice';
 import { getSparseVariables } from '../theme/slice';
+import { setTo } from '../theme/patchAlgebra';
 import { Form } from '../components/Form/FormContext';
 import { FormField, Input } from '../components/Form/FormComponents';
 import { aiBus } from '../eventBus/eventBus';
@@ -318,9 +319,9 @@ describe('Stepper step transition (slice)', () => {
     const slide = getStepperVariables();
     expect(slide['--ai-stepper-enter-forward']).toMatch(/^ai-stepper-slide-from-right /);
     expect(slide['--ai-stepper-enter-backward']).toMatch(/^ai-stepper-slide-from-left /);
-    const fade = getStepperVariables({ ...defaultStepperState, stepTransition: 'fade' });
+    const fade = getStepperVariables({ ...defaultStepperState, transition: { enter: 'fade' } } as never);
     expect(fade['--ai-stepper-enter-forward']).toMatch(/^ai-fade-in /);
-    expect(getSparseVariables(StepperThemeSlice, { stepTransition: 'none' })).toEqual({
+    expect(getSparseVariables(StepperThemeSlice, { transition: setTo({ enter: 'none' }) } as never)).toEqual({
       '--ai-stepper-enter-forward': 'none',
       '--ai-stepper-enter-backward': 'none',
     });

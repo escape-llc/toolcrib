@@ -123,7 +123,7 @@ describe('ThemeProvider initialSliceStates', () => {
   it('seeds multiple slices from one prop, merging each with its own defaults', () => {
     const { result } = renderHook(() => useTheme(), {
       wrapper: ({ children }) => (
-        <ThemeProvider initialSliceStates={{ drawer: { size: setTo({ fill: false, extent: 'lg' }) }, accordion: { variant: 'bordered' } }}>
+        <ThemeProvider initialSliceStates={{ drawer: { size: setTo({ fill: false, extent: 'lg' }) }, accordion: { frame: setTo({ variant: 'bordered', edge: { line: 'solid', width: 'hairline' } }) } } as never}>
           {children}
         </ThemeProvider>
       ),
@@ -132,14 +132,14 @@ describe('ThemeProvider initialSliceStates', () => {
     expect(result.current.sliceStates.drawer.size).toEqual({ fill: false, extent: 'lg' });
     // Groups not named in the override still fall back to the slice's own default.
     expect(result.current.sliceStates.drawer.placement.position).toBe('right');
-    expect(result.current.sliceStates.accordion.variant).toBe('bordered');
+    expect((result.current.sliceStates.accordion as unknown as { frame: { variant: string } }).frame.variant).toBe('bordered');
   });
 
   it('leaves every slice at its own default when initialSliceStates is omitted', () => {
     const { result } = renderHook(() => useTheme(), { wrapper: ThemeProvider });
 
     expect(result.current.sliceStates.drawer.size).toEqual({ fill: false, extent: 'md' });
-    expect(result.current.sliceStates.accordion.variant).toBe('cards');
+    expect((result.current.sliceStates.accordion as unknown as { frame: { variant: string } }).frame.variant).toBe('cards');
   });
 });
 
@@ -161,7 +161,7 @@ describe('ThemeProvider setSliceState', () => {
     // Untouched groups on the same slice survive the patch.
     expect(result.current.sliceStates.drawer.placement.position).toBe('right');
     // A different slice is completely unaffected.
-    expect(result.current.sliceStates.accordion.variant).toBe('cards');
+    expect((result.current.sliceStates.accordion as unknown as { frame: { variant: string } }).frame.variant).toBe('cards');
   });
 });
 

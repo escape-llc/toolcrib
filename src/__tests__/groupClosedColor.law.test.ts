@@ -19,6 +19,8 @@ import { SIZE5_STEPS } from '../theme/scale';
 import type { ThemeSliceContext } from '../theme/slice';
 import { cardGrouped } from '../components/Card/CardSlice';
 import { tableGrouped } from '../components/DataTable/DataTableSlice';
+import { accordionGrouped } from '../components/Accordion/AccordionSlice';
+import { tabGrouped } from '../components/TabStrip/TabSlice';
 
 const NAMED_COLORS = (
   'aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan ' +
@@ -100,6 +102,17 @@ describe('closed terms in color: edgeGroup', () => {
     const states = EDGES.map((headerEdge) => ({ ...cardGrouped.defaultState, headerEdge }));
     for (const { at, value } of emittedValues(cardGrouped, states)) expect(colorViolations(value), at).toEqual([]);
     for (const { at, value } of emittedValues(tableGrouped, [tableGrouped.defaultState])) expect(colorViolations(value), at).toEqual([]);
+  });
+
+  // #1308 step 5: the Accordion frame and the Tab active sum hold an `Edge`. Only the edge's own variable is scanned;
+  // the other colours of these groups are not edge emissions.
+  it('the Accordion item border and the Tab card border are closed too', () => {
+    for (const edge of EDGES) {
+      const accordion = accordionGrouped.emit({ ...accordionGrouped.defaultState, frame: { variant: 'cards', edge } } as never) as Record<string, string>;
+      expect(colorViolations(accordion['--ai-accordion-border']), JSON.stringify(edge)).toEqual([]);
+      const tab = tabGrouped.emit({ ...tabGrouped.defaultState, active: { variant: 'cards', subtheme: 'primary', edge } } as never) as Record<string, string>;
+      expect(colorViolations(tab['--ai-tab-active-border']), JSON.stringify(edge)).toEqual([]);
+    }
   });
 });
 

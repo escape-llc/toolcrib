@@ -87,34 +87,35 @@ function probe(id: string, defaults: Rec) {
 }
 
 const FIELDS = [
-  { slice: AccordionThemeSlice, field: 'borderWidth', none: true },
-  { slice: CardThemeSlice, field: 'headerEdge.width', none: false },
-  { slice: DataTableThemeSlice, field: 'rowLines.width', none: false },
-  { slice: TabThemeSlice, field: 'activeBorderWidth', none: true },
+  { slice: AccordionThemeSlice, field: 'frame.edge.width', base: {} },
+  { slice: CardThemeSlice, field: 'headerEdge.width', base: {} },
+  { slice: DataTableThemeSlice, field: 'rowLines.width', base: {} },
+  // The default Tab variant (pills) has no edge, so the probe starts from the cards variant.
+  { slice: TabThemeSlice, field: 'active.edge.width', base: { active: { variant: 'cards', subtheme: 'primary', edge: { line: 'solid', width: 'hairline' } } } },
 ] as const;
 
-// An `Edge` group (#1307) writes a zero width as the no-line variant, so its width control offers the hairline and
-// the five steps only; the other fields still offer `none` as a width.
-describe.each(FIELDS)('Theme Editor, $slice.id: the $field control', ({ slice, field, none }) => {
-  const defaults = slice.defaultState as unknown as Rec;
+// An `Edge` group (#1307, and #1308 step 5) writes a zero width as the no-line variant, so its width control offers
+// the hairline and the five steps only.
+describe.each(FIELDS)('Theme Editor, $slice.id: the $field control', ({ slice, field, base }) => {
+  const defaults = { ...(slice.defaultState as unknown as Rec), ...base } as Rec;
   const hits = () => probe(slice.id, defaults).result.filter((r) => r.key === field);
 
   it('is one Select for the field', () => {
     expect(hits()).toHaveLength(1);
   });
 
-  it("can select the sentinel: it offers 'hairline', 'none' and all five steps, and each writes exactly that state value", () => {
+  it("can select the sentinel: it offers 'hairline' and all five steps, and each writes exactly that state value", () => {
     const [h] = hits();
-    expect([...h.values].sort()).toEqual(none ? ['hairline', 'lg', 'md', 'none', 'sm', 'xl', 'xs'] : ['hairline', 'lg', 'md', 'sm', 'xl', 'xs']);
+    expect([...h.values].sort()).toEqual(['hairline', 'lg', 'md', 'sm', 'xl', 'xs']);
   });
 
   it('labels every step by its name and the sentinel as a hairline, never as a step', () => {
     const [h] = hits();
-    expect(h.labels).toHaveLength(none ? 7 : 6);
+    expect(h.labels).toHaveLength(6);
     const hairlineLabels = h.labels.filter((l) => /hairline|thin/i.test(l));
     expect(hairlineLabels).toHaveLength(1);
     expect(hairlineLabels[0]).not.toMatch(/step|smallest|\bxs\b|scale/i);
-    for (const step of ['xs', 'sm', 'md', 'lg', 'xl', ...(none ? ['none'] : [])]) expect(h.labels.map((l) => l.toLowerCase())).toContain(step);
+    for (const step of ['xs', 'sm', 'md', 'lg', 'xl']) expect(h.labels.map((l) => l.toLowerCase())).toContain(step);
   });
 
   it('the hairline option is the one written as the string `hairline`, so the default state is shown selected', () => {

@@ -74,8 +74,8 @@ export const FIELDS: ControlField[] = [
     '--ai-togglecontrol-switch-thumb-travel': [1.125],
   }, { derived: ['--ai-togglecontrol-switch-thumb-travel'] }),
   row('RatingIconSize', 'RatingIconSize', 'rating', 'iconSize', 'S3', false, 'md', 'control', { '--ai-rating-icon-size': [1.375] }),
-  row('StepperSize', 'StepperSize', 'stepper', 'size', 'S3', false, 'md', 'control', { '--ai-stepper-indicator-size': [1.875] }),
-  row('TabSize', 'TabSize', 'tab', 'size', 'S3', false, 'md', 'control', { '--ai-tab-padding': [0.5, 0.875] }),
+  row('StepperSize', 'StepperSize', 'stepper', 'step', 'S3', false, 'md', 'control', { '--ai-stepper-indicator-size': [1.875] }, { group: 'size' }),
+  row('TabSize', 'TabSize', 'tab', 'step', 'S3', false, 'md', 'control', { '--ai-tab-padding': [0.5, 0.875] }, { group: 'size' }),
   row('ViewerNavButtonSize', 'ViewerNavButtonSize', 'viewer', 'navButtonSize', 'S3', false, 'md', 'control', { '--ai-viewer-nav-button-size': [2.75] }),
   row('TooltipSize', 'TooltipSize', 'tooltip', 'size', 'S3', false, 'md', 'control', { '--ai-tooltip-padding': [0.375, 0.625] }),
   // TextScale: the font-size ramp, in px (#1238): default master 16 x ratio (0.75, 0.8125, 0.875, 1, 1.125) at scale md (factor 1)
@@ -125,7 +125,10 @@ export function unknownValues(f: ControlField): unknown[] {
 /** The slice's CSS variables with exactly one field replaced (under the row's state patch). */
 export function varsFor(f: ControlField, value: unknown): Record<string, string> {
   const s = sliceOf(f.slice);
-  return s.getCSSVariables({ ...s.defaultState, ...f.base, [f.key]: value }) as Record<string, string>;
+  // a grouped slice nests the field in its group
+  const d = s.defaultState as Record<string, unknown>;
+  const field = f.group ? { [f.group]: { ...(d[f.group] as object), [f.key]: value } } : { [f.key]: value };
+  return s.getCSSVariables({ ...d, ...f.base, ...field }) as Record<string, string>;
 }
 
 /**

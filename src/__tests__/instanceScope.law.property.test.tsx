@@ -18,6 +18,12 @@ import { cardGrouped } from '../components/Card/CardSlice';
 import { tableGrouped } from '../components/DataTable/DataTableSlice';
 import { modalGrouped } from '../components/Overlay/ModalSlice';
 import { drawerGrouped } from '../components/Overlay/DrawerSlice';
+import { accordionGrouped } from '../components/Accordion/AccordionSlice';
+import { collapsibleGrouped } from '../components/Collapsible/CollapsibleSlice';
+import { tabGrouped } from '../components/TabStrip/TabSlice';
+import { stepperGrouped } from '../components/Stepper/StepperSlice';
+import { appShellGrouped } from '../components/AppShell/AppShellSlice';
+import { sidebarGrouped } from '../components/Sidebar/SidebarSlice';
 import { Card } from '../components/Card/Card';
 import { Modal } from '../components/Overlay/Modal';
 import { Drawer } from '../components/Overlay/Drawer';
@@ -35,13 +41,19 @@ const themed = (ui: ReactNode, initialSliceStates?: object) => (
 );
 
 type AnySlice = GroupedSlice<GroupDefs>;
-const SLICES = [cardGrouped, tableGrouped, modalGrouped, drawerGrouped] as unknown as AnySlice[];
+const SLICES = [cardGrouped, tableGrouped, modalGrouped, drawerGrouped, accordionGrouped, collapsibleGrouped, tabGrouped, stepperGrouped, appShellGrouped, sidebarGrouped] as unknown as AnySlice[];
 // A theme state that differs from the default in every slice, so a reset is not the default by accident.
 const THEME: Record<string, object> = {
   card: { spacing: { step: 'sm' }, headerEdge: { line: 'none' } },
   table: { density: { step: 'lg' }, columnLines: { line: 'solid', width: 'md' } },
   modal: { backdrop: { step: 'sm' }, overlay: { step: 'lg' } },
   drawer: { backdrop: { step: 'lg' }, header: { detached: true, margin: 'lg' } },
+  accordion: { headerPadding: { step: 'sm' }, itemGap: { step: 'lg' }, frame: { variant: 'bordered', edge: { line: 'solid', width: 'md' } }, panel: { animation: 'expand' } },
+  collapsible: { padding: { step: 'lg' } },
+  tab: { size: { step: 'sm' }, active: { variant: 'underline', subtheme: 'success' }, panel: { transition: 'none' } },
+  stepper: { size: { step: 'lg' }, transition: { enter: 'fade' } },
+  appshell: { density: { step: 'sm' } },
+  sidebar: { itemGap: { step: 'lg' } },
 };
 
 /** One instance of a slice, in the way every migrated component uses the hook. */

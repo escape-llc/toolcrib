@@ -30,14 +30,14 @@ afterEach(() => {
 
 describe('slices that held font-size literals now reference the ladder (ruling 3)', () => {
   it('Stepper: sm -> xs, md -> md, lg -> lg', () => {
-    const f = (size: 'sm' | 'md' | 'lg') => getStepperVariables({ ...defaultStepperState, size })['--ai-stepper-font-size'];
+    const f = (size: 'sm' | 'md' | 'lg') => getStepperVariables({ ...defaultStepperState, size: { step: size } } as never)['--ai-stepper-font-size'];
     expect(f('sm')).toBe('var(--ai-font-size-xs)');
     expect(f('md')).toBe('var(--ai-font-size-md)');
     expect(f('lg')).toBe('var(--ai-font-size-lg)');
   });
 
   it('Tab: sm -> xs, md -> md, lg -> lg', () => {
-    const f = (size: 'sm' | 'md' | 'lg') => getTabVariables({ ...defaultTabState, size })['--ai-tab-font-size'];
+    const f = (size: 'sm' | 'md' | 'lg') => getTabVariables({ ...defaultTabState, size: { step: size } } as never)['--ai-tab-font-size'];
     expect(f('sm')).toBe('var(--ai-font-size-xs)');
     expect(f('md')).toBe('var(--ai-font-size-md)');
     expect(f('lg')).toBe('var(--ai-font-size-lg)');

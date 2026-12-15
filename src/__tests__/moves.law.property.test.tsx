@@ -16,6 +16,12 @@ import { cardGrouped, getCardVariables, defaultCardState } from '../components/C
 import { tableGrouped } from '../components/DataTable/DataTableSlice';
 import { modalGrouped } from '../components/Overlay/ModalSlice';
 import { drawerGrouped, getDrawerVariables } from '../components/Overlay/DrawerSlice';
+import { accordionGrouped } from '../components/Accordion/AccordionSlice';
+import { collapsibleGrouped } from '../components/Collapsible/CollapsibleSlice';
+import { tabGrouped } from '../components/TabStrip/TabSlice';
+import { stepperGrouped } from '../components/Stepper/StepperSlice';
+import { appShellGrouped } from '../components/AppShell/AppShellSlice';
+import { sidebarGrouped } from '../components/Sidebar/SidebarSlice';
 import type { GroupDefs, GroupedSlice, Move } from '../theme/groupedSlice';
 import { shift, setTo } from '../theme/patchAlgebra';
 import { densityShift, applyDensityShift } from '../theme/densityShift';
@@ -30,6 +36,12 @@ const SLICES = [
   { name: 'table', slice: tableGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.table },
   { name: 'modal', slice: modalGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.modal },
   { name: 'drawer', slice: drawerGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.drawer },
+  { name: 'accordion', slice: accordionGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.accordion },
+  { name: 'collapsible', slice: collapsibleGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.collapsible },
+  { name: 'tab', slice: tabGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.tab },
+  { name: 'stepper', slice: stepperGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.stepper },
+  { name: 'appshell', slice: appShellGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.appshell },
+  { name: 'sidebar', slice: sidebarGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.sidebar },
 ];
 
 function moveArb(slice: GroupedSlice<GroupDefs>, arb: Record<string, fc.Arbitrary<unknown>>): fc.Arbitrary<Move<GroupDefs>> {
@@ -138,9 +150,15 @@ describe('the typed move builders', () => {
 describe('densityShift(by): a shift on every spacing-chain group of every grouped slice', () => {
   const bySlice = (d: Record<string, unknown>) => Object.keys(d).sort();
 
-  it('names exactly the slices that have a spacing group (card, table) or a spacing field in a sum (drawer), each by those only', () => {
+  it('names exactly the slices that have a spacing group or a spacing field in a sum (drawer), each by those only', () => {
     const d = densityShift(1) as Record<string, Record<string, { kind: string }>>;
-    expect(bySlice(d)).toEqual(['card', 'drawer', 'table']);
+    expect(bySlice(d)).toEqual(['accordion', 'appshell', 'card', 'collapsible', 'drawer', 'sidebar', 'stepper', 'tab', 'table']);
+    expect(Object.keys(d.accordion).sort()).toEqual(['headerPadding', 'itemGap']);
+    expect(Object.keys(d.appshell)).toEqual(['density']);
+    expect(Object.keys(d.collapsible)).toEqual(['padding']);
+    expect(Object.keys(d.sidebar)).toEqual(['itemGap']);
+    expect(Object.keys(d.stepper)).toEqual(['size']);
+    expect(Object.keys(d.tab)).toEqual(['size']);
     expect(Object.keys(d.card)).toEqual(['spacing']);
     expect(Object.keys(d.table)).toEqual(['density']);
     expect(Object.keys(d.drawer)).toEqual(['header']);

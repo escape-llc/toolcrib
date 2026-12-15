@@ -50,18 +50,18 @@ const S = (typeName: string, slice: string, key: string, ladder: 'S5' | 'S3', no
 export const FIELDS: SpacingField[] = [
   // Size5 + none
   S('CardPadding', 'card', 'step', 'S5', true, 'md', { '--ai-card-padding': [1.25, 1.5], '--ai-card-header-padding': [1.25, 1.5] }, { group: 'spacing' }),
-  S('AppShellDensity', 'appshell', 'density', 'S5', true, 'md', {
+  S('AppShellDensity', 'appshell', 'step', 'S5', true, 'md', {
     '--ai-appshell-header-padding': [0.75, 1.5], '--ai-appshell-main-padding': [1],
     '--ai-appshell-sidebar-padding': [1, 0.75], '--ai-appshell-sidebar-width': [16],
-  }, { noneNonZero: ['--ai-appshell-sidebar-width'] }),
+  }, { group: 'density', noneNonZero: ['--ai-appshell-sidebar-width'] }),
   S('ToolbarSlotGap', 'toolbar', 'slotGap', 'S5', true, 'md', { '--ai-toolbar-slot-gap': [0.5] }),
   S('ButtonIconGap', 'button', 'iconGap', 'S5', true, 'md', { '--ai-button-icon-gap': [0.5] }),
   S('TreeIndent', 'tree', 'indent', 'S5', true, 'md', { '--ai-tree-indent': [1.25] }),
   // The margin leaf of the header sum (#1307), at its non-detached arm (the arm whose margin offers `none`).
   S('DrawerHeaderMargin', 'drawer', 'margin', 'S5', true, 'none', { '--ai-drawer-header-margin': [0, 0, 1, 0] }, { group: 'header', groupVars: ['--ai-drawer-header-border-radius'] }),
   // Size5
-  S('CollapsiblePadding', 'collapsible', 'padding', 'S5', false, 'md', { '--ai-collapsible-header-padding': [0.875, 1.125], '--ai-collapsible-content-padding': [1, 1.125] }),
-  S('AccordionHeaderPadding', 'accordion', 'headerPadding', 'S5', false, 'md', { '--ai-accordion-header-padding': [0.875, 1.125] }),
+  S('CollapsiblePadding', 'collapsible', 'step', 'S5', false, 'md', { '--ai-collapsible-header-padding': [0.875, 1.125], '--ai-collapsible-content-padding': [1, 1.125] }, { group: 'padding' }),
+  S('AccordionHeaderPadding', 'accordion', 'step', 'S5', false, 'md', { '--ai-accordion-header-padding': [0.875, 1.125] }, { group: 'headerPadding' }),
   S('TogglePadding', 'toggle', 'padding', 'S5', false, 'md', { '--ai-toggle-padding': [0.4375, 0.75], '--ai-toggle-gap': [0.375] }),
   S('InputPadding', 'input', 'padding', 'S5', false, 'md', { '--ai-input-padding': [0.5, 0.75] }),
   S('SelectPadding', 'select', 'padding', 'S5', false, 'md', { '--ai-select-trigger-padding': [0.5, 0.75] }),
@@ -82,8 +82,8 @@ export const FIELDS: SpacingField[] = [
   S('ComboboxItemDensity', 'combobox', 'itemDensity', 'S3', false, 'md', { '--ai-combobox-item-padding': [0.4375, 0.75] }),
   S('SelectItemDensity', 'select', 'itemDensity', 'S3', false, 'md', { '--ai-select-item-padding': [0.4375, 0.75] }),
   // Size3 + none
-  S('SidebarItemGap', 'sidebar', 'itemGap', 'S3', true, 'sm', { '--ai-sidebar-item-gap': [0.375] }),
-  S('AccordionItemGap', 'accordion', 'itemGap', 'S3', true, 'sm', { '--ai-accordion-item-gap': [0.75] }),
+  S('SidebarItemGap', 'sidebar', 'step', 'S3', true, 'sm', { '--ai-sidebar-item-gap': [0.375] }, { group: 'itemGap' }),
+  S('AccordionItemGap', 'accordion', 'step', 'S3', true, 'sm', { '--ai-accordion-item-gap': [0.75] }, { group: 'itemGap' }),
   S('TreeItemGap', 'tree', 'itemGap', 'S3', true, 'none', { '--ai-tree-item-gap': [0.25] }),
 ];
 

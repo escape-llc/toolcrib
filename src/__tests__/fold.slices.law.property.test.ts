@@ -14,6 +14,12 @@ import { cardGrouped, type CardSliceState,type CardSlicePatch } from '../compone
 import { tableGrouped, type TableSliceGroups } from '../components/DataTable/DataTableSlice';
 import { modalGrouped, type ModalSliceGroups } from '../components/Overlay/ModalSlice';
 import { drawerGrouped, type DrawerSliceGroups } from '../components/Overlay/DrawerSlice';
+import { accordionGrouped, type AccordionSliceGroups } from '../components/Accordion/AccordionSlice';
+import { collapsibleGrouped, type CollapsibleSliceGroups } from '../components/Collapsible/CollapsibleSlice';
+import { tabGrouped, type TabSliceGroups } from '../components/TabStrip/TabSlice';
+import { stepperGrouped, type StepperSliceGroups } from '../components/Stepper/StepperSlice';
+import { appShellGrouped, type AppShellSliceGroups } from '../components/AppShell/AppShellSlice';
+import { sidebarGrouped, type SidebarSliceGroups } from '../components/Sidebar/SidebarSlice';
 import { globalThemeSliceRegistry } from '../theme/slice';
 import { ensureThemeSlicesRegistered } from '../theme/registerThemeSlices';
 import { GROUP_ARBS } from './testUtils/groupedSliceArbs';
@@ -105,6 +111,12 @@ checkSlice<typeof cardGrouped.groups>({ name: 'card', slice: cardGrouped, arb: G
 checkSlice<TableSliceGroups>({ name: 'datatable', slice: tableGrouped, arb: GROUP_ARBS.table as never });
 checkSlice<ModalSliceGroups>({ name: 'modal', slice: modalGrouped, arb: GROUP_ARBS.modal as never });
 checkSlice<DrawerSliceGroups>({ name: 'drawer', slice: drawerGrouped, arb: GROUP_ARBS.drawer as never });
+checkSlice<AccordionSliceGroups>({ name: 'accordion', slice: accordionGrouped, arb: GROUP_ARBS.accordion as never });
+checkSlice<CollapsibleSliceGroups>({ name: 'collapsible', slice: collapsibleGrouped, arb: GROUP_ARBS.collapsible as never });
+checkSlice<TabSliceGroups>({ name: 'tab', slice: tabGrouped, arb: GROUP_ARBS.tab as never });
+checkSlice<StepperSliceGroups>({ name: 'stepper', slice: stepperGrouped, arb: GROUP_ARBS.stepper as never });
+checkSlice<AppShellSliceGroups>({ name: 'appshell', slice: appShellGrouped, arb: GROUP_ARBS.appshell as never });
+checkSlice<SidebarSliceGroups>({ name: 'sidebar', slice: sidebarGrouped, arb: GROUP_ARBS.sidebar as never });
 
 describe('fold.slices: type level', () => {
   it('a patch is a product of group patches, and a state is a full product', () => {

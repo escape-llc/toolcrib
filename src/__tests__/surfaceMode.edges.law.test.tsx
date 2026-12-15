@@ -88,7 +88,7 @@ describe('A5/Q4: explicit choices beat surface mode, a default restated is not a
     const witness = render(region(<Accordion items={items} defaultValue="a" />));
     expect(levelCarriers(witness.container), 'witness: without the override surface mode gives the Accordion a level').toHaveLength(1);
     witness.unmount();
-    const { container } = render(region(<Accordion items={items} defaultValue="a" overrides={{ borderWidth: 'md' }} />));
+    const { container } = render(region(<Accordion items={items} defaultValue="a" overrides={{ frame: setTo({ variant: 'cards', edge: { line: 'solid', width: 'md' } }) }} />));
     const root = container.firstElementChild as HTMLElement;
     expect(levelCarriers(root)).toEqual([]);
     expect(root.querySelectorAll(`[${EDGE_ATTR}]`)).toHaveLength(0);
@@ -97,7 +97,7 @@ describe('A5/Q4: explicit choices beat surface mode, a default restated is not a
 
   it('Q4 negative on Accordion: overrides that restate the slice default (borderWidth hairline) are not a request', () => {
     const items = [{ value: 'a', title: 'Title A', content: 'body' }];
-    const { container } = render(region(<Accordion items={items} defaultValue="a" overrides={{ borderWidth: 'hairline' }} />));
+    const { container } = render(region(<Accordion items={items} defaultValue="a" overrides={{ frame: setTo({ variant: 'cards', edge: { line: 'solid', width: 'hairline' } }) }} />));
     const [acc] = expectCarriers(container, 1);
     expect(hasLevel(acc, 1)).toBe(true);
     expect(dropsEdge(acc)).toBe(true);

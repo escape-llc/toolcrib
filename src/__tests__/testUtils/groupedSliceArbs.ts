@@ -26,11 +26,49 @@ export const spacingArb = (none: boolean): fc.Arbitrary<unknown> => fc.record({ 
 export const step3Arb = (none: boolean): fc.Arbitrary<unknown> => fc.record({ step: fc.constantFrom(...(none ? [...SIZE3, 'none'] : SIZE3)) });
 
 /** The unit groups (`constGroup`) of each grouped slice: they have one value, so no patch of them exists (an absent key). */
-export const UNIT_GROUPS: Record<string, readonly string[]> = { drawer: ['motion'], animation: ['loop', 'transitionProperties'] };
+export const UNIT_GROUPS: Record<string, readonly string[]> = { drawer: ['motion'], animation: ['loop', 'transitionProperties'], tab: ['inactive'] };
 /** `keys` without the slice's unit groups: what a snapshot or a patch can name. */
 export const withoutUnits = (id: string, keys: string[]): string[] => keys.filter((k) => !(UNIT_GROUPS[id] ?? []).includes(k));
 
+const EDGES: readonly unknown[] = [{ line: 'none' }, ...[...SIZE5, 'hairline'].map((width) => ({ line: 'solid', width }))];
+const steps = (ladder: readonly string[]): unknown[] => ladder.map((step) => ({ step }));
+const SUBTHEMES = ['primary', 'secondary', 'success', 'info'] as const;
+
+/**
+ * Every valid value of every group of the six container slices (#1308 step 5, contract B1 table): finite, so the law
+ * tests enumerate them and the arbitraries below draw from them.
+ */
+export const CONTAINER_DOMAINS: Record<string, Record<string, readonly unknown[]>> = {
+  accordion: {
+    headerPadding: steps(SIZE5),
+    itemGap: steps([...SIZE3, 'none']),
+    frame: [{ variant: 'ghost' }, ...['bordered', 'cards'].flatMap((variant) => EDGES.map((edge) => ({ variant, edge })))],
+    panel: ['slide-fade', 'expand', 'scale-fade', 'none'].map((animation) => ({ animation })),
+  },
+  collapsible: { padding: steps(SIZE5) },
+  tab: {
+    size: steps(SIZE3),
+    active: [
+      ...['pills', 'underline', 'segment'].flatMap((variant) => SUBTHEMES.map((subtheme) => ({ variant, subtheme }))),
+      ...SUBTHEMES.flatMap((subtheme) => EDGES.map((edge) => ({ variant: 'cards', subtheme, edge }))),
+    ],
+    inactive: [{}],
+    panel: ['fade', 'scale-fade', 'none'].map((transition) => ({ transition })),
+  },
+  stepper: {
+    size: steps(SIZE3),
+    transition: ['slide', 'fade', 'none'].map((enter) => ({ enter })),
+  },
+  appshell: { density: steps([...SIZE5, 'none']) },
+  sidebar: { itemGap: steps([...SIZE3, 'none']) },
+};
+
+const CONTAINER_ARBS = Object.fromEntries(
+  Object.entries(CONTAINER_DOMAINS).map(([id, groups]) => [id, Object.fromEntries(Object.entries(groups).map(([g, values]) => [g, fc.constantFrom(...values)]))]),
+) as Record<string, Record<string, fc.Arbitrary<unknown>>>;
+
 export const GROUP_ARBS: Record<string, Record<string, fc.Arbitrary<unknown>>> = {
+  ...CONTAINER_ARBS,
   // #1308 step 2, contract A1: `motion` is one record (speed inside the documented [0.5, 2]); `loop` and
   // `transitionProperties` are unit groups.
   animation: {

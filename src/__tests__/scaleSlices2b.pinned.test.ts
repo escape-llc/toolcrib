@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { scaleInitialValuesCSS } from '../theme/scale';
 import { getCarouselVariables, defaultCarouselState } from '../components/Carousel/CarouselSlice';
 import { getSliderVariables, defaultSliderState } from '../components/Form/SliderSlice';
-import { getTabVariables, defaultTabState, type TabSliceState } from '../components/TabStrip/TabSlice';
+import { getTabVariables, defaultTabState } from '../components/TabStrip/TabSlice';
 import { getTooltipVariables, defaultTooltipState, type TooltipSliceState } from '../components/Tooltip/TooltipSlice';
 import { getScrollAreaVariables, defaultScrollAreaState } from '../components/ScrollArea/ScrollAreaSlice';
 import { getStepperVariables, defaultStepperState } from '../components/Stepper/StepperSlice';
@@ -37,11 +37,11 @@ describe('scale fallback: an unknown stored value resolves like the field defaul
       getSliderVariables({ ...defaultSliderState, thumbSize: bad('huge'), trackHeight: bad({}) }),
       `${P} - slider fallback`,
     ).toEqual(getSliderVariables(defaultSliderState));
-    expect(getTabVariables({ ...defaultTabState, size: bad('huge') }), `${P} - tab fallback`).toEqual(getTabVariables(defaultTabState));
+    expect(getTabVariables({ ...defaultTabState, size: bad({ step: 'huge' }) }), `${P} - tab fallback`).toEqual(getTabVariables(defaultTabState));
     expect(getTooltipVariables({ ...defaultTooltipState, size: bad('huge') }), `${P} - tooltip fallback`).toEqual(
       getTooltipVariables(defaultTooltipState),
     );
-    expect(getStepperVariables({ ...defaultStepperState, size: bad('huge') }), `${P} - stepper fallback`).toEqual(
+    expect(getStepperVariables({ ...defaultStepperState, size: bad({ step: 'huge' }) }), `${P} - stepper fallback`).toEqual(
       getStepperVariables(defaultStepperState),
     );
   });
@@ -91,42 +91,47 @@ describe('Slider thumb shape / detents', () => {
 });
 
 describe('Tab variants, subtheme, transition (out of the sizing-scale contract)', () => {
-  const v = (o: Partial<TabSliceState>) => getTabVariables({ ...defaultTabState, ...o });
+  // Grouped state (#1308 step 5); var() fallbacks are not part of the contract, so they are dropped.
+  const v = ({ variant = 'pills', activeSubtheme = 'primary', panelTransition = 'fade' }: { variant?: string; activeSubtheme?: string; panelTransition?: string }) => {
+    const active = { variant, subtheme: activeSubtheme, ...(variant === 'cards' ? { edge: { line: 'solid', width: 'hairline' } } : {}) };
+    const vars = getTabVariables({ ...defaultTabState, active, panel: { transition: panelTransition } } as never);
+    return Object.fromEntries(Object.entries(vars).map(([k, x]) => [k, String(x).replace(/var\((--[\w-]+),[^()]*\)/g, 'var($1)')]));
+  };
   it('default (pills, primary, fade)', () => {
     const t = v({});
     expect(t['--ai-tab-border-radius'], `${P} - pills radius`).toBe('var(--ai-radius-md)');
-    expect(t['--ai-tab-active-bg'], `${P} - pills active bg`).toBe('var(--ai-color-surface, #ffffff)');
+    expect(t['--ai-tab-active-bg'], `${P} - pills active bg`).toBe('var(--ai-color-surface)');
     expect(t['--ai-tab-active-border'], `${P} - pills active border`).toBe('none');
-    expect(t['--ai-tab-active-color'], `${P} - pills active colour`).toBe('var(--ai-color-primary-readable, #1e3a8a)');
-    expect(t['--ai-tab-inactive-color'], `${P} - inactive colour`).toBe('var(--ai-color-text-muted, #6b7280)');
+    expect(t['--ai-tab-active-color'], `${P} - pills active colour`).toBe('var(--ai-color-primary-readable)');
+    expect(t['--ai-tab-inactive-color'], `${P} - inactive colour`).toBe('var(--ai-color-text-muted)');
     expect(t['--ai-tab-panel-animation'], `${P} - default panel animation`).toBe('ai-fade-in var(--ai-duration-normal) var(--ai-easing)');
   });
   it('underline: square, transparent, border in the active hue', () => {
     const rule = 'calc(var(--ai-unit-thickness) * var(--ai-scale) * var(--ai-scale-md) * 1)';
     expect(v({ variant: 'underline' })['--ai-tab-border-radius'], `${P} - underline radius`).toBe('0');
     expect(v({ variant: 'underline' })['--ai-tab-active-bg'], `${P} - underline bg`).toBe('transparent');
-    expect(v({ variant: 'underline' })['--ai-tab-active-border'], `${P} - underline primary border`).toBe(`${rule} solid var(--ai-color-primary, #3b82f6)`);
-    expect(v({ variant: 'underline', activeSubtheme: 'secondary' })['--ai-tab-active-border'], `${P} - underline secondary border`).toBe(`${rule} solid var(--ai-color-secondary, #64748b)`);
-    expect(v({ variant: 'underline', activeSubtheme: 'success' })['--ai-tab-active-border'], `${P} - underline success border`).toBe(`${rule} solid var(--ai-color-success, #10b981)`);
-    expect(v({ variant: 'underline', activeSubtheme: 'info' })['--ai-tab-active-border'], `${P} - underline info border`).toBe(`${rule} solid var(--ai-color-info, #0284c7)`);
+    expect(v({ variant: 'underline' })['--ai-tab-active-border'], `${P} - underline primary border`).toBe(`${rule} solid var(--ai-color-primary)`);
+    expect(v({ variant: 'underline', activeSubtheme: 'secondary' })['--ai-tab-active-border'], `${P} - underline secondary border`).toBe(`${rule} solid var(--ai-color-secondary)`);
+    expect(v({ variant: 'underline', activeSubtheme: 'success' })['--ai-tab-active-border'], `${P} - underline success border`).toBe(`${rule} solid var(--ai-color-success)`);
+    expect(v({ variant: 'underline', activeSubtheme: 'info' })['--ai-tab-active-border'], `${P} - underline info border`).toBe(`${rule} solid var(--ai-color-info)`);
   });
   it('cards: top-rounded, bordered surface', () => {
     const t = v({ variant: 'cards' });
     expect(t['--ai-tab-border-radius'], `${P} - cards radius`).toBe('var(--ai-radius-md) var(--ai-radius-md) 0 0');
-    expect(t['--ai-tab-active-bg'], `${P} - cards bg`).toBe('var(--ai-color-surface, #ffffff)');
-    expect(t['--ai-tab-active-border'], `${P} - cards border`).toBe('thin solid var(--ai-color-border, #e5e7eb)');
+    expect(t['--ai-tab-active-bg'], `${P} - cards bg`).toBe('var(--ai-color-surface)');
+    expect(t['--ai-tab-active-border'], `${P} - cards border`).toBe('thin solid var(--ai-color-border)');
   });
   it('segment: small radius, surface, no border', () => {
     const t = v({ variant: 'segment' });
     expect(t['--ai-tab-border-radius'], `${P} - segment radius`).toBe('var(--ai-radius-sm)');
-    expect(t['--ai-tab-active-bg'], `${P} - segment bg`).toBe('var(--ai-color-surface, #ffffff)');
+    expect(t['--ai-tab-active-bg'], `${P} - segment bg`).toBe('var(--ai-color-surface)');
     expect(t['--ai-tab-active-border'], `${P} - segment border`).toBe('none');
   });
   it('active text colour per subtheme', () => {
-    expect(v({ activeSubtheme: 'secondary' })['--ai-tab-active-color'], `${P} - secondary text`).toBe('var(--ai-color-secondary-readable, #334155)');
-    expect(v({ activeSubtheme: 'success' })['--ai-tab-active-color'], `${P} - success text`).toBe('var(--ai-color-success-text, #047857)');
-    expect(v({ activeSubtheme: 'info' })['--ai-tab-active-color'], `${P} - info text`).toBe('var(--ai-color-info-text, #075985)');
-    expect(v({ activeSubtheme: 'primary' })['--ai-tab-active-color'], `${P} - primary text`).toBe('var(--ai-color-primary-readable, #1e3a8a)');
+    expect(v({ activeSubtheme: 'secondary' })['--ai-tab-active-color'], `${P} - secondary text`).toBe('var(--ai-color-secondary-readable)');
+    expect(v({ activeSubtheme: 'success' })['--ai-tab-active-color'], `${P} - success text`).toBe('var(--ai-color-success-text)');
+    expect(v({ activeSubtheme: 'info' })['--ai-tab-active-color'], `${P} - info text`).toBe('var(--ai-color-info-text)');
+    expect(v({ activeSubtheme: 'primary' })['--ai-tab-active-color'], `${P} - primary text`).toBe('var(--ai-color-primary-readable)');
   });
   it('panel transition: fade, scale-fade, none', () => {
     expect(v({ panelTransition: 'fade' })['--ai-tab-panel-animation'], `${P} - fade`).toMatch(/^ai-fade-in /);
@@ -174,8 +179,8 @@ describe('Fade/transition maps resolve each key and fall back on unknown keys', 
     );
   });
   it('Stepper unknown stepTransition falls back to slide without throwing', () => {
-    const slide = getStepperVariables({ ...defaultStepperState, stepTransition: 'slide' });
-    const odd = getStepperVariables({ ...defaultStepperState, stepTransition: bad('legacy') });
+    const slide = getStepperVariables({ ...defaultStepperState, transition: { enter: 'slide' } } as never);
+    const odd = getStepperVariables({ ...defaultStepperState, transition: { enter: 'legacy' } } as never);
     expect(odd['--ai-stepper-enter-forward'], `${P} - enter forward`).toBe(slide['--ai-stepper-enter-forward']);
     expect(odd['--ai-stepper-enter-backward'], `${P} - enter backward`).toBe(slide['--ai-stepper-enter-backward']);
   });

@@ -13,6 +13,7 @@ import { computeServerThemeCSS } from '../theme/serverThemeCSS';
 import {
   FIELDS, SLICE_IDS, UNIT_VAR, OTHER_DOMAINS, doubleUnits, stepsOf, validValues, sliceOf, varsFor, evalVar, REM_LITERAL,
 } from './testUtils/controlFields';
+import { patchWith } from './testUtils/spacingFields';
 
 const SEED = 20261210;
 const cfg = { seed: SEED, numRuns: 200 } as const;
@@ -128,7 +129,7 @@ describe('property: a sparse override emits only the touched variables', () => {
         const outs = values.map((x) => varsFor(f, x));
         const touched = new Set<string>();
         for (const k of Object.keys(outs[0])) if (outs.some((o) => o[k] !== outs[0][k])) touched.add(k);
-        const sparse = getSparseVariables(sliceOf(f.slice), { [f.key]: v });
+        const sparse = getSparseVariables(sliceOf(f.slice), patchWith(f, v));
         expect(Object.keys(sparse).sort()).toEqual([...touched].sort());
         const full = varsFor(f, v);
         for (const [k, val] of Object.entries(sparse)) expect(val).toBe(full[k]);
@@ -142,13 +143,15 @@ describe('property: LAWS.md T33 holds with the new slice values (SSR output)', (
   const NAME_RE = /^--[\w-]+$/;
   const BAD_VALUE_RE = /[<>{};]/;
   const keyed = (id: string) => FIELDS.filter((f) => f.slice === id && !f.base);
+  const valueArb = (f: (typeof FIELDS)[number]) => fc.oneof(
+    fc.constantFrom(...validValues(f)),
+    fc.string(),
+    fc.constantFrom('</style><script>x</script>', 'a; --zz-inject: 1', 'a } b { c', '<', '{', 'compact', 'thin'),
+  );
+  // a grouped slice nests the field in its group
   const state = fc.record(Object.fromEntries(
     SLICE_IDS.map((id) => [id, fc.record(
-      Object.fromEntries(keyed(id).map((f) => [f.key, fc.oneof(
-        fc.constantFrom(...validValues(f)),
-        fc.string(),
-        fc.constantFrom('</style><script>x</script>', 'a; --zz-inject: 1', 'a } b { c', '<', '{', 'compact', 'thin'),
-      )])),
+      Object.fromEntries(keyed(id).map((f) => [f.group ?? f.key, f.group ? fc.record({ [f.key]: valueArb(f) }) : valueArb(f)])),
     )]),
   ));
 
@@ -193,11 +196,11 @@ describe('property: LAWS.md T33 holds with the new slice values (SSR output)', (
           for (const x of r.rootVariablesCSS.matchAll(/(--[\w-]+)\s*:\s*([^;}]+);/g)) m.set(x[1], x[2].trim());
           return m;
         };
-        const good = asDecl(computeServerThemeCSS({}, { [f.slice]: { [f.key]: v } } as never));
+        const good = asDecl(computeServerThemeCSS({}, { [f.slice]: patchWith(f, v) } as never));
         const want = varsFor(f, v);
         for (const name of Object.keys(f.old)) expect(good.get(name), name).toBe(want[name]);
         fc.pre(!values.includes(bad));
-        const unk = asDecl(computeServerThemeCSS({}, { [f.slice]: { [f.key]: bad } } as never));
+        const unk = asDecl(computeServerThemeCSS({}, { [f.slice]: patchWith(f, bad) } as never));
         const def = varsFor(f, f.def);
         for (const name of Object.keys(f.old)) expect(unk.get(name), name).toBe(def[name]);
       }),

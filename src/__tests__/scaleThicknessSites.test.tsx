@@ -6,6 +6,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { render } from '@testing-library/react';
 import { ThemeProvider } from '../theme/themeContext';
+import { setTo } from '../theme/patchAlgebra';
 import { resolveSize } from '../theme/scale';
 import { rootVar as declared, requireSheet } from './testUtils/documentStyles';
 
@@ -63,7 +64,7 @@ describe('through the ThemeProvider: the variables reach :root and no ring width
     expect(rootVar('--ai-color-focus-ring')).not.toBe('');
   });
   it('the underline Tab theme emits the md calc independent of activeBorderWidth', () => {
-    render(<ThemeProvider initialSliceStates={{ tab: { variant: 'underline', activeBorderWidth: 'lg' } } as never}><div>x</div></ThemeProvider>);
+    render(<ThemeProvider initialSliceStates={{ tab: { active: setTo({ variant: 'underline', subtheme: 'primary' }) } } as never}><div>x</div></ThemeProvider>);
     expect(rootVar('--ai-tab-active-border').startsWith(`${T_MD} solid `)).toBe(true);
   });
 });

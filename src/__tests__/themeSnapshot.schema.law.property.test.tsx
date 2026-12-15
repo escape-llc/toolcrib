@@ -235,12 +235,25 @@ function oldFlatShapes(): Bad[] {
     ['table, every old field', { density: 'md', borderStyle: 'horizontal', borderWidth: 'hairline', stripedRows: true }],
     ['table, one old field', { borderStyle: 'grid' }],
     ['table, an old flat string where the density group now is', { density: 'xl' }],
+    // #1308 step 5 (B2, T30): the six container slices.
+    ['accordion, every old field', { headerPadding: 'md', borderWidth: 'hairline', itemGap: 'sm', variant: 'cards', panelAnimation: 'slide-fade' }],
+    ['accordion, one old field', { variant: 'ghost' }],
+    ['collapsible, the old padding', { padding: 'md' }],
+    ['tab, every old field', { size: 'md', variant: 'pills', activeSubtheme: 'primary', activeBorderWidth: 'hairline', panelTransition: 'fade' }],
+    ['tab, one old field', { panelTransition: 'none' }],
+    ['stepper, every old field', { size: 'md', stepTransition: 'slide' }],
+    ['stepper, an old flat string where the size group now is', { size: 'lg' }],
+    ['appshell, the old density', { density: 'md' }],
+    ['sidebar, the old item gap', { itemGap: 'sm' }],
   ];
-  return flat.map(([what, patch]) => ({
-    label: `old flat shape: ${what}`,
-    name: what.startsWith('card') ? 'card' : 'table',
-    snapshot: { schemaVersion: 1, parameters: { hueSpread: 123.5 }, sliceStates: { [what.startsWith('card') ? 'card' : 'table']: patch } },
-  }));
+  return flat.map(([what, patch]) => {
+    const id = what.slice(0, what.indexOf(','));
+    return {
+      label: `old flat shape: ${what}`,
+      name: id,
+      snapshot: { schemaVersion: 1, parameters: { hueSpread: 123.5 }, sliceStates: { [id]: patch } },
+    };
+  });
 }
 
 const PARAM_BAD = paramMutations();
@@ -447,7 +460,7 @@ describe('T30/T31/T32 zod-validated snapshots (seed 20261204)', { timeout: 60_00
   }, 60_000);
 
   it('(b) every registered grouped slice has valid-value arbitraries here, and each generated group is accepted', () => {
-    expect(GROUPED_IDS.sort()).toEqual(['animation', 'card', 'drawer', 'modal', 'table']);
+    expect(GROUPED_IDS.sort()).toEqual(['accordion', 'animation', 'appshell', 'card', 'collapsible', 'drawer', 'modal', 'sidebar', 'stepper', 'tab', 'table']);
     for (const id of GROUPED_IDS) {
       expect(Object.keys(GROUP_ARBS[id]).sort(), id).toEqual(Object.keys(DEFAULT_SLICES[id]).sort());
       fc.assert(

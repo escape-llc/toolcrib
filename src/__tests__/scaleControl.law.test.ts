@@ -28,6 +28,7 @@ import {
   FIELDS, SLICE_IDS, TEXT_OLD_FACTOR, TEXT_RAMP_PX, UNIT_VAR, OTHER_DOMAINS, doubleUnits, stepsOf, validValues, unknownValues,
   sliceOf, varsFor, evalVar, REM_LITERAL, type ControlField,
 } from './testUtils/controlFields';
+import { defaultOf, patchWith, undefinedPatch } from './testUtils/spacingFields';
 import type { CarouselArrowSize, CarouselDotSize, CarouselSliceState } from '../components/Carousel/CarouselSlice';
 import type { DatePickerCellSize } from '../components/DatePicker/DatePickerSlice';
 import type { RadioGroupDotSize } from '../components/Form/RadioGroupSlice';
@@ -124,7 +125,7 @@ describe('ruling 1: each exported type is the ladder (type-level, checked by tsc
 describe('arbiter ruling 3: default rendering does not change (default step = old default value, exact where representable)', () => {
   for (const f of PLAIN) {
     it(`${f.slice}.${f.key} defaults to '${f.def}'`, () => {
-      expect((sliceOf(f.slice).defaultState as Record<string, unknown>)[f.key]).toBe(f.def);
+      expect(defaultOf(f)).toBe(f.def);
     });
   }
 
@@ -365,7 +366,7 @@ describe('ruling 2: overrides and getSparseVariables emit only touched variables
         expect.arrayContaining(Object.keys(f.old).sort()),
       );
       const step = f.ladder === 'S5' ? 'xl' : 'lg';
-      const sparse = getSparseVariables(slice, { [f.key]: step });
+      const sparse = getSparseVariables(slice, patchWith(f, step));
       expect(Object.keys(sparse).sort()).toEqual([...touched].sort());
       const full = varsFor(f, step);
       for (const [k, v] of Object.entries(sparse)) expect(v, k).toBe(full[k]);
@@ -376,15 +377,15 @@ describe('ruling 2: overrides and getSparseVariables emit only touched variables
     for (const f of PLAIN) {
       const slice = sliceOf(f.slice);
       expect(getSparseVariables(slice, {}), f.slice).toEqual({});
-      expect(getSparseVariables(slice, { [f.key]: undefined }), f.slice).toEqual({});
+      expect(getSparseVariables(slice, undefinedPatch(f)), f.slice).toEqual({});
     }
   });
 
   it('a legacy value in an override falls back to the field default, without throwing', () => {
     for (const f of PLAIN) {
       const slice = sliceOf(f.slice);
-      expect(() => getSparseVariables(slice, { [f.key]: 'compact' }), f.slice).not.toThrow();
-      expect(getSparseVariables(slice, { [f.key]: 'compact' }), f.slice).toEqual(getSparseVariables(slice, { [f.key]: f.def }));
+      expect(() => getSparseVariables(slice, patchWith(f, 'compact')), f.slice).not.toThrow();
+      expect(getSparseVariables(slice, patchWith(f, 'compact')), f.slice).toEqual(getSparseVariables(slice, patchWith(f, f.def)));
     }
   });
 

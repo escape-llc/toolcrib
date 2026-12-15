@@ -121,9 +121,13 @@ describe('Slider cap face: thickness md calc in background-size, both orientatio
 });
 
 describe('Tab underline: thickness md inside the border shorthand, independent of activeBorderWidth', () => {
-  const active = (activeBorderWidth: unknown, variant = 'underline') =>
-    getTabVariables({ ...defaultTabState, variant, activeSubtheme: 'primary', activeBorderWidth } as never)['--ai-tab-active-border'];
-  const EXPECTED = `${T_MD} solid var(--ai-color-primary, #3b82f6)`;
+  // var() fallbacks are not part of the contract (#1308 step 5, B1).
+  const active = (width: unknown, variant = 'underline') => {
+    const edge = width === 'none' ? { line: 'none' } : { line: 'solid', width };
+    const value = getTabVariables({ ...defaultTabState, active: { variant, subtheme: 'primary', edge } } as never)['--ai-tab-active-border'];
+    return value.replace(/var\((--[\w-]+),[^()]*\)/g, 'var($1)');
+  };
+  const EXPECTED = `${T_MD} solid var(--ai-color-primary)`;
   it('emits `<thickness md> solid <active colour>`', () => {
     expect(active('hairline')).toBe(EXPECTED);
   });
@@ -134,7 +138,7 @@ describe('Tab underline: thickness md inside the border shorthand, independent o
     expect(active('hairline')).not.toMatch(/\bthin\b|0\.125rem/);
   });
   it('the other variants are unchanged: cards follows activeBorderWidth, pills and segment are none', () => {
-    expect(active('hairline', 'cards')).toBe('thin solid var(--ai-color-border, #e5e7eb)');
+    expect(active('hairline', 'cards')).toBe('thin solid var(--ai-color-border)');
     expect(active('pills', 'pills')).toBe('none');
     expect(active('none', 'segment')).toBe('none');
   });

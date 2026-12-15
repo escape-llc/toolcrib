@@ -95,7 +95,7 @@ describe('captureThemeSnapshot / applyThemeSnapshot round trip', () => {
     const { result } = renderTheme();
 
     act(() => {
-      result.current.setSliceState('accordion', { variant: 'ghost' });
+      result.current.setSliceState('accordion', { frame: setTo({ variant: 'ghost' }) } as never);
     });
 
     act(() => {
@@ -106,7 +106,7 @@ describe('captureThemeSnapshot / applyThemeSnapshot round trip', () => {
     });
 
     expect(result.current.sliceStates.table.density).toEqual({ step: 'sm' });
-    expect(result.current.sliceStates.accordion.variant).toBe('ghost'); // untouched, not named in the snapshot
+    expect((result.current.sliceStates.accordion as unknown as { frame: { variant: string } }).frame.variant).toBe('ghost'); // untouched, not named in the snapshot
   });
 
   it('applying an empty snapshot changes nothing', () => {

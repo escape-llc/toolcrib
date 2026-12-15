@@ -143,12 +143,13 @@ describe('fieldStep: a field opts in to the sentinel; an unknown or legacy value
 
 describe('opt-in is not wider than the four sites (step-2 thickness work is out of scope)', () => {
   it('Accordion with a stored `hairline` on a field it does not own is unaffected: the emitted keys are unchanged', () => {
-    const keys = Object.keys(getAccordionVariables({ ...defaultAccordionState, headerPadding: 'hairline' } as never)).sort();
+    const stored = { ...defaultAccordionState, headerPadding: { step: 'hairline' } } as never;
+    const keys = Object.keys(getAccordionVariables(stored)).sort();
     expect(keys).toEqual(Object.keys(getAccordionVariables(defaultAccordionState)).sort());
     // headerPadding does not opt in: the sentinel falls back to its default step, never emits `thin`
-    expect(getAccordionVariables({ ...defaultAccordionState, headerPadding: 'hairline' } as never)['--ai-accordion-header-padding']).toBe(
+    expect(getAccordionVariables(stored)['--ai-accordion-header-padding']).toBe(
       getAccordionVariables(defaultAccordionState)['--ai-accordion-header-padding'],
     );
-    expect(getAccordionVariables({ ...defaultAccordionState, headerPadding: 'hairline' } as never)['--ai-accordion-header-padding']).not.toMatch(/thin|hairline/);
+    expect(getAccordionVariables(stored)['--ai-accordion-header-padding']).not.toMatch(/thin|hairline/);
   });
 });

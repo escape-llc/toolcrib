@@ -21,6 +21,8 @@ import { SLICE_EDITOR_CONTROLS } from '../components/ThemeEditor/sliceEditorCont
 import { Separator } from '../components/Separator/Separator';
 import { Rating } from '../components/Rating/Rating';
 import { FIELDS, SLICE_IDS, validValues, sliceOf, varsFor, evalVar, REM_LITERAL } from './testUtils/controlFields';
+import { patchWith, patchAll, fieldPath } from './testUtils/spacingFields';
+import { landEditorChange } from './testUtils/landEditorChange';
 
 if (typeof window !== 'undefined' && !window.ResizeObserver) {
   class ResizeObserverMock {
@@ -51,16 +53,29 @@ interface Call { prev: Rec; next: Rec }
 
 function Host({ id, log }: { id: string; log: Call[] }): ReactNode {
   const [s, setS] = useState<Rec>(sliceOf(id).defaultState as Rec);
-  return <>{SLICE_EDITOR_CONTROLS[id](s, (n: Rec) => { log.push({ prev: s, next: n }); setS(n); })}</>;
+  return <>{SLICE_EDITOR_CONTROLS[id](s, (change: Rec) => { const n = landEditorChange(id, s, change); log.push({ prev: s, next: n }); setS(n); })}</>;
+}
+
+const isRec = (x: unknown): x is Rec => typeof x === 'object' && x !== null && !Array.isArray(x);
+const leafAt = (o: unknown, path: string): unknown => path.split('.').reduce<unknown>((v, k) => (isRec(v) ? v[k] : undefined), o);
+/** Dotted paths of every leaf that differs between two states, descending into records. */
+function changedLeaves(a: unknown, b: unknown, prefix = ''): string[] {
+  if (isRec(a) && isRec(b)) {
+    return [...new Set([...Object.keys(a), ...Object.keys(b)])].flatMap((k) => changedLeaves(a[k], b[k], prefix ? `${prefix}.${k}` : k));
+  }
+  return a === b ? [] : [prefix];
 }
 
 /** Opens every Select of a slice's editor control and records what each one offers and writes. */
 function probe(id: string) {
   const log: Call[] = [];
-  render(<Host id={id} log={log} />);
+  const first = render(<Host id={id} log={log} />);
   const count = screen.getAllByRole('combobox').length;
+  first.unmount();
   const result: Array<{ key: string | null; labels: string[]; values: Set<unknown> }> = [];
   for (let i = 0; i < count; i++) {
+    // A fresh editor per Select: picking a sum's other variant adds or removes the sibling controls that follow it.
+    const fresh = render(<Host id={id} log={log} />);
     const start = log.length;
     let labels: string[] = [];
     for (let j = 0; ; j++) {
@@ -76,11 +91,13 @@ function probe(id: string) {
     }
     const calls = log.slice(start);
     const keys = new Set<string>();
-    for (const c of calls) for (const k of Object.keys(c.next)) if (c.next[k] !== c.prev[k]) keys.add(k);
+    // A grouped slice nests its fields, so a field is identified by its leaf path (`size.step`).
+    for (const c of calls) for (const k of changedLeaves(c.prev, c.next)) keys.add(k);
     const key = keys.size === 1 ? [...keys][0] : null;
     const values = new Set<unknown>();
-    if (key) for (const c of calls) { values.add(c.next[key]); values.add(c.prev[key]); }
+    if (key) for (const c of calls) { values.add(leafAt(c.next, key)); values.add(leafAt(c.prev, key)); }
     result.push({ key, labels, values });
+    fresh.unmount();
   }
   return { result, log };
 }
@@ -90,7 +107,7 @@ describe("ruling 5: each field's Theme Editor control offers exactly its ladder"
     it(`${id}: one Select per ladder field, with exactly the ladder (plus none where opted in), labelled by step name`, () => {
       const { result } = probe(id);
       for (const f of PLAIN.filter((x) => x.slice === id)) {
-        const hits = result.filter((r) => r.key === f.key);
+        const hits = result.filter((r) => r.key === fieldPath(f));
         expect(hits, `${id}.${f.key} has exactly one control`).toHaveLength(1);
         const h = hits[0];
         const want = validValues(f);
@@ -111,7 +128,7 @@ describe('ruling 2 + 5: ThemeProvider paints the slice output and falls back for
     for (const f of PLAIN) {
       for (const v of validValues(f)) {
         const { unmount } = render(
-          <ThemeProvider initialSliceStates={{ [f.slice]: { [f.key]: v } } as never}><div>x</div></ThemeProvider>,
+          <ThemeProvider initialSliceStates={{ [f.slice]: patchWith(f, v) } as never}><div>x</div></ThemeProvider>,
         );
         const want = varsFor(f, v);
         for (const name of Object.keys(f.old)) {
@@ -125,7 +142,7 @@ describe('ruling 2 + 5: ThemeProvider paints the slice output and falls back for
   });
 
   it('legacy stored values paint the default-step variables, without throwing', () => {
-    const legacy = Object.fromEntries(SLICE_IDS.map((id) => [id, Object.fromEntries(PLAIN.filter((f) => f.slice === id).map((f) => [f.key, 'thin']))]));
+    const legacy = Object.fromEntries(SLICE_IDS.map((id) => [id, patchAll(PLAIN.filter((f) => f.slice === id), 'thin')]));
     expect(() => render(<ThemeProvider initialSliceStates={legacy as never}><div>x</div></ThemeProvider>)).not.toThrow();
     for (const f of PLAIN) {
       const want = varsFor(f, f.def);
@@ -198,8 +215,8 @@ describe('ruling 6: SSR output (LAWS.md T33)', () => {
   it('server and client agree on every field variable at every valid value', () => {
     for (const f of PLAIN) {
       for (const v of validValues(f)) {
-        const server = parseRootVars(computeServerThemeCSS({}, { [f.slice]: { [f.key]: v } } as never).rootVariablesCSS);
-        const { unmount } = render(<ThemeProvider initialSliceStates={{ [f.slice]: { [f.key]: v } } as never}><div>x</div></ThemeProvider>);
+        const server = parseRootVars(computeServerThemeCSS({}, { [f.slice]: patchWith(f, v) } as never).rootVariablesCSS);
+        const { unmount } = render(<ThemeProvider initialSliceStates={{ [f.slice]: patchWith(f, v) } as never}><div>x</div></ThemeProvider>);
         for (const name of Object.keys(f.old)) expect(rootVar(name), `${f.slice}.${f.key}=${v} ${name}`).toBe(server[name]);
         unmount();
         document.documentElement.removeAttribute('style');
@@ -208,7 +225,7 @@ describe('ruling 6: SSR output (LAWS.md T33)', () => {
   });
 
   it('legacy stored values produce the same server output as the defaults', () => {
-    const legacy = Object.fromEntries(SLICE_IDS.map((id) => [id, Object.fromEntries(PLAIN.filter((f) => f.slice === id).map((f) => [f.key, 'normal']))]));
+    const legacy = Object.fromEntries(SLICE_IDS.map((id) => [id, patchAll(PLAIN.filter((f) => f.slice === id), 'normal')]));
     const a = parseRootVars(computeServerThemeCSS({}, legacy as never).rootVariablesCSS);
     const b = parseRootVars(computeServerThemeCSS().rootVariablesCSS);
     for (const f of PLAIN) for (const name of Object.keys(f.old)) expect(a[name], name).toBe(b[name]);

@@ -10,15 +10,18 @@ import { evalCss } from './testUtils/cssCalc';
 const VARS = scaleVariables();
 const pxTokens = (value: string) => value.split(/ (?=calc\()/).map((t) => evalCss(t, VARS) * 16);
 
+/** A grouped accordion state with the cards frame (#1308 step 5). */
+const accordionState = (header: string, gap: string, animation: string) =>
+  ({
+    headerPadding: { step: header },
+    itemGap: { step: gap },
+    frame: { variant: 'cards', edge: { line: 'solid', width: 'hairline' } },
+    panel: { animation },
+  }) as never;
+
 describe('Component Slices Engine (Accordion, Card, Tooltip)', () => {
   it('generates correct Accordion variables for header padding, item gap, and panel animation', () => {
-    const vars = getAccordionVariables({
-      headerPadding: 'sm',
-      borderWidth: 'hairline',
-      itemGap: 'lg',
-      variant: 'cards',
-      panelAnimation: 'slide-fade',
-    });
+    const vars = getAccordionVariables(accordionState('sm', 'lg', 'slide-fade'));
 
     // Old md (normal) was 0.875rem 1.125rem and item gap 0.75rem (spacing
     // fields sit on the ladder now: sm = 0.75x md, lg = 1.5x md; #1208).
@@ -39,7 +42,7 @@ describe('Component Slices Engine (Accordion, Card, Tooltip)', () => {
   ] as const)(
     'panelAnimation=%s: open and close use the same duration/easing (a mismatch is what let a real height-collapse discrete snap slip through undetected), and "none" genuinely closes instantly too',
     (panelAnimation, expectedOpen, expectedClose) => {
-      const vars = getAccordionVariables({ headerPadding: 'md', borderWidth: 'hairline', itemGap: 'sm', variant: 'cards', panelAnimation });
+      const vars = getAccordionVariables(accordionState('md', 'sm', panelAnimation));
       expect(vars['--ai-accordion-animation']).toBe(expectedOpen);
       expect(vars['--ai-accordion-close-animation']).toBe(expectedClose);
     }

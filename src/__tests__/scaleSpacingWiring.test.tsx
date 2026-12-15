@@ -235,7 +235,7 @@ describe('ruling 7: CSP, the migration adds no un-nonced style', () => {
     const before = snap();
     act(() => {
       result.current.setSliceState('card', { spacing: { padding: 'xs' } } as never);
-      result.current.setSliceState('sidebar', { itemGap: 'none' } as never);
+      result.current.setSliceState('sidebar', { itemGap: setTo({ step: 'none' }) } as never);
       result.current.setSliceState('table', { density: { step: 'xl' } } as never);
     });
     expect(snap()).toEqual(before);

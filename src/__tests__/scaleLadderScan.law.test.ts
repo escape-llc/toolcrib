@@ -56,8 +56,10 @@ const NOT_ON_A_LADDER: RegisterEntry[] = [
   r('CardSliceState.headerEdge.line', 'kind', 'line present or absent, not a size'),
   r('CardSliceState.headerPaint.paint', 'kind', 'header fill kind'),
 
-  r('AccordionSliceState.variant', 'kind', 'visual variant'),
-  r('TabSliceState.variant', 'kind', 'visual variant'),
+  r('AccordionSliceState.frame.variant', 'kind', 'visual variant'),
+  r('TabSliceState.active.variant', 'kind', 'visual variant'),
+  r('AccordionSliceState.frame.edge.line', 'kind', 'line present or absent, not a size'),
+  r('TabSliceState.active.edge.line', 'kind', 'line present or absent, not a size'),
   r('KbdSliceState.appearance', 'kind', 'raised or flat kind'),
   r('ViewerSliceState.captionStyle', 'kind', 'caption treatment kind'),
   r('ToastSliceState.accentStyle', 'kind', 'stripe or border-only kind'),
@@ -65,14 +67,14 @@ const NOT_ON_A_LADDER: RegisterEntry[] = [
   r('ChartSliceState.gridStyle', 'kind', 'grid visible or hidden'),
   r('LivingColorSliceState.enabled', 'kind', 'on or off switch'),
 
-  r('AccordionSliceState.panelAnimation', 'animation-kind', 'animation kind'),
-  r('StepperSliceState.stepTransition', 'animation-kind', 'transition kind'),
-  r('TabSliceState.panelTransition', 'animation-kind', 'transition kind'),
+  r('AccordionSliceState.panel.animation', 'animation-kind', 'animation kind'),
+  r('StepperSliceState.transition.enter', 'animation-kind', 'transition kind'),
+  r('TabSliceState.panel.transition', 'animation-kind', 'transition kind'),
   r('AnimationSliceState.motion.preset', 'animation-kind', 'motion preset'),
   r('AnimationSliceState.motion.reducedMotion', 'animation-kind', 'reduced-motion policy'),
 
   r('CarouselSliceState.dotActiveSubtheme', 'color-role', 'subtheme color role'),
-  r('TabSliceState.activeSubtheme', 'color-role', 'subtheme color role'),
+  r('TabSliceState.active.subtheme', 'color-role', 'subtheme color role'),
   r('TooltipSliceState.theme', 'color-role', 'tooltip color role'),
 
   r('TypographySliceState.fontFamily', 'font-choice', 'a font family choice'),
@@ -126,12 +128,12 @@ describe('Law A on the real source: every enum field is on a ladder or declared 
       expect(census.interfaces.has(name), name).toBe(true);
     }
     // alias-typed enum fields (misreading 1) are resolved, not skipped
-    expect(census.interfaces.get('AccordionSliceState')!.fields.get('variant')!.members).toEqual(['bordered', 'cards', 'ghost']);
-    expect(census.interfaces.get('TabSliceState')!.fields.get('variant')!.members).toEqual(['cards', 'pills', 'segment', 'underline']);
+    expect(census.interfaces.get('AccordionSliceState')!.fields.get('frame.variant')!.members).toEqual(['bordered', 'cards', 'ghost']);
+    expect(census.interfaces.get('TabSliceState')!.fields.get('active.variant')!.members).toEqual(['cards', 'pills', 'segment', 'underline']);
   });
 
-  it('the register is exactly the issue\'s corrected list (25 entries after #1244 drops AvatarSliceState.shape, 27 once #1307 groups add the edge lines and the header fill) with valid categories and reasons', () => {
-    expect(NOT_ON_A_LADDER).toHaveLength(27);
+  it('the register is exactly the issue\'s corrected list (25 entries after #1244 drops AvatarSliceState.shape, 27 once #1307 groups add the edge lines and the header fill, 29 with the Accordion and Tab edges of #1308 step 5) with valid categories and reasons', () => {
+    expect(NOT_ON_A_LADDER).toHaveLength(29);
     for (const e of NOT_ON_A_LADDER) {
       expect(CATEGORIES_A as readonly string[]).toContain(e.category);
       expect(e.reason.trim().length).toBeGreaterThan(0);
@@ -150,11 +152,11 @@ describe('Law A on the real source: every enum field is on a ladder or declared 
   // #1228: four new fields opt in to 'hairline'. Proposed names are U (see the report).
   // The shared `Edge` group (#1307) writes a zero width as `line: 'none'`, so its width is Size5 | hairline.
   const HAIRLINE_FIELDS = [
-    ['AccordionSliceState', 'borderWidth', 'Size5|none|hairline'],
+    ['AccordionSliceState', 'frame.edge.width', 'Size5|hairline'],
     ['CardSliceState', 'headerEdge.width', 'Size5|hairline'],
     ['TableSliceState', 'rowLines.width', 'Size5|hairline'],
     ['TableSliceState', 'columnLines.width', 'Size5|hairline'],
-    ['TabSliceState', 'activeBorderWidth', 'Size5|none|hairline'],
+    ['TabSliceState', 'active.edge.width', 'Size5|hairline'],
   ] as const;
   it.each(HAIRLINE_FIELDS)('%s.%s is exactly %s, passing by the ladder rule, not by a register entry', (iface, field, ladder) => {
     const m = census.interfaces.get(iface)?.fields.get(field)?.members;

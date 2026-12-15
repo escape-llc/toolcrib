@@ -127,23 +127,31 @@ export function censusSliceStates(ts: TsApi, program: any, inScope: (file: strin
         const t = checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(prop, decl));
         if (isGroupedAlias) {
           // Each group is a record or a sum of records: its leaves are fields keyed `group.leaf`, merged across the variants.
-          const variants: any[] = t.isUnion() ? t.types : [t];
-          const leaves = new Map<string, { members: Set<string>; other: boolean }>();
-          for (const v of variants) {
-            for (const leaf of checker.getPropertiesOfType(v)) {
-              const lt = checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(leaf, leaf.valueDeclaration ?? leaf.declarations?.[0] ?? node));
-              const acc = leaves.get(leaf.getName()) ?? { members: new Set<string>(), other: false };
-              const parts: any[] = lt.isUnion() ? lt.types : [lt];
-              for (const p of parts) {
-                if ((p.flags & ts.TypeFlags.StringLiteral) !== 0) acc.members.add(String(p.value));
-                else acc.other = true;
+          // A leaf that is itself a record (or a union of records, such as an `Edge` inside a sum variant) is walked the
+          // same way, so its fields are keyed `group.leaf.field` (#1308 step 5).
+          const walk = (path: string, variants: any[]) => {
+            const leaves = new Map<string, { members: Set<string>; other: boolean; records: any[] }>();
+            for (const v of variants) {
+              for (const leaf of checker.getPropertiesOfType(v)) {
+                const lt = checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(leaf, leaf.valueDeclaration ?? leaf.declarations?.[0] ?? node));
+                const acc = leaves.get(leaf.getName()) ?? { members: new Set<string>(), other: false, records: [] };
+                const parts: any[] = lt.isUnion() ? lt.types : [lt];
+                for (const p of parts) {
+                  if ((p.flags & ts.TypeFlags.StringLiteral) !== 0) acc.members.add(String(p.value));
+                  else {
+                    acc.other = true;
+                    if ((p.flags & ts.TypeFlags.Object) !== 0) acc.records.push(p);
+                  }
+                }
+                leaves.set(leaf.getName(), acc);
               }
-              leaves.set(leaf.getName(), acc);
             }
-          }
-          for (const [leaf, acc] of leaves) {
-            fields.set(`${prop.getName()}.${leaf}`, { members: !acc.other && acc.members.size >= 2 ? [...acc.members].sort() : null });
-          }
+            for (const [leaf, acc] of leaves) {
+              if (acc.records.length > 0) walk(`${path}.${leaf}`, acc.records);
+              else fields.set(`${path}.${leaf}`, { members: !acc.other && acc.members.size >= 2 ? [...acc.members].sort() : null });
+            }
+          };
+          walk(prop.getName(), t.isUnion() ? t.types : [t]);
         } else {
           fields.set(prop.getName(), { members: enumMembers(ts, t) });
         }

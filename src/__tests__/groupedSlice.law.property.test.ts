@@ -19,6 +19,12 @@ import { cardGrouped, type CardSliceGroups } from '../components/Card/CardSlice'
 import { tableGrouped, type TableSliceGroups } from '../components/DataTable/DataTableSlice';
 import { modalGrouped, type ModalSliceGroups } from '../components/Overlay/ModalSlice';
 import { drawerGrouped, type DrawerSliceGroups } from '../components/Overlay/DrawerSlice';
+import { accordionGrouped, type AccordionSliceGroups } from '../components/Accordion/AccordionSlice';
+import { collapsibleGrouped, type CollapsibleSliceGroups } from '../components/Collapsible/CollapsibleSlice';
+import { tabGrouped, type TabSliceGroups } from '../components/TabStrip/TabSlice';
+import { stepperGrouped, type StepperSliceGroups } from '../components/Stepper/StepperSlice';
+import { appShellGrouped, type AppShellSliceGroups } from '../components/AppShell/AppShellSlice';
+import { sidebarGrouped, type SidebarSliceGroups } from '../components/Sidebar/SidebarSlice';
 import { GROUP_ARBS } from './testUtils/groupedSliceArbs';
 import { slicePatchArb } from './testUtils/patchArbs';
 import { setTo } from '../theme/patchAlgebra';
@@ -31,6 +37,13 @@ const cardDisjoint: AllDisjoint<CardSliceGroups> = true;
 const tableDisjoint: AllDisjoint<TableSliceGroups> = true;
 const modalDisjoint: AllDisjoint<ModalSliceGroups> = true;
 const drawerDisjoint: AllDisjoint<DrawerSliceGroups> = true;
+const accordionDisjoint: AllDisjoint<AccordionSliceGroups> = true;
+const collapsibleDisjoint: AllDisjoint<CollapsibleSliceGroups> = true;
+const tabDisjoint: AllDisjoint<TabSliceGroups> = true;
+const stepperDisjoint: AllDisjoint<StepperSliceGroups> = true;
+const appShellDisjoint: AllDisjoint<AppShellSliceGroups> = true;
+const sidebarDisjoint: AllDisjoint<SidebarSliceGroups> = true;
+void [accordionDisjoint, collapsibleDisjoint, tabDisjoint, stepperDisjoint, appShellDisjoint, sidebarDisjoint];
 const pair: Disjoint<'--a', '--b'> = true;
 // @ts-expect-error '--a' is in both unions
 const overlap: Disjoint<'--a' | '--b', '--b'> = true;
@@ -67,6 +80,12 @@ const CASES = [
   { name: 'table', slice: tableGrouped, arb: GROUP_ARBS.table },
   { name: 'modal', slice: modalGrouped, arb: GROUP_ARBS.modal },
   { name: 'drawer', slice: drawerGrouped, arb: GROUP_ARBS.drawer },
+  { name: 'accordion', slice: accordionGrouped, arb: GROUP_ARBS.accordion },
+  { name: 'collapsible', slice: collapsibleGrouped, arb: GROUP_ARBS.collapsible },
+  { name: 'tab', slice: tabGrouped, arb: GROUP_ARBS.tab },
+  { name: 'stepper', slice: stepperGrouped, arb: GROUP_ARBS.stepper },
+  { name: 'appshell', slice: appShellGrouped, arb: GROUP_ARBS.appshell },
+  { name: 'sidebar', slice: sidebarGrouped, arb: GROUP_ARBS.sidebar },
 ] as unknown as Case<GroupDefs>[];
 
 describe.each(CASES)('grouped slice laws: $name', ({ slice, arb }) => {
@@ -160,7 +179,7 @@ describe('registry partition: no CSS variable is owned by two groups', () => {
   };
 
   it('the grouped slices include every slice ported so far (a newly ported slice is added here and to CASES)', () => {
-    expect(grouped().map((s) => s.id).sort()).toEqual(['animation', 'card', 'drawer', 'modal', 'table']);
+    expect(grouped().map((s) => s.id).sort()).toEqual(['accordion', 'animation', 'appshell', 'card', 'collapsible', 'drawer', 'modal', 'sidebar', 'stepper', 'tab', 'table']);
     expect(CASES.map((c) => c.slice.id).sort()).toEqual(grouped().map((s) => s.id).sort());
   });
 
