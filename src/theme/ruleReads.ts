@@ -10,6 +10,10 @@ import type { CSSProperties } from 'react';
  * The registrations of those variables: not inherited, so a nested element never
  * takes its ancestor's value, and without an initial value, which would replace
  * the fallback the inline style supplies. In the first-paint sheet.
+ *
+ * `--ai-surface-inset` is the exception: a `<length>` that inherits. A part publishes it inline and a density of
+ * `none` makes it a bare 0 (a number), which `calc(width + 2 * inset)` rejects; registered as a length, the 0 computes
+ * to 0px, so everything that reads it gets a length.
  */
 export const RULE_VARIABLES_CSS = `
     @property --ai-corner-tl { syntax: '*'; inherits: false; }
@@ -21,6 +25,7 @@ export const RULE_VARIABLES_CSS = `
     @property --ai-surface-pad-inline { syntax: '*'; inherits: false; }
     @property --ai-surface-pad-end { syntax: '*'; inherits: false; }
     @property --ai-surface-gain { syntax: '*'; inherits: false; }
+    @property --ai-surface-inset { syntax: '<length>'; inherits: true; initial-value: 0px; }
 `;
 
 const CORNERS = [
