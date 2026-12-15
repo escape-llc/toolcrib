@@ -2479,7 +2479,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                     <Menu.Trigger render={<Button type="button" size="sm" variant="outline" aria-label={strings.columnsButtonLabel} title={strings.columnsButtonLabel} icon={<Columns3 size="1em" />} />} />
                     <Menu.Portal container={targetDocument?.body}>
                     <PortalBoundary>
-                      <Menu.Positioner{...boundary} align="end" sideOffset={4} collisionAvoidance={DROPDOWN_COLLISION} style={{ zIndex: Z_INDEX.DROPDOWN }}>
+                      <Menu.Positioner {...boundary} align="end" sideOffset={4} collisionAvoidance={DROPDOWN_COLLISION} style={{ zIndex: Z_INDEX.DROPDOWN }}>
                       <Menu.Popup
                         className="ai-focus-ring"
                         data-ai-domain="surface"
