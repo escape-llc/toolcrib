@@ -108,12 +108,12 @@ function tokenValue(token: string): string {
   return token;
 }
 
-function resolveTokens(value: string, vars: VarMap): string[] {
+export function resolveTokens(value: string, vars: VarMap): string[] {
   return splitTopLevel(substitute(value, vars)).map(tokenValue);
 }
 
 /** The four sides (top, right, bottom, left) of a one-to-four value list (CSS Box 4). */
-function sides(tokens: string[]): string[] {
+export function sides(tokens: string[]): string[] {
   const [a, b = a, c = a, d = b] = tokens;
   return [a, b, c, d];
 }
@@ -141,7 +141,7 @@ export function declarations(style: string): Array<[string, string]> {
 const EDGES = ['top', 'right', 'bottom', 'left'] as const;
 
 /** The custom properties set inline on the element and its ancestors, nearest last, on top of the root's. */
-function varsFor(el: Element, root: VarMap): VarMap {
+export function varsFor(el: Element, root: VarMap): VarMap {
   const chain: Element[] = [];
   for (let n: Element | null = el; n; n = n.parentElement) chain.unshift(n);
   const out: VarMap = { ...root };
@@ -154,7 +154,7 @@ function varsFor(el: Element, root: VarMap): VarMap {
 }
 
 /** The final value of a box property from the inline declarations: the later declaration wins, longhands over a shorthand by order. */
-function boxSides(decls: Array<[string, string]>, prop: 'padding' | 'margin', vars: VarMap): string[] {
+export function boxSides(decls: Array<[string, string]>, prop: 'padding' | 'margin', vars: VarMap): string[] {
   let result = ['0', '0', '0', '0'];
   for (const [name, value] of decls) {
     if (name === prop) result = sides(resolveTokens(value, vars));
@@ -270,7 +270,7 @@ export const SURFACE_CASES: Array<[string, () => ReactElement]> = [
 ];
 
 /** Border mode: the border-mode cases of #1289's capture, and the parts above with and without a border region. */
-const BORDER_PLAIN: Array<[string, () => ReactElement]> = [
+export const BORDER_PLAIN: Array<[string, () => ReactElement]> = [
   ...SURFACE_CASES,
   ['card around a Card (direct)', () => <Card><Card.Content><Card><Card.Content>inner</Card.Content></Card></Card.Content></Card>],
   ['sidebar around a Card (direct)', () => SHELL(<Card><Card.Content>inner</Card.Content></Card>)],
