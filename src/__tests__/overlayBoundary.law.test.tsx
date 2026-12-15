@@ -25,7 +25,7 @@
  */
 import type { ReactElement, ReactNode } from 'react';
 import { describe, it, expect, afterEach } from 'vitest';
-import { render, cleanup, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, renderHook, cleanup, screen, fireEvent, waitFor } from '@testing-library/react';
 import { Card } from '../components/Card/Card';
 import { ChartTooltip } from '../components/Chart/ChartTooltip';
 import { ContextMenu } from '../components/ContextMenu/ContextMenu';
@@ -301,15 +301,11 @@ describe('T63, T67 (B4, O3; a pin, passes before the change): a bordered overlay
 });
 
 describe('B4: no overlay-local surface override', () => {
-  const read = (explicitBorder?: boolean) => {
-    let seen: Record<string, unknown> = {};
-    const Probe = () => {
-      seen = { ...useSurfaceOverlay(explicitBorder) };
-      return null;
-    };
-    render(region(<Probe />));
-    cleanup();
-    return seen;
+  const read = (explicitBorder?: boolean): Record<string, unknown> => {
+    const { result } = renderHook(() => useSurfaceOverlay(explicitBorder), {
+      wrapper: ({ children }) => <SurfaceProvider separation="surface">{children}</SurfaceProvider>,
+    });
+    return { ...result.current };
   };
 
   it('useSurfaceOverlay returns neither `wrap` nor `surface`', () => {
