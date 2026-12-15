@@ -74,10 +74,10 @@ const MD = { line: 'solid', width: 'md' };
 const THEME: Record<string, Rec> = {
   accordion: { headerPadding: { step: 'sm' }, itemGap: { step: 'lg' }, frame: { variant: 'bordered', edge: MD }, panel: { animation: 'expand' } },
   collapsible: { padding: { step: 'lg' } },
-  tab: { size: { step: 'lg' }, active: { variant: 'underline', subtheme: 'success' }, panel: { transition: 'scale-fade' } },
-  stepper: { size: { step: 'lg' }, transition: { enter: 'fade' } },
+  tab: { size: { step: 'sm' }, active: { variant: 'underline', subtheme: 'success' }, panel: { transition: 'scale-fade' } },
+  stepper: { size: { step: 'sm' }, transition: { enter: 'fade' } },
   appshell: { density: { step: 'sm' } },
-  sidebar: { itemGap: { step: 'lg' } },
+  sidebar: { itemGap: { step: 'md' } },
 };
 
 interface Kind {
@@ -86,27 +86,27 @@ interface Kind {
   groups: string[];
   /** A constant for each of those groups that differs from `THEME`. */
   full: Rec;
-  /** The chain group a `shift` can move, with the theme's step one up. */
-  chain?: { group: string; up: string };
+  /** The chain group a `shift` can move, with the theme's step one up and the slice default's step one up (they differ). */
+  chain?: { group: string; up: string; fromDefault: string };
   /** One instance whose content is `children`. `id` keeps event-bus ids apart. */
   mount: (id: string, overrides: unknown, children: ReactNode) => ReactElement;
 }
 
-const TAB_STRIP_FULL = { size: { step: 'sm' }, active: { variant: 'cards', subtheme: 'info', edge: { line: 'solid', width: 'xl' } } };
+const TAB_STRIP_FULL = { size: { step: 'lg' },active: { variant: 'cards', subtheme: 'info', edge: { line: 'solid', width: 'xl' } } };
 
 const KINDS: Record<string, Kind> = {
   Accordion: {
     slice: 'accordion',
     groups: ['headerPadding', 'itemGap', 'frame', 'panel'],
     full: { headerPadding: { step: 'xl' }, itemGap: { step: 'none' }, frame: { variant: 'ghost' }, panel: { animation: 'none' } },
-    chain: { group: 'headerPadding', up: 'md' },
+    chain: { group: 'headerPadding', up: 'md', fromDefault: 'lg' },
     mount: (_id, o, children) => <Accordion overrides={o as never} defaultValue="a" items={[{ value: 'a', title: 't', content: children }]} />,
   },
   Collapsible: {
     slice: 'collapsible',
     groups: ['padding'],
     full: { padding: { step: 'xs' } },
-    chain: { group: 'padding', up: 'xl' },
+    chain: { group: 'padding', up: 'xl', fromDefault: 'lg' },
     mount: (_id, o, children) => (
       <Collapsible overrides={o as never} trigger="t" defaultOpen>
         {children}
@@ -116,15 +116,15 @@ const KINDS: Record<string, Kind> = {
   Stepper: {
     slice: 'stepper',
     groups: ['size', 'transition'],
-    full: { size: { step: 'sm' }, transition: { enter: 'none' } },
-    chain: { group: 'size', up: 'lg' },
+    full: { size: { step: 'lg' }, transition: { enter: 'none' } },
+    chain: { group: 'size', up: 'md', fromDefault: 'lg' },
     mount: (id, o, children) => <Stepper id={id} overrides={o as never} steps={[{ id: 's', label: 'S', content: children }]} />,
   },
   AppShell: {
     slice: 'appshell',
     groups: ['density'],
     full: { density: { step: 'xl' } },
-    chain: { group: 'density', up: 'md' },
+    chain: { group: 'density', up: 'md', fromDefault: 'lg' },
     mount: (_id, o, children) => (
       <AppShell overrides={o as never}>
         <AppShell.Main>{children}</AppShell.Main>
@@ -135,21 +135,20 @@ const KINDS: Record<string, Kind> = {
     slice: 'sidebar',
     groups: ['itemGap'],
     full: { itemGap: { step: 'none' } },
-    chain: { group: 'itemGap', up: 'lg' },
+    chain: { group: 'itemGap', up: 'lg', fromDefault: 'md' },
     mount: (id, o, children) => <Sidebar aria-label={id} overrides={o as never} items={[{ id: 'i', label: children }]} />,
   },
   TabStrip: {
     slice: 'tab',
     groups: ['size', 'active'],
     full: TAB_STRIP_FULL,
-    chain: { group: 'size', up: 'lg' },
-    mount: (id, o, children) => <TabStrip id={`strip-${id}`} overrides={o as never} items={[{ id: 'a', label: children }]} />,
-  },
+    chain: { group: 'size', up: 'md', fromDefault: 'lg' },
+    mount: (id, o, children) => <TabStrip id={`strip-${id}`} overrides={o as never} items={[{ id: 'a', label: children }]} />,  },
   Filmstrip: {
     slice: 'tab',
     groups: ['size', 'active'],
     full: TAB_STRIP_FULL,
-    chain: { group: 'size', up: 'lg' },
+    chain: { group: 'size', up: 'md', fromDefault: 'lg' },
     mount: (id, o, children) => <Filmstrip id={`film-${id}`} overrides={o as never} items={[{ id: 'a', label: id, content: children }]} />,
   },
   'TabStrip.Panel': {
@@ -262,7 +261,7 @@ describe.each(PAIRS)('B3 instance scope: %s around %s', (outer, inner) => {
 
 describe.each(Object.keys(KINDS).filter((k) => KINDS[k].chain))('B2, B3 relative patches: %s', (name) => {
   const kind = KINDS[name];
-  const { group, up } = kind.chain!;
+  const { group, up, fromDefault } = kind.chain!;
 
   it('shift(+1) is one step up from the theme, also inside an instance that overrides the same group', async () => {
     const { names, themeVars, want } = oracle(kind.slice);
@@ -271,7 +270,10 @@ describe.each(Object.keys(KINDS).filter((k) => KINDS[k].chain))('B2, B3 relative
       { kind: name, overrides: constPatch({ [group]: kind.full[group] }) },
       { kind: name, overrides: { [group]: shift(1) } },
     ]);
+    // The expected value differs from a no-op, from the outer constant and from a shift off the slice default.
     expect(want(one)).not.toEqual(want({}));
+    expect(want(one)).not.toEqual(want({ [group]: setTo(kind.full[group]) }));
+    expect(want(one)).not.toEqual(want({ [group]: setTo({ step: fromDefault }) }));
     expect(effectiveVars(inner, names, themeVars)).toEqual(want(one));
   });
 });
