@@ -123,7 +123,7 @@ describe('fold.surface: the depth quotient is ({0,1,2}, min(a + b, 2))', () => {
     fc.assert(
       fc.property(arbSubtheme, fc.integer({ min: 0, max: 20 }), fc.boolean(), fc.boolean(), (subtheme, depth, bordered, keepFirst) => {
         const step = jointGenerators.overlay();
-        const inside = (separation: 'border' | 'surface') => step({ subtheme, surface: { separation, depth, bordered, keepFirst } }).surface;
+        const inside = (separation: 'border' | 'surface') => step({ subtheme, surface: { separation, depth, bordered, keepFirst }, inset: 'none' }).surface;
         expect(inside('surface')).toEqual({ separation: 'surface', depth: 2, bordered: false, keepFirst: false });
         expect(inside('border')).toEqual({ separation: 'border', depth, bordered: true, keepFirst: false });
       }),
@@ -183,8 +183,8 @@ describe('fold.surface: the joint fold over (subtheme, surface)', () => {
   it('a Card that inherits a subtheme keeps its border: it takes no level and does not step the depth', () => {
     fc.assert(
       fc.property(arbSurface, fc.constantFrom('error' as const, 'info' as const), (surface, sub) => {
-        const viaDomain = jointGenerators.card(undefined)({ subtheme: sub, surface });
-        const viaExplicit = jointGenerators.container({ explicitBorder: true })({ subtheme: sub, surface });
+        const viaDomain = jointGenerators.card(undefined)({ subtheme: sub, surface, inset: 'none' });
+        const viaExplicit = jointGenerators.container({ explicitBorder: true })({ subtheme: sub, surface, inset: 'none' });
         expect(viaDomain).toEqual(viaExplicit);
         if (surface.separation === 'surface') expect(viaDomain.surface).toEqual(surface);
       }),
@@ -195,7 +195,7 @@ describe('fold.surface: the joint fold over (subtheme, surface)', () => {
   it('a Card without a subtheme is an ordinary container', () => {
     fc.assert(
       fc.property(arbSurface, (surface) => {
-        const s: JointState = { subtheme: undefined, surface };
+        const s: JointState = { subtheme: undefined, surface, inset: 'none' };
         expect(jointGenerators.card(undefined)(s)).toEqual(jointGenerators.container()(s));
       }),
       cfg,

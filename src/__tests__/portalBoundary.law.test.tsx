@@ -62,7 +62,7 @@ describe('(e) the boundary is an exhaustive Record over the domains', () => {
 
   it('a domain without a rule, an unknown domain, and a rule of the wrong carrier do not compile', () => {
     // @ts-expect-error `subtheme` has no rule
-    const missing: PortalRules = { layout: FRESH, uiGroup: FRESH, surface: CARRY, instanceScope: FRESH };
+    const missing: PortalRules = { layout: FRESH, uiGroup: FRESH, surface: CARRY, instanceScope: FRESH, inset: FRESH };
     // @ts-expect-error `sizing` is not a portal domain
     const unknown: PortalRules = { ...PORTAL_RULES, sizing: CARRY };
     // @ts-expect-error a `restart` on the subtheme must map a subtheme to a subtheme
@@ -94,6 +94,7 @@ const triggerStates: fc.Arbitrary<PortalStates> = fc.record({
   surface: surfaceState,
   subtheme: fc.option(fc.constantFrom(...SUBTHEMES), { nil: undefined }),
   instanceScope: scopeState,
+  inset: fc.constantFrom('none' as const, 'offered' as const),
 });
 
 /** One rule per domain, over all three kinds (the `restart` maps are arbitrary but fixed per domain). */
@@ -104,9 +105,10 @@ const randomRules: fc.Arbitrary<PortalRules> = fc
     surface: fc.constantFrom<BoundaryRule<SurfaceState>>(CARRY, FRESH, PORTAL_RULES.surface, restart((s) => ({ ...s, separation: 'surface', depth: s.depth + 1 }))),
     subtheme: fc.constantFrom<BoundaryRule<SubthemeName | undefined>>(CARRY, FRESH, restart<SubthemeName | undefined>(() => 'warning')),
     instanceScope: fc.constantFrom<BoundaryRule<PortalStates['instanceScope']>>(CARRY, FRESH, restart<PortalStates['instanceScope']>(() => new Map([['x', new Set(['g'])]]))),
+    inset: fc.constantFrom<BoundaryRule<PortalStates['inset']>>(CARRY, FRESH, restart<PortalStates['inset']>(() => 'offered')),
   });
 
-const ALL_FRESH: PortalRules = { layout: FRESH, uiGroup: FRESH, surface: FRESH, subtheme: FRESH, instanceScope: FRESH };
+const ALL_FRESH: PortalRules = { layout: FRESH, uiGroup: FRESH, surface: FRESH, subtheme: FRESH, instanceScope: FRESH, inset: FRESH };
 
 // ---- rendering the trigger context and reading what is inside ----------------------------------------------------------
 
@@ -118,7 +120,9 @@ function Trigger({ s, children }: { s: PortalStates; children: ReactNode }) {
       <D.uiGroup.context.Provider value={D.uiGroup.write(s.uiGroup)}>
         <D.surface.context.Provider value={D.surface.write(s.surface)}>
           <D.subtheme.context.Provider value={D.subtheme.write(s.subtheme)}>
-            <D.instanceScope.context.Provider value={D.instanceScope.write(s.instanceScope)}>{children}</D.instanceScope.context.Provider>
+            <D.instanceScope.context.Provider value={D.instanceScope.write(s.instanceScope)}>
+              <D.inset.context.Provider value={D.inset.write(s.inset)}>{children}</D.inset.context.Provider>
+            </D.instanceScope.context.Provider>
           </D.subtheme.context.Provider>
         </D.surface.context.Provider>
       </D.uiGroup.context.Provider>
@@ -135,6 +139,7 @@ function Probe({ onSeen }: { onSeen: (s: PortalStates) => void }) {
     surface: D.surface.read(useContext(D.surface.context)),
     subtheme: D.subtheme.read(useContext(D.subtheme.context)),
     instanceScope: D.instanceScope.read(useContext(D.instanceScope.context)),
+    inset: D.inset.read(useContext(D.inset.context)),
   };
   useEffect(() => {
     onSeen(seen);

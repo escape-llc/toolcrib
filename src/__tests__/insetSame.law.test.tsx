@@ -25,6 +25,8 @@ import {
   CARD_PART_PADDING, GAIN_VAR, INSET_VAR, PAD_END_VAR, PAD_INLINE_VAR, PART_ATTR, PART_VALUE, SIDEBAR_PART_PADDING, gatedRecord, insetRules,
 } from './testUtils/insetApi';
 import { SurfaceProvider } from '../theme/SurfaceContext';
+import { AppShell } from '../components/AppShell/AppShell';
+import { setTo } from '../theme/patchAlgebra';
 import type { CssRule } from './testUtils/documentStyles';
 
 afterEach(() => cleanup());
@@ -185,6 +187,25 @@ describe('items 1 and 3: a part publishes its inset, and reads the gate variable
       expect(outer(gated.width, gated.padding), `${name}: outer width`).toBeCloseTo(outer(before.width, before.padding), 6);
       // And the content area grew by exactly the padding that left (the spike's finding), so a shrinking sidebar (V7) fails.
       expect(Number(gated.width), name).toBeCloseTo(Number(before.width) + Number(before.padding[1]) + Number(before.padding[3]), 6);
+      cleanup();
+    }
+  });
+
+  it('R-5 at every density, `none` included: the gated sidebar has a valid width and the outer width of the same sidebar ungated', () => {
+    // At density `none` the inset is a bare 0 (a number, not a length): a `calc(width + gain)` with it is invalid and the
+    // width would fall to auto, so the width must stay a number here and the outer width must not move.
+    for (const step of ['none', 'xs', 'sm', 'md', 'lg', 'xl'] as const) {
+      const { container } = render(region(
+        <AppShell layout="sidebar-left" overrides={{ density: setTo({ step }) }}>
+          <AppShell.Header>h</AppShell.Header>
+          <AppShell.Sidebar>side</AppShell.Sidebar>
+          <AppShell.Main>m</AppShell.Main>
+        </AppShell>, 'surface'));
+      const outer = (r: ElementRecord) => Number(r.width) + Number(r.padding[1]) + Number(r.padding[3]);
+      const plain = gatedRecord(part(container), ROOT, []);
+      const gated = gatedRecord(part(container), ROOT, standIn([[PAD_INLINE_VAR, '0px'], [GAIN_VAR, `var(${INSET_VAR})`]]));
+      expect(Number.isFinite(Number(gated.width)), `${step}: gated width "${gated.width}" is a number`).toBe(true);
+      expect(outer(gated), `${step}: outer width`).toBeCloseTo(outer(plain), 6);
       cleanup();
     }
   });

@@ -62,7 +62,7 @@ const TABLE: Record<string, Record<string, string[]>> = {
     size: v('stepper', 'indicator-size', 'font-size'),
     transition: v('stepper', 'enter-forward', 'enter-backward'),
   },
-  appshell: { density: v('appshell', 'header-padding', 'main-padding', 'sidebar-padding', 'sidebar-width') },
+  appshell: { density: v('appshell', 'header-padding', 'main-padding', 'sidebar-padding', 'sidebar-width', 'sidebar-padding-block', 'sidebar-inset') },
   sidebar: { itemGap: v('sidebar', 'item-gap') },
 };
 
@@ -277,7 +277,7 @@ describe.each(IDS)('B1, %s: each flat state`s grouped state emits the same varia
     for (const row of BASE[id][group]) {
       const state = stateWith(id, group, TO_GROUP[id][group](row.flat));
       expect(applyPatch(state, {}), `${JSON.stringify(row.flat)} maps to a valid state`).toEqual(state);
-      const got = pick(s.getCSSVariables(state), TABLE[id][group]);
+      const got = pick(s.getCSSVariables(state), Object.keys(row.vars)); // the frozen baseline's variables; the added sites are checked below and in insetSites
       const canon = (vars: Record<string, string>) => Object.fromEntries(Object.entries(vars).map(([k, x]) => [k, canonical(x)]));
       expect(canon(got), JSON.stringify(row.flat)).toEqual(canon(row.vars));
     }

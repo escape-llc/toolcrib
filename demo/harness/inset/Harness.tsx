@@ -8,10 +8,11 @@
 //  - 'portal':   a Popup opened from a gated part and one opened from a part with no container (T86);
 //  - 'border':   the 'card3' tree in border mode (T83, T85 V5).
 import { useEffect, type ReactNode } from 'react';
-import { AppShell, Card, Grid, HStack, Popup, ToolcribProvider, VStack, Content } from '#toolcrib';
+import { AppShell, Button, Card, Grid, HStack, Popup, setTo, ToolcribProvider, VStack, Content } from '#toolcrib';
 
 export interface HarnessProps {
-  scenario: 'card3' | 'sidebar' | 'rows' | 'widths' | 'portal' | 'border';
+  /** The named scenarios, or `sidebar-<step>[-plain]` for a sidebar at one density step. */
+  scenario: 'card3' | 'sidebar' | 'rows' | 'widths' | 'portal' | 'border' | `sidebar-${string}`;
   nonce?: string;
 }
 
@@ -164,12 +165,12 @@ const Portal = () => (
     <Card id="po-gated">
       <Card.Content id="po-part">
         <Card><Card.Content>nested</Card.Content></Card>
-        <Popup trigger={<button id="open-gated">open gated</button>}><div id="pop-gated">popup content</div></Popup>
+        <Popup trigger={<Button id="open-gated">open gated</Button>}><div id="pop-gated">popup content</div></Popup>
       </Card.Content>
     </Card>
     <Card id="po-plain">
       <Card.Content id="po-part-plain">
-        <Popup trigger={<button id="open-plain">open plain</button>}><div id="pop-plain">popup content</div></Popup>
+        <Popup trigger={<Button id="open-plain">open plain</Button>}><div id="pop-plain">popup content</div></Popup>
       </Card.Content>
     </Card>
   </Stage>
@@ -177,8 +178,33 @@ const Portal = () => (
 
 const SCENARIOS = { card3: Card3, sidebar: Sidebar, rows: Rows, widths: Widths, portal: Portal, border: Card3 };
 
+type DensityStep = 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+
+/** A small shell at one density step: `gated` holds a container directly (the gate applies), otherwise only text. */
+const DensityShell = ({ step, gated }: { step: DensityStep; gated: boolean }) => (
+  <AppShell layout="sidebar-left" overrides={{ density: setTo({ step }) }}>
+    <AppShell.Header id="header">header</AppShell.Header>
+    <AppShell.Sidebar id="aside">
+      <div id="sbt">sidebar text</div>
+      {gated ? (
+        <Card id="s1">
+          <Card.Content id="sp1">one</Card.Content>
+        </Card>
+      ) : null}
+    </AppShell.Sidebar>
+    <AppShell.Main id="main">main</AppShell.Main>
+  </AppShell>
+);
+
+/** `sidebar-<step>` (gated) and `sidebar-<step>-plain` (not gated) for every density step including `none`. */
+const densityScenario = (scenario: string): ReactNode | null => {
+  const m = /^sidebar-(none|xs|sm|md|lg|xl)(-plain)?$/.exec(scenario);
+  return m ? <DensityShell step={m[1] as DensityStep} gated={m[2] === undefined} /> : null;
+};
+
 export const Harness = ({ scenario, nonce }: HarnessProps) => {
-  const Scenario = SCENARIOS[scenario];
+  const dense = densityScenario(scenario);
+  const Scenario = SCENARIOS[scenario as keyof typeof SCENARIOS];
   return (
     <ToolcribProvider
       theme={{
@@ -186,7 +212,7 @@ export const Harness = ({ scenario, nonce }: HarnessProps) => {
         nonce,
       }}
     >
-      <Scenario />
+      {dense ?? <Scenario />}
       <Ready />
     </ToolcribProvider>
   );

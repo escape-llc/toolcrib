@@ -192,6 +192,22 @@ test.describe('T82: bands span the part, text sits one inset in, at any depth', 
   });
 });
 
+test.describe('R-5 at every density: the sidebar width and Main position do not change when the gate applies, `none` included', () => {
+  for (const step of ['none', 'xs', 'sm', 'md', 'lg', 'xl']) {
+    test(`density ${step}: a sidebar holding a container is as wide as one that does not, and Main starts at the same place`, async ({ browser }) => {
+      const gated = await open(browser, `sidebar-${step}`);
+      const g = { aside: await box(gated.page, 'aside'), main: await box(gated.page, 'main') };
+      await gated.close();
+      const plain = await open(browser, `sidebar-${step}-plain`);
+      const p = { aside: await box(plain.page, 'aside'), main: await box(plain.page, 'main') };
+      await plain.close();
+      expect(p.aside.width, 'the plain sidebar has a width').toBeGreaterThan(0);
+      near(g.aside.width, p.aside.width, `${step}: sidebar outer width`);
+      near(g.main.left, p.main.left, `${step}: Main position`);
+    });
+  }
+});
+
 test.describe('T83 (browser pin): border mode is as it is today', () => {
   test('the same tree in border mode: each Card sits inside its parent by the parent\'s border plus its part\'s padding (CSS box model), the text likewise', async ({ browser }) => {
     const { page, close } = await open(browser, 'border');
@@ -292,6 +308,15 @@ test.describe('T86: a portaled overlay opened from a gated part is not absorbed'
     const panelOf = async (trigger: string, content: string) => {
       await page.click(`#${trigger}`);
       await page.waitForSelector(`#${content}`);
+      // The panel animates in: measure it at rest, not mid-animation.
+      await page.evaluate(async () => {
+        for (let i = 0; i < 100; i++) {
+          const running = document.getAnimations().filter((a) => a.playState !== 'finished');
+          if (running.length === 0) return;
+          running.forEach((a) => { try { a.finish(); } catch { /* infinite */ } });
+          await new Promise((r) => requestAnimationFrame(r));
+        }
+      });
       const info = await page.evaluate((c) => {
         let el: HTMLElement | null = document.getElementById(c);
         while (el && !el.getAttribute('data-ai-domain')) el = el.parentElement;
@@ -319,6 +344,8 @@ async function snapshot(page: Page): Promise<Record<string, string>> {
   return page.evaluate(() => {
     const out: Record<string, string> = {};
     for (const el of Array.from(document.querySelectorAll('[id]'))) {
+      // The toast portal and its sheet exist only on the client (nothing renders them on the server): not part of the comparison.
+      if (el.id.startsWith('toolcrib-') || el.tagName === 'STYLE' || el.closest('[data-ai-testid^="toast"]') || el.querySelector('[data-ai-testid^="toast"]')) continue;
       const s = getComputedStyle(el);
       const r = el.getBoundingClientRect();
       out[el.id] = [

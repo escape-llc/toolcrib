@@ -21,6 +21,9 @@ import { CARD_INSET_VAR, CARD_PART_PADDING, SIDEBAR_INSET_VAR, SIDEBAR_PART_PADD
 const SITES: Array<{ name: string; field: FieldRef; variable: string; md: number }> = [
   { name: 'Card', field: { slice: 'card', group: 'spacing', key: 'step' }, variable: CARD_INSET_VAR, md: Number(CARD_PART_PADDING[1]) },
   { name: 'AppShell sidebar', field: { slice: 'appshell', group: 'density', key: 'step' }, variable: SIDEBAR_INSET_VAR, md: Number(SIDEBAR_PART_PADDING[1]) },
+  // Accepted extra sites (arbiter, step 6-tests-3): the block side of the longhand padding, which the two-token padding var cannot supply.
+  { name: 'Card block', field: { slice: 'card', group: 'spacing', key: 'step' }, variable: '--ai-card-padding-block', md: Number(CARD_PART_PADDING[0]) },
+  { name: 'AppShell sidebar block', field: { slice: 'appshell', group: 'density', key: 'step' }, variable: '--ai-appshell-sidebar-padding-block', md: Number(SIDEBAR_PART_PADDING[0]) },
 ];
 const SCALES = [0.5, 1, 1.5, 3];
 
