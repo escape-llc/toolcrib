@@ -213,7 +213,7 @@ export const Drawer: React.FC<DrawerProps> = ({
             </div>
 
             <div style={{ padding: 'var(--ai-padding-lg)', flex: 1, color: 'var(--ai-color-text, #111827)' }}>
-              <AIErrorBoundary componentName="Drawer">{surface.wrap(children)}</AIErrorBoundary>
+              <AIErrorBoundary componentName="Drawer">{children}</AIErrorBoundary>
             </div>
           </BaseDialog.Popup>
         </PortalBoundary>

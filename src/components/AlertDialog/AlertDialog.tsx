@@ -109,7 +109,7 @@ const AlertDialogRoot: React.FC<AlertDialogProps> = ({
   const id = useStableId(propId, 'alertdialog');
   const { container, zIndex } = useOverlayLayer('MODAL', zIndexProp);
   const { vars: alertDialogVars } = useSliceOverrides(AlertDialogThemeSlice, overrides);
-  // Surface mode (from React context, so the portal follows): level 2, no border, content one level deeper.
+  // Surface mode (from React context, so the portal follows): level 2, no border.
   const surface = useSurfaceOverlay();
   const [internalIsOpen, setInternalIsOpen] = useState(false);
   const isOpen = externalIsOpen !== undefined ? externalIsOpen : internalIsOpen;
@@ -198,7 +198,7 @@ const AlertDialogRoot: React.FC<AlertDialogProps> = ({
               }}
             >
               <BaseAlertDialog.Title style={{ display: 'none' }}>{ariaLabel}</BaseAlertDialog.Title>
-              <AIErrorBoundary componentName="AlertDialog">{surface.wrap(children)}</AIErrorBoundary>
+              <AIErrorBoundary componentName="AlertDialog">{children}</AIErrorBoundary>
             </BaseAlertDialog.Popup>
           </BaseAlertDialog.Viewport>
         </PortalBoundary>

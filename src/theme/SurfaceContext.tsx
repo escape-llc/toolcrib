@@ -12,7 +12,6 @@ import {
   levelAtDepth,
   levelBackground,
   nextLevel,
-  overlayChild,
   overlayFooterPaint,
   overlayPaint,
   paintedAttrs,
@@ -157,19 +156,14 @@ export function frameStyle(surface: SurfaceContainer): CSSProperties {
 }
 
 /**
- * The container used by an overlay that is portaled out of its trigger's place (Modal, Popup, menus, ...). In
- * `surface` mode it is level 2 whatever the trigger's depth, drops its edge, and its content is at depth 2 (a
- * nested container is level 3). In `border` mode it changes nothing. The separation comes from context, never
- * from DOM ancestors, so a portal keeps it. An overlay whose instance asked for its own border
- * (`explicitBorder`) keeps that line and takes no level, like any container.
+ * What the panel of an overlay that is portaled out of its trigger's place (Modal, Popup, menus, ...) paints. In
+ * `surface` mode it is level 2 whatever the trigger's depth and drops its edge. In `border` mode it changes
+ * nothing. The separation comes from context, never from DOM ancestors, so a portal keeps it. An overlay whose
+ * instance asked for its own border (`explicitBorder`) keeps that line and takes no level, like any container.
+ * It says nothing about the content: `<PortalBoundary>` puts the content at depth 2 (a nested container is level 3).
  */
-export function useSurfaceOverlay(explicitBorder = false): SurfaceContainer & { surface: boolean } {
-  const { separation, depth } = useSurfaceState();
-  const surface = separation === 'surface' && !explicitBorder;
-  const childValue = useMemo<SurfaceState | null>(() => overlayChild(separation, depth, explicitBorder), [separation, depth, explicitBorder]);
-  const wrap = (children: ReactNode): ReactNode =>
-    childValue ? <SurfaceStateContext.Provider value={childValue}>{children}</SurfaceStateContext.Provider> : children;
-  return { surface, ...fromPainted(overlayPaint(separation, explicitBorder)), wrap };
+export function useSurfaceOverlay(explicitBorder = false): Omit<SurfaceContainer, 'wrap'> {
+  return fromPainted(overlayPaint(useSeparation(), explicitBorder));
 }
 
 /**

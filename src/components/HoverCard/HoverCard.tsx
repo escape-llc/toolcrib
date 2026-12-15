@@ -75,7 +75,7 @@ export const HoverCard: React.FC<HoverCardProps> = ({
   ...rest
 }) => {
   const { vars } = useSliceOverrides(HoverCardThemeSlice, overrides);
-  // Surface mode (from React context, so the portal follows): level 2, no border, content one level deeper.
+  // Surface mode (from React context, so the portal follows): level 2, no border.
   // An instance `borderStyle` other than the slice default is an explicit border choice: the card keeps its line.
   const surface = useSurfaceOverlay(overrides?.borderStyle !== undefined && overrides.borderStyle !== HoverCardThemeSlice.defaultState.borderStyle);
   const border = surface.dropEdge ? `var(--ai-edge-width, ${EDGE_WIDTH}) solid var(--ai-color-border, #e5e7eb)` : BORDER;
@@ -108,7 +108,7 @@ export const HoverCard: React.FC<HoverCardProps> = ({
                 ...vars,
               }}
             >
-              <AIErrorBoundary componentName="HoverCard">{surface.wrap(content)}</AIErrorBoundary>
+              <AIErrorBoundary componentName="HoverCard">{content}</AIErrorBoundary>
               <PreviewCard.Arrow
                 className={OVERLAY_ARROW_CLASS}
                 style={{ ['--ai-arrow-bg' as string]: surface.background ?? 'var(--ai-color-surface, #ffffff)', ['--ai-arrow-border' as string]: border }}

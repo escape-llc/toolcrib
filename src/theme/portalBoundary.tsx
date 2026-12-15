@@ -25,6 +25,9 @@ import { ambientPaint, overlayState, paintedAttrs, type SurfaceState } from './s
  *     `restart f` (a domain map).
  * The boundary is the product `beta = prod beta_D`. Inside a portal the context is `beta_D(s)` and the DOM is
  * `body`'s plus the stamp `w_D(beta_D(s))` minus `w_D(root_D)` (the sparse difference: `fresh` emits nothing).
+ *
+ * The one exception is the surface domain: its context restarts, but the boundary stamps none of it. A surface
+ * attribute comes only from the element that paints that background.
  */
 
 // ---- the rule sum -------------------------------------------------------------------------------------------------
@@ -92,7 +95,7 @@ export const PORTAL_DOMAINS = {
     write: (s) => s,
     witness: () => NOTHING,
   }),
-  /** Surface separation and depth (`SurfaceContext`); its witness is the domain attribute of the painted region. */
+  /** Surface separation and depth (`SurfaceContext`); its witness names the painted region (not stamped by the boundary). */
   surface: domain<SurfaceState, SurfaceState | null>({
     context: SurfaceStateContext,
     root: rootState,
@@ -176,16 +179,17 @@ const sparse = (inside: Readonly<Record<string, string>>, root: Readonly<Record<
 /**
  * What the boundary stamps: `w(inside)` minus `w(root)`. `<body>` already inherits `root`, so an entry equal to
  * the root's is not written. (A root entry that `inside` lacks cannot be unset by an attribute; no domain has one.)
+ * The surface domain is left out: only a painting element names a surface level.
  */
 export function boundaryStamp(inside: PortalStates, root: PortalStates = rootStates()): Witness {
-  const w = witnessOf(inside);
+  const w = witnessOf({ ...inside, surface: root.surface });
   const r = witnessOf(root);
   return { attrs: sparse(w.attrs, r.attrs), vars: sparse(w.vars, r.vars) };
 }
 
 // ---- the component ------------------------------------------------------------------------------------------------
 
-/** Marks the boundary's element: it stamps a region, it paints nothing (a painter carries its own domain). */
+/** Marks the boundary's element: it paints nothing and carries no surface attribute (a painter carries its own). */
 export const BOUNDARY_ATTR = 'data-ai-portal-boundary';
 
 /** What the overlay instance itself adds inside the portal, on top of `beta(s)`. */

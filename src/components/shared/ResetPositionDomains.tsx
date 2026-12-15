@@ -18,10 +18,9 @@ export const ResetLayoutDomain: React.FC<{ children: ReactNode }> = ({ children 
 /**
  * Drops both position domains (Splitter layout, `<UIGroup>` membership) for
  * `children`: they say where something sits, so they stop where content is no
- * longer in that position. `<Card>` and `<DataTable>` wrap what they hold in
- * this. Overlays do not: they use `<PortalBoundary>` (`theme/portalBoundary`),
- * whose `fresh` rule on both position domains is this reset. Both are the
- * position fold's `reset`.
+ * longer in that position. `<Card>` wraps what it holds in this. Overlays do
+ * not: they use `<PortalBoundary>` (`theme/portalBoundary`), whose `fresh` rule
+ * on both position domains is this reset. Both are the position fold's `reset`.
  */
 export const ResetPositionDomains: React.FC<{ children: ReactNode }> = ({ children }) => (
   <ResetLayoutDomain>

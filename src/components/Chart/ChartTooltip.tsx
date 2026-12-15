@@ -38,10 +38,7 @@ export function ChartTooltip({
     <TooltipWithBounds
       left={left}
       top={top}
-      // visx drops the `style` below whenever `unstyled` is set, so in border mode (frozen byte-identical by
-      // #1289's N4 fixture) the shell paints nothing today. Surface mode needs its level and edge, so it
-      // lets the style through. Whether border mode should too is a separate decision.
-      unstyled={!surface.surface}
+      // No `unstyled`: visx drops the `style` below when it is set, and the box is needed in both modes.
       applyPositionStyle
       role="tooltip"
       data-ai-domain="surface"

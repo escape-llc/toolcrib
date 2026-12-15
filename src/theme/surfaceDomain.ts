@@ -110,12 +110,10 @@ export function containerPaint(mode: ContainerMode, depth: number, keepFirst: bo
   return { kind: 'level', level: levelAtDepth(depth), edge: keepFirst ? 'keep' : 'drop' };
 }
 
-/** The state an overlay's content sees (`null`: unchanged). Constant depth 2 in surface mode. */
-export function overlayChild(separation: Separation, depth: number, explicitBorder: boolean): SurfaceState | null {
-  return separation === 'surface' && explicitBorder ? null : overlayState(separation, depth);
-}
-
-/** The state an overlay's content sees when nothing at the overlay asks for a border: total over `Separation`. */
+/**
+ * The state an overlay's content sees: total over `Separation`, constant depth 2 in surface mode. An overlay that
+ * asked for its own border is still an overlay for its content.
+ */
 export function overlayState(separation: Separation, depth: number): SurfaceState {
   return separation === 'surface'
     ? { separation: 'surface', depth: 2, bordered: false, keepFirst: false }
@@ -179,10 +177,8 @@ export const jointGenerators = {
       const explicitBorder = (instanceSubtheme ?? s.subtheme) !== undefined;
       return stepSurface(s, containerChild(containerMode(s.surface, { explicitBorder }), s.surface.depth));
     },
-  /** A portaled overlay. */
-  overlay:
-    (explicitBorder = false): JointStep =>
-    (s) => stepSurface(s, overlayChild(s.surface.separation, s.surface.depth, explicitBorder)),
+  /** A portaled overlay's content. */
+  overlay: (): JointStep => (s) => stepSurface(s, overlayState(s.surface.separation, s.surface.depth)),
 };
 
 export const jointDomain = (separation: Separation): Domain<JointState, JointStep> =>

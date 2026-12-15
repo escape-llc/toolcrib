@@ -16,8 +16,9 @@ import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { useSurfaceOverlay } from '../../theme/SurfaceContext';
 import { type SubthemeName } from '../../theme/subtheme';
 import { ContextMenuThemeSlice, type ContextMenuSliceState } from './ContextMenuSlice';
-import { ANCHORED_POP, DROPDOWN_COLLISION, OverlayAnimationSheet, OverlayCSP, useAnchoredBoundary, useOverlayLayer } from '../Overlay/baseui/overlayLayer';
+import { DROPDOWN_COLLISION, OverlayCSP, useAnchoredBoundary, useOverlayLayer } from '../Overlay/baseui/overlayLayer';
 import { MENU_POPUP_CLASS, MenuItemList, menuPopupStyle } from '../DropdownMenu/menuParts';
+import { MenuAnimationSheet } from '../DropdownMenu/MenuAnimationSheet';
 
 /**
  * Props for the `<ContextMenu>` right-click action menu.
@@ -56,7 +57,7 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
   const boundary = useAnchoredBoundary();
   return (
     <OverlayCSP>
-      <OverlayAnimationSheet styleId="toolcrib-menu-animations-baseui" parts={[{ className: MENU_POPUP_CLASS, ...ANCHORED_POP }]} />
+      <MenuAnimationSheet />
       <BaseContextMenu.Root onOpenChange={open => aiBus.emit(open ? 'menu:opened' : 'menu:closed', { id })}>
         <BaseContextMenu.Trigger style={{ display: 'inline-block' }}>{children}</BaseContextMenu.Trigger>
         <BaseContextMenu.Portal container={container}>

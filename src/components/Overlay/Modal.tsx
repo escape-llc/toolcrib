@@ -222,7 +222,7 @@ const ModalRoot: React.FC<ModalProps> = ({
               <BaseDialog.Title style={{ display: 'none' }}>{ariaLabel}</BaseDialog.Title>
               <AIErrorBoundary componentName="Modal">
                 <InstanceOverrideScope sliceId={modalGrouped.id} groups={overriddenGroups}>
-                  {surface.wrap(children)}
+                  {children}
                 </InstanceOverrideScope>
               </AIErrorBoundary>
             </BaseDialog.Popup>

@@ -22,8 +22,9 @@ import { computeCornerSquaring, renderTriggerWithCornerSquaring, useActualPopove
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
 import { type SubthemeName } from '../../theme/subtheme';
 import { DropdownMenuThemeSlice, type DropdownMenuSliceState } from './DropdownMenuSlice';
-import { ANCHORED_POP, DROPDOWN_COLLISION, OverlayAnimationSheet, OverlayCSP, triggerRenderProps, useAnchoredBoundary, useOverlayLayer } from '../Overlay/baseui/overlayLayer';
+import { DROPDOWN_COLLISION, OverlayCSP, triggerRenderProps, useAnchoredBoundary, useOverlayLayer } from '../Overlay/baseui/overlayLayer';
 import { MENU_POPUP_CLASS, MenuItemList, menuPopupStyle } from './menuParts';
+import { MenuAnimationSheet } from './MenuAnimationSheet';
 
 /** Data shape for each item in a `<DropdownMenu>`. */
 export interface MenuItemData {
@@ -100,7 +101,7 @@ export const DropdownMenu: React.FC<DropdownMenuProps> = ({
 
   return (
     <OverlayCSP>
-      <OverlayAnimationSheet styleId="toolcrib-menu-animations-baseui" parts={[{ className: MENU_POPUP_CLASS, ...ANCHORED_POP }]} />
+      <MenuAnimationSheet />
       <Menu.Root
         onOpenChange={open => {
           setIsOpen(open);

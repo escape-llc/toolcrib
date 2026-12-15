@@ -23,6 +23,14 @@ import { useLocaleStrings } from '../Locale/LocaleContext';
 import { Spinner } from '../Spinner/Spinner';
 import { VisuallyHidden } from '../Layout/VisuallyHidden';
 import { PortalBoundary } from '../../theme/portalBoundary';
+import { useSeparation } from '../../theme/SurfaceContext';
+import { PAINTS_NOTHING, paintedAttrs, paintedBackground, type Painted } from '../../theme/surfaceDomain';
+
+/**
+ * A toast in surface mode is level 2 at every depth. Its edge is kept: the border and accent bar are status
+ * lines, not container edges.
+ */
+const TOAST_LEVEL: Painted = { kind: 'level', level: 2, edge: 'keep' };
 
 const STACK_GAP_PX = 10;
 const ESTIMATED_HEIGHT_PX = 72;
@@ -243,6 +251,7 @@ const ToastView: React.FC<{ toast: BaseToastObject; anchor: ToastAnchor; stackOf
   const strings = useLocaleStrings().toast;
   const soft = resolveColorVariant({ subtheme: item.type })!;
   const outline = resolveColorVariant({ subtheme: item.type, appearance: 'outline' })!;
+  const painted = useSeparation() === 'surface' ? TOAST_LEVEL : PAINTS_NOTHING;
   return (
     <BaseToast.Root
       toast={t}
@@ -264,6 +273,7 @@ const ToastView: React.FC<{ toast: BaseToastObject; anchor: ToastAnchor; stackOf
       data-ai-loading={item.loading ? '' : undefined}
       aria-busy={item.loading || undefined}
       className="ai-toast-root ai-focus-ring"
+      {...paintedAttrs(painted)}
       style={{
         position: 'absolute',
         top: anchor.startsWith('bottom') ? 'auto' : ITEM_INSET,
@@ -272,7 +282,7 @@ const ToastView: React.FC<{ toast: BaseToastObject; anchor: ToastAnchor; stackOf
         ['--stack-offset' as string]: `${anchor.startsWith('bottom') ? -stackOffset : stackOffset}px`,
         ...(anchor.endsWith('center') ? { ['--toast-transform-base' as string]: 'translateX(-50%)' } : {}),
         ...cornerRadius('var(--ai-radius-lg)'),
-        background: `linear-gradient(135deg, ${soft.background} 0%, var(--ai-color-surface, #ffffff) 100%)`,
+        background: `linear-gradient(135deg, ${soft.background} 0%, ${paintedBackground(painted) ?? 'var(--ai-color-surface, #ffffff)'} 100%)`,
         color: 'var(--ai-color-text, #111827)',
         border: `thin solid ${soft.border}`,
         borderLeft: `var(--ai-toast-accent-width, 0.3125rem) solid ${outline.color}`,

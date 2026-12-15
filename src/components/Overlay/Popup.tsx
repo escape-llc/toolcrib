@@ -123,7 +123,7 @@ const PopupRoot: React.FC<PopupProps> = ({
     console.error('<Popup>: `trigger` and `anchor` are mutually exclusive -- `trigger` is ignored when `anchor` is given. Place a <Popup.Trigger> around the real clickable element inside `anchor`\'s own children instead.');
   }
   const { vars: popupVars } = useSliceOverrides(PopupThemeSlice, overrides);
-  // Surface mode (from React context, so the portal follows): level 2, no border, content one level deeper.
+  // Surface mode (from React context, so the portal follows): level 2, no border.
   // An instance `borderStyle` other than the slice default is an explicit border choice: the popup keeps its line.
   const surface = useSurfaceOverlay(overrides?.borderStyle !== undefined && overrides.borderStyle !== PopupThemeSlice.defaultState.borderStyle);
   const { container, zIndex } = useOverlayLayer('DROPDOWN', zIndexProp);
@@ -186,7 +186,7 @@ const PopupRoot: React.FC<PopupProps> = ({
                 ...popupVars,
               })}
             >
-              <AIErrorBoundary componentName="Popup">{surface.wrap(children)}</AIErrorBoundary>
+              <AIErrorBoundary componentName="Popup">{children}</AIErrorBoundary>
             </BasePopover.Popup>
           </BasePopover.Positioner>
         </PortalBoundary>
