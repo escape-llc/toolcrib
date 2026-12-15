@@ -14,7 +14,11 @@
 // HAND EDIT (#1303 amendment 4, law T81; owner ruling 2026-12-12: a closed popup changes no corner): in the
 // `control:DatePicker` and `control:DateRangePicker` cases the closed field's `border-bottom-left-radius` was
 // changed from `var(--ai-radius-lg)` to `var(--ai-radius-md)`. 4c8120d wrote the popup's radius onto the
-// closed field; the ruling says it must not. Nothing else in the fixture was edited.
+// closed field; the ruling says it must not.
+//
+// HAND EDIT (#1308 step 4, owner ruling O1, #1291: ChartTooltip has its box in border mode): the tooltip element's
+// line of `overlay:ChartTooltip` was given the contract's background, border, corner radius and shadow (4c8120d
+// emitted none of them). Nothing else in the fixture was edited.
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { it, expect } from 'vitest';

@@ -412,7 +412,7 @@
    "span||border: 0px|domain=|edge="
   ],
   "overlay:ChartTooltip": [
-   "div|tooltip||domain=surface|edge=",
+   "div|tooltip|background: var(--ai-color-surface); border: 1px solid var(--ai-color-border); border-radius: var(--ai-radius-sm); box-shadow: var(--ai-chart-tooltip-shadow)|domain=surface|edge=",
    "div||color: var(--ai-color-text)|domain=|edge=",
    "span||color: var(--ai-color-text)|domain=|edge=",
    "strong||color: var(--ai-color-text)|domain=|edge=",

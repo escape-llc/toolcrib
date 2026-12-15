@@ -10,7 +10,7 @@ import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import {
   DEPTH_MONOID, depthClass, containerChild, containerMode, containerPaint, jointDomain, jointGenerators,
-  levelAtDepth, levelBackground, nextLevel, overlayChild, overlayPaint, paintedAttrs, paintedBackground, paintedDropsEdge, paintedLevel,
+  levelAtDepth, levelBackground, nextLevel, overlayPaint, paintedAttrs, paintedBackground, paintedDropsEdge, paintedLevel,
   type JointState, type JointStep, type Next, type Painted, type SurfaceState,
 } from '../theme/surfaceDomain';
 import type { Level } from '../theme/contrastDomainName';
@@ -45,7 +45,7 @@ const arbStep: fc.Arbitrary<JointStep> = fc.oneof(
   fc.option(arbSeparation, { nil: undefined }).map(jointGenerators.region),
   arbOptions.map(jointGenerators.container),
   arbSubtheme.map(jointGenerators.card),
-  fc.boolean().map(jointGenerators.overlay),
+  fc.constant(jointGenerators.overlay()),
 );
 
 describe('fold.surface: Level and its saturating successor', () => {
@@ -115,12 +115,13 @@ describe('fold.surface: the depth quotient is ({0,1,2}, min(a + b, 2))', () => {
     );
   });
 
-  it('overlay is constant on depth in surface mode (depth 2) and reads the separation', () => {
+  it('T63: overlay is constant on depth in surface mode (depth 2) and reads the separation', () => {
     fc.assert(
-      fc.property(fc.integer({ min: 0, max: 20 }), (d) => {
-        expect(overlayChild('surface', d, false)?.depth).toBe(2);
-        expect(overlayChild('surface', d, true)).toBeNull();
-        expect(overlayChild('border', d, false)).toEqual({ separation: 'border', depth: d, bordered: true, keepFirst: false });
+      fc.property(arbSubtheme, fc.integer({ min: 0, max: 20 }), fc.boolean(), fc.boolean(), (subtheme, depth, bordered, keepFirst) => {
+        const step = jointGenerators.overlay();
+        const inside = (separation: 'border' | 'surface') => step({ subtheme, surface: { separation, depth, bordered, keepFirst } }).surface;
+        expect(inside('surface')).toEqual({ separation: 'surface', depth: 2, bordered: false, keepFirst: false });
+        expect(inside('border')).toEqual({ separation: 'border', depth, bordered: true, keepFirst: false });
       }),
       cfg,
     );

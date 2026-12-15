@@ -11,7 +11,9 @@
  * The expected values come from the code as it was BEFORE the change, not from the code under test.
  * One narrowing (#1303 amendment 4, law T81; owner ruling 2026-12-12): the closed date fields'
  * `border-bottom-left-radius` was hand edited from `var(--ai-radius-lg)` to `var(--ai-radius-md)`, because a
- * closed popup changes no corner. Every other line is as captured.
+ * closed popup changes no corner. A second narrowing (law T65; #1308 step 4, owner ruling O1, #1291): ChartTooltip
+ * has its box in border mode too, so the tooltip element's line of `overlay:ChartTooltip` was hand edited to carry
+ * the contract's background, border, corner radius and shadow. Every other line is as captured.
  * Over-specification guard: only the declarations 2c could touch (border, background, color, shadow, outline)
  * and the two attributes are compared, so an unrelated style change does not fail this file.
  *

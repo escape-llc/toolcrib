@@ -2,10 +2,12 @@
  * Spike #1307, plan section 2: the portal boundary. Each structural domain declares a carrier, a root, a witness
  * (the function that stamps the DOM from a state) and a rule `beta_D` (`carry`, `fresh`, `restart f`) for crossing
  * a portal. Laws checked here:
- *  - (a) agreement: inside a portal the context is `beta_D(s)` and the DOM implies the same (witness of `beta(s)`);
+ *  - (a) agreement: inside a portal the context is `beta_D(s)` and the DOM implies the same (witness of `beta(s)`),
+ *    with one exception (#1308 step 4, L-one-stamp): the boundary stamps no surface attribute. A surface attribute
+ *    comes from the element that paints it, so the context says depth 2 while the boundary says nothing;
  *  - (b) nesting: a portal in a portal is `beta(beta(s))`;
  *  - (c) a fully-`fresh` boundary stamps nothing;
- *  - (d) witness reuse: `w_D` at the boundary is the function normal render stamps with;
+ *  - (d) witness reuse: `w_D` is the function normal render stamps with;
  *  - (e) exhaustiveness: a domain without a rule does not compile (`@ts-expect-error` lines, checked by tsc).
  * Plus per-overlay smoke tests (Tooltip, Toast, Modal's own subtheme, AlertDialog's popup variables).
  */
@@ -176,6 +178,9 @@ const sameState = (a: PortalStates, b: PortalStates) => {
 
 // ---- (a) agreement -----------------------------------------------------------------------------------------------------
 
+/** What the boundary itself puts in the DOM for `s`: every domain's witness but the surface's (L-one-stamp). */
+const boundaryDom = (s: PortalStates) => witnessOf({ ...s, surface: rootStates().surface });
+
 describe('(a) agreement: inside the portal the context is beta(s) and the DOM implies the same', () => {
   it('the toolkit rules, over random trigger contexts', () => {
     fc.assert(
@@ -183,8 +188,8 @@ describe('(a) agreement: inside the portal the context is beta(s) and the DOM im
         const { seen, dom } = crossAt(s, PORTAL_RULES);
         const want = crossBoundary(PORTAL_RULES, s);
         sameState(seen, want);
-        expect(dom.attrs).toEqual(witnessOf(want).attrs);
-        expect(dom.vars).toEqual(witnessOf(want).vars);
+        expect(dom.attrs).toEqual(boundaryDom(want).attrs);
+        expect(dom.vars).toEqual(boundaryDom(want).vars);
       }),
       cfg,
     );
@@ -196,7 +201,7 @@ describe('(a) agreement: inside the portal the context is beta(s) and the DOM im
         const { seen, dom } = crossAt(s, rules);
         const want = crossBoundary(rules, s);
         sameState(seen, want);
-        expect(dom.attrs).toEqual(witnessOf(want).attrs);
+        expect(dom.attrs).toEqual(boundaryDom(want).attrs);
       }),
       cfg,
     );
@@ -223,7 +228,7 @@ describe('(b) nesting: a portal inside a portal is beta(beta(s))', () => {
         const { seen, dom } = crossAt(s, rules, 2);
         const want = crossBoundary(rules, crossBoundary(rules, s));
         sameState(seen, want);
-        expect(dom.attrs).toEqual(witnessOf(want).attrs);
+        expect(dom.attrs).toEqual(boundaryDom(want).attrs);
       }),
       cfg,
     );
@@ -288,7 +293,7 @@ describe('(d) the witness is the function normal render stamps with', () => {
 // ---- per-overlay smoke --------------------------------------------------------------------------------------------------
 
 describe('overlays use the boundary', () => {
-  it('Tooltip: in a surface region its content sits in a surface-2 region', async () => {
+  it('L-one-stamp, T60: in a surface region a Tooltip has no domain on itself or any ancestor', async () => {
     render(
       <SurfaceProvider separation="surface">
         <Tooltip content="Help text" delayDuration={0}><button>Hover target</button></Tooltip>
@@ -298,10 +303,10 @@ describe('overlays use the boundary', () => {
     fireEvent.mouseEnter(target);
     fireEvent.mouseMove(target);
     const tip = await waitFor(() => screen.getByRole('tooltip'));
-    expect(tip.closest('[data-ai-domain]')?.getAttribute('data-ai-domain')).toBe('surface-2');
+    expect(tip.closest('[data-ai-domain]')).toBeNull();
   });
 
-  it('Toast: in a surface region a toast sits in a surface-2 region', async () => {
+  it('L-one-stamp, T63: in a surface region a toast carries surface-2 itself, not through the boundary', async () => {
     const Add = () => {
       const { addToast } = useToast();
       return <button onClick={() => addToast({ id: 't1', type: 'info', message: 'Toast message', duration: 60000 })}>add</button>;
@@ -316,7 +321,9 @@ describe('overlays use the boundary', () => {
     );
     fireEvent.click(screen.getByText('add'));
     const msg = await waitFor(() => screen.getByText('Toast message'));
-    expect(msg.closest('[data-ai-domain]')?.getAttribute('data-ai-domain')).toBe('surface-2');
+    const carrier = msg.closest('[data-ai-domain]');
+    expect(carrier?.getAttribute('data-ai-domain')).toBe('surface-2');
+    expect(carrier?.hasAttribute(BOUNDARY_ATTR)).toBe(false);
   });
 
   it("Modal: its own overrides.subtheme is stamped on the popup's region, and an outer style domain is not (fresh)", () => {
