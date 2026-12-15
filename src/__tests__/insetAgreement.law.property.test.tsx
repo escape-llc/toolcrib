@@ -28,7 +28,7 @@ import { Alert } from '../components/Alert/Alert';
 import { VStack, HStack } from '../components/Layout/Stack';
 import { Grid } from '../components/Layout/Grid';
 import { SurfaceProvider } from '../theme/SurfaceContext';
-import { declarations, resolveTokens, rootVariables, substitute, varsFor, type VarMap } from './testUtils/insetBaseline';
+import { declarations, resolveTokens, rootVariables, type VarMap } from './testUtils/insetBaseline';
 import { CARD_PART_PADDING, INSET_VAR, PART_ATTR, ROW_ATTR, SIDEBAR_PART_PADDING, gatedRecord, insetRules, matchedDeclarations } from './testUtils/insetApi';
 import type { CssRule } from './testUtils/documentStyles';
 
@@ -192,9 +192,8 @@ function verify(root: Root, mode: 'surface' | 'border'): string[] {
       const absorbed = p.gated && absorbing(k.node);
       const wantMargin = p.gated && !absorbed ? p.own[1] : '0';
       if (kr.margin[1] !== wantMargin || kr.margin[3] !== wantMargin) fails.push(`${k.id}: margin-inline ${kr.margin[3]} ${kr.margin[1]}, want ${wantMargin}`);
-      const formula = substitute('calc(100% - 2 * var(--ai-surface-inset))', varsFor(find(container, k.id), ROOT)).replace(/\s+/g, '');
-      const wantMax = p.gated && !absorbed ? formula : '';
-      if (kr.maxWidth !== wantMax) fails.push(`${k.id}: max-width "${kr.maxWidth}", want "${wantMax}"`);
+      // Behaviour only (ruling 6): the exact formula is measured in the browser (e2e); here a max-width exists exactly where the margins do.
+      if ((kr.maxWidth !== '') !== (p.gated && !absorbed)) fails.push(`${k.id}: max-width "${kr.maxWidth}", want ${p.gated && !absorbed ? 'some' : 'none'}`);
     }
   }
   for (const id of cards) {

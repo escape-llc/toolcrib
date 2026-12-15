@@ -55,6 +55,11 @@ describe('instance-scoped overrides: an inner Card does not inherit an outer Car
     expect(inner.style.getPropertyValue('--ai-card-padding')).toBe(themeVars['--ai-card-padding']);
     expect(effectiveVars(content, names, themeVars)['--ai-card-padding']).toBe(themeVars['--ai-card-padding']);
     expect(themeVars['--ai-card-padding']).not.toBe(xl);
+    // #1308 step 6: the added inset site follows the same rule (it is on the same group and in `names`).
+    expect(names).toContain('--ai-card-inset');
+    expect(inner.style.getPropertyValue('--ai-card-inset')).toBe(themeVars['--ai-card-inset']);
+    expect(effectiveVars(content, names, themeVars)['--ai-card-inset']).toBe(themeVars['--ai-card-inset']);
+    expect(themeVars['--ai-card-inset']).not.toBe(outer.style.getPropertyValue('--ai-card-inset'));
   });
 
   it('LAW: an inner Card with no overrides renders the same variables with and without an overridden outer Card', () => {

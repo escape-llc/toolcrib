@@ -177,6 +177,9 @@ describe('ruling 4: a component override reaches the element as the slice variab
     expect(el!.style.getPropertyValue('--ai-card-padding')).toBe(want['--ai-card-padding']);
     expect(el!.style.getPropertyValue('--ai-card-header-padding')).toBe(want['--ai-card-header-padding']);
     expect(el!.style.getPropertyValue('--ai-card-header-bg')).toBe('');
+    // #1308 step 6: the added inset site rides the same override, one token (xl is 2x the 1.5rem of today).
+    expect(el!.style.getPropertyValue('--ai-card-inset')).toBe(want['--ai-card-inset']);
+    expect(evalTokens(el!.style.getPropertyValue('--ai-card-inset'), 1)).toEqual([expect.closeTo(3, 9)]);
     // the value is the scale expression: xl is twice the old normal value (1.25rem 1.5rem)
     const toks = evalTokens(el!.style.getPropertyValue('--ai-card-padding'), 1);
     expect(toks).toHaveLength(2);

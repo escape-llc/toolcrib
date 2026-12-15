@@ -57,6 +57,8 @@ describe('Component Slices Engine (Accordion, Card, Tooltip)', () => {
 
     // Old md (normal) was 1.25rem 1.5rem; lg is 1.5x md on the ladder (#1208).
     expect(pxTokens(vars['--ai-card-padding'])).toEqual([20 * 1.5, 24 * 1.5]);
+    // #1308 step 6: the added single-factor site is the inline factor of the same row (the part's inset).
+    expect(pxTokens(vars['--ai-card-inset'])).toEqual([24 * 1.5]);
     expect(vars['--ai-card-header-bg']).toBe('var(--ai-color-surface-container)');
   });
 

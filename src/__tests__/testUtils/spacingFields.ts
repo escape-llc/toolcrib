@@ -49,10 +49,10 @@ const S = (typeName: string, slice: string, key: string, ladder: 'S5' | 'S3', no
 
 export const FIELDS: SpacingField[] = [
   // Size5 + none
-  S('CardPadding', 'card', 'step', 'S5', true, 'md', { '--ai-card-padding': [1.25, 1.5], '--ai-card-header-padding': [1.25, 1.5] }, { group: 'spacing' }),
+  S('CardPadding', 'card', 'step', 'S5', true, 'md', { '--ai-card-padding': [1.25, 1.5], '--ai-card-header-padding': [1.25, 1.5], '--ai-card-inset': [1.5] }, { group: 'spacing' }),
   S('AppShellDensity', 'appshell', 'step', 'S5', true, 'md', {
     '--ai-appshell-header-padding': [0.75, 1.5], '--ai-appshell-main-padding': [1],
-    '--ai-appshell-sidebar-padding': [1, 0.75], '--ai-appshell-sidebar-width': [16],
+    '--ai-appshell-sidebar-padding': [1, 0.75], '--ai-appshell-sidebar-width': [16], '--ai-appshell-sidebar-inset': [0.75],
   }, { group: 'density', noneNonZero: ['--ai-appshell-sidebar-width'] }),
   S('ToolbarSlotGap', 'toolbar', 'slotGap', 'S5', true, 'md', { '--ai-toolbar-slot-gap': [0.5] }),
   S('ButtonIconGap', 'button', 'iconGap', 'S5', true, 'md', { '--ai-button-icon-gap': [0.5] }),

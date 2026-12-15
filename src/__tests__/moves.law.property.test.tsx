@@ -261,6 +261,14 @@ describe('an instance override of shift(+1) is one step roomier than the theme, 
     expect(padding(getByTestId('c'))).toBe(roomier('sm'));
   });
 
+  it('#1308 step 6: the added inset site moves with the same shift (it is on the same group)', () => {
+    const inset = (el: HTMLElement) => el.style.getPropertyValue('--ai-card-inset');
+    const insetAt = (step: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'none') => getCardVariables({ ...defaultCardState, spacing: { step } })['--ai-card-inset'];
+    const { getByTestId } = render(<Card data-testid="c" overrides={{ spacing: shift(1) }}>x</Card>);
+    expect(inset(getByTestId('c'))).toBe(insetAt('lg'));
+    expect(insetAt('lg')).not.toBe(insetAt('md'));
+  });
+
   it('a shift on a group the override leaves out writes none of that group`s variables, and a constant ignores the theme', () => {
     const { getByTestId } = render(
       <ThemeProvider initialSliceStates={{ card: { spacing: setTo({ step: 'sm' }) } }}>

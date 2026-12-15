@@ -284,6 +284,19 @@ describe.each(IDS)('B1, %s: each flat state`s grouped state emits the same varia
   });
 });
 
+describe('#1308 step 6: the sidebar inset is an added site on appshell.density (the frozen baseline above is unchanged)', () => {
+  it('density emits --ai-appshell-sidebar-inset: one token, 0.75rem x step, a bare 0 at none, and the four baseline variables are still there', () => {
+    const { s } = grouped('appshell');
+    for (const row of BASE.appshell.density) {
+      const vars = s.getCSSVariables({ density: { step: row.flat.density } });
+      for (const name of Object.keys(row.vars)) expect(vars[name], name).toBeTypeOf('string');
+      expect(vars['--ai-appshell-sidebar-inset'], row.flat.density).toBeTypeOf('string');
+    }
+    expect(s.getCSSVariables({ density: { step: 'none' } })['--ai-appshell-sidebar-inset']).toBe('0');
+    expect(s.getCSSVariables({ density: { step: 'md' } })['--ai-appshell-sidebar-inset']).toMatch(/--ai-scale-md\) \* 1\.5\)$/);
+  });
+});
+
 describe('B1: a sidebar step of none keeps the md sidebar width (V3)', () => {
   it('appshell.density none', () => {
     const { s } = grouped('appshell');

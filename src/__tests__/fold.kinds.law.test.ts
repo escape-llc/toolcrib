@@ -68,6 +68,10 @@ describe('fold.kinds: phantom kinds are a cast, not a transform', () => {
     expect(card['--ai-card-header-bg']).toBe('transparent');
     expect(card['--ai-card-header-border']).toMatch(/solid var\(--ai-color-border/);
     expect(card['--ai-card-padding']).toBe(card['--ai-card-header-padding']);
+    // #1308 step 6: `--ai-card-padding` stays; the inset is an added site on the same group, one factor (the inline one).
+    const inset = (card as Record<string, string>)['--ai-card-inset'];
+    expect(inset).toBeTypeOf('string');
+    expect(card['--ai-card-padding']).toMatch(new RegExp(` ${inset.replace(/[()*+.]/g, '\\$&')}$`));
     const table = tableGrouped.emit(tableGrouped.defaultState);
     expect(table['--ai-table-row-height']).toMatch(/^calc\(var\(--ai-unit-space\)/);
     expect(table['--ai-table-column-border']).toBe('none');

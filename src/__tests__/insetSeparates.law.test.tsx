@@ -11,7 +11,7 @@
  * Q7 list of decision sites (comment 7749199175); today's behaviour of each site as the existing laws state it (T62,
  * T63, T67).
  *
- * API designed here: `separates(above: Painted, below: Painted, ambient: Level): boolean`, exported by
+ * API designed here: `separates(above: Painted, below: Painted, ambient: 0 | Level): boolean` (ambient 0 is the page tone), exported by
  * `src/theme/surfaceDomain.ts`.
  */
 import { describe, it, expect, afterEach } from 'vitest';
@@ -25,7 +25,9 @@ import { EDGE_ATTR, dropsEdge, levelCarriers, nestCards, region } from './testUt
 
 afterEach(() => cleanup());
 
-type Separates = (above: Painted, below: Painted, ambient: Level) => boolean;
+/** Ruling (step 6 questions, 1): the ambient is 0 (page tone, `--ai-color-surface-0`) or a level. */
+type Ambient = 0 | Level;
+type Separates = (above: Painted, below: Painted, ambient: Ambient) => boolean;
 const separates = (surfaceDomain as unknown as { separates?: Separates }).separates;
 const needSeparates = (): Separates => {
   if (typeof separates !== 'function') throw new Error('surfaceDomain.separates is not exported');
@@ -33,41 +35,51 @@ const needSeparates = (): Separates => {
 };
 
 const LEVELS: Level[] = [1, 2, 3];
+const AMBIENTS: Ambient[] = [0, 1, 2, 3];
 const PAINTED: Painted[] = [
   { kind: 'none' },
   ...LEVELS.flatMap((level) => (['keep', 'drop'] as const).map((edge): Painted => ({ kind: 'level', level, edge }))),
 ];
 /** The definition: the tone a region shows; `none` shows the ambient level. */
-const tone = (p: Painted, ambient: Level): Level => (p.kind === 'none' ? ambient : p.level);
+const tone = (p: Painted, ambient: Ambient): Ambient => (p.kind === 'none' ? ambient : p.level);
 const NONE: Painted = { kind: 'none' };
 const level = (n: Level, edge: 'keep' | 'drop' = 'keep'): Painted => ({ kind: 'level', level: n, edge });
 
 describe('T84: separates is "the two regions show the same tone", exhaustively', () => {
-  it('equals the reference definition over every pair of Painted and every ambient level (147 cases)', () => {
+  it('equals the reference definition over every pair of Painted and every ambient 0..3 (196 cases)', () => {
     const f = needSeparates();
     let n = 0;
-    for (const a of PAINTED) for (const b of PAINTED) for (const amb of LEVELS) {
+    for (const a of PAINTED) for (const b of PAINTED) for (const amb of AMBIENTS) {
       expect(f(a, b, amb), `${JSON.stringify(a)} ${JSON.stringify(b)} ambient ${amb}`).toBe(tone(a, amb) === tone(b, amb));
       n++;
     }
-    expect(n).toBe(147);
+    expect(n).toBe(196);
   });
 
   it('is symmetric and reflexive, and the edge field of a Painted never matters', () => {
     const f = needSeparates();
-    for (const a of PAINTED) for (const b of PAINTED) for (const amb of LEVELS) {
+    for (const a of PAINTED) for (const b of PAINTED) for (const amb of AMBIENTS) {
       expect(f(a, b, amb)).toBe(f(b, a, amb));
       expect(f(a, a, amb)).toBe(true);
     }
-    for (const l of LEVELS) for (const amb of LEVELS) expect(f(level(l, 'keep'), level(l, 'drop'), amb)).toBe(true);
+    for (const l of LEVELS) for (const amb of AMBIENTS) expect(f(level(l, 'keep'), level(l, 'drop'), amb)).toBe(true);
   });
 
   it('none against none always separates (the Ground rules); none against a level does iff the level is the ambient one', () => {
     const f = needSeparates();
-    for (const amb of LEVELS) {
+    for (const amb of AMBIENTS) {
       expect(f(NONE, NONE, amb)).toBe(true);
       for (const l of LEVELS) expect(f(NONE, level(l), amb)).toBe(l === amb);
     }
+  });
+
+  it('ambient 0 is the page tone: none shows --ai-color-surface-0, so it never matches a level (the depth-0 container keeps no tone line)', () => {
+    const f = needSeparates();
+    for (const l of LEVELS) {
+      expect(f(NONE, level(l), 0), `level ${l}`).toBe(false);
+      expect(f(level(l), NONE, 0), `level ${l}`).toBe(false);
+    }
+    expect(f(NONE, containerPaint('level', 0, false), 0)).toBe(false);
   });
 });
 
@@ -123,7 +135,7 @@ describe('T84: every decision site keeps or drops the edge it does today', () =>
 
   it('the Ground rules stay: Card.Header and an Accordion panel paint nothing, so separates holds and their line is kept at every depth', () => {
     const f = needSeparates();
-    for (const amb of LEVELS) expect(f(NONE, NONE, amb)).toBe(true);
+    for (const amb of AMBIENTS) expect(f(NONE, NONE, amb)).toBe(true);
     for (let depth = 0; depth <= 3; depth++) {
       const card = render(region(nestCards(depth, <Card><Card.Header>HEAD</Card.Header><Card.Content>x</Card.Content></Card>), 'surface'));
       const header = Array.from(card.container.querySelectorAll<HTMLElement>('*')).find((el) => el.textContent === 'HEAD' && el.children.length === 0)!;
@@ -139,8 +151,12 @@ describe('T84: every decision site keeps or drops the edge it does today', () =>
     }
   });
 
-  it('a kept edge in a bordered region (keepFirst) is not a separates decision: the function has no input for it (recorded, not a law)', () => {
+  it('keepFirst: the first container of a bordered region keeps its edge (kept by keepFirst, an exception, not by tone: separates(none, own, 0) is false)', () => {
+    const f = needSeparates();
     const own = containerPaint('level', 0, true);
     expect(own).toEqual({ kind: 'level', level: 1, edge: 'keep' });
+    expect(surfaceDomain.paintedDropsEdge(own)).toBe(false);
+    expect(f(NONE, own, 0)).toBe(false);
+    expect(surfaceDomain.paintedDropsEdge(containerPaint('level', 0, false))).toBe(true);
   });
 });
