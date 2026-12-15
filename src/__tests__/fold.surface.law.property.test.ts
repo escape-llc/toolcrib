@@ -38,7 +38,11 @@ const arbSurface: fc.Arbitrary<SurfaceState> = fc.record({
   bordered: fc.boolean(),
   keepFirst: fc.boolean(),
 });
-const arbJoint: fc.Arbitrary<JointState> = fc.record({ subtheme: arbSubtheme, surface: arbSurface });
+// #1308 step 6: the joint state also holds the inset offer (`none | offered`); the laws below hold for either value
+// (the laws of the offer itself are in `insetFold.law.property.test.ts`).
+const arbJoint: fc.Arbitrary<JointState> = fc
+  .record({ subtheme: arbSubtheme, surface: arbSurface, inset: fc.constantFrom('none' as const, 'offered' as const) })
+  .map((s) => s as unknown as JointState);
 const arbOptions = fc.record({ container: fc.boolean(), explicitBorder: fc.boolean(), drawsBorder: fc.boolean() }, { requiredKeys: [] });
 const arbStep: fc.Arbitrary<JointStep> = fc.oneof(
   arbSubtheme.map(jointGenerators.styleDomain),

@@ -22,6 +22,7 @@ import {
   Combobox,
   Content,
   DatePicker,
+  Grid,
   Link,
   ScrollArea,
   Splitter,
@@ -259,6 +260,21 @@ const Surface = () => (
             </Card>
           </Card.Content>
         </Card>
+      </Card.Content>
+    </Card>
+    {/* #1308 step 6 (T71): a part whose last child is a marked row of containers, and one holding a wrapped container */}
+    <Card>
+      <Card.Content>
+        <div>Above the row</div>
+        <Grid columns={2} {...({ absorb: true } as object)}>
+          <Card><Card.Content>Cell one</Card.Content></Card>
+          <Card><Card.Content>Cell two</Card.Content></Card>
+        </Grid>
+      </Card.Content>
+    </Card>
+    <Card>
+      <Card.Content>
+        <div><Card><Card.Content>Wrapped</Card.Content></Card></div>
       </Card.Content>
     </Card>
     <Alert subtheme="warning">
