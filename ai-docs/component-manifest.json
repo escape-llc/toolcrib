@@ -27,7 +27,9 @@
       "--ai-alertdialog-overlay-bg",
       "--ai-appshell-header-padding",
       "--ai-appshell-main-padding",
+      "--ai-appshell-sidebar-inset",
       "--ai-appshell-sidebar-padding",
+      "--ai-appshell-sidebar-padding-block",
       "--ai-appshell-sidebar-width",
       "--ai-arrow-bg",
       "--ai-arrow-border",
@@ -40,7 +42,9 @@
       "--ai-card-header-bg",
       "--ai-card-header-border",
       "--ai-card-header-padding",
+      "--ai-card-inset",
       "--ai-card-padding",
+      "--ai-card-padding-block",
       "--ai-carousel-arrow-size",
       "--ai-carousel-dot-active-color",
       "--ai-carousel-dot-size",
@@ -251,6 +255,10 @@
       "--ai-stepper-enter-forward",
       "--ai-stepper-font-size",
       "--ai-stepper-indicator-size",
+      "--ai-surface-gain",
+      "--ai-surface-inset",
+      "--ai-surface-pad-end",
+      "--ai-surface-pad-inline",
       "--ai-tab-active-bg",
       "--ai-tab-active-border",
       "--ai-tab-active-color",
@@ -2908,6 +2916,11 @@
         "paddingMode": {
           "type": "PaddingMode",
           "description": "Override padding using the theme padding token scale."
+        },
+        "absorb": {
+          "type": "boolean",
+          "default": "false",
+          "description": "A row of containers directly inside a `Card.Content` or `AppShell.Sidebar` (surface mode): its direct child containers\n(Cards, DataTables) span the part's full width like a container that is the part's own child. Sets the gap to 0.\nA wrapper element between the row and a container loses the effect."
         }
       },
       "category": "Layout Primitives",
@@ -3008,7 +3021,7 @@
         },
         "align": {
           "type": "'start' | 'center' | 'end' | 'stretch'",
-          "default": "'stretch' (VStack) or 'center' (HStack)",
+          "default": "'center'",
           "description": "Cross-axis alignment."
         },
         "justify": {
@@ -3032,6 +3045,11 @@
           "type": "boolean",
           "default": "false",
           "description": "Allow children to wrap onto multiple lines instead of overflowing/shrinking."
+        },
+        "absorb": {
+          "type": "boolean",
+          "default": "false",
+          "description": "A row of containers directly inside a `Card.Content` or `AppShell.Sidebar` (surface mode): its direct child containers\n(Cards, DataTables) span the part's full width like a container that is the part's own child. Sets the gap to 0; give\nthe Cards `layout=\"auto\"` so they fill the row. A wrapper element between the row and a container loses the effect."
         }
       },
       "category": "Layout Primitives",

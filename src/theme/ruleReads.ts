@@ -18,6 +18,9 @@ export const RULE_VARIABLES_CSS = `
     @property --ai-corner-bl { syntax: '*'; inherits: false; }
     @property --ai-paint-bg { syntax: '*'; inherits: false; }
     @property --ai-paint-color { syntax: '*'; inherits: false; }
+    @property --ai-surface-pad-inline { syntax: '*'; inherits: false; }
+    @property --ai-surface-pad-end { syntax: '*'; inherits: false; }
+    @property --ai-surface-gain { syntax: '*'; inherits: false; }
 `;
 
 const CORNERS = [

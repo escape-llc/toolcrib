@@ -4,6 +4,7 @@ import { createContext, useContext, useMemo, type CSSProperties, type ReactNode 
 import { defaultParameters, type Separation } from './defaultParameters';
 import { type Level } from './contrastDomainName';
 import {
+  type InsetOffer,
   type Painted,
   type SurfaceState,
   containerChild,
@@ -37,6 +38,13 @@ export interface SurfaceInfo {
 
 export const SurfaceStateContext = /* @__PURE__ */ createContext<SurfaceState | null>(null);
 
+/**
+ * Whether the nearest enclosing part (Card content, the sidebar) offers its inset to the container directly inside
+ * it (`JointState.inset`). A part provides `offered`; a container or a region resets it. The CSS gate takes the
+ * offer up, so nothing reads this in React except the portal boundary, which starts a portaled overlay at `none`.
+ */
+export const InsetOfferContext = /* @__PURE__ */ createContext<InsetOffer>('none');
+
 /** The outermost state: the theme's separation, no container above. Read at call time so `defaultParameters` stays the one fallback source. */
 export const rootState = (): SurfaceState => rootSurface(defaultParameters.separation);
 
@@ -51,6 +59,11 @@ function useSurfaceState(): SurfaceState {
 export function ThemeSeparationProvider({ separation, children }: { separation: Separation; children: ReactNode }) {
   const value = useMemo<SurfaceState>(() => rootSurface(separation), [separation]);
   return <SurfaceStateContext.Provider value={value}>{children}</SurfaceStateContext.Provider>;
+}
+
+/** A part's offer: the containers directly inside see `offered` (`JointState.inset`). */
+export function OfferInset({ children }: { children: ReactNode }) {
+  return <InsetOfferContext.Provider value="offered">{children}</InsetOfferContext.Provider>;
 }
 
 export interface SurfaceProviderProps {
@@ -73,7 +86,11 @@ export function SurfaceProvider({ separation, children }: SurfaceProviderProps) 
     () => regionState({ ...rootSurface(parentSeparation), bordered: parentBordered }, separation),
     [parentSeparation, parentBordered, separation],
   );
-  return <SurfaceStateContext.Provider value={value}>{children}</SurfaceStateContext.Provider>;
+  return (
+    <SurfaceStateContext.Provider value={value}>
+      <InsetOfferContext.Provider value="none">{children}</InsetOfferContext.Provider>
+    </SurfaceStateContext.Provider>
+  );
 }
 
 /**
@@ -136,7 +153,13 @@ export function useSurfaceContainer(options: SurfaceContainerOptions = {}): Surf
   const childValue = useMemo<SurfaceState | null>(() => containerChild(mode, depth), [mode, depth]);
 
   const wrap = (children: ReactNode): ReactNode =>
-    childValue ? <SurfaceStateContext.Provider value={childValue}>{children}</SurfaceStateContext.Provider> : children;
+    childValue ? (
+      <SurfaceStateContext.Provider value={childValue}>
+        <InsetOfferContext.Provider value="none">{children}</InsetOfferContext.Provider>
+      </SurfaceStateContext.Provider>
+    ) : (
+      children
+    );
 
   return { ...fromPainted(containerPaint(mode, depth, keepFirst)), wrap };
 }

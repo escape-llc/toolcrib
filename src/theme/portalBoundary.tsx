@@ -9,8 +9,8 @@ import { InstanceOverrideContext, NO_SCOPE, type Scope } from './instanceScope';
 import { StyleDomainContext, type StyleDomainInfo } from './StyleDomainContext';
 import { type SubthemeName } from './subtheme';
 import { subthemeAttrs, subthemeDomain } from './subthemeDomain';
-import { SurfaceStateContext, rootState } from './SurfaceContext';
-import { ambientPaint, overlayState, paintedAttrs, type SurfaceState } from './surfaceDomain';
+import { InsetOfferContext, SurfaceStateContext, rootState } from './SurfaceContext';
+import { ambientPaint, overlayState, paintedAttrs, type InsetOffer, type SurfaceState } from './surfaceDomain';
 
 /**
  * The portal boundary.
@@ -103,6 +103,14 @@ export const PORTAL_DOMAINS = {
     write: (s) => s,
     witness: (s) => ({ attrs: { ...paintedAttrs(ambientPaint(s)) }, vars: {} }),
   }),
+  /** A part's offer of its inset (`InsetOfferContext`); the part marker comes only from the part itself, so the witness stamps nothing. */
+  inset: domain<InsetOffer, InsetOffer>({
+    context: InsetOfferContext,
+    root: () => 'none',
+    read: (c) => c,
+    write: (s) => s,
+    witness: () => NOTHING,
+  }),
   /** The style domain's subtheme (`StyleDomainContext`). */
   subtheme: domain<SubthemeName | undefined, StyleDomainInfo | null>({
     context: StyleDomainContext,
@@ -135,6 +143,8 @@ export const PORTAL_RULES: PortalRules = {
   uiGroup: FRESH,
   // The overlay paints, so it starts its own region (level 2 in surface mode, a bordered region in border mode).
   surface: restart((s) => overlayState(s.separation, s.depth)),
+  // A portaled overlay is never directly inside the part that offers its inset, so it is never absorbed.
+  inset: FRESH,
   // An overlay starts neutral; its own `overrides.subtheme` tints it.
   subtheme: FRESH,
   // An instance's override stops at the instance, so content in a portal starts with no inherited scope.
@@ -146,6 +156,7 @@ export const rootStates = (): PortalStates => ({
   layout: PORTAL_DOMAINS.layout.root(),
   uiGroup: PORTAL_DOMAINS.uiGroup.root(),
   surface: PORTAL_DOMAINS.surface.root(),
+  inset: PORTAL_DOMAINS.inset.root(),
   subtheme: PORTAL_DOMAINS.subtheme.root(),
   instanceScope: PORTAL_DOMAINS.instanceScope.root(),
 });
@@ -156,6 +167,7 @@ export function crossBoundary(rules: PortalRules, s: PortalStates, root: PortalS
     layout: applyRule(rules.layout, s.layout, root.layout),
     uiGroup: applyRule(rules.uiGroup, s.uiGroup, root.uiGroup),
     surface: applyRule(rules.surface, s.surface, root.surface),
+    inset: applyRule(rules.inset, s.inset, root.inset),
     subtheme: applyRule(rules.subtheme, s.subtheme, root.subtheme),
     instanceScope: applyRule(rules.instanceScope, s.instanceScope, root.instanceScope),
   };
@@ -167,6 +179,7 @@ export function witnessOf(s: PortalStates): Witness {
     PORTAL_DOMAINS.layout.witness(s.layout),
     PORTAL_DOMAINS.uiGroup.witness(s.uiGroup),
     PORTAL_DOMAINS.surface.witness(s.surface),
+    PORTAL_DOMAINS.inset.witness(s.inset),
     PORTAL_DOMAINS.subtheme.witness(s.subtheme),
     PORTAL_DOMAINS.instanceScope.witness(s.instanceScope),
   ];
@@ -215,6 +228,7 @@ export function PortalBoundary({ instance, rules = PORTAL_RULES, children }: Por
   const layout = useContext(PORTAL_DOMAINS.layout.context);
   const uiGroup = useContext(PORTAL_DOMAINS.uiGroup.context);
   const surfaceCtx = useContext(PORTAL_DOMAINS.surface.context);
+  const insetOffer = useContext(PORTAL_DOMAINS.inset.context);
   const styleDomain = useContext(PORTAL_DOMAINS.subtheme.context);
   const scope = useContext(PORTAL_DOMAINS.instanceScope.context);
 
@@ -225,11 +239,12 @@ export function PortalBoundary({ instance, rules = PORTAL_RULES, children }: Por
       layout: PORTAL_DOMAINS.layout.read(layout),
       uiGroup: PORTAL_DOMAINS.uiGroup.read(uiGroup),
       surface: PORTAL_DOMAINS.surface.read(surfaceCtx),
+      inset: PORTAL_DOMAINS.inset.read(insetOffer),
       subtheme: outerSubtheme,
       instanceScope: PORTAL_DOMAINS.instanceScope.read(scope),
     });
     return { ...crossed, subtheme: subthemeDomain.act(crossed.subtheme, subtheme) };
-  }, [rules, layout, uiGroup, surfaceCtx, outerSubtheme, scope, subtheme]);
+  }, [rules, layout, uiGroup, surfaceCtx, insetOffer, outerSubtheme, scope, subtheme]);
 
   const stamp = useMemo(() => boundaryStamp(inside), [inside]);
   const style = useMemo<CSSProperties>(() => ({ display: 'contents', ...stamp.vars }), [stamp]);
@@ -239,13 +254,15 @@ export function PortalBoundary({ instance, rules = PORTAL_RULES, children }: Por
     <LayoutDomainContext.Provider value={PORTAL_DOMAINS.layout.write(inside.layout)}>
       <UIGroupContext.Provider value={PORTAL_DOMAINS.uiGroup.write(inside.uiGroup)}>
         <SurfaceStateContext.Provider value={PORTAL_DOMAINS.surface.write(inside.surface)}>
-          <StyleDomainContext.Provider value={subthemeContext}>
-            <InstanceOverrideContext.Provider value={PORTAL_DOMAINS.instanceScope.write(inside.instanceScope)}>
-              <div {...stamp.attrs} {...{ [BOUNDARY_ATTR]: '' }} style={style}>
-                {children}
-              </div>
-            </InstanceOverrideContext.Provider>
-          </StyleDomainContext.Provider>
+          <InsetOfferContext.Provider value={PORTAL_DOMAINS.inset.write(inside.inset)}>
+            <StyleDomainContext.Provider value={subthemeContext}>
+              <InstanceOverrideContext.Provider value={PORTAL_DOMAINS.instanceScope.write(inside.instanceScope)}>
+                <div {...stamp.attrs} {...{ [BOUNDARY_ATTR]: '' }} style={style}>
+                  {children}
+                </div>
+              </InstanceOverrideContext.Provider>
+            </StyleDomainContext.Provider>
+          </InsetOfferContext.Provider>
         </SurfaceStateContext.Provider>
       </UIGroupContext.Provider>
     </LayoutDomainContext.Provider>

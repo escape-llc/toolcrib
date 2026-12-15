@@ -426,8 +426,8 @@ Full prop detail: `ai-docs/manifest/layout-primitives.json`
 | `<AspectRatio>` | — | `ratio` | Constrains content to a fixed width-to-height ratio |
 | `<Block>` | — | `background`, `padding`, `paddingMode`, `radius`, `cornerRadiusMode`, `border`, `edge`, `subtheme`, `appearance` | Themed surface `<div>`: background, padding, radius, border and subtheme colouring, all from theme tokens — no style/className, like every toolcrib component |
 | `<Content>` | `.Grow` | `gap`, `marginMode`, `squareCorners` | Fills its container and establishes a flex-column layout domain for its children |
-| `<Grid>` | — | `columns`, `minColWidth`, `gap`, `marginMode`, `paddingMode` | CSS Grid responsive multi-column layout |
-| `<HStack>` | — | `gap`, `align`, `justify`, `paddingMode`, `marginMode`, `cornerRadiusMode`, `wrap` | Horizontal flex row layout primitive |
+| `<Grid>` | — | `columns`, `minColWidth`, `gap`, `marginMode`, `paddingMode`, `absorb` | CSS Grid responsive multi-column layout |
+| `<HStack>` | — | `gap`, `align`, `justify`, `paddingMode`, `marginMode`, `cornerRadiusMode`, `wrap`, `absorb` | Horizontal flex row layout primitive |
 | `<Separator>` | — | `orientation`, `decorative`, `overrides` | Themed visual divider between content sections |
 | `<Text>` | — | `as`, `size`, `tone`, `weight`, `mono`, `subtheme`, `variant`, `overrides`, `id`, `title`, `lang`, `dir` | Themed paragraph or inline text: size, tone, weight and status color from theme tokens, never literal styles |
 | `<Toolbar>` | `.Left`, `.Center`, `.Right`, `.Button`, `.Separator` | `paddingMode`, `marginMode`, `cornerRadiusMode`, `orientation`, `overrides` | Horizontal action bar with left/center/right slot areas |

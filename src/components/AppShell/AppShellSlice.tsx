@@ -26,6 +26,10 @@ const density = /* @__PURE__ */ spacingGroup({
     '--ai-appshell-header-padding': [1.5, 3],
     '--ai-appshell-main-padding': [2],
     '--ai-appshell-sidebar-padding': [2, 1.5],
+    // The sidebar's two sides apart (it writes `padding-block` and `padding-inline` as longhands): the inline one is the
+    // inset a container directly inside the sidebar takes over.
+    '--ai-appshell-sidebar-padding-block': [2],
+    '--ai-appshell-sidebar-inset': [1.5],
     // A sidebar is never zero wide: `none` keeps the `md` width.
     '--ai-appshell-sidebar-width': { factors: [32], noneAs: 'md' },
   },

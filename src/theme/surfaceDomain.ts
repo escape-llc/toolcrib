@@ -43,6 +43,21 @@ export type PaintedLevel = Extract<Painted, { kind: 'level' }>;
 
 export const PAINTS_NOTHING: Painted = { kind: 'none' };
 
+/** The page tone, the ambient of a region that no container paints yet (`--ai-color-surface-0`). */
+export type Ambient = 0 | Level;
+
+/** The tone a region shows: its own level, or the ambient one when it paints nothing. */
+const toneOf = (p: Painted, ambient: Ambient): Ambient => (p.kind === 'level' ? p.level : ambient);
+
+/**
+ * Where a line is: between two regions that show the same tone. `none` shows `ambient`; the `edge` field of a
+ * `Painted` never matters. Every site that decides whether to keep or drop a line asks this one function.
+ */
+export const separates = (above: Painted, below: Painted, ambient: Ambient): boolean => toneOf(above, ambient) === toneOf(below, ambient);
+
+/** The edge a region keeps (`keep`) or drops (`drop`) between itself and what is above it. */
+export const edgeBetween = (above: Painted, below: Painted, ambient: Ambient): 'keep' | 'drop' => (separates(above, below, ambient) ? 'keep' : 'drop');
+
 export const paintedLevel = (p: Painted): Level | null => (p.kind === 'level' ? p.level : null);
 export const paintedDropsEdge = (p: Painted): boolean => p.kind === 'level' && p.edge === 'drop';
 
@@ -104,10 +119,23 @@ export function containerChild(mode: ContainerMode, depth: number): SurfaceState
   return null;
 }
 
+/**
+ * The container levels whose edge is dropped although the tone above matches (past the level cap two nested
+ * containers show the same tone, so `separates` would draw a line). Ruling 3 of #1308: that line is deferred, so
+ * today's look stays: a container at depth 3 or deeper still drops its edge. A documented table, not a case of
+ * `separates`.
+ */
+const DEFERRED_EDGE_FROM_DEPTH = MAX_LEVEL;
+
 /** What the container itself paints. */
 export function containerPaint(mode: ContainerMode, depth: number, keepFirst: boolean): Painted {
   if (mode !== 'level') return PAINTS_NOTHING;
-  return { kind: 'level', level: levelAtDepth(depth), edge: keepFirst ? 'keep' : 'drop' };
+  const own: Painted = { kind: 'level', level: levelAtDepth(depth), edge: 'keep' };
+  // The first container of a region started inside a bordered container keeps its border; the others draw no line
+  // against a different tone above (page tone for the first), and the deferred depths draw none either.
+  const above = depth >= 1 ? ambientPaint({ separation: 'surface', depth, bordered: false, keepFirst: false }) : PAINTS_NOTHING;
+  const draws = keepFirst || (depth < DEFERRED_EDGE_FROM_DEPTH && separates(above, own, 0));
+  return { kind: 'level', level: own.level, edge: draws ? 'keep' : 'drop' };
 }
 
 /**
@@ -137,7 +165,20 @@ export function ambientPaint(state: SurfaceState): Painted {
 
 /** What an overlay's footer paints: the level below the panel's, rule dropped; `none` in border mode. */
 export function overlayFooterPaint(separation: Separation, depth: number): Painted {
-  return separation === 'surface' ? { kind: 'level', level: levelAtDepth(depth), edge: 'drop' } : PAINTS_NOTHING;
+  if (separation !== 'surface') return PAINTS_NOTHING;
+  const level = levelAtDepth(depth);
+  // The panel is level 2 and the footer sits on the next tone down, so no line is drawn between them.
+  return { kind: 'level', level, edge: edgeBetween(overlayPaint('surface', false), { kind: 'level', level, edge: 'keep' }, 2) };
+}
+
+/**
+ * What a Card's footer paints in surface mode: the level below its Card's (capped), its rule kept exactly where
+ * that tone is the Card's own (at the cap).
+ */
+export function cardFooterPaint(cardLevel: Level | null): Painted {
+  if (cardLevel === null) return PAINTS_NOTHING;
+  const level = nextLevel(cardLevel);
+  return { kind: 'level', level, edge: edgeBetween(PAINTS_NOTHING, { kind: 'level', level, edge: 'keep' }, cardLevel) };
 }
 
 /** A region (`SurfaceProvider`): restarts the depth; omitted separation reads the parent's. */
@@ -152,10 +193,22 @@ export function regionState(parent: SurfaceState, separation?: Separation): Surf
 export interface JointState {
   subtheme: SubthemeName | undefined;
   surface: SurfaceState;
+  /**
+   * Whether the nearest enclosing part (Card content, the sidebar) offers its inset to a container that is its
+   * direct child. The offer is taken up by CSS (`insetFirstPaint.ts`), not by the fold: only a part sets it, and every
+   * container, overlay and region resets it, so a container sees an offer only from the part it sits directly in.
+   */
+  inset: InsetOffer;
 }
+export type InsetOffer = 'none' | 'offered';
 export type JointStep = (s: JointState) => JointState;
 
-const stepSurface = (s: JointState, child: SurfaceState | null): JointState => (child === null ? s : { ...s, surface: child });
+/** A container's step: its content sees the container's own surface and no offer. */
+const stepSurface = (s: JointState, child: SurfaceState | null): JointState => ({ ...s, surface: child ?? s.surface, inset: 'none' });
+
+const containerStep =
+  (options: ContainerOptions): JointStep =>
+  (s) => stepSurface(s, containerChild(containerMode(s.surface, options), s.surface.depth));
 
 export const jointGenerators = {
   /** A `<StyleDomainProvider subtheme>`: `Last`. */
@@ -165,11 +218,11 @@ export const jointGenerators = {
   /** A `<SurfaceProvider separation>`. */
   region:
     (separation?: Separation): JointStep =>
-    (s) => ({ ...s, surface: regionState(s.surface, separation) }),
+    (s) => ({ ...s, surface: regionState(s.surface, separation), inset: 'none' }),
   /** A container that is not subtheme-aware. */
   container:
     (options: ContainerOptions = {}): JointStep =>
-    (s) => stepSurface(s, containerChild(containerMode(s.surface, options), s.surface.depth)),
+    containerStep(options),
   /** A `<Card>`: an explicit instance subtheme or an inherited one keeps its border, so it takes no level. */
   card:
     (instanceSubtheme?: SubthemeName): JointStep =>
@@ -179,7 +232,15 @@ export const jointGenerators = {
     },
   /** A portaled overlay's content. */
   overlay: (): JointStep => (s) => stepSurface(s, overlayState(s.surface.separation, s.surface.depth)),
+  /** A part (Card content): it offers its inset to the containers directly inside it. */
+  insetPart:
+    (): JointStep =>
+    (s) => ({ ...s, inset: 'offered' }),
+  /** The sidebar is a container and a part on one element: it steps like a container, then offers its own inset. */
+  insetContainer:
+    (options: ContainerOptions = {}): JointStep =>
+    (s) => ({ ...containerStep(options)(s), inset: 'offered' }),
 };
 
 export const jointDomain = (separation: Separation): Domain<JointState, JointStep> =>
-  endoDomain<JointState>({ subtheme: undefined, surface: rootSurface(separation) });
+  endoDomain<JointState>({ subtheme: undefined, surface: rootSurface(separation), inset: 'none' });

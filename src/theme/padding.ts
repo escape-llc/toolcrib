@@ -4,11 +4,28 @@ import { tierGroup } from './groups/tierGroup';
 /** @barrelExport */
 export type PaddingMode = Size5 | SizeNone;
 
+/** The two sides of a two-value padding: block, then block x the inline/block ratio. */
+function twoSides(step: Size5 | SizeNone, factor: number): [block: string, inline: string] {
+  if (step === 'none') return ['0', '0'];
+  const block = resolveSize('space', step, factor);
+  return [block, `calc(${block} * var(--ai-space-x-ratio))`];
+}
+
 /** Two-value padding: block, then block x the inline/block ratio. */
 function twoValue(step: Size5 | SizeNone, factor: number): string {
-  if (step === 'none') return '0 0';
-  const block = resolveSize('space', step, factor);
-  return `${block} calc(${block} * var(--ai-space-x-ratio))`;
+  return twoSides(step, factor).join(' ');
+}
+
+/** The factor of the `lg` padding, the one a content slot (Card content, the sidebar) takes with a `paddingMode`. */
+const LG_FACTOR = 1.5;
+
+/**
+ * The block and the inline side of `resolvePadding(mode, 'lg')`, for a part that writes `padding-block` and
+ * `padding-inline` apart.
+ */
+export function resolveLgPaddingSides(mode: PaddingMode): { block: string; inline: string } {
+  const [block, inline] = twoSides(normalizeSize(mode, SIZE5_STEPS, { none: true }) as Size5 | SizeNone, LG_FACTOR);
+  return { block, inline };
 }
 
 /** Unknown or legacy values resolve to `md`. */
@@ -18,7 +35,7 @@ export function getPaddingVariables(mode: PaddingMode = 'md'): Record<string, st
     '--ai-padding-xs': resolveSize('space', step, 0.5),
     '--ai-padding-sm': twoValue(step, 0.75),
     '--ai-padding-md': twoValue(step, 1),
-    '--ai-padding-lg': twoValue(step, 1.5),
+    '--ai-padding-lg': twoValue(step, LG_FACTOR),
     '--ai-padding-xl': twoValue(step, 2),
   };
 }

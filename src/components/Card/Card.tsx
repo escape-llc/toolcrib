@@ -1,9 +1,10 @@
 'use client';
 
 import React, { createContext, useContext, type ReactNode } from 'react';
-import { useSurfaceContainer, nextLevel } from '../../theme/SurfaceContext';
-import { type Painted, PAINTS_NOTHING, paintedAttrs, paintedBackground, paintedDropsEdge } from '../../theme/surfaceDomain';
-import { type PaddingMode, resolvePadding } from '../../theme/padding';
+import { OfferInset, useSurfaceContainer } from '../../theme/SurfaceContext';
+import { type Painted, cardFooterPaint, paintedAttrs, paintedBackground, paintedDropsEdge } from '../../theme/surfaceDomain';
+import { insetPartAttrs, insetPartPadding } from '../../theme/insetPart';
+import { type PaddingMode, resolveLgPaddingSides, resolvePadding } from '../../theme/padding';
 import type { Level } from '../../theme/contrastDomainName';
 import { useCornerSquaring, useLayoutDomain } from '../Splitter/LayoutDomainContext';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
@@ -229,11 +230,15 @@ const CardHeader: React.FC<CardHeaderProps> = ({ children, paddingMode, ...props
 
 const CardContent: React.FC<CardContentProps> = ({ children, paddingMode, layout = 'default', ...props }) => {
   const isAuto = layout === 'auto';
+  // A part (surface mode, theme padding): a container directly inside takes the part's inset, see insetFirstPaint.ts.
+  const part = useContext(CardLevelContext) !== null && !paddingMode;
+  const own = paddingMode ? resolveLgPaddingSides(paddingMode) : { block: 'var(--ai-card-padding-block)', inline: 'var(--ai-card-inset)' };
   return (
     <div
       {...props}
+      {...insetPartAttrs(part)}
       style={{
-        padding: paddingMode ? resolvePadding(paddingMode, 'lg') : 'var(--ai-card-padding)',
+        ...insetPartPadding(part, own),
         color: 'var(--ai-color-text, #111827)',
         fontSize: '0.875rem',
         lineHeight: 'var(--ai-line-height, 1.6)',
@@ -246,7 +251,7 @@ const CardContent: React.FC<CardContentProps> = ({ children, paddingMode, layout
         } : {}),
       }}
     >
-      {children}
+      {part ? <OfferInset>{children}</OfferInset> : children}
     </div>
   );
 };
@@ -254,12 +259,7 @@ const CardContent: React.FC<CardContentProps> = ({ children, paddingMode, layout
 const CardFooter: React.FC<CardFooterProps> = ({ children, paddingMode, ...props }) => {
   // In surface mode the footer paints the level below its Card's (capped at 3). Where that tone differs from the
   // body's its rule is dropped; at the cap the tones match, so the rule stays, at hairline.
-  const cardLevel = useContext(CardLevelContext);
-  let painted: Painted = PAINTS_NOTHING;
-  if (cardLevel !== null) {
-    const level = nextLevel(cardLevel);
-    painted = { kind: 'level', level, edge: level === cardLevel ? 'keep' : 'drop' };
-  }
+  const painted: Painted = cardFooterPaint(useContext(CardLevelContext));
   return (
     <div
       {...props}

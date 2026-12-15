@@ -1,10 +1,11 @@
 'use client';
 
 import React, { type ReactNode, createContext, useContext } from 'react';
-import { type PaddingMode, resolvePadding } from '../../theme/padding';
+import { type PaddingMode, resolveLgPaddingSides, resolvePadding } from '../../theme/padding';
 import { type StyleFreeAttributes } from '../../theme/safeProps';
 import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
-import { useSurfaceContainer } from '../../theme/SurfaceContext';
+import { OfferInset, useSurfaceContainer } from '../../theme/SurfaceContext';
+import { insetPartAttrs, insetPartPadding } from '../../theme/insetPart';
 import { appShellGrouped, type AppShellSlicePatch } from './AppShellSlice';
 
 // AppShell.Sidebar draws a divider border on the side facing AppShell.Main
@@ -210,15 +211,26 @@ const AppShellSidebar: React.FC<AppShellSidebarProps> = ({ children, paddingMode
   // Surface mode: the sidebar takes a level (its content sees the next) and drops its divider.
   const surface = useSurfaceContainer();
   const dividerWidth = surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin';
+  // A part (surface mode, theme padding): a container directly inside takes the sidebar's inset, see insetFirstPaint.ts.
+  const part = surface.level !== null && !paddingMode;
+  // Horizontal padding drops to 0 while collapsed, regardless of paddingMode (see below).
+  const own = collapsed
+    ? { block: '1rem', inline: '0' }
+    : paddingMode
+      ? resolveLgPaddingSides(paddingMode)
+      : { block: 'var(--ai-appshell-sidebar-padding-block)', inline: 'var(--ai-appshell-sidebar-inset)' };
 
   return (
     <aside
       {...props}
       {...surface.attrs}
+      {...insetPartAttrs(part)}
       style={{
         flexShrink: 0,
         order: inRow ? (position === 'left' ? -1 : 1) : undefined,
-        width: collapsed ? SIDEBAR_COLLAPSED_WIDTH : 'var(--ai-appshell-sidebar-width)',
+        // The aside is content-box: when the gate zeroes the inline padding, `--ai-surface-gain` (the inset) adds it
+        // back to the width, so the aside and Main do not move.
+        width: collapsed ? SIDEBAR_COLLAPSED_WIDTH : part ? 'calc(var(--ai-appshell-sidebar-width) + 2 * var(--ai-surface-gain, 0px))' : 'var(--ai-appshell-sidebar-width)',
         // Same timing as Sidebar's own inner rail (Sidebar.tsx) -- both
         // widths need to animate in lockstep, or the rail visibly outruns
         // (or lags) the aside's own edge during the collapse. Collapsing
@@ -242,10 +254,10 @@ const AppShellSidebar: React.FC<AppShellSidebarProps> = ({ children, paddingMode
         // 'auto' (a barely-there scrollbar was the only sign), a hard
         // right-edge crop on every icon once it became 'hidden' instead
         // (reported directly, from a real screenshot).
-        padding: collapsed ? '1rem 0' : paddingMode ? resolvePadding(paddingMode, 'lg') : 'var(--ai-appshell-sidebar-padding)',
+        ...insetPartPadding(part, own, collapsed ? '0px' : own.inline),
       }}
     >
-      <SidebarCollapseContext.Provider value={contextValue}>{surface.wrap(children)}</SidebarCollapseContext.Provider>
+      <SidebarCollapseContext.Provider value={contextValue}>{surface.wrap(part ? <OfferInset>{children}</OfferInset> : children)}</SidebarCollapseContext.Provider>
     </aside>
   );
 };

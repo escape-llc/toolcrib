@@ -9,6 +9,7 @@ import { CONTENT_GROW_FIRST_PAINT_CSS } from '../components/Layout/contentFirstP
 import { SCROLLAREA_FIRST_PAINT_CSS } from '../components/ScrollArea/scrollAreaFirstPaint';
 import { SPLITTER_FIRST_PAINT_CSS } from '../components/Splitter/splitterFirstPaint';
 import { UIGROUP_FIRST_PAINT_CSS } from '../components/UIGroup/uiGroupFirstPaint';
+import { INSET_FIRST_PAINT_CSS } from './insetFirstPaint';
 import { RULE_VARIABLES_CSS } from './ruleReads';
 
 /** The id of the first-paint sheet `ThemeProvider` renders. */
@@ -23,4 +24,5 @@ export const TOOLCRIB_FIRST_PAINT_CSS = /* @__PURE__ */ [
   COLLAPSIBLE_FIRST_PAINT_CSS,
   COMBOBOX_FIRST_PAINT_CSS,
   SCROLLAREA_FIRST_PAINT_CSS,
+  INSET_FIRST_PAINT_CSS,
 ].join('\n');

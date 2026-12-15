@@ -26,10 +26,19 @@ export interface CardHeaderFill {
 }
 
 /** Block, inline factors of `--ai-unit-space`. */
-const PADDING_FACTORS = [2.5, 3];
+const PADDING_BLOCK_FACTOR = 2.5;
+const PADDING_INLINE_FACTOR = 3;
+const PADDING_FACTORS = [PADDING_BLOCK_FACTOR, PADDING_INLINE_FACTOR];
 
 const spacing = /* @__PURE__ */ spacingGroup({
-  sites: { '--ai-card-padding': PADDING_FACTORS, '--ai-card-header-padding': PADDING_FACTORS },
+  sites: {
+    '--ai-card-padding': PADDING_FACTORS,
+    '--ai-card-header-padding': PADDING_FACTORS,
+    // The content's two sides apart (a part writes `padding-block` and `padding-inline` as longhands): the inline one is
+    // the inset a container directly inside the content takes over, the block one the content's own top and bottom.
+    '--ai-card-padding-block': [PADDING_BLOCK_FACTOR],
+    '--ai-card-inset': [PADDING_INLINE_FACTOR],
+  },
   none: true,
   defaultStep: 'md',
 });
