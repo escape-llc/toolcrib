@@ -156,7 +156,7 @@ describe.each([2, 3, 4, 6, 8])('patch algebra of a chain group of %i positions',
   });
 
   it('schema accepts exactly the canonical non-identity forms', () => {
-    const schema = ops.schema();
+    const schema = ops.schema(z);
     fc.assert(fc.property(rawPatch, (p) => {
       const accepted = schema.safeParse(p).success;
       const canonical = p.kind !== 'id' && deepEqual(ops.canon(p), p) && !(p.kind === 'shift' && (!Number.isFinite(p.lo) || !Number.isFinite(p.hi)));
@@ -213,7 +213,7 @@ describe.each([3, 4, 6])('patch algebra of 1 + C, the point `a` plus a chain C o
     expect(ops.act(values[n - 1], setTo(point))).toEqual(point);
     expect(ops.then(setTo(point), shift(3))).toEqual(setTo(point));
     expect(ops.then(setTo(inC[0]), shift(1))).toEqual(setTo(values[2]));
-    expect(ops.schema().safeParse(setTo(point)).success).toBe(true);
+    expect(ops.schema(z).safeParse(setTo(point)).success).toBe(true);
   });
 
   it('composition matches the closed form on C: then(p, q) acts as q . p on every value of 1 + C', () => {
@@ -235,7 +235,7 @@ describe.each([3, 4, 6])('patch algebra of 1 + C, the point `a` plus a chain C o
   });
 
   it('the schema accepts exactly the canonical non-identity patches', () => {
-    const schema = ops.schema();
+    const schema = ops.schema(z);
     fc.assert(fc.property(rawPatch, (p) => {
       const canonical = p.kind !== 'id' && deepEqual(ops.canon(p), p) && !(p.kind === 'shift' && (!Number.isFinite(p.lo) || !Number.isFinite(p.hi)));
       expect(schema.safeParse(p).success, JSON.stringify(p)).toBe(canonical);
@@ -281,7 +281,7 @@ const SLICES = [
 ] as const;
 
 describe.each(SLICES)('persistence schema of $name: accepts x if and only if normalize(x) = x', ({ slice, arb }) => {
-  const schema = () => slice.theme.patchSchema!();
+  const schema = () => slice.theme.patchSchema!(z);
   // Raw patches (identity groups, non-canonical shifts, infinite bounds), canonical ones, and junk.
   const raw = rawSlicePatchArb(slice as unknown as GroupedSlice<GroupDefs>, arb as Record<string, fc.Arbitrary<unknown>>);
   const canonical = raw.map((p) => (slice as unknown as GroupedSlice<GroupDefs>).compose(p));

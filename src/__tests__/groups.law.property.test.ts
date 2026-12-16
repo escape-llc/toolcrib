@@ -4,6 +4,7 @@
  * normalize idempotent and in the schema; schema/normalize agreement; `emit` owns exactly the declared variables).
  */
 import { describe, it, expect } from 'vitest';
+import { z } from 'zod';
 import fc from 'fast-check';
 import { spacingGroup } from '../theme/groups/spacingGroup';
 import { choiceGroup } from '../theme/groups/choiceGroup';
@@ -78,7 +79,7 @@ describe('spacingGroup: a size3 ladder never reaches xs or xl (V1)', () => {
   });
 
   it.each(['xs', 'xl'])('%s is not a value: the schema rejects it and normalize returns the default', (step) => {
-    expect(size3(true).schema().safeParse({ step }).success).toBe(false);
+    expect(size3(true).schema(z).safeParse({ step }).success).toBe(false);
     expect(size3(true).normalize({ step })).toEqual({ step: 'md' });
   });
 });
@@ -115,7 +116,7 @@ describe('group builders: the shapes the slices rely on', () => {
   it('edge: a zero-width line is the no-line edge; a width of `none` is not a width', () => {
     const g = edgeGroup({ var: '--x-edge', defaultValue: { line: 'none' } });
     expect(g.emit({ line: 'none' })).toEqual({ '--x-edge': 'none' });
-    expect(g.schema().safeParse({ line: 'solid', width: 'none' }).success).toBe(false);
+    expect(g.schema(z).safeParse({ line: 'solid', width: 'none' }).success).toBe(false);
     expect(g.normalize({ line: 'solid', width: 'none' })).toEqual({ line: 'solid', width: 'hairline' });
   });
   it('shadow: none is the bare word none', () => {

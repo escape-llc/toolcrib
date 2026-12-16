@@ -28,7 +28,7 @@ export interface SupportedGroup {
   emit(value: unknown): Record<string, string | null>;
   emitAt(value: unknown, e: Env): Record<string, string | null>;
   normalize(input: unknown): unknown;
-  schema(): { safeParse(x: unknown): { success: boolean } };
+  schema(z: unknown): { safeParse(x: unknown): { success: boolean } };
 }
 
 function need(mod: object, name: string, file: string): SupportedGroup {

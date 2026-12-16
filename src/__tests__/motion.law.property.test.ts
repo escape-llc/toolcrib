@@ -17,6 +17,7 @@
  * Fixed seed 20261214 (groupCfg).
  */
 import { describe, it, expect } from 'vitest';
+import { z } from 'zod';
 import fc from 'fast-check';
 import { checkGroup, groupCfg } from './testUtils/groupLaws';
 import { isThemeSnapshotLike } from '../theme/themePersistence';
@@ -115,7 +116,7 @@ describe('A1: persisted state is grouped, the flat old shape is rejected (strict
   it('the motion group schema accepts normal values iff normalize leaves them unchanged', () => {
     fc.assert(
       fc.property(fc.oneof(motionArb, nearMotion), (x) => {
-        const accepted = motionGroup().schema().safeParse(x).success;
+        const accepted = motionGroup().schema(z).safeParse(x).success;
         const fixed = JSON.stringify(motionGroup().normalize(x)) === JSON.stringify(x);
         expect(accepted, JSON.stringify(x)).toBe(fixed);
       }),
@@ -124,7 +125,7 @@ describe('A1: persisted state is grouped, the flat old shape is rejected (strict
   });
 
   it('a record without crossFade (the old four fields) is not a valid motion value', () => {
-    expect(motionGroup().schema().safeParse(flatOld).success).toBe(false);
+    expect(motionGroup().schema(z).safeParse(flatOld).success).toBe(false);
   });
 
   it('a snapshot naming the old flat animation shape is rejected; a grouped one is accepted', () => {

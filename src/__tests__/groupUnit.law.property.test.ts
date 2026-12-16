@@ -4,6 +4,7 @@
  * patch monoid on it is trivial, and there is no editor control. Drawer's motion tokens are one.
  */
 import { describe, it, expect } from 'vitest';
+import { z } from 'zod';
 import fc from 'fast-check';
 import { constGroup, unitGroup, isUnitGroup, editableGroupNames, UNIT } from '../theme/groups/constGroup';
 import { defineGroupedSlice } from '../theme/groupedSlice';
@@ -44,8 +45,8 @@ describe('the unit group is terminal', () => {
   });
 
   it('its schema has exactly one inhabitant: the empty record', () => {
-    expect(motion.schema().safeParse({}).success).toBe(true);
-    for (const bad of [{ a: 1 }, [], null, 0, 'x', undefined]) expect(motion.schema().safeParse(bad).success).toBe(false);
+    expect(motion.schema(z).safeParse({}).success).toBe(true);
+    for (const bad of [{ a: 1 }, [], null, 0, 'x', undefined]) expect(motion.schema(z).safeParse(bad).success).toBe(false);
   });
 
   it('the patch monoid is trivial: any patch of the unit group is the identity on state and on emission', () => {
@@ -77,8 +78,8 @@ describe('the patches of a unit group are trivial: only the identity, an absent 
     expect(g.normalizePatch({ motion: setTo({}) })).toEqual({});
     expect(g.compose({ motion: setTo({}) } as never)).toEqual({});
     expect(g.statePatch(g.defaultState)).not.toHaveProperty('motion');
-    expect(g.theme.patchSchema!().safeParse({ motion: { kind: 'const', value: {} } }).success).toBe(false);
-    expect(g.theme.patchSchema!().safeParse({}).success).toBe(true);
+    expect(g.theme.patchSchema!(z).safeParse({ motion: { kind: 'const', value: {} } }).success).toBe(false);
+    expect(g.theme.patchSchema!(z).safeParse({}).success).toBe(true);
   });
 });
 

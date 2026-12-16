@@ -25,7 +25,7 @@ export interface GroupLike {
   readonly defaultValue: unknown;
   emit(value: unknown): Record<string, string | null>;
   normalize(input: unknown): unknown;
-  schema(): { safeParse(x: unknown): { success: boolean } };
+  schema(z: unknown): { safeParse(x: unknown): { success: boolean } };
 }
 
 export interface MotionSliceLike {

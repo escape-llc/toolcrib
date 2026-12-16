@@ -97,7 +97,7 @@ const jsonShift = fc.tuple(fc.integer({ min: -8, max: 8 }), fc.integer({ min: 0,
 const NON_CHAIN = ['edge', 'konst', 'fill', 'sum'] as const;
 
 describe.each(NON_CHAIN)('(b) %s: a shift is not in its patch monoid', (key) => {
-  const schema = () => slice.theme.patchSchema!();
+  const schema = () => slice.theme.patchSchema!(z);
 
   it('the strict slice schema rejects a shift on it', () => {
     fc.assert(
@@ -149,7 +149,7 @@ describe.each([
   const ops = patchOps(group as unknown as PatchedGroup<unknown>);
 
   it('its patch schema rejects a shift', () => {
-    fc.assert(fc.property(jsonShift, (s) => { expect(ops.schema().safeParse(s).success).toBe(false); }), cfg);
+    fc.assert(fc.property(jsonShift, (s) => { expect(ops.schema(z).safeParse(s).success).toBe(false); }), cfg);
   });
 
   it('the parse boundary refuses a shift: parse throws, it neither returns the identity nor drops it (step 1b ruling 2)', () => {
@@ -187,7 +187,7 @@ describe('(b) a shift on a sum chain field still parses', () => {
     const compiled = sumSlice.compile([sumSlice.moves.shift('s', 1, 'x')]);
     const persisted = JSON.parse(JSON.stringify(compiled));
     expect(Object.keys(persisted)).toEqual(['s']);
-    expect(sumSlice.theme.patchSchema!().safeParse(persisted).success).toBe(true);
+    expect(sumSlice.theme.patchSchema!(z).safeParse(persisted).success).toBe(true);
     expect(sumSlice.normalizePatch(persisted)).toEqual(persisted);
   });
 });
@@ -234,7 +234,7 @@ describe.each([2, 3, 4, 6, 8])('(c) a shift on a chain of %i positions obeys the
       fc.property(inChain, (s) => {
         const canonical = chainSlice.compose({ chain: shift(s.by, s.lo, s.hi) });
         const roundTrip = JSON.parse(JSON.stringify(canonical));
-        expect(chainSlice.theme.patchSchema!().safeParse(roundTrip).success, JSON.stringify(roundTrip)).toBe(true);
+        expect(chainSlice.theme.patchSchema!(z).safeParse(roundTrip).success, JSON.stringify(roundTrip)).toBe(true);
         expect(chainSlice.normalizePatch(roundTrip)).toEqual(roundTrip);
       }),
       cfg,

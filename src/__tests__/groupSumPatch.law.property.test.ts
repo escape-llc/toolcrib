@@ -12,6 +12,7 @@
  *  - the type system refuses `shift` on a non-chain group and on a sum with no chain field in any fiber.
  */
 import { describe, it, expect } from 'vitest';
+import { z } from 'zod';
 import fc from 'fast-check';
 import { sumGroup } from '../theme/groups/sumGroup';
 import { constGroup } from '../theme/groups/constGroup';
@@ -57,7 +58,7 @@ type Any = Record<string, unknown>;
 const SUMS = [
   {
     name: 'synthetic sum (gap chains of 6 and 5)',
-    group: mode as unknown as { tag: string; defaultValue: unknown; cases: readonly { tag: string | boolean; fields: Record<string, unknown> }[]; patches: { ops: PatchOps<unknown, SumPatch<unknown>> }; normalize: (x: unknown) => unknown; schema: () => { safeParse: (x: unknown) => { success: boolean } } },
+    group: mode as unknown as { tag: string; defaultValue: unknown; cases: readonly { tag: string | boolean; fields: Record<string, unknown> }[]; patches: { ops: PatchOps<unknown, SumPatch<unknown>> }; normalize: (x: unknown) => unknown; schema: (z: unknown) => { safeParse: (x: unknown) => { success: boolean } } },
     value: fc.oneof(
       fc.record({ mode: fc.constant('a'), gap: spacingArb(true), line: edgeArb }),
       fc.record({ mode: fc.constant('b'), gap: spacingArb(false), line: edgeArb }),
@@ -91,7 +92,7 @@ describe.each(SUMS)('patch algebra of a sum: $name', ({ group, value }) => {
       const r = ops.act(v, p) as Any;
       if (p.kind !== 'const') expect(r[tagKey]).toBe((v as Any)[tagKey]);
       expect(g.normalize(r)).toEqual(r);
-      expect(g.schema().safeParse(r).success).toBe(true);
+      expect(g.schema(z).safeParse(r).success).toBe(true);
     }), cfg);
   });
 
@@ -158,7 +159,7 @@ describe.each(SUMS)('patch algebra of a sum: $name', ({ group, value }) => {
   });
 
   it('the schema accepts x if and only if canon(x) = x (and x is not the identity)', () => {
-    const schema = ops.schema();
+    const schema = ops.schema(z);
     const junk = fc.oneof(fc.anything(), fc.constant({ kind: 'fiber', fibers: {} }), fc.constant({ kind: 'fiber', fibers: { nope: {} } }));
     fc.assert(fc.property(fc.oneof(rawPatch, patch, junk), (x) => {
       const accepted = schema.safeParse(x).success;
@@ -249,6 +250,6 @@ describe('the slice carries the sum patch end to end', () => {
     const p = slice.compile([trial.moves.shift('mode', 1, 'gap') as never]);
     expect(slice.compose(p)).toEqual(p);
     expect(slice.normalizePatch(JSON.parse(JSON.stringify(p)))).toEqual(p);
-    expect(slice.theme.patchSchema!().safeParse(JSON.parse(JSON.stringify(p))).success).toBe(true);
+    expect(slice.theme.patchSchema!(z).safeParse(JSON.parse(JSON.stringify(p))).success).toBe(true);
   });
 });

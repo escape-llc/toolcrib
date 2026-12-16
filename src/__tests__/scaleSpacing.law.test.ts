@@ -13,6 +13,7 @@
  *   - value(scale k) = k x value(scale 1); doubling --ai-unit-space doubles it.
  */
 import { describe, it, expect } from 'vitest';
+import { z } from 'zod';
 import fs from 'node:fs';
 import path from 'node:path';
 import { getSparseVariables } from '../theme/slice';
@@ -252,7 +253,7 @@ describe('ruling 3: unknown or legacy stored values resolve to the field default
 
   it("a legacy 'detached' value is not a sibling field any more: the header is one sum, so a stale flat key is rejected", () => {
     expect(sliceOf('drawer').normalizePatch!({ detached: true, headerMargin: 'md' })).toEqual({});
-    expect(sliceOf('drawer').patchSchema!().safeParse({ detached: true }).success).toBe(false);
+    expect(sliceOf('drawer').patchSchema!(z).safeParse({ detached: true }).success).toBe(false);
   });
 });
 

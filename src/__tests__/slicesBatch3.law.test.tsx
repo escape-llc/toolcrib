@@ -81,6 +81,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { render, renderHook, act, cleanup } from '@testing-library/react';
 import type { ReactElement, ReactNode } from 'react';
+import { z } from 'zod';
 import baseline from './fixtures/slicesPre1308s7c.json';
 import { ThemeProvider, useTheme } from '../theme/themeContext';
 import { densityShift, applyDensityShift } from '../theme/densityShift';
@@ -183,7 +184,7 @@ describe.each(SLICES3)('$id: the slice is built by defineGroupedSlice', (s) => {
     expect(typeof slice.normalizePatch).toBe('function');
     expect(typeof slice.patchSchema).toBe('function');
     expect(Object.keys(slice.fieldVars ?? {})).toEqual(s.fields.map((f) => f.group));
-    for (const f of s.fields) expect(sorted(slice.fieldVars![f.group]), `${s.id}.${f.group}`).toEqual(sorted(f.variables));
+    for (const f of s.fields) expect(sorted(slice.fieldVars?.[f.group] ?? []), `${s.id}.${f.group}`).toEqual(sorted(f.variables));
   });
 
   it('the slice file holds no hand-written getCSSVariables, no fieldVars, no XCSSVariables interface, and exports the ThemeSlice object literal', () => {
@@ -347,14 +348,14 @@ describe.each(choiceRows)('$title: a choice group has no order, so no shift', (r
   it('a shift move is not offered, and a shift patch is not a valid patch', () => {
     const g = groupedOf(row.slice)!;
     expect(g.groups[row.group].chain).toBeUndefined();
-    expect(sliceOf(row.slice.id).patchSchema!().safeParse({ [row.group]: shift(1) }).success).toBe(false);
+    expect(sliceOf(row.slice.id).patchSchema!(z).safeParse({ [row.group]: shift(1) }).success).toBe(false);
   });
 });
 
 // ------------------------------------------------------------------------------------------------ flat keys rejected
 describe.each(ROWS)('$title: flat keys are rejected', (row) => {
   it('the strict patch schema accepts a constant patch of the group and rejects the old flat key and a bare state', () => {
-    const schema = sliceOf(row.slice.id).patchSchema!();
+    const schema = sliceOf(row.slice.id).patchSchema!(z);
     expect(schema.safeParse({ [row.group]: setTo(groupValue(row as never, row.def)) }).success).toBe(true);
     expect(schema.safeParse({ [row.flatField]: row.def }).success, `flat { ${row.flatField}: '${row.def}' }`).toBe(false);
     // a group's state is not a group's patch
@@ -499,7 +500,7 @@ describe('FileUpload: size maps onto the step and an instance override wins (M8)
 describe('Text: a subtheme prop does not swallow the scale override (M8)', () => {
   it('both the scale patch lands (the five variables of the chosen scale) and the subtheme still colors the text', () => {
     const row = ROWS.find((r) => r.slice.id === 'text')!;
-    render(<Text data-testid="t" size="md" subtheme="primary" overrides={{ scale: setTo({ scale: 'lg' }) } as never}>x</Text>);
+    render(<Text data-testid="t" size="md" subtheme="info" overrides={{ scale: setTo({ scale: 'lg' }) } as never}>x</Text>);
     const el = document.querySelector<HTMLElement>('[data-testid="t"]')!;
     for (const v of row.variables) expect(noFallback(el.style.getPropertyValue(v)), v).toBe(frozenOf(row, 'lg', v));
     expect(el.style.color, 'the subtheme colors the text').not.toBe('');

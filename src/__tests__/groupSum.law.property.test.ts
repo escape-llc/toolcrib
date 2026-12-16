@@ -9,6 +9,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
+import { z } from 'zod';
 import { sumGroup, leafGroup, type SumValue } from '../theme/groups/sumGroup';
 import { constGroup } from '../theme/groups/constGroup';
 import { spacingGroup } from '../theme/groups/spacingGroup';
@@ -101,20 +102,20 @@ describe('sumGroup: normalize is per fiber', () => {
 
 describe('sumGroup: the schema is a discriminated union', () => {
   it('it is a zod discriminatedUnion on the tag, one strict object per case', () => {
-    const def = (mode.schema() as unknown as { _zod: { def: { type: string; discriminator: string; options: unknown[] } } })._zod.def;
+    const def = (mode.schema(z) as unknown as { _zod: { def: { type: string; discriminator: string; options: unknown[] } } })._zod.def;
     expect(def.type).toBe('union');
     expect(def.discriminator).toBe('mode');
     expect(def.options).toHaveLength(2);
-    const h = (header.schema() as unknown as { _zod: { def: { discriminator: string } } })._zod.def;
+    const h = (header.schema(z) as unknown as { _zod: { def: { discriminator: string } } })._zod.def;
     expect(h.discriminator).toBe('detached');
   });
 
   it('a field of one fiber is rejected in the other; a unit field is not accepted', () => {
-    expect(mode.schema().safeParse({ mode: 'b', gap: { step: 'none' }, line: { line: 'none' } }).success).toBe(false);
-    expect(mode.schema().safeParse({ mode: 'a', gap: { step: 'none' }, line: { line: 'none' } }).success).toBe(true);
-    expect(mode.schema().safeParse({ mode: 'a', gap: { step: 'md' }, line: { line: 'none' }, k: {} }).success).toBe(false);
-    expect(header.schema().safeParse({ detached: true, margin: 'none' }).success).toBe(false);
-    expect(header.schema().safeParse({ detached: false, margin: 'none' }).success).toBe(true);
+    expect(mode.schema(z).safeParse({ mode: 'b', gap: { step: 'none' }, line: { line: 'none' } }).success).toBe(false);
+    expect(mode.schema(z).safeParse({ mode: 'a', gap: { step: 'none' }, line: { line: 'none' } }).success).toBe(true);
+    expect(mode.schema(z).safeParse({ mode: 'a', gap: { step: 'md' }, line: { line: 'none' }, k: {} }).success).toBe(false);
+    expect(header.schema(z).safeParse({ detached: true, margin: 'none' }).success).toBe(false);
+    expect(header.schema(z).safeParse({ detached: false, margin: 'none' }).success).toBe(true);
   });
 });
 

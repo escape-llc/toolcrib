@@ -32,6 +32,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { render, renderHook, act, cleanup } from '@testing-library/react';
 import type { ReactElement, ReactNode } from 'react';
+import { z } from 'zod';
 import baseline from './fixtures/slicesPre1308s7a.json';
 import { ThemeProvider, useTheme } from '../theme/themeContext';
 import { densityShift, applyDensityShift } from '../theme/densityShift';
@@ -225,7 +226,7 @@ describe.each(BATCH.filter((s) => s.kind === 'choice'))('$id: a choice group has
   it('a shift move is not offered, and a shift patch is not a valid patch', () => {
     const g = groupedOf(s)!;
     expect(g.groups[s.group].chain).toBeUndefined();
-    expect(sliceOf(s.id).patchSchema!().safeParse({ [s.group]: shift(1) }).success).toBe(false);
+    expect(sliceOf(s.id).patchSchema!(z).safeParse({ [s.group]: shift(1) }).success).toBe(false);
     expect(sliceOf(s.id).spacingGroups ?? []).toEqual([]);
   });
 });
@@ -233,7 +234,7 @@ describe.each(BATCH.filter((s) => s.kind === 'choice'))('$id: a choice group has
 // ------------------------------------------------------------------------------------------------ flat keys rejected
 describe.each(BATCH)('$id: flat keys are rejected', (s) => {
   it('the strict patch schema accepts a constant patch of the group and rejects the old flat key and a bare state', () => {
-    const schema = sliceOf(s.id).patchSchema!();
+    const schema = sliceOf(s.id).patchSchema!(z);
     expect(schema.safeParse({ [s.group]: setTo(groupValue(s, s.def)) }).success).toBe(true);
     expect(schema.safeParse({ [s.flatField]: s.def }).success, `flat { ${s.flatField}: '${s.def}' }`).toBe(false);
     // a group's state is not a group's patch

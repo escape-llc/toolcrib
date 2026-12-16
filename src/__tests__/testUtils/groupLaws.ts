@@ -12,6 +12,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
+import { z } from 'zod';
 import { checkFoldLaws } from './foldLaws';
 import { last, type Domain } from '../../theme/fold';
 import type { Group } from '../../theme/groupedSlice';
@@ -42,7 +43,7 @@ export function checkGroup<G>(name: string, group: Group<G, string, boolean>, ar
         fc.property(anyJunk, (x) => {
           const once = group.normalize(x);
           expect(group.normalize(once)).toEqual(once);
-          expect(group.schema().safeParse(once).success).toBe(true);
+          expect(group.schema(z).safeParse(once).success).toBe(true);
         }),
         groupCfg,
       );
@@ -51,7 +52,7 @@ export function checkGroup<G>(name: string, group: Group<G, string, boolean>, ar
     it('schema/normalize agreement: accepted values are fixed points, and fixed points are accepted', () => {
       fc.assert(
         fc.property(fc.oneof(arbG, anyJunk), (x) => {
-          const accepted = group.schema().safeParse(x).success;
+          const accepted = group.schema(z).safeParse(x).success;
           const fixed = JSON.stringify(group.normalize(x)) === JSON.stringify(x);
           expect(accepted, JSON.stringify(x)).toBe(fixed);
         }),
@@ -60,8 +61,8 @@ export function checkGroup<G>(name: string, group: Group<G, string, boolean>, ar
     });
 
     it('every valid value is accepted by the schema, and the default is valid', () => {
-      fc.assert(fc.property(arbG, (v) => { expect(group.schema().safeParse(v).success).toBe(true); }), groupCfg);
-      expect(group.schema().safeParse(group.defaultValue).success).toBe(true);
+      fc.assert(fc.property(arbG, (v) => { expect(group.schema(z).safeParse(v).success).toBe(true); }), groupCfg);
+      expect(group.schema(z).safeParse(group.defaultValue).success).toBe(true);
     });
 
     it('emit writes exactly the declared variables, for every valid value', () => {

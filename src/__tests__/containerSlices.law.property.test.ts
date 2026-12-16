@@ -15,6 +15,7 @@
  * vitest.
  */
 import { describe, it, expect } from 'vitest';
+import { z } from 'zod';
 import { AccordionThemeSlice, type AccordionBorderWidth, type AccordionSlicePatch } from '../components/Accordion/AccordionSlice';
 import { CollapsibleThemeSlice, type CollapsibleSlicePatch } from '../components/Collapsible/CollapsibleSlice';
 import { TabThemeSlice, type TabActiveBorderWidth, type TabSlicePatch } from '../components/TabStrip/TabSlice';
@@ -144,7 +145,7 @@ function mutations(value: unknown): unknown[] {
 describe.each(IDS)('B1, T30, %s: the patch schema accepts a constant exactly when it is in normal form', (id) => {
   it('over every valid value and every near miss of it', () => {
     const { s, applyPatch, patchSchema } = grouped(id);
-    const schema = patchSchema();
+    const schema = patchSchema(z);
     let refused = 0;
     for (const group of withoutUnits(id, Object.keys(CONTAINER_DOMAINS[id]))) {
       const candidates = CONTAINER_DOMAINS[id][group].flatMap((value) => [value, ...mutations(value)]);

@@ -5,6 +5,7 @@
  * conservative extension of the group it maps (its own variables are emitted unchanged, the carrier is the same).
  */
 import { describe, it, expect } from 'vitest';
+import { z } from 'zod';
 import fc from 'fast-check';
 import { mapStep } from '../theme/groups/mapStep';
 import { spacingGroup } from '../theme/groups/spacingGroup';
@@ -90,7 +91,7 @@ describe('mapStep: normalize commutes with the map', () => {
     );
     expect(mapped.vars).toEqual([...base.vars, '--x-row']);
     expect(mapped.defaultValue).toEqual(base.defaultValue);
-    expect(mapped.schema().safeParse({ step: 'lg' }).success).toBe(base.schema().safeParse({ step: 'lg' }).success);
+    expect(mapped.schema(z).safeParse({ step: 'lg' }).success).toBe(base.schema(z).safeParse({ step: 'lg' }).success);
   });
 });
 

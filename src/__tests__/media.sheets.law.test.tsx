@@ -16,6 +16,7 @@
  */
 import React from 'react';
 import { describe, it, expect, afterEach } from 'vitest';
+import { z } from 'zod';
 import fc from 'fast-check';
 import { render } from '@testing-library/react';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
@@ -415,9 +416,9 @@ describe('normal form (A10): the schema accepts a section iff normalize leaves i
 
     it(`${name}: a redundant section is not accepted, its normal form is`, () => {
       const g = get();
-      expect(g.schema().safeParse({ base: 'md', sm: 'md' }).success).toBe(false);
-      expect(g.schema().safeParse({ base: 'md' }).success).toBe(true);
-      expect(g.schema().safeParse({ base: 'xs', sm: 'xl', md: 'xs' }).success).toBe(true);
+      expect(g.schema(z).safeParse({ base: 'md', sm: 'md' }).success).toBe(false);
+      expect(g.schema(z).safeParse({ base: 'md' }).success).toBe(true);
+      expect(g.schema(z).safeParse({ base: 'xs', sm: 'xl', md: 'xs' }).success).toBe(true);
     });
   }
 });
