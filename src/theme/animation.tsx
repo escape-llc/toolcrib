@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import type { Zod } from './patchAlgebra';
 import { type ThemeSlice } from './slice';
 import { defineKindedGroup, defineGroupedSlice, type SliceState, type SlicePatch } from './groupedSlice';
 import { css } from './cssKinds';
@@ -169,7 +169,7 @@ const motion = /* @__PURE__ */ defineKindedGroup({
       crossFade: typeof r.crossFade === 'boolean' ? r.crossFade : defaultMotion.crossFade,
     };
   },
-  schema: () =>
+  schema: (z: Zod) =>
     z.strictObject({
       preset: z.enum(PRESETS),
       speed: z.number().min(SPEED_RANGE.min).max(SPEED_RANGE.max),

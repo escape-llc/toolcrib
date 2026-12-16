@@ -92,7 +92,7 @@ export interface ThemeSlice<
   /** Set by grouped slices: the spacing-chain fields inside a sum group (shifted per fiber), which a density shift also moves. */
   spacingFields?: readonly { readonly group: string; readonly field: string }[];
   /** Set by grouped slices: the strict schema a persisted patch must satisfy (group names only, each group by its own schema). A builder so no zod call runs at import. */
-  patchSchema?: () => import('zod').ZodType;
+  patchSchema?: (z: import('./patchAlgebra').Zod) => import('zod').ZodType;
 }
 
 export class ThemeSliceRegistry {

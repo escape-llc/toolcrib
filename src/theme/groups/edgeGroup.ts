@@ -1,4 +1,5 @@
-import { z } from 'zod';
+import type { z } from 'zod';
+import type { Zod } from '../patchAlgebra';
 import { defineKindedGroup, type Group, type KindedVars } from '../groupedSlice';
 import { css } from '../cssKinds';
 import { fieldStep, sizeTokens, SIZE5_STEPS, type Size5, type SizeHairline } from '../scale';
@@ -30,7 +31,7 @@ export function edgeGroup<const V extends string>(opts: { var: V; defaultValue: 
       if (input.line === 'solid') return { line: 'solid', width: width(input.width) };
       return opts.defaultValue;
     },
-    schema: () =>
+    schema: (z: Zod) =>
       z.discriminatedUnion('line', [
         z.strictObject({ line: z.literal('none') }),
         z.strictObject({ line: z.literal('solid'), width: z.enum(WIDTHS) }),

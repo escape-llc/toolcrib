@@ -1,4 +1,5 @@
-import { z } from 'zod';
+import type { z } from 'zod';
+import type { Zod } from '../patchAlgebra';
 import { defineKindedGroup, type Group, type KindedVars, type VarKinds } from '../groupedSlice';
 import { BREAKPOINT_ORDER, type ResponsiveModeConfig } from '../responsive';
 import { FACTOR_POINTS, type WPoint } from '../factors';
@@ -68,7 +69,7 @@ export function tierGroup<const K extends VarKinds>(opts: {
     emitAt: (value: G, e) => opts.emit(modeAt(value, e.W)),
     support: ['W'],
     normalize: normalizeTiers,
-    schema: () => {
+    schema: (z: Zod) => {
       const tier = z.enum(modes());
       return z
         .strictObject({ base: tier, sm: tier.optional(), md: tier.optional(), lg: tier.optional(), xl: tier.optional() })

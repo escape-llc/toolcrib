@@ -1,9 +1,9 @@
-import { z, type ZodType } from 'zod';
+import type { ZodType } from 'zod';
 import type { ThemeSlice,ThemeSliceCategory, ThemeSliceContext } from './slice';
 import type { Css, VarKind } from './cssKinds';
 import type { Env, Factor } from './factors';
 import { groupBlocks, type MediaBlock } from './sections';
-import { keep, patchOps, setTo, shift as shiftPatch, type Chain, type ChainPatch, type FiberPatch, type Patch, type PatchedGroup, type PatchOps, type SumPatch, type SumPatches } from './patchAlgebra';
+import { keep, patchOps, setTo, shift as shiftPatch, type Chain, type ChainPatch, type FiberPatch, type Patch, type PatchedGroup, type PatchOps, type SumPatch, type SumPatches, type Zod } from './patchAlgebra';
 import type { SumCase } from './groups/sumGroup';
 
 /**
@@ -54,7 +54,7 @@ export interface Group<G, V extends string, Ch extends boolean = false, R = Reco
    * Strict schema of a valid `G` (a persisted theme is checked against it; unknown keys are rejected, nothing is repaired).
    * A builder, not a value, so no zod call runs at import time (tree-shaking).
    */
-  readonly schema: () => ZodType<G>;
+  readonly schema: (z: Zod) => ZodType<G>;
   /** The order of a chain group (a step ladder); `undefined` for every other group. Only a chain group may carry a `shift` patch. */
   readonly chain: Ch extends true ? Chain<G> : undefined;
   /** Only a sum group (`sumGroup`): its patches act per fiber, so the tag is invariant. Absent for every other group. */
@@ -95,7 +95,7 @@ interface KindedInput<G, K extends VarKinds> {
   readonly defaultValue: G;
   readonly emit: (value: G, ctx?: ThemeSliceContext) => KindedVars<K>;
   readonly normalize: (input: unknown) => G;
-  readonly schema: () => ZodType<G>;
+  readonly schema: (z: Zod) => ZodType<G>;
   /** The factors the value varies over; empty (the default) for a constant group. */
   readonly support?: readonly Factor[];
   /** The variables at one point of the environment; the default is `emit` at every point. */
@@ -344,7 +344,7 @@ export function defineGroupedSlice<D extends GroupDefs>(def: {
     spacingGroups: chainKeys.filter((k) => groups[k].chain!.axis === 'spacing'),
     spacingFields,
     // Strict: a key that is not a group name (an old flat field) is a rejection, and each present group must be a normal-form patch.
-    patchSchema: () => z.strictObject(Object.fromEntries(keys.map((k) => [k, ops[k].schema().optional()]))),
+    patchSchema: (z) => z.strictObject(Object.fromEntries(keys.map((k) => [k, ops[k].schema(z).optional()]))),
   };
 
   return { id: def.id, groups, defaultState, emit, sparse, apply, compose, normalizeState, normalizePatch, statePatch, moves, run, compile, applyMoves, theme };

@@ -1,4 +1,5 @@
-import { z } from 'zod';
+import type { z } from 'zod';
+import type { Zod } from '../patchAlgebra';
 import { defineKindedGroup, type Group, type KindedVars, type VarKinds } from '../groupedSlice';
 
 const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
@@ -28,6 +29,6 @@ export function choiceGroup<const F extends string, const O extends string, cons
     defaultValue: { [opts.field]: opts.defaultOption } as G,
     emit: (value: G) => opts.emit(pick(value)),
     normalize: (input) => ({ [opts.field]: pick(input) }) as G,
-    schema: () => z.strictObject({ [opts.field]: z.enum(options as [string, ...string[]]) }) as unknown as z.ZodType<G>,
+    schema: (z: Zod) => z.strictObject({ [opts.field]: z.enum(options as [string, ...string[]]) }) as unknown as z.ZodType<G>,
   });
 }

@@ -142,7 +142,7 @@ function buildSnapshotSchema() {
     globalThemeSliceRegistry.getAll().map((s) => [
       s.id,
       // A grouped slice is checked group by group against each group's own strict schema; an unknown key (an old flat field) is rejected.
-      (s.patchSchema ? s.patchSchema() : slicePatchSchema(s.defaultState)).optional(),
+      (s.patchSchema ? s.patchSchema(z) : slicePatchSchema(s.defaultState)).optional(),
     ]),
   );
   return z.looseObject({

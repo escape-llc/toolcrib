@@ -1,4 +1,4 @@
-import { z, type ZodType } from 'zod';
+import type { z, ZodType } from 'zod';
 import { defineChainGroup, defineGroup, type Group, type GroupEmit, type GroupValue, type GroupVars } from '../groupedSlice';
 import {
   deepEqual,
@@ -13,6 +13,7 @@ import {
   type PatchedGroup,
   type SumPatch,
   type SumPatches,
+  type Zod,
 } from '../patchAlgebra';
 import { isUnitGroup, UNIT, type UnitGroup } from './constGroup';
 
@@ -84,7 +85,7 @@ const valuedFields = (c: SumCase) => Object.entries(c.fields).filter(([, g]) => 
  * fiber's product (a patch per field, each in that field's own algebra, so a shift is clamped by that fiber's chain).
  * A sum is not a chain (its fibers have chains of different lengths), so a bare shift does not exist; a shift acts per fiber.
  */
-function sumPatches<G>(tagKey: string, cases: readonly SumCase[], normalize: (input: unknown) => G, schema: () => ZodType<G>): SumPatches<G> {
+function sumPatches<G>(tagKey: string, cases: readonly SumCase[], normalize: (input: unknown) => G, schema: (z: Zod) => ZodType<G>): SumPatches<G> {
   type Row = Record<string, ChainPatch<unknown>>;
   const prepared = cases.map((c) => ({
     key: String(c.tag),
@@ -154,12 +155,12 @@ function sumPatches<G>(tagKey: string, cases: readonly SumCase[], normalize: (in
     }
     return keep;
   };
-  const patchSchema = (): ZodType<SumPatch<G>> => {
-    const constSchema = z.strictObject({ kind: z.literal('const'), value: schema() });
+  const patchSchema = (z: Zod): ZodType<SumPatch<G>> => {
+    const constSchema = z.strictObject({ kind: z.literal('const'), value: schema(z) });
     const fiberSchema = z.strictObject({
       kind: z.literal('fiber'),
       fibers: z.strictObject(
-        Object.fromEntries(prepared.map((c) => [c.key, z.strictObject(Object.fromEntries(c.fields.map((f) => [f.name, f.ops.schema().optional()]))).optional()])),
+        Object.fromEntries(prepared.map((c) => [c.key, z.strictObject(Object.fromEntries(c.fields.map((f) => [f.name, f.ops.schema(z).optional()]))).optional()])),
       ),
     });
     // Only the canonical form, and never `id` (an `id` group is an absent key).
@@ -219,13 +220,13 @@ export function sumGroup<const K extends string, const C extends readonly [SumCa
       return out as SumEmit<C>;
     },
     normalize,
-    schema: () =>
+    schema: (z: Zod) =>
       z.discriminatedUnion(
         tagKey,
         cases.map((c) =>
           z.strictObject({
             [tagKey]: z.literal(c.tag as string | boolean),
-            ...Object.fromEntries(valued(c).map(([k, g]) => [k, g.schema()])),
+            ...Object.fromEntries(valued(c).map(([k, g]) => [k, g.schema(z)])),
           }),
         ) as unknown as [z.ZodObject<any>, ...z.ZodObject<any>[]],
       ) as unknown as ZodType<G>,
@@ -248,7 +249,7 @@ export function leafGroup<G extends Record<K, unknown>, V extends string, Ch ext
     defaultValue: group.defaultValue[key],
     emit: (value: G[K], ctx?: Parameters<typeof group.emit>[1]) => group.emit(wrap(value), ctx),
     normalize: (input: unknown) => group.normalize(wrap(input))[key],
-    schema: () => (group.schema() as unknown as z.ZodObject<Record<string, ZodType>>).shape[key] as unknown as ZodType<G[K]>,
+    schema: (z: Zod) => (group.schema(z) as unknown as z.ZodObject<Record<string, ZodType>>).shape[key] as unknown as ZodType<G[K]>,
   };
   // A chain stays a chain: the leaf of a position is the position of the leaf.
   const c = group.chain as Chain<G> | undefined;

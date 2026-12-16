@@ -1,4 +1,7 @@
-import { z, type ZodType } from 'zod';
+import type { z, ZodType } from 'zod';
+
+/** The zod namespace, injected into every schema builder so this runtime path never imports zod (tree-shaking). */
+export type Zod = typeof z;
 
 /**
  * The patch algebra of one group. A group's patch is an element of a submonoid of `End(G)` under
@@ -110,7 +113,7 @@ export interface PatchOps<G, P = ChainPatch<G>> {
   /** Untrusted input to a canonical patch; anything unreadable is the identity. Throws on a shift on a group that has no chain (it is not repaired). */
   parse(input: unknown): P;
   /** Strict schema of exactly the canonical, non-identity patches (`id` is "group absent"). A builder: no zod call at import. */
-  schema(): ZodType<P>;
+  schema(z: Zod): ZodType<P>;
 }
 
 const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
@@ -143,7 +146,7 @@ const isBound = (x: unknown): x is number => isInt(x) || x === Infinity || x ===
 /** What a group must offer to have patches. */
 export interface PatchedGroup<G> {
   readonly normalize: (input: unknown) => G;
-  readonly schema: () => ZodType<G>;
+  readonly schema: (z: Zod) => ZodType<G>;
   readonly chain?: Chain<G>;
   /** A group of the unit type (`constGroup`): it has one value, so every patch of it is the identity. */
   readonly unit?: boolean;
@@ -204,10 +207,10 @@ export function patchOps<G>(group: PatchedGroup<G>): PatchOps<G> {
     return keep;
   };
 
-  const schema: PatchOps<G>['schema'] = () => {
+  const schema: PatchOps<G>['schema'] = (z) => {
     // No non-identity patch exists, so nothing but an absent key is valid.
     if (group.unit === true) return z.never() as unknown as ZodType<ChainPatch<G>>;
-    const constSchema = z.strictObject({ kind: z.literal('const'), value: group.schema() });
+    const constSchema = z.strictObject({ kind: z.literal('const'), value: group.schema(z) });
     const shiftSchema = z.strictObject({ kind: z.literal('shift'), by: z.number().int(), lo: z.number().int(), hi: z.number().int() });
     // A discriminated union, so an error names the leaf inside the variant (`...density.value.step`), not just the group.
     const base = (chain ? z.discriminatedUnion('kind', [constSchema, shiftSchema]) : constSchema) as unknown as ZodType<ChainPatch<G>>;

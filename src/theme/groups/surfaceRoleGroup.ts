@@ -1,4 +1,5 @@
-import { z } from 'zod';
+import type { z } from 'zod';
+import type { Zod } from '../patchAlgebra';
 import { defineGroup, type Group } from '../groupedSlice';
 import { css, type Css } from '../cssKinds';
 
@@ -57,6 +58,6 @@ export function roleFillGroup<const V extends string, const F extends string, co
     defaultValue: { [opts.field]: opts.defaultOption } as G,
     emit: (value) => ({ [opts.var]: surfaceFill(opts.options[pick(value)]) }) as R,
     normalize: (input) => ({ [opts.field]: pick(input) }) as G,
-    schema: () => z.strictObject({ [opts.field]: z.enum(names) }) as unknown as z.ZodType<G>,
+    schema: (z: Zod) => z.strictObject({ [opts.field]: z.enum(names) }) as unknown as z.ZodType<G>,
   });
 }

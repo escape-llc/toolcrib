@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import type { Zod } from '../../theme/patchAlgebra';
 import { type ThemeSlice, type ThemeSliceContext } from '../../theme/slice';
 import { defineKindedGroup, defineGroupedSlice, type SliceState, type SlicePatch } from '../../theme/groupedSlice';
 import { css } from '../../theme/cssKinds';
@@ -175,7 +175,7 @@ const stripes = /* @__PURE__ */ defineKindedGroup({
     '--ai-table-stripe-bg': !s.on ? surfaceFill('none') : ctx?.separation === 'surface' ? null : surfaceFill('container'),
   }),
   normalize: (input): TableStripes => ({ on: isRecord(input) && typeof input.on === 'boolean' ? input.on : DEFAULT_STRIPES.on }),
-  schema: () => z.strictObject({ on: z.boolean() }),
+  schema: (z: Zod) => z.strictObject({ on: z.boolean() }),
 });
 
 export const tableGrouped = /* @__PURE__ */ defineGroupedSlice({

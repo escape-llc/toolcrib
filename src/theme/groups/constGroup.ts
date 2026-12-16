@@ -1,4 +1,5 @@
-import { z } from 'zod';
+import type { z } from 'zod';
+import type { Zod } from '../patchAlgebra';
 import { defineGroup, type Group } from '../groupedSlice';
 import type { Css, VarKind } from '../cssKinds';
 
@@ -29,7 +30,7 @@ export function constGroup<const T extends Readonly<Record<string, Css<VarKind>>
     defaultValue: UNIT,
     emit: () => ({ ...values }) as R,
     normalize: () => UNIT,
-    schema: () => z.strictObject({}) as unknown as z.ZodType<Unit>,
+    schema: (z: Zod) => z.strictObject({}) as unknown as z.ZodType<Unit>,
   });
   return { ...group, unit: true };
 }

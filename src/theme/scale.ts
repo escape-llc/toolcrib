@@ -1,4 +1,5 @@
-import { z } from 'zod';
+import type { z } from 'zod';
+import type { Zod } from './patchAlgebra';
 import { defaultParameters } from './defaultParameters';
 import { css, type Css } from './cssKinds';
 import { STEP_KITS, normalizeStepFactors } from './stepKits';
@@ -148,7 +149,7 @@ export const extentGroup = /* @__PURE__ */ defineKindedGroup({
   emitAt: (_value, e) => extentRow(e.W),
   support: ['W'],
   normalize: () => UNIT,
-  schema: () => z.strictObject({}) as unknown as z.ZodType<Unit>,
+  schema: (z: Zod) => z.strictObject({}) as unknown as z.ZodType<Unit>,
 });
 
 /** Inline-to-block ratio of two-value paddings (`--ai-space-x-ratio`, unitless). */

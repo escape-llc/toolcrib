@@ -1,7 +1,7 @@
-import { z } from 'zod';
+import type { z } from 'zod';
 import { defineKindedGroup, type Group, type KindedVars } from '../groupedSlice';
 import type { Css } from '../cssKinds';
-import { stepChain, type Chain } from '../patchAlgebra';
+import { stepChain, type Chain, type Zod } from '../patchAlgebra';
 import { fieldStep, spaceTokens, SIZE3_STEPS, SIZE5_STEPS, type Size3, type Size5, type SizeNone } from '../scale';
 
 /**
@@ -57,7 +57,7 @@ export function spacingGroup<const V extends string, const N extends boolean, co
         return Object.fromEntries(names.map((n) => [n, render(opts.sites[n], step)])) as { [P in V]: Css<'length'> };
       },
       normalize: (input): G => ({ step: coerce(isRecord(input) ? input.step : undefined) }) as G,
-      schema: () => z.strictObject({ step: z.enum(members) }) as unknown as z.ZodType<G>,
+      schema: (z: Zod) => z.strictObject({ step: z.enum(members) }) as unknown as z.ZodType<G>,
     },
     // `none` is a real zero, and an adjoined fixed point: the value is `1 + C`, so a relative shift never creates or removes it.
     stepChain([...(opts.none ? ['none'] : []), ...ladder], 'spacing', opts.none) as unknown as Chain<G>,

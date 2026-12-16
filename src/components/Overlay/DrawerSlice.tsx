@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import type { Zod } from '../../theme/patchAlgebra';
 import { type ThemeSlice } from '../../theme/slice';
 import { defineKindedGroup, defineGroupedSlice, type SliceState, type SlicePatch } from '../../theme/groupedSlice';
 import { css } from '../../theme/cssKinds';
@@ -54,7 +54,7 @@ const size = /* @__PURE__ */ defineKindedGroup({
       : { '--ai-drawer-width': css.length(resolveExtent(s.extent, 'inline')), '--ai-drawer-height': css.length(resolveExtent(s.extent, 'block')) },
   normalize: (input): DrawerSize =>
     isRecord(input) && input.fill === true ? { fill: true } : { fill: false, extent: fieldStep(isRecord(input) ? input.extent : undefined, SIZE5_STEPS, 'md') as Size5 },
-  schema: () =>
+  schema: (z: Zod) =>
     z.discriminatedUnion('fill', [z.strictObject({ fill: z.literal(true) }), z.strictObject({ fill: z.literal(false), extent: z.enum(SIZE5_STEPS) })]),
 });
 
@@ -65,7 +65,7 @@ const placement = /* @__PURE__ */ defineKindedGroup({
   normalize: (input): DrawerPlacement => ({
     position: isRecord(input) && POSITIONS.includes(input.position as DrawerPosition) ? (input.position as DrawerPosition) : DEFAULT_PLACEMENT.position,
   }),
-  schema: () => z.strictObject({ position: z.enum(POSITIONS) }),
+  schema: (z: Zod) => z.strictObject({ position: z.enum(POSITIONS) }),
 });
 
 const backdrop = /* @__PURE__ */ blurGroup({ var: '--ai-drawer-backdrop-blur', factor: 0.25 });

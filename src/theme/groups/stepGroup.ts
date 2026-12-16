@@ -1,7 +1,7 @@
-import { z } from 'zod';
+import type { z } from 'zod';
 import { defineKindedGroup, type Group, type KindedVars } from '../groupedSlice';
 import type { Css, VarKind } from '../cssKinds';
-import { stepChain, type Chain } from '../patchAlgebra';
+import { stepChain, type Chain, type Zod } from '../patchAlgebra';
 import { fieldStep, SIZE3_STEPS, SIZE5_STEPS, type Size3, type Size5, type SizeNone } from '../scale';
 
 /**
@@ -41,7 +41,7 @@ export function stepGroup<const V extends string, const K extends VarKind, const
       defaultValue: { step: opts.defaultStep } as G,
       emit: (value: G) => ({ [opts.var]: opts.render(coerce(value.step)) }) as { [P in V]: Css<K> },
       normalize: (input): G => ({ step: coerce(isRecord(input) ? input.step : undefined) }) as G,
-      schema: () => z.strictObject({ step: z.enum(members) }) as unknown as z.ZodType<G>,
+      schema: (z: Zod) => z.strictObject({ step: z.enum(members) }) as unknown as z.ZodType<G>,
     },
     // `none` is a real zero, below the smallest step.
     stepChain([...(opts.none ? ['none' as const] : []), ...ladder] as string[], 'step') as unknown as Chain<G>,
