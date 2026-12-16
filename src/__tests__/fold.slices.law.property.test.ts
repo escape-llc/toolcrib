@@ -26,6 +26,12 @@ import { toolbarGrouped } from '../components/Toolbar/ToolbarSlice';
 import { uiGroupGrouped } from '../components/UIGroup/UIGroupSlice';
 import { galleryGrouped } from '../components/Gallery/GallerySlice';
 import { kbdGrouped } from '../components/Kbd/KbdSlice';
+import { alertDialogGrouped } from '../components/AlertDialog/AlertDialogSlice';
+import { popupGrouped } from '../components/Overlay/PopupSlice';
+import { hoverCardGrouped } from '../components/HoverCard/HoverCardSlice';
+import { dropdownMenuGrouped } from '../components/DropdownMenu/DropdownMenuSlice';
+import { contextMenuGrouped } from '../components/ContextMenu/ContextMenuSlice';
+import { toastGrouped } from '../components/Toast/ToastSlice';
 import { globalThemeSliceRegistry } from '../theme/slice';
 import { ensureThemeSlicesRegistered } from '../theme/registerThemeSlices';
 import { GROUP_ARBS } from './testUtils/groupedSliceArbs';
@@ -129,6 +135,12 @@ checkSlice<typeof toolbarGrouped.groups>({ name: 'toolbar', slice: toolbarGroupe
 checkSlice<typeof uiGroupGrouped.groups>({ name: 'uigroup', slice: uiGroupGrouped, arb: GROUP_ARBS.uigroup as never });
 checkSlice<typeof galleryGrouped.groups>({ name: 'gallery', slice: galleryGrouped, arb: GROUP_ARBS.gallery as never });
 checkSlice<typeof kbdGrouped.groups>({ name: 'kbd', slice: kbdGrouped, arb: GROUP_ARBS.kbd as never });
+checkSlice<typeof alertDialogGrouped.groups>({ name: 'alertdialog', slice: alertDialogGrouped, arb: GROUP_ARBS.alertdialog as never });
+checkSlice<typeof popupGrouped.groups>({ name: 'popup', slice: popupGrouped, arb: GROUP_ARBS.popup as never });
+checkSlice<typeof hoverCardGrouped.groups>({ name: 'hoverCard', slice: hoverCardGrouped, arb: GROUP_ARBS.hoverCard as never });
+checkSlice<typeof dropdownMenuGrouped.groups>({ name: 'dropdownmenu', slice: dropdownMenuGrouped, arb: GROUP_ARBS.dropdownmenu as never });
+checkSlice<typeof contextMenuGrouped.groups>({ name: 'contextmenu', slice: contextMenuGrouped, arb: GROUP_ARBS.contextmenu as never });
+checkSlice<typeof toastGrouped.groups>({ name: 'toast', slice: toastGrouped, arb: GROUP_ARBS.toast as never });
 
 describe('fold.slices: type level', () => {
   it('a patch is a product of group patches, and a state is a full product', () => {

@@ -52,13 +52,13 @@ describe('HoverCard Component', () => {
     unsubHidden();
   });
 
-  it('applies overrides (shadowDepth/borderStyle) as scoped CSS custom properties on the content', async () => {
+  it('applies overrides (the shadow and border groups) as scoped CSS custom properties on the content', async () => {
     render(
       <HoverCard
         content={<span>Preview</span>}
         openDelay={0}
         closeDelay={0}
-        overrides={{ shadowDepth: 'lg', borderStyle: 'none' }}
+        overrides={{ shadow: setTo({ step: 'lg' }), border: setTo({ step: 'none' }) }}
       >
         <a href="#profile">@jane</a>
       </HoverCard>

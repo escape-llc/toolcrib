@@ -41,6 +41,7 @@ import { SurfaceProvider, useSurfaceOverlay } from '../theme/SurfaceContext';
 import * as surfaceDomain from '../theme/surfaceDomain';
 import { jointDomain, jointGenerators, levelAtDepth, type JointStep } from '../theme/surfaceDomain';
 import { ThemeProvider } from '../theme/themeContext';
+import { setTo } from '../theme/patchAlgebra';
 import { getAllAi } from './testUtils/aiTestId';
 import { actAndSettle, settleOverlay } from './testUtils/overlay';
 import { DOMAIN_ATTR, describeEl, outermost, paintersIn, paintsToken } from './testUtils/domainAttribution';
@@ -250,10 +251,11 @@ describe('T65 (B3): in border mode a toast emits what it emitted before', () => 
 
 // ---- B4 ----------------------------------------------------------------------------------------------------------------
 
+// #1308 step 7 batch 2: Popup and HoverCard are grouped; the explicit border override is the group `border` (a constant `{ step }`)
 const BORDERED: Array<[string, (inner: ReactNode, borderStyle: 'lg' | undefined) => ReactElement, () => Promise<void>]> = [
   [
     'Popup',
-    (inner, borderStyle) => <Popup trigger={<button>Open</button>} overrides={borderStyle ? { borderStyle } : undefined}>{inner}</Popup>,
+    (inner, borderStyle) => <Popup trigger={<button>Open</button>} overrides={borderStyle ? { border: setTo({ step: borderStyle }) } : undefined}>{inner}</Popup>,
     async () => {
       fireEvent.click(screen.getByText('Open'));
       await settleOverlay();
@@ -262,7 +264,7 @@ const BORDERED: Array<[string, (inner: ReactNode, borderStyle: 'lg' | undefined)
   [
     'HoverCard',
     (inner, borderStyle) => (
-      <HoverCard content={inner} openDelay={0} closeDelay={0} overrides={borderStyle ? { borderStyle } : undefined}>
+      <HoverCard content={inner} openDelay={0} closeDelay={0} overrides={borderStyle ? { border: setTo({ step: borderStyle }) } : undefined}>
         <a href="#profile">@jane</a>
       </HoverCard>
     ),

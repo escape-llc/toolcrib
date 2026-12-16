@@ -149,11 +149,12 @@ describe('ruling 3 + 4: ThemeProvider paints the slice output and falls back for
   it('setSliceState changes the variables at runtime, and a legacy patch falls back to the default', () => {
     const { result } = renderHook(() => useTheme(), { wrapper: ThemeProvider });
     const f = FIELDS.find((x) => x.name === 'PopupShadowDepth')!;
-    act(() => { result.current.setSliceState('popup', { shadowDepth: 'lg' } as never); });
+    // #1308 step 7 batch 2: Popup is grouped, so a state change is a group patch (`shadow`, a `{ step }`)
+    act(() => { result.current.setSliceState('popup', { shadow: setTo({ step: 'lg' }) } as never); });
     expect(rootVar('--ai-popup-shadow')).toBe(varsFor(f, 'lg')['--ai-popup-shadow']);
-    act(() => { result.current.setSliceState('popup', { shadowDepth: 'elevated' } as never); });
+    act(() => { result.current.setSliceState('popup', { shadow: setTo({ step: 'elevated' }) } as never); });
     expect(rootVar('--ai-popup-shadow')).toBe(varsFor(f, 'md')['--ai-popup-shadow']);
-    act(() => { result.current.setSliceState('popup', { shadowDepth: 'none' } as never); });
+    act(() => { result.current.setSliceState('popup', { shadow: setTo({ step: 'none' }) } as never); });
     expect(rootVar('--ai-popup-shadow')).toBe('none');
   });
 
@@ -245,7 +246,7 @@ describe('ruling 5: SSR output (LAWS.md T33)', () => {
   });
 
   it('a shadow value never smuggles a declaration or a tag out of the root block', () => {
-    const css = computeServerThemeCSS({}, { popup: { shadowDepth: '0 0 1px red; --zz: 1' }, toast: { shadowDepth: '</style><b>' } } as never).rootVariablesCSS;
+    const css = computeServerThemeCSS({}, { popup: { shadow: setTo({ step: '0 0 1px red; --zz: 1' }) }, toast: { shadow: setTo({ step: '</style><b>' }) } } as never).rootVariablesCSS;
     expect(css.toLowerCase()).not.toContain('</style');
     expect(css).not.toContain('--zz');
   });
@@ -256,7 +257,7 @@ describe('ruling 5: CSP, the migration adds no un-nonced style', () => {
     const { container } = render(
       <ThemeProvider
         nonce="n-1212"
-        initialSliceStates={{ modal: { backdrop: setTo({ step: 'none' }), overlay: setTo({ step: 'lg' }) }, popup: { shadowDepth: 'lg' }, toast: { shadowDepth: 'none' }, chart: { hoverEmphasis: 'sm' } } as never}
+        initialSliceStates={{ modal: { backdrop: setTo({ step: 'none' }), overlay: setTo({ step: 'lg' }) }, popup: { shadow: setTo({ step: 'lg' }) }, toast: { shadow: setTo({ step: 'none' }) }, chart: { hoverEmphasis: 'sm' } } as never}
       >
         <div>x</div>
       </ThemeProvider>,
@@ -273,7 +274,7 @@ describe('ruling 5: CSP, the migration adds no un-nonced style', () => {
     const snap = () => [...document.querySelectorAll<HTMLStyleElement>('style')].map((s) => `${s.id}|${s.nonce}`).sort();
     const before = snap();
     act(() => {
-      result.current.setSliceState('popup', { shadowDepth: 'sm' } as never);
+      result.current.setSliceState('popup', { shadow: setTo({ step: 'sm' }) } as never);
       result.current.setSliceState('modal', { backdrop: { step: 'none' } } as never);
       result.current.setSliceState('scrollArea', { edgeFade: 'lg' } as never);
     });

@@ -63,7 +63,8 @@ const NOT_ON_A_LADDER: RegisterEntry[] = [
   r('TabSliceState.active.edge.line', 'kind', 'line present or absent, not a size'),
   r('KbdSliceState.bottomEdge.appearance', 'kind', 'raised or flat kind'),
   r('ViewerSliceState.captionStyle', 'kind', 'caption treatment kind'),
-  r('ToastSliceState.accentStyle', 'kind', 'stripe or border-only kind'),
+  // #1308 step 7, batch 2: the slice is grouped, so the field is keyed by its group (`accent`, leaf `style`).
+  r('ToastSliceState.accent.style', 'kind', 'stripe or border-only kind'),
   r('SliderSliceState.thumbShape', 'kind', 'cap or round shape kind'),
   r('ChartSliceState.gridStyle', 'kind', 'grid visible or hidden'),
   r('LivingColorSliceState.enabled', 'kind', 'on or off switch'),

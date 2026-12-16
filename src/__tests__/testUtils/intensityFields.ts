@@ -86,15 +86,16 @@ export const FIELDS: IntensityField[] = [
   // shadow depth, Size3 + none (old subtle | elevated; the old default subtle becomes md)
   S('ChartTooltipShadow', 'chart', 'tooltipShadow', true, { '--ai-chart-tooltip-shadow': shadow([0.25, 0.75, -0.125], [0.15]) },
     ['elevated: 0 0.75rem 1.5rem -0.25rem rgba(0, 0, 0, 0.28)']),
-  S('ContextMenuShadowDepth', 'contextmenu', 'shadowDepth', true, { '--ai-contextmenu-shadow': MENU_SHADOW }, MENU_OTHER),
-  S('DropdownMenuShadowDepth', 'dropdownmenu', 'shadowDepth', true, { '--ai-dropdownmenu-shadow': MENU_SHADOW }, MENU_OTHER),
-  S('HoverCardShadowDepth', 'hoverCard', 'shadowDepth', true, { '--ai-hovercard-shadow': MENU_SHADOW }, MENU_OTHER),
-  S('PopupShadowDepth', 'popup', 'shadowDepth', true, { '--ai-popup-shadow': MENU_SHADOW }, MENU_OTHER),
-  S('ToastShadowDepth', 'toast', 'shadowDepth', true, { '--ai-toast-shadow': shadow([0.625, 0.9375, -0.1875, 0.25, 0.375, -0.125], [0.12, 0.06]) },
-    ['elevated: 0 1.25rem 1.875rem -0.375rem rgba(0,0,0,0.22), 0 0.5rem 0.75rem -0.25rem rgba(0,0,0,0.12)']),
+  // #1308 step 7 batch 2: these slices are grouped; the shadow depth is the `{ step }` of the group `shadow`
+  S('ContextMenuShadowDepth', 'contextmenu', 'step', true, { '--ai-contextmenu-shadow': MENU_SHADOW }, MENU_OTHER, undefined, 'shadow'),
+  S('DropdownMenuShadowDepth', 'dropdownmenu', 'step', true, { '--ai-dropdownmenu-shadow': MENU_SHADOW }, MENU_OTHER, undefined, 'shadow'),
+  S('HoverCardShadowDepth', 'hoverCard', 'step', true, { '--ai-hovercard-shadow': MENU_SHADOW }, MENU_OTHER, undefined, 'shadow'),
+  S('PopupShadowDepth', 'popup', 'step', true, { '--ai-popup-shadow': MENU_SHADOW }, MENU_OTHER, undefined, 'shadow'),
+  S('ToastShadowDepth', 'toast', 'step', true, { '--ai-toast-shadow': shadow([0.625, 0.9375, -0.1875, 0.25, 0.375, -0.125], [0.12, 0.06]) },
+    ['elevated: 0 1.25rem 1.875rem -0.375rem rgba(0,0,0,0.22), 0 0.5rem 0.75rem -0.25rem rgba(0,0,0,0.12)'], undefined, 'shadow'),
   // backdrop blur, Size3 + none (old none | subtle | heavy; the old default subtle becomes md)
   S('ModalBackdropBlur', 'modal', 'step', true, { '--ai-modal-backdrop-blur': length(0.1875) }, ['heavy: 0.5rem'], undefined, 'backdrop'),
-  S('AlertDialogBackdropBlur', 'alertdialog', 'backdropBlur', true, { '--ai-alertdialog-backdrop-blur': length(0.1875) }, ['heavy: 0.5rem']),
+  S('AlertDialogBackdropBlur', 'alertdialog', 'step', true, { '--ai-alertdialog-backdrop-blur': length(0.1875) }, ['heavy: 0.5rem'], undefined, 'backdrop'),
   S('DrawerBackdrop', 'drawer', 'step', true, { '--ai-drawer-backdrop-blur': length(0.125) }, ['heavy: 0.5rem'], undefined, 'backdrop'),
   S('ModalNestedRecede', 'modal', 'step', true, { '--ai-modal-nested-scale-step': unitless(0.04, 0) }, ['strong: 0.08'], undefined, 'recede'),
   S('ScrollAreaEdgeFade', 'scrollArea', 'edgeFade', true, { '--ai-scrollarea-fade-size': length(1.5) }, ['strong: 3rem', 'none: 0px']),
@@ -104,7 +105,7 @@ export const FIELDS: IntensityField[] = [
     ['bold: ring 0.1875rem, brightness 1.2']),
   // overlay darkness, Size3 (alpha unit; old light | normal | dark; the old default normal becomes md)
   S('ModalOverlayDarkness', 'modal', 'step', false, { '--ai-modal-overlay-bg': alpha(0.5) }, ['light: 0.3', 'dark: 0.7'], undefined, 'overlay'),
-  S('AlertDialogOverlayDarkness', 'alertdialog', 'overlayDarkness', false, { '--ai-alertdialog-overlay-bg': alpha(0.5) }, ['light: 0.3', 'dark: 0.7']),
+  S('AlertDialogOverlayDarkness', 'alertdialog', 'step', false, { '--ai-alertdialog-overlay-bg': alpha(0.5) }, ['light: 0.3', 'dark: 0.7'], undefined, 'overlay'),
 ];
 
 export const STEPS: string[] = [...SIZE3_STEPS];

@@ -377,6 +377,14 @@ describe('ruling 3: overrides and getSparseVariables emit only touched variables
     expect(sparseKeys('modal', { backdrop: setTo({ step: 'lg' }) })).toEqual(['--ai-modal-backdrop-blur']);
     expect(sparseKeys('modal', { overlay: setTo({ step: 'lg' }) })).toEqual(['--ai-modal-overlay-bg']);
     expect(sparseKeys('modal', { recede: setTo({ step: 'lg' }) })).toEqual(['--ai-modal-nested-scale-step']);
+    // #1308 step 7 batch 2: the two-group slices are grouped, one group per old field
+    expect(sparseKeys('alertdialog', { backdrop: setTo({ step: 'lg' }) })).toEqual(['--ai-alertdialog-backdrop-blur']);
+    expect(sparseKeys('alertdialog', { overlay: setTo({ step: 'lg' }) })).toEqual(['--ai-alertdialog-overlay-bg']);
+    expect(sparseKeys('popup', { shadow: setTo({ step: 'lg' }) })).toEqual(['--ai-popup-shadow']);
+    expect(sparseKeys('hoverCard', { shadow: setTo({ step: 'lg' }) })).toEqual(['--ai-hovercard-shadow']);
+    expect(sparseKeys('dropdownmenu', { shadow: setTo({ step: 'lg' }) })).toEqual(['--ai-dropdownmenu-shadow']);
+    expect(sparseKeys('contextmenu', { shadow: setTo({ step: 'lg' }) })).toEqual(['--ai-contextmenu-shadow']);
+    expect(sparseKeys('toast', { shadow: setTo({ step: 'lg' }) })).toEqual(['--ai-toast-shadow']);
     expect(sparseKeys('chart', { tooltipShadow: 'lg' })).toEqual(['--ai-chart-tooltip-shadow']);
     expect(sparseKeys('chart', { hoverEmphasis: 'lg' })).toEqual(['--ai-chart-hover-brightness', '--ai-chart-hover-ring-width']);
   });

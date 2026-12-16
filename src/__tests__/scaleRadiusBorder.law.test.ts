@@ -22,6 +22,7 @@ import {
   PROGRESS, BORDERS, PROGRESS_STEPS, PROGRESS_VALUES, PROGRESS_LEGACY, BORDER_STEPS, BORDER_VALUES, BORDER_LEGACY, OLD_ROUND_REM, OLD_BORDER_REM,
   ROUND_FACTOR, OLD_BORDER, BORDER_TAIL, OTHER_FOR_RADIUS, OTHER_FOR_BORDER, REM_LITERAL, sliceOf, topLevelExprs, tokenize,
   progressVars, radiusOf, radiusOfRaw, borderOf, borderOfRaw, borderExpected, borderWidth, evalLength, scaledUnits, unknownRadius, unknownBorder,
+  stripFallbacks, patchWith, undefinedPatch, defaultOf,
 } from './testUtils/radiusBorderFields';
 import type { ProgressTrackRadius } from '../components/Progress/ProgressSlice';
 import type { HoverCardBorderStyle } from '../components/HoverCard/HoverCardSlice';
@@ -96,14 +97,15 @@ describe('defaults: trackRadius md + round true; border md; the default output e
   for (const b of BORDERS) {
     it(`${b.typeName}: the default is md, and its output is the old '${OLD_BORDER}' at scale 1`, () => {
       const s = sliceOf(b.slice);
-      expect((s.defaultState as Record<string, unknown>)[b.key]).toBe('md');
-      const v = (s.getCSSVariables(s.defaultState) as Record<string, string>)[b.variable];
+      // #1308 step 7 batch 2: grouped, the default is the step of the group `border`
+      expect(defaultOf(b)).toBe('md');
+      const v = stripFallbacks((s.getCSSVariables(s.defaultState) as Record<string, string>)[b.variable]);
       expect(v).not.toMatch(REM_LITERAL);
       expect(borderWidth(v)).toBeCloseTo(OLD_BORDER_REM, 9);
       expect(tokenize(v).slice(1).join(' ')).toBe(BORDER_TAIL);
       expect(v).toBe(borderOf(b, 'md'));
-      // the old text is the same string once the width is evaluated
-      expect(`${borderWidth(v)}rem ${BORDER_TAIL}`).toBe(OLD_BORDER);
+      // the old text is the same string once the width is evaluated (the literal colour fallback is ignored, #1308 step 7)
+      expect(`${borderWidth(v)}rem ${BORDER_TAIL}`).toBe(stripFallbacks(OLD_BORDER));
     });
   }
 });
@@ -282,10 +284,12 @@ describe('border width (HoverCard, Popup): Size3 + none, thickness unit', () => 
           expect(() => borderOf(b, bad), JSON.stringify(bad)).not.toThrow();
           expect(borderOf(b, bad), JSON.stringify(bad)).toBe(want);
         }
-        for (const w of BORDER_LEGACY) expect(borderOfRaw(b, { borderStyle: w }), w).toBe(want);
+        // a persisted legacy word, in the group's own place, retracts to md; the old flat key names no group and paints md too
+        for (const w of BORDER_LEGACY) expect(borderOfRaw(b, { [b.group]: { step: w } }), w).toBe(want);
+        for (const w of BORDER_LEGACY) expect(borderOfRaw(b, { borderStyle: w }), `flat ${w}`).toBe(want);
       });
 
-      it('a persisted state with no borderStyle key paints the default md border', () => {
+      it('a persisted state with no border group paints the default md border', () => {
         expect(borderOfRaw(b, {})).toBe(borderOf(b, 'md'));
       });
     });
@@ -326,20 +330,20 @@ describe('overrides and getSparseVariables emit only touched variables', () => {
   });
 
   for (const b of BORDERS) {
-    it(`${b.typeName}: borderStyle alone emits exactly the border variable, with the merged value`, () => {
+    it(`${b.typeName}: the border group alone emits exactly the border variable, with the merged value`, () => {
       const slice = sliceOf(b.slice);
       for (const v of BORDER_VALUES) {
-        const sparse = getSparseVariables(slice, { borderStyle: v });
+        const sparse = getSparseVariables(slice, patchWith(b, v) as never);
         expect(Object.keys(sparse), v).toEqual([b.variable]);
-        expect(sparse[b.variable], v).toBe(borderOf(b, v));
+        expect(stripFallbacks(sparse[b.variable] as string), v).toBe(borderOf(b, v));
       }
     });
 
     it(`${b.typeName}: an empty override and an undefined one emit nothing; a legacy one equals md`, () => {
       const slice = sliceOf(b.slice);
       expect(getSparseVariables(slice, {})).toEqual({});
-      expect(getSparseVariables(slice, { borderStyle: undefined })).toEqual({});
-      expect(getSparseVariables(slice, { borderStyle: 'bordered' } as never)).toEqual(getSparseVariables(slice, { borderStyle: 'md' }));
+      expect(getSparseVariables(slice, undefinedPatch(b) as never)).toEqual({});
+      expect(getSparseVariables(slice, patchWith(b, 'bordered') as never)).toEqual(getSparseVariables(slice, patchWith(b, 'md') as never));
     });
   }
 

@@ -61,16 +61,18 @@ describe('non-intensity fields of the touched slices', () => {
 
   it('Popup and HoverCard border', () => {
     // 'none' replaces the old 'borderless'; 'md' (the field default) replaces the old 'bordered'.
-    const bordered = 'calc(var(--ai-unit-thickness) * var(--ai-scale) * var(--ai-scale-md) * 0.5) solid var(--ai-color-border, #e5e7eb)';
-    expect(getPopupVariables({ shadowDepth: 'md', borderStyle: 'none' })['--ai-popup-border'], `${P} - popup none`).toBe('none');
-    expect(getPopupVariables({ shadowDepth: 'md', borderStyle: 'md' })['--ai-popup-border'], `${P} - popup md`).toBe(bordered);
-    expect(getHoverCardVariables({ shadowDepth: 'md', borderStyle: 'none' })['--ai-hovercard-border'], `${P} - hovercard none`).toBe('none');
-    expect(getHoverCardVariables({ shadowDepth: 'md', borderStyle: 'md' })['--ai-hovercard-border'], `${P} - hovercard md`).toBe(bordered);
+    // #1308 step 7 batch 2: grouped (`shadow` and `border`, each a `{ step }`); the literal colour fallback goes, names and values stay
+    const noFallback = (v: string): string => v.replace(/var\((--[\w-]+),[^()]*\)/g, 'var($1)');
+    const bordered = 'calc(var(--ai-unit-thickness) * var(--ai-scale) * var(--ai-scale-md) * 0.5) solid var(--ai-color-border)';
+    expect(getPopupVariables({ shadow: { step: 'md' }, border: { step: 'none' } })['--ai-popup-border'], `${P} - popup none`).toBe('none');
+    expect(noFallback(getPopupVariables({ shadow: { step: 'md' }, border: { step: 'md' } })['--ai-popup-border']), `${P} - popup md`).toBe(bordered);
+    expect(getHoverCardVariables({ shadow: { step: 'md' }, border: { step: 'none' } })['--ai-hovercard-border'], `${P} - hovercard none`).toBe('none');
+    expect(noFallback(getHoverCardVariables({ shadow: { step: 'md' }, border: { step: 'md' } })['--ai-hovercard-border']), `${P} - hovercard md`).toBe(bordered);
   });
 
   it('Toast accent width', () => {
-    expect(getToastVariables({ shadowDepth: 'md', accentStyle: 'stripe' })['--ai-toast-accent-width'], `${P} - stripe`).toBe('calc(var(--ai-unit-thickness) * var(--ai-scale) * var(--ai-scale-md) * 2.5)');
-    expect(getToastVariables({ shadowDepth: 'md', accentStyle: 'border-only' })['--ai-toast-accent-width'], `${P} - border-only`).toBe('0');
+    expect(getToastVariables({ shadow: { step: 'md' }, accent: { style: 'stripe' } })['--ai-toast-accent-width'], `${P} - stripe`).toBe('calc(var(--ai-unit-thickness) * var(--ai-scale) * var(--ai-scale-md) * 2.5)');
+    expect(getToastVariables({ shadow: { step: 'md' }, accent: { style: 'border-only' } })['--ai-toast-accent-width'], `${P} - border-only`).toBe('0');
   });
 
   it('Drawer detached header always floats inset, unset margin counts as md (documented in slice comment)', () => {

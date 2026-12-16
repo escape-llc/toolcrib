@@ -72,9 +72,10 @@ describe('Kbd: raised is thickness md, flat is `thin`', () => {
 });
 
 describe('Toast: stripe is thickness md at factor 2.5; border-only is none', () => {
-  const w = (accentStyle: unknown) => getToastVariables({ ...defaultToastState, accentStyle } as never)['--ai-toast-accent-width'];
+  // #1308 step 7 batch 2: Toast is grouped; the accent is the choice group `accent`, holding `{ style }`
+  const w = (style: unknown) => getToastVariables({ ...defaultToastState, accent: { style } } as never)['--ai-toast-accent-width'];
   it('stripe emits resolveSize(thickness, md, 2.5)', () => {
-    expect(defaultToastState.accentStyle).toBe('stripe');
+    expect(defaultToastState.accent.style).toBe('stripe');
     expect(w('stripe')).toBe(resolveSize('thickness', 'md', 2.5));
     expect(w('stripe')).toMatch(/\* 2\.5\)$/);
     expect(getToastVariables()['--ai-toast-accent-width']).toBe(resolveSize('thickness', 'md', 2.5));
@@ -83,9 +84,10 @@ describe('Toast: stripe is thickness md at factor 2.5; border-only is none', () 
     expect(w('border-only')).toBe('0');
     expect(w('border-only')).toBe(resolveSize('thickness', 'none'));
   });
-  it('accentStyle stays a kind driving the one variable, with no new state field', () => {
+  it('the accent stays a kind driving the one variable, with no new state field', () => {
     expect(Object.keys(ToastThemeSlice.defaultState).sort()).toEqual(Object.keys(defaultToastState).sort());
-    expect(ToastThemeSlice.fieldVars?.accentStyle).toEqual(['--ai-toast-accent-width']);
+    expect(Object.keys(defaultToastState).sort()).toEqual(['accent', 'shadow']);
+    expect(ToastThemeSlice.fieldVars?.accent).toEqual(['--ai-toast-accent-width']);
     expect(Object.keys(defaultToastState)).not.toContain('accentWidth');
   });
 });

@@ -15,7 +15,9 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { render, renderHook, screen, fireEvent, within, act } from '@testing-library/react';
 import { useState, type ReactNode } from 'react';
 import { ThemeProvider, useTheme, TOOLCRIB_SCALE_STYLE_ID } from '../theme/themeContext';
-import { rootVar } from './testUtils/documentStyles';
+import { setTo } from '../theme/patchAlgebra';
+import { rootVar as rootVarRaw } from './testUtils/documentStyles';
+import { landEditorChange } from './testUtils/landEditorChange';
 import { rootSheetDeclarationLines } from './testUtils/rootSheet';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
 import { SLICE_EDITOR_CONTROLS } from '../components/ThemeEditor/sliceEditorControls';
@@ -23,7 +25,11 @@ import { Progress } from '../components/Progress/Progress';
 import { resolveSize } from '../theme/scale';
 import {
   PROGRESS, BORDERS, PROGRESS_VALUES, BORDER_VALUES, LEGACY_WORDS, REM_LITERAL, OLD_ROUND_REM, sliceOf, radiusOf, borderOf, evalLength,
+  stripFallbacks, patchWith,
 } from './testUtils/radiusBorderFields';
+
+/** The root variable, the literal colour fallback of a border ignored (#1308 step 7: the fallbacks go, names and values stay). */
+const rootVar = (name: string): string => stripFallbacks(rootVarRaw(name));
 
 if (typeof window !== 'undefined' && !window.ResizeObserver) {
   class ResizeObserverMock {
@@ -48,9 +54,21 @@ afterEach(() => {
 type Rec = Record<string, unknown>;
 interface Call { prev: Rec; next: Rec }
 
+// #1308 step 7 batch 2: HoverCard and Popup are grouped, so their control emits a patch that lands on the state
+// (`landEditorChange`), and the field is the dotted path `border.step`; Progress is still flat, its key a top-level one.
 function Host({ id, log, initial }: { id: string; log: Call[]; initial?: Rec }): ReactNode {
   const [s, setS] = useState<Rec>({ ...(sliceOf(id).defaultState as Rec), ...initial });
-  return <>{SLICE_EDITOR_CONTROLS[id](s, (n: Rec) => { log.push({ prev: s, next: n }); setS(n); })}</>;
+  return <>{SLICE_EDITOR_CONTROLS[id](s, (change: Rec) => { const n = landEditorChange(id, s, change); log.push({ prev: s, next: n }); setS(n); })}</>;
+}
+
+const isRec = (x: unknown): x is Rec => typeof x === 'object' && x !== null && !Array.isArray(x);
+const leafAt = (o: unknown, path: string): unknown => path.split('.').reduce<unknown>((v, k) => (isRec(v) ? v[k] : undefined), o);
+/** Dotted paths of every leaf that differs between two states, descending into records. */
+function changedLeaves(a: unknown, b: unknown, prefix = ''): string[] {
+  if (isRec(a) && isRec(b)) {
+    return [...new Set([...Object.keys(a), ...Object.keys(b)])].flatMap((k) => changedLeaves(a[k], b[k], prefix ? `${prefix}.${k}` : k));
+  }
+  return a === b ? [] : [prefix];
 }
 
 /** Opens every Select of a slice's editor control and records what each one offers and writes. */
@@ -75,10 +93,10 @@ function probe(id: string, initial?: Rec) {
     }
     const calls = log.slice(start);
     const keys = new Set<string>();
-    for (const c of calls) for (const k of Object.keys(c.next)) if (c.next[k] !== c.prev[k]) keys.add(k);
+    for (const c of calls) for (const k of changedLeaves(c.prev, c.next)) keys.add(k);
     const key = keys.size === 1 ? [...keys][0] : null;
     const values = new Set<unknown>();
-    if (key) for (const c of calls) { values.add(c.next[key]); values.add(c.prev[key]); }
+    if (key) for (const c of calls) { values.add(leafAt(c.next, key)); values.add(leafAt(c.prev, key)); }
     result.push({ key, labels, values });
   }
   return { result, log };
@@ -101,8 +119,8 @@ describe("Theme Editor: each field's control offers exactly its ladder, labelled
   for (const b of BORDERS) {
     it(`${b.slice}: one Select for borderStyle with none, sm, md, lg`, () => {
       const { result } = probe(b.slice);
-      const hits = result.filter((r) => r.key === b.key);
-      expect(hits, `${b.slice}.${b.key} has exactly one control`).toHaveLength(1);
+      const hits = result.filter((r) => r.key === `${b.group}.${b.key}`);
+      expect(hits, `${b.slice}.${b.group} has exactly one control`).toHaveLength(1);
       expect(hits[0].labels).toHaveLength(4);
       expect([...hits[0].values].sort()).toEqual([...BORDER_VALUES].sort());
       for (const l of hits[0].labels) {
@@ -143,7 +161,7 @@ describe('ThemeProvider paints the slice output and falls back for unknown value
   it('borders at every valid value paint exactly the slice variable on :root', () => {
     for (const b of BORDERS) {
       for (const v of BORDER_VALUES) {
-        const { unmount } = render(<ThemeProvider initialSliceStates={{ [b.slice]: { borderStyle: v } } as never}><div>x</div></ThemeProvider>);
+        const { unmount } = render(<ThemeProvider initialSliceStates={{ [b.slice]: patchWith(b, v) } as never}><div>x</div></ThemeProvider>);
         expect(rootVar(b.variable), `${b.slice} ${v}`).toBe(borderOf(b, v));
         expect(rootVar(b.variable)).not.toMatch(REM_LITERAL);
         unmount();
@@ -153,7 +171,8 @@ describe('ThemeProvider paints the slice output and falls back for unknown value
   });
 
   it('legacy stored values paint the defaults, without throwing', () => {
-    const legacy = { [PROGRESS.slice]: { trackRadius: 'pill' }, hoverCard: { borderStyle: 'bordered' }, popup: { borderStyle: 'borderless' } };
+    // HoverCard: the old flat key (it names no group, so it paints the default); Popup: a legacy word in the group's own place
+    const legacy = { [PROGRESS.slice]: { trackRadius: 'pill' }, hoverCard: { borderStyle: 'bordered' }, popup: { border: setTo({ step: 'borderless' }) } };
     expect(() => render(<ThemeProvider initialSliceStates={legacy as never}><div>x</div></ThemeProvider>)).not.toThrow();
     expect(evalLength(rootVar(PROGRESS.variable))).toBeCloseTo(OLD_ROUND_REM, 9);
     for (const b of BORDERS) {
@@ -172,9 +191,9 @@ describe('ThemeProvider paints the slice output and falls back for unknown value
     expect(rootVar(PROGRESS.variable)).toBe(resolveSize('radius', 'md', 1));
     act(() => { result.current.setSliceState(PROGRESS.slice, { round: true } as never); });
     expect(evalLength(rootVar(PROGRESS.variable))).toBeCloseTo(OLD_ROUND_REM, 9);
-    act(() => { result.current.setSliceState('popup', { borderStyle: 'none' } as never); });
+    act(() => { result.current.setSliceState('popup', { border: setTo({ step: 'none' }) } as never); });
     expect(rootVar('--ai-popup-border')).toBe('none');
-    act(() => { result.current.setSliceState('popup', { borderStyle: 'bordered' } as never); });
+    act(() => { result.current.setSliceState('popup', { border: setTo({ step: 'bordered' }) } as never); });
     expect(rootVar('--ai-popup-border')).toBe(borderOf(BORDERS[1], 'md'));
   });
 });
@@ -213,7 +232,7 @@ describe('SSR output (LAWS.md T33)', () => {
     expect(vars[PROGRESS.variable]).toBe(radiusOf({}));
     expect(vars[PROGRESS.variable]).not.toMatch(REM_LITERAL);
     for (const b of BORDERS) {
-      expect(vars[b.variable], b.variable).toBe(borderOf(b, 'md'));
+      expect(stripFallbacks(vars[b.variable]), b.variable).toBe(borderOf(b, 'md'));
       expect(vars[b.variable], b.variable).not.toMatch(REM_LITERAL);
     }
   });
@@ -221,13 +240,13 @@ describe('SSR output (LAWS.md T33)', () => {
   it('server and client agree at every valid value', () => {
     const cases: Array<{ slice: string; state: Rec; name: string }> = [
       ...[true, false].flatMap((round) => PROGRESS_VALUES.map((v) => ({ slice: PROGRESS.slice, state: { round, trackRadius: v }, name: PROGRESS.variable }))),
-      ...BORDERS.flatMap((b) => BORDER_VALUES.map((v) => ({ slice: b.slice, state: { borderStyle: v }, name: b.variable }))),
+      ...BORDERS.flatMap((b) => BORDER_VALUES.map((v) => ({ slice: b.slice, state: patchWith(b, v), name: b.variable }))),
     ];
     expect(cases).toHaveLength(12 + 8);
     for (const c of cases) {
       const server = parseRootVars(computeServerThemeCSS({}, { [c.slice]: c.state } as never).rootVariablesCSS);
       const { unmount } = render(<ThemeProvider initialSliceStates={{ [c.slice]: c.state } as never}><div>x</div></ThemeProvider>);
-      expect(rootVar(c.name), `${c.slice} ${JSON.stringify(c.state)}`).toBe(server[c.name]);
+      expect(rootVar(c.name), `${c.slice} ${JSON.stringify(c.state)}`).toBe(stripFallbacks(server[c.name]));
       expect(server[c.name]).not.toMatch(REM_LITERAL);
       unmount();
       document.documentElement.removeAttribute('style');
@@ -235,7 +254,7 @@ describe('SSR output (LAWS.md T33)', () => {
   });
 
   it('legacy stored values produce the same server output as the defaults', () => {
-    const legacy = { [PROGRESS.slice]: { trackRadius: 'pill' }, hoverCard: { borderStyle: 'bordered' }, popup: { borderStyle: 'borderless' } };
+    const legacy = { [PROGRESS.slice]: { trackRadius: 'pill' }, hoverCard: { borderStyle: 'bordered' }, popup: { border: setTo({ step: 'borderless' }) } };
     const a = parseRootVars(computeServerThemeCSS({}, legacy as never).rootVariablesCSS);
     const b = parseRootVars(computeServerThemeCSS().rootVariablesCSS);
     for (const n of [PROGRESS.variable, ...BORDERS.map((x) => x.variable)]) {
@@ -245,7 +264,7 @@ describe('SSR output (LAWS.md T33)', () => {
   });
 
   it('a value never smuggles a declaration or a tag out of the root block', () => {
-    const css = computeServerThemeCSS({}, { [PROGRESS.slice]: { trackRadius: '0 0 1px red; --zz: 1', round: false }, popup: { borderStyle: '</style><b>' } } as never).rootVariablesCSS;
+    const css = computeServerThemeCSS({}, { [PROGRESS.slice]: { trackRadius: '0 0 1px red; --zz: 1', round: false }, popup: { border: setTo({ step: '</style><b>' }) } } as never).rootVariablesCSS;
     expect(css.toLowerCase()).not.toContain('</style');
     expect(css).not.toContain('--zz');
   });
@@ -254,7 +273,7 @@ describe('SSR output (LAWS.md T33)', () => {
 describe('CSP: the migration adds no un-nonced style', () => {
   it('rendering with the new values adds no style attribute, and the nonce stays on the scale tag', () => {
     const { container } = render(
-      <ThemeProvider nonce="n-1214" initialSliceStates={{ [PROGRESS.slice]: { round: false, trackRadius: 'lg' }, hoverCard: { borderStyle: 'none' }, popup: { borderStyle: 'lg' } } as never}>
+      <ThemeProvider nonce="n-1214" initialSliceStates={{ [PROGRESS.slice]: { round: false, trackRadius: 'lg' }, hoverCard: { border: setTo({ step: 'none' }) }, popup: { border: setTo({ step: 'lg' }) } } as never}>
         <div>x</div>
       </ThemeProvider>,
     );
@@ -269,8 +288,8 @@ describe('CSP: the migration adds no un-nonced style', () => {
     const before = snap();
     act(() => {
       result.current.setSliceState(PROGRESS.slice, { round: false, trackRadius: 'sm' } as never);
-      result.current.setSliceState('hoverCard', { borderStyle: 'none' } as never);
-      result.current.setSliceState('popup', { borderStyle: 'lg' } as never);
+      result.current.setSliceState('hoverCard', { border: setTo({ step: 'none' }) } as never);
+      result.current.setSliceState('popup', { border: setTo({ step: 'lg' }) } as never);
     });
     expect(snap()).toEqual(before);
   });

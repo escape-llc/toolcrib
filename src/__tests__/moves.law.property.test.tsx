@@ -28,6 +28,12 @@ import { toolbarGrouped } from '../components/Toolbar/ToolbarSlice';
 import { uiGroupGrouped } from '../components/UIGroup/UIGroupSlice';
 import { galleryGrouped } from '../components/Gallery/GallerySlice';
 import { kbdGrouped } from '../components/Kbd/KbdSlice';
+import { alertDialogGrouped } from '../components/AlertDialog/AlertDialogSlice';
+import { popupGrouped } from '../components/Overlay/PopupSlice';
+import { hoverCardGrouped } from '../components/HoverCard/HoverCardSlice';
+import { dropdownMenuGrouped } from '../components/DropdownMenu/DropdownMenuSlice';
+import { contextMenuGrouped } from '../components/ContextMenu/ContextMenuSlice';
+import { toastGrouped } from '../components/Toast/ToastSlice';
 import type { GroupDefs, GroupedSlice, Move } from '../theme/groupedSlice';
 import { shift, setTo } from '../theme/patchAlgebra';
 import { densityShift, applyDensityShift } from '../theme/densityShift';
@@ -56,6 +62,13 @@ const SLICES = [
   { name: 'uigroup', slice: uiGroupGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.uigroup },
   { name: 'gallery', slice: galleryGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.gallery },
   { name: 'kbd', slice: kbdGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.kbd },
+  // #1308 step 7, batch 2. Toast's `accent` is a choice (no chain), the other groups are step groups.
+  { name: 'alertdialog', slice: alertDialogGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.alertdialog },
+  { name: 'popup', slice: popupGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.popup },
+  { name: 'hoverCard', slice: hoverCardGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.hoverCard },
+  { name: 'dropdownmenu', slice: dropdownMenuGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.dropdownmenu },
+  { name: 'contextmenu', slice: contextMenuGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.contextmenu },
+  { name: 'toast', slice: toastGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.toast },
 ];
 
 function moveArb(slice: GroupedSlice<GroupDefs>, arb: Record<string, fc.Arbitrary<unknown>>): fc.Arbitrary<Move<GroupDefs>> {
@@ -168,7 +181,11 @@ describe('densityShift(by): a shift on every spacing-chain group of every groupe
   it('names exactly the slices that have a spacing group or a spacing field in a sum (drawer), each by those only', () => {
     const d = densityShift(1) as Record<string, Record<string, { kind: string }>>;
     // #1308 step 7, D1: Breadcrumb and Toolbar use the spacing scale and move; Separator, UIGroup, Gallery and Kbd do not
-    expect(bySlice(d)).toEqual(['accordion', 'appshell', 'breadcrumb', 'card', 'collapsible', 'drawer', 'sidebar', 'stepper', 'tab', 'table', 'toolbar']);
+    // batch 2, D1: DropdownMenu and ContextMenu use the spacing scale (item padding) and move, by `item` only; AlertDialog,
+    // Popup, HoverCard and Toast do not
+    expect(bySlice(d)).toEqual(['accordion', 'appshell', 'breadcrumb', 'card', 'collapsible', 'contextmenu', 'drawer', 'dropdownmenu', 'sidebar', 'stepper', 'tab', 'table', 'toolbar']);
+    expect(Object.keys(d.contextmenu)).toEqual(['item']);
+    expect(Object.keys(d.dropdownmenu)).toEqual(['item']);
     expect(Object.keys(d.breadcrumb)).toEqual(['gap']);
     expect(Object.keys(d.toolbar)).toEqual(['slotGap']);
     expect(Object.keys(d.accordion).sort()).toEqual(['headerPadding', 'itemGap']);

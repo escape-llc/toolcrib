@@ -77,6 +77,21 @@ export const BATCH1_DOMAINS: Record<string, Record<string, readonly unknown[]>> 
   kbd: { bottomEdge: ['raised', 'flat'].map((appearance) => ({ appearance })) },
 };
 
+/**
+ * Every valid value of every group of each slice of #1308 step 7, batch 2 (AlertDialog, Popup, HoverCard, DropdownMenu,
+ * ContextMenu, Toast; the group names are the test author's API choice, see `slicesBatch2.ts`): finite, so the law tests
+ * enumerate them. A shadow, a border and a backdrop are a Size3 step or `none`; an overlay darkness and a menu's item
+ * padding are a Size3 step; Toast's accent is a choice of two.
+ */
+export const BATCH2_DOMAINS: Record<string, Record<string, readonly unknown[]>> = {
+  alertdialog: { backdrop: steps([...SIZE3, 'none']), overlay: steps(SIZE3) },
+  popup: { shadow: steps([...SIZE3, 'none']), border: steps([...SIZE3, 'none']) },
+  hoverCard: { shadow: steps([...SIZE3, 'none']), border: steps([...SIZE3, 'none']) },
+  dropdownmenu: { shadow: steps([...SIZE3, 'none']), item: steps(SIZE3) },
+  contextmenu: { shadow: steps([...SIZE3, 'none']), item: steps(SIZE3) },
+  toast: { shadow: steps([...SIZE3, 'none']), accent: ['stripe', 'border-only'].map((style) => ({ style })) },
+};
+
 const finiteArbs = (domains: Record<string, Record<string, readonly unknown[]>>) =>
   Object.fromEntries(
     Object.entries(domains).map(([id, groups]) => [id, Object.fromEntries(Object.entries(groups).map(([g, values]) => [g, fc.constantFrom(...values)]))]),
@@ -84,10 +99,12 @@ const finiteArbs = (domains: Record<string, Record<string, readonly unknown[]>>)
 
 const CONTAINER_ARBS = finiteArbs(CONTAINER_DOMAINS);
 const BATCH1_ARBS = finiteArbs(BATCH1_DOMAINS);
+const BATCH2_ARBS = finiteArbs(BATCH2_DOMAINS);
 
 export const GROUP_ARBS: Record<string, Record<string, fc.Arbitrary<unknown>>> = {
   ...CONTAINER_ARBS,
   ...BATCH1_ARBS,
+  ...BATCH2_ARBS,
   // #1308 step 2, contract A1: `motion` is one record (speed inside the documented [0.5, 2]); `loop` and
   // `transitionProperties` are unit groups.
   animation: {

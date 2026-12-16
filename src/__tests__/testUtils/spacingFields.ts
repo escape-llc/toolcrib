@@ -77,8 +77,9 @@ export const FIELDS: SpacingField[] = [
   S('RatingGap', 'rating', 'gap', 'S5', false, 'sm', { '--ai-rating-gap': [0.25] }),
   // Size3
   S('CommandPaletteItemDensity', 'commandpalette', 'itemDensity', 'S3', false, 'md', { '--ai-commandpalette-item-padding': [0.4375, 0.75] }),
-  S('ContextMenuItemDensity', 'contextmenu', 'itemDensity', 'S3', false, 'md', { '--ai-contextmenu-item-padding': [0.4375, 0.75] }),
-  S('DropdownMenuItemDensity', 'dropdownmenu', 'itemDensity', 'S3', false, 'md', { '--ai-dropdownmenu-item-padding': [0.4375, 0.75] }),
+  // #1308 step 7 batch 2 (D1): the menus are grouped; the item padding is the `{ step }` of the group `item`, and moves with densityShift
+  S('ContextMenuItemDensity', 'contextmenu', 'step', 'S3', false, 'md', { '--ai-contextmenu-item-padding': [0.4375, 0.75] }, { group: 'item' }),
+  S('DropdownMenuItemDensity', 'dropdownmenu', 'step', 'S3', false, 'md', { '--ai-dropdownmenu-item-padding': [0.4375, 0.75] }, { group: 'item' }),
   S('ComboboxItemDensity', 'combobox', 'itemDensity', 'S3', false, 'md', { '--ai-combobox-item-padding': [0.4375, 0.75] }),
   S('SelectItemDensity', 'select', 'itemDensity', 'S3', false, 'md', { '--ai-select-item-padding': [0.4375, 0.75] }),
   // Size3 + none

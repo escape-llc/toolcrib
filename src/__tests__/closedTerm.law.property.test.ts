@@ -71,7 +71,7 @@ describe('closed terms: no grouped slice emits a free variable', () => {
     expect(grouped().map((s) => s.id).sort()).toEqual(Object.keys(GROUP_ARBS).sort());
   });
 
-  it.each(['animation', 'card', 'table', 'modal', 'drawer', 'separator', 'breadcrumb', 'toolbar', 'uigroup', 'gallery', 'kbd'])('%s: the default state under every separation', (id) => {
+  it.each(['animation', 'card', 'table', 'modal', 'drawer', 'separator', 'breadcrumb', 'toolbar', 'uigroup', 'gallery', 'kbd', 'alertdialog', 'popup', 'hoverCard', 'dropdownmenu', 'contextmenu', 'toast'])('%s: the default state under every separation', (id) => {
     const slice = grouped().find((s) => s.id === id)!;
     const o = owners();
     for (const separation of ['border', 'surface', undefined]) {
@@ -81,7 +81,7 @@ describe('closed terms: no grouped slice emits a free variable', () => {
     }
   });
 
-  it.each(['animation', 'card', 'table', 'modal', 'drawer', 'separator', 'breadcrumb', 'toolbar', 'uigroup', 'gallery', 'kbd'])('%s: random valid states', (id) => {
+  it.each(['animation', 'card', 'table', 'modal', 'drawer', 'separator', 'breadcrumb', 'toolbar', 'uigroup', 'gallery', 'kbd', 'alertdialog', 'popup', 'hoverCard', 'dropdownmenu', 'contextmenu', 'toast'])('%s: random valid states', (id) => {
     const slice = grouped().find((s) => s.id === id)!;
     const o = owners();
     const stateArb = fc.record(GROUP_ARBS[id]);

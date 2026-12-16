@@ -34,6 +34,7 @@ import {
   type PortalRules,
   type PortalStates,
 } from '../theme/portalBoundary';
+import { setTo } from '../theme/patchAlgebra';
 import { SurfaceProvider } from '../theme/SurfaceContext';
 import { StyleDomainProvider } from '../theme/StyleDomainContext';
 import { containerChild, containerPaint, paintedAttrs, type SurfaceState } from '../theme/surfaceDomain';
@@ -349,7 +350,7 @@ describe('overlays use the boundary', () => {
 
   it('AlertDialog: the instance variables are on the popup as well as the backdrop', () => {
     render(
-      <AlertDialog isOpen overrides={{ backdropBlur: 'lg' }}>
+      <AlertDialog isOpen overrides={{ backdrop: setTo({ step: 'lg' }) }}>
         <AlertDialog.Body>body</AlertDialog.Body>
       </AlertDialog>,
     );

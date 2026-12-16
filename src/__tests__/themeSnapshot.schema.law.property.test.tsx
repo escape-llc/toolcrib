@@ -460,7 +460,7 @@ describe('T30/T31/T32 zod-validated snapshots (seed 20261204)', { timeout: 60_00
   }, 60_000);
 
   it('(b) every registered grouped slice has valid-value arbitraries here, and each generated group is accepted', () => {
-    expect(GROUPED_IDS.sort()).toEqual(['accordion', 'animation', 'appshell', 'breadcrumb', 'card', 'collapsible', 'drawer', 'gallery', 'kbd', 'modal', 'separator', 'sidebar', 'stepper', 'tab', 'table', 'toolbar', 'uigroup']);
+    expect(GROUPED_IDS.sort()).toEqual(['accordion', 'alertdialog', 'animation', 'appshell', 'breadcrumb', 'card', 'collapsible', 'contextmenu', 'drawer', 'dropdownmenu', 'gallery', 'hoverCard', 'kbd', 'modal', 'popup', 'separator', 'sidebar', 'stepper', 'tab', 'table', 'toast', 'toolbar', 'uigroup']);
     for (const id of GROUPED_IDS) {
       expect(Object.keys(GROUP_ARBS[id]).sort(), id).toEqual(Object.keys(DEFAULT_SLICES[id]).sort());
       fc.assert(
