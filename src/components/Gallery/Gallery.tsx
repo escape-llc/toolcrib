@@ -11,7 +11,7 @@ import { DeferredContent } from '../Layout/DeferredContent';
 import { Viewer } from '../Viewer/Viewer';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 import { useSurfaceContainer, frameStyle } from '../../theme/SurfaceContext';
-import { GalleryThemeSlice, type GallerySliceState } from './GallerySlice';
+import { GalleryThemeSlice, type GallerySlicePatch } from './GallerySlice';
 
 /** Data shape for each item in a `<Gallery>`. */
 export interface GalleryItem {
@@ -54,7 +54,7 @@ export interface GalleryProps extends DataAttributes {
    */
   onItemClick?: (item: GalleryItem, index: number) => void;
   /** Per-instance overrides for thumbnail aspect ratio. */
-  overrides?: Partial<GallerySliceState> & { subtheme?: SubthemeName };
+  overrides?: GallerySlicePatch & { subtheme?: SubthemeName };
 }
 
 /**

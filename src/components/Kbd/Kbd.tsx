@@ -4,7 +4,7 @@ import React, { type AriaAttributes, type CSSProperties, type ReactNode } from '
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { cornerRadius } from '../../theme/ruleReads';
 import { FONT_MONO_FALLBACK } from '../../theme/typography';
-import { KbdThemeSlice, type KbdSliceState } from './KbdSlice';
+import { KbdThemeSlice, type KbdSlicePatch } from './KbdSlice';
 
 /** @barrelExport */
 export type KbdSize = 'sm' | 'md';
@@ -25,7 +25,7 @@ export interface KbdProps extends AriaAttributes {
   /** @default 'md' */
   size?: KbdSize;
   /** Per-instance override for the key-cap appearance (`raised`/`flat`). */
-  overrides?: Partial<KbdSliceState>;
+  overrides?: KbdSlicePatch;
   id?: string;
   title?: string;
 }

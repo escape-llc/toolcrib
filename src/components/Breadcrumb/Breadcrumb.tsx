@@ -6,10 +6,10 @@ import { useAdaptiveSize } from '../../observer/useAdaptiveSize';
 import { DropdownMenu } from '../DropdownMenu/DropdownMenu';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 import { aiBus } from '../../eventBus/eventBus';
-import { getSparseVariables } from '../../theme/slice';
+import { useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { CONTROL_RESET } from '../../theme/ruleReads';
-import { BreadcrumbThemeSlice, type BreadcrumbSliceState } from './BreadcrumbSlice';
+import { breadcrumbGrouped, type BreadcrumbSlicePatch } from './BreadcrumbSlice';
 
 /** Props for the `<Breadcrumb.Item>` slot. `data-*` attributes land on the crumb's rendered element (the link, or the text for the current page). */
 export interface BreadcrumbItemProps extends DataAttributes {
@@ -32,7 +32,7 @@ export interface BreadcrumbProps extends DataAttributes {
   /** Separator rendered between items. @default `<Breadcrumb.Separator />` (a "›" glyph) */
   separator?: ReactNode;
   /** Per-instance override for item gap. */
-  overrides?: Partial<BreadcrumbSliceState>;
+  overrides?: BreadcrumbSlicePatch;
 }
 
 interface CrumbInfo {
@@ -61,7 +61,7 @@ export function computeVisibleCrumbs(crumbs: CrumbInfo[], isOverflowing: boolean
 
 const BreadcrumbRoot: React.FC<BreadcrumbProps> = ({ children, separator, overrides, ...rest }) => {
   const strings = useLocaleStrings().breadcrumb;
-  const vars = getSparseVariables(BreadcrumbThemeSlice, overrides ?? {});
+  const { vars } = useInstanceScopedOverrides(breadcrumbGrouped, overrides);
   const containerRef = useRef<HTMLDivElement>(null);
   const { width } = useAdaptiveSize(containerRef, { id: 'breadcrumb' });
   const [isOverflowing, setIsOverflowing] = useState(false);

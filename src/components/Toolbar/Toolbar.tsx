@@ -7,8 +7,8 @@ import { type MarginMode } from '../../theme/margin';
 import { type CornerRadiusMode, resolveRadius } from '../../theme/radius';
 import { type StyleFreeAttributes, type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { cornerRadius } from '../../theme/ruleReads';
-import { getSparseVariables } from '../../theme/slice';
-import { ToolbarThemeSlice, type ToolbarSliceState } from './ToolbarSlice';
+import { useInstanceScopedOverrides } from '../../theme/instanceScope';
+import { toolbarGrouped, type ToolbarSlicePatch } from './ToolbarSlice';
 import { Button, type ButtonProps } from '../Form/FormComponents';
 import { TooltipGroup } from '../Tooltip/Tooltip';
 
@@ -49,7 +49,7 @@ export interface ToolbarProps extends Omit<StyleFreeAttributes<HTMLDivElement>, 
    */
   orientation?: 'horizontal' | 'vertical';
   /** Per-instance override for the gap within each slot (`Toolbar.Left`/`.Center`/`.Right`). */
-  overrides?: Partial<ToolbarSliceState>;
+  overrides?: ToolbarSlicePatch;
 }
 
 /** Props for Toolbar slot sub-components (`Toolbar.Left`, `Toolbar.Center`, `Toolbar.Right`). */
@@ -61,7 +61,7 @@ export interface ToolbarSlotProps extends StyleFreeAttributes<HTMLDivElement> {
 export interface ToolbarSeparatorProps extends DataAttributes {}
 
 const ToolbarRoot: React.FC<ToolbarProps> = ({ children, paddingMode, marginMode, cornerRadiusMode, orientation = 'horizontal', overrides, ...props }) => {
-  const toolbarVars = getSparseVariables(ToolbarThemeSlice, overrides ?? {});
+  const { vars: toolbarVars } = useInstanceScopedOverrides(toolbarGrouped, overrides);
   return (
     // Base UI's Toolbar.Root: a div with role="toolbar" plus the roving-focus
     // context that `Toolbar.Button` below participates in.

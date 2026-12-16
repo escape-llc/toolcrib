@@ -170,7 +170,7 @@
           "description": "Separator rendered between items."
         },
         "overrides": {
-          "type": "Partial<BreadcrumbSliceState>",
+          "type": "BreadcrumbSlicePatch",
           "description": "Per-instance override for item gap."
         }
       },
@@ -613,7 +613,7 @@
           "description": "Custom click handler, called instead of the default \"open in\n`<Viewer>`\" behaviour. Use this to host `<ViewerContent>` in a\n`<Drawer>`/`<Popup>`/anywhere else of your own choosing — `<Gallery>`\nitself doesn't need to know or care which shell you pick."
         },
         "overrides": {
-          "type": "Partial<GallerySliceState> & { subtheme?: SubthemeName }",
+          "type": "GallerySlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for thumbnail aspect ratio."
         }
       },
@@ -679,7 +679,7 @@
           "default": "'md'"
         },
         "overrides": {
-          "type": "Partial<KbdSliceState>",
+          "type": "KbdSlicePatch",
           "description": "Per-instance override for the key-cap appearance (`raised`/`flat`)."
         },
         "id": {

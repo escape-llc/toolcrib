@@ -1300,7 +1300,7 @@ export const App: React.FC = () => {
           <Kbd keys={['Ctrl', 'K']} />
           <Kbd keys={['⌘', 'Shift', 'P']} />
           <Kbd size="sm">Enter</Kbd>
-          <Kbd overrides={{ appearance: 'flat' }}>Tab</Kbd>
+          <Kbd overrides={{ bottomEdge: setTo({ appearance: 'flat' }) }}>Tab</Kbd>
         </HStack>
         <Text size="sm" tone="secondary">
           Press <Kbd size="sm">?</Kbd> for help. The Theme Editor&apos;s <em>Keyboard Key Appearance</em> switches every key between raised and flat.

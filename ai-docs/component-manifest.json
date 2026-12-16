@@ -1389,7 +1389,7 @@
           "description": "Separator rendered between items."
         },
         "overrides": {
-          "type": "Partial<BreadcrumbSliceState>",
+          "type": "BreadcrumbSlicePatch",
           "description": "Per-instance override for item gap."
         }
       },
@@ -2880,7 +2880,7 @@
           "description": "Custom click handler, called instead of the default \"open in\n`<Viewer>`\" behaviour. Use this to host `<ViewerContent>` in a\n`<Drawer>`/`<Popup>`/anywhere else of your own choosing — `<Gallery>`\nitself doesn't need to know or care which shell you pick."
         },
         "overrides": {
-          "type": "Partial<GallerySliceState> & { subtheme?: SubthemeName }",
+          "type": "GallerySlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for thumbnail aspect ratio."
         }
       },
@@ -3135,7 +3135,7 @@
           "default": "'md'"
         },
         "overrides": {
-          "type": "Partial<KbdSliceState>",
+          "type": "KbdSlicePatch",
           "description": "Per-instance override for the key-cap appearance (`raised`/`flat`)."
         },
         "id": {
@@ -4273,7 +4273,7 @@
           "description": "Purely presentational (true) vs. a semantic content boundary announced\nto assistive tech (false)."
         },
         "overrides": {
-          "type": "Partial<SeparatorSliceState>",
+          "type": "SeparatorSlicePatch",
           "description": "Per-instance override for line thickness."
         }
       },
@@ -5251,7 +5251,7 @@
           "description": "Arrow-key axis for the roving-tabindex group the toolbar root\nestablishes. Only affects children rendered via `<Toolbar.Button>` —\narbitrary children (a plain `<Button>`, a `<Select>`, a `<Tooltip>`\ntrigger) never joined the group in the first place, so they keep normal\ntab order regardless of this setting."
         },
         "overrides": {
-          "type": "Partial<ToolbarSliceState>",
+          "type": "ToolbarSlicePatch",
           "description": "Per-instance override for the gap within each slot (`Toolbar.Left`/`.Center`/`.Right`)."
         }
       },

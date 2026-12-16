@@ -41,7 +41,7 @@ import { cardGrouped, type CardSliceState, type CardSlicePatch, type CardPadding
 import { type GroupedSlice, type GroupDefs, type Move, type SlicePatch } from '../../theme/groupedSlice';
 import { type Edge } from '../../theme/groups/edgeGroup';
 import { type CommandPaletteSliceState, type CommandPaletteItemDensity } from '../CommandPalette/CommandPaletteSlice';
-import { type BreadcrumbSliceState, type BreadcrumbGap } from '../Breadcrumb/BreadcrumbSlice';
+import { breadcrumbGrouped, type BreadcrumbSliceState, type BreadcrumbSlicePatch, type BreadcrumbGap } from '../Breadcrumb/BreadcrumbSlice';
 import { type DropdownMenuSliceState, type DropdownMenuShadowDepth, type DropdownMenuItemDensity } from '../DropdownMenu/DropdownMenuSlice';
 import { type ContextMenuSliceState, type ContextMenuShadowDepth, type ContextMenuItemDensity } from '../ContextMenu/ContextMenuSlice';
 import { type HoverCardSliceState, type HoverCardShadowDepth, type HoverCardBorderStyle } from '../HoverCard/HoverCardSlice';
@@ -49,11 +49,11 @@ import { type ScrollAreaSliceState, type ScrollbarWidth, type ScrollAreaEdgeFade
 import { type RatingSliceState, type RatingIconSize, type RatingGap } from '../Rating/RatingSlice';
 import { type ProgressSliceState, type ProgressTrackRadius } from '../Progress/ProgressSlice';
 import { sidebarGrouped, type SidebarSliceState, type SidebarSlicePatch, type SidebarItemGap } from '../Sidebar/SidebarSlice';
-import { type SeparatorSliceState, type SeparatorThickness } from '../Separator/SeparatorSlice';
+import { separatorGrouped, type SeparatorSliceState, type SeparatorSlicePatch, type SeparatorThickness } from '../Separator/SeparatorSlice';
 import { type TextSliceState, type TextScale } from '../Text/TextSlice';
-import { type KbdSliceState, type KbdAppearance } from '../Kbd/KbdSlice';
+import { kbdGrouped, type KbdSliceState, type KbdSlicePatch, type KbdAppearance } from '../Kbd/KbdSlice';
 import { type VuMeterSliceState, VUMETER_THICKNESS_MIN, VUMETER_THICKNESS_MAX } from '../VuMeter/VuMeterSlice';
-import { type GallerySliceState, type GalleryThumbnailAspectRatio } from '../Gallery/GallerySlice';
+import { galleryGrouped, type GallerySliceState, type GallerySlicePatch, type GalleryThumbnailAspectRatio } from '../Gallery/GallerySlice';
 import { drawerGrouped, type DrawerSliceState, type DrawerSlicePatch, type DrawerHeaderMargin, type DrawerBackdrop } from '../Overlay/DrawerSlice';
 import { tabGrouped, type TabSliceState, type TabSlicePatch, type TabVariant, type TabSize, type TabPanelTransition } from '../TabStrip/TabSlice';
 import { type PopupSliceState, type PopupShadowDepth, type PopupBorderStyle } from '../Overlay/PopupSlice';
@@ -65,14 +65,14 @@ import { type ToastSliceState, type ToastShadowDepth, type ToastAccentStyle } fr
 import { type ToggleSliceState, type TogglePadding } from '../ToggleGroup/ToggleSlice';
 import { type FileUploadSliceState, type FileUploadDensity } from '../Form/FileUploadSlice';
 import { type InputSliceState, type InputPadding, type InputBorderWidth } from '../Form/InputSlice';
-import { type ToolbarSliceState, type ToolbarSlotGap } from '../Toolbar/ToolbarSlice';
+import { toolbarGrouped, type ToolbarSliceState, type ToolbarSlicePatch, type ToolbarSlotGap } from '../Toolbar/ToolbarSlice';
 import { type RadioGroupSliceState, type RadioGroupGap, type RadioGroupDotSize } from '../Form/RadioGroupSlice';
 import { type LabelSliceState, type LabelWeight, type LabelGap } from '../Form/LabelSlice';
 import { type SelectSliceState, type SelectPadding, type SelectItemDensity } from '../Form/SelectSlice';
 import { type SliderSliceState, type SliderTrackHeight, type SliderThumbSize, type SliderThumbShape } from '../Form/SliderSlice';
 import { type ToggleControlSliceState, type ToggleControlSize } from '../Form/ToggleControlSlice';
 import { type ViewerSliceState, type ViewerNavButtonSize, type ViewerCaptionStyle } from '../Viewer/ViewerSlice';
-import { type UIGroupSliceState, type UIGroupOverlap } from '../UIGroup/UIGroupSlice';
+import { uiGroupGrouped, type UIGroupSliceState, type UIGroupSlicePatch, type UIGroupOverlap } from '../UIGroup/UIGroupSlice';
 import { type TreeSliceState, type TreeIndent, type TreeItemGap } from '../Tree/TreeSlice';
 import { type TooltipSliceState, type TooltipTheme, type TooltipSize } from '../Tooltip/TooltipSlice';
 import { animationGrouped, type AnimationSliceState, type AnimationSlicePatch, type AnimationPreset } from '../../theme/animation';
@@ -381,14 +381,18 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           />
         </div>
   ),
-  breadcrumb: (state: BreadcrumbSliceState, onChange: (next: BreadcrumbSliceState) => void) => (
-    <FieldRow
-          label="Breadcrumb Item Gap"
-          value={state.gap}
-          onChange={val => onChange({ ...state, gap: val as BreadcrumbGap })}
-          options={SIZE5_OPTIONS}
-        />
-  ),
+  breadcrumb: (state: BreadcrumbSliceState, onChange: (patch: BreadcrumbSlicePatch) => void) => {
+    const { moves } = breadcrumbGrouped;
+    const change = movesInto(breadcrumbGrouped, onChange);
+    return (
+      <FieldRow
+        label="Breadcrumb Item Gap"
+        value={state.gap.step}
+        onChange={val => change(moves.set('gap', { step: val as BreadcrumbGap }))}
+        options={SIZE5_OPTIONS}
+      />
+    );
+  },
   dropdownmenu: (state: DropdownMenuSliceState, onChange: (next: DropdownMenuSliceState) => void) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <FieldRow
@@ -496,14 +500,18 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
       />
     );
   },
-  separator: (state: SeparatorSliceState, onChange: (next: SeparatorSliceState) => void) => (
-    <FieldRow
-          label="Separator Thickness"
-          value={state.thickness}
-          onChange={val => onChange({ ...state, thickness: val as SeparatorThickness })}
-          options={SIZE5_NONE_OPTIONS}
-        />
-  ),
+  separator: (state: SeparatorSliceState, onChange: (patch: SeparatorSlicePatch) => void) => {
+    const { moves } = separatorGrouped;
+    const change = movesInto(separatorGrouped, onChange);
+    return (
+      <FieldRow
+        label="Separator Thickness"
+        value={state.thickness.step}
+        onChange={val => change(moves.set('thickness', { step: val as SeparatorThickness }))}
+        options={SIZE5_NONE_OPTIONS}
+      />
+    );
+  },
   text: (state: TextSliceState, onChange: (next: TextSliceState) => void) => (
     <FieldRow
           label="Text Size Ramp"
@@ -516,30 +524,38 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
   vumeter: (state: VuMeterSliceState, onChange: (next: VuMeterSliceState) => void) => (
     <VuMeterThicknessControl state={state} onChange={onChange} />
   ),
-  kbd: (state: KbdSliceState, onChange: (next: KbdSliceState) => void) => (
-    <FieldRow
-          label="Keyboard Key Appearance"
-          value={state.appearance}
-          onChange={val => onChange({ ...state, appearance: val as KbdAppearance })}
-          options={[
-            { label: 'Raised (0.125rem bottom edge)', value: 'raised' },
-            { label: 'Flat (even hairline)', value: 'flat' },
-          ]}
-        />
-  ),
-  gallery: (state: GallerySliceState, onChange: (next: GallerySliceState) => void) => (
-    <FieldRow
-          label="Gallery Thumbnail Aspect Ratio"
-          value={state.thumbnailAspectRatio}
-          onChange={val => onChange({ ...state, thumbnailAspectRatio: val as GalleryThumbnailAspectRatio })}
-          options={[
-            { label: 'Square (1:1)', value: 'square' },
-            { label: 'Landscape (16:9)', value: 'landscape' },
-            { label: 'Portrait (3:4)', value: 'portrait' },
-            { label: 'Auto (Natural Image Ratio)', value: 'auto' },
-          ]}
-        />
-  ),
+  kbd: (state: KbdSliceState, onChange: (patch: KbdSlicePatch) => void) => {
+    const { moves } = kbdGrouped;
+    const change = movesInto(kbdGrouped, onChange);
+    return (
+      <FieldRow
+        label="Keyboard Key Appearance"
+        value={state.bottomEdge.appearance}
+        onChange={val => change(moves.set('bottomEdge', { appearance: val as KbdAppearance }))}
+        options={[
+          { label: 'Raised (0.125rem bottom edge)', value: 'raised' },
+          { label: 'Flat (even hairline)', value: 'flat' },
+        ]}
+      />
+    );
+  },
+  gallery: (state: GallerySliceState, onChange: (patch: GallerySlicePatch) => void) => {
+    const { moves } = galleryGrouped;
+    const change = movesInto(galleryGrouped, onChange);
+    return (
+      <FieldRow
+        label="Gallery Thumbnail Aspect Ratio"
+        value={state.thumbnail.aspectRatio}
+        onChange={val => change(moves.set('thumbnail', { aspectRatio: val as GalleryThumbnailAspectRatio }))}
+        options={[
+          { label: 'Square (1:1)', value: 'square' },
+          { label: 'Landscape (16:9)', value: 'landscape' },
+          { label: 'Portrait (3:4)', value: 'portrait' },
+          { label: 'Auto (Natural Image Ratio)', value: 'auto' },
+        ]}
+      />
+    );
+  },
   drawer: (state: DrawerSliceState, onChange: (patch: DrawerSlicePatch) => void) => {
     const { moves } = drawerGrouped;
     const change = movesInto(drawerGrouped, onChange);
@@ -813,14 +829,18 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           />
         </div>
   ),
-  toolbar: (state: ToolbarSliceState, onChange: (next: ToolbarSliceState) => void) => (
-    <FieldRow
-          label="Toolbar Slot Gap"
-          value={state.slotGap}
-          onChange={val => onChange({ ...state, slotGap: val as ToolbarSlotGap })}
-          options={SIZE5_NONE_OPTIONS}
-        />
-  ),
+  toolbar: (state: ToolbarSliceState, onChange: (patch: ToolbarSlicePatch) => void) => {
+    const { moves } = toolbarGrouped;
+    const change = movesInto(toolbarGrouped, onChange);
+    return (
+      <FieldRow
+        label="Toolbar Slot Gap"
+        value={state.slotGap.step}
+        onChange={val => change(moves.set('slotGap', { step: val as ToolbarSlotGap }))}
+        options={SIZE5_NONE_OPTIONS}
+      />
+    );
+  },
   radiogroup: (state: RadioGroupSliceState, onChange: (next: RadioGroupSliceState) => void) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <FieldRow
@@ -938,15 +958,19 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           />
         </div>
   ),
-  uigroup: (state: UIGroupSliceState, onChange: (next: UIGroupSliceState) => void) => (
-    <FieldRow
-          label="UIGroup Border Overlap"
-          tooltip="Global only — this shared, singleton stylesheet has no per-instance scoping to override"
-          value={state.overlap}
-          onChange={val => onChange({ ...state, overlap: val as UIGroupOverlap })}
-          options={SIZE3_NONE_OPTIONS}
-        />
-  ),
+  uigroup: (state: UIGroupSliceState, onChange: (patch: UIGroupSlicePatch) => void) => {
+    const { moves } = uiGroupGrouped;
+    const change = movesInto(uiGroupGrouped, onChange);
+    return (
+      <FieldRow
+        label="UIGroup Border Overlap"
+        tooltip="Global only — this shared, singleton stylesheet has no per-instance scoping to override"
+        value={state.overlap.step}
+        onChange={val => change(moves.set('overlap', { step: val as UIGroupOverlap }))}
+        options={SIZE3_NONE_OPTIONS}
+      />
+    );
+  },
   tree: (state: TreeSliceState, onChange: (next: TreeSliceState) => void) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <FieldRow
