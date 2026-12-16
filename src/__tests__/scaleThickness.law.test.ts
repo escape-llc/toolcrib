@@ -50,9 +50,10 @@ describe('the thickness md expression the sites must use', () => {
 });
 
 describe('Kbd: raised is thickness md, flat is `thin`', () => {
-  const v = (appearance: unknown) => getKbdVariables({ ...defaultKbdState, appearance } as never)['--ai-kbd-border-bottom-width'];
+  // #1308 step 7: Kbd is grouped; the one group is `bottomEdge`, holding `{ appearance }`
+  const v = (appearance: unknown) => getKbdVariables({ ...defaultKbdState, bottomEdge: { appearance } } as never)['--ai-kbd-border-bottom-width'];
   it('the default (raised) emits the md calc', () => {
-    expect(defaultKbdState.appearance).toBe('raised');
+    expect(defaultKbdState.bottomEdge.appearance).toBe('raised');
     expect(getKbdVariables()['--ai-kbd-border-bottom-width']).toBe(T_MD);
     expect(v('raised')).toBe(T_MD);
   });
@@ -64,8 +65,9 @@ describe('Kbd: raised is thickness md, flat is `thin`', () => {
     for (const bad of ['banana', undefined, null, 3]) expect(v(bad), String(bad)).toBe(T_MD);
   });
   it('appearance is still a kind (raised | flat) driving the one variable, with no new state field', () => {
-    expect(Object.keys(KbdThemeSlice.defaultState)).toEqual(['appearance']);
-    expect(KbdThemeSlice.fieldVars).toEqual({ appearance: ['--ai-kbd-border-bottom-width'] });
+    expect(Object.keys(KbdThemeSlice.defaultState)).toEqual(['bottomEdge']);
+    expect(KbdThemeSlice.defaultState).toEqual({ bottomEdge: { appearance: 'raised' } });
+    expect(KbdThemeSlice.fieldVars).toEqual({ bottomEdge: ['--ai-kbd-border-bottom-width'] });
   });
 });
 

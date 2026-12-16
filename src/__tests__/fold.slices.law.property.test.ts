@@ -20,6 +20,12 @@ import { tabGrouped, type TabSliceGroups } from '../components/TabStrip/TabSlice
 import { stepperGrouped, type StepperSliceGroups } from '../components/Stepper/StepperSlice';
 import { appShellGrouped, type AppShellSliceGroups } from '../components/AppShell/AppShellSlice';
 import { sidebarGrouped, type SidebarSliceGroups } from '../components/Sidebar/SidebarSlice';
+import { separatorGrouped } from '../components/Separator/SeparatorSlice';
+import { breadcrumbGrouped } from '../components/Breadcrumb/BreadcrumbSlice';
+import { toolbarGrouped } from '../components/Toolbar/ToolbarSlice';
+import { uiGroupGrouped } from '../components/UIGroup/UIGroupSlice';
+import { galleryGrouped } from '../components/Gallery/GallerySlice';
+import { kbdGrouped } from '../components/Kbd/KbdSlice';
 import { globalThemeSliceRegistry } from '../theme/slice';
 import { ensureThemeSlicesRegistered } from '../theme/registerThemeSlices';
 import { GROUP_ARBS } from './testUtils/groupedSliceArbs';
@@ -117,6 +123,12 @@ checkSlice<TabSliceGroups>({ name: 'tab', slice: tabGrouped, arb: GROUP_ARBS.tab
 checkSlice<StepperSliceGroups>({ name: 'stepper', slice: stepperGrouped, arb: GROUP_ARBS.stepper as never });
 checkSlice<AppShellSliceGroups>({ name: 'appshell', slice: appShellGrouped, arb: GROUP_ARBS.appshell as never });
 checkSlice<SidebarSliceGroups>({ name: 'sidebar', slice: sidebarGrouped, arb: GROUP_ARBS.sidebar as never });
+checkSlice<typeof separatorGrouped.groups>({ name: 'separator', slice: separatorGrouped, arb: GROUP_ARBS.separator as never });
+checkSlice<typeof breadcrumbGrouped.groups>({ name: 'breadcrumb', slice: breadcrumbGrouped, arb: GROUP_ARBS.breadcrumb as never });
+checkSlice<typeof toolbarGrouped.groups>({ name: 'toolbar', slice: toolbarGrouped, arb: GROUP_ARBS.toolbar as never });
+checkSlice<typeof uiGroupGrouped.groups>({ name: 'uigroup', slice: uiGroupGrouped, arb: GROUP_ARBS.uigroup as never });
+checkSlice<typeof galleryGrouped.groups>({ name: 'gallery', slice: galleryGrouped, arb: GROUP_ARBS.gallery as never });
+checkSlice<typeof kbdGrouped.groups>({ name: 'kbd', slice: kbdGrouped, arb: GROUP_ARBS.kbd as never });
 
 describe('fold.slices: type level', () => {
   it('a patch is a product of group patches, and a state is a full product', () => {

@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import { setTo } from '../theme/patchAlgebra';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { HoverCard } from '../components/HoverCard/HoverCard';
 import { AspectRatio } from '../components/Layout/AspectRatio';
@@ -155,7 +156,7 @@ describe('Toolbar roving-focus upgrade', () => {
 
   it('applies a slotGap override as a scoped CSS custom property on the root', () => {
     render(
-      <Toolbar overrides={{ slotGap: 'lg' }}>
+      <Toolbar overrides={{ slotGap: setTo({ step: 'lg' }) }}>
         <Toolbar.Left>
           <span>Title</span>
         </Toolbar.Left>

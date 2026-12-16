@@ -63,12 +63,31 @@ export const CONTAINER_DOMAINS: Record<string, Record<string, readonly unknown[]
   sidebar: { itemGap: steps([...SIZE3, 'none']) },
 };
 
-const CONTAINER_ARBS = Object.fromEntries(
-  Object.entries(CONTAINER_DOMAINS).map(([id, groups]) => [id, Object.fromEntries(Object.entries(groups).map(([g, values]) => [g, fc.constantFrom(...values)]))]),
-) as Record<string, Record<string, fc.Arbitrary<unknown>>>;
+/**
+ * Every valid value of the one group of each slice of #1308 step 7, batch 1 (Separator, Breadcrumb, Toolbar, UIGroup,
+ * Gallery, Kbd; the group names are the test author's API choice, see `slicesBatch1.ts`): finite, so the law tests
+ * enumerate them.
+ */
+export const BATCH1_DOMAINS: Record<string, Record<string, readonly unknown[]>> = {
+  separator: { thickness: steps(['none', ...SIZE5]) },
+  breadcrumb: { gap: steps(SIZE5) },
+  toolbar: { slotGap: steps(['none', ...SIZE5]) },
+  uigroup: { overlap: steps(['none', ...SIZE3]) },
+  gallery: { thumbnail: ['square', 'landscape', 'portrait', 'auto'].map((aspectRatio) => ({ aspectRatio })) },
+  kbd: { bottomEdge: ['raised', 'flat'].map((appearance) => ({ appearance })) },
+};
+
+const finiteArbs = (domains: Record<string, Record<string, readonly unknown[]>>) =>
+  Object.fromEntries(
+    Object.entries(domains).map(([id, groups]) => [id, Object.fromEntries(Object.entries(groups).map(([g, values]) => [g, fc.constantFrom(...values)]))]),
+  ) as Record<string, Record<string, fc.Arbitrary<unknown>>>;
+
+const CONTAINER_ARBS = finiteArbs(CONTAINER_DOMAINS);
+const BATCH1_ARBS = finiteArbs(BATCH1_DOMAINS);
 
 export const GROUP_ARBS: Record<string, Record<string, fc.Arbitrary<unknown>>> = {
   ...CONTAINER_ARBS,
+  ...BATCH1_ARBS,
   // #1308 step 2, contract A1: `motion` is one record (speed inside the documented [0.5, 2]); `loop` and
   // `transitionProperties` are unit groups.
   animation: {

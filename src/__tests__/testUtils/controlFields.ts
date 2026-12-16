@@ -87,15 +87,15 @@ export const FIELDS: ControlField[] = [
   row('InputBorderWidth', 'InputBorderWidth', 'input', 'borderWidth', 'S5', true, 'xs', 'thickness', { '--ai-input-border-width': [0.125] }, {
     oldDefault: { '--ai-input-border-width': [0.0625] },
   }),
-  row('SeparatorThickness', 'SeparatorThickness', 'separator', 'thickness', 'S5', true, 'xs', 'thickness', { '--ai-separator-thickness': [0.125] }, {
-    oldDefault: { '--ai-separator-thickness': [0.0625] },
+  row('SeparatorThickness', 'SeparatorThickness', 'separator', 'step', 'S5', true, 'xs', 'thickness', { '--ai-separator-thickness': [0.125] }, {
+    oldDefault: { '--ai-separator-thickness': [0.0625] }, group: 'thickness',
   }),
   row('SliderTrackHeight', 'SliderTrackHeight', 'slider', 'trackHeight', 'S3', false, 'md', 'thickness', { '--ai-slider-track-height': [0.375] }),
   row('ScrollbarWidth', 'ScrollbarWidth', 'scrollArea', 'thumbWidth', 'S3', false, 'md', 'thickness', { '--ai-scrollarea-thumb-size': [0.5] }),
   // an overlap is a negative margin
   // KNOWN DRIFT: old default `thin` = -0.0625rem would be xs, which Size3 lacks; the mapped step sm (-0.09375rem) is the default
-  row('UIGroupOverlap', 'UIGroupOverlap', 'uigroup', 'overlap', 'S3', true, 'sm', 'thickness', { '--ai-uigroup-overlap': [-0.125] }, {
-    oldDefault: { '--ai-uigroup-overlap': [-0.0625] }, defaultExact: false,
+  row('UIGroupOverlap', 'UIGroupOverlap', 'uigroup', 'step', 'S3', true, 'sm', 'thickness', { '--ai-uigroup-overlap': [-0.125] }, {
+    oldDefault: { '--ai-uigroup-overlap': [-0.0625] }, defaultExact: false, group: 'overlap',
   }),
 ];
 

@@ -47,7 +47,8 @@ const r = (key: string, category: (typeof CATEGORIES_A)[number], reason: string)
 const NOT_ON_A_LADDER: RegisterEntry[] = [
   r('ButtonSliceState.fontWeight', 'css-passthrough', 'CSS font-weight keyword passed through, not a size'),
   r('LabelSliceState.weight', 'css-passthrough', 'CSS font-weight keyword passed through, not a size'),
-  r('GallerySliceState.thumbnailAspectRatio', 'css-passthrough', 'aspect-ratio keyword, not a size'),
+  // #1308 step 7, batch 1: the slice is grouped, so the field is keyed by its group (`thumbnail`, leaf `aspectRatio`).
+  r('GallerySliceState.thumbnail.aspectRatio', 'css-passthrough', 'aspect-ratio keyword, not a size'),
   // #1240: DrawerSliceState.width is deleted; `extent` is a Size5 ladder field and passes Law A with no entry.
   r('DrawerSliceState.placement.position', 'css-passthrough', 'screen edge, a placement not a size'),
   // The issue says `DataTableSlice.borderStyle`; the state in DataTableSlice.tsx is named TableSliceState and (#1307) is grouped: the line is each shared `Edge` group's tag.
@@ -60,7 +61,7 @@ const NOT_ON_A_LADDER: RegisterEntry[] = [
   r('TabSliceState.active.variant', 'kind', 'visual variant'),
   r('AccordionSliceState.frame.edge.line', 'kind', 'line present or absent, not a size'),
   r('TabSliceState.active.edge.line', 'kind', 'line present or absent, not a size'),
-  r('KbdSliceState.appearance', 'kind', 'raised or flat kind'),
+  r('KbdSliceState.bottomEdge.appearance', 'kind', 'raised or flat kind'),
   r('ViewerSliceState.captionStyle', 'kind', 'caption treatment kind'),
   r('ToastSliceState.accentStyle', 'kind', 'stripe or border-only kind'),
   r('SliderSliceState.thumbShape', 'kind', 'cap or round shape kind'),

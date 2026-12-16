@@ -25,6 +25,12 @@ import { tabGrouped, type TabSliceGroups } from '../components/TabStrip/TabSlice
 import { stepperGrouped, type StepperSliceGroups } from '../components/Stepper/StepperSlice';
 import { appShellGrouped, type AppShellSliceGroups } from '../components/AppShell/AppShellSlice';
 import { sidebarGrouped, type SidebarSliceGroups } from '../components/Sidebar/SidebarSlice';
+import { separatorGrouped } from '../components/Separator/SeparatorSlice';
+import { breadcrumbGrouped } from '../components/Breadcrumb/BreadcrumbSlice';
+import { toolbarGrouped } from '../components/Toolbar/ToolbarSlice';
+import { uiGroupGrouped } from '../components/UIGroup/UIGroupSlice';
+import { galleryGrouped } from '../components/Gallery/GallerySlice';
+import { kbdGrouped } from '../components/Kbd/KbdSlice';
 import { GROUP_ARBS } from './testUtils/groupedSliceArbs';
 import { slicePatchArb } from './testUtils/patchArbs';
 import { setTo } from '../theme/patchAlgebra';
@@ -86,6 +92,12 @@ const CASES = [
   { name: 'stepper', slice: stepperGrouped, arb: GROUP_ARBS.stepper },
   { name: 'appshell', slice: appShellGrouped, arb: GROUP_ARBS.appshell },
   { name: 'sidebar', slice: sidebarGrouped, arb: GROUP_ARBS.sidebar },
+  { name: 'separator', slice: separatorGrouped, arb: GROUP_ARBS.separator },
+  { name: 'breadcrumb', slice: breadcrumbGrouped, arb: GROUP_ARBS.breadcrumb },
+  { name: 'toolbar', slice: toolbarGrouped, arb: GROUP_ARBS.toolbar },
+  { name: 'uigroup', slice: uiGroupGrouped, arb: GROUP_ARBS.uigroup },
+  { name: 'gallery', slice: galleryGrouped, arb: GROUP_ARBS.gallery },
+  { name: 'kbd', slice: kbdGrouped, arb: GROUP_ARBS.kbd },
 ] as unknown as Case<GroupDefs>[];
 
 describe.each(CASES)('grouped slice laws: $name', ({ slice, arb }) => {

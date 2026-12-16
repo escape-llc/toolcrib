@@ -22,6 +22,12 @@ import { tabGrouped } from '../components/TabStrip/TabSlice';
 import { stepperGrouped } from '../components/Stepper/StepperSlice';
 import { appShellGrouped } from '../components/AppShell/AppShellSlice';
 import { sidebarGrouped } from '../components/Sidebar/SidebarSlice';
+import { separatorGrouped } from '../components/Separator/SeparatorSlice';
+import { breadcrumbGrouped } from '../components/Breadcrumb/BreadcrumbSlice';
+import { toolbarGrouped } from '../components/Toolbar/ToolbarSlice';
+import { uiGroupGrouped } from '../components/UIGroup/UIGroupSlice';
+import { galleryGrouped } from '../components/Gallery/GallerySlice';
+import { kbdGrouped } from '../components/Kbd/KbdSlice';
 import type { GroupDefs, GroupedSlice, Move } from '../theme/groupedSlice';
 import { shift, setTo } from '../theme/patchAlgebra';
 import { densityShift, applyDensityShift } from '../theme/densityShift';
@@ -42,6 +48,14 @@ const SLICES = [
   { name: 'stepper', slice: stepperGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.stepper },
   { name: 'appshell', slice: appShellGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.appshell },
   { name: 'sidebar', slice: sidebarGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.sidebar },
+  // #1308 step 7, batch 1. Gallery and Kbd have no chain group: `moveArb` offers only set/reset/resetAll there, and
+  // the one law below that needs a chain group (set then shift is a constant) is skipped for them.
+  { name: 'separator', slice: separatorGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.separator },
+  { name: 'breadcrumb', slice: breadcrumbGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.breadcrumb },
+  { name: 'toolbar', slice: toolbarGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.toolbar },
+  { name: 'uigroup', slice: uiGroupGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.uigroup },
+  { name: 'gallery', slice: galleryGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.gallery },
+  { name: 'kbd', slice: kbdGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.kbd },
 ];
 
 function moveArb(slice: GroupedSlice<GroupDefs>, arb: Record<string, fc.Arbitrary<unknown>>): fc.Arbitrary<Move<GroupDefs>> {
@@ -53,7 +67,8 @@ function moveArb(slice: GroupedSlice<GroupDefs>, arb: Record<string, fc.Arbitrar
   return fc.oneof(
     ...fieldShift,
     { weight: 4, arbitrary: fc.constantFrom(...groups).chain((group) => arb[group].map((value) => ({ kind: 'set', group, value }))) },
-    { weight: 4, arbitrary: fc.record({ kind: fc.constant('shift'), group: fc.constantFrom(...chain), by: fc.integer({ min: -8, max: 8 }) }) },
+    // a slice with no chain group (a choice-only slice: Gallery, Kbd) offers no shift
+    ...(chain.length > 0 ? [{ weight: 4, arbitrary: fc.record({ kind: fc.constant('shift'), group: fc.constantFrom(...chain), by: fc.integer({ min: -8, max: 8 }) }) }] : []),
     { weight: 2, arbitrary: fc.record({ kind: fc.constant('reset'), group: fc.constantFrom(...groups) }) },
     { weight: 1, arbitrary: fc.constant({ kind: 'resetAll' }) },
   ) as unknown as fc.Arbitrary<Move<GroupDefs>>;
@@ -118,14 +133,14 @@ describe.each(SLICES)('moves ($name)', ({ slice, arb }) => {
   });
 
   it('reset is a projection, not a composition on the right: the group goes back to the theme, not to a constant', () => {
-    const g = Object.keys(slice.groups).find((k) => slice.groups[k].chain)!;
+    const g = Object.keys(slice.groups).find((k) => slice.groups[k].chain) ?? Object.keys(slice.groups)[0];
     const ms = [{ kind: 'set', group: g, value: slice.defaultState[g as never] }, { kind: 'reset', group: g }] as unknown as Move<GroupDefs>[];
     expect(slice.compile(ms)).toEqual({});
     // composing the constant with anything keeps a constant; only reset removes the key
     expect(Object.keys(slice.compose(slice.compile(ms.slice(0, 1)), {}))).toEqual([g]);
   });
 
-  it('shift moves clamp at the ends of the ladder and fold with constants: set then shift is a constant', () => {
+  it.skipIf(!Object.values(slice.groups).some((grp) => grp.chain))('shift moves clamp at the ends of the ladder and fold with constants: set then shift is a constant', () => {
     const g = Object.keys(slice.groups).find((k) => slice.groups[k].chain)!;
     const top = slice.compile([{ kind: 'shift', group: g, by: 99 }] as unknown as Move<GroupDefs>[]);
     const topState = slice.apply(slice.defaultState, top) as Record<string, { step: string }>;
@@ -152,7 +167,10 @@ describe('densityShift(by): a shift on every spacing-chain group of every groupe
 
   it('names exactly the slices that have a spacing group or a spacing field in a sum (drawer), each by those only', () => {
     const d = densityShift(1) as Record<string, Record<string, { kind: string }>>;
-    expect(bySlice(d)).toEqual(['accordion', 'appshell', 'card', 'collapsible', 'drawer', 'sidebar', 'stepper', 'tab', 'table']);
+    // #1308 step 7, D1: Breadcrumb and Toolbar use the spacing scale and move; Separator, UIGroup, Gallery and Kbd do not
+    expect(bySlice(d)).toEqual(['accordion', 'appshell', 'breadcrumb', 'card', 'collapsible', 'drawer', 'sidebar', 'stepper', 'tab', 'table', 'toolbar']);
+    expect(Object.keys(d.breadcrumb)).toEqual(['gap']);
+    expect(Object.keys(d.toolbar)).toEqual(['slotGap']);
     expect(Object.keys(d.accordion).sort()).toEqual(['headerPadding', 'itemGap']);
     expect(Object.keys(d.appshell)).toEqual(['density']);
     expect(Object.keys(d.collapsible)).toEqual(['padding']);

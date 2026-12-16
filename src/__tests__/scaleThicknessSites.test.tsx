@@ -53,7 +53,7 @@ describe('through the ThemeProvider: the variables reach :root and no ring width
     expect(rootVar('--ai-toast-accent-width')).toBe(resolveSize('thickness', 'md', 2.5));
   });
   it('a flat Kbd reaches :root as `thin`; a border-only Toast as 0', () => {
-    render(<ThemeProvider initialSliceStates={{ kbd: { appearance: 'flat' }, toast: { accentStyle: 'border-only' } } as never}><div>x</div></ThemeProvider>);
+    render(<ThemeProvider initialSliceStates={{ kbd: { bottomEdge: setTo({ appearance: 'flat' }) }, toast: { accentStyle: 'border-only' } } as never}><div>x</div></ThemeProvider>);
     expect(rootVar('--ai-kbd-border-bottom-width')).toBe('thin');
     expect(rootVar('--ai-toast-accent-width')).toBe('0');
   });

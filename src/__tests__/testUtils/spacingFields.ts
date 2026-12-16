@@ -54,7 +54,7 @@ export const FIELDS: SpacingField[] = [
     '--ai-appshell-header-padding': [0.75, 1.5], '--ai-appshell-main-padding': [1],
     '--ai-appshell-sidebar-padding': [1, 0.75], '--ai-appshell-sidebar-width': [16], '--ai-appshell-sidebar-inset': [0.75], '--ai-appshell-sidebar-padding-block': [1],
   }, { group: 'density', noneNonZero: ['--ai-appshell-sidebar-width'] }),
-  S('ToolbarSlotGap', 'toolbar', 'slotGap', 'S5', true, 'md', { '--ai-toolbar-slot-gap': [0.5] }),
+  S('ToolbarSlotGap', 'toolbar', 'step', 'S5', true, 'md', { '--ai-toolbar-slot-gap': [0.5] }, { group: 'slotGap' }),
   S('ButtonIconGap', 'button', 'iconGap', 'S5', true, 'md', { '--ai-button-icon-gap': [0.5] }),
   S('TreeIndent', 'tree', 'indent', 'S5', true, 'md', { '--ai-tree-indent': [1.25] }),
   // The margin leaf of the header sum (#1307), at its non-detached arm (the arm whose margin offers `none`).
@@ -71,7 +71,7 @@ export const FIELDS: SpacingField[] = [
   S('TableDensity', 'table', 'step', 'S5', false, 'md', {
     '--ai-table-cell-padding': [0.375, 0.75], '--ai-table-header-padding': [0.5, 1], '--ai-table-row-height': [2.75],
   }, { noRatio: ['--ai-table-row-height'], group: 'density' }),
-  S('BreadcrumbGap', 'breadcrumb', 'gap', 'S5', false, 'sm', { '--ai-breadcrumb-gap': [0.5] }),
+  S('BreadcrumbGap', 'breadcrumb', 'step', 'S5', false, 'sm', { '--ai-breadcrumb-gap': [0.5] }, { group: 'gap' }),
   S('LabelGap', 'label', 'gap', 'S5', false, 'md', { '--ai-label-gap': [0.5] }),
   S('RadioGroupGap', 'radiogroup', 'gap', 'S5', false, 'md', { '--ai-radiogroup-gap-horizontal': [1.25], '--ai-radiogroup-gap-vertical': [0.625] }),
   S('RatingGap', 'rating', 'gap', 'S5', false, 'sm', { '--ai-rating-gap': [0.25] }),

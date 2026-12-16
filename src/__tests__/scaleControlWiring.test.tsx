@@ -14,6 +14,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { render, renderHook, screen, fireEvent, within, act } from '@testing-library/react';
 import { useState, type ReactNode } from 'react';
 import { ThemeProvider, useTheme, TOOLCRIB_SCALE_STYLE_ID } from '../theme/themeContext';
+import { setTo } from '../theme/patchAlgebra';
 import { rootVar } from './testUtils/documentStyles';
 import { rootSheetDeclarationLines } from './testUtils/rootSheet';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
@@ -150,14 +151,16 @@ describe('ruling 2 + 5: ThemeProvider paints the slice output and falls back for
     }
   });
 
-  it('setSliceState changes the variables at runtime, and a legacy patch falls back to the default', () => {
+  // #1308 step 7 batch 1: Separator is grouped, so a state change is a group patch; the old flat `{ thickness: 'thick' }` is
+  // not a patch of any group and writes nothing (it used to fall back to the default).
+  it('setSliceState changes the variables at runtime, and a legacy flat patch is ignored', () => {
     const { result } = renderHook(() => useTheme(), { wrapper: ThemeProvider });
     const f = PLAIN.find((x) => x.slice === 'separator')!;
-    act(() => { result.current.setSliceState('separator', { thickness: 'xl' } as never); });
+    act(() => { result.current.setSliceState('separator', patchWith(f, 'xl') as never); });
     expect(rootVar('--ai-separator-thickness')).toBe(varsFor(f, 'xl')['--ai-separator-thickness']);
     act(() => { result.current.setSliceState('separator', { thickness: 'thick' } as never); });
-    expect(rootVar('--ai-separator-thickness')).toBe(varsFor(f, f.def)['--ai-separator-thickness']);
-    act(() => { result.current.setSliceState('separator', { thickness: 'none' } as never); });
+    expect(rootVar('--ai-separator-thickness')).toBe(varsFor(f, 'xl')['--ai-separator-thickness']);
+    act(() => { result.current.setSliceState('separator', patchWith(f, 'none') as never); });
     expect(rootVar('--ai-separator-thickness')).toBe('0');
   });
 });
@@ -167,7 +170,7 @@ describe('ruling 2: a component override reaches the element as the slice variab
 
   it('<Separator overrides={{ thickness }}> carries only the thickness variable, evaluated by the scale', () => {
     const f = PLAIN.find((x) => x.slice === 'separator')!;
-    const { container } = render(<ThemeProvider><Separator overrides={{ thickness: 'xl' } as never} /></ThemeProvider>);
+    const { container } = render(<ThemeProvider><Separator overrides={patchWith(f, 'xl') as never} /></ThemeProvider>);
     const el = carrier(container, '--ai-separator-thickness');
     expect(el, 'an element carrying --ai-separator-thickness').toBeDefined();
     expect(el!.style.getPropertyValue('--ai-separator-thickness')).toBe(varsFor(f, 'xl')['--ai-separator-thickness']);
@@ -176,7 +179,8 @@ describe('ruling 2: a component override reaches the element as the slice variab
   });
 
   it("<Separator overrides={{ thickness: 'none' }}> is a bare zero", () => {
-    const { container } = render(<ThemeProvider><Separator overrides={{ thickness: 'none' } as never} /></ThemeProvider>);
+    const f = PLAIN.find((x) => x.slice === 'separator')!;
+    const { container } = render(<ThemeProvider><Separator overrides={patchWith(f, 'none') as never} /></ThemeProvider>);
     expect(carrier(container, '--ai-separator-thickness')!.style.getPropertyValue('--ai-separator-thickness')).toBe('0');
   });
 
@@ -237,7 +241,7 @@ describe('ruling 6: CSP, the migration adds no un-nonced style', () => {
     const { container } = render(
       <ThemeProvider
         nonce="n-1210"
-        initialSliceStates={{ carousel: { arrowSize: 'lg' }, input: { borderWidth: 'none' }, uigroup: { overlap: 'none' }, slider: { thumbSize: 'lg', trackHeight: 'sm' } } as never}
+        initialSliceStates={{ carousel: { arrowSize: 'lg' }, input: { borderWidth: 'none' }, uigroup: { overlap: setTo({ step: 'none' }) }, slider: { thumbSize: 'lg', trackHeight: 'sm' } } as never}
       >
         <div>x</div>
       </ThemeProvider>,
@@ -255,7 +259,7 @@ describe('ruling 6: CSP, the migration adds no un-nonced style', () => {
     const before = snap();
     act(() => {
       result.current.setSliceState('carousel', { arrowSize: 'sm' } as never);
-      result.current.setSliceState('separator', { thickness: 'none' } as never);
+      result.current.setSliceState('separator', { thickness: setTo({ step: 'none' }) } as never);
       result.current.setSliceState('text', { scale: 'lg' } as never);
     });
     expect(snap()).toEqual(before);
