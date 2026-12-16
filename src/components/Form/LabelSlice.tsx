@@ -1,9 +1,16 @@
 import { type ThemeSlice } from '../../theme/slice';
-import { fieldStep, spaceTokens, SIZE5_STEPS, type Size5 } from '../../theme/scale';
+import { defineGroupedSlice, type SliceState, type SlicePatch } from '../../theme/groupedSlice';
+import { css } from '../../theme/cssKinds';
+import { type Size5 } from '../../theme/scale';
+import { choiceGroup } from '../../theme/groups/choiceGroup';
+import { spacingGroup } from '../../theme/groups/spacingGroup';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
     label: Partial<LabelSliceState>;
+  }
+  interface ToolcribSlicePatchMap {
+    label: LabelSlicePatch;
   }
 }
 
@@ -11,55 +18,55 @@ declare module '../../theme/sliceStateMap' {
 export type LabelWeight = 'normal' | 'medium' | 'semibold' | 'bold';
 export type LabelGap = Size5;
 
-export interface LabelSliceState {
-  weight: LabelWeight;
-  gap: LabelGap;
-}
-
-export interface LabelCSSVariables extends Record<string, string> {
-  '--ai-label-weight': string;
-  '--ai-label-gap': string;
-}
-
-/**
- * Defaults to `weight: 'normal'` (unlike `FormField`'s own label, which
- * opts into `'semibold'` via `overrides`) so `<Label>` looks unchanged when
- * reused as `Checkbox`'s wrapping label, where the existing text was never
- * bold — and `gap: 'md'` (0.5rem) for the same reason, matching
- * `Checkbox`'s own prior hand-rolled value exactly. `Switch`'s prior
- * wrapping label used a wider 0.625rem gap than `Checkbox`'s — a real,
- * deliberate-looking difference between the two, not an oversight — so
- * `Switch` opts into `gap: 'lg'` via its own `overrides` instead of
- * changing this default, restoring its exact prior value the same way
- * `FormField` restores its own prior bold weight.
- */
-export const defaultLabelState: LabelSliceState = {
-  weight: 'normal',
-  gap: 'md',
-};
-
-const weightMap: Record<LabelWeight, string> = {
+const WEIGHT_VALUE: Record<LabelWeight, string> = {
   normal: 'var(--ai-font-weight-normal, 400)',
   medium: 'var(--ai-font-weight-medium, 500)',
   semibold: 'var(--ai-font-weight-semibold, 600)',
   bold: 'var(--ai-font-weight-bold, 700)',
 };
 
-export function getLabelVariables(state: LabelSliceState = defaultLabelState): LabelCSSVariables {
-  return {
-    '--ai-label-weight': weightMap[state.weight] || weightMap.normal,
-    '--ai-label-gap': spaceTokens(fieldStep(state.gap, SIZE5_STEPS, 'md'), [1]),
-  };
-}
+/**
+ * Defaults to `weight: 'normal'` (unlike `FormField`'s own label, which opts into `'semibold'` via `overrides`)
+ * so `<Label>` looks unchanged when reused as `Checkbox`'s wrapping label, where the existing text was never
+ * bold. `Switch` opts into the wider `lg` gap via its own `overrides`.
+ */
+const weight = /* @__PURE__ */ choiceGroup({
+  field: 'weight',
+  vars: { '--ai-label-weight': 'other' },
+  options: ['normal', 'medium', 'semibold', 'bold'],
+  defaultOption: 'normal',
+  emit: (w) => ({ '--ai-label-weight': css.other(WEIGHT_VALUE[w]) }),
+});
 
-export const LabelThemeSlice: ThemeSlice<LabelSliceState, LabelCSSVariables> = {
+/** The gap between the label text and its control: one step of the spacing scale, so it moves with `densityShift`. */
+const gap = /* @__PURE__ */ spacingGroup({
+  sites: { '--ai-label-gap': [1] },
+  none: false,
+  defaultStep: 'md',
+});
+
+export const labelGrouped = /* @__PURE__ */ defineGroupedSlice({
   id: 'label',
   name: '🏷️ Label Weight & Gap',
   category: 'Form Controls',
-  defaultState: defaultLabelState,
-  getCSSVariables: getLabelVariables,
-  fieldVars: {
-    weight: ['--ai-label-weight'],
-    gap: ['--ai-label-gap'],
-  },
-};
+  groups: { weight, gap },
+});
+
+export type LabelSliceGroups = typeof labelGrouped.groups;
+/** The label slice state: `{ weight; gap }`. */
+export type LabelSliceState = SliceState<LabelSliceGroups>;
+/** A label override: any subset of the groups; a group replaces the theme's whole. */
+export type LabelSlicePatch = SlicePatch<LabelSliceGroups>;
+
+export const defaultLabelState: LabelSliceState = /* @__PURE__ */ (() => labelGrouped.defaultState)();
+
+export function getLabelVariables(state: LabelSliceState = defaultLabelState): Record<string, string> {
+  return labelGrouped.theme.getCSSVariables(state);
+}
+
+// An object literal (with literal id and name) because the docs generator reads slice id/name statically.
+export const LabelThemeSlice: ThemeSlice<LabelSliceState, Record<string, string>, LabelSlicePatch> = /* @__PURE__ */ (() => ({
+  ...labelGrouped.theme,
+  id: 'label',
+  name: '🏷️ Label Weight & Gap',
+}))();

@@ -2,13 +2,13 @@
 
 import React, { type LabelHTMLAttributes } from 'react';
 import { type StyleFree } from '../../theme/safeProps';
-import { getSparseVariables } from '../../theme/slice';
-import { LabelThemeSlice, type LabelSliceState } from './LabelSlice';
+import { useInstanceScopedOverrides } from '../../theme/instanceScope';
+import { labelGrouped, type LabelSlicePatch } from './LabelSlice';
 
 /** Props for the `<Label>` form control label. */
 export interface LabelProps extends StyleFree<LabelHTMLAttributes<HTMLLabelElement>> {
   /** Per-instance override for the label's font weight and gap (when wrapping a control plus its own text). */
-  overrides?: Partial<LabelSliceState>;
+  overrides?: LabelSlicePatch;
 }
 
 /**
@@ -24,7 +24,7 @@ export interface LabelProps extends StyleFree<LabelHTMLAttributes<HTMLLabelEleme
  * @manifestCategory Form Controls
  */
 export const Label: React.FC<LabelProps> = ({ children, overrides, onMouseDown, ...props }) => {
-  const labelVars = getSparseVariables(LabelThemeSlice, overrides ?? {});
+  const { vars: labelVars } = useInstanceScopedOverrides(labelGrouped, overrides);
 
   return (
     <label

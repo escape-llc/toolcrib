@@ -9,9 +9,9 @@ import { useFieldsetDisabled } from '../Fieldset/FieldsetContext';
 import { Toggle as BaseToggle } from '@base-ui/react/toggle';
 import { ToggleGroup as BaseToggleGroup } from '@base-ui/react/toggle-group';
 import { aiBus } from '../../eventBus/eventBus';
-import { getSparseVariables } from '../../theme/slice';
+import { useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
-import { ToggleThemeSlice, type ToggleSliceState } from './ToggleSlice';
+import { toggleGrouped, type ToggleSlicePatch } from './ToggleSlice';
 import { CONTROL_FONT_SIZE_VAR, resolveControlPadding, type ControlSize } from '../../theme/controlSize';
 import { type SquareCornerOption, resolveSquareCorners } from '../Card/Card';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
@@ -33,7 +33,7 @@ export interface ToggleProps extends DataAttributes {
   disabled?: boolean;
   children: ReactNode;
   /** Per-instance override for padding density. Shared with `<ToggleGroup>`. Only applies at the default `size="md"` — see `<Input>`'s own `size` doc for why. */
-  overrides?: Partial<ToggleSliceState>;
+  overrides?: ToggleSlicePatch;
   /** Control size, standardized with `<Button>` and every other sized control so instances line up in a `<UIGroup>` row. @default 'md' */
   size?: ControlSize;
   /** Ids of elements that describe the control; merged with the field's helper text and error message. */
@@ -104,7 +104,7 @@ export const Toggle: React.FC<ToggleProps> = ({
   const binding = useFormBinding<boolean>(name, defaultPressed, ariaDescribedBy);
   const [internalPressed, setInternalPressed] = useState(defaultPressed);
   const isPressed = externalPressed !== undefined ? externalPressed : binding.formValue ?? internalPressed;
-  const toggleVars = getSparseVariables(ToggleThemeSlice, overrides ?? {});
+  const { vars: toggleVars } = useInstanceScopedOverrides(toggleGrouped, overrides);
   const separation = useSeparation();
 
   const handlePressedChange = (next: boolean) => {
@@ -193,7 +193,7 @@ export interface ToggleGroupProps
   /** If true, every option is disabled. */
   disabled?: boolean;
   /** Per-instance override for padding density. Shared with `<Toggle>`. Only applies at the default `size="md"` — see `<Input>`'s own `size` doc for why. */
-  overrides?: Partial<ToggleSliceState>;
+  overrides?: ToggleSlicePatch;
   /** Control size, standardized with `<Button>` and every other sized control so instances line up in a `<UIGroup>` row. @default 'md' */
   size?: ControlSize;
   /**
@@ -247,7 +247,7 @@ export const ToggleGroup: React.FC<ToggleGroupProps> = ({
   const binding = useFormBinding<string | string[]>(name, seed, rest['aria-describedby']);
   const [internalValue, setInternalValue] = useState<string | string[]>(seed);
   const currentValue = externalValue !== undefined ? externalValue : binding.formValue ?? internalValue;
-  const toggleGroupVars = getSparseVariables(ToggleThemeSlice, overrides ?? {});
+  const { vars: toggleGroupVars } = useInstanceScopedOverrides(toggleGrouped, overrides);
   const separation = useSeparation();
   // The root draws the frame, so an ancestor <UIGroup> squares the root's
   // corners; the first and last options follow whatever the root resolved to.

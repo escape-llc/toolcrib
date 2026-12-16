@@ -48,7 +48,7 @@
           "description": "Explicit corner-squaring override, e.g. for a trigger button whose\ncorner needs to flatten against an open `<Popup>`/`<DropdownMenu>`.\nApplied after the button's own computed radius, so it wins."
         },
         "overrides": {
-          "type": "Partial<ButtonSliceState>",
+          "type": "ButtonSlicePatch",
           "description": "Per-instance overrides for label weight and icon spacing. Separate from\n`subtheme` above (Button already resolves that itself via\n`useResolvedSubtheme`, unrelated to this slice's own two fields)."
         }
       },
@@ -626,7 +626,7 @@
           "description": "Fired whenever the accepted file list changes (add, remove, or status change)."
         },
         "overrides": {
-          "type": "Partial<FileUploadSliceState>",
+          "type": "FileUploadSlicePatch",
           "description": "Per-instance override for dropzone padding density. `overrides.density` wins over `size` below if both are set."
         },
         "size": {
@@ -756,7 +756,7 @@
           "description": "Override corner radius using the theme radius token scale."
         },
         "overrides": {
-          "type": "Partial<InputSliceState> & { subtheme?: SubthemeName }",
+          "type": "InputSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for padding and border width. Shared with `<Textarea>`. Only applies at the default `size=\"md\"` — `sm`/`lg` resolve through the shared control padding scale instead, so they line up with a `sm`/`lg` `<Button>` in the same `<UIGroup>`."
         },
         "squareCorners": {
@@ -815,7 +815,7 @@
       "import": "import { Label } from '#toolcrib'",
       "props": {
         "overrides": {
-          "type": "Partial<LabelSliceState>",
+          "type": "LabelSlicePatch",
           "description": "Per-instance override for the label's font weight and gap (when wrapping a control plus its own text)."
         }
       },
@@ -1688,7 +1688,7 @@
           "description": "Explicit corner-squaring override, e.g. for a trigger button whose\ncorner needs to flatten against an open `<Popup>`/`<DropdownMenu>`.\nApplied after the button's own computed radius, so it wins."
         },
         "overrides": {
-          "type": "Partial<ButtonSliceState>",
+          "type": "ButtonSlicePatch",
           "description": "Per-instance overrides for label weight and icon spacing. Separate from\n`subtheme` above (Button already resolves that itself via\n`useResolvedSubtheme`, unrelated to this slice's own two fields)."
         }
       },
@@ -1767,7 +1767,7 @@
           "description": "Override corner radius using the theme radius token scale."
         },
         "overrides": {
-          "type": "Partial<InputSliceState> & { subtheme?: SubthemeName }",
+          "type": "InputSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for padding and border width. Shared with `<Input>`. Only applies at the default `size=\"md\"` — see `<Input>`'s own `size` doc."
         },
         "size": {
@@ -1948,7 +1948,7 @@
           "description": "If true, the toggle is non-interactive."
         },
         "overrides": {
-          "type": "Partial<ToggleSliceState>",
+          "type": "ToggleSlicePatch",
           "description": "Per-instance override for padding density. Shared with `<ToggleGroup>`. Only applies at the default `size=\"md\"` — see `<Input>`'s own `size` doc for why."
         },
         "size": {
@@ -2008,7 +2008,7 @@
           "description": "If true, every option is disabled."
         },
         "overrides": {
-          "type": "Partial<ToggleSliceState>",
+          "type": "ToggleSlicePatch",
           "description": "Per-instance override for padding density. Shared with `<Toggle>`. Only applies at the default `size=\"md\"` — see `<Input>`'s own `size` doc for why."
         },
         "size": {

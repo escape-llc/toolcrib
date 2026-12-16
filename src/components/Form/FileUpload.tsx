@@ -21,8 +21,9 @@ import { Progress } from '../Progress/Progress';
 import { AspectRatio } from '../Layout/AspectRatio';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
-import { getSparseVariables } from '../../theme/slice';
-import { FileUploadThemeSlice, type FileUploadSliceState, type FileUploadDensity } from './FileUploadSlice';
+import { useInstanceScopedOverrides } from '../../theme/instanceScope';
+import { setTo } from '../../theme/patchAlgebra';
+import { fileUploadGrouped, type FileUploadSlicePatch, type FileUploadDensity } from './FileUploadSlice';
 import { CONTROL_FONT_SIZE_VAR, type ControlSize } from '../../theme/controlSize';
 import { type SquareCornerOption, resolveSquareCorners } from '../Card/Card';
 import { cornerRadius, readCorners } from '../../theme/ruleReads';
@@ -71,7 +72,7 @@ export interface FileUploadProps extends DataAttributes {
   /** Fired whenever the accepted file list changes (add, remove, or status change). */
   onFilesChange?: (files: FileUploadItem[]) => void;
   /** Per-instance override for dropzone padding density. `overrides.density` wins over `size` below if both are set. */
-  overrides?: Partial<FileUploadSliceState>;
+  overrides?: FileUploadSlicePatch;
   /** Control size, standardized with `<Button>` and every other sized control — maps onto the same step of `overrides.density` (`sm`→`'sm'`, `md`→`'md'`, `lg`→`'lg'`) and scales the dropzone's own label text. @default 'md' */
   size?: ControlSize;
   /** Explicit corner-squaring override, e.g. for a `<UIGroup>` member. See `<Button>`'s own identical prop for the general pattern. */
@@ -123,7 +124,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
   const describedBy = useFieldDescribedBy(ariaDescribedBy, isError, fieldName ? `${fieldName}-error` : undefined);
   const formContext = useOptionalFormContext();
   const registerField = formContext?.registerField;
-  const fileUploadVars = getSparseVariables(FileUploadThemeSlice, { density: SIZE_TO_DENSITY[size], ...overrides });
+  const { vars: fileUploadVars } = useInstanceScopedOverrides(fileUploadGrouped, { density: setTo({ step: SIZE_TO_DENSITY[size] }), ...overrides });
   const uiGroupSquareCorners = useUIGroupSquareCorners();
   const separation = useSeparation();
   const cornerOverrides = resolveSquareCorners(squareCorners ?? uiGroupSquareCorners);

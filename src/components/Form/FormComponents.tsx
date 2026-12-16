@@ -8,8 +8,10 @@ import { useOptionalFormContext, FORM_ERROR_KEY } from './FormContext';
 import { type PaddingMode, resolvePadding } from '../../theme/padding';
 import { type CornerRadiusMode, resolveRadius } from '../../theme/radius';
 import { type StyleFree, type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
-import { useResolvedSubtheme, useSliceOverrides } from '../../theme/useSliceOverrides';
+import { useResolvedSubtheme } from '../../theme/useSliceOverrides';
 import { getSparseVariables } from '../../theme/slice';
+import { useInstanceScopedOverrides } from '../../theme/instanceScope';
+import { setTo } from '../../theme/patchAlgebra';
 import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
 import { resolveSubtheme, type SubthemeName } from '../../theme/subtheme';
 import { ICON_WRAPPER_STYLE } from '../../theme/iconWrapperStyle';
@@ -24,8 +26,8 @@ import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
 import { FieldContext } from './FieldContext';
 import { useFieldInvalid, INVALID_COLOR } from './useFieldInvalid';
 import { useFieldDescribedBy } from './useFieldDescribedBy';
-import { ButtonThemeSlice, type ButtonSliceState } from './ButtonSlice';
-import { InputThemeSlice, type InputSliceState } from './InputSlice';
+import { buttonGrouped, type ButtonSlicePatch } from './ButtonSlice';
+import { inputGrouped, type InputSlicePatch } from './InputSlice';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 import { ToggleControlThemeSlice, type ToggleControlSliceState } from './ToggleControlSlice';
 import { Label } from './Label';
@@ -97,7 +99,7 @@ export const FormField: React.FC<FormFieldProps> = ({ name, label, helperText, c
     <FieldContext.Provider value={fieldContextValue}>
       <div {...pickDataAttributes(rest)} style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem', width: '100%', marginBottom: 'var(--ai-margin-gap)' }}>
         {label && (
-          <Label id={labelId} htmlFor={name} overrides={{ weight: 'semibold' }}>
+          <Label id={labelId} htmlFor={name} overrides={{ weight: setTo({ weight: 'semibold' }) }}>
             {label}
           </Label>
         )}
@@ -355,7 +357,7 @@ export interface ButtonProps extends StyleFree<ButtonHTMLAttributes<HTMLButtonEl
    * `subtheme` above (Button already resolves that itself via
    * `useResolvedSubtheme`, unrelated to this slice's own two fields).
    */
-  overrides?: Partial<ButtonSliceState>;
+  overrides?: ButtonSlicePatch;
 }
 
 /**
@@ -392,11 +394,10 @@ export const Button = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwar
   const startIcon = icon || leadingIcon;
   const subtheme = useResolvedSubtheme(instanceSubtheme);
   const subthemeColors = subtheme ? resolveSubtheme(subtheme) : undefined;
-  // getSparseVariables directly, not the full useSliceOverrides — Button
-  // already resolves subtheme itself via useResolvedSubtheme above (its
-  // pre-existing, unrelated mechanism), so there's no second subtheme
-  // concern for this slice to fold in.
-  const buttonVars = getSparseVariables(ButtonThemeSlice, overrides ?? {});
+  // Button already resolves subtheme itself via useResolvedSubtheme above
+  // (its pre-existing, unrelated mechanism), so only the vars of this slice
+  // are read from the scoped overrides.
+  const { vars: buttonVars } = useInstanceScopedOverrides(buttonGrouped, overrides);
   const separation = useSeparation();
 
   const getSizeStyles = (): React.CSSProperties => ({
@@ -544,7 +545,7 @@ export interface InputProps extends StyleFree<Omit<InputHTMLAttributes<HTMLInput
   /** Override corner radius using the theme radius token scale. */
   cornerRadiusMode?: CornerRadiusMode;
   /** Per-instance overrides for padding and border width. Shared with `<Textarea>`. Only applies at the default `size="md"` — `sm`/`lg` resolve through the shared control padding scale instead, so they line up with a `sm`/`lg` `<Button>` in the same `<UIGroup>`. */
-  overrides?: Partial<InputSliceState> & { subtheme?: SubthemeName };
+  overrides?: InputSlicePatch & { subtheme?: SubthemeName };
   /** Which corners to square off — e.g. inside a `<UIGroup>`. @default 'none' */
   squareCorners?: SquareCornerOption;
   /** Control size, standardized with `<Button>` and every other sized control so instances line up in a `<UIGroup>` row. @default 'md' */
@@ -608,7 +609,7 @@ export const Input = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forward
   const name = propName || fieldCtx.name || '';
   const formContext = useOptionalFormContext();
   const registerField = formContext?.registerField;
-  const { vars: inputVars } = useSliceOverrides(InputThemeSlice, overrides);
+  const { vars: inputVars } = useInstanceScopedOverrides(inputGrouped, overrides);
   const separation = useSeparation();
   const strings = useLocaleStrings().input;
   const inputRef = useRef<HTMLInputElement>(null);
@@ -1103,7 +1104,7 @@ export const Switch = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwar
     // gap: 'lg' keeps this label's gap wider than Checkbox's own wrapping
     // label (which uses Label's 'md' default): the two were deliberately
     // different before both were consolidated onto the shared <Label>.
-    <Label overrides={{ gap: 'lg' }}>
+    <Label overrides={{ gap: setTo({ step: 'lg' }) }}>
       <BaseSwitch.Root
         {...pickDataAttributes(rest)}
         ref={ref}
@@ -1174,7 +1175,7 @@ export interface TextareaProps extends StyleFree<Omit<TextareaHTMLAttributes<HTM
   /** Override corner radius using the theme radius token scale. */
   cornerRadiusMode?: CornerRadiusMode;
   /** Per-instance overrides for padding and border width. Shared with `<Input>`. Only applies at the default `size="md"` — see `<Input>`'s own `size` doc. */
-  overrides?: Partial<InputSliceState> & { subtheme?: SubthemeName };
+  overrides?: InputSlicePatch & { subtheme?: SubthemeName };
   /** Control size, standardized with `<Button>` and every other sized control so instances line up in a `<UIGroup>` row. @default 'md' */
   size?: ControlSize;
   /** Typeface. `'mono'` uses the theme's monospace token (`--ai-font-mono`), for JSON, code and similar; `'sans'` leaves the control's usual font. @default 'sans' */
@@ -1266,7 +1267,7 @@ export const Textarea = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forw
   const name = propName || fieldCtx.name || '';
   const formContext = useOptionalFormContext();
   const registerField = formContext?.registerField;
-  const { vars: textareaVars } = useSliceOverrides(InputThemeSlice, overrides);
+  const { vars: textareaVars } = useInstanceScopedOverrides(inputGrouped, overrides);
   const separation = useSeparation();
 
   // Depends on registerField itself, not the whole formContext object —

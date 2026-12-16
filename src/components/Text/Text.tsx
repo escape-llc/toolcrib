@@ -5,7 +5,7 @@ import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { type SubthemeName } from '../../theme/subtheme';
 import { resolveColorVariant, type ColorVariant } from '../../theme/colorVariant';
 import { FONT_MONO_FALLBACK } from '../../theme/typography';
-import { TextThemeSlice, type TextSize, type TextSliceState } from './TextSlice';
+import { TextThemeSlice, type TextSize, type TextSlicePatch } from './TextSlice';
 
 /**
  * The elements `<Text>` can render. Deliberately closed: text-level
@@ -43,7 +43,7 @@ export interface TextProps extends AriaAttributes {
   /** Identity color (`primary`/`secondary`) for the text. Ignored if a subtheme resolves; wins over `tone`. */
   variant?: ColorVariant;
   /** Per-instance override for the size ramp (`scale`). */
-  overrides?: Partial<TextSliceState>;
+  overrides?: TextSlicePatch;
   id?: string;
   title?: string;
   lang?: string;

@@ -243,7 +243,7 @@
           "description": "Identity color (`primary`/`secondary`) for the text. Ignored if a subtheme resolves; wins over `tone`."
         },
         "overrides": {
-          "type": "Partial<TextSliceState>",
+          "type": "TextSlicePatch",
           "description": "Per-instance override for the size ramp (`scale`)."
         },
         "id": {
@@ -317,7 +317,7 @@
             "description": "Explicit corner-squaring override, e.g. for a trigger button whose\ncorner needs to flatten against an open `<Popup>`/`<DropdownMenu>`.\nApplied after the button's own computed radius, so it wins."
           },
           "overrides": {
-            "type": "Partial<ButtonSliceState>",
+            "type": "ButtonSlicePatch",
             "description": "Per-instance overrides for label weight and icon spacing. Separate from\n`subtheme` above (Button already resolves that itself via\n`useResolvedSubtheme`, unrelated to this slice's own two fields)."
           }
         }

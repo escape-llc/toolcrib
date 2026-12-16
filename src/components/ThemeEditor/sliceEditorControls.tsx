@@ -50,24 +50,24 @@ import { type RatingSliceState, type RatingIconSize, type RatingGap } from '../R
 import { type ProgressSliceState, type ProgressTrackRadius } from '../Progress/ProgressSlice';
 import { sidebarGrouped, type SidebarSliceState, type SidebarSlicePatch, type SidebarItemGap } from '../Sidebar/SidebarSlice';
 import { separatorGrouped, type SeparatorSliceState, type SeparatorSlicePatch, type SeparatorThickness } from '../Separator/SeparatorSlice';
-import { type TextSliceState, type TextScale } from '../Text/TextSlice';
+import { textGrouped, type TextSliceState, type TextSlicePatch, type TextScale } from '../Text/TextSlice';
 import { kbdGrouped, type KbdSliceState, type KbdSlicePatch, type KbdAppearance } from '../Kbd/KbdSlice';
 import { type VuMeterSliceState, VUMETER_THICKNESS_MIN, VUMETER_THICKNESS_MAX } from '../VuMeter/VuMeterSlice';
 import { galleryGrouped, type GallerySliceState, type GallerySlicePatch, type GalleryThumbnailAspectRatio } from '../Gallery/GallerySlice';
 import { drawerGrouped, type DrawerSliceState, type DrawerSlicePatch, type DrawerHeaderMargin, type DrawerBackdrop } from '../Overlay/DrawerSlice';
 import { tabGrouped, type TabSliceState, type TabSlicePatch, type TabVariant, type TabSize, type TabPanelTransition } from '../TabStrip/TabSlice';
 import { popupGrouped, type PopupSliceState, type PopupSlicePatch, type PopupShadowDepth, type PopupBorderStyle } from '../Overlay/PopupSlice';
-import { type ButtonSliceState, type ButtonFontWeight, type ButtonIconGap } from '../Form/ButtonSlice';
+import { buttonGrouped, type ButtonSliceState, type ButtonSlicePatch, type ButtonFontWeight, type ButtonIconGap } from '../Form/ButtonSlice';
 import { stepperGrouped, type StepperSliceState, type StepperSlicePatch, type StepperSize, type StepperTransition } from '../Stepper/StepperSlice';
 import { modalGrouped, type ModalSliceState, type ModalSlicePatch, type ModalBackdropBlur, type ModalOverlayDarkness, type ModalNestedRecede } from '../Overlay/ModalSlice';
 import { type ComboboxSliceState, type ComboboxPadding, type ComboboxItemDensity } from '../Form/ComboboxSlice';
 import { toastGrouped, type ToastSliceState, type ToastSlicePatch, type ToastShadowDepth, type ToastAccentStyle } from '../Toast/ToastSlice';
-import { type ToggleSliceState, type TogglePadding } from '../ToggleGroup/ToggleSlice';
-import { type FileUploadSliceState, type FileUploadDensity } from '../Form/FileUploadSlice';
-import { type InputSliceState, type InputPadding, type InputBorderWidth } from '../Form/InputSlice';
+import { toggleGrouped, type ToggleSliceState, type ToggleSlicePatch, type TogglePadding } from '../ToggleGroup/ToggleSlice';
+import { fileUploadGrouped, type FileUploadSliceState, type FileUploadSlicePatch, type FileUploadDensity } from '../Form/FileUploadSlice';
+import { inputGrouped, type InputSliceState, type InputSlicePatch, type InputPadding, type InputBorderWidth } from '../Form/InputSlice';
 import { toolbarGrouped, type ToolbarSliceState, type ToolbarSlicePatch, type ToolbarSlotGap } from '../Toolbar/ToolbarSlice';
 import { type RadioGroupSliceState, type RadioGroupGap, type RadioGroupDotSize } from '../Form/RadioGroupSlice';
-import { type LabelSliceState, type LabelWeight, type LabelGap } from '../Form/LabelSlice';
+import { labelGrouped, type LabelSliceState, type LabelSlicePatch, type LabelWeight, type LabelGap } from '../Form/LabelSlice';
 import { type SelectSliceState, type SelectPadding, type SelectItemDensity } from '../Form/SelectSlice';
 import { type SliderSliceState, type SliderTrackHeight, type SliderThumbSize, type SliderThumbShape } from '../Form/SliderSlice';
 import { type ToggleControlSliceState, type ToggleControlSize } from '../Form/ToggleControlSlice';
@@ -528,15 +528,18 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
       />
     );
   },
-  text: (state: TextSliceState, onChange: (next: TextSliceState) => void) => (
-    <FieldRow
-          label="Text Size Ramp"
-          tooltip="Scales every <Text> size step together, relative to the master font size"
-          value={state.scale}
-          onChange={val => onChange({ ...state, scale: val as TextScale })}
-          options={SIZE3_OPTIONS}
-        />
-  ),
+  text: (state: TextSliceState, onChange: (patch: TextSlicePatch) => void) => {
+    const change = movesInto(textGrouped, onChange);
+    return (
+      <FieldRow
+        label="Text Size Ramp"
+        tooltip="Scales every <Text> size step together, relative to the master font size"
+        value={state.scale.scale}
+        onChange={val => change(textGrouped.moves.set('scale', { scale: val as TextScale }))}
+        options={SIZE3_OPTIONS}
+      />
+    );
+  },
   vumeter: (state: VuMeterSliceState, onChange: (next: VuMeterSliceState) => void) => (
     <VuMeterThicknessControl state={state} onChange={onChange} />
   ),
@@ -712,26 +715,30 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
       </div>
     );
   },
-  button: (state: ButtonSliceState, onChange: (next: ButtonSliceState) => void) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <FieldRow
-            label="Button Font Weight"
-            value={state.fontWeight}
-            onChange={val => onChange({ ...state, fontWeight: val as ButtonFontWeight })}
-            options={[
-              { label: 'Normal (500)', value: 'normal' },
-              { label: 'Semibold (600)', value: 'semibold' },
-              { label: 'Bold (700)', value: 'bold' },
-            ]}
-          />
-          <FieldRow
-            label="Button Icon Gap"
-            value={state.iconGap}
-            onChange={val => onChange({ ...state, iconGap: val as ButtonIconGap })}
-            options={SIZE5_NONE_OPTIONS}
-          />
-        </div>
-  ),
+  button: (state: ButtonSliceState, onChange: (patch: ButtonSlicePatch) => void) => {
+    const { moves } = buttonGrouped;
+    const change = movesInto(buttonGrouped, onChange);
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <FieldRow
+          label="Button Font Weight"
+          value={state.weight.weight}
+          onChange={val => change(moves.set('weight', { weight: val as ButtonFontWeight }))}
+          options={[
+            { label: 'Normal (500)', value: 'normal' },
+            { label: 'Semibold (600)', value: 'semibold' },
+            { label: 'Bold (700)', value: 'bold' },
+          ]}
+        />
+        <FieldRow
+          label="Button Icon Gap"
+          value={state.iconGap.step}
+          onChange={val => change(moves.set('iconGap', { step: val as ButtonIconGap }))}
+          options={SIZE5_NONE_OPTIONS}
+        />
+      </div>
+    );
+  },
   stepper: (state: StepperSliceState, onChange: (patch: StepperSlicePatch) => void) => {
     const { moves } = stepperGrouped;
     const change = movesInto(stepperGrouped, onChange);
@@ -821,38 +828,48 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
       </div>
     );
   },
-  toggle: (state: ToggleSliceState, onChange: (next: ToggleSliceState) => void) => (
-    <FieldRow
-          label="Toggle & Toggle Group Padding"
-          value={state.padding}
-          onChange={val => onChange({ ...state, padding: val as TogglePadding })}
+  toggle: (state: ToggleSliceState, onChange: (patch: ToggleSlicePatch) => void) => {
+    const change = movesInto(toggleGrouped, onChange);
+    return (
+      <FieldRow
+        label="Toggle & Toggle Group Padding"
+        value={state.padding.step}
+        onChange={val => change(toggleGrouped.moves.set('padding', { step: val as TogglePadding }))}
+        options={SIZE5_OPTIONS}
+      />
+    );
+  },
+  fileUpload: (state: FileUploadSliceState, onChange: (patch: FileUploadSlicePatch) => void) => {
+    const change = movesInto(fileUploadGrouped, onChange);
+    return (
+      <FieldRow
+        label="File Upload Dropzone Density"
+        value={state.density.step}
+        onChange={val => change(fileUploadGrouped.moves.set('density', { step: val as FileUploadDensity }))}
+        options={SIZE5_OPTIONS}
+      />
+    );
+  },
+  input: (state: InputSliceState, onChange: (patch: InputSlicePatch) => void) => {
+    const { moves } = inputGrouped;
+    const change = movesInto(inputGrouped, onChange);
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <FieldRow
+          label="Input & Textarea Padding"
+          value={state.padding.step}
+          onChange={val => change(moves.set('padding', { step: val as InputPadding }))}
           options={SIZE5_OPTIONS}
         />
-  ),
-  fileUpload: (state: FileUploadSliceState, onChange: (next: FileUploadSliceState) => void) => (
-    <FieldRow
-          label="File Upload Dropzone Density"
-          value={state.density}
-          onChange={val => onChange({ ...state, density: val as FileUploadDensity })}
-          options={SIZE5_OPTIONS}
+        <FieldRow
+          label="Input & Textarea Border Width"
+          value={state.borderWidth.step}
+          onChange={val => change(moves.set('borderWidth', { step: val as InputBorderWidth }))}
+          options={SIZE5_NONE_OPTIONS}
         />
-  ),
-  input: (state: InputSliceState, onChange: (next: InputSliceState) => void) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <FieldRow
-            label="Input & Textarea Padding"
-            value={state.padding}
-            onChange={val => onChange({ ...state, padding: val as InputPadding })}
-            options={SIZE5_OPTIONS}
-          />
-          <FieldRow
-            label="Input & Textarea Border Width"
-            value={state.borderWidth}
-            onChange={val => onChange({ ...state, borderWidth: val as InputBorderWidth })}
-            options={SIZE5_NONE_OPTIONS}
-          />
-        </div>
-  ),
+      </div>
+    );
+  },
   toolbar: (state: ToolbarSliceState, onChange: (patch: ToolbarSlicePatch) => void) => {
     const { moves } = toolbarGrouped;
     const change = movesInto(toolbarGrouped, onChange);
@@ -881,28 +898,32 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           />
         </div>
   ),
-  label: (state: LabelSliceState, onChange: (next: LabelSliceState) => void) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <FieldRow
-            label="Label Font Weight"
-            value={state.weight}
-            onChange={val => onChange({ ...state, weight: val as LabelWeight })}
-            options={[
-              { label: 'Normal (400)', value: 'normal' },
-              { label: 'Medium (500)', value: 'medium' },
-              { label: 'Semibold (600)', value: 'semibold' },
-              { label: 'Bold (700)', value: 'bold' },
-            ]}
-          />
-          <FieldRow
-            label="Label Gap"
-            tooltip="Space between the label's own content and the control it wraps (e.g. Checkbox/Switch)"
-            value={state.gap}
-            onChange={val => onChange({ ...state, gap: val as LabelGap })}
-            options={SIZE5_OPTIONS}
-          />
-        </div>
-  ),
+  label: (state: LabelSliceState, onChange: (patch: LabelSlicePatch) => void) => {
+    const { moves } = labelGrouped;
+    const change = movesInto(labelGrouped, onChange);
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <FieldRow
+          label="Label Font Weight"
+          value={state.weight.weight}
+          onChange={val => change(moves.set('weight', { weight: val as LabelWeight }))}
+          options={[
+            { label: 'Normal (400)', value: 'normal' },
+            { label: 'Medium (500)', value: 'medium' },
+            { label: 'Semibold (600)', value: 'semibold' },
+            { label: 'Bold (700)', value: 'bold' },
+          ]}
+        />
+        <FieldRow
+          label="Label Gap"
+          tooltip="Space between the label's own content and the control it wraps (e.g. Checkbox/Switch)"
+          value={state.gap.step}
+          onChange={val => change(moves.set('gap', { step: val as LabelGap }))}
+          options={SIZE5_OPTIONS}
+        />
+      </div>
+    );
+  },
   select: (state: SelectSliceState, onChange: (next: SelectSliceState) => void) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <FieldRow
