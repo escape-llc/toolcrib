@@ -191,7 +191,7 @@ describe('registry partition: no CSS variable is owned by two groups', () => {
   };
 
   it('the grouped slices include every slice ported so far (a newly ported slice is added here and to CASES)', () => {
-    expect(grouped().map((s) => s.id).sort()).toEqual(['accordion', 'animation', 'appshell', 'card', 'collapsible', 'drawer', 'modal', 'sidebar', 'stepper', 'tab', 'table']);
+    expect(grouped().map((s) => s.id).sort()).toEqual(['accordion', 'animation', 'appshell', 'breadcrumb', 'card', 'collapsible', 'drawer', 'gallery', 'kbd', 'modal', 'separator', 'sidebar', 'stepper', 'tab', 'table', 'toolbar', 'uigroup']);
     expect(CASES.map((c) => c.slice.id).sort()).toEqual(grouped().map((s) => s.id).sort());
   });
 
