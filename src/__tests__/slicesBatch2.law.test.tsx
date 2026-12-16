@@ -400,7 +400,9 @@ const all = (): HTMLElement[] => [...document.body.querySelectorAll<HTMLElement>
 const carriersOf = (variable: string): HTMLElement[] => all().filter((el) => el.style.getPropertyValue(variable) !== '');
 /** The elements whose own inline style names `var(<variable>`, and the nearest holder of the variable at or above each. */
 function readersOf(variable: string): Array<{ reader: HTMLElement; holder: HTMLElement | null }> {
-  const readers = all().filter((el) => (el.getAttribute('style') ?? '').includes(`var(${variable}`));
+  // `var(--x` followed by `,` or `)`: a longer name (`--x-y`) is another variable, not a reader of this one
+  const reads = new RegExp(`var\\(${variable}[,)]`);
+  const readers = all().filter((el) => reads.test(el.getAttribute('style') ?? ''));
   return readers.map((reader) => {
     let holder: HTMLElement | null = reader;
     while (holder && holder.style.getPropertyValue(variable) === '') holder = holder.parentElement;
@@ -430,7 +432,7 @@ describe.each(ROWS.filter((r) => INSTANCE[r.slice.id]))('$title: the component r
     // a jsdom that drops a property it does not know leaves no reader to find: fall back to the source
     if (readers.length === 0) {
       const comp = fs.readFileSync(path.join(SRC, 'components', row.slice.compFile), 'utf8');
-      expect(comp, `${row.slice.compFile} reads ${row.variable}`).toContain(row.variable);
+      expect(comp, `${row.slice.compFile} reads ${row.variable}`).toMatch(new RegExp(`${row.variable}(?![\\w-])`));
       return;
     }
     for (const { holder } of readers) {
