@@ -134,7 +134,8 @@ describe.each(FIELDS)('Theme Editor, $slice.id: the $field control', ({ slice, f
 describe("opt-in is not wider than the four sites: Input's border width control offers no hairline", () => {
   it('Input & Textarea border width: none and the five steps only', () => {
     const { result } = probe(InputThemeSlice.id, InputThemeSlice.defaultState as unknown as Rec);
-    const bw = result.filter((r) => r.key === 'borderWidth');
+    // #1308 step 7 batch 3: Input is grouped, so the field is identified by its leaf path `borderWidth.step`
+    const bw = result.filter((r) => r.key === 'borderWidth.step');
     expect(bw).toHaveLength(1);
     expect([...bw[0].values].sort()).toEqual(['lg', 'md', 'none', 'sm', 'xl', 'xs']);
     expect(bw[0].labels.some((l) => /hairline|thin/i.test(l))).toBe(false);

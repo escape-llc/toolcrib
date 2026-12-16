@@ -37,6 +37,12 @@ import { hoverCardGrouped } from '../components/HoverCard/HoverCardSlice';
 import { dropdownMenuGrouped } from '../components/DropdownMenu/DropdownMenuSlice';
 import { contextMenuGrouped } from '../components/ContextMenu/ContextMenuSlice';
 import { toastGrouped } from '../components/Toast/ToastSlice';
+import { labelGrouped } from '../components/Form/LabelSlice';
+import { buttonGrouped } from '../components/Form/ButtonSlice';
+import { inputGrouped } from '../components/Form/InputSlice';
+import { fileUploadGrouped } from '../components/Form/FileUploadSlice';
+import { toggleGrouped } from '../components/ToggleGroup/ToggleSlice';
+import { textGrouped } from '../components/Text/TextSlice';
 import { GROUP_ARBS } from './testUtils/groupedSliceArbs';
 import { slicePatchArb } from './testUtils/patchArbs';
 import { setTo } from '../theme/patchAlgebra';
@@ -110,6 +116,12 @@ const CASES = [
   { name: 'dropdownmenu', slice: dropdownMenuGrouped, arb: GROUP_ARBS.dropdownmenu },
   { name: 'contextmenu', slice: contextMenuGrouped, arb: GROUP_ARBS.contextmenu },
   { name: 'toast', slice: toastGrouped, arb: GROUP_ARBS.toast },
+  { name: 'label', slice: labelGrouped, arb: GROUP_ARBS.label },
+  { name: 'button', slice: buttonGrouped, arb: GROUP_ARBS.button },
+  { name: 'input', slice: inputGrouped, arb: GROUP_ARBS.input },
+  { name: 'fileUpload', slice: fileUploadGrouped, arb: GROUP_ARBS.fileUpload },
+  { name: 'toggle', slice: toggleGrouped, arb: GROUP_ARBS.toggle },
+  { name: 'text', slice: textGrouped, arb: GROUP_ARBS.text },
 ] as unknown as Case<GroupDefs>[];
 
 describe.each(CASES)('grouped slice laws: $name', ({ slice, arb }) => {
@@ -203,7 +215,7 @@ describe('registry partition: no CSS variable is owned by two groups', () => {
   };
 
   it('the grouped slices include every slice ported so far (a newly ported slice is added here and to CASES)', () => {
-    expect(grouped().map((s) => s.id).sort()).toEqual(['accordion', 'alertdialog', 'animation', 'appshell', 'breadcrumb', 'card', 'collapsible', 'contextmenu', 'drawer', 'dropdownmenu', 'gallery', 'hoverCard', 'kbd', 'modal', 'popup', 'separator', 'sidebar', 'stepper', 'tab', 'table', 'toast', 'toolbar', 'uigroup']);
+    expect(grouped().map((s) => s.id).sort()).toEqual(['accordion', 'alertdialog', 'animation', 'appshell', 'breadcrumb', 'button', 'card', 'collapsible', 'contextmenu', 'drawer', 'dropdownmenu', 'fileUpload', 'gallery', 'hoverCard', 'input', 'kbd', 'label', 'modal', 'popup', 'separator', 'sidebar', 'stepper', 'tab', 'table', 'text', 'toast', 'toggle', 'toolbar', 'uigroup']);
     expect(CASES.map((c) => c.slice.id).sort()).toEqual(grouped().map((s) => s.id).sort());
   });
 

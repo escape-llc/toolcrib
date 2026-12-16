@@ -45,8 +45,9 @@ const ts = loadTs();
 const r = (key: string, category: (typeof CATEGORIES_A)[number], reason: string): RegisterEntry => ({ key, category, reason });
 
 const NOT_ON_A_LADDER: RegisterEntry[] = [
-  r('ButtonSliceState.fontWeight', 'css-passthrough', 'CSS font-weight keyword passed through, not a size'),
-  r('LabelSliceState.weight', 'css-passthrough', 'CSS font-weight keyword passed through, not a size'),
+  // #1308 step 7, batch 3: Button and Label are grouped, so each weight is keyed by its group (`weight`, leaf `weight`).
+  r('ButtonSliceState.weight.weight', 'css-passthrough', 'CSS font-weight keyword passed through, not a size'),
+  r('LabelSliceState.weight.weight', 'css-passthrough', 'CSS font-weight keyword passed through, not a size'),
   // #1308 step 7, batch 1: the slice is grouped, so the field is keyed by its group (`thumbnail`, leaf `aspectRatio`).
   r('GallerySliceState.thumbnail.aspectRatio', 'css-passthrough', 'aspect-ratio keyword, not a size'),
   // #1240: DrawerSliceState.width is deleted; `extent` is a Size5 ladder field and passes Law A with no entry.

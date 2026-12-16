@@ -34,6 +34,12 @@ import { hoverCardGrouped } from '../components/HoverCard/HoverCardSlice';
 import { dropdownMenuGrouped } from '../components/DropdownMenu/DropdownMenuSlice';
 import { contextMenuGrouped } from '../components/ContextMenu/ContextMenuSlice';
 import { toastGrouped } from '../components/Toast/ToastSlice';
+import { labelGrouped } from '../components/Form/LabelSlice';
+import { buttonGrouped } from '../components/Form/ButtonSlice';
+import { inputGrouped } from '../components/Form/InputSlice';
+import { fileUploadGrouped } from '../components/Form/FileUploadSlice';
+import { toggleGrouped } from '../components/ToggleGroup/ToggleSlice';
+import { textGrouped } from '../components/Text/TextSlice';
 import type { GroupDefs, GroupedSlice, Move } from '../theme/groupedSlice';
 import { shift, setTo } from '../theme/patchAlgebra';
 import { densityShift, applyDensityShift } from '../theme/densityShift';
@@ -69,6 +75,13 @@ const SLICES = [
   { name: 'dropdownmenu', slice: dropdownMenuGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.dropdownmenu },
   { name: 'contextmenu', slice: contextMenuGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.contextmenu },
   { name: 'toast', slice: toastGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.toast },
+  // #1308 step 7, batch 3. The weights and Text's `scale` are choices (no chain); Text has no chain group at all.
+  { name: 'label', slice: labelGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.label },
+  { name: 'button', slice: buttonGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.button },
+  { name: 'input', slice: inputGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.input },
+  { name: 'fileUpload', slice: fileUploadGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.fileUpload },
+  { name: 'toggle', slice: toggleGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.toggle },
+  { name: 'text', slice: textGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.text },
 ];
 
 function moveArb(slice: GroupedSlice<GroupDefs>, arb: Record<string, fc.Arbitrary<unknown>>): fc.Arbitrary<Move<GroupDefs>> {
@@ -183,7 +196,14 @@ describe('densityShift(by): a shift on every spacing-chain group of every groupe
     // #1308 step 7, D1: Breadcrumb and Toolbar use the spacing scale and move; Separator, UIGroup, Gallery and Kbd do not
     // batch 2, D1: DropdownMenu and ContextMenu use the spacing scale (item padding) and move, by `item` only; AlertDialog,
     // Popup, HoverCard and Toast do not
-    expect(bySlice(d)).toEqual(['accordion', 'appshell', 'breadcrumb', 'card', 'collapsible', 'contextmenu', 'drawer', 'dropdownmenu', 'sidebar', 'stepper', 'tab', 'table', 'toolbar']);
+    // batch 3, D1: Label (gap), Button (iconGap), Input (padding, not the border width), FileUpload (density) and ToggleGroup
+    // (`toggle`, padding) use the spacing scale and move, each by that group only; Text does not
+    expect(bySlice(d)).toEqual(['accordion', 'appshell', 'breadcrumb', 'button', 'card', 'collapsible', 'contextmenu', 'drawer', 'dropdownmenu', 'fileUpload', 'input', 'label', 'sidebar', 'stepper', 'tab', 'table', 'toggle', 'toolbar']);
+    expect(Object.keys(d.label)).toEqual(['gap']);
+    expect(Object.keys(d.button)).toEqual(['iconGap']);
+    expect(Object.keys(d.input)).toEqual(['padding']);
+    expect(Object.keys(d.fileUpload)).toEqual(['density']);
+    expect(Object.keys(d.toggle)).toEqual(['padding']);
     expect(Object.keys(d.contextmenu)).toEqual(['item']);
     expect(Object.keys(d.dropdownmenu)).toEqual(['item']);
     expect(Object.keys(d.breadcrumb)).toEqual(['gap']);

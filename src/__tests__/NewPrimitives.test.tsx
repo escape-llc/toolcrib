@@ -7,6 +7,7 @@ import { Checkbox, Switch } from '../components/Form/FormComponents';
 import { ScrollArea } from '../components/ScrollArea/ScrollArea';
 import { ScrollAreaThemeSlice, getScrollAreaVariables, defaultScrollAreaState } from '../components/ScrollArea/ScrollAreaSlice';
 import { getSparseVariables } from '../theme/slice';
+import { setTo } from '../theme/patchAlgebra';
 import { axe } from './testUtils/axe';
 import { NonceContext } from '../theme/nonceContext';
 import { settleOverlay } from './testUtils/overlay';
@@ -51,7 +52,7 @@ describe('Label Component', () => {
 
   it('applies a per-instance weight override as a scoped CSS custom property', () => {
     render(
-      <Label htmlFor="name" overrides={{ weight: 'semibold' }}>
+      <Label htmlFor="name" overrides={{ weight: setTo({ weight: 'semibold' }) }}>
         Name
       </Label>
     );
@@ -60,7 +61,7 @@ describe('Label Component', () => {
 
   it('applies a per-instance gap override as a scoped CSS custom property', () => {
     render(
-      <Label htmlFor="name" overrides={{ gap: 'lg' }}>
+      <Label htmlFor="name" overrides={{ gap: setTo({ step: 'lg' }) }}>
         Name
       </Label>
     );

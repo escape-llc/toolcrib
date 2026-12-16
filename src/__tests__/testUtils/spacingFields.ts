@@ -55,24 +55,25 @@ export const FIELDS: SpacingField[] = [
     '--ai-appshell-sidebar-padding': [1, 0.75], '--ai-appshell-sidebar-width': [16], '--ai-appshell-sidebar-inset': [0.75], '--ai-appshell-sidebar-padding-block': [1],
   }, { group: 'density', noneNonZero: ['--ai-appshell-sidebar-width'] }),
   S('ToolbarSlotGap', 'toolbar', 'step', 'S5', true, 'md', { '--ai-toolbar-slot-gap': [0.5] }, { group: 'slotGap' }),
-  S('ButtonIconGap', 'button', 'iconGap', 'S5', true, 'md', { '--ai-button-icon-gap': [0.5] }),
+  // #1308 step 7 batch 3 (D1): Button, Toggle, Input, FileUpload and Label are grouped; each spacing field is the `{ step }` of its group
+  S('ButtonIconGap', 'button', 'step', 'S5', true, 'md', { '--ai-button-icon-gap': [0.5] }, { group: 'iconGap' }),
   S('TreeIndent', 'tree', 'indent', 'S5', true, 'md', { '--ai-tree-indent': [1.25] }),
   // The margin leaf of the header sum (#1307), at its non-detached arm (the arm whose margin offers `none`).
   S('DrawerHeaderMargin', 'drawer', 'margin', 'S5', true, 'none', { '--ai-drawer-header-margin': [0, 0, 1, 0] }, { group: 'header', groupVars: ['--ai-drawer-header-border-radius'] }),
   // Size5
   S('CollapsiblePadding', 'collapsible', 'step', 'S5', false, 'md', { '--ai-collapsible-header-padding': [0.875, 1.125], '--ai-collapsible-content-padding': [1, 1.125] }, { group: 'padding' }),
   S('AccordionHeaderPadding', 'accordion', 'step', 'S5', false, 'md', { '--ai-accordion-header-padding': [0.875, 1.125] }, { group: 'headerPadding' }),
-  S('TogglePadding', 'toggle', 'padding', 'S5', false, 'md', { '--ai-toggle-padding': [0.4375, 0.75], '--ai-toggle-gap': [0.375] }),
-  S('InputPadding', 'input', 'padding', 'S5', false, 'md', { '--ai-input-padding': [0.5, 0.75] }),
+  S('TogglePadding', 'toggle', 'step', 'S5', false, 'md', { '--ai-toggle-padding': [0.4375, 0.75], '--ai-toggle-gap': [0.375] }, { group: 'padding' }),
+  S('InputPadding', 'input', 'step', 'S5', false, 'md', { '--ai-input-padding': [0.5, 0.75] }, { group: 'padding' }),
   S('SelectPadding', 'select', 'padding', 'S5', false, 'md', { '--ai-select-trigger-padding': [0.5, 0.75] }),
   S('ComboboxPadding', 'combobox', 'padding', 'S5', false, 'md', { '--ai-combobox-input-padding': [0.5, 0.75] }),
-  S('FileUploadDensity', 'fileUpload', 'density', 'S5', false, 'md', { '--ai-fileupload-dropzone-padding': [1.5] }),
+  S('FileUploadDensity', 'fileUpload', 'step', 'S5', false, 'md', { '--ai-fileupload-dropzone-padding': [1.5] }, { group: 'density' }),
   // TableDensity: cell/header padding were var(--ai-padding-sm|md) under mode normal (0.375rem 0.75rem / 0.5rem 1rem); row height 44px.
   S('TableDensity', 'table', 'step', 'S5', false, 'md', {
     '--ai-table-cell-padding': [0.375, 0.75], '--ai-table-header-padding': [0.5, 1], '--ai-table-row-height': [2.75],
   }, { noRatio: ['--ai-table-row-height'], group: 'density' }),
   S('BreadcrumbGap', 'breadcrumb', 'step', 'S5', false, 'sm', { '--ai-breadcrumb-gap': [0.5] }, { group: 'gap' }),
-  S('LabelGap', 'label', 'gap', 'S5', false, 'md', { '--ai-label-gap': [0.5] }),
+  S('LabelGap', 'label', 'step', 'S5', false, 'md', { '--ai-label-gap': [0.5] }, { group: 'gap' }),
   S('RadioGroupGap', 'radiogroup', 'gap', 'S5', false, 'md', { '--ai-radiogroup-gap-horizontal': [1.25], '--ai-radiogroup-gap-vertical': [0.625] }),
   S('RatingGap', 'rating', 'gap', 'S5', false, 'sm', { '--ai-rating-gap': [0.25] }),
   // Size3

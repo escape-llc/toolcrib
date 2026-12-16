@@ -32,6 +32,12 @@ import { hoverCardGrouped } from '../components/HoverCard/HoverCardSlice';
 import { dropdownMenuGrouped } from '../components/DropdownMenu/DropdownMenuSlice';
 import { contextMenuGrouped } from '../components/ContextMenu/ContextMenuSlice';
 import { toastGrouped } from '../components/Toast/ToastSlice';
+import { labelGrouped } from '../components/Form/LabelSlice';
+import { buttonGrouped } from '../components/Form/ButtonSlice';
+import { inputGrouped } from '../components/Form/InputSlice';
+import { fileUploadGrouped } from '../components/Form/FileUploadSlice';
+import { toggleGrouped } from '../components/ToggleGroup/ToggleSlice';
+import { textGrouped } from '../components/Text/TextSlice';
 import { globalThemeSliceRegistry } from '../theme/slice';
 import { ensureThemeSlicesRegistered } from '../theme/registerThemeSlices';
 import { GROUP_ARBS } from './testUtils/groupedSliceArbs';
@@ -141,6 +147,12 @@ checkSlice<typeof hoverCardGrouped.groups>({ name: 'hoverCard', slice: hoverCard
 checkSlice<typeof dropdownMenuGrouped.groups>({ name: 'dropdownmenu', slice: dropdownMenuGrouped, arb: GROUP_ARBS.dropdownmenu as never });
 checkSlice<typeof contextMenuGrouped.groups>({ name: 'contextmenu', slice: contextMenuGrouped, arb: GROUP_ARBS.contextmenu as never });
 checkSlice<typeof toastGrouped.groups>({ name: 'toast', slice: toastGrouped, arb: GROUP_ARBS.toast as never });
+checkSlice<typeof labelGrouped.groups>({ name: 'label', slice: labelGrouped, arb: GROUP_ARBS.label as never });
+checkSlice<typeof buttonGrouped.groups>({ name: 'button', slice: buttonGrouped, arb: GROUP_ARBS.button as never });
+checkSlice<typeof inputGrouped.groups>({ name: 'input', slice: inputGrouped, arb: GROUP_ARBS.input as never });
+checkSlice<typeof fileUploadGrouped.groups>({ name: 'fileUpload', slice: fileUploadGrouped, arb: GROUP_ARBS.fileUpload as never });
+checkSlice<typeof toggleGrouped.groups>({ name: 'toggle', slice: toggleGrouped, arb: GROUP_ARBS.toggle as never });
+checkSlice<typeof textGrouped.groups>({ name: 'text', slice: textGrouped, arb: GROUP_ARBS.text as never });
 
 describe('fold.slices: type level', () => {
   it('a patch is a product of group patches, and a state is a full product', () => {

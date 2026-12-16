@@ -79,13 +79,15 @@ export const FIELDS: ControlField[] = [
   row('ViewerNavButtonSize', 'ViewerNavButtonSize', 'viewer', 'navButtonSize', 'S3', false, 'md', 'control', { '--ai-viewer-nav-button-size': [2.75] }),
   row('TooltipSize', 'TooltipSize', 'tooltip', 'size', 'S3', false, 'md', 'control', { '--ai-tooltip-padding': [0.375, 0.625] }),
   // TextScale: the font-size ramp, in px (#1238): default master 16 x ratio (0.75, 0.8125, 0.875, 1, 1.125) at scale md (factor 1)
+  // #1308 step 7 batch 3: Text is grouped; the scale is the choice group `scale` holding `{ scale }` (no densityShift, no chain)
   row('TextScale', 'TextScale', 'text', 'scale', 'S3', false, 'md', null, {
     '--ai-text-size-xs': [12], '--ai-text-size-sm': [13], '--ai-text-size-md': [14], '--ai-text-size-lg': [16], '--ai-text-size-xl': [18],
-  }),
+  }, { group: 'scale' }),
   // thickness domain
   // old default `thin` = 0.0625rem = 0.5 x md(0.125rem) = the xs step, so the default is xs (exact)
-  row('InputBorderWidth', 'InputBorderWidth', 'input', 'borderWidth', 'S5', true, 'xs', 'thickness', { '--ai-input-border-width': [0.125] }, {
-    oldDefault: { '--ai-input-border-width': [0.0625] },
+  // #1308 step 7 batch 3: Input is grouped; the border width is the `{ step }` of the group `borderWidth`
+  row('InputBorderWidth', 'InputBorderWidth', 'input', 'step', 'S5', true, 'xs', 'thickness', { '--ai-input-border-width': [0.125] }, {
+    oldDefault: { '--ai-input-border-width': [0.0625] }, group: 'borderWidth',
   }),
   row('SeparatorThickness', 'SeparatorThickness', 'separator', 'step', 'S5', true, 'xs', 'thickness', { '--ai-separator-thickness': [0.125] }, {
     oldDefault: { '--ai-separator-thickness': [0.0625] }, group: 'thickness',

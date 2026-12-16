@@ -241,7 +241,7 @@ describe('ruling 6: CSP, the migration adds no un-nonced style', () => {
     const { container } = render(
       <ThemeProvider
         nonce="n-1210"
-        initialSliceStates={{ carousel: { arrowSize: 'lg' }, input: { borderWidth: 'none' }, uigroup: { overlap: setTo({ step: 'none' }) }, slider: { thumbSize: 'lg', trackHeight: 'sm' } } as never}
+        initialSliceStates={{ carousel: { arrowSize: 'lg' }, input: { borderWidth: setTo({ step: 'none' }) }, uigroup: { overlap: setTo({ step: 'none' }) }, slider: { thumbSize: 'lg', trackHeight: 'sm' } } as never}
       >
         <div>x</div>
       </ThemeProvider>,
@@ -260,7 +260,7 @@ describe('ruling 6: CSP, the migration adds no un-nonced style', () => {
     act(() => {
       result.current.setSliceState('carousel', { arrowSize: 'sm' } as never);
       result.current.setSliceState('separator', { thickness: setTo({ step: 'none' }) } as never);
-      result.current.setSliceState('text', { scale: 'lg' } as never);
+      result.current.setSliceState('text', { scale: setTo({ scale: 'lg' }) } as never);
     });
     expect(snap()).toEqual(before);
   });

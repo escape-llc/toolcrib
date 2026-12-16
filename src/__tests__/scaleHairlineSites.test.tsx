@@ -168,10 +168,11 @@ describe('the sites that must keep other behaviour are untouched', () => {
 
   it("Input's borderWidth is unchanged and does NOT opt in: xs default, none is 0, a stored 'hairline' falls back to xs", () => {
     const xs = 'calc(var(--ai-unit-thickness) * var(--ai-scale) * var(--ai-scale-xs) * 1)';
-    expect(InputThemeSlice.defaultState.borderWidth).toBe('xs');
+    // #1308 step 7 batch 3: Input is grouped; the border width is the `{ step }` of the group `borderWidth`
+    expect(InputThemeSlice.defaultState.borderWidth).toEqual({ step: 'xs' });
     expect(getInputVariables()['--ai-input-border-width']).toBe(xs);
-    expect(getInputVariables({ ...InputThemeSlice.defaultState, borderWidth: 'none' })['--ai-input-border-width']).toBe('0');
-    expect(getInputVariables({ ...InputThemeSlice.defaultState, borderWidth: 'hairline' } as never)['--ai-input-border-width']).toBe(xs);
+    expect(getInputVariables({ ...InputThemeSlice.defaultState, borderWidth: { step: 'none' } })['--ai-input-border-width']).toBe('0');
+    expect(getInputVariables({ ...InputThemeSlice.defaultState, borderWidth: { step: 'hairline' } } as never)['--ai-input-border-width']).toBe(xs);
   });
 });
 

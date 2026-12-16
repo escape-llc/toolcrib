@@ -92,6 +92,21 @@ export const BATCH2_DOMAINS: Record<string, Record<string, readonly unknown[]>> 
   toast: { shadow: steps([...SIZE3, 'none']), accent: ['stripe', 'border-only'].map((style) => ({ style })) },
 };
 
+/**
+ * Every valid value of every group of each slice of #1308 step 7, batch 3 (Label, Button, Input, FileUpload, ToggleGroup
+ * (id `toggle`), Text; the group names are the test author's API choice, see `slicesBatch3.ts`): finite, so the law
+ * tests enumerate them. A padding, gap or density is a Size5 step (a gap and an icon gap, the border width and the
+ * icon gap with `none`); a weight and the Text scale are choices.
+ */
+export const BATCH3_DOMAINS: Record<string, Record<string, readonly unknown[]>> = {
+  label: { weight: ['normal', 'medium', 'semibold', 'bold'].map((weight) => ({ weight })), gap: steps(SIZE5) },
+  button: { weight: ['normal', 'semibold', 'bold'].map((weight) => ({ weight })), iconGap: steps(['none', ...SIZE5]) },
+  input: { padding: steps(SIZE5), borderWidth: steps(['none', ...SIZE5]) },
+  fileUpload: { density: steps(SIZE5) },
+  toggle: { padding: steps(SIZE5) },
+  text: { scale: SIZE3.map((scale) => ({ scale })) },
+};
+
 const finiteArbs = (domains: Record<string, Record<string, readonly unknown[]>>) =>
   Object.fromEntries(
     Object.entries(domains).map(([id, groups]) => [id, Object.fromEntries(Object.entries(groups).map(([g, values]) => [g, fc.constantFrom(...values)]))]),
@@ -100,11 +115,13 @@ const finiteArbs = (domains: Record<string, Record<string, readonly unknown[]>>)
 const CONTAINER_ARBS = finiteArbs(CONTAINER_DOMAINS);
 const BATCH1_ARBS = finiteArbs(BATCH1_DOMAINS);
 const BATCH2_ARBS = finiteArbs(BATCH2_DOMAINS);
+const BATCH3_ARBS = finiteArbs(BATCH3_DOMAINS);
 
 export const GROUP_ARBS: Record<string, Record<string, fc.Arbitrary<unknown>>> = {
   ...CONTAINER_ARBS,
   ...BATCH1_ARBS,
   ...BATCH2_ARBS,
+  ...BATCH3_ARBS,
   // #1308 step 2, contract A1: `motion` is one record (speed inside the documented [0.5, 2]); `loop` and
   // `transitionProperties` are unit groups.
   animation: {

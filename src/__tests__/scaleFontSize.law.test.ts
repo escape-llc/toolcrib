@@ -174,7 +174,7 @@ describe('typography slice (ruling 2)', () => {
 
 describe('Text size ramp (amendment: the ladder variable x scale factor, applied once, evaluated)', () => {
   const SIZES = ['xs', 'sm', 'md', 'lg', 'xl'] as const;
-  const tv = (scale: 'sm' | 'md' | 'lg') => getTextVariables({ scale });
+  const tv = (scale: 'sm' | 'md' | 'lg') => getTextVariables({ scale: { scale } });
   /** Evaluates each Text variable against the ladder emitted for `master` (px numbers). */
   const px = (scale: 'sm' | 'md' | 'lg', master = 16) =>
     SIZES.map((s) => evalCss(tv(scale)[`--ai-text-size-${s}`], fontSizeVariables(master)));

@@ -7,6 +7,7 @@ import { StyleDomainProvider } from '../theme/StyleDomainContext';
 import { axe } from './testUtils/axe';
 import { evalCss } from './testUtils/cssCalc';
 import { fontSizeVariables } from '../theme/scale';
+import { setTo } from '../theme/patchAlgebra';
 
 describe('Text', () => {
   it('renders a paragraph by default and a span with as="span"', () => {
@@ -62,18 +63,18 @@ describe('Text', () => {
   });
 
   it('applies a per-instance scale override as sparse size variables', () => {
-    render(<Text data-testid="t" size="md" overrides={{ scale: 'lg' }}>x</Text>);
+    render(<Text data-testid="t" size="md" overrides={{ scale: setTo({ scale: 'lg' }) }}>x</Text>);
     const el = screen.getByTestId('t');
-    expect(el.style.getPropertyValue('--ai-text-size-md')).toBe(getTextVariables({ scale: 'lg' })['--ai-text-size-md']);
+    expect(el.style.getPropertyValue('--ai-text-size-md')).toBe(getTextVariables({ scale: { scale: 'lg' } })['--ai-text-size-md']);
     expect(el.style.getPropertyValue('--ai-font-mono')).toBe('');
   });
 
   it('scales the whole ramp together', () => {
     // #1238: the live ladder (master 16 x ratio(lg = 1)) x scale factor (sm 0.9 / md 1 / lg 1.125), evaluated
     const px = (v: string) => evalCss(v, fontSizeVariables(16));
-    expect(px(getTextVariables({ scale: 'md' })['--ai-text-size-lg'])).toBeCloseTo(16, 9);
-    expect(px(getTextVariables({ scale: 'lg' })['--ai-text-size-lg'])).toBeCloseTo(18, 9);
-    expect(px(getTextVariables({ scale: 'sm' })['--ai-text-size-lg'])).toBeCloseTo(14.4, 9);
+    expect(px(getTextVariables({ scale: { scale: 'md' } })['--ai-text-size-lg'])).toBeCloseTo(16, 9);
+    expect(px(getTextVariables({ scale: { scale: 'lg' } })['--ai-text-size-lg'])).toBeCloseTo(18, 9);
+    expect(px(getTextVariables({ scale: { scale: 'sm' } })['--ai-text-size-lg'])).toBeCloseTo(14.4, 9);
   });
 
   // Compile-time contract: tsc fails this file if any of these becomes legal.
