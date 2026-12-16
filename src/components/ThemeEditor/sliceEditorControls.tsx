@@ -28,7 +28,7 @@
 import { type ReactNode, useId } from 'react';
 import { FieldRow } from './ThemeEditorFieldRow';
 import { Slider } from '../Form/Slider';
-import { type AlertDialogSliceState, type AlertDialogBackdropBlur, type AlertDialogOverlayDarkness } from '../AlertDialog/AlertDialogSlice';
+import { alertDialogGrouped, type AlertDialogSliceState, type AlertDialogSlicePatch, type AlertDialogBackdropBlur, type AlertDialogOverlayDarkness } from '../AlertDialog/AlertDialogSlice';
 import { appShellGrouped, type AppShellSliceState, type AppShellSlicePatch, type AppShellDensity } from '../AppShell/AppShellSlice';
 import { type AvatarSliceState, type AvatarRadius } from '../Avatar/AvatarSlice';
 import { collapsibleGrouped, type CollapsibleSliceState, type CollapsibleSlicePatch, type CollapsiblePadding } from '../Collapsible/CollapsibleSlice';
@@ -42,9 +42,9 @@ import { type GroupedSlice, type GroupDefs, type Move, type SlicePatch } from '.
 import { type Edge } from '../../theme/groups/edgeGroup';
 import { type CommandPaletteSliceState, type CommandPaletteItemDensity } from '../CommandPalette/CommandPaletteSlice';
 import { breadcrumbGrouped, type BreadcrumbSliceState, type BreadcrumbSlicePatch, type BreadcrumbGap } from '../Breadcrumb/BreadcrumbSlice';
-import { type DropdownMenuSliceState, type DropdownMenuShadowDepth, type DropdownMenuItemDensity } from '../DropdownMenu/DropdownMenuSlice';
-import { type ContextMenuSliceState, type ContextMenuShadowDepth, type ContextMenuItemDensity } from '../ContextMenu/ContextMenuSlice';
-import { type HoverCardSliceState, type HoverCardShadowDepth, type HoverCardBorderStyle } from '../HoverCard/HoverCardSlice';
+import { dropdownMenuGrouped, type DropdownMenuSliceState, type DropdownMenuSlicePatch, type DropdownMenuShadowDepth, type DropdownMenuItemDensity } from '../DropdownMenu/DropdownMenuSlice';
+import { contextMenuGrouped, type ContextMenuSliceState, type ContextMenuSlicePatch, type ContextMenuShadowDepth, type ContextMenuItemDensity } from '../ContextMenu/ContextMenuSlice';
+import { hoverCardGrouped, type HoverCardSliceState, type HoverCardSlicePatch, type HoverCardShadowDepth, type HoverCardBorderStyle } from '../HoverCard/HoverCardSlice';
 import { type ScrollAreaSliceState, type ScrollbarWidth, type ScrollAreaEdgeFade } from '../ScrollArea/ScrollAreaSlice';
 import { type RatingSliceState, type RatingIconSize, type RatingGap } from '../Rating/RatingSlice';
 import { type ProgressSliceState, type ProgressTrackRadius } from '../Progress/ProgressSlice';
@@ -56,12 +56,12 @@ import { type VuMeterSliceState, VUMETER_THICKNESS_MIN, VUMETER_THICKNESS_MAX } 
 import { galleryGrouped, type GallerySliceState, type GallerySlicePatch, type GalleryThumbnailAspectRatio } from '../Gallery/GallerySlice';
 import { drawerGrouped, type DrawerSliceState, type DrawerSlicePatch, type DrawerHeaderMargin, type DrawerBackdrop } from '../Overlay/DrawerSlice';
 import { tabGrouped, type TabSliceState, type TabSlicePatch, type TabVariant, type TabSize, type TabPanelTransition } from '../TabStrip/TabSlice';
-import { type PopupSliceState, type PopupShadowDepth, type PopupBorderStyle } from '../Overlay/PopupSlice';
+import { popupGrouped, type PopupSliceState, type PopupSlicePatch, type PopupShadowDepth, type PopupBorderStyle } from '../Overlay/PopupSlice';
 import { type ButtonSliceState, type ButtonFontWeight, type ButtonIconGap } from '../Form/ButtonSlice';
 import { stepperGrouped, type StepperSliceState, type StepperSlicePatch, type StepperSize, type StepperTransition } from '../Stepper/StepperSlice';
 import { modalGrouped, type ModalSliceState, type ModalSlicePatch, type ModalBackdropBlur, type ModalOverlayDarkness, type ModalNestedRecede } from '../Overlay/ModalSlice';
 import { type ComboboxSliceState, type ComboboxPadding, type ComboboxItemDensity } from '../Form/ComboboxSlice';
-import { type ToastSliceState, type ToastShadowDepth, type ToastAccentStyle } from '../Toast/ToastSlice';
+import { toastGrouped, type ToastSliceState, type ToastSlicePatch, type ToastShadowDepth, type ToastAccentStyle } from '../Toast/ToastSlice';
 import { type ToggleSliceState, type TogglePadding } from '../ToggleGroup/ToggleSlice';
 import { type FileUploadSliceState, type FileUploadDensity } from '../Form/FileUploadSlice';
 import { type InputSliceState, type InputPadding, type InputBorderWidth } from '../Form/InputSlice';
@@ -156,22 +156,26 @@ function VuMeterThicknessControl({ state, onChange }: { state: VuMeterSliceState
 }
 
 export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next: any) => void) => ReactNode> = {
-  alertdialog: (state: AlertDialogSliceState, onChange: (next: AlertDialogSliceState) => void) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <FieldRow
-            label="Alert Dialog Backdrop Blur"
-            value={state.backdropBlur}
-            onChange={val => onChange({ ...state, backdropBlur: val as AlertDialogBackdropBlur })}
-            options={SIZE3_NONE_OPTIONS}
-          />
-          <FieldRow
-            label="Alert Dialog Overlay Darkness"
-            value={state.overlayDarkness}
-            onChange={val => onChange({ ...state, overlayDarkness: val as AlertDialogOverlayDarkness })}
-            options={SIZE3_OPTIONS}
-          />
-        </div>
-  ),
+  alertdialog: (state: AlertDialogSliceState, onChange: (patch: AlertDialogSlicePatch) => void) => {
+    const { moves } = alertDialogGrouped;
+    const change = movesInto(alertDialogGrouped, onChange);
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <FieldRow
+          label="Alert Dialog Backdrop Blur"
+          value={state.backdrop.step}
+          onChange={val => change(moves.set('backdrop', { step: val as AlertDialogBackdropBlur }))}
+          options={SIZE3_NONE_OPTIONS}
+        />
+        <FieldRow
+          label="Alert Dialog Overlay Darkness"
+          value={state.overlay.step}
+          onChange={val => change(moves.set('overlay', { step: val as AlertDialogOverlayDarkness }))}
+          options={SIZE3_OPTIONS}
+        />
+      </div>
+    );
+  },
   appshell: (state: AppShellSliceState, onChange: (patch: AppShellSlicePatch) => void) => {
     const { moves } = appShellGrouped;
     const change = movesInto(appShellGrouped, onChange);
@@ -393,54 +397,66 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
       />
     );
   },
-  dropdownmenu: (state: DropdownMenuSliceState, onChange: (next: DropdownMenuSliceState) => void) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <FieldRow
-            label="Dropdown Menu Shadow Depth"
-            value={state.shadowDepth}
-            onChange={val => onChange({ ...state, shadowDepth: val as DropdownMenuShadowDepth })}
-            options={SIZE3_NONE_OPTIONS}
-          />
-          <FieldRow
-            label="Dropdown Menu Item Density"
-            value={state.itemDensity}
-            onChange={val => onChange({ ...state, itemDensity: val as DropdownMenuItemDensity })}
-            options={SIZE3_OPTIONS}
-          />
-        </div>
-  ),
-  contextmenu: (state: ContextMenuSliceState, onChange: (next: ContextMenuSliceState) => void) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <FieldRow
-            label="Context Menu Shadow Depth"
-            value={state.shadowDepth}
-            onChange={val => onChange({ ...state, shadowDepth: val as ContextMenuShadowDepth })}
-            options={SIZE3_NONE_OPTIONS}
-          />
-          <FieldRow
-            label="Context Menu Item Density"
-            value={state.itemDensity}
-            onChange={val => onChange({ ...state, itemDensity: val as ContextMenuItemDensity })}
-            options={SIZE3_OPTIONS}
-          />
-        </div>
-  ),
-  hoverCard: (state: HoverCardSliceState, onChange: (next: HoverCardSliceState) => void) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <FieldRow
-            label="Hover Card Shadow Depth"
-            value={state.shadowDepth}
-            onChange={val => onChange({ ...state, shadowDepth: val as HoverCardShadowDepth })}
-            options={SIZE3_NONE_OPTIONS}
-          />
-          <FieldRow
-            label="Hover Card Border Style"
-            value={state.borderStyle}
-            onChange={val => onChange({ ...state, borderStyle: val as HoverCardBorderStyle })}
-            options={SIZE3_NONE_OPTIONS}
-          />
-        </div>
-  ),
+  dropdownmenu: (state: DropdownMenuSliceState, onChange: (patch: DropdownMenuSlicePatch) => void) => {
+    const { moves } = dropdownMenuGrouped;
+    const change = movesInto(dropdownMenuGrouped, onChange);
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <FieldRow
+          label="Dropdown Menu Shadow Depth"
+          value={state.shadow.step}
+          onChange={val => change(moves.set('shadow', { step: val as DropdownMenuShadowDepth }))}
+          options={SIZE3_NONE_OPTIONS}
+        />
+        <FieldRow
+          label="Dropdown Menu Item Density"
+          value={state.item.step}
+          onChange={val => change(moves.set('item', { step: val as DropdownMenuItemDensity }))}
+          options={SIZE3_OPTIONS}
+        />
+      </div>
+    );
+  },
+  contextmenu: (state: ContextMenuSliceState, onChange: (patch: ContextMenuSlicePatch) => void) => {
+    const { moves } = contextMenuGrouped;
+    const change = movesInto(contextMenuGrouped, onChange);
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <FieldRow
+          label="Context Menu Shadow Depth"
+          value={state.shadow.step}
+          onChange={val => change(moves.set('shadow', { step: val as ContextMenuShadowDepth }))}
+          options={SIZE3_NONE_OPTIONS}
+        />
+        <FieldRow
+          label="Context Menu Item Density"
+          value={state.item.step}
+          onChange={val => change(moves.set('item', { step: val as ContextMenuItemDensity }))}
+          options={SIZE3_OPTIONS}
+        />
+      </div>
+    );
+  },
+  hoverCard: (state: HoverCardSliceState, onChange: (patch: HoverCardSlicePatch) => void) => {
+    const { moves } = hoverCardGrouped;
+    const change = movesInto(hoverCardGrouped, onChange);
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <FieldRow
+          label="Hover Card Shadow Depth"
+          value={state.shadow.step}
+          onChange={val => change(moves.set('shadow', { step: val as HoverCardShadowDepth }))}
+          options={SIZE3_NONE_OPTIONS}
+        />
+        <FieldRow
+          label="Hover Card Border Style"
+          value={state.border.step}
+          onChange={val => change(moves.set('border', { step: val as HoverCardBorderStyle }))}
+          options={SIZE3_NONE_OPTIONS}
+        />
+      </div>
+    );
+  },
   scrollArea: (state: ScrollAreaSliceState, onChange: (next: ScrollAreaSliceState) => void) => (
     <>
       <FieldRow
@@ -676,22 +692,26 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
       </div>
     );
   },
-  popup: (state: PopupSliceState, onChange: (next: PopupSliceState) => void) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <FieldRow
-            label="Popup Shadow Depth"
-            value={state.shadowDepth}
-            onChange={val => onChange({ ...state, shadowDepth: val as PopupShadowDepth })}
-            options={SIZE3_NONE_OPTIONS}
-          />
-          <FieldRow
-            label="Popup Border Style"
-            value={state.borderStyle}
-            onChange={val => onChange({ ...state, borderStyle: val as PopupBorderStyle })}
-            options={SIZE3_NONE_OPTIONS}
-          />
-        </div>
-  ),
+  popup: (state: PopupSliceState, onChange: (patch: PopupSlicePatch) => void) => {
+    const { moves } = popupGrouped;
+    const change = movesInto(popupGrouped, onChange);
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <FieldRow
+          label="Popup Shadow Depth"
+          value={state.shadow.step}
+          onChange={val => change(moves.set('shadow', { step: val as PopupShadowDepth }))}
+          options={SIZE3_NONE_OPTIONS}
+        />
+        <FieldRow
+          label="Popup Border Style"
+          value={state.border.step}
+          onChange={val => change(moves.set('border', { step: val as PopupBorderStyle }))}
+          options={SIZE3_NONE_OPTIONS}
+        />
+      </div>
+    );
+  },
   button: (state: ButtonSliceState, onChange: (next: ButtonSliceState) => void) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <FieldRow
@@ -778,25 +798,29 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           />
         </div>
   ),
-  toast: (state: ToastSliceState, onChange: (next: ToastSliceState) => void) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <FieldRow
-            label="Toast Shadow Depth"
-            value={state.shadowDepth}
-            onChange={val => onChange({ ...state, shadowDepth: val as ToastShadowDepth })}
-            options={SIZE3_NONE_OPTIONS}
-          />
-          <FieldRow
-            label="Toast Accent Style"
-            value={state.accentStyle}
-            onChange={val => onChange({ ...state, accentStyle: val as ToastAccentStyle })}
-            options={[
-              { label: 'Stripe (0.3125rem Accent Bar)', value: 'stripe' },
-              { label: 'Border Only (No Accent Bar)', value: 'border-only' },
-            ]}
-          />
-        </div>
-  ),
+  toast: (state: ToastSliceState, onChange: (patch: ToastSlicePatch) => void) => {
+    const { moves } = toastGrouped;
+    const change = movesInto(toastGrouped, onChange);
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <FieldRow
+          label="Toast Shadow Depth"
+          value={state.shadow.step}
+          onChange={val => change(moves.set('shadow', { step: val as ToastShadowDepth }))}
+          options={SIZE3_NONE_OPTIONS}
+        />
+        <FieldRow
+          label="Toast Accent Style"
+          value={state.accent.style}
+          onChange={val => change(moves.set('accent', { style: val as ToastAccentStyle }))}
+          options={[
+            { label: 'Stripe (0.3125rem Accent Bar)', value: 'stripe' },
+            { label: 'Border Only (No Accent Bar)', value: 'border-only' },
+          ]}
+        />
+      </div>
+    );
+  },
   toggle: (state: ToggleSliceState, onChange: (next: ToggleSliceState) => void) => (
     <FieldRow
           label="Toggle & Toggle Group Padding"

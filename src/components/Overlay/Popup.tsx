@@ -16,18 +16,19 @@ import { useOwnEmit } from '../../eventBus/useOwnEmit';
 import { AIErrorBoundary } from '../ErrorBoundary/AIErrorBoundary';
 import { useStableId } from '../shared/useStableId';
 import { PortalBoundary } from '../../theme/portalBoundary';
-import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { useSurfaceOverlay } from '../../theme/SurfaceContext';
 import { isDevBuild, type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { readCorners } from '../../theme/ruleReads';
 import { type SubthemeName } from '../../theme/subtheme';
 import { computeCornerSquaring, renderTriggerWithCornerSquaring, renderAnchorWithCornerSquaring, useActualPopoverSide, type PopoverSide } from '../../theme/connectedPopoverStyles';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
-import { PopupThemeSlice, defaultPopupState, type PopupSliceState } from './PopupSlice';
-import { resolveSize, fieldStep, SIZE3_STEPS } from '../../theme/scale';
+import { popupGrouped, defaultPopupState, type PopupSlicePatch } from './PopupSlice';
+import { resolveSize } from '../../theme/scale';
 
-// The border-mode width the slice default resolves to: the dropped edge's inline fallback.
-const POPUP_EDGE_WIDTH = resolveSize('thickness', fieldStep(defaultPopupState.borderStyle, SIZE3_STEPS, 'md'), 0.5);
+// The border-mode width the slice default resolves to: the dropped edge's inline fallback. A function, not a constant:
+// reading the slice default at module scope would keep the slice (and its schema library) in every bundle.
+const popupEdgeWidth = () => resolveSize('thickness', defaultPopupState.border.step === 'none' ? 'md' : defaultPopupState.border.step, 0.5);
 import { ANCHORED_POP, OverlayAnimationSheet, OverlayCSP, triggerRenderProps, useAnchoredBoundary, useOverlayLayer } from './baseui/overlayLayer';
 
 // The popup renders as role="presentation" (a generic container, not a dialog),
@@ -95,7 +96,7 @@ export interface PopupProps extends DataAttributes {
    */
   zIndex?: number;
   /** Per-instance overrides for shadow depth and border style. */
-  overrides?: Partial<PopupSliceState> & { subtheme?: SubthemeName };
+  overrides?: PopupSlicePatch & { subtheme?: SubthemeName };
 }
 
 /** Props for the `<Popup.Trigger>` slot. */
@@ -122,10 +123,10 @@ const PopupRoot: React.FC<PopupProps> = ({
   if (isDevBuild() && anchor && trigger) {
     console.error('<Popup>: `trigger` and `anchor` are mutually exclusive -- `trigger` is ignored when `anchor` is given. Place a <Popup.Trigger> around the real clickable element inside `anchor`\'s own children instead.');
   }
-  const { vars: popupVars } = useSliceOverrides(PopupThemeSlice, overrides);
+  const { vars: popupVars, groups: overriddenGroups } = useInstanceScopedOverrides(popupGrouped, overrides);
   // Surface mode (from React context, so the portal follows): level 2, no border.
-  // An instance `borderStyle` other than the slice default is an explicit border choice: the popup keeps its line.
-  const surface = useSurfaceOverlay(overrides?.borderStyle !== undefined && overrides.borderStyle !== PopupThemeSlice.defaultState.borderStyle);
+  // An instance `border` override is an explicit border choice: the popup keeps its line.
+  const surface = useSurfaceOverlay(overrides?.border !== undefined);
   const { container, zIndex } = useOverlayLayer('DROPDOWN', zIndexProp);
   const boundary = useAnchoredBoundary();
   const [internalIsOpen, setInternalIsOpen] = useState(false);
@@ -177,7 +178,7 @@ const PopupRoot: React.FC<PopupProps> = ({
               {...surface.attrs}
               style={readCorners({
                 background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
-                border: surface.dropEdge ? `var(--ai-edge-width, ${POPUP_EDGE_WIDTH}) solid var(--ai-color-border, #e5e7eb)` : 'var(--ai-popup-border)',
+                border: surface.dropEdge ? `var(--ai-edge-width, ${popupEdgeWidth()}) solid var(--ai-color-border, #e5e7eb)` : 'var(--ai-popup-border)',
                 boxShadow: 'var(--ai-popup-shadow)',
                 padding: 'var(--ai-padding-lg)',
                 minWidth: '11.25rem',
@@ -186,7 +187,11 @@ const PopupRoot: React.FC<PopupProps> = ({
                 ...popupVars,
               })}
             >
-              <AIErrorBoundary componentName="Popup">{children}</AIErrorBoundary>
+              <AIErrorBoundary componentName="Popup">
+                <InstanceOverrideScope sliceId={popupGrouped.id} groups={overriddenGroups}>
+                  {children}
+                </InstanceOverrideScope>
+              </AIErrorBoundary>
             </BasePopover.Popup>
           </BasePopover.Positioner>
         </PortalBoundary>

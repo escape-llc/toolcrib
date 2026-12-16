@@ -9,18 +9,19 @@ import { PreviewCard } from '@base-ui/react/preview-card';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { cornerRadius } from '../../theme/ruleReads';
-import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { useSurfaceOverlay } from '../../theme/SurfaceContext';
 import { AIErrorBoundary } from '../ErrorBoundary/AIErrorBoundary';
 import { PortalBoundary } from '../../theme/portalBoundary';
 import { type SubthemeName } from '../../theme/subtheme';
-import { HoverCardThemeSlice, defaultHoverCardState, type HoverCardSliceState } from './HoverCardSlice';
-import { resolveSize, fieldStep, SIZE3_STEPS } from '../../theme/scale';
+import { hoverCardGrouped, defaultHoverCardState, type HoverCardSlicePatch } from './HoverCardSlice';
+import { resolveSize } from '../../theme/scale';
 import { ANCHORED_POP, OVERLAY_ARROW_CLASS, OverlayAnimationSheet, OverlayArrowSheet, OverlayCSP, useAnchoredBoundary, useOverlayLayer } from '../Overlay/baseui/overlayLayer';
 
 const BORDER = 'var(--ai-hovercard-border)';
-// The border-mode width the slice default resolves to: the dropped edge's inline fallback.
-const EDGE_WIDTH = resolveSize('thickness', fieldStep(defaultHoverCardState.borderStyle, SIZE3_STEPS, 'md'), 0.5);
+// The border-mode width the slice default resolves to: the dropped edge's inline fallback. A function, not a constant:
+// reading the slice default at module scope would keep the slice (and its schema library) in every bundle.
+const edgeWidth = () => resolveSize('thickness', defaultHoverCardState.border.step === 'none' ? 'md' : defaultHoverCardState.border.step, 0.5);
 
 /**
  * Props for the `<HoverCard>` hover-triggered preview card. `data-*` attributes land on the card (the popup), not the trigger.
@@ -56,7 +57,7 @@ export interface HoverCardProps extends DataAttributes {
   /** Delay in milliseconds before the card closes after the pointer leaves. @default 300 */
   closeDelay?: number;
   /** Per-instance overrides for shadow depth and border. */
-  overrides?: Partial<HoverCardSliceState> & { subtheme?: SubthemeName };
+  overrides?: HoverCardSlicePatch & { subtheme?: SubthemeName };
 }
 
 /**
@@ -74,11 +75,11 @@ export const HoverCard: React.FC<HoverCardProps> = ({
   overrides,
   ...rest
 }) => {
-  const { vars } = useSliceOverrides(HoverCardThemeSlice, overrides);
+  const { vars, groups: overriddenGroups } = useInstanceScopedOverrides(hoverCardGrouped, overrides);
   // Surface mode (from React context, so the portal follows): level 2, no border.
-  // An instance `borderStyle` other than the slice default is an explicit border choice: the card keeps its line.
-  const surface = useSurfaceOverlay(overrides?.borderStyle !== undefined && overrides.borderStyle !== HoverCardThemeSlice.defaultState.borderStyle);
-  const border = surface.dropEdge ? `var(--ai-edge-width, ${EDGE_WIDTH}) solid var(--ai-color-border, #e5e7eb)` : BORDER;
+  // An instance `border` override is an explicit border choice: the card keeps its line.
+  const surface = useSurfaceOverlay(overrides?.border !== undefined);
+  const border = surface.dropEdge ? `var(--ai-edge-width, ${edgeWidth()}) solid var(--ai-color-border, #e5e7eb)` : BORDER;
   const { container, zIndex } = useOverlayLayer('TOOLTIP');
   const boundary = useAnchoredBoundary();
   return (
@@ -108,7 +109,11 @@ export const HoverCard: React.FC<HoverCardProps> = ({
                 ...vars,
               }}
             >
-              <AIErrorBoundary componentName="HoverCard">{content}</AIErrorBoundary>
+              <AIErrorBoundary componentName="HoverCard">
+                <InstanceOverrideScope sliceId={hoverCardGrouped.id} groups={overriddenGroups}>
+                  {content}
+                </InstanceOverrideScope>
+              </AIErrorBoundary>
               <PreviewCard.Arrow
                 className={OVERLAY_ARROW_CLASS}
                 style={{ ['--ai-arrow-bg' as string]: surface.background ?? 'var(--ai-color-surface, #ffffff)', ['--ai-arrow-border' as string]: border }}

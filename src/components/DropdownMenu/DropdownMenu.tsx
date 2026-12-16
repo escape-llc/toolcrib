@@ -16,12 +16,12 @@ import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { readCorners } from '../../theme/ruleReads';
 import { useStableId } from '../shared/useStableId';
 import { PortalBoundary } from '../../theme/portalBoundary';
-import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { useSurfaceOverlay } from '../../theme/SurfaceContext';
 import { computeCornerSquaring, renderTriggerWithCornerSquaring, useActualPopoverSide } from '../../theme/connectedPopoverStyles';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
 import { type SubthemeName } from '../../theme/subtheme';
-import { DropdownMenuThemeSlice, type DropdownMenuSliceState } from './DropdownMenuSlice';
+import { dropdownMenuGrouped, type DropdownMenuSlicePatch } from './DropdownMenuSlice';
 import { DROPDOWN_COLLISION, OverlayCSP, triggerRenderProps, useAnchoredBoundary, useOverlayLayer } from '../Overlay/baseui/overlayLayer';
 import { MENU_POPUP_CLASS, MenuItemList, menuPopupStyle } from './menuParts';
 import { MenuAnimationSheet } from './MenuAnimationSheet';
@@ -69,7 +69,7 @@ export interface DropdownMenuProps extends DataAttributes {
    */
   align?: 'start' | 'center' | 'end';
   /** Per-instance overrides for shadow depth and item density. */
-  overrides?: Partial<DropdownMenuSliceState> & { subtheme?: SubthemeName };
+  overrides?: DropdownMenuSlicePatch & { subtheme?: SubthemeName };
 }
 
 /**
@@ -86,7 +86,7 @@ export const DropdownMenu: React.FC<DropdownMenuProps> = ({
   ...rest
 }) => {
   const id = useStableId(propId, 'menu');
-  const { vars: menuVars } = useSliceOverrides(DropdownMenuThemeSlice, overrides);
+  const { vars: menuVars } = useInstanceScopedOverrides(dropdownMenuGrouped, overrides);
   const surface = useSurfaceOverlay();
   const { container, zIndex } = useOverlayLayer('DROPDOWN');
   const boundary = useAnchoredBoundary();

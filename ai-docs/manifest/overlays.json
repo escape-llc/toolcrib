@@ -56,7 +56,7 @@
           "description": "Accessible name announced by screen readers when the dialog opens.\nAlways visually hidden, matching `Modal`'s `aria-label` — set this\nexplicitly (typically matching your `AlertDialog.Header` text) for a\nmeaningful announcement."
         },
         "overrides": {
-          "type": "Partial<AlertDialogSliceState> & { subtheme?: SubthemeName }",
+          "type": "AlertDialogSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for backdrop blur and overlay darkness."
         }
       },
@@ -123,7 +123,7 @@
           "description": "Array of menu items to render."
         },
         "overrides": {
-          "type": "Partial<ContextMenuSliceState> & { subtheme?: SubthemeName }",
+          "type": "ContextMenuSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for shadow depth and item density."
         }
       },
@@ -203,7 +203,7 @@
           "description": "Alignment along the menu's side axis."
         },
         "overrides": {
-          "type": "Partial<DropdownMenuSliceState> & { subtheme?: SubthemeName }",
+          "type": "DropdownMenuSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for shadow depth and item density."
         }
       },
@@ -244,7 +244,7 @@
           "description": "Delay in milliseconds before the card closes after the pointer leaves."
         },
         "overrides": {
-          "type": "Partial<HoverCardSliceState> & { subtheme?: SubthemeName }",
+          "type": "HoverCardSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for shadow depth and border."
         }
       },
@@ -348,7 +348,7 @@
           "description": "Z-index layer. Uses the toolkit's Z_INDEX.DROPDOWN tier by default."
         },
         "overrides": {
-          "type": "Partial<PopupSliceState> & { subtheme?: SubthemeName }",
+          "type": "PopupSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for shadow depth and border style."
         }
       },

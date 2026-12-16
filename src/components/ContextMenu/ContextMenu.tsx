@@ -12,10 +12,10 @@ import { cornerRadius } from '../../theme/ruleReads';
 import { useStableId } from '../shared/useStableId';
 import { PortalBoundary } from '../../theme/portalBoundary';
 import { type MenuItemData } from '../DropdownMenu/DropdownMenu';
-import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { useSurfaceOverlay } from '../../theme/SurfaceContext';
 import { type SubthemeName } from '../../theme/subtheme';
-import { ContextMenuThemeSlice, type ContextMenuSliceState } from './ContextMenuSlice';
+import { contextMenuGrouped, type ContextMenuSlicePatch } from './ContextMenuSlice';
 import { DROPDOWN_COLLISION, OverlayCSP, useAnchoredBoundary, useOverlayLayer } from '../Overlay/baseui/overlayLayer';
 import { MENU_POPUP_CLASS, MenuItemList, menuPopupStyle } from '../DropdownMenu/menuParts';
 import { MenuAnimationSheet } from '../DropdownMenu/MenuAnimationSheet';
@@ -36,7 +36,7 @@ export interface ContextMenuProps extends DataAttributes {
   /** Array of menu items to render. */
   items: MenuItemData[];
   /** Per-instance overrides for shadow depth and item density. */
-  overrides?: Partial<ContextMenuSliceState> & { subtheme?: SubthemeName };
+  overrides?: ContextMenuSlicePatch & { subtheme?: SubthemeName };
 }
 
 /**
@@ -51,7 +51,7 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
   ...rest
 }) => {
   const id = useStableId(propId, 'contextmenu');
-  const { vars: menuVars } = useSliceOverrides(ContextMenuThemeSlice, overrides);
+  const { vars: menuVars } = useInstanceScopedOverrides(contextMenuGrouped, overrides);
   const surface = useSurfaceOverlay();
   const { container, zIndex } = useOverlayLayer('DROPDOWN');
   const boundary = useAnchoredBoundary();

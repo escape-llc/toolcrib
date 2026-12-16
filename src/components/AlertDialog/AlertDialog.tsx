@@ -15,13 +15,13 @@ import { useOwnEmit } from '../../eventBus/useOwnEmit';
 import { AIErrorBoundary } from '../ErrorBoundary/AIErrorBoundary';
 import { useStableId } from '../shared/useStableId';
 import { PortalBoundary } from '../../theme/portalBoundary';
-import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { useSurfaceOverlay, useOverlayFooterSurface } from '../../theme/SurfaceContext';
 import { type SubthemeName } from '../../theme/subtheme';
 import { Button } from '../Form/FormComponents';
 import { VIEWPORT_EDGES, VIEWPORT_INSET } from '../../theme/viewport';
 import { OverlayAnimationSheet, OverlayCSP, triggerRenderProps, useOverlayLayer } from '../Overlay/baseui/overlayLayer';
-import { AlertDialogThemeSlice, type AlertDialogSliceState } from './AlertDialogSlice';
+import { alertDialogGrouped, type AlertDialogSlicePatch } from './AlertDialogSlice';
 
 /**
  * Props for the `<AlertDialog>` blocking confirmation dialog.
@@ -75,7 +75,7 @@ export interface AlertDialogProps extends DataAttributes {
    */
   'aria-label'?: string;
   /** Per-instance overrides for backdrop blur and overlay darkness. */
-  overrides?: Partial<AlertDialogSliceState> & { subtheme?: SubthemeName };
+  overrides?: AlertDialogSlicePatch & { subtheme?: SubthemeName };
 }
 
 /** Props for the `<AlertDialog.Header>`, `.Body`, `.Footer` and `.Actions` slots. */
@@ -108,7 +108,7 @@ const AlertDialogRoot: React.FC<AlertDialogProps> = ({
 }) => {
   const id = useStableId(propId, 'alertdialog');
   const { container, zIndex } = useOverlayLayer('MODAL', zIndexProp);
-  const { vars: alertDialogVars } = useSliceOverrides(AlertDialogThemeSlice, overrides);
+  const { vars: alertDialogVars, groups: overriddenGroups } = useInstanceScopedOverrides(alertDialogGrouped, overrides);
   // Surface mode (from React context, so the portal follows): level 2, no border.
   const surface = useSurfaceOverlay();
   const [internalIsOpen, setInternalIsOpen] = useState(false);
@@ -198,7 +198,11 @@ const AlertDialogRoot: React.FC<AlertDialogProps> = ({
               }}
             >
               <BaseAlertDialog.Title style={{ display: 'none' }}>{ariaLabel}</BaseAlertDialog.Title>
-              <AIErrorBoundary componentName="AlertDialog">{children}</AIErrorBoundary>
+              <AIErrorBoundary componentName="AlertDialog">
+                <InstanceOverrideScope sliceId={alertDialogGrouped.id} groups={overriddenGroups}>
+                  {children}
+                </InstanceOverrideScope>
+              </AIErrorBoundary>
             </BaseAlertDialog.Popup>
           </BaseAlertDialog.Viewport>
         </PortalBoundary>
