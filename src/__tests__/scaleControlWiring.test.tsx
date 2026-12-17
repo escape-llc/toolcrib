@@ -185,8 +185,9 @@ describe('ruling 2: a component override reaches the element as the slice variab
   });
 
   it('<Rating overrides={{ iconSize }}> carries the icon-size variable and not the gap', () => {
-    const f = PLAIN.find((x) => x.slice === 'rating' && x.key === 'iconSize')!;
-    const { container } = render(<ThemeProvider><Rating defaultValue={2} overrides={{ iconSize: 'lg' } as never} /></ThemeProvider>);
+    // #1308 step 7 batch 4: Rating is grouped; the icon size is the group `iconSize`, an override is its group patch
+    const f = PLAIN.find((x) => x.slice === 'rating' && x.group === 'iconSize')!;
+    const { container } = render(<ThemeProvider><Rating defaultValue={2} overrides={{ iconSize: setTo({ step: 'lg' }) } as never} /></ThemeProvider>);
     const el = carrier(container, '--ai-rating-icon-size');
     expect(el, 'an element carrying --ai-rating-icon-size').toBeDefined();
     expect(el!.style.getPropertyValue('--ai-rating-icon-size')).toBe(varsFor(f, 'lg')['--ai-rating-icon-size']);
@@ -195,10 +196,13 @@ describe('ruling 2: a component override reaches the element as the slice variab
     expect(evalVar(f, { v: el!.style.getPropertyValue('--ai-rating-icon-size') }, 'v', 1)[0]).toBeCloseTo(1.375 * 1.5, 9);
   });
 
-  it('a legacy override value falls back to the default step instead of an invalid length', () => {
-    const f = PLAIN.find((x) => x.slice === 'rating' && x.key === 'iconSize')!;
+  // #1308 step 7 batch 4: the old flat override `{ iconSize: 'large' }` is not a group patch, so it writes nothing: the
+  // element carries no icon-size variable and the theme's value (the default step on :root) applies, never an invalid length.
+  it('a legacy flat override value writes no variable, so the theme default applies instead of an invalid length', () => {
+    const f = PLAIN.find((x) => x.slice === 'rating' && x.group === 'iconSize')!;
     const { container } = render(<ThemeProvider><Rating defaultValue={2} overrides={{ iconSize: 'large' } as never} /></ThemeProvider>);
-    expect(carrier(container, '--ai-rating-icon-size')!.style.getPropertyValue('--ai-rating-icon-size')).toBe(varsFor(f, f.def)['--ai-rating-icon-size']);
+    expect(carrier(container, '--ai-rating-icon-size')).toBeUndefined();
+    expect(rootVar('--ai-rating-icon-size')).toBe(varsFor(f, f.def)['--ai-rating-icon-size']);
   });
 });
 

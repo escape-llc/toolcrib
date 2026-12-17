@@ -57,7 +57,8 @@ export const FIELDS: SpacingField[] = [
   S('ToolbarSlotGap', 'toolbar', 'step', 'S5', true, 'md', { '--ai-toolbar-slot-gap': [0.5] }, { group: 'slotGap' }),
   // #1308 step 7 batch 3 (D1): Button, Toggle, Input, FileUpload and Label are grouped; each spacing field is the `{ step }` of its group
   S('ButtonIconGap', 'button', 'step', 'S5', true, 'md', { '--ai-button-icon-gap': [0.5] }, { group: 'iconGap' }),
-  S('TreeIndent', 'tree', 'indent', 'S5', true, 'md', { '--ai-tree-indent': [1.25] }),
+  // #1308 step 7 batch 4 (D1): Select, Combobox, Tree, Rating and CommandPalette are grouped; each spacing field is the `{ step }` of its group
+  S('TreeIndent', 'tree', 'step', 'S5', true, 'md', { '--ai-tree-indent': [1.25] }, { group: 'indent' }),
   // The margin leaf of the header sum (#1307), at its non-detached arm (the arm whose margin offers `none`).
   S('DrawerHeaderMargin', 'drawer', 'margin', 'S5', true, 'none', { '--ai-drawer-header-margin': [0, 0, 1, 0] }, { group: 'header', groupVars: ['--ai-drawer-header-border-radius'] }),
   // Size5
@@ -65,8 +66,8 @@ export const FIELDS: SpacingField[] = [
   S('AccordionHeaderPadding', 'accordion', 'step', 'S5', false, 'md', { '--ai-accordion-header-padding': [0.875, 1.125] }, { group: 'headerPadding' }),
   S('TogglePadding', 'toggle', 'step', 'S5', false, 'md', { '--ai-toggle-padding': [0.4375, 0.75], '--ai-toggle-gap': [0.375] }, { group: 'padding' }),
   S('InputPadding', 'input', 'step', 'S5', false, 'md', { '--ai-input-padding': [0.5, 0.75] }, { group: 'padding' }),
-  S('SelectPadding', 'select', 'padding', 'S5', false, 'md', { '--ai-select-trigger-padding': [0.5, 0.75] }),
-  S('ComboboxPadding', 'combobox', 'padding', 'S5', false, 'md', { '--ai-combobox-input-padding': [0.5, 0.75] }),
+  S('SelectPadding', 'select', 'step', 'S5', false, 'md', { '--ai-select-trigger-padding': [0.5, 0.75] }, { group: 'padding' }),
+  S('ComboboxPadding', 'combobox', 'step', 'S5', false, 'md', { '--ai-combobox-input-padding': [0.5, 0.75] }, { group: 'padding' }),
   S('FileUploadDensity', 'fileUpload', 'step', 'S5', false, 'md', { '--ai-fileupload-dropzone-padding': [1.5] }, { group: 'density' }),
   // TableDensity: cell/header padding were var(--ai-padding-sm|md) under mode normal (0.375rem 0.75rem / 0.5rem 1rem); row height 44px.
   S('TableDensity', 'table', 'step', 'S5', false, 'md', {
@@ -75,18 +76,18 @@ export const FIELDS: SpacingField[] = [
   S('BreadcrumbGap', 'breadcrumb', 'step', 'S5', false, 'sm', { '--ai-breadcrumb-gap': [0.5] }, { group: 'gap' }),
   S('LabelGap', 'label', 'step', 'S5', false, 'md', { '--ai-label-gap': [0.5] }, { group: 'gap' }),
   S('RadioGroupGap', 'radiogroup', 'gap', 'S5', false, 'md', { '--ai-radiogroup-gap-horizontal': [1.25], '--ai-radiogroup-gap-vertical': [0.625] }),
-  S('RatingGap', 'rating', 'gap', 'S5', false, 'sm', { '--ai-rating-gap': [0.25] }),
+  S('RatingGap', 'rating', 'step', 'S5', false, 'sm', { '--ai-rating-gap': [0.25] }, { group: 'gap' }),
   // Size3
-  S('CommandPaletteItemDensity', 'commandpalette', 'itemDensity', 'S3', false, 'md', { '--ai-commandpalette-item-padding': [0.4375, 0.75] }),
+  S('CommandPaletteItemDensity', 'commandpalette', 'step', 'S3', false, 'md', { '--ai-commandpalette-item-padding': [0.4375, 0.75] }, { group: 'item' }),
   // #1308 step 7 batch 2 (D1): the menus are grouped; the item padding is the `{ step }` of the group `item`, and moves with densityShift
   S('ContextMenuItemDensity', 'contextmenu', 'step', 'S3', false, 'md', { '--ai-contextmenu-item-padding': [0.4375, 0.75] }, { group: 'item' }),
   S('DropdownMenuItemDensity', 'dropdownmenu', 'step', 'S3', false, 'md', { '--ai-dropdownmenu-item-padding': [0.4375, 0.75] }, { group: 'item' }),
-  S('ComboboxItemDensity', 'combobox', 'itemDensity', 'S3', false, 'md', { '--ai-combobox-item-padding': [0.4375, 0.75] }),
-  S('SelectItemDensity', 'select', 'itemDensity', 'S3', false, 'md', { '--ai-select-item-padding': [0.4375, 0.75] }),
+  S('ComboboxItemDensity', 'combobox', 'step', 'S3', false, 'md', { '--ai-combobox-item-padding': [0.4375, 0.75] }, { group: 'item' }),
+  S('SelectItemDensity', 'select', 'step', 'S3', false, 'md', { '--ai-select-item-padding': [0.4375, 0.75] }, { group: 'item' }),
   // Size3 + none
   S('SidebarItemGap', 'sidebar', 'step', 'S3', true, 'sm', { '--ai-sidebar-item-gap': [0.375] }, { group: 'itemGap' }),
   S('AccordionItemGap', 'accordion', 'step', 'S3', true, 'sm', { '--ai-accordion-item-gap': [0.75] }, { group: 'itemGap' }),
-  S('TreeItemGap', 'tree', 'itemGap', 'S3', true, 'none', { '--ai-tree-item-gap': [0.25] }),
+  S('TreeItemGap', 'tree', 'step', 'S3', true, 'none', { '--ai-tree-item-gap': [0.25] }, { group: 'itemGap' }),
 ];
 
 export function stepsOf(f: SpacingField): string[] {

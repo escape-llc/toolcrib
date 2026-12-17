@@ -223,7 +223,7 @@ describe('ruling 7: SSR output (LAWS.md T33)', () => {
 describe('ruling 7: CSP, the migration adds no un-nonced style', () => {
   it('rendering with the new values adds no style attribute, and the nonce stays on the scale tag', () => {
     const { container } = render(
-      <ThemeProvider nonce="n-1208" initialSliceStates={{ card: { spacing: setTo({ step: 'xl' }) }, tree: { itemGap: 'none' }, drawer: { header: setTo({ detached: true, margin: 'md' }) } } as never}><div>x</div></ThemeProvider>,
+      <ThemeProvider nonce="n-1208" initialSliceStates={{ card: { spacing: setTo({ step: 'xl' }) }, tree: { itemGap: setTo({ step: 'none' }) }, drawer: { header: setTo({ detached: true, margin: 'md' }) } } as never}><div>x</div></ThemeProvider>,
     );
     expect(document.getElementById(TOOLCRIB_SCALE_STYLE_ID)!.nonce).toBe('n-1208');
     expect(container.querySelectorAll('[style]')).toHaveLength(0);

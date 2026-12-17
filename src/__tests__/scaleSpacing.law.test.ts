@@ -351,7 +351,7 @@ describe('ruling 5: zero rem literals for these fields in the touched slice file
     Form: ['0.875rem', '0.375rem', '1.125rem', '0.5rem', '1.375rem', '0.625rem', '0.0625rem', '0.125rem', '0.1875rem'],
     Rating: ['1rem', '1.375rem', '1.75rem'],
     DataTable: ['0.0625rem solid var(--ai-color-border, #e5e7eb)'],
-    CommandPalette: ['21.875rem'],
+    CommandPalette: [], // #1308 step 7 batch 4 (D4): the free `21.875rem` list height is the size ladder `list`; no rem literal is left
     ContextMenu: ['0 0.625rem 1.5625rem -0.3125rem rgba(0,0,0,0.15)', '0 1.25rem 2.5rem -0.5rem rgba(0,0,0,0.28)'],
     DropdownMenu: ['0 0.625rem 1.5625rem -0.3125rem rgba(0,0,0,0.15)', '0 1.25rem 2.5rem -0.5rem rgba(0,0,0,0.28)'],
   };

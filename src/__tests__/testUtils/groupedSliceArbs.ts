@@ -107,6 +107,20 @@ export const BATCH3_DOMAINS: Record<string, Record<string, readonly unknown[]>> 
   text: { scale: SIZE3.map((scale) => ({ scale })) },
 };
 
+/**
+ * Every valid value of every group of each slice of #1308 step 7, batch 4 (Select, Combobox, Tree, Rating, CommandPalette;
+ * the group names are the test author's API choice, see `slicesBatch4.ts`): finite, so the law tests enumerate them. A
+ * padding, indent, gap or icon size is a Size5 / Size3 step (Tree's two with `none`); CommandPalette's `list` is the
+ * four-step ladder `sm | md | lg | xl` (owner ruling D4: no `xs`, no `none`).
+ */
+export const BATCH4_DOMAINS: Record<string, Record<string, readonly unknown[]>> = {
+  select: { padding: steps(SIZE5), item: steps(SIZE3) },
+  combobox: { padding: steps(SIZE5), item: steps(SIZE3) },
+  tree: { indent: steps(['none', ...SIZE5]), itemGap: steps(['none', ...SIZE3]) },
+  rating: { iconSize: steps(SIZE3), gap: steps(SIZE5) },
+  commandpalette: { item: steps(SIZE3), list: steps(['sm', 'md', 'lg', 'xl']) },
+};
+
 const finiteArbs = (domains: Record<string, Record<string, readonly unknown[]>>) =>
   Object.fromEntries(
     Object.entries(domains).map(([id, groups]) => [id, Object.fromEntries(Object.entries(groups).map(([g, values]) => [g, fc.constantFrom(...values)]))]),
@@ -116,12 +130,14 @@ const CONTAINER_ARBS = finiteArbs(CONTAINER_DOMAINS);
 const BATCH1_ARBS = finiteArbs(BATCH1_DOMAINS);
 const BATCH2_ARBS = finiteArbs(BATCH2_DOMAINS);
 const BATCH3_ARBS = finiteArbs(BATCH3_DOMAINS);
+const BATCH4_ARBS = finiteArbs(BATCH4_DOMAINS);
 
 export const GROUP_ARBS: Record<string, Record<string, fc.Arbitrary<unknown>>> = {
   ...CONTAINER_ARBS,
   ...BATCH1_ARBS,
   ...BATCH2_ARBS,
   ...BATCH3_ARBS,
+  ...BATCH4_ARBS,
   // #1308 step 2, contract A1: `motion` is one record (speed inside the documented [0.5, 2]); `loop` and
   // `transitionProperties` are unit groups.
   animation: {

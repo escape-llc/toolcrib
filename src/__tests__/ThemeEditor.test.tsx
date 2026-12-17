@@ -148,12 +148,15 @@ describe('ThemeEditor', () => {
       expect(screen.getByText('Primary')).toBeInTheDocument(); // dotActiveSubtheme default
     });
 
-    it('surfaces a slice with a free-form (non-enum) field as a preset FieldRow (CommandPalette maxListHeight)', () => {
+    // #1308 step 7 batch 4 (D4): CommandPalette's free `maxListHeight` string is the size ladder `list` (sm, md, lg, xl), so
+    // the editor offers it as a ladder control like the item density, and the free-form preset row is gone.
+    it('offers the CommandPalette list height as a ladder control (the item density and the list height both at md), not a free-form preset', () => {
       renderEditor();
       fireEvent.click(screen.getByText(/Overlays/));
       fireEvent.click(screen.getByText(/Command Palette/));
 
-      expect(screen.getByText('Normal (21.875rem)')).toBeInTheDocument();
+      expect(screen.queryByText('Normal (21.875rem)')).not.toBeInTheDocument();
+      expect(screen.getAllByText('md').length).toBeGreaterThanOrEqual(2);
     });
   });
 

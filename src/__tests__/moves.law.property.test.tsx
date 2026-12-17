@@ -40,6 +40,11 @@ import { inputGrouped } from '../components/Form/InputSlice';
 import { fileUploadGrouped } from '../components/Form/FileUploadSlice';
 import { toggleGrouped } from '../components/ToggleGroup/ToggleSlice';
 import { textGrouped } from '../components/Text/TextSlice';
+import { selectGrouped } from '../components/Form/SelectSlice';
+import { comboboxGrouped } from '../components/Form/ComboboxSlice';
+import { treeGrouped } from '../components/Tree/TreeSlice';
+import { ratingGrouped } from '../components/Rating/RatingSlice';
+import { commandPaletteGrouped } from '../components/CommandPalette/CommandPaletteSlice';
 import type { GroupDefs, GroupedSlice, Move } from '../theme/groupedSlice';
 import { shift, setTo } from '../theme/patchAlgebra';
 import { densityShift, applyDensityShift } from '../theme/densityShift';
@@ -82,6 +87,12 @@ const SLICES = [
   { name: 'fileUpload', slice: fileUploadGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.fileUpload },
   { name: 'toggle', slice: toggleGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.toggle },
   { name: 'text', slice: textGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.text },
+  // batch 4: Select, Combobox, Tree, Rating and CommandPalette all use the spacing scale; each group is a { step } (Rating's icon size is a control size, not spacing)
+  { name: 'select', slice: selectGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.select },
+  { name: 'combobox', slice: comboboxGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.combobox },
+  { name: 'tree', slice: treeGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.tree },
+  { name: 'rating', slice: ratingGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.rating },
+  { name: 'commandpalette', slice: commandPaletteGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.commandpalette },
 ];
 
 function moveArb(slice: GroupedSlice<GroupDefs>, arb: Record<string, fc.Arbitrary<unknown>>): fc.Arbitrary<Move<GroupDefs>> {
@@ -198,7 +209,14 @@ describe('densityShift(by): a shift on every spacing-chain group of every groupe
     // Popup, HoverCard and Toast do not
     // batch 3, D1: Label (gap), Button (iconGap), Input (padding, not the border width), FileUpload (density) and ToggleGroup
     // (`toggle`, padding) use the spacing scale and move, each by that group only; Text does not
-    expect(bySlice(d)).toEqual(['accordion', 'appshell', 'breadcrumb', 'button', 'card', 'collapsible', 'contextmenu', 'drawer', 'dropdownmenu', 'fileUpload', 'input', 'label', 'sidebar', 'stepper', 'tab', 'table', 'toggle', 'toolbar']);
+    // batch 4, D1: Select (padding, item), Combobox (padding, item), Tree (indent, itemGap), Rating (gap, NOT the control-domain
+    // icon size) and CommandPalette (item, and the space-domain list height, D4) use the spacing scale and move, by those only
+    expect(bySlice(d)).toEqual(['accordion', 'appshell', 'breadcrumb', 'button', 'card', 'collapsible', 'combobox', 'commandpalette', 'contextmenu', 'drawer', 'dropdownmenu', 'fileUpload', 'input', 'label', 'rating', 'select', 'sidebar', 'stepper', 'tab', 'table', 'toggle', 'toolbar', 'tree']);
+    expect(Object.keys(d.select)).toEqual(['padding', 'item']);
+    expect(Object.keys(d.combobox)).toEqual(['padding', 'item']);
+    expect(Object.keys(d.tree)).toEqual(['indent', 'itemGap']);
+    expect(Object.keys(d.rating)).toEqual(['gap']);
+    expect(Object.keys(d.commandpalette)).toEqual(['item', 'list']);
     expect(Object.keys(d.label)).toEqual(['gap']);
     expect(Object.keys(d.button)).toEqual(['iconGap']);
     expect(Object.keys(d.input)).toEqual(['padding']);

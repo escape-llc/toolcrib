@@ -38,6 +38,11 @@ import { inputGrouped } from '../components/Form/InputSlice';
 import { fileUploadGrouped } from '../components/Form/FileUploadSlice';
 import { toggleGrouped } from '../components/ToggleGroup/ToggleSlice';
 import { textGrouped } from '../components/Text/TextSlice';
+import { selectGrouped } from '../components/Form/SelectSlice';
+import { comboboxGrouped } from '../components/Form/ComboboxSlice';
+import { treeGrouped } from '../components/Tree/TreeSlice';
+import { ratingGrouped } from '../components/Rating/RatingSlice';
+import { commandPaletteGrouped } from '../components/CommandPalette/CommandPaletteSlice';
 import { globalThemeSliceRegistry } from '../theme/slice';
 import { ensureThemeSlicesRegistered } from '../theme/registerThemeSlices';
 import { GROUP_ARBS } from './testUtils/groupedSliceArbs';
@@ -153,6 +158,11 @@ checkSlice<typeof inputGrouped.groups>({ name: 'input', slice: inputGrouped, arb
 checkSlice<typeof fileUploadGrouped.groups>({ name: 'fileUpload', slice: fileUploadGrouped, arb: GROUP_ARBS.fileUpload as never });
 checkSlice<typeof toggleGrouped.groups>({ name: 'toggle', slice: toggleGrouped, arb: GROUP_ARBS.toggle as never });
 checkSlice<typeof textGrouped.groups>({ name: 'text', slice: textGrouped, arb: GROUP_ARBS.text as never });
+checkSlice<typeof selectGrouped.groups>({ name: 'select', slice: selectGrouped, arb: GROUP_ARBS.select as never });
+checkSlice<typeof comboboxGrouped.groups>({ name: 'combobox', slice: comboboxGrouped, arb: GROUP_ARBS.combobox as never });
+checkSlice<typeof treeGrouped.groups>({ name: 'tree', slice: treeGrouped, arb: GROUP_ARBS.tree as never });
+checkSlice<typeof ratingGrouped.groups>({ name: 'rating', slice: ratingGrouped, arb: GROUP_ARBS.rating as never });
+checkSlice<typeof commandPaletteGrouped.groups>({ name: 'commandpalette', slice: commandPaletteGrouped, arb: GROUP_ARBS.commandpalette as never });
 
 describe('fold.slices: type level', () => {
   it('a patch is a product of group patches, and a state is a full product', () => {

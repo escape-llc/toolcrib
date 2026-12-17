@@ -73,7 +73,8 @@ export const FIELDS: ControlField[] = [
     '--ai-togglecontrol-switch-thumb-inset': [0.125],
     '--ai-togglecontrol-switch-thumb-travel': [1.125],
   }, { derived: ['--ai-togglecontrol-switch-thumb-travel'] }),
-  row('RatingIconSize', 'RatingIconSize', 'rating', 'iconSize', 'S3', false, 'md', 'control', { '--ai-rating-icon-size': [1.375] }),
+  // #1308 step 7 batch 4: Rating is grouped; the icon size is the `{ step }` of the group `iconSize` (control domain, step axis)
+  row('RatingIconSize', 'RatingIconSize', 'rating', 'step', 'S3', false, 'md', 'control', { '--ai-rating-icon-size': [1.375] }, { group: 'iconSize' }),
   row('StepperSize', 'StepperSize', 'stepper', 'step', 'S3', false, 'md', 'control', { '--ai-stepper-indicator-size': [1.875] }, { group: 'size' }),
   row('TabSize', 'TabSize', 'tab', 'step', 'S3', false, 'md', 'control', { '--ai-tab-padding': [0.5, 0.875] }, { group: 'size' }),
   row('ViewerNavButtonSize', 'ViewerNavButtonSize', 'viewer', 'navButtonSize', 'S3', false, 'md', 'control', { '--ai-viewer-nav-button-size': [2.75] }),

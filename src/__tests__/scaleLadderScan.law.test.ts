@@ -96,7 +96,7 @@ const REM_ALLOWLIST: AllowEntry[] = [
   // sites emit the CSS keyword `thin` through a ladder field that opts in to 'hairline'.
   // #1244: Avatar's `0rem` square-shape literal is deleted; `radius` is a ladder and `round` a boolean.
 
-  a('components/CommandPalette/CommandPaletteSlice.tsx', '21.875rem', 1, 'passthrough', 'free CSS max-height'),
+  // #1308 step 7 batch 4 (D4): CommandPalette's free `21.875rem` max-height is the size ladder `list`; its entry is deleted.
   // #1240: the three Drawer width-preset entries (20rem, 26rem, 36rem) are deleted; the width is the extent domain.
 
   // #1232: the Kbd, Toast, Slider and Tab kind-depth entries are deleted; those sites resolve
@@ -356,7 +356,8 @@ describe('Law B on the real source: no new literal rem in a slice or a theme fil
 
   it('the seeded sites from the issue are really there (misreading 7)', () => {
     expect(actual['theme/viewport.ts']['0rem']).toBe(4); // misreading 4: 0rem is listed
-    expect(actual['components/CommandPalette/CommandPaletteSlice.tsx']['21.875rem']).toBe(1);
+    expect(actual['components/CommandPalette/CommandPaletteSlice.tsx']?.['21.875rem']).toBeUndefined(); // #1308 step 7 batch 4 (D4)
+    expect(REM_ALLOWLIST.some((e) => e.file === 'components/CommandPalette/CommandPaletteSlice.tsx')).toBe(false);
     // #1244: Avatar's round shape is one `50%` constant, not a rem literal.
     expect(actual['components/Avatar/AvatarSlice.tsx']).toBeUndefined();
     expect(REM_ALLOWLIST.some((e) => e.file === 'components/Avatar/AvatarSlice.tsx')).toBe(false);
@@ -412,8 +413,8 @@ describe('Law B on the real source: no new literal rem in a slice or a theme fil
 
   // Seeded drift against the real scan.
   it('fails when a real literal loses its allowlist entry (misreading 5: no whole-file pass)', () => {
-    const without = REM_ALLOWLIST.filter((e) => !(e.file === 'components/CommandPalette/CommandPaletteSlice.tsx' && e.literal === '21.875rem'));
-    expect(checkRemLaw(actual, without).join('\n')).toMatch(/CommandPaletteSlice\.tsx: unlisted literal 21\.875rem/);
+    const without = REM_ALLOWLIST.filter((e) => !(e.file === 'theme/viewport.ts' && e.literal === '0rem'));
+    expect(checkRemLaw(actual, without).join('\n')).toMatch(/viewport\.ts: unlisted literal 0rem/);
   });
   it('fails when the allowlisted count is off by one in either direction', () => {
     const up = REM_ALLOWLIST.map((e) => (e.file === 'theme/viewport.ts' ? { ...e, count: e.count + 1 } : e));
