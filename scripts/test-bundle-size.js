@@ -48,9 +48,13 @@ const ROOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 // Surface mode (#1289) adds the separation state, setter and edge stylesheet
 // to ThemeProvider: 10 171 to 10 526 for 'nothing used', real growth with no
 // module-scope side effect (the context is annotated /* @__PURE__ */).
+// Grouped slices (#1308 step 7): Button reads its slice through the grouped
+// runtime (groupedSlice, patchAlgebra, instanceScope; zod is injected, not
+// imported), 21 026 to 25 203. Owner ruling 2026-12-17: raise to 26 000; every
+// grouped component shares that cost once.
 export const BUDGETS = {
   'nothing used': 10800,
-  'Button only': 23100,
+  'Button only': 26000,
 };
 
 const ENTRIES = {
