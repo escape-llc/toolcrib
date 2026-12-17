@@ -89,6 +89,9 @@
  *  M12 a corrupted stored value no longer falls back to the group's default -> the baseline test's fallback case.
  *  M13 the list ladder has `none` (a zero-height list) or `xs` -> "the list ladder is exactly sm, md, lg, xl".
  *  M14 the CommandPalette component keeps its `21.875rem` fallback -> "the component holds no 21.875rem literal".
+ *
+ * MUTATIONS RUN against c15ab45 (planted one at a time, law + baseline files, then restored); failing tests per mutation:
+ *  M1 36, M2 31, M3 35, M4 10, M5 21, M6 1 (construction scan), M7 4, M8 6, M9 4, M10 29, M11 6, M12 16, M13 1, M14 1. All 14 caught.
  */
 import { describe, it, expect, afterEach } from 'vitest';
 import fs from 'node:fs';
