@@ -199,7 +199,7 @@ export function ladderOf(members: string[]): LadderName | null {
   return null;
 }
 
-export const CATEGORIES_A = ['css-passthrough', 'kind', 'animation-kind', 'color-role', 'font-choice', 'mode'] as const;
+export const CATEGORIES_A = ['css-passthrough', 'kind', 'animation-kind', 'color-role', 'font-choice', 'mode', 'list-ladder'] as const;
 export interface RegisterEntry {
   /** `<InterfaceName>.<field>`, e.g. `ButtonSliceState.fontWeight`. */
   key: string;

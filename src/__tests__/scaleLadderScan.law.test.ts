@@ -48,6 +48,8 @@ const NOT_ON_A_LADDER: RegisterEntry[] = [
   // #1308 step 7, batch 3: Button and Label are grouped, so each weight is keyed by its group (`weight`, leaf `weight`).
   r('ButtonSliceState.weight.weight', 'css-passthrough', 'CSS font-weight keyword passed through, not a size'),
   r('LabelSliceState.weight.weight', 'css-passthrough', 'CSS font-weight keyword passed through, not a size'),
+  // #1308 step 7, batch 4 (D4): CommandPalette's list height is a four-step ladder (Size5 without xs), proven below; it is not Size5 or Size3.
+  r('CommandPaletteSliceState.list.step', 'list-ladder', 'four-step list ladder sm, md, lg, xl (D4), see the proof test'),
   // #1308 step 7, batch 1: the slice is grouped, so the field is keyed by its group (`thumbnail`, leaf `aspectRatio`).
   r('GallerySliceState.thumbnail.aspectRatio', 'css-passthrough', 'aspect-ratio keyword, not a size'),
   // #1240: DrawerSliceState.width is deleted; `extent` is a Size5 ladder field and passes Law A with no entry.
@@ -135,8 +137,8 @@ describe('Law A on the real source: every enum field is on a ladder or declared 
     expect(census.interfaces.get('TabSliceState')!.fields.get('active.variant')!.members).toEqual(['cards', 'pills', 'segment', 'underline']);
   });
 
-  it('the register is exactly the issue\'s corrected list (25 entries after #1244 drops AvatarSliceState.shape, 27 once #1307 groups add the edge lines and the header fill, 29 with the Accordion and Tab edges of #1308 step 5) with valid categories and reasons', () => {
-    expect(NOT_ON_A_LADDER).toHaveLength(29);
+  it('the register is exactly the issue\'s corrected list (25 entries after #1244 drops AvatarSliceState.shape, 27 once #1307 groups add the edge lines and the header fill, 29 with the Accordion and Tab edges of #1308 step 5, 30 with the CommandPalette list ladder of step 7) with valid categories and reasons', () => {
+    expect(NOT_ON_A_LADDER).toHaveLength(30);
     for (const e of NOT_ON_A_LADDER) {
       expect(CATEGORIES_A as readonly string[]).toContain(e.category);
       expect(e.reason.trim().length).toBeGreaterThan(0);
@@ -220,6 +222,15 @@ describe('Law A on the real source: every enum field is on a ladder or declared 
   });
   it('fails for a duplicate register key', () => {
     expect(checkLadderLaw(census, [...NOT_ON_A_LADDER, NOT_ON_A_LADDER[0]]).join('\n')).toMatch(/duplicate/);
+  });
+});
+
+describe('Law A: the four-step list ladder is a real, tested ladder (#1308 step 7, D4)', () => {
+  it('the register entry is exactly Size5 without xs, in order, and is what the batch 4 spec tests', async () => {
+    const { LIST_STEPS } = await import('./testUtils/slicesBatch4');
+    expect(LIST_STEPS).toEqual(SIZE5_STEPS.filter((s) => s !== 'xs'));
+    expect(ladderOf(LIST_STEPS)).toBeNull(); // not Size5 or Size3: only the register carries it
+    expect(NOT_ON_A_LADDER.some((e) => e.key === 'CommandPaletteSliceState.list.step' && e.category === 'list-ladder')).toBe(true);
   });
 });
 
