@@ -99,7 +99,7 @@
           "description": "Callback fired when the palette opens or closes."
         },
         "overrides": {
-          "type": "Partial<CommandPaletteSliceState> & { subtheme?: SubthemeName }",
+          "type": "CommandPaletteSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for item density and max list height."
         }
       },

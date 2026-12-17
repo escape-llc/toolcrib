@@ -5,9 +5,9 @@ import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { cornerRadius } from '../../theme/ruleReads';
 import { useStableId } from '../shared/useStableId';
-import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { DeferredContent } from '../Layout/DeferredContent';
-import { TreeThemeSlice, type TreeSliceState } from './TreeSlice';
+import { treeGrouped, type TreeSlicePatch } from './TreeSlice';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 
 /** Data shape for each node in a data-driven `<Tree>`. */
@@ -69,7 +69,7 @@ export interface TreeProps extends DataAttributes {
   /** Called whenever selection changes, whether controlled or uncontrolled. */
   onSelectChange?: (id: string | undefined) => void;
   /** Per-instance overrides for indent and row spacing. */
-  overrides?: Partial<TreeSliceState>;
+  overrides?: TreeSlicePatch;
   /** Accessible name of the tree. Give each tree on a page its own. @default the locale's `tree.treeLabel` ("Tree") */
   'aria-label'?: string;
   /** Id of an element that names the tree; wins over `aria-label`. */
@@ -99,7 +99,7 @@ export const Tree: React.FC<TreeProps> = ({
   ...rest
 }) => {
   const id = useStableId(propId, 'tree');
-  const { vars } = useSliceOverrides(TreeThemeSlice, overrides);
+  const { vars } = useInstanceScopedOverrides(treeGrouped, overrides);
   const strings = useLocaleStrings().tree;
 
   const [internalExpanded, setInternalExpanded] = useState<Set<string>>(() => new Set(defaultExpandedIds ?? []));

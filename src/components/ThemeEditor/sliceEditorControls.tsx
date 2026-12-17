@@ -40,13 +40,13 @@ import { tableGrouped, type TableSliceState, type TableSlicePatch, type TableDen
 import { cardGrouped, type CardSliceState, type CardSlicePatch, type CardPadding, type CardHeaderPaint } from '../Card/CardSlice';
 import { type GroupedSlice, type GroupDefs, type Move, type SlicePatch } from '../../theme/groupedSlice';
 import { type Edge } from '../../theme/groups/edgeGroup';
-import { type CommandPaletteSliceState, type CommandPaletteItemDensity } from '../CommandPalette/CommandPaletteSlice';
+import { commandPaletteGrouped, type CommandPaletteSliceState, type CommandPaletteSlicePatch, type CommandPaletteItemDensity, type CommandPaletteListHeight } from '../CommandPalette/CommandPaletteSlice';
 import { breadcrumbGrouped, type BreadcrumbSliceState, type BreadcrumbSlicePatch, type BreadcrumbGap } from '../Breadcrumb/BreadcrumbSlice';
 import { dropdownMenuGrouped, type DropdownMenuSliceState, type DropdownMenuSlicePatch, type DropdownMenuShadowDepth, type DropdownMenuItemDensity } from '../DropdownMenu/DropdownMenuSlice';
 import { contextMenuGrouped, type ContextMenuSliceState, type ContextMenuSlicePatch, type ContextMenuShadowDepth, type ContextMenuItemDensity } from '../ContextMenu/ContextMenuSlice';
 import { hoverCardGrouped, type HoverCardSliceState, type HoverCardSlicePatch, type HoverCardShadowDepth, type HoverCardBorderStyle } from '../HoverCard/HoverCardSlice';
 import { type ScrollAreaSliceState, type ScrollbarWidth, type ScrollAreaEdgeFade } from '../ScrollArea/ScrollAreaSlice';
-import { type RatingSliceState, type RatingIconSize, type RatingGap } from '../Rating/RatingSlice';
+import { ratingGrouped, type RatingSliceState, type RatingSlicePatch, type RatingIconSize, type RatingGap } from '../Rating/RatingSlice';
 import { type ProgressSliceState, type ProgressTrackRadius } from '../Progress/ProgressSlice';
 import { sidebarGrouped, type SidebarSliceState, type SidebarSlicePatch, type SidebarItemGap } from '../Sidebar/SidebarSlice';
 import { separatorGrouped, type SeparatorSliceState, type SeparatorSlicePatch, type SeparatorThickness } from '../Separator/SeparatorSlice';
@@ -60,7 +60,7 @@ import { popupGrouped, type PopupSliceState, type PopupSlicePatch, type PopupSha
 import { buttonGrouped, type ButtonSliceState, type ButtonSlicePatch, type ButtonFontWeight, type ButtonIconGap } from '../Form/ButtonSlice';
 import { stepperGrouped, type StepperSliceState, type StepperSlicePatch, type StepperSize, type StepperTransition } from '../Stepper/StepperSlice';
 import { modalGrouped, type ModalSliceState, type ModalSlicePatch, type ModalBackdropBlur, type ModalOverlayDarkness, type ModalNestedRecede } from '../Overlay/ModalSlice';
-import { type ComboboxSliceState, type ComboboxPadding, type ComboboxItemDensity } from '../Form/ComboboxSlice';
+import { comboboxGrouped, type ComboboxSliceState, type ComboboxSlicePatch, type ComboboxPadding, type ComboboxItemDensity } from '../Form/ComboboxSlice';
 import { toastGrouped, type ToastSliceState, type ToastSlicePatch, type ToastShadowDepth, type ToastAccentStyle } from '../Toast/ToastSlice';
 import { toggleGrouped, type ToggleSliceState, type ToggleSlicePatch, type TogglePadding } from '../ToggleGroup/ToggleSlice';
 import { fileUploadGrouped, type FileUploadSliceState, type FileUploadSlicePatch, type FileUploadDensity } from '../Form/FileUploadSlice';
@@ -68,12 +68,12 @@ import { inputGrouped, type InputSliceState, type InputSlicePatch, type InputPad
 import { toolbarGrouped, type ToolbarSliceState, type ToolbarSlicePatch, type ToolbarSlotGap } from '../Toolbar/ToolbarSlice';
 import { type RadioGroupSliceState, type RadioGroupGap, type RadioGroupDotSize } from '../Form/RadioGroupSlice';
 import { labelGrouped, type LabelSliceState, type LabelSlicePatch, type LabelWeight, type LabelGap } from '../Form/LabelSlice';
-import { type SelectSliceState, type SelectPadding, type SelectItemDensity } from '../Form/SelectSlice';
+import { selectGrouped, type SelectSliceState, type SelectSlicePatch, type SelectPadding, type SelectItemDensity } from '../Form/SelectSlice';
 import { type SliderSliceState, type SliderTrackHeight, type SliderThumbSize, type SliderThumbShape } from '../Form/SliderSlice';
 import { type ToggleControlSliceState, type ToggleControlSize } from '../Form/ToggleControlSlice';
 import { type ViewerSliceState, type ViewerNavButtonSize, type ViewerCaptionStyle } from '../Viewer/ViewerSlice';
 import { uiGroupGrouped, type UIGroupSliceState, type UIGroupSlicePatch, type UIGroupOverlap } from '../UIGroup/UIGroupSlice';
-import { type TreeSliceState, type TreeIndent, type TreeItemGap } from '../Tree/TreeSlice';
+import { treeGrouped, type TreeSliceState, type TreeSlicePatch, type TreeIndent, type TreeItemGap } from '../Tree/TreeSlice';
 import { type TooltipSliceState, type TooltipTheme, type TooltipSize } from '../Tooltip/TooltipSlice';
 import { animationGrouped, type AnimationSliceState, type AnimationSlicePatch, type AnimationPreset } from '../../theme/animation';
 import { type LivingColorSliceState, type LivingColorEnabled } from '../../theme/livingColor';
@@ -91,6 +91,7 @@ const SIZE5_OPTIONS = [
   { label: 'xl', value: 'xl' },
 ];
 const SIZE3_OPTIONS = SIZE5_OPTIONS.slice(1, 4);
+const SIZE4_OPTIONS = SIZE5_OPTIONS.slice(1);
 const NONE_OPTION = { label: 'none', value: 'none' };
 /** Fields that opted into a real zero. */
 const SIZE5_NONE_OPTIONS = [NONE_OPTION, ...SIZE5_OPTIONS];
@@ -360,31 +361,27 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
       </div>
     );
   },
-  commandpalette: (state: CommandPaletteSliceState, onChange: (next: CommandPaletteSliceState) => void) => (
+  commandpalette: (state: CommandPaletteSliceState, onChange: (patch: CommandPaletteSlicePatch) => void) => {
+    const { moves } = commandPaletteGrouped;
+    const change = movesInto(commandPaletteGrouped, onChange);
+    return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <FieldRow
             label="Command Palette Item Density"
-            value={state.itemDensity}
-            onChange={val => onChange({ ...state, itemDensity: val as CommandPaletteItemDensity })}
+            value={state.item.step}
+            onChange={val => change(moves.set('item', { step: val as CommandPaletteItemDensity }))}
             options={SIZE3_OPTIONS}
           />
-          {/* maxListHeight is a free-form rem string on the wire (not a closed
-              union in state) — offered here as a small preset row, the same
-              shape DrawerSlice's `width` field already uses for a CSS value
-              that's free-form on the wire but closed in state. */}
           <FieldRow
             label="Command Palette Max List Height"
             tooltip="How tall the scrollable item list can grow before it scrolls internally"
-            value={state.maxListHeight}
-            onChange={val => onChange({ ...state, maxListHeight: val })}
-            options={[
-              { label: 'Compact (15rem)', value: '15rem' },
-              { label: 'Normal (21.875rem)', value: '21.875rem' },
-              { label: 'Tall (30rem)', value: '30rem' },
-            ]}
+            value={state.list.step}
+            onChange={val => change(moves.set('list', { step: val as CommandPaletteListHeight }))}
+            options={SIZE4_OPTIONS}
           />
         </div>
-  ),
+    );
+  },
   breadcrumb: (state: BreadcrumbSliceState, onChange: (patch: BreadcrumbSlicePatch) => void) => {
     const { moves } = breadcrumbGrouped;
     const change = movesInto(breadcrumbGrouped, onChange);
@@ -473,22 +470,26 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           />
     </>
   ),
-  rating: (state: RatingSliceState, onChange: (next: RatingSliceState) => void) => (
+  rating: (state: RatingSliceState, onChange: (patch: RatingSlicePatch) => void) => {
+    const { moves } = ratingGrouped;
+    const change = movesInto(ratingGrouped, onChange);
+    return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <FieldRow
             label="Rating Icon Size"
-            value={state.iconSize}
-            onChange={val => onChange({ ...state, iconSize: val as RatingIconSize })}
+            value={state.iconSize.step}
+            onChange={val => change(moves.set('iconSize', { step: val as RatingIconSize }))}
             options={SIZE3_OPTIONS}
           />
           <FieldRow
             label="Rating Icon Gap"
-            value={state.gap}
-            onChange={val => onChange({ ...state, gap: val as RatingGap })}
+            value={state.gap.step}
+            onChange={val => change(moves.set('gap', { step: val as RatingGap }))}
             options={SIZE5_OPTIONS}
           />
         </div>
-  ),
+    );
+  },
   progress: (state: ProgressSliceState, onChange: (next: ProgressSliceState) => void) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
       <Switch
@@ -789,22 +790,26 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
       </div>
     );
   },
-  combobox: (state: ComboboxSliceState, onChange: (next: ComboboxSliceState) => void) => (
+  combobox: (state: ComboboxSliceState, onChange: (patch: ComboboxSlicePatch) => void) => {
+    const { moves } = comboboxGrouped;
+    const change = movesInto(comboboxGrouped, onChange);
+    return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <FieldRow
             label="Combobox Padding"
-            value={state.padding}
-            onChange={val => onChange({ ...state, padding: val as ComboboxPadding })}
+            value={state.padding.step}
+            onChange={val => change(moves.set('padding', { step: val as ComboboxPadding }))}
             options={SIZE5_OPTIONS}
           />
           <FieldRow
             label="Combobox Item Density"
-            value={state.itemDensity}
-            onChange={val => onChange({ ...state, itemDensity: val as ComboboxItemDensity })}
+            value={state.item.step}
+            onChange={val => change(moves.set('item', { step: val as ComboboxItemDensity }))}
             options={SIZE3_OPTIONS}
           />
         </div>
-  ),
+    );
+  },
   toast: (state: ToastSliceState, onChange: (patch: ToastSlicePatch) => void) => {
     const { moves } = toastGrouped;
     const change = movesInto(toastGrouped, onChange);
@@ -924,22 +929,26 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
       </div>
     );
   },
-  select: (state: SelectSliceState, onChange: (next: SelectSliceState) => void) => (
+  select: (state: SelectSliceState, onChange: (patch: SelectSlicePatch) => void) => {
+    const { moves } = selectGrouped;
+    const change = movesInto(selectGrouped, onChange);
+    return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <FieldRow
             label="Select Trigger Padding"
-            value={state.padding}
-            onChange={val => onChange({ ...state, padding: val as SelectPadding })}
+            value={state.padding.step}
+            onChange={val => change(moves.set('padding', { step: val as SelectPadding }))}
             options={SIZE5_OPTIONS}
           />
           <FieldRow
             label="Select Item Density"
-            value={state.itemDensity}
-            onChange={val => onChange({ ...state, itemDensity: val as SelectItemDensity })}
+            value={state.item.step}
+            onChange={val => change(moves.set('item', { step: val as SelectItemDensity }))}
             options={SIZE3_OPTIONS}
           />
         </div>
-  ),
+    );
+  },
   slider: (state: SliderSliceState, onChange: (next: SliderSliceState) => void) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <FieldRow
@@ -1016,22 +1025,26 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
       />
     );
   },
-  tree: (state: TreeSliceState, onChange: (next: TreeSliceState) => void) => (
+  tree: (state: TreeSliceState, onChange: (patch: TreeSlicePatch) => void) => {
+    const { moves } = treeGrouped;
+    const change = movesInto(treeGrouped, onChange);
+    return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <FieldRow
             label="Tree Indent"
-            value={state.indent}
-            onChange={val => onChange({ ...state, indent: val as TreeIndent })}
+            value={state.indent.step}
+            onChange={val => change(moves.set('indent', { step: val as TreeIndent }))}
             options={SIZE5_NONE_OPTIONS}
           />
           <FieldRow
             label="Tree Row Gap"
-            value={state.itemGap}
-            onChange={val => onChange({ ...state, itemGap: val as TreeItemGap })}
+            value={state.itemGap.step}
+            onChange={val => change(moves.set('itemGap', { step: val as TreeItemGap }))}
             options={SIZE3_NONE_OPTIONS}
           />
         </div>
-  ),
+    );
+  },
   tooltip: (state: TooltipSliceState, onChange: (next: TooltipSliceState) => void) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <FieldRow

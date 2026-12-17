@@ -8,12 +8,12 @@ import { cornerRadius } from '../../theme/ruleReads';
 import { useAIEvent } from '../../eventBus/useAIEvent';
 import { useStableId } from '../shared/useStableId';
 import { useLocaleStrings } from '../Locale/LocaleContext';
-import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { useTargetDocument } from '../../theme/targetDocumentContext';
 import { type SubthemeName } from '../../theme/subtheme';
 import { Modal } from '../Overlay/Modal';
 import { Kbd } from '../Kbd/Kbd';
-import { CommandPaletteThemeSlice, type CommandPaletteSliceState } from './CommandPaletteSlice';
+import { commandPaletteGrouped, type CommandPaletteSlicePatch } from './CommandPaletteSlice';
 
 /** Data shape for each item in a `<CommandPalette>`. */
 export interface CommandPaletteItemData {
@@ -85,7 +85,7 @@ export interface CommandPaletteProps extends DataAttributes {
   /** Callback fired when the palette opens or closes. */
   onOpenChange?: (open: boolean) => void;
   /** Per-instance overrides for item density and max list height. */
-  overrides?: Partial<CommandPaletteSliceState> & { subtheme?: SubthemeName };
+  overrides?: CommandPaletteSlicePatch & { subtheme?: SubthemeName };
 }
 
 /**
@@ -111,7 +111,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const placeholder = placeholderProp ?? strings.placeholder;
   const emptyMessage = emptyMessageProp ?? strings.noResults;
   const targetDocument = useTargetDocument();
-  const { vars: paletteVars } = useSliceOverrides(CommandPaletteThemeSlice, overrides);
+  const { vars: paletteVars } = useInstanceScopedOverrides(commandPaletteGrouped, overrides);
   const [internalIsOpen, setInternalIsOpen] = useState(false);
   const isOpen = externalIsOpen !== undefined ? externalIsOpen : internalIsOpen;
   const [query, setQuery] = useState('');
@@ -245,7 +245,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             aria-label={strings.results}
             className="ai-focus-ring"
             style={{
-              maxHeight: 'var(--ai-commandpalette-max-list-height, 21.875rem)',
+              maxHeight: 'var(--ai-commandpalette-max-list-height)',
               overflowY: 'auto',
             }}
           >

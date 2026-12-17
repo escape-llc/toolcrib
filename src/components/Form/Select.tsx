@@ -17,14 +17,14 @@ import { useFieldInvalid, INVALID_COLOR } from './useFieldInvalid';
 import { useFieldDescribedBy } from './useFieldDescribedBy';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
-import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { useSurfaceOverlay, useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
 import { useTargetDocument } from '../../theme/targetDocumentContext';
 import { type SubthemeName } from '../../theme/subtheme';
 import { type SquareCornerOption, resolveSquareCorners } from '../Card/Card';
 import { cornerRadius, paintBg, readCorners } from '../../theme/ruleReads';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
-import { SelectThemeSlice, type SelectSliceState } from './SelectSlice';
+import { selectGrouped, type SelectSlicePatch } from './SelectSlice';
 import { CONTROL_FONT_SIZE_VAR, resolveControlPadding, type ControlSize } from '../../theme/controlSize';
 
 /** Data shape for each option in a `<Select>` dropdown. */
@@ -80,7 +80,7 @@ export interface SelectProps extends DataAttributes {
   /** If true, the select is non-interactive. */
   disabled?: boolean;
   /** Per-instance overrides for trigger padding and item density. Only applies at the default `size="md"` — see `<Input>`'s own `size` doc for why. */
-  overrides?: Partial<SelectSliceState> & { subtheme?: SubthemeName };
+  overrides?: SelectSlicePatch & { subtheme?: SubthemeName };
   /** Control size, standardized with `<Button>` and every other sized control so instances line up in a `<UIGroup>` row. @default 'md' */
   size?: ControlSize;
   /** Explicit corner-squaring override, e.g. for a `<UIGroup>` member. See `<Button>`'s own identical prop for the general pattern. */
@@ -118,7 +118,7 @@ export const Select: React.FC<SelectProps> = ({
   const registerField = formContext?.registerField;
   const isError = useFieldInvalid(fieldName, ariaInvalid);
   const describedBy = useFieldDescribedBy(ariaDescribedBy, isError, fieldName ? `${fieldName}-error` : undefined);
-  const { vars: selectVars } = useSliceOverrides(SelectThemeSlice, overrides);
+  const { vars: selectVars } = useInstanceScopedOverrides(selectGrouped, overrides);
   const targetDocument = useTargetDocument();
   // Surface mode (from React context): the popup is level 2 with no border, and the trigger's outline reads the domain's 3:1 input border.
   const surface = useSurfaceOverlay();

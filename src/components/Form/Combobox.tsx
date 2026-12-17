@@ -32,7 +32,7 @@ import { useFieldDescribedBy } from './useFieldDescribedBy';
 import { FieldContext } from './FieldContext';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
-import { getSparseVariables } from '../../theme/slice';
+import { useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { useSurfaceOverlay, useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
 import { computeCornerSquaring, useActualPopoverSide } from '../../theme/connectedPopoverStyles';
 import { useTargetDocument } from '../../theme/targetDocumentContext';
@@ -40,7 +40,7 @@ import { ComponentSheet } from '../../theme/styleWriter';
 import { type SquareCornerOption, resolveSquareCorners } from '../Card/Card';
 import { cornerRadius, readCorners } from '../../theme/ruleReads';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
-import { ComboboxThemeSlice, type ComboboxSliceState } from './ComboboxSlice';
+import { comboboxGrouped, type ComboboxSlicePatch } from './ComboboxSlice';
 import { CONTROL_FONT_SIZE_VAR, resolveControlPadding, type ControlSize } from '../../theme/controlSize';
 import { Listbox, type ListboxOptionData } from '../Listbox/Listbox';
 import { PortalBoundary } from '../../theme/portalBoundary';
@@ -169,7 +169,7 @@ export interface ComboboxProps extends DataAttributes {
   /** Message shown when no options match. @default 'No results' */
   noResultsMessage?: ReactNode;
   /** Per-instance overrides for input padding and item density. Only applies at the default `size="md"` — see `<Input>`'s own `size` doc for why. */
-  overrides?: Partial<ComboboxSliceState>;
+  overrides?: ComboboxSlicePatch;
   /** Control size, standardized with `<Button>` and every other sized control so instances line up in a `<UIGroup>` row. @default 'md' */
   size?: ControlSize;
   /** Explicit corner-squaring override, e.g. for a `<UIGroup>` member. See `<Button>`'s own identical prop for the general pattern. */
@@ -216,7 +216,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
   const registerField = formContext?.registerField;
   const isError = useFieldInvalid(fieldName, ariaInvalid);
   const describedBy = useFieldDescribedBy(ariaDescribedBy, isError, fieldName ? `${fieldName}-error` : undefined);
-  const comboboxVars = getSparseVariables(ComboboxThemeSlice, overrides ?? {});
+  const { vars: comboboxVars } = useInstanceScopedOverrides(comboboxGrouped, overrides);
   const uiGroupSquareCorners = useUIGroupSquareCorners();
   const cornerOverrides = resolveSquareCorners(squareCorners ?? uiGroupSquareCorners);
   const strings = useLocaleStrings().combobox;

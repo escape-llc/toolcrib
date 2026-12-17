@@ -7,13 +7,13 @@ import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { CONTROL_RESET } from '../../theme/ruleReads';
 import { useLocaleStrings } from '../Locale/LocaleContext';
-import { getSparseVariables } from '../../theme/slice';
+import { useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { FieldContext } from '../Form/FieldContext';
 import { useFieldsetDisabled } from '../Fieldset/FieldsetContext';
 import { useOptionalFormContext } from '../Form/FormContext';
 import { useFieldInvalid, INVALID_COLOR } from '../Form/useFieldInvalid';
 import { useFieldDescribedBy } from '../Form/useFieldDescribedBy';
-import { RatingThemeSlice, type RatingSliceState } from './RatingSlice';
+import { ratingGrouped, type RatingSlicePatch } from './RatingSlice';
 
 /** Props for the `<Rating>` star control. */
 export interface RatingProps extends DataAttributes {
@@ -53,7 +53,7 @@ export interface RatingProps extends DataAttributes {
   /** If true, the stars can't be changed. Also set by an enclosing `<Fieldset disabled>`. @default false */
   disabled?: boolean;
   /** Per-instance overrides for icon size and gap. */
-  overrides?: Partial<RatingSliceState>;
+  overrides?: RatingSlicePatch;
 }
 
 const DEFAULT_ICON = '★';
@@ -101,7 +101,7 @@ export const Rating: React.FC<RatingProps> = ({
   const formValue = isFormBound ? (formContext!.values[name!] as number | undefined) : undefined;
   const isControlled = externalValue !== undefined || isFormBound;
   const value = externalValue !== undefined ? externalValue : isFormBound ? formValue ?? internalValue : internalValue;
-  const ratingVars = getSparseVariables(RatingThemeSlice, overrides ?? {});
+  const { vars: ratingVars } = useInstanceScopedOverrides(ratingGrouped, overrides);
 
   const handleChange = (val: unknown) => {
     const numeric = Number(val);

@@ -2,7 +2,7 @@ import type { z } from 'zod';
 import { defineKindedGroup, type Group, type KindedVars } from '../groupedSlice';
 import type { Css } from '../cssKinds';
 import { stepChain, type Chain, type Zod } from '../patchAlgebra';
-import { fieldStep, spaceTokens, SIZE3_STEPS, SIZE5_STEPS, type Size3, type Size5, type SizeNone } from '../scale';
+import { fieldStep, spaceTokens, SIZE3_STEPS, SIZE4_STEPS, SIZE5_STEPS, type Size3, type Size4, type Size5, type SizeNone } from '../scale';
 
 /**
  * One ladder step driving N length variables. `none` is a real zero and only legal when the owning
@@ -11,9 +11,9 @@ import { fieldStep, spaceTokens, SIZE3_STEPS, SIZE5_STEPS, type Size3, type Size
 export interface Spacing<S extends string = Size5 | SizeNone> {
   step: S;
 }
-/** The ladder a spacing group walks: all five steps, or the three in the middle. */
-export type SpacingLadder = 'size3' | 'size5';
-type LadderStep<L extends SpacingLadder> = L extends 'size3' ? Size3 : Size5;
+/** The ladder a spacing group walks: all five steps, the four without `xs`, or the three in the middle. */
+export type SpacingLadder = 'size3' | 'size4' | 'size5';
+type LadderStep<L extends SpacingLadder> = L extends 'size3' ? Size3 : L extends 'size4' ? Size4 : Size5;
 /** The value of a spacing group: a step of its ladder (Size5 by default), plus `none` when the group opts in. */
 export type SpacingValue<N extends boolean, L extends SpacingLadder = 'size5'> = Spacing<N extends true ? LadderStep<L> | SizeNone : LadderStep<L>>;
 
@@ -40,7 +40,7 @@ export function spacingGroup<const V extends string, const N extends boolean, co
 }): Group<SpacingValue<N, L>, V, true, KindedVars<{ [P in V]: 'length' }>> {
   type G = SpacingValue<N, L>;
   const names = Object.keys(opts.sites) as V[];
-  const ladder: readonly Size5[] = opts.ladder === 'size3' ? SIZE3_STEPS : SIZE5_STEPS;
+  const ladder: readonly Size5[] = opts.ladder === 'size3' ? SIZE3_STEPS : opts.ladder === 'size4' ? SIZE4_STEPS : SIZE5_STEPS;
   const members = [...ladder, ...(opts.none ? ['none' as const] : [])] as [string, ...string[]];
   const coerce = (v: unknown) => fieldStep(v, ladder, opts.defaultStep as Size5 | SizeNone, { none: opts.none });
   const render = (site: SpacingSite, step: Size5 | SizeNone): Css<'length'> => {

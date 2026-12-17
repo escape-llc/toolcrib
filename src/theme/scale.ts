@@ -32,6 +32,9 @@ export type SizeHairline = 'hairline';
 export const SIZE5_STEPS: readonly Size5[] = ['xs', 'sm', 'md', 'lg', 'xl'];
 /** Three-step ladder, ascending; a subset of `SIZE5_STEPS`. */
 export const SIZE3_STEPS: readonly Size3[] = ['sm', 'md', 'lg'];
+/** Four-step ladder, ascending (no `xs`); a subset of `SIZE5_STEPS`. */
+export type Size4 = 'sm' | 'md' | 'lg' | 'xl';
+export const SIZE4_STEPS: readonly Size4[] = ['sm', 'md', 'lg', 'xl'];
 
 /**
  * Unitless multiplier per step. `md` is the identity step.

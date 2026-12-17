@@ -1218,7 +1218,7 @@
           "description": "Called whenever selection changes, whether controlled or uncontrolled."
         },
         "overrides": {
-          "type": "Partial<TreeSliceState>",
+          "type": "TreeSlicePatch",
           "description": "Per-instance overrides for indent and row spacing."
         },
         "aria-label": {

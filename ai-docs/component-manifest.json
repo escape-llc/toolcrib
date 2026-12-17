@@ -1906,7 +1906,7 @@
           "description": "Message shown when no options match."
         },
         "overrides": {
-          "type": "Partial<ComboboxSliceState>",
+          "type": "ComboboxSlicePatch",
           "description": "Per-instance overrides for input padding and item density. Only applies at the default `size=\"md\"` — see `<Input>`'s own `size` doc for why."
         },
         "size": {
@@ -1971,7 +1971,7 @@
           "description": "Callback fired when the palette opens or closes."
         },
         "overrides": {
-          "type": "Partial<CommandPaletteSliceState> & { subtheme?: SubthemeName }",
+          "type": "CommandPaletteSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for item density and max list height."
         }
       },
@@ -4108,7 +4108,7 @@
           "description": "If true, the stars can't be changed. Also set by an enclosing `<Fieldset disabled>`."
         },
         "overrides": {
-          "type": "Partial<RatingSliceState>",
+          "type": "RatingSlicePatch",
           "description": "Per-instance overrides for icon size and gap."
         }
       },
@@ -4233,7 +4233,7 @@
           "description": "If true, the select is non-interactive."
         },
         "overrides": {
-          "type": "Partial<SelectSliceState> & { subtheme?: SubthemeName }",
+          "type": "SelectSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for trigger padding and item density. Only applies at the default `size=\"md\"` — see `<Input>`'s own `size` doc for why."
         },
         "size": {
@@ -5355,7 +5355,7 @@
           "description": "Called whenever selection changes, whether controlled or uncontrolled."
         },
         "overrides": {
-          "type": "Partial<TreeSliceState>",
+          "type": "TreeSlicePatch",
           "description": "Per-instance overrides for indent and row spacing."
         },
         "aria-label": {
