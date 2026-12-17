@@ -35,7 +35,7 @@ import path from 'node:path';
 import { SIZE3_STEPS, SIZE5_STEPS } from '../theme/scale';
 import {
   loadTs, lawAFiles, lawBFiles, lawCFiles, createProgram, censusSliceStates, censusOfSources, checkLadderLaw, ladderOf, scanRemLiterals, scanFiles,
-  checkRemLaw, rel, REPO_ROOT, SIZE3, SIZE4, SIZE5, CATEGORIES_A, CATEGORIES_B, type RegisterEntry, type AllowEntry, type Census,
+  checkRemLaw, rel, REPO_ROOT, SIZE3, SIZE5, CATEGORIES_A, CATEGORIES_B, type RegisterEntry, type AllowEntry, type Census,
 } from './testUtils/ladderScan';
 
 const ts = loadTs();
@@ -220,16 +220,6 @@ describe('Law A on the real source: every enum field is on a ladder or declared 
   });
   it('fails for a duplicate register key', () => {
     expect(checkLadderLaw(census, [...NOT_ON_A_LADDER, NOT_ON_A_LADDER[0]]).join('\n')).toMatch(/duplicate/);
-  });
-});
-
-describe('Law A: the four-step list ladder is a real, tested ladder (#1308 step 7, D4)', () => {
-  it('Size4 is Size5 without xs, in order, and the CommandPalette list field is on it and is exactly what the batch 4 spec tests', async () => {
-    const { LIST_STEPS } = await import('./testUtils/slicesBatch4');
-    expect(SIZE4).toEqual(SIZE5_STEPS.filter((s) => s !== 'xs'));
-    expect(LIST_STEPS).toEqual(SIZE4);
-    expect(ladderOf(['sm', 'md', 'lg', 'xl'])).toBe('Size4');
-    expect(ladderOf(['xs', 'sm', 'md', 'lg'])).toBeNull();
   });
 });
 

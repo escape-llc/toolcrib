@@ -172,12 +172,10 @@ function enumMembers(ts: TsApi, t: any): string[] | null {
 
 export const SIZE5 = ['xs', 'sm', 'md', 'lg', 'xl'];
 export const SIZE3 = ['sm', 'md', 'lg'];
-/** The four-step list ladder (#1308 step 7, ruling D4: CommandPalette `list`): Size5 without `xs`. */
-export const SIZE4 = ['sm', 'md', 'lg', 'xl'];
 const eqSet = (a: string[], b: string[]) => a.length === b.length && [...a].sort().every((v, i) => v === [...b].sort()[i]);
 
 export type LadderName =
-  | 'Size5' | 'Size4' | 'Size3'
+  | 'Size5' | 'Size3'
   | 'Size5|none' | 'Size3|none'
   | 'Size5|hairline' | 'Size3|hairline'
   | 'Size5|none|hairline' | 'Size3|none|hairline';
@@ -190,7 +188,6 @@ export function ladderOf(members: string[]): LadderName | null {
   const sets: Array<[LadderName, string[]]> = [
     ['Size5', SIZE5],
     ['Size3', SIZE3],
-  ['Size4', SIZE4],
     ['Size5|none', [...SIZE5, 'none']],
     ['Size3|none', [...SIZE3, 'none']],
     ['Size5|hairline', [...SIZE5, 'hairline']],
