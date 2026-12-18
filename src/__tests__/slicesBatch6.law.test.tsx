@@ -6,6 +6,11 @@
  * `numberGroup`, a clamped number, whose own laws are in `numberGroup.law.property.test.ts`). Oracle for every expected value:
  * `fixtures/slicesPre1308s7f.json`, the emission of the flat slices at 66b2c11, and the rulings.
  *
+ *   MUTATION RUN (against e234faf, each planted in src, run on numberGroup.law + this file + the baseline, then reverted): caught with
+ *   failures: N1 clamp max+1 (29 failed), N2 a non-finite number sent to max (9), N8 -0 kept (2), N4 schema without the max (8),
+ *   M14 VUMETER_THICKNESS_MAX = 4 (12), M12 a differing string form, toFixed(1) (58). Not planted (shared sumGroup / construction
+ *   scans, covered by the batch 1-5 runs of the same kinds): M1-M11, M13, M15, M16, N3, N5-N7, N9.
+ *
  *   NO SPACING (the rule these tests state): none of the three uses the spacing scale (the radius domain, a unitless number), so
  *   nothing about them moves under `densityShift`, at any amount; the radius is a `step`-axis chain field, `none` its LOWEST
  *   position.
