@@ -53,6 +53,9 @@ import { chartGrouped } from '../components/Chart/ChartSlice';
 import { scrollAreaGrouped } from '../components/ScrollArea/ScrollAreaSlice';
 import { datePickerGrouped } from '../components/DatePicker/DatePickerSlice';
 import { toggleControlGrouped } from '../components/Form/ToggleControlSlice';
+import { avatarGrouped } from '../components/Avatar/AvatarSlice';
+import { progressGrouped } from '../components/Progress/ProgressSlice';
+import { vuMeterGrouped } from '../components/VuMeter/VuMeterSlice';
 import { GROUP_ARBS } from './testUtils/groupedSliceArbs';
 import { slicePatchArb } from './testUtils/patchArbs';
 import { setTo } from '../theme/patchAlgebra';
@@ -142,6 +145,9 @@ const CASES = [
   { name: 'scrollArea', slice: scrollAreaGrouped, arb: GROUP_ARBS.scrollArea },
   { name: 'datepicker', slice: datePickerGrouped, arb: GROUP_ARBS.datepicker },
   { name: 'togglecontrol', slice: toggleControlGrouped, arb: GROUP_ARBS.togglecontrol },
+  { name: 'avatar', slice: avatarGrouped, arb: GROUP_ARBS.avatar },
+  { name: 'progress', slice: progressGrouped, arb: GROUP_ARBS.progress },
+  { name: 'vumeter', slice: vuMeterGrouped, arb: GROUP_ARBS.vumeter },
 ] as unknown as Case<GroupDefs>[];
 
 describe.each(CASES)('grouped slice laws: $name', ({ slice, arb }) => {
@@ -235,7 +241,7 @@ describe('registry partition: no CSS variable is owned by two groups', () => {
   };
 
   it('the grouped slices include every slice ported so far (a newly ported slice is added here and to CASES)', () => {
-    expect(grouped().map((s) => s.id).sort()).toEqual(['accordion', 'alertdialog', 'animation', 'appshell', 'breadcrumb', 'button', 'card', 'carousel', 'chart', 'collapsible', 'combobox', 'commandpalette', 'contextmenu', 'datepicker', 'drawer', 'dropdownmenu', 'fileUpload', 'gallery', 'hoverCard', 'input', 'kbd', 'label', 'modal', 'popup', 'rating', 'scrollArea', 'select', 'separator', 'sidebar', 'stepper', 'tab', 'table', 'text', 'toast', 'toggle', 'togglecontrol', 'toolbar', 'tree', 'uigroup']);
+    expect(grouped().map((s) => s.id).sort()).toEqual(['accordion', 'alertdialog', 'animation', 'appshell', 'avatar', 'breadcrumb', 'button', 'card', 'carousel', 'chart', 'collapsible', 'combobox', 'commandpalette', 'contextmenu', 'datepicker', 'drawer', 'dropdownmenu', 'fileUpload', 'gallery', 'hoverCard', 'input', 'kbd', 'label', 'modal', 'popup', 'progress', 'rating', 'scrollArea', 'select', 'separator', 'sidebar', 'stepper', 'tab', 'table', 'text', 'toast', 'toggle', 'togglecontrol', 'toolbar', 'tree', 'uigroup', 'vumeter']);
     expect(CASES.map((c) => c.slice.id).sort()).toEqual(grouped().map((s) => s.id).sort());
   });
 

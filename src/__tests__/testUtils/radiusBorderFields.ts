@@ -22,6 +22,7 @@
 import { SIZE3_STEPS, SIZE5_STEPS, scaleVariables, type ScaleDomain } from '../../theme/scale';
 import { sliceOf, REM_LITERAL, tokenize, stateWith, patchWith, undefinedPatch, defaultOf } from './spacingFields';
 import { evalCss, topLevelExprs } from './cssCalc';
+import { cornerRaw } from './slicesBatch6';
 
 export { sliceOf, REM_LITERAL, tokenize, topLevelExprs, patchWith, undefinedPatch, defaultOf };
 
@@ -32,7 +33,8 @@ export { sliceOf, REM_LITERAL, tokenize, topLevelExprs, patchWith, undefinedPatc
  */
 export const stripFallbacks = (v: string): string => v.replace(/var\((--[\w-]+),[^()]*\)/g, 'var($1)');
 
-export const PROGRESS = { slice: 'progress', radiusKey: 'trackRadius', roundKey: 'round', variable: '--ai-progress-radius' } as const;
+/** #1308 step 7 batch 6: one group `corner`; the ladder leaf is the dotted path `corner.radius`, the tag is `corner.kind`. */
+export const PROGRESS = { slice: 'progress', group: 'corner', radiusKey: 'corner.radius', roundKey: 'corner.kind', variable: '--ai-progress-radius' } as const;
 /** Old `pill`, in rem. */
 export const OLD_ROUND_REM = 0.625;
 /** The factor the round formula must use so that scale 1 gives exactly OLD_ROUND_REM (radius unit is 0.375rem). */
@@ -77,10 +79,20 @@ export function unknownBorder(): unknown[] {
 
 type Rec = Record<string, unknown>;
 
+/**
+ * #1308 step 7 batch 6: the Progress track is the group `corner` (a sum, see slicesBatch6.ts). `over` is still the OLD flat
+ * description `{ round, trackRadius }`; this builds the state it means. An absent `round` is the default (round); a `round`
+ * that is not a boolean is an unknown tag, so the whole default.
+ */
+function cornerState(over: Rec): Rec {
+  if (!('round' in over) && !('trackRadius' in over)) return {};
+  return { corner: cornerRaw('round' in over ? over.round : true, over.trackRadius) };
+}
+
 /** The Progress slice's variables for `over` merged onto the default state. */
 export function progressVars(over: Rec): Record<string, string> {
   const s = sliceOf(PROGRESS.slice);
-  return s.getCSSVariables({ ...s.defaultState, ...over }) as Record<string, string>;
+  return s.getCSSVariables({ ...s.defaultState, ...cornerState(over) }) as Record<string, string>;
 }
 /** The Progress radius value for `over` merged onto the default state; throws when absent. */
 export function radiusOf(over: Rec): string {
@@ -90,7 +102,7 @@ export function radiusOf(over: Rec): string {
 }
 /** The value for a state given WITHOUT the default merged in (a persisted legacy state). */
 export function radiusOfRaw(state: Rec): string {
-  const v = (sliceOf(PROGRESS.slice).getCSSVariables(state as never) as Record<string, string>)[PROGRESS.variable];
+  const v = (sliceOf(PROGRESS.slice).getCSSVariables(cornerState(state) as never) as Record<string, string>)[PROGRESS.variable];
   if (typeof v !== 'string' || v === '') throw new Error(`${PROGRESS.variable} missing from the progress slice output`);
   return v;
 }

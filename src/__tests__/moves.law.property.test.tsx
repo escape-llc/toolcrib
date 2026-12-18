@@ -50,6 +50,9 @@ import { chartGrouped } from '../components/Chart/ChartSlice';
 import { scrollAreaGrouped } from '../components/ScrollArea/ScrollAreaSlice';
 import { datePickerGrouped } from '../components/DatePicker/DatePickerSlice';
 import { toggleControlGrouped } from '../components/Form/ToggleControlSlice';
+import { avatarGrouped } from '../components/Avatar/AvatarSlice';
+import { progressGrouped } from '../components/Progress/ProgressSlice';
+import { vuMeterGrouped } from '../components/VuMeter/VuMeterSlice';
 import type { GroupDefs, GroupedSlice, Move } from '../theme/groupedSlice';
 import { shift, setTo } from '../theme/patchAlgebra';
 import { densityShift, applyDensityShift } from '../theme/densityShift';
@@ -104,6 +107,11 @@ const SLICES = [
   { name: 'scrollArea', slice: scrollAreaGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.scrollArea },
   { name: 'datepicker', slice: datePickerGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.datepicker },
   { name: 'togglecontrol', slice: toggleControlGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.togglecontrol },
+  // batch 6: Avatar and Progress (a `round | rounded` sum whose radius is a `step`-axis chain field) and VuMeter (a clamped
+  // number, no chain: it offers `set` and `reset` only) use no spacing site, so none moves under densityShift
+  { name: 'avatar', slice: avatarGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.avatar },
+  { name: 'progress', slice: progressGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.progress },
+  { name: 'vumeter', slice: vuMeterGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.vumeter },
 ];
 
 function moveArb(slice: GroupedSlice<GroupDefs>, arb: Record<string, fc.Arbitrary<unknown>>): fc.Arbitrary<Move<GroupDefs>> {
@@ -224,6 +232,8 @@ describe('densityShift(by): a shift on every spacing-chain group of every groupe
     // icon size) and CommandPalette (item, and the space-domain list height, D4) use the spacing scale and move, by those only
     // batch 5: Carousel, Chart, ScrollArea, DatePicker and ToggleControl use no spacing site (control, thickness and blur
     // domains, the `scaleGroup` kind's axis is `step`), so none of them is named here
+    // batch 6: Avatar and Progress (the radius domain, a `step`-axis chain field of a sum) and VuMeter (a unitless clamped number)
+    // use no spacing site either, so none of the three is named here
     expect(bySlice(d)).toEqual(['accordion', 'appshell', 'breadcrumb', 'button', 'card', 'collapsible', 'combobox', 'commandpalette', 'contextmenu', 'drawer', 'dropdownmenu', 'fileUpload', 'input', 'label', 'rating', 'select', 'sidebar', 'stepper', 'tab', 'table', 'toggle', 'toolbar', 'tree']);
     expect(Object.keys(d.select)).toEqual(['padding', 'item']);
     expect(Object.keys(d.combobox)).toEqual(['padding', 'item']);

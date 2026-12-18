@@ -48,6 +48,9 @@ import { chartGrouped } from '../components/Chart/ChartSlice';
 import { scrollAreaGrouped } from '../components/ScrollArea/ScrollAreaSlice';
 import { datePickerGrouped } from '../components/DatePicker/DatePickerSlice';
 import { toggleControlGrouped } from '../components/Form/ToggleControlSlice';
+import { avatarGrouped } from '../components/Avatar/AvatarSlice';
+import { progressGrouped } from '../components/Progress/ProgressSlice';
+import { vuMeterGrouped } from '../components/VuMeter/VuMeterSlice';
 import { globalThemeSliceRegistry } from '../theme/slice';
 import { ensureThemeSlicesRegistered } from '../theme/registerThemeSlices';
 import { GROUP_ARBS } from './testUtils/groupedSliceArbs';
@@ -173,6 +176,9 @@ checkSlice<typeof chartGrouped.groups>({ name: 'chart', slice: chartGrouped, arb
 checkSlice<typeof scrollAreaGrouped.groups>({ name: 'scrollArea', slice: scrollAreaGrouped, arb: GROUP_ARBS.scrollArea as never });
 checkSlice<typeof datePickerGrouped.groups>({ name: 'datepicker', slice: datePickerGrouped, arb: GROUP_ARBS.datepicker as never });
 checkSlice<typeof toggleControlGrouped.groups>({ name: 'togglecontrol', slice: toggleControlGrouped, arb: GROUP_ARBS.togglecontrol as never });
+checkSlice<typeof avatarGrouped.groups>({ name: 'avatar', slice: avatarGrouped, arb: GROUP_ARBS.avatar as never });
+checkSlice<typeof progressGrouped.groups>({ name: 'progress', slice: progressGrouped, arb: GROUP_ARBS.progress as never });
+checkSlice<typeof vuMeterGrouped.groups>({ name: 'vumeter', slice: vuMeterGrouped, arb: GROUP_ARBS.vumeter as never });
 
 describe('fold.slices: type level', () => {
   it('a patch is a product of group patches, and a state is a full product', () => {

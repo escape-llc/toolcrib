@@ -10,10 +10,17 @@
  */
 import { SIZE5_STEPS } from '../../theme/scale';
 import { sliceOf, REM_LITERAL } from './spacingFields';
+import { cornerRaw } from './slicesBatch6';
 
 export { sliceOf, REM_LITERAL };
 
-export const AVATAR = { slice: 'avatar', radiusKey: 'radius', roundKey: 'round', variable: '--ai-avatar-radius' } as const;
+/**
+ * #1308 step 7, batch 6: the slice is grouped, one `corner` sum (`{ kind: 'round' }` | `{ kind: 'rounded', radius }`; see
+ * `slicesBatch6.ts`). `radiusKey` and `roundKey` now name the keys of the OLD flat DESCRIPTION the helpers below still take
+ * (`{ round, radius }`, junk allowed): each helper turns it into the corner value with `cornerRaw`, the old rule written as a tag
+ * (`round: true` is `round`, `round: false` is `rounded`, any other `round` is an unknown tag, which is the default, round).
+ */
+export const AVATAR = { slice: 'avatar', group: 'corner', radiusKey: 'radius', roundKey: 'round', variable: '--ai-avatar-radius' } as const;
 /** The Theme Editor's option order. */
 export const AVATAR_VALUES: string[] = ['none', ...SIZE5_STEPS];
 export const AVATAR_STEPS: string[] = [...SIZE5_STEPS];
@@ -21,10 +28,10 @@ export const ROUND_VALUE = '50%';
 
 type Rec = Record<string, unknown>;
 
-/** The avatar slice's variables for `over` merged onto its default state. */
+/** The avatar slice's variables for the flat description `over` (an absent `round` is the default, true). */
 export function avatarVars(over: Rec): Record<string, string> {
   const s = sliceOf(AVATAR.slice);
-  return s.getCSSVariables({ ...(s.defaultState as Rec), ...over } as never) as Record<string, string>;
+  return s.getCSSVariables({ ...(s.defaultState as Rec), [AVATAR.group]: cornerRaw(over.round, over.radius) } as never) as Record<string, string>;
 }
 /** The avatar radius value for `over` merged onto the default state; throws when absent. */
 export function avatarRadius(over: Rec): string {
@@ -32,9 +39,9 @@ export function avatarRadius(over: Rec): string {
   if (typeof v !== 'string' || v === '') throw new Error(`${AVATAR.variable} missing from the avatar slice output`);
   return v;
 }
-/** The value for a state given WITHOUT the default merged in (a persisted state). */
+/** The value for a flat description given WITHOUT the default merged in (a persisted state); the state itself holds no other group. */
 export function avatarRadiusRaw(state: Rec): string {
-  const v = (sliceOf(AVATAR.slice).getCSSVariables(state as never) as Record<string, string>)[AVATAR.variable];
+  const v = (sliceOf(AVATAR.slice).getCSSVariables({ [AVATAR.group]: cornerRaw(state.round, state.radius) } as never) as Record<string, string>)[AVATAR.variable];
   if (typeof v !== 'string' || v === '') throw new Error(`${AVATAR.variable} missing from the avatar slice output`);
   return v;
 }

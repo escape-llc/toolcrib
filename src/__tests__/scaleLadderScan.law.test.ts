@@ -66,6 +66,9 @@ const NOT_ON_A_LADDER: RegisterEntry[] = [
   r('TabSliceState.active.edge.line', 'kind', 'line present or absent, not a size'),
   r('KbdSliceState.bottomEdge.appearance', 'kind', 'raised or flat kind'),
   r('ViewerSliceState.captionStyle', 'kind', 'caption treatment kind'),
+  // #1308 step 7, batch 6: Avatar and Progress are a `round | rounded` sum; the tag is a kind, the radius (`corner.radius`) is a Size5 + none ladder
+  r('AvatarSliceState.corner.kind', 'kind', 'round or rounded corner kind'),
+  r('ProgressSliceState.corner.kind', 'kind', 'round or rounded corner kind'),
   // #1308 step 7, batch 2: the slice is grouped, so the field is keyed by its group (`accent`, leaf `style`).
   r('ToastSliceState.accent.style', 'kind', 'stripe or border-only kind'),
   r('SliderSliceState.thumbShape', 'kind', 'cap or round shape kind'),
@@ -138,7 +141,7 @@ describe('Law A on the real source: every enum field is on a ladder or declared 
   });
 
   it('the register is exactly the issue\'s corrected list (25 entries after #1244 drops AvatarSliceState.shape, 27 once #1307 groups add the edge lines and the header fill, 29 with the Accordion and Tab edges of #1308 step 5, 30 with the CommandPalette list ladder of step 7) with valid categories and reasons', () => {
-    expect(NOT_ON_A_LADDER).toHaveLength(30);
+    expect(NOT_ON_A_LADDER).toHaveLength(32);
     for (const e of NOT_ON_A_LADDER) {
       expect(CATEGORIES_A as readonly string[]).toContain(e.category);
       expect(e.reason.trim().length).toBeGreaterThan(0);
@@ -168,6 +171,13 @@ describe('Law A on the real source: every enum field is on a ladder or declared 
     expect(m, `${iface}.${field} is an enum field`).toBeTruthy();
     expect(ladderOf(m!)).toBe(ladder);
     expect(NOT_ON_A_LADDER.some((e) => e.key === `${iface}.${field}`)).toBe(false);
+  });
+  // #1308 step 7, batch 6: the radius of the `rounded` case is the whole Size5 + none ladder, with no register entry.
+  it.each(['AvatarSliceState', 'ProgressSliceState'])('%s.corner.radius is exactly Size5 + none, on the ladder by the rule', (iface) => {
+    const m = census.interfaces.get(iface)?.fields.get('corner.radius')?.members;
+    expect(m, `${iface}.corner.radius is an enum field`).toBeTruthy();
+    expect(ladderOf(m!)).toBe('Size5|none');
+    expect(NOT_ON_A_LADDER.some((e) => e.key === `${iface}.corner.radius`)).toBe(false);
   });
   it('opt-in is no wider than the four sites: no other enum field carries the hairline member', () => {
     const carriers: string[] = [];

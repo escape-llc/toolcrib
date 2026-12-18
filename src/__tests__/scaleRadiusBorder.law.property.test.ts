@@ -13,6 +13,7 @@ import { setTo } from '../theme/patchAlgebra';
 import { STEP_MULTIPLIERS, resolveSize, type Size3, type Size5 } from '../theme/scale';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
 import { rootSheetDeclarationLines } from './testUtils/rootSheet';
+import { cornerRaw } from './testUtils/slicesBatch6';
 import {
   PROGRESS, BORDERS, PROGRESS_VALUES, BORDER_STEPS, BORDER_VALUES, OLD_ROUND_REM, OLD_BORDER_REM, OTHER_FOR_RADIUS, OTHER_FOR_BORDER,
   REM_LITERAL, sliceOf, radiusOf, borderOf, borderWidth, evalLength, scaledUnits, stripFallbacks, patchWith,
@@ -169,7 +170,7 @@ describe('property: a sparse override emits only the touched variable, with the 
   it('Progress: any round and ladder value', () => {
     fc.assert(
       fc.property(fc.boolean(), radiusValue, (round, step) => {
-        const sparse = getSparseVariables(sliceOf(PROGRESS.slice), { round, trackRadius: step });
+        const sparse = getSparseVariables(sliceOf(PROGRESS.slice), { corner: setTo(cornerRaw(round, step)) } as never);
         expect(Object.keys(sparse)).toEqual([PROGRESS.variable]);
         expect(sparse[PROGRESS.variable]).toBe(radiusOf({ round, trackRadius: step }));
       }),
@@ -193,7 +194,7 @@ describe('property: SSR output stays inert (LAWS.md T33)', () => {
   it('a value that is not a step never smuggles a declaration or a tag out of the root block', () => {
     fc.assert(
       fc.property(fc.string(), fc.string(), (a, b) => {
-        const css = computeServerThemeCSS({}, { progress: { trackRadius: a, round: false }, hoverCard: { border: setTo({ step: b }) }, popup: { border: setTo({ step: `</style>${b}` }) } } as never).rootVariablesCSS;
+        const css = computeServerThemeCSS({}, { progress: { corner: setTo(cornerRaw(false, a)) }, hoverCard: { border: setTo({ step: b }) }, popup: { border: setTo({ step: `</style>${b}` }) } } as never).rootVariablesCSS;
         expect(css.toLowerCase()).not.toContain('</style');
         for (const line of rootSheetDeclarationLines(css)) expect(line).toMatch(/^ {2}--[\w-]+: [^;{}<>]*;$/);
       }),

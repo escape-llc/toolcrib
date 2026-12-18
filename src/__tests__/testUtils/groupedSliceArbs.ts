@@ -137,6 +137,18 @@ export const BATCH5_DOMAINS: Record<string, Record<string, readonly unknown[]>> 
   togglecontrol: { size: steps(SIZE3) },
 };
 
+/**
+ * Every valid value of every group of each slice of #1308 step 7, batch 6 (Avatar, Progress, VuMeter; the group names, the tag key
+ * `kind` and the `{ value }` leaf are the test author's API choice, see `slicesBatch6.ts`). Avatar's and Progress's `corner` is a
+ * sum: `round` (no field), or `rounded` with a radius step (`none` and the five steps). VuMeter's `thickness` is a clamped number
+ * on [1, 3]: the domain lists both bounds, the default, interior points and the floats nearest a bound inside the range.
+ */
+export const BATCH6_DOMAINS: Record<string, Record<string, readonly unknown[]>> = {
+  avatar: { corner: [{ kind: 'round' }, ...['none', ...SIZE5].map((radius) => ({ kind: 'rounded', radius }))] },
+  progress: { corner: [{ kind: 'round' }, ...['none', ...SIZE5].map((radius) => ({ kind: 'rounded', radius }))] },
+  vumeter: { thickness: [1, 1.0000000000000002, 1.25, 1.75, 2, 2.5, 2.9999999999999996, 3].map((value) => ({ value })) },
+};
+
 const finiteArbs = (domains: Record<string, Record<string, readonly unknown[]>>) =>
   Object.fromEntries(
     Object.entries(domains).map(([id, groups]) => [id, Object.fromEntries(Object.entries(groups).map(([g, values]) => [g, fc.constantFrom(...values)]))]),
@@ -148,6 +160,7 @@ const BATCH2_ARBS = finiteArbs(BATCH2_DOMAINS);
 const BATCH3_ARBS = finiteArbs(BATCH3_DOMAINS);
 const BATCH4_ARBS = finiteArbs(BATCH4_DOMAINS);
 const BATCH5_ARBS = finiteArbs(BATCH5_DOMAINS);
+const BATCH6_ARBS = finiteArbs(BATCH6_DOMAINS);
 
 export const GROUP_ARBS: Record<string, Record<string, fc.Arbitrary<unknown>>> = {
   ...CONTAINER_ARBS,
@@ -156,6 +169,7 @@ export const GROUP_ARBS: Record<string, Record<string, fc.Arbitrary<unknown>>> =
   ...BATCH3_ARBS,
   ...BATCH4_ARBS,
   ...BATCH5_ARBS,
+  ...BATCH6_ARBS,
   // #1308 step 2, contract A1: `motion` is one record (speed inside the documented [0.5, 2]); `loop` and
   // `transitionProperties` are unit groups.
   animation: {
