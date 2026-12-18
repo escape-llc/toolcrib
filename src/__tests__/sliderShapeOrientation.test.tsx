@@ -29,7 +29,8 @@ describe('SliderSlice thumbShape and detents', () => {
     // old md thumb was 1.125rem; the scale expression evaluates to it at scale 1 (#1210)
     expect(rem(vars, '--ai-slider-thumb-width')).toBeCloseTo(1.125, 9);
     expect(rem(vars, '--ai-slider-thumb-height')).toBeCloseTo(1.125, 9);
-    expect(vars['--ai-slider-thumb-face']).toBe('var(--ai-color-surface, #ffffff)');
+    // the literal fallbacks go (#1308 step 7); the name is the contract
+    expect(vars['--ai-slider-thumb-face']).toBe('var(--ai-color-surface)');
     expect(vars['--ai-slider-detents']).toBe('transparent');
   });
 

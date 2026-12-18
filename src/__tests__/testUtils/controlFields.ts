@@ -49,6 +49,8 @@ const row = (
 ): ControlField => ({ name, typeName, slice, key, ladder, none, def, domain, old, defaultExact: true, ...extra });
 
 const SLIDER_SIZE = '--ai-slider-thumb-size';
+/** The thumb sum owns these too; a size change never moves them (an override of the sum emits them all). */
+const THUMB_FIXED = ['--ai-slider-thumb-radius', '--ai-slider-thumb-face', '--ai-slider-thumb-face-vertical'];
 
 export const FIELDS: ControlField[] = [
   // control domain, Size3
@@ -66,7 +68,7 @@ export const FIELDS: ControlField[] = [
   }, { group: 'dotSize' }),
   row('SliderThumbSize', 'SliderThumbSize', 'slider', 'size', 'S3', false, 'md', 'control', {
     [SLIDER_SIZE]: [1.125], '--ai-slider-thumb-width': [1.125], '--ai-slider-thumb-height': [1.125],
-  }, { derived: ['--ai-slider-thumb-width', '--ai-slider-thumb-height'], group: 'thumb' }),
+  }, { derived: ['--ai-slider-thumb-width', '--ai-slider-thumb-height'], group: 'thumb', groupVars: THUMB_FIXED }),
   // the flat fader cap derives width/height from the size (0.6x / 1.2x); `base` names the other leaves of the group `thumb`
   row('SliderThumbSize[cap]', 'SliderThumbSize', 'slider', 'size', 'S3', false, 'md', 'control', {
     [SLIDER_SIZE]: [1.125], '--ai-slider-thumb-width': [0.675], '--ai-slider-thumb-height': [1.35],

@@ -369,7 +369,8 @@ describe('ruling 2: overrides and getSparseVariables emit only touched variables
       );
       const step = f.ladder === 'S5' ? 'xl' : 'lg';
       const sparse = getSparseVariables(slice, patchWith(f, step));
-      expect(Object.keys(sparse).sort()).toEqual([...touched].sort());
+      // a sum group (the slider thumb) emits every variable it owns, including those this field never changes (`groupVars`)
+      expect(Object.keys(sparse).sort()).toEqual([...touched, ...(f.groupVars ?? [])].sort());
       const full = varsFor(f, step);
       for (const [k, v] of Object.entries(sparse)) expect(v, k).toBe(full[k]);
     });

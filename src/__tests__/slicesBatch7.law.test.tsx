@@ -856,7 +856,9 @@ describe('D1: densityShift moves RadioGroup\'s gap and nothing else of the two s
     for (const by of [-9, -2, -1, 1, 2, 9]) {
       const d = densityShift(by) as Record<string, Record<string, { kind: string }> | undefined>;
       expect(Object.keys(d.radiogroup ?? {}), `by ${by}`).toEqual(['gap']);
-      expect(d.radiogroup!.gap.kind).toBe('shift');
+      // a shift beyond the ladder's reach is canonicalized to the clamped constant, so the kind is shift or const
+      expect(['shift', 'const']).toContain(d.radiogroup!.gap.kind);
+      if (Math.abs(by) === 1) expect(d.radiogroup!.gap.kind).toBe('shift');
       expect(d.slider, `slider by ${by}`).toBeUndefined();
     }
   });

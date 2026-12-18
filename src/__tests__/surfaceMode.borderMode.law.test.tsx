@@ -45,7 +45,7 @@ const fixture = JSON.parse(readFileSync(join(import.meta.dirname, 'fixtures', 'b
  * every `--ai-color-*` token, so a fallback never takes effect; two outputs equal modulo fallbacks paint the same.
  * The fixture stays frozen. The positive controls below keep this from hiding a real regression.
  */
-const COLOR_VAR_START = /var\(--ai-color-[a-z0-9-]+(?=[,)])/g;
+const COLOR_VAR_START = /var\(--ai-(?:color|slider)-[a-z0-9-]+(?=[,)])/g; // #1308 step 7 batch 7: Slider's own `var(--ai-slider-*, fallback)` literals go too
 function stripColorFallbacks(line: string): string {
   COLOR_VAR_START.lastIndex = 0;
   let out = '';
