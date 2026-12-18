@@ -52,6 +52,8 @@ export interface FieldSpec {
   def: string;
   /** Every variable the group owns. */
   variables: string[];
+  /** Variables no component reads (declared by the slice, emitted, never consumed: the baseline's own fact). */
+  unread?: string[];
   /** The scale unit each variable reads (`--ai-unit-<unit>`), for the variables whose unit the audit names. */
   units: Record<string, string>;
 }
@@ -111,7 +113,7 @@ export const SLICES5: SliceSpec[] = [
   {
     id: 'datepicker', groupedExport: 'datePickerGrouped', themeExport: 'DatePickerThemeSlice', name: 'DatePicker',
     sliceFile: 'DatePicker/DatePickerSlice.tsx', compFiles: ['DatePicker/Calendar.tsx', 'DatePicker/RangeCalendar.tsx', 'DatePicker/calendarParts.tsx'],
-    fields: [size('cell', 'cellSize', S3, ['--ai-datepicker-cell-size', '--ai-datepicker-popover-padding'], 'control')],
+    fields: [{ ...size('cell', 'cellSize', S3, ['--ai-datepicker-cell-size', '--ai-datepicker-popover-padding'], 'control'), unread: ['--ai-datepicker-popover-padding'] }],
   },
   {
     id: 'togglecontrol', groupedExport: 'toggleControlGrouped', themeExport: 'ToggleControlThemeSlice', name: 'ToggleControl',

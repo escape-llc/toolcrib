@@ -116,7 +116,7 @@ describe('scaleGroup: every site is emitted through its own domain, factors and 
   it('the multiplier of a step is the ladder\'s own: the same factor on two steps differs only by the step variable', () => {
     const a = control3.emit({ step: 'sm' })['--x-a'];
     const b = control3.emit({ step: 'lg' })['--x-a'];
-    expect(a.replace('--ai-scale-sm', '--ai-scale-lg')).toBe(b);
+    expect(a?.replace('--ai-scale-sm', '--ai-scale-lg')).toBe(b);
   });
 
   it('none is a bare 0 per token: the token count never changes (S2)', () => {

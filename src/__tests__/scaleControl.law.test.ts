@@ -82,7 +82,8 @@ describe('ruling 1: each exported type is the ladder (type-level, checked by tsc
       true as Eq<UIGroupOverlap, Size3 | SizeNone>,
     ];
     expect(checks).toHaveLength(18);
-    expect(new Set(FIELDS.map((f) => `${f.slice}.${f.key}`)).size).toBe(18);
+    // #1308 step 7 batch 5: grouped rows share the leaf `step`, so a row is its group too
+    expect(new Set(FIELDS.map((f) => `${f.slice}.${f.group ?? ""}.${f.key}`)).size).toBe(18);
   });
 
   it('the old words no longer type-check in these fields', () => {

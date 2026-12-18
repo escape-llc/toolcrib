@@ -178,11 +178,6 @@ const other = (row: FieldRow): string => (row.values[row.values.length - 1] === 
 const allVariables = (s: SliceSpec): string[] => s.fields.flatMap((f) => f.variables);
 const rowOf = (id: string, group: string): FieldRow => ROWS.find((r) => r.slice.id === id && r.group === group)!;
 const defaultsOf = (s: SliceSpec) => Object.fromEntries(s.fields.map((f) => [f.group, groupValue(f as never, f.def)]));
-/** Where a shift by `by` lands from `from` on a size row's chain: clamped, `none` the lowest position. */
-const shifted = (row: FieldRow, from: string, by: number): string => {
-  const chain = chainOf(row);
-  return chain[Math.max(0, Math.min(chain.length - 1, chain.indexOf(from) + by))];
-};
 
 // ------------------------------------------------------------------------------------------------ construction
 describe.each(SLICES5)('$id: the slice is built by defineGroupedSlice', (s) => {
@@ -512,10 +507,12 @@ describe.each(INSTANCE_CASES)('$title: the component reads the group variables (
     for (const v of otherVars.filter((x) => !ownVars(x))) expect(carriersOf(v), `${v} is not written by an override of ${row.group}`).toHaveLength(0);
   });
 
-  it('the component\'s own source reads every variable of the group', () => {
+  // `--ai-datepicker-popover-padding` is emitted and pinned by the baseline but no component has ever read it: the table marks it
+  // `unread`, and the test pins that fact (a component that starts reading it is a decision, not an accident).
+  it('the component\'s own source reads every variable of the group, except those the table marks unread', () => {
     for (const v of row.variables) {
       const hit = row.slice.compFiles.some((f) => new RegExp(`${v}(?![\\w-])`).test(read(f)));
-      expect(hit, `${row.slice.compFiles.join(', ')} reads ${v}`).toBe(true);
+      expect(hit, `${row.slice.compFiles.join(', ')} ${row.unread?.includes(v) ? 'does not read' : 'reads'} ${v}`).toBe(!row.unread?.includes(v));
     }
   });
 
