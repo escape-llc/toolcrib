@@ -96,6 +96,14 @@
  *  M24 a corrupted stored value not the default (an unknown size under a cap, an unknown track height) -> the baseline's corrupted
  *      cases and "normalize is per fiber".
  *  M25 the grouped export, the default state or the exported `get<Name>Variables` helper missing -> "keeps the exported helpers".
+ *
+ * MUTATION RUN (against f61b5cb, this file plus slicesBatch7.baseline.test.ts, each mutation planted in src and reverted; failed
+ * tests in brackets): M1 [42] M2 [41] M3 [6] M4 [2] M5 [9] M6 [2] M7 [3] M8 [36] M9 [7] M10 [6] M11 [1] M12 [6] M13 [4]
+ * M14 [suite fails to build] M15 [52] M16 [1] M17 [64] M18 [5] M19 [1] M20 [1] M21 [4] M22 [2] M23 [5] M24 [2] M25 [1]. All 25 caught.
+ * Three first plantings were equivalent mutants or unreachable, and were re-aimed: M10 as a guard on `shiftField` only (no test
+ * reached it, so the move test "the move `shift` of the size field" was added; planted there it fails 1), M16 as a disabled
+ * `noShift` (the same refusal lives in the strict schema and the chain-less patch ops, so the real fault is a sum that has a chain)
+ * and M23 as one of the two clamps (`patchOps` and `stepChain.at` both clamp, so both are planted together).
  */
 import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import fs from 'node:fs';
@@ -554,6 +562,12 @@ describe('slider: the thumb is ONE sum over the shape, each case carrying the si
           expect(after(thumbValue(shape, size), sizeShift(99)), `${shape} ${size} +99`).toEqual(thumbValue(shape, 'lg'));
           expect(after(thumbValue(shape, size), sizeShift(-99)), `${shape} ${size} -99`).toEqual(thumbValue(shape, 'sm'));
         }
+      }
+    });
+
+    it('the move `shift` of the size field compiles to the size shift on both shapes (M10)', () => {
+      for (const by of [-1, 1]) {
+        expect(g.compile([{ kind: 'shift', group: 'thumb', by, field: 'size' } as never])).toEqual({ thumb: (sizeShift(by) as { thumb: unknown }).thumb });
       }
     });
 
