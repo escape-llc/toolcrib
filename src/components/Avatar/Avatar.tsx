@@ -1,9 +1,11 @@
+'use client';
+
 import React, { type ReactNode } from 'react';
 import { Avatar as BaseAvatar } from '@base-ui/react/avatar';
-import { getSparseVariables } from '../../theme/slice';
+import { useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { cornerRadius } from '../../theme/ruleReads';
-import { AvatarThemeSlice, type AvatarSliceState } from './AvatarSlice';
+import { avatarGrouped, type AvatarSlicePatch } from './AvatarSlice';
 
 /** Props for the `<Avatar>` user/entity image with fallback. */
 export interface AvatarProps extends DataAttributes {
@@ -25,8 +27,8 @@ export interface AvatarProps extends DataAttributes {
    * long before showing its fallback, for no benefit.
    */
   fallbackDelayMs?: number;
-  /** Per-instance override for the avatar's corner radius (`radius`, `round`). */
-  overrides?: Partial<AvatarSliceState>;
+  /** Per-instance override for the avatar's corner (`corner`: round, or rounded with a radius step). */
+  overrides?: AvatarSlicePatch;
 }
 
 const SIZE_DIAMETER: Record<NonNullable<AvatarProps['size']>, string> = {
@@ -54,7 +56,7 @@ export const Avatar: React.FC<AvatarProps> = ({
   overrides,
   ...rest
 }) => {
-  const avatarVars = getSparseVariables(AvatarThemeSlice, overrides ?? {});
+  const { vars: avatarVars } = useInstanceScopedOverrides(avatarGrouped, overrides);
   return (
   <BaseAvatar.Root
     {...pickDataAttributes(rest)}

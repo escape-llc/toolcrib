@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useSliceOverrides } from '../../theme/useSliceOverrides';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { cornerRadius } from '../../theme/ruleReads';
-import { VuMeterThemeSlice, type VuMeterSliceState } from './VuMeterSlice';
+import { VuMeterThemeSlice, type VuMeterSlicePatch } from './VuMeterSlice';
 import { FONT_MONO_FALLBACK } from '../../theme/typography';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 
@@ -62,7 +62,7 @@ export interface VuMeterProps extends DataAttributes {
    */
   valueText?: string;
   /** Per-instance override of the meter's theme values (scale thickness). */
-  overrides?: Partial<VuMeterSliceState>;
+  overrides?: VuMeterSlicePatch;
 }
 
 const PEAK_HOLD_MS = 3000;

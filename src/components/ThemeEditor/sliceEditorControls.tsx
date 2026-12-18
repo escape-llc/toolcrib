@@ -30,7 +30,7 @@ import { FieldRow } from './ThemeEditorFieldRow';
 import { Slider } from '../Form/Slider';
 import { alertDialogGrouped, type AlertDialogSliceState, type AlertDialogSlicePatch, type AlertDialogBackdropBlur, type AlertDialogOverlayDarkness } from '../AlertDialog/AlertDialogSlice';
 import { appShellGrouped, type AppShellSliceState, type AppShellSlicePatch, type AppShellDensity } from '../AppShell/AppShellSlice';
-import { type AvatarSliceState, type AvatarRadius } from '../Avatar/AvatarSlice';
+import { avatarGrouped, type AvatarSliceState, type AvatarSlicePatch, type AvatarRadius } from '../Avatar/AvatarSlice';
 import { collapsibleGrouped, type CollapsibleSliceState, type CollapsibleSlicePatch, type CollapsiblePadding } from '../Collapsible/CollapsibleSlice';
 import { datePickerGrouped, type DatePickerSliceState, type DatePickerSlicePatch, type DatePickerCellSize } from '../DatePicker/DatePickerSlice';
 import { accordionGrouped, type AccordionSliceState, type AccordionSlicePatch, type AccordionHeaderPadding, type AccordionItemGap, type AccordionPanelAnimation } from '../Accordion/AccordionSlice';
@@ -47,12 +47,12 @@ import { contextMenuGrouped, type ContextMenuSliceState, type ContextMenuSlicePa
 import { hoverCardGrouped, type HoverCardSliceState, type HoverCardSlicePatch, type HoverCardShadowDepth, type HoverCardBorderStyle } from '../HoverCard/HoverCardSlice';
 import { scrollAreaGrouped, type ScrollAreaSliceState, type ScrollAreaSlicePatch, type ScrollbarWidth, type ScrollAreaEdgeFade } from '../ScrollArea/ScrollAreaSlice';
 import { ratingGrouped, type RatingSliceState, type RatingSlicePatch, type RatingIconSize, type RatingGap } from '../Rating/RatingSlice';
-import { type ProgressSliceState, type ProgressTrackRadius } from '../Progress/ProgressSlice';
+import { progressGrouped, type ProgressSliceState, type ProgressSlicePatch, type ProgressTrackRadius } from '../Progress/ProgressSlice';
 import { sidebarGrouped, type SidebarSliceState, type SidebarSlicePatch, type SidebarItemGap } from '../Sidebar/SidebarSlice';
 import { separatorGrouped, type SeparatorSliceState, type SeparatorSlicePatch, type SeparatorThickness } from '../Separator/SeparatorSlice';
 import { textGrouped, type TextSliceState, type TextSlicePatch, type TextScale } from '../Text/TextSlice';
 import { kbdGrouped, type KbdSliceState, type KbdSlicePatch, type KbdAppearance } from '../Kbd/KbdSlice';
-import { type VuMeterSliceState, VUMETER_THICKNESS_MIN, VUMETER_THICKNESS_MAX } from '../VuMeter/VuMeterSlice';
+import { vuMeterGrouped, type VuMeterSliceState, type VuMeterSlicePatch, VUMETER_THICKNESS_MIN, VUMETER_THICKNESS_MAX } from '../VuMeter/VuMeterSlice';
 import { galleryGrouped, type GallerySliceState, type GallerySlicePatch, type GalleryThumbnailAspectRatio } from '../Gallery/GallerySlice';
 import { drawerGrouped, type DrawerSliceState, type DrawerSlicePatch, type DrawerHeaderMargin, type DrawerBackdrop } from '../Overlay/DrawerSlice';
 import { tabGrouped, type TabSliceState, type TabSlicePatch, type TabVariant, type TabSize, type TabPanelTransition } from '../TabStrip/TabSlice';
@@ -135,13 +135,14 @@ function EdgeControl({ label, edge, onChange }: { label: string; edge: Edge; onC
 }
 
 /** The VuMeter slice's control: a labelled slider, the label tied to the slider by id like FieldRow does for its select. */
-function VuMeterThicknessControl({ state, onChange }: { state: VuMeterSliceState; onChange: (next: VuMeterSliceState) => void }) {
+function VuMeterThicknessControl({ state, onChange }: { state: VuMeterSliceState; onChange: (patch: VuMeterSlicePatch) => void }) {
   const labelId = useId();
+  const change = movesInto(vuMeterGrouped, onChange);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.875rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
         <span id={labelId}>Meter Thickness</span>
-        <span>{state.thickness}x</span>
+        <span>{state.thickness.value}x</span>
       </div>
       <Slider
         aria-labelledby={labelId}
@@ -149,8 +150,8 @@ function VuMeterThicknessControl({ state, onChange }: { state: VuMeterSliceState
         min={VUMETER_THICKNESS_MIN}
         max={VUMETER_THICKNESS_MAX}
         step={0.25}
-        value={state.thickness}
-        onChange={v => onChange({ ...state, thickness: v })}
+        value={state.thickness.value}
+        onChange={v => change(vuMeterGrouped.moves.set('thickness', { value: v }))}
       />
     </div>
   );
@@ -190,21 +191,26 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
       />
     );
   },
-  avatar: (state: AvatarSliceState, onChange: (next: AvatarSliceState) => void) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-      <Switch
-        label="Round"
-        checked={state.round !== false}
-        onChange={round => onChange({ ...state, round })}
-      />
-      <FieldRow
-        label="Avatar Radius"
-        value={state.radius}
-        onChange={val => onChange({ ...state, radius: val as AvatarRadius })}
-        options={SIZE5_NONE_OPTIONS}
-      />
-    </div>
-  ),
+  avatar: (state: AvatarSliceState, onChange: (patch: AvatarSlicePatch) => void) => {
+    const { moves } = avatarGrouped;
+    const change = movesInto(avatarGrouped, onChange);
+    const { corner } = state;
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <Switch
+          label="Round"
+          checked={corner.kind === 'round'}
+          onChange={round => change(moves.set('corner', round ? { kind: 'round' } : { kind: 'rounded', radius: 'md' }))}
+        />
+        <FieldRow
+          label="Avatar Radius"
+          value={corner.kind === 'rounded' ? corner.radius : 'md'}
+          onChange={val => change(moves.set('corner', { kind: 'rounded', radius: val as AvatarRadius }))}
+          options={SIZE5_NONE_OPTIONS}
+        />
+      </div>
+    );
+  },
   collapsible: (state: CollapsibleSliceState, onChange: (patch: CollapsibleSlicePatch) => void) => {
     const { moves } = collapsibleGrouped;
     const change = movesInto(collapsibleGrouped, onChange);
@@ -506,21 +512,26 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
         </div>
     );
   },
-  progress: (state: ProgressSliceState, onChange: (next: ProgressSliceState) => void) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-      <Switch
-        label="Round"
-        checked={state.round !== false}
-        onChange={round => onChange({ ...state, round })}
-      />
-      <FieldRow
-        label="Progress Bar Track Radius"
-        value={state.trackRadius}
-        onChange={val => onChange({ ...state, trackRadius: val as ProgressTrackRadius })}
-        options={SIZE5_NONE_OPTIONS}
-      />
-    </div>
-  ),
+  progress: (state: ProgressSliceState, onChange: (patch: ProgressSlicePatch) => void) => {
+    const { moves } = progressGrouped;
+    const change = movesInto(progressGrouped, onChange);
+    const { corner } = state;
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <Switch
+          label="Round"
+          checked={corner.kind === 'round'}
+          onChange={round => change(moves.set('corner', round ? { kind: 'round' } : { kind: 'rounded', radius: 'md' }))}
+        />
+        <FieldRow
+          label="Progress Bar Track Radius"
+          value={corner.kind === 'rounded' ? corner.radius : 'md'}
+          onChange={val => change(moves.set('corner', { kind: 'rounded', radius: val as ProgressTrackRadius }))}
+          options={SIZE5_NONE_OPTIONS}
+        />
+      </div>
+    );
+  },
   sidebar: (state: SidebarSliceState, onChange: (patch: SidebarSlicePatch) => void) => {
     const { moves } = sidebarGrouped;
     const change = movesInto(sidebarGrouped, onChange);
@@ -557,7 +568,7 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
       />
     );
   },
-  vumeter: (state: VuMeterSliceState, onChange: (next: VuMeterSliceState) => void) => (
+  vumeter: (state: VuMeterSliceState, onChange: (patch: VuMeterSlicePatch) => void) => (
     <VuMeterThicknessControl state={state} onChange={onChange} />
   ),
   kbd: (state: KbdSliceState, onChange: (patch: KbdSlicePatch) => void) => {

@@ -1,50 +1,74 @@
 import { type ThemeSlice } from '../../theme/slice';
-import { fieldStep, resolveSize, SIZE5_STEPS, type Size5, type SizeNone } from '../../theme/scale';
+import { defineGroupedSlice, type SliceState, type SlicePatch } from '../../theme/groupedSlice';
+import { css } from '../../theme/cssKinds';
+import { type Size5, type SizeNone } from '../../theme/scale';
+import { constGroup } from '../../theme/groups/constGroup';
+import { scaleGroup } from '../../theme/groups/scaleGroup';
+import { leafGroup, sumGroup } from '../../theme/groups/sumGroup';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
     avatar: Partial<AvatarSliceState>;
+  }
+  interface ToolcribSlicePatchMap {
+    avatar: AvatarSlicePatch;
   }
 }
 
 /** @barrelExport */
 export type AvatarRadius = Size5 | SizeNone;
 
-export interface AvatarSliceState {
-  /** Corner radius step; ignored while `round` is true. */
-  radius: AvatarRadius;
-  /** Fully round avatar; the ladder is ignored while true. */
-  round: boolean;
-}
+/**
+ * The corner, a sum: `round` is the one fully-round radius (a percentage, so not on the rem ladder) and carries no
+ * radius; `rounded` carries the radius step. Both cases own `--ai-avatar-radius`, so a flip never leaves it stale.
+ */
+const corner = /* @__PURE__ */ sumGroup({
+  tag: 'kind',
+  defaultTag: 'round',
+  cases: [
+    {
+      tag: 'round',
+      fields: { fixed:/* @__PURE__ */ constGroup({ '--ai-avatar-radius': /* @__PURE__ */ css.length('50%') }) },
+    },
+    {
+      tag: 'rounded',
+      fields: {
+        radius: /* @__PURE__ */ leafGroup(
+          /* @__PURE__ */ scaleGroup({
+            sites: { '--ai-avatar-radius': { domain: 'radius', factors: [1] } },
+            none: true,
+            ladder: 'size5',
+            defaultStep: 'md',
+          }),
+          'step',
+        ),
+      },
+    },
+  ],
+});
 
-export interface AvatarCSSVariables extends Record<string, string> {
-  '--ai-avatar-radius': string;
-}
-
-export const defaultAvatarState: AvatarSliceState = {
-  radius: 'md',
-  round: true,
-};
-
-/** The one fully-round radius; a percentage, so it is not on the rem ladder. */
-const ROUND_RADIUS = '50%';
-
-export function getAvatarVariables(state: AvatarSliceState = defaultAvatarState): AvatarCSSVariables {
-  const round = typeof state.round === 'boolean' ? state.round : defaultAvatarState.round;
-  const radius = round
-    ? ROUND_RADIUS
-    : resolveSize('radius', fieldStep(state.radius, SIZE5_STEPS, defaultAvatarState.radius, { none: true }), 1);
-  return { '--ai-avatar-radius': radius };
-}
-
-export const AvatarThemeSlice: ThemeSlice<AvatarSliceState, AvatarCSSVariables> = {
+export const avatarGrouped = /* @__PURE__ */ defineGroupedSlice({
   id: 'avatar',
   name: '🖼️ Avatar Radius',
   category: 'Data Display',
-  defaultState: defaultAvatarState,
-  getCSSVariables: getAvatarVariables,
-  fieldVars: {
-    radius: ['--ai-avatar-radius'],
-    round: ['--ai-avatar-radius'],
-  },
-};
+  groups: { corner },
+});
+
+export type AvatarSliceGroups = typeof avatarGrouped.groups;
+/** The avatar slice state: `{ corner }`, `{ kind: 'round' }` or `{ kind: 'rounded', radius }`. */
+export type AvatarSliceState = SliceState<AvatarSliceGroups>;
+/** An avatar override: any subset of the groups; a group replaces the theme's whole. */
+export type AvatarSlicePatch = SlicePatch<AvatarSliceGroups>;
+
+export const defaultAvatarState: AvatarSliceState = /* @__PURE__ */ (() => avatarGrouped.defaultState)();
+
+export function getAvatarVariables(state: AvatarSliceState = defaultAvatarState): Record<string, string> {
+  return avatarGrouped.theme.getCSSVariables(state);
+}
+
+// An object literal (with literal id and name) because the docs generator reads slice id/name statically.
+export const AvatarThemeSlice: ThemeSlice<AvatarSliceState, Record<string, string>, AvatarSlicePatch> = /* @__PURE__ */ (() => ({
+  ...avatarGrouped.theme,
+  id: 'avatar',
+  name: '🖼️ Avatar Radius',
+}))();

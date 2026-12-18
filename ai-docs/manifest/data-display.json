@@ -63,8 +63,8 @@
           "description": "Delay in milliseconds before the fallback renders while the image is\nstill loading, avoiding a flash of fallback content for a fast-loading\nimage. Omitted by default — the fallback renders immediately with no\nartificial delay unless one is passed, so defaulting this to a\nnonzero value here would force every avatar\nwith no `src` — the common initials-only case — to sit blank for that\nlong before showing its fallback, for no benefit."
         },
         "overrides": {
-          "type": "Partial<AvatarSliceState>",
-          "description": "Per-instance override for the avatar's corner radius (`radius`, `round`)."
+          "type": "AvatarSlicePatch",
+          "description": "Per-instance override for the avatar's corner (`corner`: round, or rounded with a radius step)."
         }
       },
       "category": "Data Display",
@@ -894,7 +894,7 @@
           "description": "Apply a subtheme colour. Falls back to the nearest `<StyleDomainProvider>`'s if omitted."
         },
         "overrides": {
-          "type": "Partial<ProgressSliceState>",
+          "type": "ProgressSlicePatch",
           "description": "Per-instance override for the track's corner shape."
         }
       },
@@ -1322,7 +1322,7 @@
           "description": "Spoken value for assistive technology. Falls back to `title`, then to the `value` readout. While the alarm `led`\nis lit, the alarm is announced with it (the LED itself is decorative)."
         },
         "overrides": {
-          "type": "Partial<VuMeterSliceState>",
+          "type": "VuMeterSlicePatch",
           "description": "Per-instance override of the meter's theme values (scale thickness)."
         }
       },
