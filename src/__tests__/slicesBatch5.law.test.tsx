@@ -81,7 +81,10 @@
  *     -> "the slices the ruling names are built with scaleGroup".
  *  M14 a choice group given a chain (Carousel's dot colour shiftable) -> "a shift is not defined on a choice group".
  *
- * MUTATIONS RUN: none yet (the implementation does not exist).
+ * MUTATIONS RUN (each planted, run against this file plus the baseline and scaleGroup laws, restored; all caught;
+ * failing-test counts): M1 43, M2 28, M3 6, M4 8, M5 8, M6 2, M7 21, M8 4, M9 43, M10 40, M11 2, M12 14, M13 1,
+ * M14 23 (with groupedSlice laws). S1 125, S2 1, S3 6, S4 4, S5 17, S6 1, S7 9, S8 1.
+ * M13 is an artificial plant (a '.ts' suffix on the scaleGroup import) that only trips the import-path scan.
  */
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import fs from 'node:fs';
