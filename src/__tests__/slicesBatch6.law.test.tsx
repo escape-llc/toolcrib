@@ -6,10 +6,14 @@
  * `numberGroup`, a clamped number, whose own laws are in `numberGroup.law.property.test.ts`). Oracle for every expected value:
  * `fixtures/slicesPre1308s7f.json`, the emission of the flat slices at 66b2c11, and the rulings.
  *
- *   MUTATION RUN (against e234faf, each planted in src, run on numberGroup.law + this file + the baseline, then reverted): caught with
- *   failures: N1 clamp max+1 (29 failed), N2 a non-finite number sent to max (9), N8 -0 kept (2), N4 schema without the max (8),
- *   M14 VUMETER_THICKNESS_MAX = 4 (12), M12 a differing string form, toFixed(1) (58). Not planted (shared sumGroup / construction
- *   scans, covered by the batch 1-5 runs of the same kinds): M1-M11, M13, M15, M16, N3, N5-N7, N9.
+ *   MUTATION RUN (against e234faf, each planted in src, run on numberGroup.law + this file + the baseline, then reverted): ALL 25 CAUGHT
+ *   (failed tests in brackets). numberGroup: N1 clamp max+1 (29), N2 non-finite sent to max (9), N3 min exclusive (31), N4 schema
+ *   without max (8), N5 render of the unclamped input (1), N6 a second variable (70), N7 normalize without clamp (35), N8 -0 kept (2),
+ *   N9 / M15 a chain on the number (5). Slices: M1 Avatar round 40% (19) and Progress round factor 1 (20), M2 radius on the space
+ *   domain (38), M3 radius on the spacing axis (4), M4 none highest (4), M5 a fiber patch turns round into rounded (4), M6 normalize
+ *   keeps stray keys (2), M7 unknown tag with a radius becomes rounded (2), M8 loose patch schema (4), M9 Avatar drops its
+ *   overrides vars (8), M10 an XCSSVariables interface in the slice file (1), M11 no clamp (43), M12 toFixed(1) (58), M13 sumGroup
+ *   aliased so the call is not named (1), M14 MAX = 4 (12), M16 legacy shape honoured (2).
  *
  *   NO SPACING (the rule these tests state): none of the three uses the spacing scale (the radius domain, a unitless number), so
  *   nothing about them moves under `densityShift`, at any amount; the radius is a `step`-axis chain field, `none` its LOWEST
