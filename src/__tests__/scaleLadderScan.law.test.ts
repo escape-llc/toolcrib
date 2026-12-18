@@ -71,7 +71,9 @@ const NOT_ON_A_LADDER: RegisterEntry[] = [
   r('ProgressSliceState.corner.kind', 'kind', 'round or rounded corner kind'),
   // #1308 step 7, batch 2: the slice is grouped, so the field is keyed by its group (`accent`, leaf `style`).
   r('ToastSliceState.accent.style', 'kind', 'stripe or border-only kind'),
-  r('SliderSliceState.thumbShape', 'kind', 'cap or round shape kind'),
+  // #1308 step 7, batch 7: Slider is grouped; the thumb is a `round | cap` sum (the tag is a kind, `thumb.size` a Size3 ladder), detents a choice
+  r('SliderSliceState.thumb.shape', 'kind', 'cap or round shape kind'),
+  r('SliderSliceState.detents.mode', 'kind', 'detent ticks off or on'),
   r('ChartSliceState.grid.style', 'kind', 'grid visible or hidden'),
   r('LivingColorSliceState.enabled', 'kind', 'on or off switch'),
 
@@ -141,7 +143,7 @@ describe('Law A on the real source: every enum field is on a ladder or declared 
   });
 
   it('the register is exactly the issue\'s corrected list (25 entries after #1244 drops AvatarSliceState.shape, 27 once #1307 groups add the edge lines and the header fill, 29 with the Accordion and Tab edges of #1308 step 5, 30 with the CommandPalette list ladder of step 7) with valid categories and reasons', () => {
-    expect(NOT_ON_A_LADDER).toHaveLength(32);
+    expect(NOT_ON_A_LADDER).toHaveLength(33);
     for (const e of NOT_ON_A_LADDER) {
       expect(CATEGORIES_A as readonly string[]).toContain(e.category);
       expect(e.reason.trim().length).toBeGreaterThan(0);
@@ -179,6 +181,18 @@ describe('Law A on the real source: every enum field is on a ladder or declared 
     expect(ladderOf(m!)).toBe('Size5|none');
     expect(NOT_ON_A_LADDER.some((e) => e.key === `${iface}.corner.radius`)).toBe(false);
   });
+  // #1308 step 7, batch 7: the single-step groups of RadioGroup and Slider, and the thumb's size, are on a ladder by the rule.
+  it.each([
+    ['RadioGroupSliceState', 'gap.step', 'Size5'],
+    ['RadioGroupSliceState', 'dotSize.step', 'Size3'],
+    ['SliderSliceState', 'trackHeight.step', 'Size3'],
+    ['SliderSliceState', 'thumb.size', 'Size3'],
+  ] as const)('%s.%s is exactly %s, on the ladder by the rule, with no register entry', (iface, field, ladder) => {
+    const m = census.interfaces.get(iface)?.fields.get(field)?.members;
+    expect(m, `${iface}.${field} is an enum field`).toBeTruthy();
+    expect(ladderOf(m!)).toBe(ladder);
+    expect(NOT_ON_A_LADDER.some((e) => e.key === `${iface}.${field}`)).toBe(false);
+  });
   it('opt-in is no wider than the four sites: no other enum field carries the hairline member', () => {
     const carriers: string[] = [];
     for (const [iface, info] of census.interfaces) {
@@ -201,8 +215,8 @@ describe('Law A on the real source: every enum field is on a ladder or declared 
 
   // Seeded drift against the real census: each mutation of the register must be caught.
   it('fails when a register entry is removed (an unregistered enum field)', () => {
-    const without = NOT_ON_A_LADDER.filter((e) => e.key !== 'SliderSliceState.thumbShape');
-    expect(checkLadderLaw(census, without).join('\n')).toMatch(/SliderSliceState\.thumbShape.*neither on a ladder nor in NOT_ON_A_LADDER/);
+    const without = NOT_ON_A_LADDER.filter((e) => e.key !== 'SliderSliceState.thumb.shape');
+    expect(checkLadderLaw(census, without).join('\n')).toMatch(/SliderSliceState\.thumb\.shape.*neither on a ladder nor in NOT_ON_A_LADDER/);
   });
   it('fails for an entry whose interface no longer exists (misreading 3, whole-interface case)', () => {
     const bad = [...NOT_ON_A_LADDER, r('GoneSliceState.x', 'kind', 'was removed')];
@@ -223,7 +237,7 @@ describe('Law A on the real source: every enum field is on a ladder or declared 
     }
   });
   it('fails for a missing, empty or unknown category and for an empty or blank reason (misreading 7)', () => {
-    const k = 'SliderSliceState.thumbShape';
+    const k = 'SliderSliceState.thumb.shape';
     const base = NOT_ON_A_LADDER.filter((e) => e.key !== k);
     expect(checkLadderLaw(census, [...base, { key: k, category: 'whatever', reason: 'x' }]).join('\n')).toMatch(/unknown category/);
     expect(checkLadderLaw(census, [...base, { key: k, category: '', reason: 'x' }]).join('\n')).toMatch(/unknown category/);

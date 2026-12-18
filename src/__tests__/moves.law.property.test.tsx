@@ -53,6 +53,8 @@ import { toggleControlGrouped } from '../components/Form/ToggleControlSlice';
 import { avatarGrouped } from '../components/Avatar/AvatarSlice';
 import { progressGrouped } from '../components/Progress/ProgressSlice';
 import { vuMeterGrouped } from '../components/VuMeter/VuMeterSlice';
+import { radioGroupGrouped } from '../components/Form/RadioGroupSlice';
+import { sliderGrouped } from '../components/Form/SliderSlice';
 import type { GroupDefs, GroupedSlice, Move } from '../theme/groupedSlice';
 import { shift, setTo } from '../theme/patchAlgebra';
 import { densityShift, applyDensityShift } from '../theme/densityShift';
@@ -112,6 +114,10 @@ const SLICES = [
   { name: 'avatar', slice: avatarGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.avatar },
   { name: 'progress', slice: progressGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.progress },
   { name: 'vumeter', slice: vuMeterGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.vumeter },
+  // batch 7: RadioGroup (a spacing `gap`, a step-axis `dotSize`) and Slider (a step-axis track, a coupled `round | cap` thumb sum with a
+  // `size` chain field on both fibers, a detents choice with no chain)
+  { name: 'radiogroup', slice: radioGroupGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.radiogroup },
+  { name: 'slider', slice: sliderGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.slider },
 ];
 
 function moveArb(slice: GroupedSlice<GroupDefs>, arb: Record<string, fc.Arbitrary<unknown>>): fc.Arbitrary<Move<GroupDefs>> {
@@ -234,11 +240,14 @@ describe('densityShift(by): a shift on every spacing-chain group of every groupe
     // domains, the `scaleGroup` kind's axis is `step`), so none of them is named here
     // batch 6: Avatar and Progress (the radius domain, a `step`-axis chain field of a sum) and VuMeter (a unitless clamped number)
     // use no spacing site either, so none of the three is named here
-    expect(bySlice(d)).toEqual(['accordion', 'appshell', 'breadcrumb', 'button', 'card', 'collapsible', 'combobox', 'commandpalette', 'contextmenu', 'drawer', 'dropdownmenu', 'fileUpload', 'input', 'label', 'rating', 'select', 'sidebar', 'stepper', 'tab', 'table', 'toggle', 'toolbar', 'tree']);
+    // batch 7, D1: RadioGroup's gap (two space-domain sites) moves, by `gap` only, NOT its control-domain dot size; Slider (the
+    // thickness track, the control-domain thumb sum, the detents choice) uses no spacing site, so it is not named here
+    expect(bySlice(d)).toEqual(['accordion', 'appshell', 'breadcrumb', 'button', 'card', 'collapsible', 'combobox', 'commandpalette', 'contextmenu', 'drawer', 'dropdownmenu', 'fileUpload', 'input', 'label', 'radiogroup', 'rating', 'select', 'sidebar', 'stepper', 'tab', 'table', 'toggle', 'toolbar', 'tree']);
     expect(Object.keys(d.select)).toEqual(['padding', 'item']);
     expect(Object.keys(d.combobox)).toEqual(['padding', 'item']);
     expect(Object.keys(d.tree)).toEqual(['indent', 'itemGap']);
     expect(Object.keys(d.rating)).toEqual(['gap']);
+    expect(Object.keys(d.radiogroup)).toEqual(['gap']);
     expect(Object.keys(d.commandpalette)).toEqual(['item', 'list']);
     expect(Object.keys(d.label)).toEqual(['gap']);
     expect(Object.keys(d.button)).toEqual(['iconGap']);

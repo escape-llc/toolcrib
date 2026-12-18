@@ -35,7 +35,8 @@ describe('scale fallback: an unknown stored value resolves like the field defaul
       `${P} - carousel fallback`,
     ).toEqual(getCarouselVariables(defaultCarouselState));
     expect(
-      getSliderVariables({ ...defaultSliderState, thumbSize: bad('huge'), trackHeight: bad({}) }),
+      // #1308 step 7 batch 7: Slider is grouped (`thumb` is the sum `{ shape, size }`, `trackHeight` a `{ step }`)
+      getSliderVariables({ ...defaultSliderState, thumb: bad({ shape: 'round', size: 'huge' }), trackHeight: bad({ step: {} }) }),
       `${P} - slider fallback`,
     ).toEqual(getSliderVariables(defaultSliderState));
     expect(getTabVariables({ ...defaultTabState, size: bad({ step: 'huge' }) }), `${P} - tab fallback`).toEqual(getTabVariables(defaultTabState));
@@ -64,12 +65,15 @@ describe('Carousel dot active colour', () => {
 });
 
 describe('Slider thumb shape / detents', () => {
-  const vars = (thumbShape: 'round' | 'cap') => getSliderVariables({ ...defaultSliderState, thumbShape });
+  // #1308 step 7 batch 7: grouped (`thumb` is the sum `{ shape, size }`, `detents` the choice `{ mode }`); the literal colour fallbacks
+  // go, so every value is compared with its `var()` fallbacks stripped (names and values are the pinned contract)
+  const noFb = (v: string) => v.replace(/var\((--[\w-]+),[^()]*\)/g, 'var($1)');
+  const vars = (shape: 'round' | 'cap') => getSliderVariables({ ...defaultSliderState, thumb: bad({ shape, size: 'md' }) });
   it('round thumb: 50% radius and flat surface face on both orientations', () => {
     const round = vars('round');
     expect(round['--ai-slider-thumb-radius'], `${P} - round radius`).toBe('50%');
-    expect(round['--ai-slider-thumb-face'], `${P} - round face`).toBe('var(--ai-color-surface, #ffffff)');
-    expect(round['--ai-slider-thumb-face-vertical'], `${P} - round vertical face`).toBe('var(--ai-color-surface, #ffffff)');
+    expect(noFb(round['--ai-slider-thumb-face']), `${P} - round face`).toBe('var(--ai-color-surface)');
+    expect(noFb(round['--ai-slider-thumb-face-vertical']), `${P} - round vertical face`).toBe('var(--ai-color-surface)');
   });
   it('cap thumb: small radius token', () => {
     expect(vars('cap')['--ai-slider-thumb-radius'], `${P} - cap radius`).toBe('var(--ai-radius-sm)');
@@ -77,19 +81,19 @@ describe('Slider thumb shape / detents', () => {
   it('cap face: primary centre line plus a light-to-dark body gradient, per orientation', () => {
     const cap = vars('cap');
     const body = (dir: string) =>
-      `linear-gradient(${dir}, color-mix(in srgb, var(--ai-color-surface, #ffffff) 80%, var(--ai-color-text, #000000)) 0%, var(--ai-color-surface, #ffffff) 45%, var(--ai-color-surface-container, #f3f4f6) 100%)`;
-    expect(cap['--ai-slider-thumb-face'], `${P} - cap face`).toBe(
-      'linear-gradient(180deg, var(--ai-color-primary, #3b82f6) 0 100%) center / calc(var(--ai-unit-thickness) * var(--ai-scale) * var(--ai-scale-md) * 1) 100% no-repeat, ' + body('180deg'),
+      `linear-gradient(${dir}, color-mix(in srgb, var(--ai-color-surface) 80%, var(--ai-color-text)) 0%, var(--ai-color-surface) 45%, var(--ai-color-surface-container) 100%)`;
+    expect(noFb(cap['--ai-slider-thumb-face']), `${P} - cap face`).toBe(
+      'linear-gradient(180deg, var(--ai-color-primary) 0 100%) center / calc(var(--ai-unit-thickness) * var(--ai-scale) * var(--ai-scale-md) * 1) 100% no-repeat, ' + body('180deg'),
     );
-    expect(cap['--ai-slider-thumb-face-vertical'], `${P} - cap vertical face`).toBe(
-      'linear-gradient(90deg, var(--ai-color-primary, #3b82f6) 0 100%) center / 100% calc(var(--ai-unit-thickness) * var(--ai-scale) * var(--ai-scale-md) * 1) no-repeat, ' + body('90deg'),
+    expect(noFb(cap['--ai-slider-thumb-face-vertical']), `${P} - cap vertical face`).toBe(
+      'linear-gradient(90deg, var(--ai-color-primary) 0 100%) center / 100% calc(var(--ai-unit-thickness) * var(--ai-scale) * var(--ai-scale-md) * 1) no-repeat, ' + body('90deg'),
     );
   });
   it('detents: tick colour when on, transparent when off', () => {
-    expect(getSliderVariables({ ...defaultSliderState, detents: true })['--ai-slider-detents'], `${P} - detents on`).toBe(
-      'color-mix(in srgb, var(--ai-color-text-muted, #6b7280) 75%, transparent)',
+    expect(noFb(getSliderVariables({ ...defaultSliderState, detents: bad({ mode: 'on' }) })['--ai-slider-detents']), `${P} - detents on`).toBe(
+      'color-mix(in srgb, var(--ai-color-text-muted) 75%, transparent)',
     );
-    expect(getSliderVariables({ ...defaultSliderState, detents: false })['--ai-slider-detents'], `${P} - detents off`).toBe('transparent');
+    expect(getSliderVariables({ ...defaultSliderState, detents: bad({ mode: 'off' }) })['--ai-slider-detents'], `${P} - detents off`).toBe('transparent');
   });
 });
 

@@ -93,7 +93,8 @@ describe('Toast: stripe is thickness md at factor 2.5; border-only is none', () 
 });
 
 describe('Slider cap face: thickness md calc in background-size, both orientations', () => {
-  const cap = getSliderVariables({ ...defaultSliderState, thumbShape: 'cap' } as never);
+  // #1308 step 7 batch 7: Slider is grouped; the thumb is the sum `thumb` = `{ shape, size }`
+  const cap = getSliderVariables({ ...defaultSliderState, thumb: { shape: 'cap', size: 'md' } } as never);
   const faceH = cap['--ai-slider-thumb-face'];
   const faceV = cap['--ai-slider-thumb-face-vertical'];
   it('the face (horizontal slider, narrow tall cap) sizes the centre line as `<thickness md> 100%`', () => {
@@ -112,14 +113,14 @@ describe('Slider cap face: thickness md calc in background-size, both orientatio
     }
   });
   it('no emitted Slider variable, in either shape, holds a 0.125rem literal or `thin`', () => {
-    for (const thumbShape of ['round', 'cap']) {
-      const all = Object.values(getSliderVariables({ ...defaultSliderState, thumbShape } as never)).join('\n');
-      expect(all, thumbShape).not.toMatch(/0\.125rem|\bthin\b/);
+    for (const shape of ['round', 'cap']) {
+      const all = Object.values(getSliderVariables({ ...defaultSliderState, thumb: { shape, size: 'md' } } as never)).join('\n');
+      expect(all, shape).not.toMatch(/0\.125rem|\bthin\b/);
     }
   });
-  it('thumbShape stays a kind with the same field variables', () => {
-    expect(SliderThemeSlice.fieldVars?.thumbShape).toEqual([
-      '--ai-slider-thumb-width', '--ai-slider-thumb-height', '--ai-slider-thumb-radius', '--ai-slider-thumb-face', '--ai-slider-thumb-face-vertical',
+  it('the shape stays a kind: the thumb group owns the size, width, height, radius and both faces, in both shapes', () => {
+    expect([...(SliderThemeSlice.fieldVars?.thumb ?? [])].sort()).toEqual([
+      '--ai-slider-thumb-face', '--ai-slider-thumb-face-vertical', '--ai-slider-thumb-height', '--ai-slider-thumb-radius', '--ai-slider-thumb-size', '--ai-slider-thumb-width',
     ]);
   });
 });

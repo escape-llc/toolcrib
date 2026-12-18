@@ -51,6 +51,8 @@ import { toggleControlGrouped } from '../components/Form/ToggleControlSlice';
 import { avatarGrouped } from '../components/Avatar/AvatarSlice';
 import { progressGrouped } from '../components/Progress/ProgressSlice';
 import { vuMeterGrouped } from '../components/VuMeter/VuMeterSlice';
+import { radioGroupGrouped } from '../components/Form/RadioGroupSlice';
+import { sliderGrouped } from '../components/Form/SliderSlice';
 import { globalThemeSliceRegistry } from '../theme/slice';
 import { ensureThemeSlicesRegistered } from '../theme/registerThemeSlices';
 import { GROUP_ARBS } from './testUtils/groupedSliceArbs';
@@ -179,6 +181,8 @@ checkSlice<typeof toggleControlGrouped.groups>({ name: 'togglecontrol', slice: t
 checkSlice<typeof avatarGrouped.groups>({ name: 'avatar', slice: avatarGrouped, arb: GROUP_ARBS.avatar as never });
 checkSlice<typeof progressGrouped.groups>({ name: 'progress', slice: progressGrouped, arb: GROUP_ARBS.progress as never });
 checkSlice<typeof vuMeterGrouped.groups>({ name: 'vumeter', slice: vuMeterGrouped, arb: GROUP_ARBS.vumeter as never });
+checkSlice<typeof radioGroupGrouped.groups>({ name: 'radiogroup', slice: radioGroupGrouped, arb: GROUP_ARBS.radiogroup as never });
+checkSlice<typeof sliderGrouped.groups>({ name: 'slider', slice: sliderGrouped, arb: GROUP_ARBS.slider as never });
 
 describe('fold.slices: type level', () => {
   it('a patch is a product of group patches, and a state is a full product', () => {

@@ -396,7 +396,8 @@ describe('ruling 2: overrides and getSparseVariables emit only touched variables
     const car = sparseKeys('carousel', { arrow: setTo({ step: 'xl' }) });
     expect(car).toEqual(['--ai-carousel-arrow-size']);
     expect(sparseKeys('carousel', { gap: setTo({ step: 'lg' }) })).toEqual(['--ai-carousel-slide-gap']);
-    expect(sparseKeys('slider', { trackHeight: 'lg' })).toEqual(['--ai-slider-track-height']);
+    // #1308 step 7 batch 7: Slider is grouped (`trackHeight` is a `{ step }`)
+    expect(sparseKeys('slider', { trackHeight: setTo({ step: 'lg' }) })).toEqual(['--ai-slider-track-height']);
   });
 
   function sparseKeys(id: string, o: Record<string, unknown>): string[] {

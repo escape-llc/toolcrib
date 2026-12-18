@@ -75,7 +75,8 @@ export const FIELDS: SpacingField[] = [
   }, { noRatio: ['--ai-table-row-height'], group: 'density' }),
   S('BreadcrumbGap', 'breadcrumb', 'step', 'S5', false, 'sm', { '--ai-breadcrumb-gap': [0.5] }, { group: 'gap' }),
   S('LabelGap', 'label', 'step', 'S5', false, 'md', { '--ai-label-gap': [0.5] }, { group: 'gap' }),
-  S('RadioGroupGap', 'radiogroup', 'gap', 'S5', false, 'md', { '--ai-radiogroup-gap-horizontal': [1.25], '--ai-radiogroup-gap-vertical': [0.625] }),
+  // #1308 step 7 batch 7 (D1): RadioGroup is grouped; the gap is the `{ step }` of its group `gap` and moves with densityShift
+  S('RadioGroupGap', 'radiogroup', 'step', 'S5', false, 'md', { '--ai-radiogroup-gap-horizontal': [1.25], '--ai-radiogroup-gap-vertical': [0.625] }, { group: 'gap' }),
   S('RatingGap', 'rating', 'step', 'S5', false, 'sm', { '--ai-rating-gap': [0.25] }, { group: 'gap' }),
   // Size3
   S('CommandPaletteItemDensity', 'commandpalette', 'step', 'S3', false, 'md', { '--ai-commandpalette-item-padding': [0.4375, 0.75] }, { group: 'item' }),

@@ -27,7 +27,10 @@ export interface ControlField extends SpacingField {
   name: string;
   /** The domain unit the field's values are authored on. `null`: font-size ramp (typography-owned). */
   domain: ControlDomain | null;
-  /** State patch applied under every value of this field (e.g. the slider's cap shape). */
+  /**
+   * State patch applied under every value of this field (e.g. the slider's cap shape). For a grouped slice it is keyed by the row's
+   * `group` and holds the other leaves of that group's value (`{ thumb: { shape: 'cap' } }`).
+   */
   base?: Record<string, unknown>;
   /** Variables that are derived from other variables of the same slice (no direct unit citation required). */
   derived?: string[];
@@ -56,16 +59,18 @@ export const FIELDS: ControlField[] = [
   row('DatePickerCellSize', 'DatePickerCellSize', 'datepicker', 'step', 'S3', false, 'md', 'control', {
     '--ai-datepicker-cell-size': [2.25], '--ai-datepicker-popover-padding': [0.75],
   }, { group: 'cell' }),
-  row('RadioGroupDotSize', 'RadioGroupDotSize', 'radiogroup', 'dotSize', 'S3', false, 'md', 'control', {
+  // #1308 step 7 batch 7: RadioGroup is grouped (the dot size is the `{ step }` of the group `dotSize`); Slider's thumb is the sum `thumb`
+  // (`{ shape, size }`, the size a bare step of both shapes), the track height the `{ step }` of the group `trackHeight`
+  row('RadioGroupDotSize', 'RadioGroupDotSize', 'radiogroup', 'step', 'S3', false, 'md', 'control', {
     '--ai-radiogroup-dot-size': [1.125], '--ai-radiogroup-dot-inner-size': [0.5],
-  }),
-  row('SliderThumbSize', 'SliderThumbSize', 'slider', 'thumbSize', 'S3', false, 'md', 'control', {
+  }, { group: 'dotSize' }),
+  row('SliderThumbSize', 'SliderThumbSize', 'slider', 'size', 'S3', false, 'md', 'control', {
     [SLIDER_SIZE]: [1.125], '--ai-slider-thumb-width': [1.125], '--ai-slider-thumb-height': [1.125],
-  }, { derived: ['--ai-slider-thumb-width', '--ai-slider-thumb-height'] }),
-  // the flat fader cap derives width/height from the size (0.6x / 1.2x)
-  row('SliderThumbSize[cap]', 'SliderThumbSize', 'slider', 'thumbSize', 'S3', false, 'md', 'control', {
+  }, { derived: ['--ai-slider-thumb-width', '--ai-slider-thumb-height'], group: 'thumb' }),
+  // the flat fader cap derives width/height from the size (0.6x / 1.2x); `base` names the other leaves of the group `thumb`
+  row('SliderThumbSize[cap]', 'SliderThumbSize', 'slider', 'size', 'S3', false, 'md', 'control', {
     [SLIDER_SIZE]: [1.125], '--ai-slider-thumb-width': [0.675], '--ai-slider-thumb-height': [1.35],
-  }, { base: { thumbShape: 'cap' }, derived: ['--ai-slider-thumb-width', '--ai-slider-thumb-height'] }),
+  }, { base: { thumb: { shape: 'cap' } }, derived: ['--ai-slider-thumb-width', '--ai-slider-thumb-height'], group: 'thumb' }),
   row('ToggleControlSize', 'ToggleControlSize', 'togglecontrol', 'step', 'S3', false, 'md', 'control', {
     '--ai-togglecontrol-checkbox-size': [1.125],
     '--ai-togglecontrol-switch-width': [2.375],
@@ -94,7 +99,7 @@ export const FIELDS: ControlField[] = [
   row('SeparatorThickness', 'SeparatorThickness', 'separator', 'step', 'S5', true, 'xs', 'thickness', { '--ai-separator-thickness': [0.125] }, {
     oldDefault: { '--ai-separator-thickness': [0.0625] }, group: 'thickness',
   }),
-  row('SliderTrackHeight', 'SliderTrackHeight', 'slider', 'trackHeight', 'S3', false, 'md', 'thickness', { '--ai-slider-track-height': [0.375] }),
+  row('SliderTrackHeight', 'SliderTrackHeight', 'slider', 'step', 'S3', false, 'md', 'thickness', { '--ai-slider-track-height': [0.375] }, { group: 'trackHeight' }),
   row('ScrollbarWidth', 'ScrollbarWidth', 'scrollArea', 'step', 'S3', false, 'md', 'thickness', { '--ai-scrollarea-thumb-size': [0.5] }, { group: 'thumb' }),
   // an overlap is a negative margin
   // KNOWN DRIFT: old default `thin` = -0.0625rem would be xs, which Size3 lacks; the mapped step sm (-0.09375rem) is the default
@@ -131,8 +136,10 @@ export function varsFor(f: ControlField, value: unknown): Record<string, string>
   const s = sliceOf(f.slice);
   // a grouped slice nests the field in its group
   const d = s.defaultState as Record<string, unknown>;
-  const field = f.group ? { [f.group]: { ...(d[f.group] as object), [f.key]: value } } : { [f.key]: value };
-  return s.getCSSVariables({ ...d, ...f.base, ...field }) as Record<string, string>;
+  // `base` names a state patch; for a grouped slice it is keyed by group and holds the other leaves of that group's value
+  const baseOfGroup = f.group ? ((f.base?.[f.group] ?? {}) as object) : {};
+  const field = f.group ? { [f.group]: { ...(d[f.group] as object), ...baseOfGroup, [f.key]: value } } : { [f.key]: value };
+  return s.getCSSVariables({ ...d, ...(f.group ? {} : f.base), ...field }) as Record<string, string>;
 }
 
 /**

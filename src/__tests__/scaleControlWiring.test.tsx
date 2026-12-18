@@ -245,7 +245,7 @@ describe('ruling 6: CSP, the migration adds no un-nonced style', () => {
     const { container } = render(
       <ThemeProvider
         nonce="n-1210"
-        initialSliceStates={{ carousel: { arrow: setTo({ step: 'lg' }) }, input: { borderWidth: setTo({ step: 'none' }) }, uigroup: { overlap: setTo({ step: 'none' }) }, slider: { thumbSize: 'lg', trackHeight: 'sm' } } as never}
+        initialSliceStates={{ carousel: { arrow: setTo({ step: 'lg' }) }, input: { borderWidth: setTo({ step: 'none' }) }, uigroup: { overlap: setTo({ step: 'none' }) }, slider: { thumb: setTo({ shape: 'round', size: 'lg' }), trackHeight: setTo({ step: 'sm' }) } } as never}
       >
         <div>x</div>
       </ThemeProvider>,

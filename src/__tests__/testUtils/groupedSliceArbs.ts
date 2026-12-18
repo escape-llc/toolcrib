@@ -149,6 +149,21 @@ export const BATCH6_DOMAINS: Record<string, Record<string, readonly unknown[]>> 
   vumeter: { thickness: [1, 1.0000000000000002, 1.25, 1.75, 2, 2.5, 2.9999999999999996, 3].map((value) => ({ value })) },
 };
 
+/**
+ * Every valid value of every group of each slice of #1308 step 7, batch 7 (RadioGroup, Slider; the group names, the tag key `shape`
+ * and the choice field `mode` are the test author's API choice, see `slicesBatch7.ts`). RadioGroup's `gap` is a Size5 step, its
+ * `dotSize` a Size3 step. Slider's `trackHeight` is a Size3 step, its `thumb` a sum over the shape (`round | cap`) with a Size3 size
+ * in both cases, its `detents` a choice off | on.
+ */
+export const BATCH7_DOMAINS: Record<string, Record<string, readonly unknown[]>> = {
+  radiogroup: { gap: steps(SIZE5), dotSize: steps(SIZE3) },
+  slider: {
+    trackHeight: steps(SIZE3),
+    thumb: ['round', 'cap'].flatMap((shape) => SIZE3.map((size) => ({ shape, size }))),
+    detents: ['off', 'on'].map((mode) => ({ mode })),
+  },
+};
+
 const finiteArbs = (domains: Record<string, Record<string, readonly unknown[]>>) =>
   Object.fromEntries(
     Object.entries(domains).map(([id, groups]) => [id, Object.fromEntries(Object.entries(groups).map(([g, values]) => [g, fc.constantFrom(...values)]))]),
@@ -161,6 +176,7 @@ const BATCH3_ARBS = finiteArbs(BATCH3_DOMAINS);
 const BATCH4_ARBS = finiteArbs(BATCH4_DOMAINS);
 const BATCH5_ARBS = finiteArbs(BATCH5_DOMAINS);
 const BATCH6_ARBS = finiteArbs(BATCH6_DOMAINS);
+const BATCH7_ARBS = finiteArbs(BATCH7_DOMAINS);
 
 export const GROUP_ARBS: Record<string, Record<string, fc.Arbitrary<unknown>>> = {
   ...CONTAINER_ARBS,
@@ -170,6 +186,7 @@ export const GROUP_ARBS: Record<string, Record<string, fc.Arbitrary<unknown>>> =
   ...BATCH4_ARBS,
   ...BATCH5_ARBS,
   ...BATCH6_ARBS,
+  ...BATCH7_ARBS,
   // #1308 step 2, contract A1: `motion` is one record (speed inside the documented [0.5, 2]); `loop` and
   // `transitionProperties` are unit groups.
   animation: {
