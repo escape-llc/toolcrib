@@ -66,10 +66,10 @@ import { toggleGrouped, type ToggleSliceState, type ToggleSlicePatch, type Toggl
 import { fileUploadGrouped, type FileUploadSliceState, type FileUploadSlicePatch, type FileUploadDensity } from '../Form/FileUploadSlice';
 import { inputGrouped, type InputSliceState, type InputSlicePatch, type InputPadding, type InputBorderWidth } from '../Form/InputSlice';
 import { toolbarGrouped, type ToolbarSliceState, type ToolbarSlicePatch, type ToolbarSlotGap } from '../Toolbar/ToolbarSlice';
-import { type RadioGroupSliceState, type RadioGroupGap, type RadioGroupDotSize } from '../Form/RadioGroupSlice';
+import { radioGroupGrouped, type RadioGroupSliceState, type RadioGroupSlicePatch, type RadioGroupGap, type RadioGroupDotSize } from '../Form/RadioGroupSlice';
 import { labelGrouped, type LabelSliceState, type LabelSlicePatch, type LabelWeight, type LabelGap } from '../Form/LabelSlice';
 import { selectGrouped, type SelectSliceState, type SelectSlicePatch, type SelectPadding, type SelectItemDensity } from '../Form/SelectSlice';
-import { type SliderSliceState, type SliderTrackHeight, type SliderThumbSize, type SliderThumbShape } from '../Form/SliderSlice';
+import { sliderGrouped, type SliderSliceState, type SliderSlicePatch, type SliderTrackHeight, type SliderThumbSize, type SliderThumbShape } from '../Form/SliderSlice';
 import { toggleControlGrouped, type ToggleControlSliceState, type ToggleControlSlicePatch, type ToggleControlSize } from '../Form/ToggleControlSlice';
 import { type ViewerSliceState, type ViewerNavButtonSize, type ViewerCaptionStyle } from '../Viewer/ViewerSlice';
 import { uiGroupGrouped, type UIGroupSliceState, type UIGroupSlicePatch, type UIGroupOverlap } from '../UIGroup/UIGroupSlice';
@@ -914,22 +914,26 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
       />
     );
   },
-  radiogroup: (state: RadioGroupSliceState, onChange: (next: RadioGroupSliceState) => void) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <FieldRow
-            label="Radio Group Gap"
-            value={state.gap}
-            onChange={val => onChange({ ...state, gap: val as RadioGroupGap })}
-            options={SIZE5_OPTIONS}
-          />
-          <FieldRow
-            label="Radio Dot Size"
-            value={state.dotSize}
-            onChange={val => onChange({ ...state, dotSize: val as RadioGroupDotSize })}
-            options={SIZE3_OPTIONS}
-          />
-        </div>
-  ),
+  radiogroup: (state: RadioGroupSliceState, onChange: (patch: RadioGroupSlicePatch) => void) => {
+    const { moves } = radioGroupGrouped;
+    const change = movesInto(radioGroupGrouped, onChange);
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <FieldRow
+          label="Radio Group Gap"
+          value={state.gap.step}
+          onChange={val => change(moves.set('gap', { step: val as RadioGroupGap }))}
+          options={SIZE5_OPTIONS}
+        />
+        <FieldRow
+          label="Radio Dot Size"
+          value={state.dotSize.step}
+          onChange={val => change(moves.set('dotSize', { step: val as RadioGroupDotSize }))}
+          options={SIZE3_OPTIONS}
+        />
+      </div>
+    );
+  },
   label: (state: LabelSliceState, onChange: (patch: LabelSlicePatch) => void) => {
     const { moves } = labelGrouped;
     const change = movesInto(labelGrouped, onChange);
@@ -976,41 +980,46 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
         </div>
     );
   },
-  slider: (state: SliderSliceState, onChange: (next: SliderSliceState) => void) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <FieldRow
-            label="Slider Track Height"
-            value={state.trackHeight}
-            onChange={val => onChange({ ...state, trackHeight: val as SliderTrackHeight })}
-            options={SIZE3_OPTIONS}
-          />
-          <FieldRow
-            label="Slider Thumb Size"
-            value={state.thumbSize}
-            onChange={val => onChange({ ...state, thumbSize: val as SliderThumbSize })}
-            options={SIZE3_OPTIONS}
-          />
-          <FieldRow
-            label="Slider Thumb Shape"
-            value={state.thumbShape}
-            onChange={val => onChange({ ...state, thumbShape: val as SliderThumbShape })}
-            options={[
-              { label: 'Round', value: 'round' },
-              { label: 'Cap (flat fader with centre line)', value: 'cap' },
-            ]}
-          />
-          <FieldRow
-            label="Slider Detents"
-            tooltip="Draws a tick at every step when the range has at most 32 steps"
-            value={state.detents ? 'on' : 'off'}
-            onChange={val => onChange({ ...state, detents: val === 'on' })}
-            options={[
-              { label: 'Off', value: 'off' },
-              { label: 'On', value: 'on' },
-            ]}
-          />
-        </div>
-  ),
+  slider: (state: SliderSliceState, onChange: (patch: SliderSlicePatch) => void) => {
+    const { moves } = sliderGrouped;
+    const change = movesInto(sliderGrouped, onChange);
+    const { thumb } = state;
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <FieldRow
+          label="Slider Track Height"
+          value={state.trackHeight.step}
+          onChange={val => change(moves.set('trackHeight', { step: val as SliderTrackHeight }))}
+          options={SIZE3_OPTIONS}
+        />
+        <FieldRow
+          label="Slider Thumb Size"
+          value={thumb.size}
+          onChange={val => change(moves.set('thumb', { shape: thumb.shape, size: val as SliderThumbSize }))}
+          options={SIZE3_OPTIONS}
+        />
+        <FieldRow
+          label="Slider Thumb Shape"
+          value={thumb.shape}
+          onChange={val => change(moves.set('thumb', { shape: val as SliderThumbShape, size: thumb.size }))}
+          options={[
+            { label: 'Round', value: 'round' },
+            { label: 'Cap (flat fader with centre line)', value: 'cap' },
+          ]}
+        />
+        <FieldRow
+          label="Slider Detents"
+          tooltip="Draws a tick at every step when the range has at most 32 steps"
+          value={state.detents.mode}
+          onChange={val => change(moves.set('detents', { mode: val as 'off' | 'on' }))}
+          options={[
+            { label: 'Off', value: 'off' },
+            { label: 'On', value: 'on' },
+          ]}
+        />
+      </div>
+    );
+  },
   togglecontrol: (state: ToggleControlSliceState, onChange: (patch: ToggleControlSlicePatch) => void) => {
     const { moves } = toggleControlGrouped;
     const change = movesInto(toggleControlGrouped, onChange);

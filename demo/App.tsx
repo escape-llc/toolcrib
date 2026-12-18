@@ -2808,9 +2808,9 @@ export const App: React.FC = () => {
       <VStack gap="sm">
         <Text size="xs" weight="semibold" tone="secondary">Two-Thumb Range (`&lt;RangeSlider&gt;`) — ${priceRange[0]} to ${priceRange[1]}</Text>
         <RangeSlider aria-label="Price" min={0} max={1000} step={10} minStepsBetweenThumbs={5} value={priceRange} onChange={setPriceRange} />
-        <Text size="xs" weight="semibold" tone="secondary">Vertical with detents (`orientation="vertical"`, `overrides=&#123;&#123; detents: true &#125;&#125;`)</Text>
+        <Text size="xs" weight="semibold" tone="secondary">Vertical with detents (`orientation="vertical"`, `overrides=&#123;&#123; detents: setTo(&#123; mode: 'on' &#125;) &#125;&#125;`)</Text>
         <div style={{ height: '10rem' }}>
-          <RangeSlider aria-label="Comfort band" orientation="vertical" min={0} max={12} step={1} defaultValue={[4, 9]} overrides={{ detents: true }} />
+          <RangeSlider aria-label="Comfort band" orientation="vertical" min={0} max={12} step={1} defaultValue={[4, 9]} overrides={{ detents: setTo({ mode: 'on' }) }} />
         </div>
       </VStack>
     ),
@@ -2928,15 +2928,15 @@ export const App: React.FC = () => {
       <VStack gap="sm">
         <Text size="xs" weight="semibold" tone="secondary">Interactive Range Slider (`&lt;Slider&gt;`)</Text>
         <Slider aria-label="Interactive range slider" defaultValue={65} onChange={val => addToast({ type: 'info', message: `Slider value changed to ${val}%`, priority: 'low' })} />
-        <Text size="xs" weight="semibold" tone="secondary">Fader cap with detents (`overrides=&#123;&#123; thumbShape: 'cap', detents: true &#125;&#125;`)</Text>
-        <Slider aria-label="Stepped fader" min={0} max={10} step={1} defaultValue={4} overrides={{ thumbShape: 'cap', detents: true }} />
+        <Text size="xs" weight="semibold" tone="secondary">Fader cap with detents (`overrides=&#123;&#123; thumb: setTo(&#123; shape: 'cap', size: 'md' &#125;), detents: setTo(&#123; mode: 'on' &#125;) &#125;&#125;`)</Text>
+        <Slider aria-label="Stepped fader" min={0} max={10} step={1} defaultValue={4} overrides={{ thumb: setTo({ shape: 'cap', size: 'md' }), detents: setTo({ mode: 'on' }) }} />
         <Text size="xs" weight="semibold" tone="secondary">Vertical (`orientation="vertical"`): fills its container's height</Text>
         <HStack gap="lg">
           <div style={{ height: '10rem' }}>
-            <Slider aria-label="Channel 1 fader" orientation="vertical" defaultValue={70} overrides={{ thumbShape: 'cap' }} />
+            <Slider aria-label="Channel 1 fader" orientation="vertical" defaultValue={70} overrides={{ thumb: setTo({ shape: 'cap', size: 'md' }) }} />
           </div>
           <div style={{ height: '10rem' }}>
-            <Slider aria-label="Channel 2 fader" orientation="vertical" min={0} max={8} step={1} defaultValue={3} overrides={{ thumbShape: 'cap', detents: true }} />
+            <Slider aria-label="Channel 2 fader" orientation="vertical" min={0} max={8} step={1} defaultValue={3} overrides={{ thumb: setTo({ shape: 'cap', size: 'md' }), detents: setTo({ mode: 'on' }) }} />
           </div>
           <div style={{ height: '10rem' }}>
             <Slider aria-label="Channel 3 level" orientation="vertical" defaultValue={40} />

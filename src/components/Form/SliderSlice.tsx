@@ -1,9 +1,18 @@
 import { type ThemeSlice } from '../../theme/slice';
-import { fieldStep, resolveSize, sizeTokens, SIZE3_STEPS, type Size3 } from '../../theme/scale';
+import { defineGroupedSlice, type SliceState, type SlicePatch } from '../../theme/groupedSlice';
+import { css } from '../../theme/cssKinds';
+import { resolveSize, type Size3 } from '../../theme/scale';
+import { choiceGroup } from '../../theme/groups/choiceGroup';
+import { constGroup } from '../../theme/groups/constGroup';
+import { scaleGroup } from '../../theme/groups/scaleGroup';
+import { leafGroup, sumGroup } from '../../theme/groups/sumGroup';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
     slider: Partial<SliderSliceState>;
+  }
+  interface ToolcribSlicePatchMap {
+    slider: SliderSlicePatch;
   }
 }
 
@@ -12,79 +21,122 @@ export type SliderTrackHeight = Size3;
 export type SliderThumbSize = Size3;
 /**
  * `round`: the classic circular thumb. `cap`: a flat fader cap with a centre
- * line (a mixing-desk look) — narrower than it is tall across the track, so
+ * line (a mixing-desk look), narrower than it is tall across the track, so
  * the value reads from the line, not the centre of a circle.
  */
 export type SliderThumbShape = 'round' | 'cap';
-
-export interface SliderSliceState {
-  trackHeight: SliderTrackHeight;
-  thumbSize: SliderThumbSize;
-  thumbShape: SliderThumbShape;
-  /**
-   * Draw a detent tick on the track at every `step` (only when the slider has
-   * at most 32 steps, so a 0–100 slider stays clean). Pairs with `cap`.
-   */
-  detents: boolean;
-}
-
-export interface SliderCSSVariables extends Record<string, string> {
-  '--ai-slider-track-height': string;
-  '--ai-slider-thumb-size': string;
-  /** Thumb box across / along the track (swapped for a vertical slider). */
-  '--ai-slider-thumb-width': string;
-  '--ai-slider-thumb-height': string;
-  '--ai-slider-thumb-radius': string;
-  /** Thumb face for a horizontal and a vertical slider (the cap's centre line runs across the track). */
-  '--ai-slider-thumb-face': string;
-  '--ai-slider-thumb-face-vertical': string;
-  /** The detent tick colour, or `transparent` when detents are off. */
-  '--ai-slider-detents': string;
-}
-
-export const defaultSliderState: SliderSliceState = {
-  trackHeight: 'md',
-  thumbSize: 'md',
-  thumbShape: 'round',
-  detents: false,
-};
 
 // The thumb is 1.125rem at md (0.5625 of the control unit); the flat cap is 0.6x
 // of it wide and 1.2x tall. Each dimension is its own scaled length, not a
 // reference to --ai-slider-thumb-size, so a size override re-emits all three.
 const THUMB = 0.5625;
 
-const ROUND_FACE = 'var(--ai-color-surface, #ffffff)';
-// A brushed cap: light top edge, surface body, darker bottom — with a primary-coloured line through the middle.
+const ROUND_FACE = /* @__PURE__ */ css.other('var(--ai-color-surface)');
+// A brushed cap: light top edge, surface body, darker bottom, with a primary-coloured line through the middle.
 const capFace = (angle: string) =>
-  `linear-gradient(${angle}, var(--ai-color-primary, #3b82f6) 0 100%) center / ${angle === '90deg' ? `100% ${resolveSize('thickness', 'md')}` : `${resolveSize('thickness', 'md')} 100%`} no-repeat, ` +
-  `linear-gradient(${angle === '90deg' ? '90deg' : '180deg'}, color-mix(in srgb, var(--ai-color-surface, #ffffff) 80%, var(--ai-color-text, #000000)) 0%, var(--ai-color-surface, #ffffff) 45%, var(--ai-color-surface-container, #f3f4f6) 100%)`;
+  css.other(
+    `linear-gradient(${angle}, var(--ai-color-primary) 0 100%) center / ${angle === '90deg' ? `100% ${resolveSize('thickness', 'md')}` : `${resolveSize('thickness', 'md')} 100%`} no-repeat, ` +
+      `linear-gradient(${angle === '90deg' ? '90deg' : '180deg'}, color-mix(in srgb, var(--ai-color-surface) 80%, var(--ai-color-text)) 0%, var(--ai-color-surface) 45%, var(--ai-color-surface-container) 100%)`,
+  );
 
-export function getSliderVariables(state: SliderSliceState = defaultSliderState): SliderCSSVariables {
-  const step = fieldStep(state.thumbSize, SIZE3_STEPS, 'md');
-  const cap = state.thumbShape === 'cap';
-  return {
-    '--ai-slider-track-height': sizeTokens('thickness', fieldStep(state.trackHeight, SIZE3_STEPS, 'md'), [3]),
-    '--ai-slider-thumb-size': sizeTokens('control', step, [THUMB]),
-    '--ai-slider-thumb-width': sizeTokens('control', step, [cap ? THUMB * 0.6 : THUMB]),
-    '--ai-slider-thumb-height': sizeTokens('control', step, [cap ? THUMB * 1.2 : THUMB]),
-    '--ai-slider-thumb-radius': cap ? 'var(--ai-radius-sm)' : '50%',
-    '--ai-slider-thumb-face': cap ? capFace('180deg') : ROUND_FACE,
-    '--ai-slider-thumb-face-vertical': cap ? capFace('90deg') : ROUND_FACE,
-    '--ai-slider-detents': state.detents ? 'color-mix(in srgb, var(--ai-color-text-muted, #6b7280) 75%, transparent)' : 'transparent',
-  };
-}
+/** The track thickness, on the thickness unit (a size on the `step` axis). */
+const trackHeight = /* @__PURE__ */ scaleGroup({
+  sites: { '--ai-slider-track-height': { domain: 'thickness', factors: [3] } },
+  none: false,
+  ladder: 'size3',
+  defaultStep: 'md',
+});
 
-export const SliderThemeSlice: ThemeSlice<SliderSliceState, SliderCSSVariables> = {
+/** The thumb: its shape tags the sum and both shapes carry the size, so a shift of the size never changes the shape. */
+const thumb = /* @__PURE__ */ sumGroup({
+  tag: 'shape',
+  defaultTag: 'round',
+  cases: [
+    {
+      tag: 'round',
+      fields: {
+        size: /* @__PURE__ */ leafGroup(
+          /* @__PURE__ */ scaleGroup({
+            sites: {
+              '--ai-slider-thumb-size': { domain: 'control', factors: [THUMB] },
+              '--ai-slider-thumb-width': { domain: 'control', factors: [THUMB] },
+              '--ai-slider-thumb-height': { domain: 'control', factors: [THUMB] },
+            },
+            none: false,
+            ladder: 'size3',
+            defaultStep: 'md',
+          }),
+          'step',
+        ),
+        fixed: /* @__PURE__ */ constGroup({
+          '--ai-slider-thumb-radius': /* @__PURE__ */ css.length('50%'),
+          '--ai-slider-thumb-face': ROUND_FACE,
+          '--ai-slider-thumb-face-vertical': ROUND_FACE,
+        }),
+      },
+    },
+    {
+      tag: 'cap',
+      fields: {
+        size: /* @__PURE__ */ leafGroup(
+          /* @__PURE__ */ scaleGroup({
+            sites: {
+              '--ai-slider-thumb-size': { domain: 'control', factors: [THUMB] },
+              '--ai-slider-thumb-width': { domain: 'control', factors: [THUMB * 0.6] },
+              '--ai-slider-thumb-height': { domain: 'control', factors: [THUMB * 1.2] },
+            },
+            none: false,
+            ladder: 'size3',
+            defaultStep: 'md',
+          }),
+          'step',
+        ),
+        fixed: /* @__PURE__ */ constGroup({
+          '--ai-slider-thumb-radius': /* @__PURE__ */ css.length('var(--ai-radius-sm)'),
+          '--ai-slider-thumb-face': /* @__PURE__ */ capFace('180deg'),
+          '--ai-slider-thumb-face-vertical': /* @__PURE__ */ capFace('90deg'),
+        }),
+      },
+    },
+  ],
+});
+
+/**
+ * Draw a detent tick on the track at every `step` (only when the slider has at most 32 steps, so a 0 to 100 slider
+ * stays clean). The tick colour, or `transparent` when off. Pairs with `cap`.
+ */
+const detents = /* @__PURE__ */ choiceGroup({
+  field: 'mode',
+  vars: { '--ai-slider-detents': 'color' },
+  options: ['off', 'on'],
+  defaultOption: 'off',
+  emit: (mode) => ({
+    '--ai-slider-detents': css.color(mode === 'on' ? 'color-mix(in srgb, var(--ai-color-text-muted) 75%, transparent)' : 'transparent'),
+  }),
+});
+
+export const sliderGrouped = /* @__PURE__ */ defineGroupedSlice({
   id: 'slider',
   name: '🎚️ Slider Track & Thumb',
   category: 'Form Controls',
-  defaultState: defaultSliderState,
-  getCSSVariables: getSliderVariables,
-  fieldVars: {
-    trackHeight: ['--ai-slider-track-height'],
-    thumbSize: ['--ai-slider-thumb-size', '--ai-slider-thumb-width', '--ai-slider-thumb-height'],
-    thumbShape: ['--ai-slider-thumb-width', '--ai-slider-thumb-height', '--ai-slider-thumb-radius', '--ai-slider-thumb-face', '--ai-slider-thumb-face-vertical'],
-    detents: ['--ai-slider-detents'],
-  },
-};
+  groups: { trackHeight, thumb, detents },
+});
+
+export type SliderSliceGroups = typeof sliderGrouped.groups;
+/** The slider slice state: `{ trackHeight; thumb; detents }`. */
+export type SliderSliceState = SliceState<SliderSliceGroups>;
+/** A slider override: any subset of the groups; a group replaces the theme's whole. */
+export type SliderSlicePatch = SlicePatch<SliderSliceGroups>;
+
+export const defaultSliderState: SliderSliceState = /* @__PURE__ */ (() => sliderGrouped.defaultState)();
+
+export function getSliderVariables(state: SliderSliceState = defaultSliderState): Record<string, string> {
+  return sliderGrouped.theme.getCSSVariables(state);
+}
+
+// An object literal (with literal id and name) because the docs generator reads slice id/name statically.
+export const SliderThemeSlice: ThemeSlice<SliderSliceState, Record<string, string>, SliderSlicePatch> = /* @__PURE__ */ (() => ({
+  ...sliderGrouped.theme,
+  id: 'slider',
+  name: '🎚️ Slider Track & Thumb',
+}))();

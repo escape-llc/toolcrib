@@ -3841,7 +3841,7 @@
           "description": "If true, all options are disabled."
         },
         "overrides": {
-          "type": "Partial<RadioGroupSliceState>",
+          "type": "RadioGroupSlicePatch",
           "description": "Per-instance overrides for option spacing and radio dot size. `overrides.dotSize` wins over `size` below if both are set."
         },
         "size": {
@@ -4037,7 +4037,7 @@
           "description": "Sets each thumb's spoken value (`aria-valuetext`) from its numeric value and\nindex (0 = lower, 1 = upper), e.g. to add a unit: `(v) => `$${v}``.\nWithout it each thumb announces the plain number."
         },
         "overrides": {
-          "type": "Partial<SliderSliceState>",
+          "type": "SliderSlicePatch",
           "description": "Per-instance overrides for track height, thumb size and shape, and detent ticks. Shared with `<Slider>`."
         }
       },
@@ -4431,7 +4431,7 @@
           "description": "Sets the thumb's spoken value (`aria-valuetext`) from its numeric value, for\nwhen the number alone isn't what a screen reader should say, e.g. a unit:\n`(v) => `${v}ms``. Without it the thumb announces the plain number."
         },
         "overrides": {
-          "type": "Partial<SliderSliceState>",
+          "type": "SliderSlicePatch",
           "description": "Per-instance overrides for track height, thumb size and shape, and detent ticks."
         }
       },

@@ -45,7 +45,7 @@ export function sliderControlStyle(disabled: boolean, orientation: SliderOrienta
  */
 export function sliderTrackStyle(invalid: boolean, orientation: SliderOrientation = 'horizontal', detents?: number, separation: Separation = 'border'): React.CSSProperties {
   const vertical = orientation === 'vertical';
-  const tick = 'var(--ai-slider-detents, transparent)';
+  const tick = 'var(--ai-slider-detents)';
   // `detents` is the raw (max - min) / step. Only a whole number of steps gets
   // ticks: a repeating gradient spaces them evenly, so a range that isn't a
   // multiple of the step (0–10 by 3) would put ticks where the thumb can't
@@ -91,9 +91,9 @@ export function sliderThumbStyle(disabled: boolean, orientation: SliderOrientati
     boxSizing: 'border-box',
     width: vertical ? 'var(--ai-slider-thumb-height)' : 'var(--ai-slider-thumb-width)',
     height: vertical ? 'var(--ai-slider-thumb-width)' : 'var(--ai-slider-thumb-height)',
-    background: vertical ? 'var(--ai-slider-thumb-face-vertical, var(--ai-color-surface, #ffffff))' : 'var(--ai-slider-thumb-face, var(--ai-color-surface, #ffffff))',
+    background: vertical ? 'var(--ai-slider-thumb-face-vertical)' : 'var(--ai-slider-thumb-face)',
     border: '0.125rem solid var(--ai-color-primary, #3b82f6)',
-    ...cornerRadius('var(--ai-slider-thumb-radius, 50%)'),
+    ...cornerRadius('var(--ai-slider-thumb-radius)'),
     boxShadow: 'var(--ai-shadow-sm)',
     cursor: disabled ? 'not-allowed' : 'pointer',
   };

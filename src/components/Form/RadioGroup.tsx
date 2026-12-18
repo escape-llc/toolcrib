@@ -11,8 +11,9 @@ import { useOptionalFormContext } from './FormContext';
 import { FieldContext } from './FieldContext';
 import { useFieldInvalid, INVALID_COLOR } from './useFieldInvalid';
 import { useFieldDescribedBy } from './useFieldDescribedBy';
-import { getSparseVariables } from '../../theme/slice';
-import { RadioGroupThemeSlice, type RadioGroupSliceState } from './RadioGroupSlice';
+import { useInstanceScopedOverrides } from '../../theme/instanceScope';
+import { setTo } from '../../theme/patchAlgebra';
+import { radioGroupGrouped, type RadioGroupSlicePatch } from './RadioGroupSlice';
 import { CONTROL_FONT_SIZE_VAR, type ControlSize } from '../../theme/controlSize';
 
 /** Data shape for each option in a `<RadioGroup>`. */
@@ -51,7 +52,7 @@ export interface RadioGroupProps extends DataAttributes {
   /** If true, all options are disabled. */
   disabled?: boolean;
   /** Per-instance overrides for option spacing and radio dot size. `overrides.dotSize` wins over `size` below if both are set. */
-  overrides?: Partial<RadioGroupSliceState>;
+  overrides?: RadioGroupSlicePatch;
   /** Control size — standardized with `<Button>` and every other sized control. Drives both the radio dot diameter (via the same scale as `overrides.dotSize`) and the option label's font size. @default 'md' */
   size?: ControlSize;
   /** Accessible name for the group. Only needed outside a `<FormField label>`, whose label names it already. */
@@ -107,7 +108,7 @@ const RadioGroupRoot: React.FC<RadioGroupProps> = ({
   const registerField = formContext?.registerField;
   const isError = useFieldInvalid(fieldName, ariaInvalid);
   const describedBy = useFieldDescribedBy(ariaDescribedBy, isError, fieldName ? `${fieldName}-error` : undefined);
-  const radioGroupVars = getSparseVariables(RadioGroupThemeSlice, { dotSize: size, ...overrides });
+  const { vars: radioGroupVars } = useInstanceScopedOverrides(radioGroupGrouped, { dotSize: setTo({ step: size }), ...radioGroupGrouped.normalizePatch(overrides) });
 
   // See Select.tsx for why this matters: without it, a RadioGroup left at
   // its default (nothing selected) on first submit never gets marked
