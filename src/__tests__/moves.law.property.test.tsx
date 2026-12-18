@@ -45,6 +45,11 @@ import { comboboxGrouped } from '../components/Form/ComboboxSlice';
 import { treeGrouped } from '../components/Tree/TreeSlice';
 import { ratingGrouped } from '../components/Rating/RatingSlice';
 import { commandPaletteGrouped } from '../components/CommandPalette/CommandPaletteSlice';
+import { carouselGrouped } from '../components/Carousel/CarouselSlice';
+import { chartGrouped } from '../components/Chart/ChartSlice';
+import { scrollAreaGrouped } from '../components/ScrollArea/ScrollAreaSlice';
+import { datePickerGrouped } from '../components/DatePicker/DatePickerSlice';
+import { toggleControlGrouped } from '../components/Form/ToggleControlSlice';
 import type { GroupDefs, GroupedSlice, Move } from '../theme/groupedSlice';
 import { shift, setTo } from '../theme/patchAlgebra';
 import { densityShift, applyDensityShift } from '../theme/densityShift';
@@ -93,6 +98,12 @@ const SLICES = [
   { name: 'tree', slice: treeGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.tree },
   { name: 'rating', slice: ratingGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.rating },
   { name: 'commandpalette', slice: commandPaletteGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.commandpalette },
+  // batch 5: none of the five uses the spacing scale, so none moves under densityShift
+  { name: 'carousel', slice: carouselGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.carousel },
+  { name: 'chart', slice: chartGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.chart },
+  { name: 'scrollArea', slice: scrollAreaGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.scrollArea },
+  { name: 'datepicker', slice: datePickerGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.datepicker },
+  { name: 'togglecontrol', slice: toggleControlGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.togglecontrol },
 ];
 
 function moveArb(slice: GroupedSlice<GroupDefs>, arb: Record<string, fc.Arbitrary<unknown>>): fc.Arbitrary<Move<GroupDefs>> {
@@ -211,6 +222,8 @@ describe('densityShift(by): a shift on every spacing-chain group of every groupe
     // (`toggle`, padding) use the spacing scale and move, each by that group only; Text does not
     // batch 4, D1: Select (padding, item), Combobox (padding, item), Tree (indent, itemGap), Rating (gap, NOT the control-domain
     // icon size) and CommandPalette (item, and the space-domain list height, D4) use the spacing scale and move, by those only
+    // batch 5: Carousel, Chart, ScrollArea, DatePicker and ToggleControl use no spacing site (control, thickness and blur
+    // domains, the `scaleGroup` kind's axis is `step`), so none of them is named here
     expect(bySlice(d)).toEqual(['accordion', 'appshell', 'breadcrumb', 'button', 'card', 'collapsible', 'combobox', 'commandpalette', 'contextmenu', 'drawer', 'dropdownmenu', 'fileUpload', 'input', 'label', 'rating', 'select', 'sidebar', 'stepper', 'tab', 'table', 'toggle', 'toolbar', 'tree']);
     expect(Object.keys(d.select)).toEqual(['padding', 'item']);
     expect(Object.keys(d.combobox)).toEqual(['padding', 'item']);

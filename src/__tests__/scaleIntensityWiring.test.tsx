@@ -182,9 +182,9 @@ describe('ruling 3: a component override reaches the element as the slice variab
   });
   const carrier = (container: HTMLElement, name: string) => [...container.querySelectorAll<HTMLElement>('*')].find((e) => e.style.getPropertyValue(name));
 
-  it('<ScrollArea overrides={{ edgeFade }}> carries only the fade variable, evaluated by the scale', async () => {
+  it('<ScrollArea overrides={{ fade }}> carries only the fade variable, evaluated by the scale', async () => {
     const f = FIELDS.find((x) => x.name === 'ScrollAreaEdgeFade')!;
-    const { container } = render(<ThemeProvider><ScrollArea overrides={{ edgeFade: 'lg' } as never}><p>x</p></ScrollArea></ThemeProvider>);
+    const { container } = render(<ThemeProvider><ScrollArea overrides={{ fade: setTo({ step: 'lg' }) } as never}><p>x</p></ScrollArea></ThemeProvider>);
     await settleOverlay();
     const el = carrier(container, '--ai-scrollarea-fade-size');
     expect(el, 'an element carrying --ai-scrollarea-fade-size').toBeDefined();
@@ -195,15 +195,15 @@ describe('ruling 3: a component override reaches the element as the slice variab
     expect(parseVar(v, 1).lengths[0]).toBeCloseTo(1.5 * 1.5, 9);
   });
 
-  it("<ScrollArea overrides={{ edgeFade: 'none' }}> is a bare zero", async () => {
-    const { container } = render(<ThemeProvider><ScrollArea overrides={{ edgeFade: 'none' } as never}><p>x</p></ScrollArea></ThemeProvider>);
+  it("<ScrollArea overrides={{ fade: setTo({ step: 'none' }) }}> is a bare zero", async () => {
+    const { container } = render(<ThemeProvider><ScrollArea overrides={{ fade: setTo({ step: 'none' }) } as never}><p>x</p></ScrollArea></ThemeProvider>);
     await settleOverlay();
     expect(carrier(container, '--ai-scrollarea-fade-size')!.style.getPropertyValue('--ai-scrollarea-fade-size')).toBe('0');
   });
 
   it('a legacy override value falls back to the default step instead of an invalid length', async () => {
     const f = FIELDS.find((x) => x.name === 'ScrollAreaEdgeFade')!;
-    const { container } = render(<ThemeProvider><ScrollArea overrides={{ edgeFade: 'strong' } as never}><p>x</p></ScrollArea></ThemeProvider>);
+    const { container } = render(<ThemeProvider><ScrollArea overrides={{ fade: setTo({ step: 'strong' }) } as never}><p>x</p></ScrollArea></ThemeProvider>);
     await settleOverlay();
     expect(carrier(container, '--ai-scrollarea-fade-size')!.style.getPropertyValue('--ai-scrollarea-fade-size')).toBe(varsFor(f, 'md')['--ai-scrollarea-fade-size']);
   });
@@ -257,7 +257,7 @@ describe('ruling 5: CSP, the migration adds no un-nonced style', () => {
     const { container } = render(
       <ThemeProvider
         nonce="n-1212"
-        initialSliceStates={{ modal: { backdrop: setTo({ step: 'none' }), overlay: setTo({ step: 'lg' }) }, popup: { shadow: setTo({ step: 'lg' }) }, toast: { shadow: setTo({ step: 'none' }) }, chart: { hoverEmphasis: 'sm' } } as never}
+        initialSliceStates={{ modal: { backdrop: setTo({ step: 'none' }), overlay: setTo({ step: 'lg' }) }, popup: { shadow: setTo({ step: 'lg' }) }, toast: { shadow: setTo({ step: 'none' }) }, chart: { hover: setTo({ step: 'sm' }) } } as never}
       >
         <div>x</div>
       </ThemeProvider>,
@@ -276,7 +276,7 @@ describe('ruling 5: CSP, the migration adds no un-nonced style', () => {
     act(() => {
       result.current.setSliceState('popup', { shadow: setTo({ step: 'sm' }) } as never);
       result.current.setSliceState('modal', { backdrop: { step: 'none' } } as never);
-      result.current.setSliceState('scrollArea', { edgeFade: 'lg' } as never);
+      result.current.setSliceState('scrollArea', { fade: setTo({ step: 'lg' }) } as never);
     });
     expect(snap()).toEqual(before);
   });

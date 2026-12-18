@@ -55,8 +55,10 @@ describe('scale.ts gaps', () => {
 
 describe('non-intensity fields of the touched slices', () => {
   it('Chart gridStyle hidden/visible maps to opacity 0/1', () => {
-    expect(getChartVariables({ gridStyle: 'hidden', tooltipShadow: 'md', hoverEmphasis: 'md' })['--ai-chart-grid-opacity'], `${P} - hidden grid`).toBe('0');
-    expect(getChartVariables({ gridStyle: 'visible', tooltipShadow: 'md', hoverEmphasis: 'md' })['--ai-chart-grid-opacity'], `${P} - visible grid`).toBe('1');
+    // #1308 step 7 batch 5: Chart is grouped (`grid` is the choice group `{ style }`, `tooltip` and `hover` are `{ step }`)
+    const state = (style: string) => ({ grid: { style }, tooltip: { step: 'md' }, hover: { step: 'md' } }) as never;
+    expect(getChartVariables(state('hidden'))['--ai-chart-grid-opacity'], `${P} - hidden grid`).toBe('0');
+    expect(getChartVariables(state('visible'))['--ai-chart-grid-opacity'], `${P} - visible grid`).toBe('1');
   });
 
   it('Popup and HoverCard border', () => {

@@ -22,6 +22,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { getSparseVariables } from '../theme/slice';
+import { setTo } from '../theme/patchAlgebra';
 import { STEP_MULTIPLIERS, SIZE5_STEPS, SIZE3_STEPS, scaleVariables, resolveSize, type Size5, type Size3, type SizeNone } from '../theme/scale';
 import { stripComments } from './testUtils/cssCalc';
 import {
@@ -62,7 +63,7 @@ describe('ruling 1: each exported type is the ladder (type-level, checked by tsc
       // control domain, Size3
       true as Eq<CarouselArrowSize, Size3>,
       true as Eq<CarouselDotSize, Size3>,
-      true as Eq<CarouselSliceState['slideGap'], Size3>,
+      true as Eq<CarouselSliceState['gap']['step'], Size3>, // #1308 step 7 batch 5: Carousel is grouped
       true as Eq<DatePickerCellSize, Size3>,
       true as Eq<RadioGroupDotSize, Size3>,
       true as Eq<SliderThumbSize, Size3>,
@@ -390,9 +391,10 @@ describe('ruling 2: overrides and getSparseVariables emit only touched variables
   });
 
   it('changing one field leaves the other fields of the same slice out (carousel, slider)', () => {
-    const car = sparseKeys('carousel', { arrowSize: 'xl' });
+    // #1308 step 7 batch 5: Carousel is grouped; an override is a group patch
+    const car = sparseKeys('carousel', { arrow: setTo({ step: 'xl' }) });
     expect(car).toEqual(['--ai-carousel-arrow-size']);
-    expect(sparseKeys('carousel', { slideGap: 'lg' })).toEqual(['--ai-carousel-slide-gap']);
+    expect(sparseKeys('carousel', { gap: setTo({ step: 'lg' }) })).toEqual(['--ai-carousel-slide-gap']);
     expect(sparseKeys('slider', { trackHeight: 'lg' })).toEqual(['--ai-slider-track-height']);
   });
 

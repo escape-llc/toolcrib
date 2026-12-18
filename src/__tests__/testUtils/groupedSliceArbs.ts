@@ -121,6 +121,22 @@ export const BATCH4_DOMAINS: Record<string, Record<string, readonly unknown[]>> 
   commandpalette: { item: steps(SIZE3), list: steps(['sm', 'md', 'lg', 'xl']) },
 };
 
+/**
+ * Every valid value of every group of each slice of #1308 step 7, batch 5 (Carousel, Chart, ScrollArea, DatePicker, ToggleControl; the
+ * group names are the test author's API choice, see `slicesBatch5.ts`): finite. The sizes are Size3 steps (the shadow depth and the
+ * edge fade with `none`); Carousel's `dotActive` and Chart's `grid` are choice groups.
+ */
+export const BATCH5_DOMAINS: Record<string, Record<string, readonly unknown[]>> = {
+  carousel: {
+    arrow: steps(SIZE3), dot: steps(SIZE3), gap: steps(SIZE3),
+    dotActive: ['primary', 'secondary', 'success', 'info'].map((subtheme) => ({ subtheme })),
+  },
+  chart: { grid: ['visible', 'hidden'].map((style) => ({ style })), tooltip: steps(['none', ...SIZE3]), hover: steps(SIZE3) },
+  scrollArea: { thumb: steps(SIZE3), fade: steps(['none', ...SIZE3]) },
+  datepicker: { cell: steps(SIZE3) },
+  togglecontrol: { size: steps(SIZE3) },
+};
+
 const finiteArbs = (domains: Record<string, Record<string, readonly unknown[]>>) =>
   Object.fromEntries(
     Object.entries(domains).map(([id, groups]) => [id, Object.fromEntries(Object.entries(groups).map(([g, values]) => [g, fc.constantFrom(...values)]))]),
@@ -131,6 +147,7 @@ const BATCH1_ARBS = finiteArbs(BATCH1_DOMAINS);
 const BATCH2_ARBS = finiteArbs(BATCH2_DOMAINS);
 const BATCH3_ARBS = finiteArbs(BATCH3_DOMAINS);
 const BATCH4_ARBS = finiteArbs(BATCH4_DOMAINS);
+const BATCH5_ARBS = finiteArbs(BATCH5_DOMAINS);
 
 export const GROUP_ARBS: Record<string, Record<string, fc.Arbitrary<unknown>>> = {
   ...CONTAINER_ARBS,
@@ -138,6 +155,7 @@ export const GROUP_ARBS: Record<string, Record<string, fc.Arbitrary<unknown>>> =
   ...BATCH2_ARBS,
   ...BATCH3_ARBS,
   ...BATCH4_ARBS,
+  ...BATCH5_ARBS,
   // #1308 step 2, contract A1: `motion` is one record (speed inside the documented [0.5, 2]); `loop` and
   // `transitionProperties` are unit groups.
   animation: {

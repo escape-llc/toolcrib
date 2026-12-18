@@ -385,8 +385,9 @@ describe('ruling 3: overrides and getSparseVariables emit only touched variables
     expect(sparseKeys('dropdownmenu', { shadow: setTo({ step: 'lg' }) })).toEqual(['--ai-dropdownmenu-shadow']);
     expect(sparseKeys('contextmenu', { shadow: setTo({ step: 'lg' }) })).toEqual(['--ai-contextmenu-shadow']);
     expect(sparseKeys('toast', { shadow: setTo({ step: 'lg' }) })).toEqual(['--ai-toast-shadow']);
-    expect(sparseKeys('chart', { tooltipShadow: 'lg' })).toEqual(['--ai-chart-tooltip-shadow']);
-    expect(sparseKeys('chart', { hoverEmphasis: 'lg' })).toEqual(['--ai-chart-hover-brightness', '--ai-chart-hover-ring-width']);
+    // #1308 step 7 batch 5: Chart is grouped (`tooltip` and `hover`, each a `{ step }`)
+    expect(sparseKeys('chart', { tooltip: setTo({ step: 'lg' }) })).toEqual(['--ai-chart-tooltip-shadow']);
+    expect(sparseKeys('chart', { hover: setTo({ step: 'lg' }) })).toEqual(['--ai-chart-hover-brightness', '--ai-chart-hover-ring-width']);
   });
 
   function sparseKeys(id: string, o: Record<string, unknown>): string[] {

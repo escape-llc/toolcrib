@@ -69,7 +69,7 @@ const NOT_ON_A_LADDER: RegisterEntry[] = [
   // #1308 step 7, batch 2: the slice is grouped, so the field is keyed by its group (`accent`, leaf `style`).
   r('ToastSliceState.accent.style', 'kind', 'stripe or border-only kind'),
   r('SliderSliceState.thumbShape', 'kind', 'cap or round shape kind'),
-  r('ChartSliceState.gridStyle', 'kind', 'grid visible or hidden'),
+  r('ChartSliceState.grid.style', 'kind', 'grid visible or hidden'),
   r('LivingColorSliceState.enabled', 'kind', 'on or off switch'),
 
   r('AccordionSliceState.panel.animation', 'animation-kind', 'animation kind'),
@@ -78,7 +78,7 @@ const NOT_ON_A_LADDER: RegisterEntry[] = [
   r('AnimationSliceState.motion.preset', 'animation-kind', 'motion preset'),
   r('AnimationSliceState.motion.reducedMotion', 'animation-kind', 'reduced-motion policy'),
 
-  r('CarouselSliceState.dotActiveSubtheme', 'color-role', 'subtheme color role'),
+  r('CarouselSliceState.dotActive.subtheme', 'color-role', 'subtheme color role'),
   r('TabSliceState.active.subtheme', 'color-role', 'subtheme color role'),
   r('TooltipSliceState.theme', 'color-role', 'tooltip color role'),
 

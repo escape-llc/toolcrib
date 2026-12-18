@@ -121,14 +121,15 @@ describe('ScrollArea Component', () => {
   // which collapses the mask's stops to the edges. md reproduces the old
   // default 1.5rem; lg is 1.5x (ladder multiplier); legacy words -> md. The
   // mask itself is checked in a real browser (e2e/scrollarea-edge-fade.spec.ts).
-  it('maps edgeFade to the fade-size variable, defaulting to md', () => {
-    const fade = (edgeFade?: string) =>
-      getScrollAreaVariables(edgeFade ? { ...defaultScrollAreaState, edgeFade: edgeFade as never } : undefined)['--ai-scrollarea-fade-size'];
+  // #1308 step 7 batch 5: ScrollArea is grouped; the edge fade is the group `fade`, a `{ step }`
+  it('maps the fade group to the fade-size variable, defaulting to md', () => {
+    const fade = (step?: string) =>
+      getScrollAreaVariables(step ? { ...defaultScrollAreaState, fade: { step } as never } : undefined)['--ai-scrollarea-fade-size'];
     expect(evalCss(fade(), scaleVariables())).toBeCloseTo(1.5, 9);
     expect(fade('none')).toBe('0');
     expect(evalCss(fade('lg'), scaleVariables())).toBeCloseTo(1.5 * 1.5, 9);
     expect(evalCss(fade('strong'), scaleVariables())).toBeCloseTo(1.5, 9);
-    expect(getSparseVariables(ScrollAreaThemeSlice, { edgeFade: 'none' })).toEqual({ '--ai-scrollarea-fade-size': '0' });
+    expect(getSparseVariables(ScrollAreaThemeSlice, { fade: setTo({ step: 'none' }) })).toEqual({ '--ai-scrollarea-fade-size': '0' });
   });
 
   it('renders its children inside the scrollable viewport', async () => {
@@ -163,9 +164,9 @@ describe('ScrollArea Component', () => {
     expect(container.querySelector('[data-orientation="horizontal"]')).toBeInTheDocument();
   });
 
-  it('applies a thumbWidth override as a scoped CSS custom property', async () => {
+  it('applies a thumb override as a scoped CSS custom property', async () => {
     const { container } = render(
-      <ScrollArea overrides={{ thumbWidth: 'lg' }}>
+      <ScrollArea overrides={{ thumb: setTo({ step: 'lg' }) }}>
         <div>content</div>
       </ScrollArea>
     );

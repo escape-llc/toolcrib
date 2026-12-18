@@ -43,6 +43,11 @@ import { comboboxGrouped } from '../components/Form/ComboboxSlice';
 import { treeGrouped } from '../components/Tree/TreeSlice';
 import { ratingGrouped } from '../components/Rating/RatingSlice';
 import { commandPaletteGrouped } from '../components/CommandPalette/CommandPaletteSlice';
+import { carouselGrouped } from '../components/Carousel/CarouselSlice';
+import { chartGrouped } from '../components/Chart/ChartSlice';
+import { scrollAreaGrouped } from '../components/ScrollArea/ScrollAreaSlice';
+import { datePickerGrouped } from '../components/DatePicker/DatePickerSlice';
+import { toggleControlGrouped } from '../components/Form/ToggleControlSlice';
 import { globalThemeSliceRegistry } from '../theme/slice';
 import { ensureThemeSlicesRegistered } from '../theme/registerThemeSlices';
 import { GROUP_ARBS } from './testUtils/groupedSliceArbs';
@@ -163,6 +168,11 @@ checkSlice<typeof comboboxGrouped.groups>({ name: 'combobox', slice: comboboxGro
 checkSlice<typeof treeGrouped.groups>({ name: 'tree', slice: treeGrouped, arb: GROUP_ARBS.tree as never });
 checkSlice<typeof ratingGrouped.groups>({ name: 'rating', slice: ratingGrouped, arb: GROUP_ARBS.rating as never });
 checkSlice<typeof commandPaletteGrouped.groups>({ name: 'commandpalette', slice: commandPaletteGrouped, arb: GROUP_ARBS.commandpalette as never });
+checkSlice<typeof carouselGrouped.groups>({ name: 'carousel', slice: carouselGrouped, arb: GROUP_ARBS.carousel as never });
+checkSlice<typeof chartGrouped.groups>({ name: 'chart', slice: chartGrouped, arb: GROUP_ARBS.chart as never });
+checkSlice<typeof scrollAreaGrouped.groups>({ name: 'scrollArea', slice: scrollAreaGrouped, arb: GROUP_ARBS.scrollArea as never });
+checkSlice<typeof datePickerGrouped.groups>({ name: 'datepicker', slice: datePickerGrouped, arb: GROUP_ARBS.datepicker as never });
+checkSlice<typeof toggleControlGrouped.groups>({ name: 'togglecontrol', slice: toggleControlGrouped, arb: GROUP_ARBS.togglecontrol as never });
 
 describe('fold.slices: type level', () => {
   it('a patch is a product of group patches, and a state is a full product', () => {

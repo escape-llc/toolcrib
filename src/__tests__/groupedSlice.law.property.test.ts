@@ -48,6 +48,11 @@ import { comboboxGrouped } from '../components/Form/ComboboxSlice';
 import { treeGrouped } from '../components/Tree/TreeSlice';
 import { ratingGrouped } from '../components/Rating/RatingSlice';
 import { commandPaletteGrouped } from '../components/CommandPalette/CommandPaletteSlice';
+import { carouselGrouped } from '../components/Carousel/CarouselSlice';
+import { chartGrouped } from '../components/Chart/ChartSlice';
+import { scrollAreaGrouped } from '../components/ScrollArea/ScrollAreaSlice';
+import { datePickerGrouped } from '../components/DatePicker/DatePickerSlice';
+import { toggleControlGrouped } from '../components/Form/ToggleControlSlice';
 import { GROUP_ARBS } from './testUtils/groupedSliceArbs';
 import { slicePatchArb } from './testUtils/patchArbs';
 import { setTo } from '../theme/patchAlgebra';
@@ -132,6 +137,11 @@ const CASES = [
   { name: 'tree', slice: treeGrouped, arb: GROUP_ARBS.tree },
   { name: 'rating', slice: ratingGrouped, arb: GROUP_ARBS.rating },
   { name: 'commandpalette', slice: commandPaletteGrouped, arb: GROUP_ARBS.commandpalette },
+  { name: 'carousel', slice: carouselGrouped, arb: GROUP_ARBS.carousel },
+  { name: 'chart', slice: chartGrouped, arb: GROUP_ARBS.chart },
+  { name: 'scrollArea', slice: scrollAreaGrouped, arb: GROUP_ARBS.scrollArea },
+  { name: 'datepicker', slice: datePickerGrouped, arb: GROUP_ARBS.datepicker },
+  { name: 'togglecontrol', slice: toggleControlGrouped, arb: GROUP_ARBS.togglecontrol },
 ] as unknown as Case<GroupDefs>[];
 
 describe.each(CASES)('grouped slice laws: $name', ({ slice, arb }) => {
@@ -225,7 +235,7 @@ describe('registry partition: no CSS variable is owned by two groups', () => {
   };
 
   it('the grouped slices include every slice ported so far (a newly ported slice is added here and to CASES)', () => {
-    expect(grouped().map((s) => s.id).sort()).toEqual(['accordion', 'alertdialog', 'animation', 'appshell', 'breadcrumb', 'button', 'card', 'collapsible', 'combobox', 'commandpalette', 'contextmenu', 'drawer', 'dropdownmenu', 'fileUpload', 'gallery', 'hoverCard', 'input', 'kbd', 'label', 'modal', 'popup', 'rating', 'select', 'separator', 'sidebar', 'stepper', 'tab', 'table', 'text', 'toast', 'toggle', 'toolbar', 'tree', 'uigroup']);
+    expect(grouped().map((s) => s.id).sort()).toEqual(['accordion', 'alertdialog', 'animation', 'appshell', 'breadcrumb', 'button', 'card', 'carousel', 'chart', 'collapsible', 'combobox', 'commandpalette', 'contextmenu', 'datepicker', 'drawer', 'dropdownmenu', 'fileUpload', 'gallery', 'hoverCard', 'input', 'kbd', 'label', 'modal', 'popup', 'rating', 'scrollArea', 'select', 'separator', 'sidebar', 'stepper', 'tab', 'table', 'text', 'toast', 'toggle', 'togglecontrol', 'toolbar', 'tree', 'uigroup']);
     expect(CASES.map((c) => c.slice.id).sort()).toEqual(grouped().map((s) => s.id).sort());
   });
 

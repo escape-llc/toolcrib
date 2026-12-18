@@ -49,12 +49,13 @@ const SLIDER_SIZE = '--ai-slider-thumb-size';
 
 export const FIELDS: ControlField[] = [
   // control domain, Size3
-  row('CarouselArrowSize', 'CarouselArrowSize', 'carousel', 'arrowSize', 'S3', false, 'md', 'control', { '--ai-carousel-arrow-size': [2.75] }),
-  row('CarouselDotSize', 'CarouselDotSize', 'carousel', 'dotSize', 'S3', false, 'md', 'control', { '--ai-carousel-dot-size': [0.5] }),
-  row('CarouselSlideGap', '', 'carousel', 'slideGap', 'S3', false, 'md', 'control', { '--ai-carousel-slide-gap': [1] }),
-  row('DatePickerCellSize', 'DatePickerCellSize', 'datepicker', 'cellSize', 'S3', false, 'md', 'control', {
+  // #1308 step 7 batch 5: Carousel, DatePicker, ToggleControl and ScrollArea are grouped; each size is the `{ step }` of its group
+  row('CarouselArrowSize', 'CarouselArrowSize', 'carousel', 'step', 'S3', false, 'md', 'control', { '--ai-carousel-arrow-size': [2.75] }, { group: 'arrow' }),
+  row('CarouselDotSize', 'CarouselDotSize', 'carousel', 'step', 'S3', false, 'md', 'control', { '--ai-carousel-dot-size': [0.5] }, { group: 'dot' }),
+  row('CarouselSlideGap', '', 'carousel', 'step', 'S3', false, 'md', 'control', { '--ai-carousel-slide-gap': [1] }, { group: 'gap' }),
+  row('DatePickerCellSize', 'DatePickerCellSize', 'datepicker', 'step', 'S3', false, 'md', 'control', {
     '--ai-datepicker-cell-size': [2.25], '--ai-datepicker-popover-padding': [0.75],
-  }),
+  }, { group: 'cell' }),
   row('RadioGroupDotSize', 'RadioGroupDotSize', 'radiogroup', 'dotSize', 'S3', false, 'md', 'control', {
     '--ai-radiogroup-dot-size': [1.125], '--ai-radiogroup-dot-inner-size': [0.5],
   }),
@@ -65,14 +66,14 @@ export const FIELDS: ControlField[] = [
   row('SliderThumbSize[cap]', 'SliderThumbSize', 'slider', 'thumbSize', 'S3', false, 'md', 'control', {
     [SLIDER_SIZE]: [1.125], '--ai-slider-thumb-width': [0.675], '--ai-slider-thumb-height': [1.35],
   }, { base: { thumbShape: 'cap' }, derived: ['--ai-slider-thumb-width', '--ai-slider-thumb-height'] }),
-  row('ToggleControlSize', 'ToggleControlSize', 'togglecontrol', 'size', 'S3', false, 'md', 'control', {
+  row('ToggleControlSize', 'ToggleControlSize', 'togglecontrol', 'step', 'S3', false, 'md', 'control', {
     '--ai-togglecontrol-checkbox-size': [1.125],
     '--ai-togglecontrol-switch-width': [2.375],
     '--ai-togglecontrol-switch-height': [1.25],
     '--ai-togglecontrol-switch-thumb-size': [1],
     '--ai-togglecontrol-switch-thumb-inset': [0.125],
     '--ai-togglecontrol-switch-thumb-travel': [1.125],
-  }, { derived: ['--ai-togglecontrol-switch-thumb-travel'] }),
+  }, { derived: ['--ai-togglecontrol-switch-thumb-travel'], group: 'size' }),
   // #1308 step 7 batch 4: Rating is grouped; the icon size is the `{ step }` of the group `iconSize` (control domain, step axis)
   row('RatingIconSize', 'RatingIconSize', 'rating', 'step', 'S3', false, 'md', 'control', { '--ai-rating-icon-size': [1.375] }, { group: 'iconSize' }),
   row('StepperSize', 'StepperSize', 'stepper', 'step', 'S3', false, 'md', 'control', { '--ai-stepper-indicator-size': [1.875] }, { group: 'size' }),
@@ -94,7 +95,7 @@ export const FIELDS: ControlField[] = [
     oldDefault: { '--ai-separator-thickness': [0.0625] }, group: 'thickness',
   }),
   row('SliderTrackHeight', 'SliderTrackHeight', 'slider', 'trackHeight', 'S3', false, 'md', 'thickness', { '--ai-slider-track-height': [0.375] }),
-  row('ScrollbarWidth', 'ScrollbarWidth', 'scrollArea', 'thumbWidth', 'S3', false, 'md', 'thickness', { '--ai-scrollarea-thumb-size': [0.5] }),
+  row('ScrollbarWidth', 'ScrollbarWidth', 'scrollArea', 'step', 'S3', false, 'md', 'thickness', { '--ai-scrollarea-thumb-size': [0.5] }, { group: 'thumb' }),
   // an overlap is a negative margin
   // KNOWN DRIFT: old default `thin` = -0.0625rem would be xs, which Size3 lacks; the mapped step sm (-0.09375rem) is the default
   row('UIGroupOverlap', 'UIGroupOverlap', 'uigroup', 'step', 'S3', true, 'sm', 'thickness', { '--ai-uigroup-overlap': [-0.125] }, {

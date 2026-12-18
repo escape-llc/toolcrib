@@ -84,8 +84,9 @@ const S = (
 
 export const FIELDS: IntensityField[] = [
   // shadow depth, Size3 + none (old subtle | elevated; the old default subtle becomes md)
-  S('ChartTooltipShadow', 'chart', 'tooltipShadow', true, { '--ai-chart-tooltip-shadow': shadow([0.25, 0.75, -0.125], [0.15]) },
-    ['elevated: 0 0.75rem 1.5rem -0.25rem rgba(0, 0, 0, 0.28)']),
+  // #1308 step 7 batch 5: Chart and ScrollArea are grouped; the shadow depth, the hover emphasis and the edge fade are the `{ step }` of their groups
+  S('ChartTooltipShadow', 'chart', 'step', true, { '--ai-chart-tooltip-shadow': shadow([0.25, 0.75, -0.125], [0.15]) },
+    ['elevated: 0 0.75rem 1.5rem -0.25rem rgba(0, 0, 0, 0.28)'], undefined, 'tooltip'),
   // #1308 step 7 batch 2: these slices are grouped; the shadow depth is the `{ step }` of the group `shadow`
   S('ContextMenuShadowDepth', 'contextmenu', 'step', true, { '--ai-contextmenu-shadow': MENU_SHADOW }, MENU_OTHER, undefined, 'shadow'),
   S('DropdownMenuShadowDepth', 'dropdownmenu', 'step', true, { '--ai-dropdownmenu-shadow': MENU_SHADOW }, MENU_OTHER, undefined, 'shadow'),
@@ -98,11 +99,11 @@ export const FIELDS: IntensityField[] = [
   S('AlertDialogBackdropBlur', 'alertdialog', 'step', true, { '--ai-alertdialog-backdrop-blur': length(0.1875) }, ['heavy: 0.5rem'], undefined, 'backdrop'),
   S('DrawerBackdrop', 'drawer', 'step', true, { '--ai-drawer-backdrop-blur': length(0.125) }, ['heavy: 0.5rem'], undefined, 'backdrop'),
   S('ModalNestedRecede', 'modal', 'step', true, { '--ai-modal-nested-scale-step': unitless(0.04, 0) }, ['strong: 0.08'], undefined, 'recede'),
-  S('ScrollAreaEdgeFade', 'scrollArea', 'edgeFade', true, { '--ai-scrollarea-fade-size': length(1.5) }, ['strong: 3rem', 'none: 0px']),
+  S('ScrollAreaEdgeFade', 'scrollArea', 'step', true, { '--ai-scrollarea-fade-size': length(1.5) }, ['strong: 3rem', 'none: 0px'], undefined, 'fade'),
   // emphasis, Size3 (old subtle | bold)
-  S('ChartHoverEmphasis', 'chart', 'hoverEmphasis', false,
+  S('ChartHoverEmphasis', 'chart', 'step', false,
     { '--ai-chart-hover-ring-width': length(0.125), '--ai-chart-hover-brightness': unitless(1.1, 1) },
-    ['bold: ring 0.1875rem, brightness 1.2']),
+    ['bold: ring 0.1875rem, brightness 1.2'], undefined, 'hover'),
   // overlay darkness, Size3 (alpha unit; old light | normal | dark; the old default normal becomes md)
   S('ModalOverlayDarkness', 'modal', 'step', false, { '--ai-modal-overlay-bg': alpha(0.5) }, ['light: 0.3', 'dark: 0.7'], undefined, 'overlay'),
   S('AlertDialogOverlayDarkness', 'alertdialog', 'step', false, { '--ai-alertdialog-overlay-bg': alpha(0.5) }, ['light: 0.3', 'dark: 0.7'], undefined, 'overlay'),

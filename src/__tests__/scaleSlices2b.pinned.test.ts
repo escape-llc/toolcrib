@@ -30,7 +30,8 @@ describe('scale: CSS output shape', () => {
 describe('scale fallback: an unknown stored value resolves like the field default', () => {
   it('carousel/slider/tab/tooltip/stepper never throw and equal the md output', () => {
     expect(
-      getCarouselVariables({ ...defaultCarouselState, arrowSize: bad('huge'), dotSize: bad(7), slideGap: bad(null) }),
+      // #1308 step 7 batch 5: Carousel is grouped (`arrow`, `dot`, `gap`, each a `{ step }`)
+      getCarouselVariables({ ...defaultCarouselState, arrow: bad({ step: 'huge' }), dot: bad({ step: 7 }), gap: bad({ step: null }) }),
       `${P} - carousel fallback`,
     ).toEqual(getCarouselVariables(defaultCarouselState));
     expect(
@@ -48,15 +49,17 @@ describe('scale fallback: an unknown stored value resolves like the field defaul
 });
 
 describe('Carousel dot active colour', () => {
-  const color = (s: string) => getCarouselVariables({ ...defaultCarouselState, dotActiveSubtheme: bad(s) })['--ai-carousel-dot-active-color'];
+  // #1308 step 7 batch 5: grouped (`dotActive` is the choice group `{ subtheme }`); the literal colour fallbacks go, the names stay
+  const color = (s: string) =>
+    getCarouselVariables({ ...defaultCarouselState, dotActive: bad({ subtheme: s }) })['--ai-carousel-dot-active-color'].replace(/var\((--[\w-]+),[^()]*\)/g, 'var($1)');
   it('maps each subtheme to its palette variable', () => {
-    expect(color('primary'), `${P} - primary dot`).toBe('var(--ai-color-primary, #3b82f6)');
-    expect(color('secondary'), `${P} - secondary dot`).toBe('var(--ai-color-secondary, #64748b)');
-    expect(color('success'), `${P} - success dot`).toBe('var(--ai-color-success, #10b981)');
-    expect(color('info'), `${P} - info dot`).toBe('var(--ai-color-info, #0284c7)');
+    expect(color('primary'), `${P} - primary dot`).toBe('var(--ai-color-primary)');
+    expect(color('secondary'), `${P} - secondary dot`).toBe('var(--ai-color-secondary)');
+    expect(color('success'), `${P} - success dot`).toBe('var(--ai-color-success)');
+    expect(color('info'), `${P} - info dot`).toBe('var(--ai-color-info)');
   });
   it('unknown subtheme falls back to primary', () => {
-    expect(color('bogus'), `${P} - unknown subtheme dot`).toBe('var(--ai-color-primary, #3b82f6)');
+    expect(color('bogus'), `${P} - unknown subtheme dot`).toBe('var(--ai-color-primary)');
   });
 });
 
@@ -166,7 +169,8 @@ describe('Tooltip theme and font size', () => {
 
 describe('Fade/transition maps resolve each key and fall back on unknown keys', () => {
   it('ScrollArea fade size per edgeFade', () => {
-    const fade = (edgeFade: 'none' | 'sm' | 'md' | 'lg') => getScrollAreaVariables({ ...defaultScrollAreaState, edgeFade })['--ai-scrollarea-fade-size'];
+    // #1308 step 7 batch 5: ScrollArea is grouped (`fade` is a `{ step }`)
+    const fade = (step: 'none' | 'sm' | 'md' | 'lg') => getScrollAreaVariables({ ...defaultScrollAreaState, fade: { step } })['--ai-scrollarea-fade-size'];
     const step = (s: string) => `calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-${s}) * 3)`;
     expect(fade('none'), `${P} - none`).toBe('0');
     expect(fade('sm'), `${P} - sm`).toBe(step('sm'));
@@ -174,7 +178,7 @@ describe('Fade/transition maps resolve each key and fall back on unknown keys', 
     expect(fade('lg'), `${P} - lg`).toBe(step('lg'));
   });
   it("ScrollArea unknown edgeFade falls back to the field's default step without throwing", () => {
-    expect(getScrollAreaVariables({ ...defaultScrollAreaState, edgeFade: bad('legacy') })['--ai-scrollarea-fade-size'], `${P} - unknown edgeFade`).toBe(
+    expect(getScrollAreaVariables({ ...defaultScrollAreaState, fade: bad({ step: 'legacy' }) })['--ai-scrollarea-fade-size'], `${P} - unknown edgeFade`).toBe(
       'calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 3)',
     );
   });
