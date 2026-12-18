@@ -295,9 +295,11 @@ describe.each(CORNERS)('$id: a constant override (set) writes the one variable',
 // ------------------------------------------------------------------------------------------------ overrides: shift
 describe.each(CORNERS)('$id: a relative override shifts the radius of the rounded fiber, clamped, and never the tag', (s) => {
   const slice = sliceOf(s.id);
-  const g = groupedOf(s);
   /** The state after the fiberwise shift of the radius by `by`, from a corner value. */
-  const after = (from: unknown, by: number) => (slice.applyPatch!(stateOf(s, from) as never, g.compile([g.moves.shift('corner', by, 'radius' as never)] as never) as never) as Record<string, unknown>).corner;
+  // a sum has no bare shift (the moves type rejects it), so the fiberwise patch is written out
+  // (a raw shift is not canonical: the slice's own normalizePatch fills in the chain bounds)
+  const shiftPatch = (by: number) => slice.normalizePatch!({ corner: { kind: 'fiber', fibers: { rounded: { radius: shift(by) } } } } as never) as never;
+  const after = (from: unknown, by: number) => (slice.applyPatch!(stateOf(s, from) as never, shiftPatch(by)) as Record<string, unknown>).corner;
 
   it('from each radius, shift(by) lands by places along the chain none, xs, sm, md, lg, xl (none the lowest) (M4)', () => {
     for (let i = 0; i < RADII.length; i++) {
@@ -305,7 +307,7 @@ describe.each(CORNERS)('$id: a relative override shifts the radius of the rounde
         const j = i + by;
         if (j < 0 || j > RADII.length - 1) continue;
         expect(after({ [TAG]: 'rounded', radius: RADII[i] }, by), `${RADII[i]} ${by}`).toEqual({ [TAG]: 'rounded', radius: RADII[j] });
-        const vars = slice.sparseVariables!(g.compile([g.moves.shift('corner', by, 'radius' as never)] as never) as never, ctxWith(s, stateOf(s, { [TAG]: 'rounded', radius: RADII[i] })));
+        const vars = slice.sparseVariables!(shiftPatch(by), ctxWith(s, stateOf(s, { [TAG]: 'rounded', radius: RADII[i] })));
         expect(vars, `${RADII[i]} ${by}`).toEqual({ [s.variable]: frozenCorner(s, `rounded:${RADII[j]}`) });
       }
     }
@@ -321,13 +323,13 @@ describe.each(CORNERS)('$id: a relative override shifts the radius of the rounde
   it('a shift never changes the tag: on a round state it is the identity, and it writes the round value (M5)', () => {
     for (const by of [-99, -1, 1, 99]) {
       expect(after({ [TAG]: 'round' }, by), `${by}`).toEqual({ [TAG]: 'round' });
-      const vars = slice.sparseVariables!(g.compile([g.moves.shift('corner', by, 'radius' as never)] as never) as never, ctxWith(s, stateOf(s, { [TAG]: 'round' })));
+      const vars = slice.sparseVariables!(shiftPatch(by), ctxWith(s, stateOf(s, { [TAG]: 'round' })));
       for (const v of Object.values(vars)) expect(v).toBe(frozenCorner(s, 'round'));
     }
   });
 
   it('a relative override follows the theme: resolved against the state the context carries', () => {
-    const patch = g.compile([g.moves.shift('corner', 1, 'radius' as never)] as never) as never;
+    const patch = shiftPatch(1);
     const a = slice.sparseVariables!(patch, ctxWith(s, stateOf(s, { [TAG]: 'rounded', radius: 'sm' })));
     const b = slice.sparseVariables!(patch, ctxWith(s, stateOf(s, { [TAG]: 'rounded', radius: 'md' })));
     expect(a).toEqual({ [s.variable]: frozenCorner(s, 'rounded:md') });
@@ -348,7 +350,8 @@ describe.each(CORNERS)('$id: flat keys are rejected', (s) => {
   it('the strict patch schema accepts a constant patch of the corner and a fiberwise one, and rejects the old flat keys and a bare state (M8)', () => {
     const schema = slice.patchSchema!(z);
     for (const key of CORNER_STATES) expect(schema.safeParse(patchOf(s, cornerValue(key))).success, key).toBe(true);
-    expect(schema.safeParse({ corner: { kind: 'fiber', fibers: { rounded: { radius: shift(1) } } } }).success, 'a fiberwise shift').toBe(true);
+    const canonicalShift = slice.normalizePatch!({ corner: { kind: 'fiber', fibers: { rounded: { radius: shift(1) } } } } as never);
+    expect(schema.safeParse(canonicalShift).success, 'a fiberwise shift (canonical)').toBe(true);
     for (const flat of [{ round: false }, { round: true, [s.flatRadiusKey]: 'lg' }, { [s.flatRadiusKey]: 'lg' }, { shape: 'square' }, { nonsense: setTo({ kind: 'round' }) }]) {
       expect(schema.safeParse(flat).success, JSON.stringify(flat)).toBe(false);
     }
@@ -388,7 +391,6 @@ const UIS: Record<string, (o: unknown) => ReactElement> = {
 };
 
 describe.each(CORNERS)('$id: the component reads the corner (instance scope)', (s) => {
-  const g = groupedOf(s);
   const ui = UIS[s.id];
 
   it.each(CORNER_STATES)('an instance override %s lands on the element the component styles from, as the frozen value (M9)', (key) => {
@@ -401,7 +403,7 @@ describe.each(CORNERS)('$id: the component reads the corner (instance scope)', (
   it('a shift override is relative to the theme provider\'s state', () => {
     render(
       <ThemeProvider initialSliceStates={{ [s.id]: patchOf(s, { [TAG]: 'rounded', radius: 'sm' }) } as never}>
-        {ui(g.compile([g.moves.shift('corner', 2, 'radius' as never)] as never))}
+        {ui(sliceOf(s.id).normalizePatch!({ corner: { kind: 'fiber', fibers: { rounded: { radius: shift(2) } } } } as never))}
       </ThemeProvider>,
     );
     expect(carrier(s.variable)!.style.getPropertyValue(s.variable)).toBe(frozenCorner(s, 'rounded:lg'));

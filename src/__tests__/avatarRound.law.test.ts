@@ -35,7 +35,7 @@ describe('the state type (type-level, checked by tsc)', () => {
     const checks: true[] = [
       true as Eq<AvatarRadius, Size5 | SizeNone>,
       true as Eq<keyof AvatarSliceState, 'corner'>,
-      true as Eq<Corner extends { kind: 'rounded'; radius: infer R } ? R : never, Size5 | SizeNone>,
+      true as Eq<Extract<Corner, { kind: 'rounded' }>['radius'], Size5 | SizeNone>,
       true as Eq<Corner['kind'], 'round' | 'rounded'>,
     ];
     expect(checks).toHaveLength(4);
