@@ -1302,7 +1302,7 @@
           "description": "`'bottom'` (default) wraps the legend below the chart; `'side'` places it beside the chart, stacked vertically."
         },
         "overrides": {
-          "type": "Partial<ChartSliceState>",
+          "type": "ChartSlicePatch",
           "description": "Per-instance override for the chart's gridline visibility."
         }
       },
@@ -1496,13 +1496,13 @@
           "description": "BCP 47 locale tag controlling month/day names, week start day, and\ndate-grid layout. Fixed, not browser-auto-detected -- see\n`<TimeField>`'s own doc for why an explicit default (not just a\nprovider's presence) is what actually prevents an SSR hydration\nmismatch."
         },
         "overrides": {
-          "type": "Partial<DatePickerSliceState>",
-          "description": "Per-instance override for grid cell size. `overrides.cellSize` wins over `size` below if both are set."
+          "type": "DatePickerSlicePatch",
+          "description": "Per-instance override for grid cell size. `overrides.cell` wins over `size` below if both are set."
         },
         "size": {
           "type": "'sm' | 'md' | 'lg'",
           "default": "'md'",
-          "description": "Control size, standardized with `<Button>` and every other sized control — maps onto the same scale as `overrides.cellSize` and scales the month heading's font size."
+          "description": "Control size, standardized with `<Button>` and every other sized control — maps onto the same scale as `overrides.cell` and scales the month heading's font size."
         },
         "aria-label": {
           "type": "string",
@@ -1642,7 +1642,7 @@
           "description": "Change callback fired whenever the active slide changes, from drag, arrow click, dot click, or autoplay."
         },
         "overrides": {
-          "type": "Partial<CarouselSliceState> & { subtheme?: SubthemeName }",
+          "type": "CarouselSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for arrow size, dot size/colour, and slide gap."
         }
       },
@@ -1678,7 +1678,7 @@
           "description": "Change handler. Receives the new boolean value directly, like `<Switch>`'s."
         },
         "overrides": {
-          "type": "Partial<ToggleControlSliceState>",
+          "type": "ToggleControlSlicePatch",
           "description": "Per-instance size override. Shared with `<Switch>`."
         },
         "squareCorners": {
@@ -1771,7 +1771,7 @@
           "description": "Control size, standardized with `<Button>` and every other sized control: the option label's font size."
         },
         "overrides": {
-          "type": "Partial<ToggleControlSliceState>",
+          "type": "ToggleControlSlicePatch",
           "description": "Per-instance checkbox size override. Shared with `<Checkbox>`/`<Switch>`."
         }
       },
@@ -2376,7 +2376,7 @@
           "description": "BCP 47 locale tag. Fixed, not browser-auto-detected -- see\n`<TimeField>`'s own doc for why an explicit default (not just a\nprovider's presence) is what actually prevents an SSR hydration\nmismatch."
         },
         "overrides": {
-          "type": "Partial<DatePickerSliceState>",
+          "type": "DatePickerSlicePatch",
           "description": "Per-instance override for the calendar popover's grid cell size."
         },
         "size": {
@@ -2462,7 +2462,7 @@
           "description": "BCP 47 locale tag. Fixed, not browser-auto-detected -- see\n`<TimeField>`'s own doc for why an explicit default prevents an SSR\nhydration mismatch."
         },
         "overrides": {
-          "type": "Partial<DatePickerSliceState>",
+          "type": "DatePickerSlicePatch",
           "description": "Per-instance override for the calendar popover's grid cell size."
         },
         "size": {
@@ -3201,7 +3201,7 @@
           "description": "`'bottom'` (default) wraps the legend below the chart; `'side'` places it beside the chart, stacked vertically."
         },
         "overrides": {
-          "type": "Partial<ChartSliceState>",
+          "type": "ChartSlicePatch",
           "description": "Per-instance override for the chart's gridline visibility."
         }
       },
@@ -3920,8 +3920,8 @@
           "description": "BCP 47 locale tag controlling month/day names, week start day, and\ndate-grid layout. Fixed, not browser-auto-detected -- see `<TimeField>`'s\nown doc for why an explicit default prevents an SSR hydration mismatch."
         },
         "overrides": {
-          "type": "Partial<DatePickerSliceState>",
-          "description": "Per-instance override for grid cell size. `overrides.cellSize` wins over `size` below if both are set."
+          "type": "DatePickerSlicePatch",
+          "description": "Per-instance override for grid cell size. `overrides.cell` wins over `size` below if both are set."
         },
         "size": {
           "type": "'sm' | 'md' | 'lg'",
@@ -4175,7 +4175,7 @@
           "description": "Fixed height (e.g. `'20rem'`) for standalone use outside a flex domain.\nOmit to fill 100% of the parent instead, the same fill-by-default\nconvention as `<Content>`."
         },
         "overrides": {
-          "type": "Partial<ScrollAreaSliceState>",
+          "type": "ScrollAreaSlicePatch",
           "description": "Per-instance override for the scrollbar thumb's thickness."
         }
       },
@@ -4711,7 +4711,7 @@
           "description": "Change handler. Receives the new boolean value directly, like `<Checkbox>`'s."
         },
         "overrides": {
-          "type": "Partial<ToggleControlSliceState>",
+          "type": "ToggleControlSlicePatch",
           "description": "Per-instance size override. Shared with `<Checkbox>`."
         },
         "squareCorners": {

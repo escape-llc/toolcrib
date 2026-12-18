@@ -134,7 +134,7 @@
           "description": "`'bottom'` (default) wraps the legend below the chart; `'side'` places it beside the chart, stacked vertically."
         },
         "overrides": {
-          "type": "Partial<ChartSliceState>",
+          "type": "ChartSlicePatch",
           "description": "Per-instance override for the chart's gridline visibility."
         }
       },
@@ -207,7 +207,7 @@
           "description": "Change callback fired whenever the active slide changes, from drag, arrow click, dot click, or autoplay."
         },
         "overrides": {
-          "type": "Partial<CarouselSliceState> & { subtheme?: SubthemeName }",
+          "type": "CarouselSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for arrow size, dot size/colour, and slide gap."
         }
       },
@@ -733,7 +733,7 @@
           "description": "`'bottom'` (default) wraps the legend below the chart; `'side'` places it beside the chart, stacked vertically."
         },
         "overrides": {
-          "type": "Partial<ChartSliceState>",
+          "type": "ChartSlicePatch",
           "description": "Per-instance override for the chart's gridline visibility."
         }
       },

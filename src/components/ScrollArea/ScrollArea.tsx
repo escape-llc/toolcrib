@@ -2,13 +2,13 @@
 
 import React, { type ReactNode } from 'react';
 import { ScrollArea as BaseScrollArea } from '@base-ui/react/scroll-area';
-import { getSparseVariables } from '../../theme/slice';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { cornerRadius } from '../../theme/ruleReads';
 import { ComponentSheet } from '../../theme/styleWriter';
 import { SCROLLAREA_SCROLLBAR_CLASS as SCROLLBAR_CLASS } from './scrollAreaFirstPaint';
 import { OverlayCSP } from '../Overlay/baseui/overlayLayer';
-import { ScrollAreaThemeSlice, type ScrollAreaSliceState } from './ScrollAreaSlice';
+import { scrollAreaGrouped, type ScrollAreaSlicePatch } from './ScrollAreaSlice';
+import { useInstanceScopedOverrides } from '../../theme/instanceScope';
 
 /** Props for the `<ScrollArea>` themed-scrollbar container. */
 export interface ScrollAreaProps extends DataAttributes {
@@ -27,7 +27,7 @@ export interface ScrollAreaProps extends DataAttributes {
    */
   maxHeight?: string;
   /** Per-instance override for the scrollbar thumb's thickness. */
-  overrides?: Partial<ScrollAreaSliceState>;
+  overrides?: ScrollAreaSlicePatch;
 }
 
 // Edge fade (#737). Base UI writes how far the viewport is from each edge
@@ -68,7 +68,7 @@ export const ScrollArea: React.FC<ScrollAreaProps> = ({
   overrides,
   ...rest
 }) => {
-  const scrollAreaVars = getSparseVariables(ScrollAreaThemeSlice, overrides ?? {});
+  const { vars: scrollAreaVars } = useInstanceScopedOverrides(scrollAreaGrouped, overrides);
   // Issue #625: the viewport's own injected <style> (hiding the native
   // scrollbar) needs the CSP nonce; OverlayCSP below hands it to Base UI.
   const showVertical = orientation === 'vertical' || orientation === 'both';

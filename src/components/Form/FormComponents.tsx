@@ -9,7 +9,6 @@ import { type PaddingMode, resolvePadding } from '../../theme/padding';
 import { type CornerRadiusMode, resolveRadius } from '../../theme/radius';
 import { type StyleFree, type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { useResolvedSubtheme } from '../../theme/useSliceOverrides';
-import { getSparseVariables } from '../../theme/slice';
 import { useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { setTo } from '../../theme/patchAlgebra';
 import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
@@ -29,7 +28,7 @@ import { useFieldDescribedBy } from './useFieldDescribedBy';
 import { buttonGrouped, type ButtonSlicePatch } from './ButtonSlice';
 import { inputGrouped, type InputSlicePatch } from './InputSlice';
 import { useLocaleStrings } from '../Locale/LocaleContext';
-import { ToggleControlThemeSlice, type ToggleControlSliceState } from './ToggleControlSlice';
+import { toggleControlGrouped, type ToggleControlSlicePatch } from './ToggleControlSlice';
 import { Label } from './Label';
 import { useDeferredCollapseContent } from './useDeferredCollapseContent';
 import { useFieldsetDisabled } from '../Fieldset/FieldsetContext';
@@ -928,7 +927,7 @@ export interface CheckboxProps extends DataAttributes {
   /** Change handler. Receives the new boolean value directly, like `<Switch>`'s. */
   onChange?: (checked: boolean) => void;
   /** Per-instance size override. Shared with `<Switch>`. */
-  overrides?: Partial<ToggleControlSliceState>;
+  overrides?: ToggleControlSlicePatch;
   /**
    * Explicit corner-squaring override, e.g. for a `<UIGroup>` member.
    * See `<Button>`'s own identical prop for the general pattern.
@@ -956,7 +955,7 @@ export const Checkbox = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forw
   const describedBy = useFieldDescribedBy(ariaDescribedBy, isError, name ? `${name}-error` : undefined);
   const formContext = useOptionalFormContext();
   const registerField = formContext?.registerField;
-  const checkboxVars = getSparseVariables(ToggleControlThemeSlice, overrides ?? {});
+  const { vars: checkboxVars } = useInstanceScopedOverrides(toggleControlGrouped, overrides);
   const separation = useSeparation();
   const uiGroupSquareCorners = useUIGroupSquareCorners();
   const cornerOverrides = resolveSquareCorners(squareCorners ?? uiGroupSquareCorners);
@@ -1043,7 +1042,7 @@ export interface SwitchProps extends DataAttributes {
   /** Change handler. Receives the new boolean value directly, like `<Checkbox>`'s. */
   onChange?: (checked: boolean) => void;
   /** Per-instance size override. Shared with `<Checkbox>`. */
-  overrides?: Partial<ToggleControlSliceState>;
+  overrides?: ToggleControlSlicePatch;
   /**
    * Explicit corner-squaring override, e.g. for a `<UIGroup>` member.
    * See `<Button>`'s own identical prop for the general pattern.
@@ -1071,7 +1070,7 @@ export const Switch = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwar
   const describedBy = useFieldDescribedBy(ariaDescribedBy, isError, name ? `${name}-error` : undefined);
   const formContext = useOptionalFormContext();
   const registerField = formContext?.registerField;
-  const switchVars = getSparseVariables(ToggleControlThemeSlice, overrides ?? {});
+  const { vars: switchVars } = useInstanceScopedOverrides(toggleControlGrouped, overrides);
   const separation = useSeparation();
   const uiGroupSquareCorners = useUIGroupSquareCorners();
   const cornerOverrides = resolveSquareCorners(squareCorners ?? uiGroupSquareCorners);

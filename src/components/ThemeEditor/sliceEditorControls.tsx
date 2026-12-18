@@ -32,10 +32,10 @@ import { alertDialogGrouped, type AlertDialogSliceState, type AlertDialogSlicePa
 import { appShellGrouped, type AppShellSliceState, type AppShellSlicePatch, type AppShellDensity } from '../AppShell/AppShellSlice';
 import { type AvatarSliceState, type AvatarRadius } from '../Avatar/AvatarSlice';
 import { collapsibleGrouped, type CollapsibleSliceState, type CollapsibleSlicePatch, type CollapsiblePadding } from '../Collapsible/CollapsibleSlice';
-import { type DatePickerSliceState, type DatePickerCellSize } from '../DatePicker/DatePickerSlice';
+import { datePickerGrouped, type DatePickerSliceState, type DatePickerSlicePatch, type DatePickerCellSize } from '../DatePicker/DatePickerSlice';
 import { accordionGrouped, type AccordionSliceState, type AccordionSlicePatch, type AccordionHeaderPadding, type AccordionItemGap, type AccordionPanelAnimation } from '../Accordion/AccordionSlice';
-import { type ChartSliceState, type ChartGridStyle, type ChartTooltipShadow, type ChartHoverEmphasis } from '../Chart/ChartSlice';
-import { type CarouselSliceState, type CarouselArrowSize, type CarouselDotSize, type CarouselDotSubtheme } from '../Carousel/CarouselSlice';
+import { chartGrouped, type ChartSliceState, type ChartSlicePatch, type ChartGridStyle, type ChartTooltipShadow, type ChartHoverEmphasis } from '../Chart/ChartSlice';
+import { carouselGrouped, type CarouselSliceState, type CarouselSlicePatch, type CarouselArrowSize, type CarouselDotSize, type CarouselDotSubtheme } from '../Carousel/CarouselSlice';
 import { tableGrouped, type TableSliceState, type TableSlicePatch, type TableDensity } from '../DataTable/DataTableSlice';
 import { cardGrouped, type CardSliceState, type CardSlicePatch, type CardPadding, type CardHeaderPaint } from '../Card/CardSlice';
 import { type GroupedSlice, type GroupDefs, type Move, type SlicePatch } from '../../theme/groupedSlice';
@@ -45,7 +45,7 @@ import { breadcrumbGrouped, type BreadcrumbSliceState, type BreadcrumbSlicePatch
 import { dropdownMenuGrouped, type DropdownMenuSliceState, type DropdownMenuSlicePatch, type DropdownMenuShadowDepth, type DropdownMenuItemDensity } from '../DropdownMenu/DropdownMenuSlice';
 import { contextMenuGrouped, type ContextMenuSliceState, type ContextMenuSlicePatch, type ContextMenuShadowDepth, type ContextMenuItemDensity } from '../ContextMenu/ContextMenuSlice';
 import { hoverCardGrouped, type HoverCardSliceState, type HoverCardSlicePatch, type HoverCardShadowDepth, type HoverCardBorderStyle } from '../HoverCard/HoverCardSlice';
-import { type ScrollAreaSliceState, type ScrollbarWidth, type ScrollAreaEdgeFade } from '../ScrollArea/ScrollAreaSlice';
+import { scrollAreaGrouped, type ScrollAreaSliceState, type ScrollAreaSlicePatch, type ScrollbarWidth, type ScrollAreaEdgeFade } from '../ScrollArea/ScrollAreaSlice';
 import { ratingGrouped, type RatingSliceState, type RatingSlicePatch, type RatingIconSize, type RatingGap } from '../Rating/RatingSlice';
 import { type ProgressSliceState, type ProgressTrackRadius } from '../Progress/ProgressSlice';
 import { sidebarGrouped, type SidebarSliceState, type SidebarSlicePatch, type SidebarItemGap } from '../Sidebar/SidebarSlice';
@@ -70,7 +70,7 @@ import { type RadioGroupSliceState, type RadioGroupGap, type RadioGroupDotSize }
 import { labelGrouped, type LabelSliceState, type LabelSlicePatch, type LabelWeight, type LabelGap } from '../Form/LabelSlice';
 import { selectGrouped, type SelectSliceState, type SelectSlicePatch, type SelectPadding, type SelectItemDensity } from '../Form/SelectSlice';
 import { type SliderSliceState, type SliderTrackHeight, type SliderThumbSize, type SliderThumbShape } from '../Form/SliderSlice';
-import { type ToggleControlSliceState, type ToggleControlSize } from '../Form/ToggleControlSlice';
+import { toggleControlGrouped, type ToggleControlSliceState, type ToggleControlSlicePatch, type ToggleControlSize } from '../Form/ToggleControlSlice';
 import { type ViewerSliceState, type ViewerNavButtonSize, type ViewerCaptionStyle } from '../Viewer/ViewerSlice';
 import { uiGroupGrouped, type UIGroupSliceState, type UIGroupSlicePatch, type UIGroupOverlap } from '../UIGroup/UIGroupSlice';
 import { treeGrouped, type TreeSliceState, type TreeSlicePatch, type TreeIndent, type TreeItemGap } from '../Tree/TreeSlice';
@@ -217,14 +217,18 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
       />
     );
   },
-  datepicker: (state: DatePickerSliceState, onChange: (next: DatePickerSliceState) => void) => (
-    <FieldRow
-          label="Date Picker Grid Cell Size"
-          value={state.cellSize}
-          onChange={val => onChange({ ...state, cellSize: val as DatePickerCellSize })}
-          options={SIZE3_OPTIONS}
-        />
-  ),
+  datepicker: (state: DatePickerSliceState, onChange: (patch: DatePickerSlicePatch) => void) => {
+    const { moves } = datePickerGrouped;
+    const change = movesInto(datePickerGrouped, onChange);
+    return (
+      <FieldRow
+        label="Date Picker Grid Cell Size"
+        value={state.cell.step}
+        onChange={val => change(moves.set('cell', { step: val as DatePickerCellSize }))}
+        options={SIZE3_OPTIONS}
+      />
+    );
+  },
   accordion: (state: AccordionSliceState, onChange: (patch: AccordionSlicePatch) => void) => {
     const { moves } = accordionGrouped;
     const change = movesInto(accordionGrouped, onChange);
@@ -260,65 +264,73 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
       </div>
     );
   },
-  chart: (state: ChartSliceState, onChange: (next: ChartSliceState) => void) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <FieldRow
-            label="Chart Gridlines"
-            value={state.gridStyle}
-            onChange={val => onChange({ ...state, gridStyle: val as ChartGridStyle })}
-            options={[
-              { label: 'Visible', value: 'visible' },
-              { label: 'Hidden', value: 'hidden' },
-            ]}
-          />
-          <FieldRow
-            label="Chart Tooltip Shadow"
-            value={state.tooltipShadow}
-            onChange={val => onChange({ ...state, tooltipShadow: val as ChartTooltipShadow })}
-            options={SIZE3_NONE_OPTIONS}
-          />
-          <FieldRow
-            label="Chart Hover Emphasis"
-            tooltip="How strongly a bar or slice lifts (brightness + ring width) on hover/focus"
-            value={state.hoverEmphasis}
-            onChange={val => onChange({ ...state, hoverEmphasis: val as ChartHoverEmphasis })}
-            options={SIZE3_OPTIONS}
-          />
-        </div>
-  ),
-  carousel: (state: CarouselSliceState, onChange: (next: CarouselSliceState) => void) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <FieldRow
-            label="Carousel Arrow Size"
-            value={state.arrowSize}
-            onChange={val => onChange({ ...state, arrowSize: val as CarouselArrowSize })}
-            options={SIZE3_OPTIONS}
-          />
-          <FieldRow
-            label="Carousel Dot Size"
-            value={state.dotSize}
-            onChange={val => onChange({ ...state, dotSize: val as CarouselDotSize })}
-            options={SIZE3_OPTIONS}
-          />
-          <FieldRow
-            label="Carousel Active Dot Colour"
-            value={state.dotActiveSubtheme}
-            onChange={val => onChange({ ...state, dotActiveSubtheme: val as CarouselDotSubtheme })}
-            options={[
-              { label: 'Primary', value: 'primary' },
-              { label: 'Secondary', value: 'secondary' },
-              { label: 'Success', value: 'success' },
-              { label: 'Info', value: 'info' },
-            ]}
-          />
-          <FieldRow
-            label="Carousel Slide Gap"
-            value={state.slideGap}
-            onChange={val => onChange({ ...state, slideGap: val as CarouselSliceState['slideGap'] })}
-            options={SIZE3_OPTIONS}
-          />
-        </div>
-  ),
+  chart: (state: ChartSliceState, onChange: (patch: ChartSlicePatch) => void) => {
+    const { moves } = chartGrouped;
+    const change = movesInto(chartGrouped, onChange);
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <FieldRow
+          label="Chart Gridlines"
+          value={state.grid.style}
+          onChange={val => change(moves.set('grid', { style: val as ChartGridStyle }))}
+          options={[
+            { label: 'Visible', value: 'visible' },
+            { label: 'Hidden', value: 'hidden' },
+          ]}
+        />
+        <FieldRow
+          label="Chart Tooltip Shadow"
+          value={state.tooltip.step}
+          onChange={val => change(moves.set('tooltip', { step: val as ChartTooltipShadow }))}
+          options={SIZE3_NONE_OPTIONS}
+        />
+        <FieldRow
+          label="Chart Hover Emphasis"
+          tooltip="How strongly a bar or slice lifts (brightness + ring width) on hover/focus"
+          value={state.hover.step}
+          onChange={val => change(moves.set('hover', { step: val as ChartHoverEmphasis }))}
+          options={SIZE3_OPTIONS}
+        />
+      </div>
+    );
+  },
+  carousel: (state: CarouselSliceState, onChange: (patch: CarouselSlicePatch) => void) => {
+    const { moves } = carouselGrouped;
+    const change = movesInto(carouselGrouped, onChange);
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <FieldRow
+          label="Carousel Arrow Size"
+          value={state.arrow.step}
+          onChange={val => change(moves.set('arrow', { step: val as CarouselArrowSize }))}
+          options={SIZE3_OPTIONS}
+        />
+        <FieldRow
+          label="Carousel Dot Size"
+          value={state.dot.step}
+          onChange={val => change(moves.set('dot', { step: val as CarouselDotSize }))}
+          options={SIZE3_OPTIONS}
+        />
+        <FieldRow
+          label="Carousel Active Dot Colour"
+          value={state.dotActive.subtheme}
+          onChange={val => change(moves.set('dotActive', { subtheme: val as CarouselDotSubtheme }))}
+          options={[
+            { label: 'Primary', value: 'primary' },
+            { label: 'Secondary', value: 'secondary' },
+            { label: 'Success', value: 'success' },
+            { label: 'Info', value: 'info' },
+          ]}
+        />
+        <FieldRow
+          label="Carousel Slide Gap"
+          value={state.gap.step}
+          onChange={val => change(moves.set('gap', { step: val as CarouselArrowSize }))}
+          options={SIZE3_OPTIONS}
+        />
+      </div>
+    );
+  },
   table: (state: TableSliceState, onChange: (patch: TableSlicePatch) => void) => {
     const { moves } = tableGrouped;
     const change = movesInto(tableGrouped, onChange);
@@ -454,22 +466,26 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
       </div>
     );
   },
-  scrollArea: (state: ScrollAreaSliceState, onChange: (next: ScrollAreaSliceState) => void) => (
-    <>
-      <FieldRow
-            label="Scrollbar Width"
-            value={state.thumbWidth}
-            onChange={val => onChange({ ...state, thumbWidth: val as ScrollbarWidth })}
-            options={SIZE3_OPTIONS}
-          />
-      <FieldRow
-            label="Edge Fade"
-            value={state.edgeFade}
-            onChange={val => onChange({ ...state, edgeFade: val as ScrollAreaEdgeFade })}
-            options={SIZE3_NONE_OPTIONS}
-          />
-    </>
-  ),
+  scrollArea: (state: ScrollAreaSliceState, onChange: (patch: ScrollAreaSlicePatch) => void) => {
+    const { moves } = scrollAreaGrouped;
+    const change = movesInto(scrollAreaGrouped, onChange);
+    return (
+      <>
+        <FieldRow
+          label="Scrollbar Width"
+          value={state.thumb.step}
+          onChange={val => change(moves.set('thumb', { step: val as ScrollbarWidth }))}
+          options={SIZE3_OPTIONS}
+        />
+        <FieldRow
+          label="Edge Fade"
+          value={state.fade.step}
+          onChange={val => change(moves.set('fade', { step: val as ScrollAreaEdgeFade }))}
+          options={SIZE3_NONE_OPTIONS}
+        />
+      </>
+    );
+  },
   rating: (state: RatingSliceState, onChange: (patch: RatingSlicePatch) => void) => {
     const { moves } = ratingGrouped;
     const change = movesInto(ratingGrouped, onChange);
@@ -984,14 +1000,18 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           />
         </div>
   ),
-  togglecontrol: (state: ToggleControlSliceState, onChange: (next: ToggleControlSliceState) => void) => (
-    <FieldRow
-          label="Checkbox & Switch Size"
-          value={state.size}
-          onChange={val => onChange({ ...state, size: val as ToggleControlSize })}
-          options={SIZE3_OPTIONS}
-        />
-  ),
+  togglecontrol: (state: ToggleControlSliceState, onChange: (patch: ToggleControlSlicePatch) => void) => {
+    const { moves } = toggleControlGrouped;
+    const change = movesInto(toggleControlGrouped, onChange);
+    return (
+      <FieldRow
+        label="Checkbox & Switch Size"
+        value={state.size.step}
+        onChange={val => change(moves.set('size', { step: val as ToggleControlSize }))}
+        options={SIZE3_OPTIONS}
+      />
+    );
+  },
   viewer: (state: ViewerSliceState, onChange: (next: ViewerSliceState) => void) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <FieldRow

@@ -7,13 +7,13 @@ import { useOptionalFormContext } from './FormContext';
 import { useFieldInvalid, INVALID_COLOR } from './useFieldInvalid';
 import { useFieldDescribedBy } from './useFieldDescribedBy';
 import { FieldContext } from './FieldContext';
-import { getSparseVariables } from '../../theme/slice';
+import { useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
 import { CONTROL_FONT_SIZE_VAR, type ControlSize } from '../../theme/controlSize';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { CONTROL_RESET, cornerRadius } from '../../theme/ruleReads';
-import { ToggleControlThemeSlice, type ToggleControlSliceState } from './ToggleControlSlice';
+import { toggleControlGrouped, type ToggleControlSlicePatch } from './ToggleControlSlice';
 
 /** Data shape for each option in a `<CheckboxGroup>`. */
 export interface CheckboxOption {
@@ -59,7 +59,7 @@ export interface CheckboxGroupProps extends DataAttributes {
   /** Control size, standardized with `<Button>` and every other sized control: the option label's font size. @default 'md' */
   size?: ControlSize;
   /** Per-instance checkbox size override. Shared with `<Checkbox>`/`<Switch>`. */
-  overrides?: Partial<ToggleControlSliceState>;
+  overrides?: ToggleControlSlicePatch;
 }
 
 /**
@@ -93,7 +93,7 @@ export const CheckboxGroup: React.FC<CheckboxGroupProps> = ({
   const fieldName = propName || fieldCtx.name || '';
   const formContext = useOptionalFormContext();
   const registerField = formContext?.registerField;
-  const toggleVars = getSparseVariables(ToggleControlThemeSlice, overrides ?? {});
+  const { vars: toggleVars } = useInstanceScopedOverrides(toggleControlGrouped, overrides);
   const ownLabelId = useId();
   const separation = useSeparation();
 

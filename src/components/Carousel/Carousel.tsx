@@ -10,9 +10,9 @@ import { factorQuery } from '../../theme/factors';
 import { useTargetDocument } from '../../theme/targetDocumentContext';
 import { useStableId } from '../shared/useStableId';
 import { VisuallyHidden } from '../Layout/VisuallyHidden';
-import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { type SubthemeName } from '../../theme/subtheme';
-import { CarouselThemeSlice, type CarouselSliceState } from './CarouselSlice';
+import { carouselGrouped, type CarouselSlicePatch } from './CarouselSlice';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 import { useSurfaceContainer, frameStyle } from '../../theme/SurfaceContext';
 
@@ -46,7 +46,7 @@ export interface CarouselProps extends DataAttributes {
   /** Change callback fired whenever the active slide changes, from drag, arrow click, dot click, or autoplay. */
   onSlideChange?: (index: number) => void;
   /** Per-instance overrides for arrow size, dot size/colour, and slide gap. */
-  overrides?: Partial<CarouselSliceState> & { subtheme?: SubthemeName };
+  overrides?: CarouselSlicePatch & { subtheme?: SubthemeName };
 }
 
 /**
@@ -67,7 +67,7 @@ export const Carousel: React.FC<CarouselProps> = ({
 }) => {
   const id = useStableId(propId, 'carousel');
   const strings = useLocaleStrings().carousel;
-  const { vars } = useSliceOverrides(CarouselThemeSlice, overrides);
+  const { vars } = useInstanceScopedOverrides(carouselGrouped, overrides);
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop });
   // Each slide is a frame one level down (siblings, so each takes depth + 1); the carousel itself draws no line.
   const surface = useSurfaceContainer({ drawsBorder: false });
@@ -237,12 +237,12 @@ export const Carousel: React.FC<CarouselProps> = ({
             width: 'var(--ai-carousel-arrow-size)',
             height: 'var(--ai-carousel-arrow-size)',
             ...cornerRadius('50%'),
-            background: paintBg('var(--ai-color-surface, #ffffff)'),
-            border: 'thin solid var(--ai-color-border, #d1d5db)',
-            color: 'var(--ai-color-text, #111827)',
+            background: paintBg('var(--ai-color-surface)'),
+            border: 'thin solid var(--ai-color-border)',
+            color: 'var(--ai-color-text)',
             cursor: 'pointer',
             boxShadow: 'var(--ai-shadow-sm)',
-            ['--ai-btn-bg' as string]: 'var(--ai-color-surface, #ffffff)',
+            ['--ai-btn-bg' as string]: 'var(--ai-color-surface)',
           }}
         >
           <span aria-hidden="true">{userStopped ? '▶' : '⏸'}</span>
@@ -316,13 +316,13 @@ export const Carousel: React.FC<CarouselProps> = ({
             width: 'var(--ai-carousel-arrow-size)',
             height: 'var(--ai-carousel-arrow-size)',
             ...cornerRadius('50%'),
-            background: paintBg('var(--ai-color-surface, #ffffff)'),
-            border: 'thin solid var(--ai-color-border, #d1d5db)',
-            color: 'var(--ai-color-text, #111827)',
+            background: paintBg('var(--ai-color-surface)'),
+            border: 'thin solid var(--ai-color-border)',
+            color: 'var(--ai-color-text)',
             cursor: canScrollPrev ? 'pointer' : 'not-allowed',
             opacity: canScrollPrev ? 1 : 0.4,
             boxShadow: 'var(--ai-shadow-sm)',
-            ['--ai-btn-bg' as string]: 'var(--ai-color-surface, #ffffff)',
+            ['--ai-btn-bg' as string]: 'var(--ai-color-surface)',
           }}
         >
           ◀
@@ -346,13 +346,13 @@ export const Carousel: React.FC<CarouselProps> = ({
             width: 'var(--ai-carousel-arrow-size)',
             height: 'var(--ai-carousel-arrow-size)',
             ...cornerRadius('50%'),
-            background: paintBg('var(--ai-color-surface, #ffffff)'),
-            border: 'thin solid var(--ai-color-border, #d1d5db)',
-            color: 'var(--ai-color-text, #111827)',
+            background: paintBg('var(--ai-color-surface)'),
+            border: 'thin solid var(--ai-color-border)',
+            color: 'var(--ai-color-text)',
             cursor: canScrollNext ? 'pointer' : 'not-allowed',
             opacity: canScrollNext ? 1 : 0.4,
             boxShadow: 'var(--ai-shadow-sm)',
-            ['--ai-btn-bg' as string]: 'var(--ai-color-surface, #ffffff)',
+            ['--ai-btn-bg' as string]: 'var(--ai-color-surface)',
           }}
         >
           ▶
@@ -393,14 +393,14 @@ export const Carousel: React.FC<CarouselProps> = ({
                 border: 'none',
                 background: paintBg(
                   index === selectedIndex
-                    ? 'var(--ai-carousel-dot-active-color, var(--ai-color-primary, #3b82f6))'
-                    : 'var(--ai-color-border, #d1d5db)'
+                    ? 'var(--ai-carousel-dot-active-color)'
+                    : 'var(--ai-color-border)'
                 ),
                 cursor: 'pointer',
                 ['--ai-btn-bg' as string]:
                   index === selectedIndex
-                    ? 'var(--ai-carousel-dot-active-color, var(--ai-color-primary, #3b82f6))'
-                    : 'var(--ai-color-border, #d1d5db)',
+                    ? 'var(--ai-carousel-dot-active-color)'
+                    : 'var(--ai-color-border)',
               }}
             />
           ))}

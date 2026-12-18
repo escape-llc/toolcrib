@@ -1606,7 +1606,7 @@ export const App: React.FC = () => {
     ScrollArea: (
       <VStack gap="sm">
         <Text size="xs" weight="semibold" tone="secondary">Themed Custom Scrollbar (`&lt;ScrollArea&gt;`)</Text>
-        <ScrollArea maxHeight="8rem" overrides={{ thumbWidth: 'lg' }}>
+        <ScrollArea maxHeight="8rem" overrides={{ thumb: setTo({ step: 'lg' }) }}>
           <VStack gap="xs">
             {Array.from({ length: 20 }, (_, i) => (
               <div key={i} style={{ padding: '0.375rem 0.625rem', fontSize: '0.8125rem', borderBottom: '0.0625rem solid var(--ai-color-border, #f3f4f6)' }}>

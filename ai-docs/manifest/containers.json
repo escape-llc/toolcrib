@@ -258,7 +258,7 @@
           "description": "Fixed height (e.g. `'20rem'`) for standalone use outside a flex domain.\nOmit to fill 100% of the parent instead, the same fill-by-default\nconvention as `<Content>`."
         },
         "overrides": {
-          "type": "Partial<ScrollAreaSliceState>",
+          "type": "ScrollAreaSlicePatch",
           "description": "Per-instance override for the scrollbar thumb's thickness."
         }
       },

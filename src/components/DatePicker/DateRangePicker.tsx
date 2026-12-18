@@ -16,7 +16,7 @@ import { Z_INDEX } from '../../theme/zIndex';
 import { RangeCalendar, type CalendarDateRange } from './RangeCalendar';
 import { type SquareCornerOption, resolveSquareCorners } from '../Card/Card';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
-import { type DatePickerSliceState } from './DatePickerSlice';
+import { type DatePickerSlicePatch } from './DatePickerSlice';
 import { CONTROL_FONT_SIZE_VAR, type ControlSize } from '../../theme/controlSize';
 import { fieldGroupStyle, DateSegments, CalendarPopupTrigger } from './calendarParts';
 import { focusRingClassName } from './focusRing';
@@ -51,7 +51,7 @@ export interface DateRangePickerProps extends DataAttributes {
    */
   locale?: string;
   /** Per-instance override for the calendar popover's grid cell size. */
-  overrides?: Partial<DatePickerSliceState>;
+  overrides?: DatePickerSlicePatch;
   /** Control size, standardized with `<Button>` and every other sized control so instances line up in a `<UIGroup>` row. @default 'md' */
   size?: ControlSize;
   /**
@@ -78,7 +78,7 @@ export interface DateRangePickerProps extends DataAttributes {
  * React Aria's own Popover, hosts the calendar, and why it's anchored to
  * the whole field).
  */
-const DateRangeFieldAndCalendar: React.FC<{ overrides?: Partial<DatePickerSliceState>; size: ControlSize; squareCorners?: SquareCornerOption }> = ({ overrides, size, squareCorners }) => {
+const DateRangeFieldAndCalendar: React.FC<{ overrides?: DatePickerSlicePatch; size: ControlSize; squareCorners?: SquareCornerOption }> = ({ overrides, size, squareCorners }) => {
   const state = useContext(DateRangePickerStateContext)!;
   const uiGroupSquareCorners = useUIGroupSquareCorners();
   const separation = useSeparation();
