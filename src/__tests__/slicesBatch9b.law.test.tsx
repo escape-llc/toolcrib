@@ -111,6 +111,8 @@
  * for `mode`: 35 fail; M11 `padding` dropped from `PARAMETER_DRIVEN_SLICE_IDS`: 17 fail; M15 shadow schema `z.string()`: 3 fail;
  * M20 `getPaddingVariables` default `lg`: 2 fail. All caught. M5 NOT re-run: the permission classifier refused its edit earlier,
  * and an agent message cannot lift that refusal, so it was not retried by another edit; the arbiter or the owner must plant it.
+ * Second run, same head: M10 `normalizeTiers` reading a bare mode string as `md`: 83 fail; M12 `spacingGroups: ['mode']` on the padding
+ * slice (a density move): 2 fail; M16 and M19 a patch schema of `z.any()` on radius and on margin: 3 fail each. All caught.
  * No test defect found.
  *
  * MUTATION PROOFS (plausible misreadings, and the test that catches each):
