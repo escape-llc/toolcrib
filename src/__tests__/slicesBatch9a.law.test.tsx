@@ -84,8 +84,14 @@
  *  D4 a `{ mode: 'none' }` state forgets the insets; going back to `auto` or `manual` starts at zeros (a fiber's default).
  *  D5 no test of `getViewportVariables()` argument types; its flat-state callers were `viewportSlice.test` only.
  *
- * MUTATION PROOFS (plausible misreadings, and the test that catches each). PLANTED against the implementation once it exists; at
- * the commit of this file there is no grouped code, so the run is recorded by the implementer's review, not here:
+ * MUTATION RUN (against the grouped implementation at 20bb686, src reverted after each; the six files typography, viewport,
+ * livingColor, scaleFontSize.law, baseline and this law file): all 24 caught, 36 plants. One gap found and closed: M6 "render called
+ * with the unclamped input" passed until "emit alone clamps a raw stored value" was added. A sum-level plant that only disabled
+ * the `noShift` guard stayed green because `apply` and the strict schema refuse a bare shift on their own (an equivalent mutant);
+ * M14 is proved by giving a number group, then a sum group, a chain. M17 "kind not used" is caught as a failed collection (the
+ * file no longer compiles), not by the scan itself.
+ *
+ * MUTATION PROOFS (plausible misreadings, and the test that catches each):
  *  M1  a font or mono stack mapped to another preset's, or the two choice groups swapped -> the baseline, "set <option>: only the
  *      group variables, equal to the frozen values".
  *  M2  a ladder variable left off the master group (eight or fewer of the nine) -> "owns exactly its variables", "the master drives
@@ -294,6 +300,14 @@ describe('numberGroup: the multi-variable form (M6)', () => {
     expect(g().emit({ value: MULTI.min })).toEqual(row(MULTI.min));
     expect(g().emit({ value: MULTI.max })).toEqual(row(MULTI.max));
     expect(g().emit(g().defaultValue)).toEqual(row(MULTI.def));
+  });
+
+  it('emit alone clamps a raw stored value, with no normalize before it: render never sees the unclamped input (M6)', () => {
+    expect(g().emit({ value: 99 }), 'above max').toEqual(row(MULTI.max));
+    expect(g().emit({ value: -99 }), 'below min').toEqual(row(MULTI.min));
+    for (const bad of [NaN, Infinity, -Infinity, '5', null, undefined]) {
+      expect(g().emit({ value: bad as never }), String(bad)).toEqual(row(MULTI.def));
+    }
   });
 
   it('what a stored value emits is the render of its normalization: a bound, or the default for a non-finite input, never the raw input', () => {
