@@ -3,7 +3,7 @@ import { scaleInitialValuesCSS } from '../theme/scale';
 import { getCarouselVariables, defaultCarouselState } from '../components/Carousel/CarouselSlice';
 import { getSliderVariables, defaultSliderState } from '../components/Form/SliderSlice';
 import { getTabVariables, defaultTabState } from '../components/TabStrip/TabSlice';
-import { getTooltipVariables, defaultTooltipState, type TooltipSliceState } from '../components/Tooltip/TooltipSlice';
+import { getTooltipVariables, defaultTooltipState, type TooltipTheme, type TooltipSize } from '../components/Tooltip/TooltipSlice';
 import { getScrollAreaVariables, defaultScrollAreaState } from '../components/ScrollArea/ScrollAreaSlice';
 import { getStepperVariables, defaultStepperState } from '../components/Stepper/StepperSlice';
 
@@ -40,7 +40,8 @@ describe('scale fallback: an unknown stored value resolves like the field defaul
       `${P} - slider fallback`,
     ).toEqual(getSliderVariables(defaultSliderState));
     expect(getTabVariables({ ...defaultTabState, size: bad({ step: 'huge' }) }), `${P} - tab fallback`).toEqual(getTabVariables(defaultTabState));
-    expect(getTooltipVariables({ ...defaultTooltipState, size: bad('huge') }), `${P} - tooltip fallback`).toEqual(
+    // #1308 step 7 batch 8: Tooltip is grouped (`size` is a `{ step }`)
+    expect(getTooltipVariables({ ...defaultTooltipState, size: bad({ step: 'huge' }) }), `${P} - tooltip fallback`).toEqual(
       getTooltipVariables(defaultTooltipState),
     );
     expect(getStepperVariables({ ...defaultStepperState, size: bad({ step: 'huge' }) }), `${P} - stepper fallback`).toEqual(
@@ -150,18 +151,26 @@ describe('Tab variants, subtheme, transition (out of the sizing-scale contract)'
 });
 
 describe('Tooltip theme and font size', () => {
-  const v = (o: Partial<TooltipSliceState>) => getTooltipVariables({ ...defaultTooltipState, ...o });
+  // #1308 step 7 batch 8: Tooltip is grouped (`theme` is the choice `{ theme }`, `size` a `{ step }`); the literal colour fallbacks go,
+  // so every colour is compared with its `var()` fallbacks stripped (names and values are the pinned contract)
+  const noFb = (s: string) => s.replace(/var\((--[\w-]+),[^()]*\)/g, 'var($1)');
+  const v = (o: { theme?: TooltipTheme; size?: TooltipSize }) =>
+    getTooltipVariables({
+      ...defaultTooltipState,
+      ...(o.theme ? { theme: { theme: o.theme } } : {}),
+      ...(o.size ? { size: { step: o.size } } : {}),
+    } as never);
   it('dark (default) is a fixed dark surface with white text', () => {
     expect(v({ theme: 'dark' })['--ai-tooltip-bg'], `${P} - dark bg`).toBe('#111827');
     expect(v({ theme: 'dark' })['--ai-tooltip-color'], `${P} - dark text`).toBe('#ffffff');
   });
   it('light uses the surface/primary-text tokens', () => {
-    expect(v({ theme: 'light' })['--ai-tooltip-bg'], `${P} - light bg`).toBe('var(--ai-color-surface, #ffffff)');
-    expect(v({ theme: 'light' })['--ai-tooltip-color'], `${P} - light text`).toBe('var(--ai-color-text, #111827)');
+    expect(noFb(v({ theme: 'light' })['--ai-tooltip-bg']), `${P} - light bg`).toBe('var(--ai-color-surface)');
+    expect(noFb(v({ theme: 'light' })['--ai-tooltip-color']), `${P} - light text`).toBe('var(--ai-color-text)');
   });
   it('accent uses the accent role and its text colour', () => {
-    expect(v({ theme: 'accent' })['--ai-tooltip-bg'], `${P} - accent bg`).toBe('var(--ai-color-accent, #8b5cf6)');
-    expect(v({ theme: 'accent' })['--ai-tooltip-color'], `${P} - accent text`).toBe('var(--ai-color-on-accent, #ffffff)');
+    expect(noFb(v({ theme: 'accent' })['--ai-tooltip-bg']), `${P} - accent bg`).toBe('var(--ai-color-accent)');
+    expect(noFb(v({ theme: 'accent' })['--ai-tooltip-color']), `${P} - accent text`).toBe('var(--ai-color-on-accent)');
   });
   it('radius token and font sizes (sm smaller; md and lg share a face)', () => {
     expect(v({})['--ai-tooltip-border-radius'], `${P} - radius`).toBe('var(--ai-radius-sm)');

@@ -67,13 +67,17 @@ describe('Component Slices Engine (Accordion, Card, Tooltip)', () => {
   // field-row label) -- now genuinely resolves to the harmony palette's
   // accent role.
   it('generates correct Tooltip variables for accent theme and sm size', () => {
+    // #1308 step 7 batch 8: Tooltip is grouped (`theme` is the choice `{ theme }`, `size` a `{ step }`, `corner` the unit group);
+    // the literal colour fallbacks go, so the colours are compared with their `var()` fallbacks stripped.
     const vars = getTooltipVariables({
-      theme: 'accent',
-      size: 'sm',
+      theme: { theme: 'accent' },
+      size: { step: 'sm' },
+      corner: {},
     });
+    const noFb = (s: string) => s.replace(/var\((--[\w-]+),[^()]*\)/g, 'var($1)');
 
-    expect(vars['--ai-tooltip-bg']).toBe('var(--ai-color-accent, #8b5cf6)');
-    expect(vars['--ai-tooltip-color']).toBe('var(--ai-color-on-accent, #ffffff)');
+    expect(noFb(vars['--ai-tooltip-bg'])).toBe('var(--ai-color-accent)');
+    expect(noFb(vars['--ai-tooltip-color'])).toBe('var(--ai-color-on-accent)');
     // Old md was 0.375rem 0.625rem; sm is 0.75x md on the ladder (#1210).
     expect(pxTokens(vars['--ai-tooltip-padding'])).toEqual([6 * 0.75, 10 * 0.75]);
   });

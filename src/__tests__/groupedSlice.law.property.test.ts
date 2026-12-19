@@ -58,6 +58,8 @@ import { progressGrouped } from '../components/Progress/ProgressSlice';
 import { vuMeterGrouped } from '../components/VuMeter/VuMeterSlice';
 import { radioGroupGrouped } from '../components/Form/RadioGroupSlice';
 import { sliderGrouped } from '../components/Form/SliderSlice';
+import { tooltipGrouped } from '../components/Tooltip/TooltipSlice';
+import { viewerGrouped } from '../components/Viewer/ViewerSlice';
 import { GROUP_ARBS } from './testUtils/groupedSliceArbs';
 import { slicePatchArb } from './testUtils/patchArbs';
 import { setTo } from '../theme/patchAlgebra';
@@ -152,6 +154,8 @@ const CASES = [
   { name: 'vumeter', slice: vuMeterGrouped, arb: GROUP_ARBS.vumeter },
   { name: 'radiogroup', slice: radioGroupGrouped, arb: GROUP_ARBS.radiogroup },
   { name: 'slider', slice: sliderGrouped, arb: GROUP_ARBS.slider },
+  { name: 'tooltip', slice: tooltipGrouped, arb: GROUP_ARBS.tooltip },
+  { name: 'viewer', slice: viewerGrouped, arb: GROUP_ARBS.viewer },
 ] as unknown as Case<GroupDefs>[];
 
 describe.each(CASES)('grouped slice laws: $name', ({ slice, arb }) => {
@@ -245,7 +249,7 @@ describe('registry partition: no CSS variable is owned by two groups', () => {
   };
 
   it('the grouped slices include every slice ported so far (a newly ported slice is added here and to CASES)', () => {
-    expect(grouped().map((s) => s.id).sort()).toEqual(['accordion', 'alertdialog', 'animation', 'appshell', 'avatar', 'breadcrumb', 'button', 'card', 'carousel', 'chart', 'collapsible', 'combobox', 'commandpalette', 'contextmenu', 'datepicker', 'drawer', 'dropdownmenu', 'fileUpload', 'gallery', 'hoverCard', 'input', 'kbd', 'label', 'modal', 'popup', 'progress', 'radiogroup', 'rating', 'scrollArea', 'select', 'separator', 'sidebar', 'slider', 'stepper', 'tab', 'table', 'text', 'toast', 'toggle', 'togglecontrol', 'toolbar', 'tree', 'uigroup', 'vumeter']);
+    expect(grouped().map((s) => s.id).sort()).toEqual(['accordion', 'alertdialog', 'animation', 'appshell', 'avatar', 'breadcrumb', 'button', 'card', 'carousel', 'chart', 'collapsible', 'combobox', 'commandpalette', 'contextmenu', 'datepicker', 'drawer', 'dropdownmenu', 'fileUpload', 'gallery', 'hoverCard', 'input', 'kbd', 'label', 'modal', 'popup', 'progress', 'radiogroup', 'rating', 'scrollArea', 'select', 'separator', 'sidebar', 'slider', 'stepper', 'tab', 'table', 'text', 'toast', 'toggle', 'togglecontrol', 'toolbar', 'tooltip', 'tree', 'uigroup', 'viewer', 'vumeter']);
     expect(CASES.map((c) => c.slice.id).sort()).toEqual(grouped().map((s) => s.id).sort());
   });
 

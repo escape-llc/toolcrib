@@ -85,8 +85,9 @@ export const FIELDS: ControlField[] = [
   row('RatingIconSize', 'RatingIconSize', 'rating', 'step', 'S3', false, 'md', 'control', { '--ai-rating-icon-size': [1.375] }, { group: 'iconSize' }),
   row('StepperSize', 'StepperSize', 'stepper', 'step', 'S3', false, 'md', 'control', { '--ai-stepper-indicator-size': [1.875] }, { group: 'size' }),
   row('TabSize', 'TabSize', 'tab', 'step', 'S3', false, 'md', 'control', { '--ai-tab-padding': [0.5, 0.875] }, { group: 'size' }),
-  row('ViewerNavButtonSize', 'ViewerNavButtonSize', 'viewer', 'navButtonSize', 'S3', false, 'md', 'control', { '--ai-viewer-nav-button-size': [2.75] }),
-  row('TooltipSize', 'TooltipSize', 'tooltip', 'size', 'S3', false, 'md', 'control', { '--ai-tooltip-padding': [0.375, 0.625] }),
+  // #1308 step 7 batch 8: Viewer and Tooltip are grouped; each size is the `{ step }` of its group (`navButtonSize`, `size`)
+  row('ViewerNavButtonSize', 'ViewerNavButtonSize', 'viewer', 'step', 'S3', false, 'md', 'control', { '--ai-viewer-nav-button-size': [2.75] }, { group: 'navButtonSize' }),
+  row('TooltipSize', 'TooltipSize', 'tooltip', 'step', 'S3', false, 'md', 'control', { '--ai-tooltip-padding': [0.375, 0.625] }, { group: 'size' }),
   // TextScale: the font-size ramp, in px (#1238): default master 16 x ratio (0.75, 0.8125, 0.875, 1, 1.125) at scale md (factor 1)
   // #1308 step 7 batch 3: Text is grouped; the scale is the choice group `scale` holding `{ scale }` (no densityShift, no chain)
   row('TextScale', 'TextScale', 'text', 'scale', 'S3', false, 'md', null, {

@@ -44,7 +44,7 @@ describe('slices that held font-size literals now reference the ladder (ruling 3
   });
 
   it('Tooltip: sm -> xs (0.75rem), md and lg -> sm (0.8125rem)', () => {
-    const f = (size: 'sm' | 'md' | 'lg') => getTooltipVariables({ ...defaultTooltipState, size })['--ai-tooltip-font-size'];
+    const f = (size: 'sm' | 'md' | 'lg') => getTooltipVariables({ ...defaultTooltipState, size: { step: size } } as never)['--ai-tooltip-font-size']; // #1308 step 7 batch 8: grouped
     expect(f('sm')).toBe('var(--ai-font-size-xs)');
     expect(f('md')).toBe('var(--ai-font-size-sm)');
     expect(f('lg')).toBe('var(--ai-font-size-sm)');

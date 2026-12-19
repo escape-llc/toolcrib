@@ -41,6 +41,7 @@ import { ContextMenu } from '../components/ContextMenu/ContextMenu';
 import { DataTable, type Column } from '../components/DataTable/DataTable';
 import { ChartTooltip } from '../components/Chart/ChartTooltip';
 import { Tooltip } from '../components/Tooltip/Tooltip';
+import { setTo } from '../theme/patchAlgebra';
 import { ToastProvider, useToast } from '../components/Toast/ToastContext';
 import { ToastContainer } from '../components/Toast/Toast';
 import type { Appearance, ColorVariant } from '../theme/colorVariant';
@@ -383,7 +384,7 @@ describe('T60 C2: the element that paints --ai-color-surface in each overlay car
 describe('T60 C2: in border mode Tooltip and Toast carry no domain', () => {
   it.each(['dark', 'light', 'accent'] as const)('Tooltip theme=%s', async (theme) => {
     render(
-      <Tooltip content="Help text" delayDuration={0} overrides={{ theme }}>
+      <Tooltip content="Help text" delayDuration={0} overrides={{ theme: setTo({ theme }) }}>
         <button>Hover target</button>
       </Tooltip>
     );

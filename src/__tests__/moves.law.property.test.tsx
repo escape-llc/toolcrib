@@ -55,6 +55,8 @@ import { progressGrouped } from '../components/Progress/ProgressSlice';
 import { vuMeterGrouped } from '../components/VuMeter/VuMeterSlice';
 import { radioGroupGrouped } from '../components/Form/RadioGroupSlice';
 import { sliderGrouped } from '../components/Form/SliderSlice';
+import { tooltipGrouped } from '../components/Tooltip/TooltipSlice';
+import { viewerGrouped } from '../components/Viewer/ViewerSlice';
 import type { GroupDefs, GroupedSlice, Move } from '../theme/groupedSlice';
 import { shift, setTo } from '../theme/patchAlgebra';
 import { densityShift, applyDensityShift } from '../theme/densityShift';
@@ -118,6 +120,10 @@ const SLICES = [
   // `size` chain field on both fibers, a detents choice with no chain)
   { name: 'radiogroup', slice: radioGroupGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.radiogroup },
   { name: 'slider', slice: sliderGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.slider },
+  // batch 8: Tooltip (a theme choice with no chain, a step-axis Size3 `size` with a mapped font size, a unit `corner`) and Viewer (a
+  // step-axis Size3 `navButtonSize`, a caption-style choice with no chain); neither is on the spacing axis
+  { name: 'tooltip', slice: tooltipGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.tooltip },
+  { name: 'viewer', slice: viewerGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.viewer },
 ];
 
 function moveArb(slice: GroupedSlice<GroupDefs>, arb: Record<string, fc.Arbitrary<unknown>>): fc.Arbitrary<Move<GroupDefs>> {

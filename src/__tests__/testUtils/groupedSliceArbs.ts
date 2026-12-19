@@ -26,7 +26,7 @@ export const spacingArb = (none: boolean): fc.Arbitrary<unknown> => fc.record({ 
 export const step3Arb = (none: boolean): fc.Arbitrary<unknown> => fc.record({ step: fc.constantFrom(...(none ? [...SIZE3, 'none'] : SIZE3)) });
 
 /** The unit groups (`constGroup`) of each grouped slice: they have one value, so no patch of them exists (an absent key). */
-export const UNIT_GROUPS: Record<string, readonly string[]> = { drawer: ['motion'], animation: ['loop', 'transitionProperties'], tab: ['inactive'] };
+export const UNIT_GROUPS: Record<string, readonly string[]> = { drawer: ['motion'], animation: ['loop', 'transitionProperties'], tab: ['inactive'], tooltip: ['corner'] };
 /** `keys` without the slice's unit groups: what a snapshot or a patch can name. */
 export const withoutUnits = (id: string, keys: string[]): string[] => keys.filter((k) => !(UNIT_GROUPS[id] ?? []).includes(k));
 
@@ -164,6 +164,24 @@ export const BATCH7_DOMAINS: Record<string, Record<string, readonly unknown[]>> 
   },
 };
 
+/**
+ * Every valid value of every group of each slice of #1308 step 7, batch 8 (Tooltip, Viewer; the group names and the choice fields
+ * `theme` and `style` are the test author's API choice, see `slicesBatch8.ts`). Tooltip's `theme` is a choice dark | light | accent,
+ * its `size` a Size3 step, its `corner` a unit group (the one value `{}`). Viewer's `navButtonSize` is a Size3 step, its
+ * `captionStyle` a choice plain | contrast.
+ */
+export const BATCH8_DOMAINS: Record<string, Record<string, readonly unknown[]>> = {
+  tooltip: {
+    theme: ['dark', 'light', 'accent'].map((theme) => ({ theme })),
+    size: steps(SIZE3),
+    corner: [{}],
+  },
+  viewer: {
+    navButtonSize: steps(SIZE3),
+    captionStyle: ['plain', 'contrast'].map((style) => ({ style })),
+  },
+};
+
 const finiteArbs = (domains: Record<string, Record<string, readonly unknown[]>>) =>
   Object.fromEntries(
     Object.entries(domains).map(([id, groups]) => [id, Object.fromEntries(Object.entries(groups).map(([g, values]) => [g, fc.constantFrom(...values)]))]),
@@ -177,6 +195,7 @@ const BATCH4_ARBS = finiteArbs(BATCH4_DOMAINS);
 const BATCH5_ARBS = finiteArbs(BATCH5_DOMAINS);
 const BATCH6_ARBS = finiteArbs(BATCH6_DOMAINS);
 const BATCH7_ARBS = finiteArbs(BATCH7_DOMAINS);
+const BATCH8_ARBS = finiteArbs(BATCH8_DOMAINS);
 
 export const GROUP_ARBS: Record<string, Record<string, fc.Arbitrary<unknown>>> = {
   ...CONTAINER_ARBS,
@@ -187,6 +206,7 @@ export const GROUP_ARBS: Record<string, Record<string, fc.Arbitrary<unknown>>> =
   ...BATCH5_ARBS,
   ...BATCH6_ARBS,
   ...BATCH7_ARBS,
+  ...BATCH8_ARBS,
   // #1308 step 2, contract A1: `motion` is one record (speed inside the documented [0.5, 2]); `loop` and
   // `transitionProperties` are unit groups.
   animation: {

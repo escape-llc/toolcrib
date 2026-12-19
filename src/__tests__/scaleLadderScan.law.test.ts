@@ -65,7 +65,8 @@ const NOT_ON_A_LADDER: RegisterEntry[] = [
   r('AccordionSliceState.frame.edge.line', 'kind', 'line present or absent, not a size'),
   r('TabSliceState.active.edge.line', 'kind', 'line present or absent, not a size'),
   r('KbdSliceState.bottomEdge.appearance', 'kind', 'raised or flat kind'),
-  r('ViewerSliceState.captionStyle', 'kind', 'caption treatment kind'),
+  // #1308 step 7, batch 8: Viewer is grouped; the caption style is a choice group, field `style`
+  r('ViewerSliceState.captionStyle.style', 'kind', 'caption treatment kind'),
   // #1308 step 7, batch 6: Avatar and Progress are a `round | rounded` sum; the tag is a kind, the radius (`corner.radius`) is a Size5 + none ladder
   r('AvatarSliceState.corner.kind', 'kind', 'round or rounded corner kind'),
   r('ProgressSliceState.corner.kind', 'kind', 'round or rounded corner kind'),
@@ -85,7 +86,8 @@ const NOT_ON_A_LADDER: RegisterEntry[] = [
 
   r('CarouselSliceState.dotActive.subtheme', 'color-role', 'subtheme color role'),
   r('TabSliceState.active.subtheme', 'color-role', 'subtheme color role'),
-  r('TooltipSliceState.theme', 'color-role', 'tooltip color role'),
+  // #1308 step 7, batch 8: Tooltip is grouped; the theme is a choice group, field `theme`
+  r('TooltipSliceState.theme.theme', 'color-role', 'tooltip color role'),
 
   r('TypographySliceState.fontFamily', 'font-choice', 'a font family choice'),
   r('TypographySliceState.monoFamily', 'font-choice', 'a mono font family choice'),
@@ -187,6 +189,9 @@ describe('Law A on the real source: every enum field is on a ladder or declared 
     ['RadioGroupSliceState', 'dotSize.step', 'Size3'],
     ['SliderSliceState', 'trackHeight.step', 'Size3'],
     ['SliderSliceState', 'thumb.size', 'Size3'],
+    // #1308 step 7, batch 8: the single-step groups of Tooltip and Viewer are on a ladder by the rule.
+    ['TooltipSliceState', 'size.step', 'Size3'],
+    ['ViewerSliceState', 'navButtonSize.step', 'Size3'],
   ] as const)('%s.%s is exactly %s, on the ladder by the rule, with no register entry', (iface, field, ladder) => {
     const m = census.interfaces.get(iface)?.fields.get(field)?.members;
     expect(m, `${iface}.${field} is an enum field`).toBeTruthy();
