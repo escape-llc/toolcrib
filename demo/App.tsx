@@ -3054,7 +3054,7 @@ export const App: React.FC = () => {
       parts: ['FONT_RATIOS', 'fontSizeVariables', 'fontDegrees', 'masterFontSize'],
       demo: (
         <VStack gap="sm">
-          {fontDegrees(typographyState.masterFontSize).map((row) => (
+          {fontDegrees(typographyState.masterFontSize.value).map((row) => (
             <div key={row.name} style={{ display: 'flex', gap: 'var(--ai-space-md)', alignItems: 'baseline' }}>
               <code>{row.name}</code>
               <strong>{row.px}</strong>
@@ -3355,7 +3355,7 @@ export const App: React.FC = () => {
               />
             </Tooltip>
             <span>
-              Harmony: <strong style={{ color: 'var(--ai-color-text)' }}>{parameters.harmonyMode}</strong> | Mode: <strong style={{ color: 'var(--ai-color-text)' }}>{parameters.isDarkMode ? 'Dark 🌙' : 'Light ☀️'}</strong> | Master Font: <strong style={{ color: 'var(--ai-color-text)' }}>{typographyState.masterFontSize}px</strong>
+              Harmony: <strong style={{ color: 'var(--ai-color-text)' }}>{parameters.harmonyMode}</strong> | Mode: <strong style={{ color: 'var(--ai-color-text)' }}>{parameters.isDarkMode ? 'Dark 🌙' : 'Light ☀️'}</strong> | Master Font: <strong style={{ color: 'var(--ai-color-text)' }}>{typographyState.masterFontSize.value}px</strong>
             </span>
           </div>
           <Drawer

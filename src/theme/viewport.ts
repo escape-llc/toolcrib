@@ -1,8 +1,16 @@
 import { type ThemeSlice } from './slice';
+import { defineGroupedSlice, type SliceState, type SlicePatch } from './groupedSlice';
+import { css } from './cssKinds';
+import { constGroup } from './groups/constGroup';
+import { numberGroup } from './groups/numberGroup';
+import { leafGroup, sumGroup } from './groups/sumGroup';
 
 declare module './sliceStateMap' {
   interface ToolcribSliceStateMap {
     viewport: Partial<ViewportSliceState>;
+  }
+  interface ToolcribSlicePatchMap {
+    viewport: ViewportSlicePatch;
   }
 }
 
@@ -15,34 +23,6 @@ declare module './sliceStateMap' {
  * @barrelExport
  */
 export type ViewportMode = 'auto' | 'manual' | 'none';
-
-/** @barrelExport */
-export interface ViewportSliceState {
-  mode: ViewportMode;
-  /** Distance in rem full-window overlays and popups stay below the viewport top (an app's own title bar). The value in manual mode, a minimum under the platform's own in auto. */
-  top: number;
-  /** Manual mode: distance in rem from the viewport's right edge. */
-  right: number;
-  /** Manual mode: distance in rem from the viewport's bottom edge. */
-  bottom: number;
-  /** Manual mode: distance in rem from the viewport's left edge. */
-  left: number;
-}
-
-export interface ViewportCSSVariables extends Record<string, string> {
-  '--ai-viewport-inset-top': string;
-  '--ai-viewport-inset-right': string;
-  '--ai-viewport-inset-bottom': string;
-  '--ai-viewport-inset-left': string;
-}
-
-export const defaultViewportState: ViewportSliceState = {
-  mode: 'auto',
-  top: 0,
-  right: 0,
-  bottom: 0,
-  left: 0,
-};
 
 /** The four inset variable names, in top/right/bottom/left order. */
 export const VIEWPORT_INSET_VARS = {
@@ -71,51 +51,76 @@ export const VIEWPORT_INSET = {
  */
 export const VIEWPORT_EDGES = { ...VIEWPORT_INSET };
 
-const clampRem = (n: unknown): number => (typeof n === 'number' && Number.isFinite(n) && n > 0 ? n : 0);
+/** Distance in rem, 0 to 24: a finite, non-negative length. */
+const INSET_MIN = 0;
+const INSET_MAX = 24;
 
-export function getViewportVariables(state: ViewportSliceState = defaultViewportState): ViewportCSSVariables {
-  // A persisted/imported state saved before this slice existed has no mode: treat as auto.
-  const mode = state.mode === 'manual' || state.mode === 'none' ? state.mode : 'auto';
-  if (mode === 'manual') {
-    return {
-      '--ai-viewport-inset-top': `${clampRem(state.top)}rem`,
-      '--ai-viewport-inset-right': `${clampRem(state.right)}rem`,
-      '--ai-viewport-inset-bottom': `${clampRem(state.bottom)}rem`,
-      '--ai-viewport-inset-left': `${clampRem(state.left)}rem`,
-    };
-  }
-  if (mode === 'none') {
-    return {
-      '--ai-viewport-inset-top': '0rem',
-      '--ai-viewport-inset-right': '0rem',
-      '--ai-viewport-inset-bottom': '0rem',
-      '--ai-viewport-inset-left': '0rem',
-    };
-  }
-  // The rem values act as a minimum under the platform's own value, so one
-  // theme (auto + top 2.5rem) covers Window Controls Overlay, where env()
-  // reports the title bar, and a macOS inset-traffic-lights window, where
-  // no env value exists.
-  return {
-    '--ai-viewport-inset-top': `max(env(titlebar-area-height, 0px), env(safe-area-inset-top, 0px), ${clampRem(state.top)}rem)`,
-    '--ai-viewport-inset-right': `max(env(safe-area-inset-right, 0px), ${clampRem(state.right)}rem)`,
-    '--ai-viewport-inset-bottom': `max(env(safe-area-inset-bottom, 0px), ${clampRem(state.bottom)}rem)`,
-    '--ai-viewport-inset-left': `max(env(safe-area-inset-left, 0px), ${clampRem(state.left)}rem)`,
-  };
-}
+const inset = <const V extends string>(v: V, render: (n: number) => string) =>
+  leafGroup(numberGroup({ var: v, kind: 'length', min: INSET_MIN, max: INSET_MAX, default: 0, render: (n) => css.length(render(n)) }), 'value');
 
-export const ViewportThemeSlice: ThemeSlice<ViewportSliceState, ViewportCSSVariables> = {
+// The rem values act as a minimum under the platform's own value, so one
+// theme (auto + top 2.5rem) covers Window Controls Overlay, where env()
+// reports the title bar, and a macOS inset-traffic-lights window, where
+// no env value exists.
+const autoFields = () => ({
+  top: /* @__PURE__ */ inset('--ai-viewport-inset-top', (n) => `max(env(titlebar-area-height, 0px), env(safe-area-inset-top, 0px), ${n}rem)`),
+  right: /* @__PURE__ */ inset('--ai-viewport-inset-right', (n) => `max(env(safe-area-inset-right, 0px), ${n}rem)`),
+  bottom: /* @__PURE__ */ inset('--ai-viewport-inset-bottom', (n) => `max(env(safe-area-inset-bottom, 0px), ${n}rem)`),
+  left: /* @__PURE__ */ inset('--ai-viewport-inset-left', (n) => `max(env(safe-area-inset-left, 0px), ${n}rem)`),
+});
+const manualFields = () => ({
+  top: /* @__PURE__ */ inset('--ai-viewport-inset-top', (n) => `${n}rem`),
+  right: /* @__PURE__ */ inset('--ai-viewport-inset-right', (n) => `${n}rem`),
+  bottom: /* @__PURE__ */ inset('--ai-viewport-inset-bottom', (n) => `${n}rem`),
+  left: /* @__PURE__ */ inset('--ai-viewport-inset-left', (n) => `${n}rem`),
+});
+
+/**
+ * The four insets, a sum over how they are derived: `auto` and `manual` carry the four rem numbers, `none` carries
+ * nothing and writes `0rem`. Every case owns the four variables, so a switch never leaves one stale.
+ */
+const insetGroup = /* @__PURE__ */ sumGroup({
+  tag: 'mode',
+  defaultTag: 'auto',
+  cases: [
+    { tag: 'auto', fields: autoFields() },
+    { tag: 'manual', fields: manualFields() },
+    {
+      tag: 'none',
+      fields: {
+        fixed: /* @__PURE__ */ constGroup({
+          '--ai-viewport-inset-top': /* @__PURE__ */ css.length('0rem'),
+          '--ai-viewport-inset-right': /* @__PURE__ */ css.length('0rem'),
+          '--ai-viewport-inset-bottom': /* @__PURE__ */ css.length('0rem'),
+          '--ai-viewport-inset-left': /* @__PURE__ */ css.length('0rem'),
+        }),
+      },
+    },
+  ],
+});
+
+export const viewportGrouped = /* @__PURE__ */ defineGroupedSlice({
   id: 'viewport',
   name: '🖥️ Viewport (Title Bar & Safe Areas)',
   category: 'Layout Primitives',
-  defaultState: defaultViewportState,
-  getCSSVariables: getViewportVariables,
-  // Every field can change every variable (mode switches all four), so each lists all of them.
-  fieldVars: {
-    mode: ['--ai-viewport-inset-top', '--ai-viewport-inset-right', '--ai-viewport-inset-bottom', '--ai-viewport-inset-left'],
-    top: ['--ai-viewport-inset-top'],
-    right: ['--ai-viewport-inset-right'],
-    bottom: ['--ai-viewport-inset-bottom'],
-    left: ['--ai-viewport-inset-left'],
-  },
-};
+  groups: { inset: insetGroup },
+});
+
+export type ViewportSliceGroups = typeof viewportGrouped.groups;
+/** The viewport slice state: `{ inset }`, `{ mode: 'auto' | 'manual', top, right, bottom, left }` or `{ mode: 'none' }`. */
+export type ViewportSliceState = SliceState<ViewportSliceGroups>;
+/** A viewport override: any subset of the groups; a group replaces the theme's whole. */
+export type ViewportSlicePatch = SlicePatch<ViewportSliceGroups>;
+
+export const defaultViewportState: ViewportSliceState = /* @__PURE__ */ (() => viewportGrouped.defaultState)();
+
+export function getViewportVariables(state: ViewportSliceState = defaultViewportState): Record<string, string> {
+  return viewportGrouped.theme.getCSSVariables(state);
+}
+
+// An object literal (with literal id and name) because the docs generator reads slice id/name statically.
+export const ViewportThemeSlice: ThemeSlice<ViewportSliceState, Record<string, string>, ViewportSlicePatch> = /* @__PURE__ */ (() => ({
+  ...viewportGrouped.theme,
+  id: 'viewport',
+  name: '🖥️ Viewport (Title Bar & Safe Areas)',
+}))();

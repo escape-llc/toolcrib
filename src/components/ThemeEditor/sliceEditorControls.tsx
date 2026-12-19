@@ -76,9 +76,9 @@ import { uiGroupGrouped, type UIGroupSliceState, type UIGroupSlicePatch, type UI
 import { treeGrouped, type TreeSliceState, type TreeSlicePatch, type TreeIndent, type TreeItemGap } from '../Tree/TreeSlice';
 import { tooltipGrouped, type TooltipSliceState, type TooltipSlicePatch, type TooltipTheme, type TooltipSize } from '../Tooltip/TooltipSlice';
 import { animationGrouped, type AnimationSliceState, type AnimationSlicePatch, type AnimationPreset } from '../../theme/animation';
-import { type LivingColorSliceState, type LivingColorEnabled } from '../../theme/livingColor';
-import { type TypographySliceState, type FontFamilyPreset, type MonoFamilyPreset } from '../../theme/typography';
-import { type ViewportSliceState, type ViewportMode } from '../../theme/viewport';
+import { livingColorGrouped, defaultLivingColorState, type LivingColorSliceState, type LivingColorSlicePatch } from '../../theme/livingColor';
+import { typographyGrouped, type TypographySliceState, type TypographySlicePatch, type FontFamilyPreset, type MonoFamilyPreset } from '../../theme/typography';
+import { viewportGrouped, type ViewportSliceState, type ViewportSlicePatch, type ViewportMode } from '../../theme/viewport';
 import { Switch, Checkbox } from '../Form/FormComponents';
 import { type Size5 } from '../../theme/scale';
 
@@ -643,41 +643,48 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
       </div>
     );
   },
-  viewport: (state: ViewportSliceState, onChange: (next: ViewportSliceState) => void) => (
+  viewport: (state: ViewportSliceState, onChange: (patch: ViewportSlicePatch) => void) => {
+    const { moves } = viewportGrouped;
+    const change = movesInto(viewportGrouped, onChange);
+    const { inset } = state;
+    // The four insets are carried between `auto` and `manual`; `none` has none, so leaving it starts at zeros.
+    const insets = inset.mode === 'none' ? { top: 0, right: 0, bottom: 0, left: 0 } : { top: inset.top, right: inset.right, bottom: inset.bottom, left: inset.left };
+    return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <FieldRow
             label="Viewport Insets"
             tooltip="Keeps overlays and popups out of an app's own title bar or the device safe areas"
-            value={state.mode}
-            onChange={val => onChange({ ...state, mode: val as ViewportMode })}
+            value={inset.mode}
+            onChange={val => change(moves.set('inset', (val as ViewportMode) === 'none' ? { mode: 'none' } : { mode: val as 'auto' | 'manual', ...insets }))}
             options={[
               { label: 'Auto (Title Bar Overlay & Safe Areas)', value: 'auto' },
               { label: 'Manual (Set Each Edge)', value: 'manual' },
               { label: 'None (Full Window)', value: 'none' },
             ]}
           />
-          {state.mode !== 'none' &&
+          {inset.mode !== 'none' &&
             (['top', 'right', 'bottom', 'left'] as const).map(edge => (
               <div key={edge} style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.875rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
                   <span>
-                    {edge.charAt(0).toUpperCase() + edge.slice(1)} Inset{state.mode === 'auto' ? ' (minimum)' : ''}
+                    {edge.charAt(0).toUpperCase() + edge.slice(1)} Inset{inset.mode === 'auto' ? ' (minimum)' : ''}
                   </span>
-                  <span>{state[edge]}rem</span>
+                  <span>{inset[edge]}rem</span>
                 </div>
                 <Slider
                   aria-label={`Viewport ${edge} inset`}
                   getAriaValueText={v => `${v / 4}rem`}
-                  value={Math.round(state[edge] * 4)}
+                  value={Math.round(inset[edge] * 4)}
                   min={0}
                   max={24}
                   step={1}
-                  onChange={val => onChange({ ...state, [edge]: val / 4 })}
+                  onChange={val => change(moves.set('inset', { ...inset, [edge]: val / 4 }))}
                 />
               </div>
             ))}
         </div>
-  ),
+    );
+  },
   tab: (state: TabSliceState, onChange: (patch: TabSlicePatch) => void) => {
     const { moves } = tabGrouped;
     const change = movesInto(tabGrouped, onChange);
@@ -1160,13 +1167,19 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
       </div>
     );
   },
-  livingColor: (state: LivingColorSliceState, onChange: (next: LivingColorSliceState) => void) => (
+  livingColor: (state: LivingColorSliceState, onChange: (patch: LivingColorSlicePatch) => void) => {
+    const { moves } = livingColorGrouped;
+    const change = movesInto(livingColorGrouped, onChange);
+    const { loop } = state;
+    // `off` carries no duration: the slider shows the default one (disabled), and `on` starts there.
+    const duration = loop.enabled === 'on' ? loop.duration : defaultLivingColorState.loop.enabled === 'on' ? defaultLivingColorState.loop.duration : 6;
+    return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <FieldRow
             label="Living Color"
             tooltip="Enables the ambient color-breathe/glow-pulse loop for elements opted in via .ai-living-accent / .ai-living-glow"
-            value={state.enabled}
-            onChange={val => onChange({ ...state, enabled: val as LivingColorEnabled })}
+            value={loop.enabled}
+            onChange={val => change(moves.set('loop', val === 'off' ? { enabled: 'off' } : { enabled: 'on', duration }))}
             options={[
               { label: 'On', value: 'on' },
               { label: 'Off', value: 'off' },
@@ -1175,28 +1188,32 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.875rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
               <span>Breathe Duration</span>
-              <span>{state.duration}s</span>
+              <span>{duration}s</span>
             </div>
             <Slider
               aria-label="Breathe Duration"
-              value={state.duration}
+              value={duration}
               getAriaValueText={v => `${v}s`}
               min={2}
               max={20}
               step={1}
-              onChange={val => onChange({ ...state, duration: val })}
-              disabled={state.enabled === 'off'}
+              onChange={val => change(moves.set('loop', { enabled: 'on', duration: val }))}
+              disabled={loop.enabled === 'off'}
             />
           </div>
         </div>
-  ),
-  typography: (state: TypographySliceState, onChange: (next: TypographySliceState) => void) => (
+    );
+  },
+  typography: (state: TypographySliceState, onChange: (patch: TypographySlicePatch) => void) => {
+    const { moves } = typographyGrouped;
+    const change = movesInto(typographyGrouped, onChange);
+    return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <FieldRow
             label="Font Family"
             tooltip="Sets --ai-font-sans, consumed anywhere a component uses fontFamily: 'inherit' up to :root"
-            value={state.fontFamily}
-            onChange={val => onChange({ ...state, fontFamily: val as FontFamilyPreset })}
+            value={state.fontFamily.family}
+            onChange={val => change(moves.set('fontFamily', { family: val as FontFamilyPreset }))}
             options={[
               { label: 'System (Inter / system-ui)', value: 'system' },
               { label: 'Serif (Georgia / Times)', value: 'serif' },
@@ -1206,8 +1223,8 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           <FieldRow
             label="Monospace Font"
             tooltip="Sets --ai-font-mono, read by <Text mono>, <Kbd>, <VuMeter> and font='mono' on <Input>/<Textarea>"
-            value={state.monoFamily ?? 'system'}
-            onChange={val => onChange({ ...state, monoFamily: val as MonoFamilyPreset })}
+            value={state.monoFamily.family}
+            onChange={val => change(moves.set('monoFamily', { family: val as MonoFamilyPreset }))}
             options={[
               { label: 'System (ui-monospace / SF Mono)', value: 'system' },
               { label: 'Cascadia Code', value: 'cascadia' },
@@ -1218,33 +1235,34 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
               <span>Master Font Size (rem Base)</span>
-              <span>{state.masterFontSize}px</span>
+              <span>{state.masterFontSize.value}px</span>
             </div>
             <Slider
               aria-label="Master Font Size"
               min={12}
               max={24}
               getAriaValueText={v => `${v}px`}
-              value={state.masterFontSize}
-              onChange={val => onChange({ ...state, masterFontSize: val })}
+              value={state.masterFontSize.value}
+              onChange={val => change(moves.set('masterFontSize', { value: val }))}
               commitOnRelease
             />
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
               <span>Line Height (Text Density)</span>
-              <span>{state.baseLineHeight.toFixed(1)}</span>
+              <span>{state.baseLineHeight.value.toFixed(1)}</span>
             </div>
             <Slider
               aria-label="Line Height"
               min={1.2}
               max={2}
               step={0.1}
-              value={state.baseLineHeight}
-              onChange={val => onChange({ ...state, baseLineHeight: val })}
+              value={state.baseLineHeight.value}
+              onChange={val => change(moves.set('baseLineHeight', { value: val }))}
               commitOnRelease
             />
           </div>
         </div>
-  ),
+    );
+  },
 };
