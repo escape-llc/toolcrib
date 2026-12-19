@@ -25,7 +25,8 @@ const RATIOS = { xs: 0.75, sm: 0.8125, md: 0.875, lg: 1, xl: 1.125 } as const;
 const RATIO_X10000 = { xs: 7500, sm: 8125, md: 8750, lg: 10000, xl: 11250 } as const;
 const NAME = (s: string) => `--ai-font-size-${s}`;
 
-const typo = (masterFontSize: number) => ({ ...defaultTypographyState, masterFontSize });
+// #1308 step 7, batch 9a: typography is grouped; the master font size is the number group `masterFontSize`, holding `{ value }`
+const typo = (masterFontSize: number) => ({ ...defaultTypographyState, masterFontSize: { value: masterFontSize } });
 
 describe('FONT_RATIOS (ruling 1: one ratio table)', () => {
   it('is exactly the ruled table over the Size5 steps', () => {
@@ -122,7 +123,7 @@ describe('defaultParameters.masterFontSize (ruling 4: one source for the default
   });
 
   it('defaultTypographyState reads it (no second 16)', () => {
-    expect(defaultTypographyState.masterFontSize).toBe(defaultParameters.masterFontSize);
+    expect(defaultTypographyState.masterFontSize).toEqual({ value: defaultParameters.masterFontSize });
   });
 });
 
@@ -148,6 +149,7 @@ describe('typography slice (ruling 2)', () => {
     for (const m of [16, 20, 14.6]) expect(getTypographyVariables(typo(m))).toMatchObject(fontSizeVariables(m));
   });
 
+  // #1308 step 7, batch 9a: `fieldVars` is the slice's derived map from each group (named as the old field) to the variables it owns
   it('masterFontSize fieldVars include every ladder variable and keep the existing four', () => {
     const fv = TypographyThemeSlice.fieldVars?.masterFontSize ?? [];
     for (const s of SIZE5_STEPS) expect(fv, NAME(s)).toContain(NAME(s));
@@ -271,6 +273,6 @@ describe('@property rules for the font variables (ruling 4)', () => {
     expect(initial[NAME('xs')]).toBe('13.5px');
     expect(initial[NAME('md')]).toBe('15.75px');
     expect(initial[NAME('lg')]).toBe('18px');
-    expect(typography.defaultTypographyState.masterFontSize).toBe(18);
+    expect(typography.defaultTypographyState.masterFontSize).toEqual({ value: 18 });
   });
 });

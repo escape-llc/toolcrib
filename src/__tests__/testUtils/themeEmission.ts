@@ -16,7 +16,7 @@ import { computeServerThemeCSS, defaultParameters } from '../../theme/serverThem
 import { scaleInitialValuesCSS, type Size3 } from '../../theme/scale';
 import { getAnimationVariables, defaultAnimationState, type AnimationSliceState } from '../../theme/animation';
 import { setTo } from '../../theme/patchAlgebra';
-import { getTypographyVariables, type TypographySliceState } from '../../theme/typography';
+import { getTypographyVariables, type TypographySliceState, type FontFamilyPreset, type MonoFamilyPreset } from '../../theme/typography';
 import { resolveBaseMode } from '../../theme/responsive';
 
 // The Record keyed by the exported HarmonyMode union makes tsc fail if a mode is
@@ -78,15 +78,29 @@ export const ANIMATION_STATES: Record<string, AnimationSliceState> = {
   none: motionState({ preset: 'none', speed: 2.0, enableHoverEffects: true, reducedMotion: 'always' }),
 };
 
+// #1308 step 7, batch 9a: typography is grouped; the families are choices (`{ family }`), the master font size and the line height
+// numbers (`{ value }`). The values are the ones the flat states held.
+const typo = (fontFamily: FontFamilyPreset, monoFamily: MonoFamilyPreset, masterFontSize: number, baseLineHeight: number): TypographySliceState => ({
+  fontFamily: { family: fontFamily },
+  monoFamily: { family: monoFamily },
+  masterFontSize: { value: masterFontSize },
+  baseLineHeight: { value: baseLineHeight },
+});
+
 export const TYPOGRAPHY_STATES: Record<string, TypographySliceState> = {
-  default: { fontFamily: 'system', monoFamily: 'system', masterFontSize: 16, baseLineHeight: 1.5 },
-  custom: { fontFamily: 'serif', monoFamily: 'courier', masterFontSize: 20, baseLineHeight: 1.8 },
-  mono: { fontFamily: 'monospace', monoFamily: 'fira', masterFontSize: 12, baseLineHeight: 1.2 },
+  default: typo('system', 'system', 16, 1.5),
+  custom: typo('serif', 'courier', 20, 1.8),
+  mono: typo('monospace', 'fira', 12, 1.2),
 };
 
-/** Slice-state overrides passed to computeServerThemeCSS for the one non-default server input. */
+/** Slice-state overrides passed to computeServerThemeCSS for the one non-default server input (a grouped slice takes patches). */
 const SERVER_SLICE_OVERRIDE = {
-  typography: TYPOGRAPHY_STATES.custom,
+  typography: {
+    fontFamily: setTo(TYPOGRAPHY_STATES.custom.fontFamily),
+    monoFamily: setTo(TYPOGRAPHY_STATES.custom.monoFamily),
+    masterFontSize: setTo(TYPOGRAPHY_STATES.custom.masterFontSize),
+    baseLineHeight: setTo(TYPOGRAPHY_STATES.custom.baseLineHeight),
+  },
   animation: { motion: setTo(ANIMATION_STATES.spring.motion) },
 } as never;
 

@@ -57,6 +57,9 @@ import { radioGroupGrouped } from '../components/Form/RadioGroupSlice';
 import { sliderGrouped } from '../components/Form/SliderSlice';
 import { tooltipGrouped } from '../components/Tooltip/TooltipSlice';
 import { viewerGrouped } from '../components/Viewer/ViewerSlice';
+import { typographyGrouped } from '../theme/typography';
+import { viewportGrouped } from '../theme/viewport';
+import { livingColorGrouped } from '../theme/livingColor';
 import type { GroupDefs, GroupedSlice, Move } from '../theme/groupedSlice';
 import { shift, setTo } from '../theme/patchAlgebra';
 import { densityShift, applyDensityShift } from '../theme/densityShift';
@@ -124,6 +127,12 @@ const SLICES = [
   // step-axis Size3 `navButtonSize`, a caption-style choice with no chain); neither is on the spacing axis
   { name: 'tooltip', slice: tooltipGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.tooltip },
   { name: 'viewer', slice: viewerGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.viewer },
+  // batch 9a: typography (two choices and two clamped numbers, none a chain), viewport (a sum over auto | manual | none, four number
+  // fields and no chain field) and livingColor (a sum over on | off with one number field); none is on the spacing axis, so none
+  // moves under densityShift
+  { name: 'typography', slice: typographyGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.typography },
+  { name: 'viewport', slice: viewportGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.viewport },
+  { name: 'livingColor', slice: livingColorGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.livingColor },
 ];
 
 function moveArb(slice: GroupedSlice<GroupDefs>, arb: Record<string, fc.Arbitrary<unknown>>): fc.Arbitrary<Move<GroupDefs>> {

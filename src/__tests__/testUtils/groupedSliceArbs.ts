@@ -182,6 +182,31 @@ export const BATCH8_DOMAINS: Record<string, Record<string, readonly unknown[]>> 
   },
 };
 
+/**
+ * Every valid value of every group of each slice of #1308 step 7, batch 9a (typography, viewport, livingColor; the group names, the
+ * choice field `family`, the tags `mode` and `enabled` and the bare numbers in a sum are the test author's API choice, see
+ * `slicesBatch9a.ts`). The numbers are a finite list well inside every candidate bound. Typography's two families are choices, its
+ * master font size and line height `{ value }` numbers; viewport's `inset` is `none` (no field) or `auto` / `manual` with four
+ * insets; livingColor's `loop` is `off` (no field) or `on` with a duration.
+ */
+export const BATCH9A_DOMAINS: Record<string, Record<string, readonly unknown[]>> = {
+  typography: {
+    fontFamily: ['system', 'serif', 'monospace'].map((family) => ({ family })),
+    monoFamily: ['system', 'cascadia', 'fira', 'courier'].map((family) => ({ family })),
+    masterFontSize: [12, 14.6, 16, 20, 24].map((value) => ({ value })),
+    baseLineHeight: [1.2, 1.5, 1.8, 2].map((value) => ({ value })),
+  },
+  viewport: {
+    inset: [
+      { mode: 'none' },
+      ...['auto', 'manual'].flatMap((mode) => [[0, 0, 0, 0], [2.5, 0.25, 1, 0], [6, 6, 6, 6]].map((t) => ({ mode, top: t[0], right: t[1], bottom: t[2], left: t[3] }))),
+    ],
+  },
+  livingColor: {
+    loop: [{ enabled: 'off' }, ...[2, 6, 20].map((duration) => ({ enabled: 'on', duration }))],
+  },
+};
+
 const finiteArbs = (domains: Record<string, Record<string, readonly unknown[]>>) =>
   Object.fromEntries(
     Object.entries(domains).map(([id, groups]) => [id, Object.fromEntries(Object.entries(groups).map(([g, values]) => [g, fc.constantFrom(...values)]))]),
@@ -196,6 +221,7 @@ const BATCH5_ARBS = finiteArbs(BATCH5_DOMAINS);
 const BATCH6_ARBS = finiteArbs(BATCH6_DOMAINS);
 const BATCH7_ARBS = finiteArbs(BATCH7_DOMAINS);
 const BATCH8_ARBS = finiteArbs(BATCH8_DOMAINS);
+const BATCH9A_ARBS = finiteArbs(BATCH9A_DOMAINS);
 
 export const GROUP_ARBS: Record<string, Record<string, fc.Arbitrary<unknown>>> = {
   ...CONTAINER_ARBS,
@@ -207,6 +233,7 @@ export const GROUP_ARBS: Record<string, Record<string, fc.Arbitrary<unknown>>> =
   ...BATCH6_ARBS,
   ...BATCH7_ARBS,
   ...BATCH8_ARBS,
+  ...BATCH9A_ARBS,
   // #1308 step 2, contract A1: `motion` is one record (speed inside the documented [0.5, 2]); `loop` and
   // `transitionProperties` are unit groups.
   animation: {

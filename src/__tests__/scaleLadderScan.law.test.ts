@@ -76,7 +76,8 @@ const NOT_ON_A_LADDER: RegisterEntry[] = [
   r('SliderSliceState.thumb.shape', 'kind', 'cap or round shape kind'),
   r('SliderSliceState.detents.mode', 'kind', 'detent ticks off or on'),
   r('ChartSliceState.grid.style', 'kind', 'grid visible or hidden'),
-  r('LivingColorSliceState.enabled', 'kind', 'on or off switch'),
+  // #1308 step 7, batch 9a: livingColor is grouped; the switch is the tag `enabled` of the `loop` sum (the duration is a number, not an enum)
+  r('LivingColorSliceState.loop.enabled', 'kind', 'on or off switch'),
 
   r('AccordionSliceState.panel.animation', 'animation-kind', 'animation kind'),
   r('StepperSliceState.transition.enter', 'animation-kind', 'transition kind'),
@@ -89,10 +90,11 @@ const NOT_ON_A_LADDER: RegisterEntry[] = [
   // #1308 step 7, batch 8: Tooltip is grouped; the theme is a choice group, field `theme`
   r('TooltipSliceState.theme.theme', 'color-role', 'tooltip color role'),
 
-  r('TypographySliceState.fontFamily', 'font-choice', 'a font family choice'),
-  r('TypographySliceState.monoFamily', 'font-choice', 'a mono font family choice'),
+  // #1308 step 7, batch 9a: typography and viewport are grouped; each family is a choice group (field `family`), the mode is the tag of the `inset` sum
+  r('TypographySliceState.fontFamily.family', 'font-choice', 'a font family choice'),
+  r('TypographySliceState.monoFamily.family', 'font-choice', 'a mono font family choice'),
 
-  r('ViewportSliceState.mode', 'mode', 'viewport inset mode'),
+  r('ViewportSliceState.inset.mode', 'mode', 'viewport inset mode'),
 ];
 
 const a = (file: string, literal: string, count: number, category: (typeof CATEGORIES_B)[number], reason: string): AllowEntry => ({

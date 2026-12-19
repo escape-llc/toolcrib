@@ -55,6 +55,9 @@ import { radioGroupGrouped } from '../components/Form/RadioGroupSlice';
 import { sliderGrouped } from '../components/Form/SliderSlice';
 import { tooltipGrouped } from '../components/Tooltip/TooltipSlice';
 import { viewerGrouped } from '../components/Viewer/ViewerSlice';
+import { typographyGrouped } from '../theme/typography';
+import { viewportGrouped } from '../theme/viewport';
+import { livingColorGrouped } from '../theme/livingColor';
 import { globalThemeSliceRegistry } from '../theme/slice';
 import { ensureThemeSlicesRegistered } from '../theme/registerThemeSlices';
 import { GROUP_ARBS } from './testUtils/groupedSliceArbs';
@@ -187,6 +190,9 @@ checkSlice<typeof radioGroupGrouped.groups>({ name: 'radiogroup', slice: radioGr
 checkSlice<typeof sliderGrouped.groups>({ name: 'slider', slice: sliderGrouped, arb: GROUP_ARBS.slider as never });
 checkSlice<typeof tooltipGrouped.groups>({ name: 'tooltip', slice: tooltipGrouped, arb: GROUP_ARBS.tooltip as never });
 checkSlice<typeof viewerGrouped.groups>({ name: 'viewer', slice: viewerGrouped, arb: GROUP_ARBS.viewer as never });
+checkSlice<typeof typographyGrouped.groups>({ name: 'typography', slice: typographyGrouped, arb: GROUP_ARBS.typography as never });
+checkSlice<typeof viewportGrouped.groups>({ name: 'viewport', slice: viewportGrouped, arb: GROUP_ARBS.viewport as never });
+checkSlice<typeof livingColorGrouped.groups>({ name: 'livingColor', slice: livingColorGrouped, arb: GROUP_ARBS.livingColor as never });
 
 describe('fold.slices: type level', () => {
   it('a patch is a product of group patches, and a state is a full product', () => {

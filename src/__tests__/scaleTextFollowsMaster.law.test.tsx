@@ -116,14 +116,15 @@ describe('ThemeProvider: the Text ramp, emitted with the ladder, resolves to mas
   };
 
   it('master 20, default text scale: ramp is 15 / 16.25 / 17.5 / 20 / 22.5', () => {
-    render(<ThemeProvider initialSliceStates={{ typography: { masterFontSize: 20 } }}><div>x</div></ThemeProvider>);
+    // #1308 step 7, batch 9a: typography is grouped; the master is the number group `masterFontSize`, set by a constant patch
+    render(<ThemeProvider initialSliceStates={{ typography: { masterFontSize: setTo({ value: 20 }) } }}><div>x</div></ThemeProvider>);
     const got = resolvedFromRoot();
     expect(STEPS.map((s) => got[s])).toEqual([15, 16.25, 17.5, 20, 22.5].map((n) => expect.closeTo(n, 9)));
   });
 
   it('master 20, text scale lg: md is 19.6875px', () => {
     render(
-      <ThemeProvider initialSliceStates={{ typography: { masterFontSize: 20 }, text: { scale: setTo({ scale: 'lg' }) } }}><div>x</div></ThemeProvider>,
+      <ThemeProvider initialSliceStates={{ typography: { masterFontSize: setTo({ value: 20 }) }, text: { scale: setTo({ scale: 'lg' }) } }}><div>x</div></ThemeProvider>,
     );
     expect(resolvedFromRoot().md).toBeCloseTo(19.6875, 9);
   });
@@ -137,7 +138,7 @@ describe('ThemeProvider: the Text ramp, emitted with the ladder, resolves to mas
     const { result } = renderHook(() => useTheme(), { wrapper: ThemeProvider });
     const before = resolvedFromRoot();
     expect(before.md).toBeCloseTo(14, 9);
-    act(() => { result.current.setSliceState('typography', { masterFontSize: 24 }); });
+    act(() => { result.current.setSliceState('typography', { masterFontSize: setTo({ value: 24 }) }); });
     const after = resolvedFromRoot();
     expect(after.md).toBeCloseTo(21, 9);
     expect(after.xl).toBeCloseTo(27, 9);

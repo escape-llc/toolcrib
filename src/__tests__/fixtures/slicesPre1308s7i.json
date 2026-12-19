@@ -1,0 +1,838 @@
+{
+ "source": "feat/1308-theme-rewrite 83b2e19",
+ "densityShiftNames": [],
+ "slices": {
+  "typography": {
+   "states": {
+    "fam:system:system": {
+     "vars": {
+      "--ai-font-sans": "Inter, system-ui, Avenir, Helvetica, Arial, sans-serif",
+      "--ai-font-mono": "ui-monospace, \"SF Mono\", \"Cascadia Code\", \"Fira Code\", Consolas, \"Courier New\", monospace",
+      "--ai-font-size-base": "16px",
+      "--ai-line-height": "1.5",
+      "--ai-font-size-control-sm": "12px",
+      "--ai-font-size-control-md": "14px",
+      "--ai-font-size-control-lg": "16px",
+      "--ai-font-size-xs": "12px",
+      "--ai-font-size-sm": "13px",
+      "--ai-font-size-md": "14px",
+      "--ai-font-size-lg": "16px",
+      "--ai-font-size-xl": "18px"
+     }
+    },
+    "fam:system:cascadia": {
+     "vars": {
+      "--ai-font-sans": "Inter, system-ui, Avenir, Helvetica, Arial, sans-serif",
+      "--ai-font-mono": "\"Cascadia Code\", \"Cascadia Mono\", Consolas, ui-monospace, monospace",
+      "--ai-font-size-base": "16px",
+      "--ai-line-height": "1.5",
+      "--ai-font-size-control-sm": "12px",
+      "--ai-font-size-control-md": "14px",
+      "--ai-font-size-control-lg": "16px",
+      "--ai-font-size-xs": "12px",
+      "--ai-font-size-sm": "13px",
+      "--ai-font-size-md": "14px",
+      "--ai-font-size-lg": "16px",
+      "--ai-font-size-xl": "18px"
+     }
+    },
+    "fam:system:fira": {
+     "vars": {
+      "--ai-font-sans": "Inter, system-ui, Avenir, Helvetica, Arial, sans-serif",
+      "--ai-font-mono": "\"Fira Code\", \"Fira Mono\", ui-monospace, Consolas, monospace",
+      "--ai-font-size-base": "16px",
+      "--ai-line-height": "1.5",
+      "--ai-font-size-control-sm": "12px",
+      "--ai-font-size-control-md": "14px",
+      "--ai-font-size-control-lg": "16px",
+      "--ai-font-size-xs": "12px",
+      "--ai-font-size-sm": "13px",
+      "--ai-font-size-md": "14px",
+      "--ai-font-size-lg": "16px",
+      "--ai-font-size-xl": "18px"
+     }
+    },
+    "fam:system:courier": {
+     "vars": {
+      "--ai-font-sans": "Inter, system-ui, Avenir, Helvetica, Arial, sans-serif",
+      "--ai-font-mono": "\"Courier New\", Courier, monospace",
+      "--ai-font-size-base": "16px",
+      "--ai-line-height": "1.5",
+      "--ai-font-size-control-sm": "12px",
+      "--ai-font-size-control-md": "14px",
+      "--ai-font-size-control-lg": "16px",
+      "--ai-font-size-xs": "12px",
+      "--ai-font-size-sm": "13px",
+      "--ai-font-size-md": "14px",
+      "--ai-font-size-lg": "16px",
+      "--ai-font-size-xl": "18px"
+     }
+    },
+    "fam:serif:system": {
+     "vars": {
+      "--ai-font-sans": "Georgia, Cambria, \"Times New Roman\", Times, serif",
+      "--ai-font-mono": "ui-monospace, \"SF Mono\", \"Cascadia Code\", \"Fira Code\", Consolas, \"Courier New\", monospace",
+      "--ai-font-size-base": "16px",
+      "--ai-line-height": "1.5",
+      "--ai-font-size-control-sm": "12px",
+      "--ai-font-size-control-md": "14px",
+      "--ai-font-size-control-lg": "16px",
+      "--ai-font-size-xs": "12px",
+      "--ai-font-size-sm": "13px",
+      "--ai-font-size-md": "14px",
+      "--ai-font-size-lg": "16px",
+      "--ai-font-size-xl": "18px"
+     }
+    },
+    "fam:serif:cascadia": {
+     "vars": {
+      "--ai-font-sans": "Georgia, Cambria, \"Times New Roman\", Times, serif",
+      "--ai-font-mono": "\"Cascadia Code\", \"Cascadia Mono\", Consolas, ui-monospace, monospace",
+      "--ai-font-size-base": "16px",
+      "--ai-line-height": "1.5",
+      "--ai-font-size-control-sm": "12px",
+      "--ai-font-size-control-md": "14px",
+      "--ai-font-size-control-lg": "16px",
+      "--ai-font-size-xs": "12px",
+      "--ai-font-size-sm": "13px",
+      "--ai-font-size-md": "14px",
+      "--ai-font-size-lg": "16px",
+      "--ai-font-size-xl": "18px"
+     }
+    },
+    "fam:serif:fira": {
+     "vars": {
+      "--ai-font-sans": "Georgia, Cambria, \"Times New Roman\", Times, serif",
+      "--ai-font-mono": "\"Fira Code\", \"Fira Mono\", ui-monospace, Consolas, monospace",
+      "--ai-font-size-base": "16px",
+      "--ai-line-height": "1.5",
+      "--ai-font-size-control-sm": "12px",
+      "--ai-font-size-control-md": "14px",
+      "--ai-font-size-control-lg": "16px",
+      "--ai-font-size-xs": "12px",
+      "--ai-font-size-sm": "13px",
+      "--ai-font-size-md": "14px",
+      "--ai-font-size-lg": "16px",
+      "--ai-font-size-xl": "18px"
+     }
+    },
+    "fam:serif:courier": {
+     "vars": {
+      "--ai-font-sans": "Georgia, Cambria, \"Times New Roman\", Times, serif",
+      "--ai-font-mono": "\"Courier New\", Courier, monospace",
+      "--ai-font-size-base": "16px",
+      "--ai-line-height": "1.5",
+      "--ai-font-size-control-sm": "12px",
+      "--ai-font-size-control-md": "14px",
+      "--ai-font-size-control-lg": "16px",
+      "--ai-font-size-xs": "12px",
+      "--ai-font-size-sm": "13px",
+      "--ai-font-size-md": "14px",
+      "--ai-font-size-lg": "16px",
+      "--ai-font-size-xl": "18px"
+     }
+    },
+    "fam:monospace:system": {
+     "vars": {
+      "--ai-font-sans": "ui-monospace, \"SF Mono\", \"Cascadia Code\", \"Fira Code\", Consolas, \"Courier New\", monospace",
+      "--ai-font-mono": "ui-monospace, \"SF Mono\", \"Cascadia Code\", \"Fira Code\", Consolas, \"Courier New\", monospace",
+      "--ai-font-size-base": "16px",
+      "--ai-line-height": "1.5",
+      "--ai-font-size-control-sm": "12px",
+      "--ai-font-size-control-md": "14px",
+      "--ai-font-size-control-lg": "16px",
+      "--ai-font-size-xs": "12px",
+      "--ai-font-size-sm": "13px",
+      "--ai-font-size-md": "14px",
+      "--ai-font-size-lg": "16px",
+      "--ai-font-size-xl": "18px"
+     }
+    },
+    "fam:monospace:cascadia": {
+     "vars": {
+      "--ai-font-sans": "ui-monospace, \"SF Mono\", \"Cascadia Code\", \"Fira Code\", Consolas, \"Courier New\", monospace",
+      "--ai-font-mono": "\"Cascadia Code\", \"Cascadia Mono\", Consolas, ui-monospace, monospace",
+      "--ai-font-size-base": "16px",
+      "--ai-line-height": "1.5",
+      "--ai-font-size-control-sm": "12px",
+      "--ai-font-size-control-md": "14px",
+      "--ai-font-size-control-lg": "16px",
+      "--ai-font-size-xs": "12px",
+      "--ai-font-size-sm": "13px",
+      "--ai-font-size-md": "14px",
+      "--ai-font-size-lg": "16px",
+      "--ai-font-size-xl": "18px"
+     }
+    },
+    "fam:monospace:fira": {
+     "vars": {
+      "--ai-font-sans": "ui-monospace, \"SF Mono\", \"Cascadia Code\", \"Fira Code\", Consolas, \"Courier New\", monospace",
+      "--ai-font-mono": "\"Fira Code\", \"Fira Mono\", ui-monospace, Consolas, monospace",
+      "--ai-font-size-base": "16px",
+      "--ai-line-height": "1.5",
+      "--ai-font-size-control-sm": "12px",
+      "--ai-font-size-control-md": "14px",
+      "--ai-font-size-control-lg": "16px",
+      "--ai-font-size-xs": "12px",
+      "--ai-font-size-sm": "13px",
+      "--ai-font-size-md": "14px",
+      "--ai-font-size-lg": "16px",
+      "--ai-font-size-xl": "18px"
+     }
+    },
+    "fam:monospace:courier": {
+     "vars": {
+      "--ai-font-sans": "ui-monospace, \"SF Mono\", \"Cascadia Code\", \"Fira Code\", Consolas, \"Courier New\", monospace",
+      "--ai-font-mono": "\"Courier New\", Courier, monospace",
+      "--ai-font-size-base": "16px",
+      "--ai-line-height": "1.5",
+      "--ai-font-size-control-sm": "12px",
+      "--ai-font-size-control-md": "14px",
+      "--ai-font-size-control-lg": "16px",
+      "--ai-font-size-xs": "12px",
+      "--ai-font-size-sm": "13px",
+      "--ai-font-size-md": "14px",
+      "--ai-font-size-lg": "16px",
+      "--ai-font-size-xl": "18px"
+     }
+    },
+    "master:12": {
+     "vars": {
+      "--ai-font-sans": "Inter, system-ui, Avenir, Helvetica, Arial, sans-serif",
+      "--ai-font-mono": "ui-monospace, \"SF Mono\", \"Cascadia Code\", \"Fira Code\", Consolas, \"Courier New\", monospace",
+      "--ai-font-size-base": "12px",
+      "--ai-line-height": "1.5",
+      "--ai-font-size-control-sm": "9px",
+      "--ai-font-size-control-md": "10.5px",
+      "--ai-font-size-control-lg": "12px",
+      "--ai-font-size-xs": "9px",
+      "--ai-font-size-sm": "9.75px",
+      "--ai-font-size-md": "10.5px",
+      "--ai-font-size-lg": "12px",
+      "--ai-font-size-xl": "13.5px"
+     }
+    },
+    "master:13": {
+     "vars": {
+      "--ai-font-sans": "Inter, system-ui, Avenir, Helvetica, Arial, sans-serif",
+      "--ai-font-mono": "ui-monospace, \"SF Mono\", \"Cascadia Code\", \"Fira Code\", Consolas, \"Courier New\", monospace",
+      "--ai-font-size-base": "13px",
+      "--ai-line-height": "1.5",
+      "--ai-font-size-control-sm": "9.75px",
+      "--ai-font-size-control-md": "11.375px",
+      "--ai-font-size-control-lg": "13px",
+      "--ai-font-size-xs": "9.75px",
+      "--ai-font-size-sm": "10.5625px",
+      "--ai-font-size-md": "11.375px",
+      "--ai-font-size-lg": "13px",
+      "--ai-font-size-xl": "14.625px"
+     }
+    },
+    "master:14.6": {
+     "vars": {
+      "--ai-font-sans": "Inter, system-ui, Avenir, Helvetica, Arial, sans-serif",
+      "--ai-font-mono": "ui-monospace, \"SF Mono\", \"Cascadia Code\", \"Fira Code\", Consolas, \"Courier New\", monospace",
+      "--ai-font-size-base": "14.6px",
+      "--ai-line-height": "1.5",
+      "--ai-font-size-control-sm": "10.95px",
+      "--ai-font-size-control-md": "12.775px",
+      "--ai-font-size-control-lg": "14.6px",
+      "--ai-font-size-xs": "10.95px",
+      "--ai-font-size-sm": "11.8625px",
+      "--ai-font-size-md": "12.775px",
+      "--ai-font-size-lg": "14.6px",
+      "--ai-font-size-xl": "16.425px"
+     }
+    },
+    "master:16": {
+     "vars": {
+      "--ai-font-sans": "Inter, system-ui, Avenir, Helvetica, Arial, sans-serif",
+      "--ai-font-mono": "ui-monospace, \"SF Mono\", \"Cascadia Code\", \"Fira Code\", Consolas, \"Courier New\", monospace",
+      "--ai-font-size-base": "16px",
+      "--ai-line-height": "1.5",
+      "--ai-font-size-control-sm": "12px",
+      "--ai-font-size-control-md": "14px",
+      "--ai-font-size-control-lg": "16px",
+      "--ai-font-size-xs": "12px",
+      "--ai-font-size-sm": "13px",
+      "--ai-font-size-md": "14px",
+      "--ai-font-size-lg": "16px",
+      "--ai-font-size-xl": "18px"
+     }
+    },
+    "master:18": {
+     "vars": {
+      "--ai-font-sans": "Inter, system-ui, Avenir, Helvetica, Arial, sans-serif",
+      "--ai-font-mono": "ui-monospace, \"SF Mono\", \"Cascadia Code\", \"Fira Code\", Consolas, \"Courier New\", monospace",
+      "--ai-font-size-base": "18px",
+      "--ai-line-height": "1.5",
+      "--ai-font-size-control-sm": "13.5px",
+      "--ai-font-size-control-md": "15.75px",
+      "--ai-font-size-control-lg": "18px",
+      "--ai-font-size-xs": "13.5px",
+      "--ai-font-size-sm": "14.625px",
+      "--ai-font-size-md": "15.75px",
+      "--ai-font-size-lg": "18px",
+      "--ai-font-size-xl": "20.25px"
+     }
+    },
+    "master:20": {
+     "vars": {
+      "--ai-font-sans": "Inter, system-ui, Avenir, Helvetica, Arial, sans-serif",
+      "--ai-font-mono": "ui-monospace, \"SF Mono\", \"Cascadia Code\", \"Fira Code\", Consolas, \"Courier New\", monospace",
+      "--ai-font-size-base": "20px",
+      "--ai-line-height": "1.5",
+      "--ai-font-size-control-sm": "15px",
+      "--ai-font-size-control-md": "17.5px",
+      "--ai-font-size-control-lg": "20px",
+      "--ai-font-size-xs": "15px",
+      "--ai-font-size-sm": "16.25px",
+      "--ai-font-size-md": "17.5px",
+      "--ai-font-size-lg": "20px",
+      "--ai-font-size-xl": "22.5px"
+     }
+    },
+    "master:24": {
+     "vars": {
+      "--ai-font-sans": "Inter, system-ui, Avenir, Helvetica, Arial, sans-serif",
+      "--ai-font-mono": "ui-monospace, \"SF Mono\", \"Cascadia Code\", \"Fira Code\", Consolas, \"Courier New\", monospace",
+      "--ai-font-size-base": "24px",
+      "--ai-line-height": "1.5",
+      "--ai-font-size-control-sm": "18px",
+      "--ai-font-size-control-md": "21px",
+      "--ai-font-size-control-lg": "24px",
+      "--ai-font-size-xs": "18px",
+      "--ai-font-size-sm": "19.5px",
+      "--ai-font-size-md": "21px",
+      "--ai-font-size-lg": "24px",
+      "--ai-font-size-xl": "27px"
+     }
+    },
+    "lh:1.2": {
+     "vars": {
+      "--ai-font-sans": "Inter, system-ui, Avenir, Helvetica, Arial, sans-serif",
+      "--ai-font-mono": "ui-monospace, \"SF Mono\", \"Cascadia Code\", \"Fira Code\", Consolas, \"Courier New\", monospace",
+      "--ai-font-size-base": "16px",
+      "--ai-line-height": "1.2",
+      "--ai-font-size-control-sm": "12px",
+      "--ai-font-size-control-md": "14px",
+      "--ai-font-size-control-lg": "16px",
+      "--ai-font-size-xs": "12px",
+      "--ai-font-size-sm": "13px",
+      "--ai-font-size-md": "14px",
+      "--ai-font-size-lg": "16px",
+      "--ai-font-size-xl": "18px"
+     }
+    },
+    "lh:1.3": {
+     "vars": {
+      "--ai-font-sans": "Inter, system-ui, Avenir, Helvetica, Arial, sans-serif",
+      "--ai-font-mono": "ui-monospace, \"SF Mono\", \"Cascadia Code\", \"Fira Code\", Consolas, \"Courier New\", monospace",
+      "--ai-font-size-base": "16px",
+      "--ai-line-height": "1.3",
+      "--ai-font-size-control-sm": "12px",
+      "--ai-font-size-control-md": "14px",
+      "--ai-font-size-control-lg": "16px",
+      "--ai-font-size-xs": "12px",
+      "--ai-font-size-sm": "13px",
+      "--ai-font-size-md": "14px",
+      "--ai-font-size-lg": "16px",
+      "--ai-font-size-xl": "18px"
+     }
+    },
+    "lh:1.5": {
+     "vars": {
+      "--ai-font-sans": "Inter, system-ui, Avenir, Helvetica, Arial, sans-serif",
+      "--ai-font-mono": "ui-monospace, \"SF Mono\", \"Cascadia Code\", \"Fira Code\", Consolas, \"Courier New\", monospace",
+      "--ai-font-size-base": "16px",
+      "--ai-line-height": "1.5",
+      "--ai-font-size-control-sm": "12px",
+      "--ai-font-size-control-md": "14px",
+      "--ai-font-size-control-lg": "16px",
+      "--ai-font-size-xs": "12px",
+      "--ai-font-size-sm": "13px",
+      "--ai-font-size-md": "14px",
+      "--ai-font-size-lg": "16px",
+      "--ai-font-size-xl": "18px"
+     }
+    },
+    "lh:1.8": {
+     "vars": {
+      "--ai-font-sans": "Inter, system-ui, Avenir, Helvetica, Arial, sans-serif",
+      "--ai-font-mono": "ui-monospace, \"SF Mono\", \"Cascadia Code\", \"Fira Code\", Consolas, \"Courier New\", monospace",
+      "--ai-font-size-base": "16px",
+      "--ai-line-height": "1.8",
+      "--ai-font-size-control-sm": "12px",
+      "--ai-font-size-control-md": "14px",
+      "--ai-font-size-control-lg": "16px",
+      "--ai-font-size-xs": "12px",
+      "--ai-font-size-sm": "13px",
+      "--ai-font-size-md": "14px",
+      "--ai-font-size-lg": "16px",
+      "--ai-font-size-xl": "18px"
+     }
+    },
+    "lh:2": {
+     "vars": {
+      "--ai-font-sans": "Inter, system-ui, Avenir, Helvetica, Arial, sans-serif",
+      "--ai-font-mono": "ui-monospace, \"SF Mono\", \"Cascadia Code\", \"Fira Code\", Consolas, \"Courier New\", monospace",
+      "--ai-font-size-base": "16px",
+      "--ai-line-height": "2",
+      "--ai-font-size-control-sm": "12px",
+      "--ai-font-size-control-md": "14px",
+      "--ai-font-size-control-lg": "16px",
+      "--ai-font-size-xs": "12px",
+      "--ai-font-size-sm": "13px",
+      "--ai-font-size-md": "14px",
+      "--ai-font-size-lg": "16px",
+      "--ai-font-size-xl": "18px"
+     }
+    },
+    "custom": {
+     "vars": {
+      "--ai-font-sans": "Georgia, Cambria, \"Times New Roman\", Times, serif",
+      "--ai-font-mono": "\"Courier New\", Courier, monospace",
+      "--ai-font-size-base": "20px",
+      "--ai-line-height": "1.8",
+      "--ai-font-size-control-sm": "15px",
+      "--ai-font-size-control-md": "17.5px",
+      "--ai-font-size-control-lg": "20px",
+      "--ai-font-size-xs": "15px",
+      "--ai-font-size-sm": "16.25px",
+      "--ai-font-size-md": "17.5px",
+      "--ai-font-size-lg": "20px",
+      "--ai-font-size-xl": "22.5px"
+     }
+    },
+    "mono": {
+     "vars": {
+      "--ai-font-sans": "ui-monospace, \"SF Mono\", \"Cascadia Code\", \"Fira Code\", Consolas, \"Courier New\", monospace",
+      "--ai-font-mono": "\"Fira Code\", \"Fira Mono\", ui-monospace, Consolas, monospace",
+      "--ai-font-size-base": "12px",
+      "--ai-line-height": "1.2",
+      "--ai-font-size-control-sm": "9px",
+      "--ai-font-size-control-md": "10.5px",
+      "--ai-font-size-control-lg": "12px",
+      "--ai-font-size-xs": "9px",
+      "--ai-font-size-sm": "9.75px",
+      "--ai-font-size-md": "10.5px",
+      "--ai-font-size-lg": "12px",
+      "--ai-font-size-xl": "13.5px"
+     }
+    },
+    "bad-font": {
+     "vars": {
+      "--ai-font-sans": "Inter, system-ui, Avenir, Helvetica, Arial, sans-serif",
+      "--ai-font-mono": "ui-monospace, \"SF Mono\", \"Cascadia Code\", \"Fira Code\", Consolas, \"Courier New\", monospace",
+      "--ai-font-size-base": "16px",
+      "--ai-line-height": "1.5",
+      "--ai-font-size-control-sm": "12px",
+      "--ai-font-size-control-md": "14px",
+      "--ai-font-size-control-lg": "16px",
+      "--ai-font-size-xs": "12px",
+      "--ai-font-size-sm": "13px",
+      "--ai-font-size-md": "14px",
+      "--ai-font-size-lg": "16px",
+      "--ai-font-size-xl": "18px"
+     }
+    },
+    "bad-mono": {
+     "vars": {
+      "--ai-font-sans": "Inter, system-ui, Avenir, Helvetica, Arial, sans-serif",
+      "--ai-font-mono": "ui-monospace, \"SF Mono\", \"Cascadia Code\", \"Fira Code\", Consolas, \"Courier New\", monospace",
+      "--ai-font-size-base": "16px",
+      "--ai-line-height": "1.5",
+      "--ai-font-size-control-sm": "12px",
+      "--ai-font-size-control-md": "14px",
+      "--ai-font-size-control-lg": "16px",
+      "--ai-font-size-xs": "12px",
+      "--ai-font-size-sm": "13px",
+      "--ai-font-size-md": "14px",
+      "--ai-font-size-lg": "16px",
+      "--ai-font-size-xl": "18px"
+     }
+    },
+    "no-mono": {
+     "vars": {
+      "--ai-font-sans": "Inter, system-ui, Avenir, Helvetica, Arial, sans-serif",
+      "--ai-font-mono": "ui-monospace, \"SF Mono\", \"Cascadia Code\", \"Fira Code\", Consolas, \"Courier New\", monospace",
+      "--ai-font-size-base": "16px",
+      "--ai-line-height": "1.5",
+      "--ai-font-size-control-sm": "12px",
+      "--ai-font-size-control-md": "14px",
+      "--ai-font-size-control-lg": "16px",
+      "--ai-font-size-xs": "12px",
+      "--ai-font-size-sm": "13px",
+      "--ai-font-size-md": "14px",
+      "--ai-font-size-lg": "16px",
+      "--ai-font-size-xl": "18px"
+     }
+    }
+   }
+  },
+  "viewport": {
+   "states": {
+    "auto|0,0,0,0": {
+     "vars": {
+      "--ai-viewport-inset-top": "max(env(titlebar-area-height, 0px), env(safe-area-inset-top, 0px), 0rem)",
+      "--ai-viewport-inset-right": "max(env(safe-area-inset-right, 0px), 0rem)",
+      "--ai-viewport-inset-bottom": "max(env(safe-area-inset-bottom, 0px), 0rem)",
+      "--ai-viewport-inset-left": "max(env(safe-area-inset-left, 0px), 0rem)"
+     }
+    },
+    "auto|2.5,0,0,0": {
+     "vars": {
+      "--ai-viewport-inset-top": "max(env(titlebar-area-height, 0px), env(safe-area-inset-top, 0px), 2.5rem)",
+      "--ai-viewport-inset-right": "max(env(safe-area-inset-right, 0px), 0rem)",
+      "--ai-viewport-inset-bottom": "max(env(safe-area-inset-bottom, 0px), 0rem)",
+      "--ai-viewport-inset-left": "max(env(safe-area-inset-left, 0px), 0rem)"
+     }
+    },
+    "auto|2.5,0.25,1,0": {
+     "vars": {
+      "--ai-viewport-inset-top": "max(env(titlebar-area-height, 0px), env(safe-area-inset-top, 0px), 2.5rem)",
+      "--ai-viewport-inset-right": "max(env(safe-area-inset-right, 0px), 0.25rem)",
+      "--ai-viewport-inset-bottom": "max(env(safe-area-inset-bottom, 0px), 1rem)",
+      "--ai-viewport-inset-left": "max(env(safe-area-inset-left, 0px), 0rem)"
+     }
+    },
+    "auto|0,0,0,1": {
+     "vars": {
+      "--ai-viewport-inset-top": "max(env(titlebar-area-height, 0px), env(safe-area-inset-top, 0px), 0rem)",
+      "--ai-viewport-inset-right": "max(env(safe-area-inset-right, 0px), 0rem)",
+      "--ai-viewport-inset-bottom": "max(env(safe-area-inset-bottom, 0px), 0rem)",
+      "--ai-viewport-inset-left": "max(env(safe-area-inset-left, 0px), 1rem)"
+     }
+    },
+    "auto|6,6,6,6": {
+     "vars": {
+      "--ai-viewport-inset-top": "max(env(titlebar-area-height, 0px), env(safe-area-inset-top, 0px), 6rem)",
+      "--ai-viewport-inset-right": "max(env(safe-area-inset-right, 0px), 6rem)",
+      "--ai-viewport-inset-bottom": "max(env(safe-area-inset-bottom, 0px), 6rem)",
+      "--ai-viewport-inset-left": "max(env(safe-area-inset-left, 0px), 6rem)"
+     }
+    },
+    "auto|0.25,0.5,0.75,1": {
+     "vars": {
+      "--ai-viewport-inset-top": "max(env(titlebar-area-height, 0px), env(safe-area-inset-top, 0px), 0.25rem)",
+      "--ai-viewport-inset-right": "max(env(safe-area-inset-right, 0px), 0.5rem)",
+      "--ai-viewport-inset-bottom": "max(env(safe-area-inset-bottom, 0px), 0.75rem)",
+      "--ai-viewport-inset-left": "max(env(safe-area-inset-left, 0px), 1rem)"
+     }
+    },
+    "auto|3,3,3,3": {
+     "vars": {
+      "--ai-viewport-inset-top": "max(env(titlebar-area-height, 0px), env(safe-area-inset-top, 0px), 3rem)",
+      "--ai-viewport-inset-right": "max(env(safe-area-inset-right, 0px), 3rem)",
+      "--ai-viewport-inset-bottom": "max(env(safe-area-inset-bottom, 0px), 3rem)",
+      "--ai-viewport-inset-left": "max(env(safe-area-inset-left, 0px), 3rem)"
+     }
+    },
+    "auto|0.25,0,0,0": {
+     "vars": {
+      "--ai-viewport-inset-top": "max(env(titlebar-area-height, 0px), env(safe-area-inset-top, 0px), 0.25rem)",
+      "--ai-viewport-inset-right": "max(env(safe-area-inset-right, 0px), 0rem)",
+      "--ai-viewport-inset-bottom": "max(env(safe-area-inset-bottom, 0px), 0rem)",
+      "--ai-viewport-inset-left": "max(env(safe-area-inset-left, 0px), 0rem)"
+     }
+    },
+    "auto|0,0.25,0,0": {
+     "vars": {
+      "--ai-viewport-inset-top": "max(env(titlebar-area-height, 0px), env(safe-area-inset-top, 0px), 0rem)",
+      "--ai-viewport-inset-right": "max(env(safe-area-inset-right, 0px), 0.25rem)",
+      "--ai-viewport-inset-bottom": "max(env(safe-area-inset-bottom, 0px), 0rem)",
+      "--ai-viewport-inset-left": "max(env(safe-area-inset-left, 0px), 0rem)"
+     }
+    },
+    "auto|0,0,0.25,0": {
+     "vars": {
+      "--ai-viewport-inset-top": "max(env(titlebar-area-height, 0px), env(safe-area-inset-top, 0px), 0rem)",
+      "--ai-viewport-inset-right": "max(env(safe-area-inset-right, 0px), 0rem)",
+      "--ai-viewport-inset-bottom": "max(env(safe-area-inset-bottom, 0px), 0.25rem)",
+      "--ai-viewport-inset-left": "max(env(safe-area-inset-left, 0px), 0rem)"
+     }
+    },
+    "auto|0,0,0,0.25": {
+     "vars": {
+      "--ai-viewport-inset-top": "max(env(titlebar-area-height, 0px), env(safe-area-inset-top, 0px), 0rem)",
+      "--ai-viewport-inset-right": "max(env(safe-area-inset-right, 0px), 0rem)",
+      "--ai-viewport-inset-bottom": "max(env(safe-area-inset-bottom, 0px), 0rem)",
+      "--ai-viewport-inset-left": "max(env(safe-area-inset-left, 0px), 0.25rem)"
+     }
+    },
+    "manual|0,0,0,0": {
+     "vars": {
+      "--ai-viewport-inset-top": "0rem",
+      "--ai-viewport-inset-right": "0rem",
+      "--ai-viewport-inset-bottom": "0rem",
+      "--ai-viewport-inset-left": "0rem"
+     }
+    },
+    "manual|2.5,0,0,0": {
+     "vars": {
+      "--ai-viewport-inset-top": "2.5rem",
+      "--ai-viewport-inset-right": "0rem",
+      "--ai-viewport-inset-bottom": "0rem",
+      "--ai-viewport-inset-left": "0rem"
+     }
+    },
+    "manual|2.5,0.25,1,0": {
+     "vars": {
+      "--ai-viewport-inset-top": "2.5rem",
+      "--ai-viewport-inset-right": "0.25rem",
+      "--ai-viewport-inset-bottom": "1rem",
+      "--ai-viewport-inset-left": "0rem"
+     }
+    },
+    "manual|0,0,0,1": {
+     "vars": {
+      "--ai-viewport-inset-top": "0rem",
+      "--ai-viewport-inset-right": "0rem",
+      "--ai-viewport-inset-bottom": "0rem",
+      "--ai-viewport-inset-left": "1rem"
+     }
+    },
+    "manual|6,6,6,6": {
+     "vars": {
+      "--ai-viewport-inset-top": "6rem",
+      "--ai-viewport-inset-right": "6rem",
+      "--ai-viewport-inset-bottom": "6rem",
+      "--ai-viewport-inset-left": "6rem"
+     }
+    },
+    "manual|0.25,0.5,0.75,1": {
+     "vars": {
+      "--ai-viewport-inset-top": "0.25rem",
+      "--ai-viewport-inset-right": "0.5rem",
+      "--ai-viewport-inset-bottom": "0.75rem",
+      "--ai-viewport-inset-left": "1rem"
+     }
+    },
+    "manual|3,3,3,3": {
+     "vars": {
+      "--ai-viewport-inset-top": "3rem",
+      "--ai-viewport-inset-right": "3rem",
+      "--ai-viewport-inset-bottom": "3rem",
+      "--ai-viewport-inset-left": "3rem"
+     }
+    },
+    "manual|0.25,0,0,0": {
+     "vars": {
+      "--ai-viewport-inset-top": "0.25rem",
+      "--ai-viewport-inset-right": "0rem",
+      "--ai-viewport-inset-bottom": "0rem",
+      "--ai-viewport-inset-left": "0rem"
+     }
+    },
+    "manual|0,0.25,0,0": {
+     "vars": {
+      "--ai-viewport-inset-top": "0rem",
+      "--ai-viewport-inset-right": "0.25rem",
+      "--ai-viewport-inset-bottom": "0rem",
+      "--ai-viewport-inset-left": "0rem"
+     }
+    },
+    "manual|0,0,0.25,0": {
+     "vars": {
+      "--ai-viewport-inset-top": "0rem",
+      "--ai-viewport-inset-right": "0rem",
+      "--ai-viewport-inset-bottom": "0.25rem",
+      "--ai-viewport-inset-left": "0rem"
+     }
+    },
+    "manual|0,0,0,0.25": {
+     "vars": {
+      "--ai-viewport-inset-top": "0rem",
+      "--ai-viewport-inset-right": "0rem",
+      "--ai-viewport-inset-bottom": "0rem",
+      "--ai-viewport-inset-left": "0.25rem"
+     }
+    },
+    "none|0,0,0,0": {
+     "vars": {
+      "--ai-viewport-inset-top": "0rem",
+      "--ai-viewport-inset-right": "0rem",
+      "--ai-viewport-inset-bottom": "0rem",
+      "--ai-viewport-inset-left": "0rem"
+     }
+    },
+    "none|2.5,0,0,0": {
+     "vars": {
+      "--ai-viewport-inset-top": "0rem",
+      "--ai-viewport-inset-right": "0rem",
+      "--ai-viewport-inset-bottom": "0rem",
+      "--ai-viewport-inset-left": "0rem"
+     }
+    },
+    "none|2.5,0.25,1,0": {
+     "vars": {
+      "--ai-viewport-inset-top": "0rem",
+      "--ai-viewport-inset-right": "0rem",
+      "--ai-viewport-inset-bottom": "0rem",
+      "--ai-viewport-inset-left": "0rem"
+     }
+    },
+    "none|0,0,0,1": {
+     "vars": {
+      "--ai-viewport-inset-top": "0rem",
+      "--ai-viewport-inset-right": "0rem",
+      "--ai-viewport-inset-bottom": "0rem",
+      "--ai-viewport-inset-left": "0rem"
+     }
+    },
+    "none|6,6,6,6": {
+     "vars": {
+      "--ai-viewport-inset-top": "0rem",
+      "--ai-viewport-inset-right": "0rem",
+      "--ai-viewport-inset-bottom": "0rem",
+      "--ai-viewport-inset-left": "0rem"
+     }
+    },
+    "none|0.25,0.5,0.75,1": {
+     "vars": {
+      "--ai-viewport-inset-top": "0rem",
+      "--ai-viewport-inset-right": "0rem",
+      "--ai-viewport-inset-bottom": "0rem",
+      "--ai-viewport-inset-left": "0rem"
+     }
+    },
+    "none|3,3,3,3": {
+     "vars": {
+      "--ai-viewport-inset-top": "0rem",
+      "--ai-viewport-inset-right": "0rem",
+      "--ai-viewport-inset-bottom": "0rem",
+      "--ai-viewport-inset-left": "0rem"
+     }
+    },
+    "none|0.25,0,0,0": {
+     "vars": {
+      "--ai-viewport-inset-top": "0rem",
+      "--ai-viewport-inset-right": "0rem",
+      "--ai-viewport-inset-bottom": "0rem",
+      "--ai-viewport-inset-left": "0rem"
+     }
+    },
+    "none|0,0.25,0,0": {
+     "vars": {
+      "--ai-viewport-inset-top": "0rem",
+      "--ai-viewport-inset-right": "0rem",
+      "--ai-viewport-inset-bottom": "0rem",
+      "--ai-viewport-inset-left": "0rem"
+     }
+    },
+    "none|0,0,0.25,0": {
+     "vars": {
+      "--ai-viewport-inset-top": "0rem",
+      "--ai-viewport-inset-right": "0rem",
+      "--ai-viewport-inset-bottom": "0rem",
+      "--ai-viewport-inset-left": "0rem"
+     }
+    },
+    "none|0,0,0,0.25": {
+     "vars": {
+      "--ai-viewport-inset-top": "0rem",
+      "--ai-viewport-inset-right": "0rem",
+      "--ai-viewport-inset-bottom": "0rem",
+      "--ai-viewport-inset-left": "0rem"
+     }
+    },
+    "bad-auto": {
+     "vars": {
+      "--ai-viewport-inset-top": "max(env(titlebar-area-height, 0px), env(safe-area-inset-top, 0px), 0rem)",
+      "--ai-viewport-inset-right": "max(env(safe-area-inset-right, 0px), 0rem)",
+      "--ai-viewport-inset-bottom": "max(env(safe-area-inset-bottom, 0px), 0rem)",
+      "--ai-viewport-inset-left": "max(env(safe-area-inset-left, 0px), 0rem)"
+     }
+    },
+    "bad-manual": {
+     "vars": {
+      "--ai-viewport-inset-top": "0rem",
+      "--ai-viewport-inset-right": "0rem",
+      "--ai-viewport-inset-bottom": "0rem",
+      "--ai-viewport-inset-left": "0rem"
+     }
+    },
+    "no-mode": {
+     "vars": {
+      "--ai-viewport-inset-top": "max(env(titlebar-area-height, 0px), env(safe-area-inset-top, 0px), 0rem)",
+      "--ai-viewport-inset-right": "max(env(safe-area-inset-right, 0px), 0rem)",
+      "--ai-viewport-inset-bottom": "max(env(safe-area-inset-bottom, 0px), 0rem)",
+      "--ai-viewport-inset-left": "max(env(safe-area-inset-left, 0px), 0rem)"
+     }
+    },
+    "bad-mode": {
+     "vars": {
+      "--ai-viewport-inset-top": "max(env(titlebar-area-height, 0px), env(safe-area-inset-top, 0px), 0rem)",
+      "--ai-viewport-inset-right": "max(env(safe-area-inset-right, 0px), 0rem)",
+      "--ai-viewport-inset-bottom": "max(env(safe-area-inset-bottom, 0px), 0rem)",
+      "--ai-viewport-inset-left": "max(env(safe-area-inset-left, 0px), 0rem)"
+     }
+    }
+   }
+  },
+  "livingColor": {
+   "states": {
+    "on|2": {
+     "vars": {
+      "--ai-living-color-duration": "calc(var(--ai-duration-slow) * 5.263)",
+      "--ai-living-color-easing": "var(--ai-easing)"
+     }
+    },
+    "on|4": {
+     "vars": {
+      "--ai-living-color-duration": "calc(var(--ai-duration-slow) * 10.526)",
+      "--ai-living-color-easing": "var(--ai-easing)"
+     }
+    },
+    "on|6": {
+     "vars": {
+      "--ai-living-color-duration": "calc(var(--ai-duration-slow) * 15.789)",
+      "--ai-living-color-easing": "var(--ai-easing)"
+     }
+    },
+    "on|7": {
+     "vars": {
+      "--ai-living-color-duration": "calc(var(--ai-duration-slow) * 18.421)",
+      "--ai-living-color-easing": "var(--ai-easing)"
+     }
+    },
+    "on|8": {
+     "vars": {
+      "--ai-living-color-duration": "calc(var(--ai-duration-slow) * 21.053)",
+      "--ai-living-color-easing": "var(--ai-easing)"
+     }
+    },
+    "on|12": {
+     "vars": {
+      "--ai-living-color-duration": "calc(var(--ai-duration-slow) * 31.579)",
+      "--ai-living-color-easing": "var(--ai-easing)"
+     }
+    },
+    "on|20": {
+     "vars": {
+      "--ai-living-color-duration": "calc(var(--ai-duration-slow) * 52.632)",
+      "--ai-living-color-easing": "var(--ai-easing)"
+     }
+    },
+    "off|6": {
+     "vars": {
+      "--ai-living-color-duration": "0s",
+      "--ai-living-color-easing": "linear"
+     }
+    },
+    "off|8": {
+     "vars": {
+      "--ai-living-color-duration": "0s",
+      "--ai-living-color-easing": "linear"
+     }
+    },
+    "bad-enabled": {
+     "vars": {
+      "--ai-living-color-duration": "calc(var(--ai-duration-slow) * 15.789)",
+      "--ai-living-color-easing": "var(--ai-easing)"
+     }
+    }
+   }
+  }
+ }
+}
