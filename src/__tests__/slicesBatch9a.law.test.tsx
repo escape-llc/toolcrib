@@ -309,6 +309,19 @@ describe('numberGroup: the multi-variable form (M6)', () => {
     expect(schema.safeParse({ value: 5, extra: 1 }).success).toBe(false);
     expect(schema.safeParse(5).success).toBe(false);
   });
+
+  it('negative zero is not a value: normalize and emit turn -0 into 0, and the strict schema refuses a stored -0 (both forms, a range that holds 0)', () => {
+    const single = numberGroup({ var: '--z', kind: 'length', min: -1, max: 1, default: 0, render: (n: number) => css.length(`${n}px`) });
+    const multiZ = numberGroupMulti({ vars: { '--z': 'length' }, min: -1, max: 1, default: 0, render: (n: number) => ({ '--z': css.length(`${n}px`) }) });
+    for (const [name, gz] of [['single', single], ['multi', multiZ]] as const) {
+      const n = gz.normalize({ value: -0 }) as { value: number };
+      expect(Object.is(n.value, 0), `${name}: normalize -0 -> +0`).toBe(true);
+      expect(gz.emit({ value: -0 }), `${name}: emit`).toEqual({ '--z': '0px' });
+      const schema = gz.schema(z);
+      expect(schema.safeParse({ value: 0 }).success, `${name}: +0 accepted`).toBe(true);
+      expect(schema.safeParse({ value: -0 }).success, `${name}: -0 refused`).toBe(false);
+    }
+  });
 });
 
 // ------------------------------------------------------------------------------------------------ typography: the choice groups

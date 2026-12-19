@@ -562,11 +562,11 @@ describe('T30/T31/T32 zod-validated snapshots (seed 20261204)', { timeout: 60_00
     );
   });
 
-  it('(d) unknown slice ids and unknown fields inside a known flat slice are accepted, not rejected (a grouped slice rejects them: see the old flat shape case)', async () => {
-    const id = SLICE_IDS.find((s) => !GROUPED_IDS.includes(s))!;
+  it('(d) an unknown slice id is accepted, not rejected (every real slice is grouped now and rejects unknown fields: see the old flat shape case)', async () => {
+    const id = SLICE_IDS[0];
     const snap = {
       schemaVersion: 1,
-      sliceStates: { 'no-such-slice': { whatever: 1, nested: { a: [1, 2] } }, [id]: { fieldFromTheFuture: 'x' } },
+      sliceStates: { 'no-such-slice': { whatever: 1, nested: { a: [1, 2] } } },
     } as unknown as ThemeSnapshot;
     expect(isThemeSnapshotLike(snap)).toBe(true);
     const t = mount();
