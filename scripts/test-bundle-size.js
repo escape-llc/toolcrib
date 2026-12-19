@@ -51,10 +51,12 @@ const ROOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 // Grouped slices (#1308 step 7): Button reads its slice through the grouped
 // runtime (groupedSlice, patchAlgebra, instanceScope; zod is injected, not
 // imported), 21 026 to 25 203. Owner ruling 2026-12-17: raise to 26 000; every
-// grouped component shares that cost once.
+// grouped component shares that cost once. Owner ruling 2026-12-18: raise to
+// 27 000 once padding, margin, radius and shadow are built from groups too
+// (26 555).
 export const BUDGETS = {
   'nothing used': 10800,
-  'Button only': 26000,
+  'Button only': 27000,
 };
 
 const ENTRIES = {
