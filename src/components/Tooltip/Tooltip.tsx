@@ -9,12 +9,12 @@ import { type StyleFree } from '../../theme/safeProps';
 import { cornerRadius } from '../../theme/ruleReads';
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
 import { aiBus } from '../../eventBus/eventBus';
-import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { ComponentSheet } from '../../theme/styleWriter';
 import { mergeDescribedBy } from '../shared/mergeDescribedBy';
 import { PortalBoundary } from '../../theme/portalBoundary';
 import { type SubthemeName } from '../../theme/subtheme';
-import { TooltipThemeSlice, type TooltipSliceState } from './TooltipSlice';
+import { tooltipGrouped, type TooltipSlicePatch } from './TooltipSlice';
 import { ANCHORED_POP, OVERLAY_ARROW_CLASS, OverlayAnimationSheet, OverlayArrowSheet, OverlayCSP, useAnchoredBoundary, useOverlayLayer } from '../Overlay/baseui/overlayLayer';
 
 // #739: inside a <TooltipGroup>, a tooltip that opens (or closes) while the
@@ -90,7 +90,7 @@ export interface TooltipProps extends Omit<StyleFree<HTMLAttributes<HTMLElement>
    */
   delayDuration?: number;
   /** Per-instance overrides for theme (dark/light/accent) and size. */
-  overrides?: Partial<TooltipSliceState> & { subtheme?: SubthemeName };
+  overrides?: TooltipSlicePatch & { subtheme?: SubthemeName };
 }
 
 /**
@@ -108,7 +108,7 @@ export const Tooltip = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwa
   'aria-describedby': consumerDescribedBy,
   ...triggerProps
 }, ref) => {
-  const { vars } = useSliceOverrides(TooltipThemeSlice, overrides);
+  const { vars } = useInstanceScopedOverrides(tooltipGrouped, overrides);
   const { container, zIndex } = useOverlayLayer('TOOLTIP');
   const boundary = useAnchoredBoundary();
   const [isOpen, setIsOpen] = useState(false);
@@ -166,11 +166,11 @@ export const Tooltip = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwa
                 // content string wraps instead of running on as one line.
                 maxWidth: '20rem',
                 padding: 'var(--ai-tooltip-padding)',
-                fontSize: 'var(--ai-tooltip-font-size, 0.75rem)',
+                fontSize: 'var(--ai-tooltip-font-size)',
                 fontWeight: 'var(--ai-font-weight-semibold, 600)',
-                ...cornerRadius('var(--ai-tooltip-border-radius, var(--ai-radius-md))'),
-                background: 'var(--ai-tooltip-bg, var(--ai-color-text, #111827))',
-                color: 'var(--ai-tooltip-color, var(--ai-color-surface, #ffffff))',
+                ...cornerRadius('var(--ai-tooltip-border-radius)'),
+                background: 'var(--ai-tooltip-bg)',
+                color: 'var(--ai-tooltip-color)',
                 boxShadow: 'var(--ai-shadow-sm)',
                 userSelect: 'none',
                 pointerEvents: 'none',
@@ -183,7 +183,7 @@ export const Tooltip = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwa
               {content}
               <BaseTooltip.Arrow
                 className={OVERLAY_ARROW_CLASS}
-                style={{ ['--ai-arrow-bg' as string]: 'var(--ai-tooltip-bg, var(--ai-color-text, #111827))' }}
+                style={{ ['--ai-arrow-bg' as string]: 'var(--ai-tooltip-bg)' }}
               />
             </BaseTooltip.Popup>
           </BaseTooltip.Positioner>

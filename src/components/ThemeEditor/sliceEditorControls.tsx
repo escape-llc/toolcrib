@@ -71,10 +71,10 @@ import { labelGrouped, type LabelSliceState, type LabelSlicePatch, type LabelWei
 import { selectGrouped, type SelectSliceState, type SelectSlicePatch, type SelectPadding, type SelectItemDensity } from '../Form/SelectSlice';
 import { sliderGrouped, type SliderSliceState, type SliderSlicePatch, type SliderTrackHeight, type SliderThumbSize, type SliderThumbShape } from '../Form/SliderSlice';
 import { toggleControlGrouped, type ToggleControlSliceState, type ToggleControlSlicePatch, type ToggleControlSize } from '../Form/ToggleControlSlice';
-import { type ViewerSliceState, type ViewerNavButtonSize, type ViewerCaptionStyle } from '../Viewer/ViewerSlice';
+import { viewerGrouped, type ViewerSliceState, type ViewerSlicePatch, type ViewerNavButtonSize, type ViewerCaptionStyle } from '../Viewer/ViewerSlice';
 import { uiGroupGrouped, type UIGroupSliceState, type UIGroupSlicePatch, type UIGroupOverlap } from '../UIGroup/UIGroupSlice';
 import { treeGrouped, type TreeSliceState, type TreeSlicePatch, type TreeIndent, type TreeItemGap } from '../Tree/TreeSlice';
-import { type TooltipSliceState, type TooltipTheme, type TooltipSize } from '../Tooltip/TooltipSlice';
+import { tooltipGrouped, type TooltipSliceState, type TooltipSlicePatch, type TooltipTheme, type TooltipSize } from '../Tooltip/TooltipSlice';
 import { animationGrouped, type AnimationSliceState, type AnimationSlicePatch, type AnimationPreset } from '../../theme/animation';
 import { type LivingColorSliceState, type LivingColorEnabled } from '../../theme/livingColor';
 import { type TypographySliceState, type FontFamilyPreset, type MonoFamilyPreset } from '../../theme/typography';
@@ -1032,26 +1032,30 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
       />
     );
   },
-  viewer: (state: ViewerSliceState, onChange: (next: ViewerSliceState) => void) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <FieldRow
-            label="Viewer Nav Button Size"
-            value={state.navButtonSize}
-            onChange={val => onChange({ ...state, navButtonSize: val as ViewerNavButtonSize })}
-            options={SIZE3_OPTIONS}
-          />
-          <FieldRow
-            label="Viewer Caption Style"
-            tooltip="'Contrast' adds a dark bar + light text, for viewers hosted over busy/light media"
-            value={state.captionStyle}
-            onChange={val => onChange({ ...state, captionStyle: val as ViewerCaptionStyle })}
-            options={[
-              { label: 'Plain (Flush With Surface)', value: 'plain' },
-              { label: 'Contrast (Dark Bar + Light Text)', value: 'contrast' },
-            ]}
-          />
-        </div>
-  ),
+  viewer: (state: ViewerSliceState, onChange: (patch: ViewerSlicePatch) => void) => {
+    const { moves } = viewerGrouped;
+    const change = movesInto(viewerGrouped, onChange);
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <FieldRow
+          label="Viewer Nav Button Size"
+          value={state.navButtonSize.step}
+          onChange={val => change(moves.set('navButtonSize', { step: val as ViewerNavButtonSize }))}
+          options={SIZE3_OPTIONS}
+        />
+        <FieldRow
+          label="Viewer Caption Style"
+          tooltip="'Contrast' adds a dark bar + light text, for viewers hosted over busy/light media"
+          value={state.captionStyle.style}
+          onChange={val => change(moves.set('captionStyle', { style: val as ViewerCaptionStyle }))}
+          options={[
+            { label: 'Plain (Flush With Surface)', value: 'plain' },
+            { label: 'Contrast (Dark Bar + Light Text)', value: 'contrast' },
+          ]}
+        />
+      </div>
+    );
+  },
   uigroup: (state: UIGroupSliceState, onChange: (patch: UIGroupSlicePatch) => void) => {
     const { moves } = uiGroupGrouped;
     const change = movesInto(uiGroupGrouped, onChange);
@@ -1085,26 +1089,30 @@ export const SLICE_EDITOR_CONTROLS: Record<string, (state: any, onChange: (next:
         </div>
     );
   },
-  tooltip: (state: TooltipSliceState, onChange: (next: TooltipSliceState) => void) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <FieldRow
-            label="Tooltip Colour Theme"
-            value={state.theme}
-            onChange={val => onChange({ ...state, theme: val as TooltipTheme })}
-            options={[
-              { label: 'Dark (Default)', value: 'dark' },
-              { label: 'Light (Surface Colour)', value: 'light' },
-              { label: 'Accent (Harmony Accent Colour)', value: 'accent' },
-            ]}
-          />
-          <FieldRow
-            label="Tooltip Size"
-            value={state.size}
-            onChange={val => onChange({ ...state, size: val as TooltipSize })}
-            options={SIZE3_OPTIONS}
-          />
-        </div>
-  ),
+  tooltip: (state: TooltipSliceState, onChange: (patch: TooltipSlicePatch) => void) => {
+    const { moves } = tooltipGrouped;
+    const change = movesInto(tooltipGrouped, onChange);
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <FieldRow
+          label="Tooltip Colour Theme"
+          value={state.theme.theme}
+          onChange={val => change(moves.set('theme', { theme: val as TooltipTheme }))}
+          options={[
+            { label: 'Dark (Default)', value: 'dark' },
+            { label: 'Light (Surface Colour)', value: 'light' },
+            { label: 'Accent (Harmony Accent Colour)', value: 'accent' },
+          ]}
+        />
+        <FieldRow
+          label="Tooltip Size"
+          value={state.size.step}
+          onChange={val => change(moves.set('size', { step: val as TooltipSize }))}
+          options={SIZE3_OPTIONS}
+        />
+      </div>
+    );
+  },
   animation: (state: AnimationSliceState, onChange: (patch: AnimationSlicePatch) => void) => {
     const { moves } = animationGrouped;
     const change = movesInto(animationGrouped, onChange);

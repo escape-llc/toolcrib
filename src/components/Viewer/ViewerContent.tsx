@@ -5,9 +5,9 @@ import { aiBus } from '../../eventBus/eventBus';
 import { useStableId } from '../shared/useStableId';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { CONTROL_RESET, cornerRadius, paintBg } from '../../theme/ruleReads';
-import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { type SubthemeName } from '../../theme/subtheme';
-import { ViewerThemeSlice, type ViewerSliceState } from './ViewerSlice';
+import { viewerGrouped, type ViewerSlicePatch } from './ViewerSlice';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 import { VisuallyHidden } from '../Layout/VisuallyHidden';
 import { useSurfaceContainer, frameStyle } from '../../theme/SurfaceContext';
@@ -52,7 +52,7 @@ export interface ViewerContentProps extends DataAttributes {
    */
   onClose?: () => void;
   /** Per-instance overrides for nav button size and caption placement. */
-  overrides?: Partial<ViewerSliceState> & { subtheme?: SubthemeName };
+  overrides?: ViewerSlicePatch & { subtheme?: SubthemeName };
 }
 
 /**
@@ -74,7 +74,7 @@ export const ViewerContent: React.FC<ViewerContentProps> = ({
 }) => {
   const id = useStableId(propId, 'viewer');
   const strings = useLocaleStrings().viewer;
-  const { vars } = useSliceOverrides(ViewerThemeSlice, overrides);
+  const { vars } = useInstanceScopedOverrides(viewerGrouped, overrides);
   // The viewer is one frame, so its content sits one level deeper (the frame draws no line in border mode).
   const surface = useSurfaceContainer({ drawsBorder: false });
   const containerRef = useRef<HTMLDivElement>(null);
@@ -329,8 +329,8 @@ export const ViewerContent: React.FC<ViewerContentProps> = ({
         <div
           style={{
             padding: 'var(--ai-padding-md)',
-            background: 'var(--ai-viewer-caption-bg, transparent)',
-            color: 'var(--ai-viewer-caption-color, var(--ai-color-text, #111827))',
+            background: 'var(--ai-viewer-caption-bg)',
+            color: 'var(--ai-viewer-caption-color)',
             fontSize: '0.875rem',
             textAlign: 'center',
           }}

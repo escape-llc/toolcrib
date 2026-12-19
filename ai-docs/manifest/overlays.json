@@ -384,7 +384,7 @@
           "description": "Delay in milliseconds before the tooltip appears on hover."
         },
         "overrides": {
-          "type": "Partial<TooltipSliceState> & { subtheme?: SubthemeName }",
+          "type": "TooltipSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for theme (dark/light/accent) and size."
         }
       },
@@ -457,7 +457,7 @@
           "description": "When provided, renders a close affordance (an in-content close button)\nthat calls this on click. Omit entirely for a standalone/inline embed\nwith nothing to close. `<Viewer>` wires this to `<Modal>`'s own\n`onOpenChange`; `ViewerContent` itself never listens for Escape — that's\nthe host's job, not content's."
         },
         "overrides": {
-          "type": "Partial<ViewerSliceState> & { subtheme?: SubthemeName }",
+          "type": "ViewerSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for nav button size and caption placement."
         }
       },
