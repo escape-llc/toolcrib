@@ -15,10 +15,12 @@ describe('Modular Theme Slice Engine', () => {
 
     expect(registry.getAll().length).toBe(3);
 
+    // #1308 step 7, batch 9b: the four parameter-driven slices are grouped, one group `mode`; the registry is handed that state
+    // (the provider hands it the parameter: a section over the viewport, or for shadow a bare depth).
     const vars = registry.computeAllVariables({
-      margin: 'xs',
-      padding: 'xl',
-      shadow: 'lg',
+      margin: { mode: { base: 'xs' } },
+      padding: { mode: { base: 'xl' } },
+      shadow: { mode: 'lg' },
     }, { palette: generateHarmonyPalette(defaultParameters), isDarkMode: false });
 
     // each slice is computed from its own mode: the step variable names the mode.

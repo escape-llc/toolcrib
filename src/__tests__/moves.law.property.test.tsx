@@ -63,6 +63,7 @@ import { livingColorGrouped } from '../theme/livingColor';
 import type { GroupDefs, GroupedSlice, Move } from '../theme/groupedSlice';
 import { shift, setTo } from '../theme/patchAlgebra';
 import { densityShift, applyDensityShift } from '../theme/densityShift';
+import { groupedSliceOf } from './testUtils/slicesBatch9b';
 import { captureThemeSnapshot, applyThemeSnapshot, isThemeSnapshotLike } from '../theme/themePersistence';
 import { GROUP_ARBS } from './testUtils/groupedSliceArbs';
 import { slicePatchArb } from './testUtils/patchArbs';
@@ -133,7 +134,11 @@ const SLICES = [
   { name: 'typography', slice: typographyGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.typography },
   { name: 'viewport', slice: viewportGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.viewport },
   { name: 'livingColor', slice: livingColorGrouped as unknown as GroupedSlice<GroupDefs>, arb: GROUP_ARBS.livingColor },
-];
+  // batch 9b: padding, margin, radius (one group `mode`, a section over the viewport, no chain) and shadow (one group `mode`, a bare
+  // depth); the four are parameter-driven and on no spacing axis, so none moves under densityShift. Read through the module
+  // namespace; a family that is not grouped yet is left out here and `slicesBatch9b.law` reports it.
+  ...(['padding', 'margin', 'radius', 'shadow'] as const).map((id) => ({ name: id, slice: groupedSliceOf(id) as GroupedSlice<GroupDefs>, arb: GROUP_ARBS[id] })),
+].filter((c) => c.slice !== undefined);
 
 function moveArb(slice: GroupedSlice<GroupDefs>, arb: Record<string, fc.Arbitrary<unknown>>): fc.Arbitrary<Move<GroupDefs>> {
   const groups = Object.keys(slice.groups);

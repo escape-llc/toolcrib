@@ -207,6 +207,19 @@ export const BATCH9A_DOMAINS: Record<string, Record<string, readonly unknown[]>>
   },
 };
 
+/**
+ * Every valid value of the one group of each family of #1308 step 7, batch 9b (padding, margin, radius, shadow; the group name
+ * `mode` and the value shapes are the test author's API choice, see `slicesBatch9b.ts`). Padding, margin and radius hold a section
+ * over the viewport in normal form (a base and the tiers that differ from the tier below); shadow holds a bare depth step.
+ */
+const SECTIONS: readonly unknown[] = [{ base: 'md' }, { base: 'none' }, { base: 'xs', md: 'lg' }, { base: 'xl', sm: 'sm', lg: 'xs' }, { base: 'lg', xl: 'none' }];
+export const BATCH9B_DOMAINS: Record<string, Record<string, readonly unknown[]>> = {
+  padding: { mode: SECTIONS },
+  margin: { mode: SECTIONS },
+  radius: { mode: SECTIONS },
+  shadow: { mode: ['none', 'sm', 'md', 'lg'] },
+};
+
 const finiteArbs = (domains: Record<string, Record<string, readonly unknown[]>>) =>
   Object.fromEntries(
     Object.entries(domains).map(([id, groups]) => [id, Object.fromEntries(Object.entries(groups).map(([g, values]) => [g, fc.constantFrom(...values)]))]),
@@ -222,6 +235,7 @@ const BATCH6_ARBS = finiteArbs(BATCH6_DOMAINS);
 const BATCH7_ARBS = finiteArbs(BATCH7_DOMAINS);
 const BATCH8_ARBS = finiteArbs(BATCH8_DOMAINS);
 const BATCH9A_ARBS = finiteArbs(BATCH9A_DOMAINS);
+const BATCH9B_ARBS = finiteArbs(BATCH9B_DOMAINS);
 
 export const GROUP_ARBS: Record<string, Record<string, fc.Arbitrary<unknown>>> = {
   ...CONTAINER_ARBS,
@@ -234,6 +248,7 @@ export const GROUP_ARBS: Record<string, Record<string, fc.Arbitrary<unknown>>> =
   ...BATCH7_ARBS,
   ...BATCH8_ARBS,
   ...BATCH9A_ARBS,
+  ...BATCH9B_ARBS,
   // #1308 step 2, contract A1: `motion` is one record (speed inside the documented [0.5, 2]); `loop` and
   // `transitionProperties` are unit groups.
   animation: {

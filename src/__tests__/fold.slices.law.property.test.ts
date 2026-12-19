@@ -61,6 +61,7 @@ import { livingColorGrouped } from '../theme/livingColor';
 import { globalThemeSliceRegistry } from '../theme/slice';
 import { ensureThemeSlicesRegistered } from '../theme/registerThemeSlices';
 import { GROUP_ARBS } from './testUtils/groupedSliceArbs';
+import { groupedSliceOf } from './testUtils/slicesBatch9b';
 import { isUnitGroup } from '../theme/groups/constGroup';
 import { slicePatchArb } from './testUtils/patchArbs';
 import { setTo } from '../theme/patchAlgebra';
@@ -193,6 +194,13 @@ checkSlice<typeof viewerGrouped.groups>({ name: 'viewer', slice: viewerGrouped, 
 checkSlice<typeof typographyGrouped.groups>({ name: 'typography', slice: typographyGrouped, arb: GROUP_ARBS.typography as never });
 checkSlice<typeof viewportGrouped.groups>({ name: 'viewport', slice: viewportGrouped, arb: GROUP_ARBS.viewport as never });
 checkSlice<typeof livingColorGrouped.groups>({ name: 'livingColor', slice: livingColorGrouped, arb: GROUP_ARBS.livingColor as never });
+// batch 9b: padding, margin, radius (a section over the viewport) and shadow (a bare depth), one group `mode` each. They stay parameter-
+// driven, so the provider never applies a patch to them, but they register as grouped slices and carry the same adapter. Read through the
+// module namespace (a missing export is skipped here and reported by `slicesBatch9b.law`).
+for (const id of ['padding', 'margin', 'radius', 'shadow'] as const) {
+  const slice = groupedSliceOf(id) as GroupedSlice<GroupDefs> | undefined;
+  if (slice) checkSlice<GroupDefs>({ name: id, slice, arb: GROUP_ARBS[id] as never });
+}
 
 describe('fold.slices: type level', () => {
   it('a patch is a product of group patches, and a state is a full product', () => {

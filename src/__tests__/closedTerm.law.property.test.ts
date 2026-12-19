@@ -71,7 +71,7 @@ describe('closed terms: no grouped slice emits a free variable', () => {
     expect(grouped().map((s) => s.id).sort()).toEqual(Object.keys(GROUP_ARBS).sort());
   });
 
-  it.each(['animation', 'card', 'table', 'modal', 'drawer', 'separator', 'breadcrumb', 'toolbar', 'uigroup', 'gallery', 'kbd', 'alertdialog', 'popup', 'hoverCard', 'dropdownmenu', 'contextmenu', 'toast', 'label', 'button', 'input', 'fileUpload', 'toggle', 'text', 'select', 'combobox', 'tree', 'rating', 'commandpalette', 'carousel', 'chart', 'scrollArea', 'datepicker', 'togglecontrol', 'avatar', 'progress', 'vumeter', 'radiogroup', 'slider', 'tooltip', 'viewer', 'typography', 'viewport', 'livingColor'])('%s: the default state under every separation', (id) => {
+  it.each(['animation', 'card', 'table', 'modal', 'drawer', 'separator', 'breadcrumb', 'toolbar', 'uigroup', 'gallery', 'kbd', 'alertdialog', 'popup', 'hoverCard', 'dropdownmenu', 'contextmenu', 'toast', 'label', 'button', 'input', 'fileUpload', 'toggle', 'text', 'select', 'combobox', 'tree', 'rating', 'commandpalette', 'carousel', 'chart', 'scrollArea', 'datepicker', 'togglecontrol', 'avatar', 'progress', 'vumeter', 'radiogroup', 'slider', 'tooltip', 'viewer', 'typography', 'viewport', 'livingColor', 'padding', 'margin', 'radius', 'shadow'])('%s: the default state under every separation', (id) => {
     const slice = grouped().find((s) => s.id === id)!;
     const o = owners();
     for (const separation of ['border', 'surface', undefined]) {
@@ -81,7 +81,7 @@ describe('closed terms: no grouped slice emits a free variable', () => {
     }
   });
 
-  it.each(['animation', 'card', 'table', 'modal', 'drawer', 'separator', 'breadcrumb', 'toolbar', 'uigroup', 'gallery', 'kbd', 'alertdialog', 'popup', 'hoverCard', 'dropdownmenu', 'contextmenu', 'toast', 'label', 'button', 'input', 'fileUpload', 'toggle', 'text', 'select', 'combobox', 'tree', 'rating', 'commandpalette', 'carousel', 'chart', 'scrollArea', 'datepicker', 'togglecontrol', 'avatar', 'progress', 'vumeter', 'radiogroup', 'slider', 'tooltip', 'viewer', 'typography', 'viewport', 'livingColor'])('%s: random valid states', (id) => {
+  it.each(['animation', 'card', 'table', 'modal', 'drawer', 'separator', 'breadcrumb', 'toolbar', 'uigroup', 'gallery', 'kbd', 'alertdialog', 'popup', 'hoverCard', 'dropdownmenu', 'contextmenu', 'toast', 'label', 'button', 'input', 'fileUpload', 'toggle', 'text', 'select', 'combobox', 'tree', 'rating', 'commandpalette', 'carousel', 'chart', 'scrollArea', 'datepicker', 'togglecontrol', 'avatar', 'progress', 'vumeter', 'radiogroup', 'slider', 'tooltip', 'viewer', 'typography', 'viewport', 'livingColor', 'padding', 'margin', 'radius', 'shadow'])('%s: random valid states', (id) => {
     const slice = grouped().find((s) => s.id === id)!;
     const o = owners();
     const stateArb = fc.record(GROUP_ARBS[id]);

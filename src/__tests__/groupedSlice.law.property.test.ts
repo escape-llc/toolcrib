@@ -64,6 +64,7 @@ import { typographyGrouped } from '../theme/typography';
 import { viewportGrouped } from '../theme/viewport';
 import { livingColorGrouped } from '../theme/livingColor';
 import { GROUP_ARBS } from './testUtils/groupedSliceArbs';
+import { groupedSliceOf } from './testUtils/slicesBatch9b';
 import { slicePatchArb } from './testUtils/patchArbs';
 import { setTo } from '../theme/patchAlgebra';
 
@@ -164,7 +165,11 @@ const CASES = [
   { name: 'typography', slice: typographyGrouped, arb: GROUP_ARBS.typography },
   { name: 'viewport', slice: viewportGrouped, arb: GROUP_ARBS.viewport },
   { name: 'livingColor', slice: livingColorGrouped, arb: GROUP_ARBS.livingColor },
-] as unknown as Case<GroupDefs>[];
+  // batch 9b: padding, margin, radius (one group `mode`, a section over the viewport) and shadow (one group `mode`, a bare depth); the
+  // four stay parameter-driven. Read through the module namespace; a family that is not grouped yet is left out here and the exact id
+  // list below fails for it.
+  ...(['padding', 'margin', 'radius', 'shadow'] as const).map((id) => ({ name: id, slice: groupedSliceOf(id), arb: GROUP_ARBS[id] })),
+].filter((c) => c.slice !== undefined) as unknown as Case<GroupDefs>[];
 
 describe.each(CASES)('grouped slice laws: $name', ({ slice, arb }) => {
   const stateArb = fc.record(arb as Record<string, fc.Arbitrary<unknown>>) as fc.Arbitrary<never>;
@@ -257,7 +262,7 @@ describe('registry partition: no CSS variable is owned by two groups', () => {
   };
 
   it('the grouped slices include every slice ported so far (a newly ported slice is added here and to CASES)', () => {
-    expect(grouped().map((s) => s.id).sort()).toEqual(['accordion', 'alertdialog', 'animation', 'appshell', 'avatar', 'breadcrumb', 'button', 'card', 'carousel', 'chart', 'collapsible', 'combobox', 'commandpalette', 'contextmenu', 'datepicker', 'drawer', 'dropdownmenu', 'fileUpload', 'gallery', 'hoverCard', 'input', 'kbd', 'label', 'livingColor', 'modal', 'popup', 'progress', 'radiogroup', 'rating', 'scrollArea', 'select', 'separator', 'sidebar', 'slider', 'stepper', 'tab', 'table', 'text', 'toast', 'toggle', 'togglecontrol', 'toolbar', 'tooltip', 'tree', 'typography', 'uigroup', 'viewer', 'viewport', 'vumeter']);
+    expect(grouped().map((s) => s.id).sort()).toEqual(['accordion', 'alertdialog', 'animation', 'appshell', 'avatar', 'breadcrumb', 'button', 'card', 'carousel', 'chart', 'collapsible', 'combobox', 'commandpalette', 'contextmenu', 'datepicker', 'drawer', 'dropdownmenu', 'fileUpload', 'gallery', 'hoverCard', 'input', 'kbd', 'label', 'livingColor', 'margin', 'modal', 'padding', 'popup', 'progress', 'radiogroup', 'radius', 'rating', 'scrollArea', 'select', 'separator', 'shadow', 'sidebar', 'slider', 'stepper', 'tab', 'table', 'text', 'toast', 'toggle', 'togglecontrol', 'toolbar', 'tooltip', 'tree', 'typography', 'uigroup', 'viewer', 'viewport', 'vumeter']);
     expect(CASES.map((c) => c.slice.id).sort()).toEqual(grouped().map((s) => s.id).sort());
   });
 
