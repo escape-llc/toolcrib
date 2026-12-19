@@ -105,6 +105,14 @@
  * and "normalize is the section rule" cover it and need the arbiter's own run. M7-M12, M15, M16, M19, M20 need the grouped
  * implementation (the arbiter's run once it exists); the three structural ones (M7, M8, M9) fail today by construction.
  *
+ * MUTATION RUN AT 52f4ece (against the grouped implementation, src reverted after each; this file and the baseline pass 379/380
+ * unmutated, 1 skipped): M7 the padding group built from the getter (`getPaddingVariables(step) as never`): the file no longer
+ * runs (infinite recursion at collection), caught; M8 `fieldVars: {}` on `MarginThemeSlice`: 2 fail; M9 the radius group key `m`
+ * for `mode`: 35 fail; M11 `padding` dropped from `PARAMETER_DRIVEN_SLICE_IDS`: 17 fail; M15 shadow schema `z.string()`: 3 fail;
+ * M20 `getPaddingVariables` default `lg`: 2 fail. All caught. M5 NOT re-run: the permission classifier refused its edit earlier,
+ * and an agent message cannot lift that refusal, so it was not retried by another edit; the arbiter or the owner must plant it.
+ * No test defect found.
+ *
  * MUTATION PROOFS (plausible misreadings, and the test that catches each):
  *  M1  a spacing factor, a step or the unit domain changed in a getter (margin md 1.75 -> 1.5, padding lg 1.5 -> 1.25, radius xl 2
  *      -> 1.5, shadow lg layer) -> the baseline, "the getter for <mode>".
