@@ -99,7 +99,7 @@ export function themeVariables(
 
   const baseVars = paletteToCSSVariables(palette, padding, radius, margin, parameters.isDarkMode, parameters.surfaceContrast);
   const sliceVars = globalThemeSliceRegistry.computeAllVariables(
-    { padding, margin, radius, shadow: parameters.shadowMode, ...sliceStates },
+    { padding: { mode: padding }, margin: { mode: margin }, radius: { mode: radius }, shadow: { mode: parameters.shadowMode }, ...sliceStates },
     { palette, isDarkMode: parameters.isDarkMode, separation: parameters.separation }
   );
   const domainVars = contrastRootVariables(palette, parameters.isDarkMode, parameters.surfaceContrast);
