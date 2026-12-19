@@ -85,6 +85,14 @@
  *  M21 the grouped export, the default state or the exported `get<Name>Variables` helper missing -> "keeps the exported helpers".
  *  M22 the contrast caption losing its translucent background (`rgba(0, 0, 0, 0.75)`) or the plain caption not transparent -> the
  *      baseline, "set <option>" for the viewer.
+ *
+ * MUTATION RUN (against 0bf3972, this file plus slicesBatch8.baseline.test.ts, each mutation planted in src and reverted; failed
+ * tests in brackets): M1 [8] M2 [19] M3 [36] M4 [26] M5 [37] M6 [2] M7 [24] M8 [2] M9 [2] M10 [2] M11 [2] M12 [2] M13 [2] M14 [2]
+ * M15 [2] M16 [1] M17 [1] M18 [32] M19 [2] M20 [9] M21 [1] M22 [10]. All 22 caught. Two re-aims: M9 was first planted as
+ * `useSliceOverrides` in Tooltip (which already resolves against the provider, so equivalent) and then as `getSparseVariables`
+ * without the context; it survived until a test defect was fixed: the shift tests used sm + 2 = lg, which is also md + 2, so they
+ * could not tell the provider's state from the slice default; they now use sm + 1 (md against the default's lg). M19 plants both
+ * clamps (`stepChain.at` and `patchOps`); the first alone is equivalent.
  */
 import { describe, it, expect, afterEach } from 'vitest';
 import fs from 'node:fs';
