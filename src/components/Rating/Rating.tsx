@@ -7,7 +7,7 @@ import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { CONTROL_RESET } from '../../theme/ruleReads';
 import { useLocaleStrings } from '../Locale/LocaleContext';
-import { useInstanceScopedOverrides } from '../../theme/instanceScope';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { FieldContext } from '../Form/FieldContext';
 import { useFieldsetDisabled } from '../Fieldset/FieldsetContext';
 import { useOptionalFormContext } from '../Form/FormContext';
@@ -101,7 +101,7 @@ export const Rating: React.FC<RatingProps> = ({
   const formValue = isFormBound ? (formContext!.values[name!] as number | undefined) : undefined;
   const isControlled = externalValue !== undefined || isFormBound;
   const value = externalValue !== undefined ? externalValue : isFormBound ? formValue ?? internalValue : internalValue;
-  const { vars: ratingVars } = useInstanceScopedOverrides(ratingGrouped, overrides);
+  const { vars: ratingVars, groups } = useInstanceScopedOverrides(ratingGrouped, overrides);
 
   const handleChange = (val: unknown) => {
     const numeric = Number(val);
@@ -124,6 +124,13 @@ export const Rating: React.FC<RatingProps> = ({
     justifyContent: 'center',
   };
 
+  /** The caller's `icon`, outside this instance's override scope. */
+  const glyph = (
+    <InstanceOverrideScope sliceId={ratingGrouped.id} groups={groups}>
+      {icon ?? DEFAULT_ICON}
+    </InstanceOverrideScope>
+  );
+
   if (readOnly) {
     return (
       <div
@@ -141,7 +148,7 @@ export const Rating: React.FC<RatingProps> = ({
           const fillFraction = Math.max(0, Math.min(1, value - i));
           return (
             <span key={i} style={{ ...iconStyle, position: 'relative', color: 'var(--ai-color-border)' }}>
-              <span aria-hidden="true">{icon ?? DEFAULT_ICON}</span>
+              <span aria-hidden="true">{glyph}</span>
               {fillFraction > 0 && (
                 <span
                   aria-hidden="true"
@@ -154,7 +161,7 @@ export const Rating: React.FC<RatingProps> = ({
                     color: 'var(--ai-color-primary)',
                   }}
                 >
-                  {icon ?? DEFAULT_ICON}
+                  {glyph}
                 </span>
               )}
             </span>
@@ -198,7 +205,7 @@ export const Rating: React.FC<RatingProps> = ({
               // declaration would override it (issue #411).
             }}
           >
-            {icon ?? DEFAULT_ICON}
+            {glyph}
           </Radio.Root>
         );
       })}

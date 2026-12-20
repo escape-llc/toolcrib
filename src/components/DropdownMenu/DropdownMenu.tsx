@@ -16,7 +16,7 @@ import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { readCorners } from '../../theme/ruleReads';
 import { useStableId } from '../shared/useStableId';
 import { PortalBoundary } from '../../theme/portalBoundary';
-import { useInstanceScopedOverrides } from '../../theme/instanceScope';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { useSurfaceOverlay } from '../../theme/SurfaceContext';
 import { computeCornerSquaring, renderTriggerWithCornerSquaring, useActualPopoverSide } from '../../theme/connectedPopoverStyles';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
@@ -86,7 +86,7 @@ export const DropdownMenu: React.FC<DropdownMenuProps> = ({
   ...rest
 }) => {
   const id = useStableId(propId, 'menu');
-  const { vars: menuVars } = useInstanceScopedOverrides(dropdownMenuGrouped, overrides);
+  const { vars: menuVars, groups } = useInstanceScopedOverrides(dropdownMenuGrouped, overrides);
   const surface = useSurfaceOverlay();
   const { container, zIndex } = useOverlayLayer('DROPDOWN');
   const boundary = useAnchoredBoundary();
@@ -124,7 +124,9 @@ export const DropdownMenu: React.FC<DropdownMenuProps> = ({
                 ...menuVars,
               })}
             >
-              <MenuItemList id={id} items={items} paddingVar="--ai-dropdownmenu-item-padding" />
+              <InstanceOverrideScope sliceId={dropdownMenuGrouped.id} groups={groups}>
+                <MenuItemList id={id} items={items} paddingVar="--ai-dropdownmenu-item-padding" />
+              </InstanceOverrideScope>
             </Menu.Popup>
           </Menu.Positioner>
         </PortalBoundary>

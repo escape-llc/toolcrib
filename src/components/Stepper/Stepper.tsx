@@ -154,6 +154,7 @@ export const Stepper: React.FC<StepperProps> = ({
       }}
       style={{ display: 'flex', flexDirection: 'column', width: '100%', ...stepperVars }}
     >
+      <InstanceOverrideScope sliceId={stepperGrouped.id} groups={overriddenGroups}>
       {/* activateOnFocus: arrow keys select the step they reach (#702). */}
       <BaseTabs.List activateOnFocus style={{ display: 'flex', alignItems: 'center', marginBottom: '1.25rem' }}>
         {steps.map((step, index) => {
@@ -221,13 +222,11 @@ export const Stepper: React.FC<StepperProps> = ({
         })}
       </BaseTabs.List>
 
-      <InstanceOverrideScope sliceId={stepperGrouped.id} groups={overriddenGroups}>
-        {steps.map(step => (
-          <BaseTabs.Panel key={step.id} value={step.id} className={PANEL_CLASS} style={{ flex: 1 }}>
-            {step.content}
-          </BaseTabs.Panel>
-        ))}
-      </InstanceOverrideScope>
+      {steps.map(step => (
+        <BaseTabs.Panel key={step.id} value={step.id} className={PANEL_CLASS} style={{ flex: 1 }}>
+          {step.content}
+        </BaseTabs.Panel>
+      ))}
 
       <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '1.25rem' }}>
         <button
@@ -279,6 +278,7 @@ export const Stepper: React.FC<StepperProps> = ({
           {strings.next}
         </button>
       </div>
+      </InstanceOverrideScope>
     </BaseTabs.Root>
     </>
   );

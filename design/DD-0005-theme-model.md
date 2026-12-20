@@ -132,10 +132,8 @@ One emitter turns declarations into each output, and no slice writes CSS text.
 - **The group is the unit of override** (`issue:1308`). A partial override cannot mix one field of the theme with a default for a coupled field.
 - **Patches are endomorphisms** (`issue:1308`). Replacement is the `{id, const}` case, and a relative change stays relative to whatever theme it lands on. Rejected: partial state objects.
 - **Flat themes are rejected** (`issue:1308`). There is no migration and no shim.
-- **An override applies to the instance only** (`issue:1308`).
+- **An override applies to the instance only** (`issue:1308`). This holds for every prop that takes a node, including render functions and node fields of item arrays: each component wraps that content in its scope.
 - **An overlay starts with no subtheme** (`issue:1308`). Its own `overrides.subtheme` tints it.
 - **A theme swap is instant** (`issue:1308`). The cross-fade is optional and falls back to instant without the API or under reduced motion.
 
 ## Q. Questions
-
-- The node content of `component:Avatar` (`fallback`), `component:Rating` (`icon`), `component:Tooltip` (`content`), `component:DropdownMenu`, `component:ContextMenu` and `component:CommandPalette` (item labels) and `component:Combobox` (`noResultsMessage`) is below their variables and not wrapped in the scope, so a same-slice instance there inherits the override. Do they wrap it?

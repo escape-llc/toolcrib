@@ -8,7 +8,7 @@ import { cornerRadius } from '../../theme/ruleReads';
 import { useAIEvent } from '../../eventBus/useAIEvent';
 import { useStableId } from '../shared/useStableId';
 import { useLocaleStrings } from '../Locale/LocaleContext';
-import { useInstanceScopedOverrides } from '../../theme/instanceScope';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { useTargetDocument } from '../../theme/targetDocumentContext';
 import { type SubthemeName } from '../../theme/subtheme';
 import { Modal } from '../Overlay/Modal';
@@ -111,7 +111,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const placeholder = placeholderProp ?? strings.placeholder;
   const emptyMessage = emptyMessageProp ?? strings.noResults;
   const targetDocument = useTargetDocument();
-  const { vars: paletteVars } = useInstanceScopedOverrides(commandPaletteGrouped, overrides);
+  const { vars: paletteVars, groups: overriddenGroups } = useInstanceScopedOverrides(commandPaletteGrouped, overrides);
   const [internalIsOpen, setInternalIsOpen] = useState(false);
   const isOpen = externalIsOpen !== undefined ? externalIsOpen : internalIsOpen;
   const [query, setQuery] = useState('');
@@ -218,6 +218,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           virtual focus through the menu, and Enter runs the highlighted
           item. The first result is highlighted after every change. */}
       <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, ...paletteVars }}>
+        <InstanceOverrideScope sliceId={commandPaletteGrouped.id} groups={overriddenGroups}>
         <Autocomplete inputValue={query} onInputChange={setQuery}>
           <TextField aria-label={strings.label} style={{ padding: 'var(--ai-padding-lg)', borderBottom: 'thin solid var(--ai-color-border)' }}>
             <Input
@@ -286,6 +287,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           </Menu>
           </div>
         </Autocomplete>
+        </InstanceOverrideScope>
       </div>
     </Modal>
   );

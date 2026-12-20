@@ -2,7 +2,7 @@
 
 import React, { type ReactNode } from 'react';
 import { Avatar as BaseAvatar } from '@base-ui/react/avatar';
-import { useInstanceScopedOverrides } from '../../theme/instanceScope';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { cornerRadius } from '../../theme/ruleReads';
 import { avatarGrouped, type AvatarSlicePatch } from './AvatarSlice';
@@ -56,7 +56,7 @@ export const Avatar: React.FC<AvatarProps> = ({
   overrides,
   ...rest
 }) => {
-  const { vars: avatarVars } = useInstanceScopedOverrides(avatarGrouped, overrides);
+  const { vars: avatarVars, groups } = useInstanceScopedOverrides(avatarGrouped, overrides);
   return (
   <BaseAvatar.Root
     {...pickDataAttributes(rest)}
@@ -93,7 +93,9 @@ export const Avatar: React.FC<AvatarProps> = ({
         background: 'var(--ai-color-surface-container)',
       }}
     >
-      {fallback}
+      <InstanceOverrideScope sliceId={avatarGrouped.id} groups={groups}>
+        {fallback}
+      </InstanceOverrideScope>
     </BaseAvatar.Fallback>
   </BaseAvatar.Root>
   );

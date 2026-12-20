@@ -9,7 +9,7 @@ import { type StyleFree } from '../../theme/safeProps';
 import { cornerRadius } from '../../theme/ruleReads';
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
 import { aiBus } from '../../eventBus/eventBus';
-import { useInstanceScopedOverrides } from '../../theme/instanceScope';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { ComponentSheet } from '../../theme/styleWriter';
 import { mergeDescribedBy } from '../shared/mergeDescribedBy';
 import { PortalBoundary } from '../../theme/portalBoundary';
@@ -108,7 +108,7 @@ export const Tooltip = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwa
   'aria-describedby': consumerDescribedBy,
   ...triggerProps
 }, ref) => {
-  const { vars } = useInstanceScopedOverrides(tooltipGrouped, overrides);
+  const { vars, groups } = useInstanceScopedOverrides(tooltipGrouped, overrides);
   const { container, zIndex } = useOverlayLayer('TOOLTIP');
   const boundary = useAnchoredBoundary();
   const [isOpen, setIsOpen] = useState(false);
@@ -180,7 +180,9 @@ export const Tooltip = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwa
                 ...vars,
               }}
             >
-              {content}
+              <InstanceOverrideScope sliceId={tooltipGrouped.id} groups={groups}>
+                {content}
+              </InstanceOverrideScope>
               <BaseTooltip.Arrow
                 className={OVERLAY_ARROW_CLASS}
                 style={{ ['--ai-arrow-bg' as string]: 'var(--ai-tooltip-bg)' }}

@@ -32,7 +32,7 @@ import { useFieldDescribedBy } from './useFieldDescribedBy';
 import { FieldContext } from './FieldContext';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
-import { useInstanceScopedOverrides } from '../../theme/instanceScope';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { useSurfaceOverlay, useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
 import { computeCornerSquaring, useActualPopoverSide } from '../../theme/connectedPopoverStyles';
 import { useTargetDocument } from '../../theme/targetDocumentContext';
@@ -216,7 +216,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
   const registerField = formContext?.registerField;
   const isError = useFieldInvalid(fieldName, ariaInvalid);
   const describedBy = useFieldDescribedBy(ariaDescribedBy, isError, fieldName ? `${fieldName}-error` : undefined);
-  const { vars: comboboxVars } = useInstanceScopedOverrides(comboboxGrouped, overrides);
+  const { vars: comboboxVars, groups } = useInstanceScopedOverrides(comboboxGrouped, overrides);
   const uiGroupSquareCorners = useUIGroupSquareCorners();
   const cornerOverrides = resolveSquareCorners(squareCorners ?? uiGroupSquareCorners);
   const strings = useLocaleStrings().combobox;
@@ -789,6 +789,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
             ...comboboxVars,
           }}
         >
+          <InstanceOverrideScope sliceId={comboboxGrouped.id} groups={groups}>
           <Listbox
             id={listboxId}
             // Named like the field it belongs to: axe exempts a listbox only while
@@ -807,6 +808,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
             itemPadding="var(--ai-combobox-item-padding)"
             size={size}
           />
+          </InstanceOverrideScope>
         </BasePopover.Popup>
         </BasePopover.Positioner>
       </PortalBoundary>

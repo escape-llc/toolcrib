@@ -12,7 +12,7 @@ import { cornerRadius } from '../../theme/ruleReads';
 import { useStableId } from '../shared/useStableId';
 import { PortalBoundary } from '../../theme/portalBoundary';
 import { type MenuItemData } from '../DropdownMenu/DropdownMenu';
-import { useInstanceScopedOverrides } from '../../theme/instanceScope';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { useSurfaceOverlay } from '../../theme/SurfaceContext';
 import { type SubthemeName } from '../../theme/subtheme';
 import { contextMenuGrouped, type ContextMenuSlicePatch } from './ContextMenuSlice';
@@ -51,7 +51,7 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
   ...rest
 }) => {
   const id = useStableId(propId, 'contextmenu');
-  const { vars: menuVars } = useInstanceScopedOverrides(contextMenuGrouped, overrides);
+  const { vars: menuVars, groups } = useInstanceScopedOverrides(contextMenuGrouped, overrides);
   const surface = useSurfaceOverlay();
   const { container, zIndex } = useOverlayLayer('DROPDOWN');
   const boundary = useAnchoredBoundary();
@@ -74,7 +74,9 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
                 ...menuVars,
               }}
             >
-              <MenuItemList id={id} items={items} paddingVar="--ai-contextmenu-item-padding" />
+              <InstanceOverrideScope sliceId={contextMenuGrouped.id} groups={groups}>
+                <MenuItemList id={id} items={items} paddingVar="--ai-contextmenu-item-padding" />
+              </InstanceOverrideScope>
             </BaseContextMenu.Popup>
           </BaseContextMenu.Positioner>
         </PortalBoundary>
