@@ -1,0 +1,664 @@
+{
+ "source": "feat/1308-theme-rewrite 66b2c11",
+ "scales": [
+  1,
+  1.5
+ ],
+ "densityShiftNames": [],
+ "slices": {
+  "avatar": {
+   "states": {
+    "round": {
+     "vars": {
+      "--ai-avatar-radius": "50%"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-avatar-radius": null
+      },
+      "1.5": {
+       "--ai-avatar-radius": null
+      }
+     }
+    },
+    "rounded:none": {
+     "vars": {
+      "--ai-avatar-radius": "0"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-avatar-radius": [
+        0
+       ]
+      },
+      "1.5": {
+       "--ai-avatar-radius": [
+        0
+       ]
+      }
+     }
+    },
+    "rounded:xs": {
+     "vars": {
+      "--ai-avatar-radius": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xs) * 1)"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-avatar-radius": [
+        0.1875
+       ]
+      },
+      "1.5": {
+       "--ai-avatar-radius": [
+        0.28125
+       ]
+      }
+     }
+    },
+    "rounded:sm": {
+     "vars": {
+      "--ai-avatar-radius": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-sm) * 1)"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-avatar-radius": [
+        0.28125
+       ]
+      },
+      "1.5": {
+       "--ai-avatar-radius": [
+        0.421875
+       ]
+      }
+     }
+    },
+    "rounded:md": {
+     "vars": {
+      "--ai-avatar-radius": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-avatar-radius": [
+        0.375
+       ]
+      },
+      "1.5": {
+       "--ai-avatar-radius": [
+        0.5625
+       ]
+      }
+     }
+    },
+    "rounded:lg": {
+     "vars": {
+      "--ai-avatar-radius": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-lg) * 1)"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-avatar-radius": [
+        0.5625
+       ]
+      },
+      "1.5": {
+       "--ai-avatar-radius": [
+        0.84375
+       ]
+      }
+     }
+    },
+    "rounded:xl": {
+     "vars": {
+      "--ai-avatar-radius": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xl) * 1)"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-avatar-radius": [
+        0.75
+       ]
+      },
+      "1.5": {
+       "--ai-avatar-radius": [
+        1.125
+       ]
+      }
+     }
+    }
+   }
+  },
+  "progress": {
+   "states": {
+    "round": {
+     "vars": {
+      "--ai-progress-radius": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.6666666666666667)"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-progress-radius": [
+        0.625
+       ]
+      },
+      "1.5": {
+       "--ai-progress-radius": [
+        0.9375
+       ]
+      }
+     }
+    },
+    "rounded:none": {
+     "vars": {
+      "--ai-progress-radius": "0"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-progress-radius": [
+        0
+       ]
+      },
+      "1.5": {
+       "--ai-progress-radius": [
+        0
+       ]
+      }
+     }
+    },
+    "rounded:xs": {
+     "vars": {
+      "--ai-progress-radius": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xs) * 1)"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-progress-radius": [
+        0.1875
+       ]
+      },
+      "1.5": {
+       "--ai-progress-radius": [
+        0.28125
+       ]
+      }
+     }
+    },
+    "rounded:sm": {
+     "vars": {
+      "--ai-progress-radius": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-sm) * 1)"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-progress-radius": [
+        0.28125
+       ]
+      },
+      "1.5": {
+       "--ai-progress-radius": [
+        0.421875
+       ]
+      }
+     }
+    },
+    "rounded:md": {
+     "vars": {
+      "--ai-progress-radius": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-progress-radius": [
+        0.375
+       ]
+      },
+      "1.5": {
+       "--ai-progress-radius": [
+        0.5625
+       ]
+      }
+     }
+    },
+    "rounded:lg": {
+     "vars": {
+      "--ai-progress-radius": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-lg) * 1)"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-progress-radius": [
+        0.5625
+       ]
+      },
+      "1.5": {
+       "--ai-progress-radius": [
+        0.84375
+       ]
+      }
+     }
+    },
+    "rounded:xl": {
+     "vars": {
+      "--ai-progress-radius": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xl) * 1)"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-progress-radius": [
+        0.75
+       ]
+      },
+      "1.5": {
+       "--ai-progress-radius": [
+        1.125
+       ]
+      }
+     }
+    }
+   }
+  },
+  "vumeter": {
+   "states": {
+    "0": {
+     "vars": {
+      "--ai-vumeter-thickness": "1"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-vumeter-thickness": [
+        1
+       ]
+      },
+      "1.5": {
+       "--ai-vumeter-thickness": [
+        1
+       ]
+      }
+     }
+    },
+    "1": {
+     "vars": {
+      "--ai-vumeter-thickness": "1"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-vumeter-thickness": [
+        1
+       ]
+      },
+      "1.5": {
+       "--ai-vumeter-thickness": [
+        1
+       ]
+      }
+     }
+    },
+    "2": {
+     "vars": {
+      "--ai-vumeter-thickness": "2"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-vumeter-thickness": [
+        2
+       ]
+      },
+      "1.5": {
+       "--ai-vumeter-thickness": [
+        2
+       ]
+      }
+     }
+    },
+    "3": {
+     "vars": {
+      "--ai-vumeter-thickness": "3"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-vumeter-thickness": [
+        3
+       ]
+      },
+      "1.5": {
+       "--ai-vumeter-thickness": [
+        3
+       ]
+      }
+     }
+    },
+    "4": {
+     "vars": {
+      "--ai-vumeter-thickness": "3"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-vumeter-thickness": [
+        3
+       ]
+      },
+      "1.5": {
+       "--ai-vumeter-thickness": [
+        3
+       ]
+      }
+     }
+    },
+    "99": {
+     "vars": {
+      "--ai-vumeter-thickness": "3"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-vumeter-thickness": [
+        3
+       ]
+      },
+      "1.5": {
+       "--ai-vumeter-thickness": [
+        3
+       ]
+      }
+     }
+    },
+    "1.25": {
+     "vars": {
+      "--ai-vumeter-thickness": "1.25"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-vumeter-thickness": [
+        1.25
+       ]
+      },
+      "1.5": {
+       "--ai-vumeter-thickness": [
+        1.25
+       ]
+      }
+     }
+    },
+    "1.5": {
+     "vars": {
+      "--ai-vumeter-thickness": "1.5"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-vumeter-thickness": [
+        1.5
+       ]
+      },
+      "1.5": {
+       "--ai-vumeter-thickness": [
+        1.5
+       ]
+      }
+     }
+    },
+    "1.75": {
+     "vars": {
+      "--ai-vumeter-thickness": "1.75"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-vumeter-thickness": [
+        1.75
+       ]
+      },
+      "1.5": {
+       "--ai-vumeter-thickness": [
+        1.75
+       ]
+      }
+     }
+    },
+    "2.25": {
+     "vars": {
+      "--ai-vumeter-thickness": "2.25"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-vumeter-thickness": [
+        2.25
+       ]
+      },
+      "1.5": {
+       "--ai-vumeter-thickness": [
+        2.25
+       ]
+      }
+     }
+    },
+    "2.5": {
+     "vars": {
+      "--ai-vumeter-thickness": "2.5"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-vumeter-thickness": [
+        2.5
+       ]
+      },
+      "1.5": {
+       "--ai-vumeter-thickness": [
+        2.5
+       ]
+      }
+     }
+    },
+    "2.75": {
+     "vars": {
+      "--ai-vumeter-thickness": "2.75"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-vumeter-thickness": [
+        2.75
+       ]
+      },
+      "1.5": {
+       "--ai-vumeter-thickness": [
+        2.75
+       ]
+      }
+     }
+    },
+    "0.999999": {
+     "vars": {
+      "--ai-vumeter-thickness": "1"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-vumeter-thickness": [
+        1
+       ]
+      },
+      "1.5": {
+       "--ai-vumeter-thickness": [
+        1
+       ]
+      }
+     }
+    },
+    "3.000001": {
+     "vars": {
+      "--ai-vumeter-thickness": "3"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-vumeter-thickness": [
+        3
+       ]
+      },
+      "1.5": {
+       "--ai-vumeter-thickness": [
+        3
+       ]
+      }
+     }
+    },
+    "0.5": {
+     "vars": {
+      "--ai-vumeter-thickness": "1"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-vumeter-thickness": [
+        1
+       ]
+      },
+      "1.5": {
+       "--ai-vumeter-thickness": [
+        1
+       ]
+      }
+     }
+    },
+    "-1": {
+     "vars": {
+      "--ai-vumeter-thickness": "1"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-vumeter-thickness": [
+        1
+       ]
+      },
+      "1.5": {
+       "--ai-vumeter-thickness": [
+        1
+       ]
+      }
+     }
+    },
+    "1e9": {
+     "vars": {
+      "--ai-vumeter-thickness": "3"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-vumeter-thickness": [
+        3
+       ]
+      },
+      "1.5": {
+       "--ai-vumeter-thickness": [
+        3
+       ]
+      }
+     }
+    },
+    "NaN": {
+     "vars": {
+      "--ai-vumeter-thickness": "1.75"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-vumeter-thickness": [
+        1.75
+       ]
+      },
+      "1.5": {
+       "--ai-vumeter-thickness": [
+        1.75
+       ]
+      }
+     }
+    },
+    "Infinity": {
+     "vars": {
+      "--ai-vumeter-thickness": "1.75"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-vumeter-thickness": [
+        1.75
+       ]
+      },
+      "1.5": {
+       "--ai-vumeter-thickness": [
+        1.75
+       ]
+      }
+     }
+    },
+    "-Infinity": {
+     "vars": {
+      "--ai-vumeter-thickness": "1.75"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-vumeter-thickness": [
+        1.75
+       ]
+      },
+      "1.5": {
+       "--ai-vumeter-thickness": [
+        1.75
+       ]
+      }
+     }
+    },
+    "string \"2\"": {
+     "vars": {
+      "--ai-vumeter-thickness": "1.75"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-vumeter-thickness": [
+        1.75
+       ]
+      },
+      "1.5": {
+       "--ai-vumeter-thickness": [
+        1.75
+       ]
+      }
+     }
+    },
+    "null": {
+     "vars": {
+      "--ai-vumeter-thickness": "1.75"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-vumeter-thickness": [
+        1.75
+       ]
+      },
+      "1.5": {
+       "--ai-vumeter-thickness": [
+        1.75
+       ]
+      }
+     }
+    },
+    "undefined": {
+     "vars": {
+      "--ai-vumeter-thickness": "1.75"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-vumeter-thickness": [
+        1.75
+       ]
+      },
+      "1.5": {
+       "--ai-vumeter-thickness": [
+        1.75
+       ]
+      }
+     }
+    },
+    "true": {
+     "vars": {
+      "--ai-vumeter-thickness": "1.75"
+     },
+     "evaluated": {
+      "1": {
+       "--ai-vumeter-thickness": [
+        1.75
+       ]
+      },
+      "1.5": {
+       "--ai-vumeter-thickness": [
+        1.75
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

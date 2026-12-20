@@ -11,6 +11,10 @@
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/escape-llc/toolcrib/badge)](https://securityscorecards.dev/viewer/?uri=github.com/escape-llc/toolcrib)
 [![codecov](https://codecov.io/gh/escape-llc/toolcrib/graph/badge.svg?token=Z13THY4CPZ)](https://codecov.io/gh/escape-llc/toolcrib)
 [![license](https://img.shields.io/npm/l/toolcrib)](https://github.com/escape-llc/toolcrib/blob/main/LICENSE)
+[![release](https://img.shields.io/github/v/release/escape-llc/toolcrib)](https://github.com/escape-llc/toolcrib/releases/latest)
+[![node](https://img.shields.io/node/v/toolcrib)](https://npmjs.com/package/toolcrib)
+[![screen reader](https://github.com/escape-llc/toolcrib/actions/workflows/screen-reader.yml/badge.svg)](https://github.com/escape-llc/toolcrib/actions/workflows/screen-reader.yml)
+[![live demo](https://github.com/escape-llc/toolcrib/actions/workflows/deploy-demo.yml/badge.svg)](https://escape-llc.github.io/toolcrib/)
 
 Hi! Welcome to Toolcrib, an AI-generated UI toolkit, targeting AI model consumption.  The AI doesn't just create the code; it is an active design partner (with the human).
 
@@ -59,7 +63,7 @@ npx toolcrib init
 **Theming**
 - Built to counteract the Tailwind Soup of CSS classes applied inconsistently by models
 - All aspects of styling (typography, margin, padding) are "slice" based and consistent
-- HSV-derived CSS variable system with a four-layer override hierarchy (global → component-type default → contextual domain → per-instance)
+- HSV-derived CSS variable system with a three-layer override order (component default → theme → instance)
 - Color theory accurate via Harmonies (e.g. Analogous, Split-Complementary)
 - Live, in-app Theme Editor — style without touching code, then bake presets into your own app at `init`
 - Automatic WCAG contrast enforcement — no manually-picked color pair silently fails accessibility

@@ -6,9 +6,10 @@ import { useAdaptiveSize } from '../../observer/useAdaptiveSize';
 import { DropdownMenu } from '../DropdownMenu/DropdownMenu';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 import { aiBus } from '../../eventBus/eventBus';
-import { getSparseVariables } from '../../theme/slice';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
-import { BreadcrumbThemeSlice, type BreadcrumbSliceState } from './BreadcrumbSlice';
+import { CONTROL_RESET } from '../../theme/ruleReads';
+import { breadcrumbGrouped, type BreadcrumbSlicePatch } from './BreadcrumbSlice';
 
 /** Props for the `<Breadcrumb.Item>` slot. `data-*` attributes land on the crumb's rendered element (the link, or the text for the current page). */
 export interface BreadcrumbItemProps extends DataAttributes {
@@ -31,7 +32,7 @@ export interface BreadcrumbProps extends DataAttributes {
   /** Separator rendered between items. @default `<Breadcrumb.Separator />` (a "›" glyph) */
   separator?: ReactNode;
   /** Per-instance override for item gap. */
-  overrides?: Partial<BreadcrumbSliceState>;
+  overrides?: BreadcrumbSlicePatch;
 }
 
 interface CrumbInfo {
@@ -60,7 +61,7 @@ export function computeVisibleCrumbs(crumbs: CrumbInfo[], isOverflowing: boolean
 
 const BreadcrumbRoot: React.FC<BreadcrumbProps> = ({ children, separator, overrides, ...rest }) => {
   const strings = useLocaleStrings().breadcrumb;
-  const vars = getSparseVariables(BreadcrumbThemeSlice, overrides ?? {});
+  const { vars, groups: overriddenGroups } = useInstanceScopedOverrides(breadcrumbGrouped, overrides);
   const containerRef = useRef<HTMLDivElement>(null);
   const { width } = useAdaptiveSize(containerRef, { id: 'breadcrumb' });
   const [isOverflowing, setIsOverflowing] = useState(false);
@@ -104,7 +105,7 @@ const BreadcrumbRoot: React.FC<BreadcrumbProps> = ({ children, separator, overri
         content: (
           <DropdownMenu
             trigger={
-              <button type="button" aria-label={strings.showHiddenItems} className="ai-focus-ring" style={{ all: 'unset', cursor: 'pointer', color: 'var(--ai-color-text-muted, #6b7280)' }}>
+              <button type="button" aria-label={strings.showHiddenItems} className="ai-focus-ring" style={{ ...CONTROL_RESET, cursor: 'pointer', color: 'var(--ai-color-text-muted)' }}>
                 …
               </button>
             }
@@ -125,19 +126,19 @@ const BreadcrumbRoot: React.FC<BreadcrumbProps> = ({ children, separator, overri
       key: crumb.key,
       isLast: crumb.isLast,
       content: crumb.isLast ? (
-        <span {...data} aria-current="page" style={{ color: 'var(--ai-color-text, #111827)', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
+        <span {...data} aria-current="page" style={{ color: 'var(--ai-color-text)', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
           {crumb.element.props.children}
         </span>
       ) : !crumb.element.props.href && !crumb.element.props.onClick ? (
         // A grouping crumb with nowhere to go (a category, a section name):
         // plain text, not a link that does nothing when clicked.
-        <span {...data} style={{ color: 'var(--ai-color-text-muted, #6b7280)' }}>{crumb.element.props.children}</span>
+        <span {...data} style={{ color: 'var(--ai-color-text-muted)' }}>{crumb.element.props.children}</span>
       ) : (
         <AriaLink
           {...data}
           href={crumb.element.props.href}
           onPress={crumb.element.props.onClick}
-          style={{ color: 'var(--ai-color-text-muted, #6b7280)', textDecoration: 'none', cursor: 'pointer' }}
+          style={{ color: 'var(--ai-color-text-muted)', textDecoration: 'none', cursor: 'pointer' }}
         >
           {crumb.element.props.children}
         </AriaLink>
@@ -167,8 +168,10 @@ const BreadcrumbRoot: React.FC<BreadcrumbProps> = ({ children, separator, overri
           // <AriaBreadcrumb> child), which is always this trail's true
           // last slot whether or not the middle is collapsed.
           <AriaBreadcrumb key={slot.key} style={{ display: 'flex', alignItems: 'center', gap: 'var(--ai-breadcrumb-gap)' }}>
-            {slot.content}
-            {i < slots.length - 1 && separatorNode}
+            <InstanceOverrideScope sliceId={breadcrumbGrouped.id} groups={overriddenGroups}>
+              {slot.content}
+              {i < slots.length - 1 && separatorNode}
+            </InstanceOverrideScope>
           </AriaBreadcrumb>
         ))}
       </AriaBreadcrumbs>
@@ -179,7 +182,7 @@ const BreadcrumbRoot: React.FC<BreadcrumbProps> = ({ children, separator, overri
 const BreadcrumbItem: React.FC<BreadcrumbItemProps> = () => null; // marker only -- Breadcrumb reads props directly off the element, never actually renders this
 
 const BreadcrumbSeparator: React.FC<BreadcrumbSeparatorProps> = ({ children, ...rest }) => (
-  <span {...pickDataAttributes(rest)} aria-hidden="true" style={{ color: 'var(--ai-color-text-muted, #9ca3af)', fontSize: '0.75rem' }}>
+  <span {...pickDataAttributes(rest)} aria-hidden="true" style={{ color: 'var(--ai-color-text-muted)', fontSize: '0.75rem' }}>
     {children ?? '›'}
   </span>
 );

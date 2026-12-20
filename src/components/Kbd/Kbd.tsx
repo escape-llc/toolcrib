@@ -1,9 +1,10 @@
 'use client';
 
 import React, { type AriaAttributes, type CSSProperties, type ReactNode } from 'react';
-import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
+import { cornerRadius } from '../../theme/ruleReads';
 import { FONT_MONO_FALLBACK } from '../../theme/typography';
-import { KbdThemeSlice, type KbdSliceState } from './KbdSlice';
+import { kbdGrouped, type KbdSlicePatch } from './KbdSlice';
 
 /** @barrelExport */
 export type KbdSize = 'sm' | 'md';
@@ -24,7 +25,7 @@ export interface KbdProps extends AriaAttributes {
   /** @default 'md' */
   size?: KbdSize;
   /** Per-instance override for the key-cap appearance (`raised`/`flat`). */
-  overrides?: Partial<KbdSliceState>;
+  overrides?: KbdSlicePatch;
   id?: string;
   title?: string;
 }
@@ -45,12 +46,12 @@ function keyCapStyle(size: KbdSize): CSSProperties {
     lineHeight: 1.4,
     textAlign: 'center',
     whiteSpace: 'nowrap',
-    color: 'var(--ai-color-text, #111827)',
-    background: 'var(--ai-color-surface-container, #f3f4f6)',
+    color: 'var(--ai-color-text)',
+    background: 'var(--ai-color-surface-container)',
     borderStyle: 'solid',
-    borderColor: 'var(--ai-color-border, #e5e7eb)',
+    borderColor: 'var(--ai-color-border)',
     borderWidth: 'thin thin var(--ai-kbd-border-bottom-width, 0.125rem)',
-    borderRadius: 'var(--ai-radius-sm)',
+    ...cornerRadius('var(--ai-radius-sm)'),
   };
 }
 
@@ -62,7 +63,7 @@ function keyCapStyle(size: KbdSize): CSSProperties {
  * @manifestAntiPatternDetect Raw `<kbd>` is covered by lint rule `prefer-toolcrib-component`; also grep for a `<span>` styled to look like a key cap near shortcut text and read each match
  */
 export const Kbd: React.FC<KbdProps> = /* @__PURE__ */ Object.assign(({ children, keys, size = 'md', overrides, ...props }: KbdProps) => {
-  const { vars } = useSliceOverrides(KbdThemeSlice, overrides);
+  const { vars, groups: overriddenGroups } = useInstanceScopedOverrides(kbdGrouped, overrides);
 
   if (keys && keys.length > 0) {
     // Outer <kbd> = the combination; each inner <kbd> = one key. Only the
@@ -71,7 +72,7 @@ export const Kbd: React.FC<KbdProps> = /* @__PURE__ */ Object.assign(({ children
       <kbd {...props} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', font: 'inherit', ...vars }}>
         {keys.map((k, i) => (
           <React.Fragment key={`${k}-${i}`}>
-            {i > 0 && <span style={{ color: 'var(--ai-color-text-muted, #6b7280)', fontSize: FONT_SIZE[size] }}>+</span>}
+            {i > 0 && <span style={{ color: 'var(--ai-color-text-muted)', fontSize: FONT_SIZE[size] }}>+</span>}
             <kbd style={keyCapStyle(size)}>{k}</kbd>
           </React.Fragment>
         ))}
@@ -81,7 +82,7 @@ export const Kbd: React.FC<KbdProps> = /* @__PURE__ */ Object.assign(({ children
 
   return (
     <kbd {...props} style={{ ...keyCapStyle(size), ...vars }}>
-      {children}
+      <InstanceOverrideScope sliceId={kbdGrouped.id} groups={overriddenGroups}>{children}</InstanceOverrideScope>
     </kbd>
   );
 }, { displayName: 'Kbd' });

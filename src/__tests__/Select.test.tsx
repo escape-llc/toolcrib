@@ -7,6 +7,7 @@ import { Form } from '../components/Form/FormContext';
 import { FormField, SubmitButton } from '../components/Form/FormComponents';
 import { UIGroup } from '../components/UIGroup/UIGroup';
 import { axe } from './testUtils/axe';
+import { readStyle } from './testUtils/ruleReads';
 import { NonceContext } from '../theme/nonceContext';
 
 const options = [
@@ -265,15 +266,15 @@ describe('Select Component', () => {
     );
     const trigger = screen.getByRole('combobox');
     // First/leading member -- squares its own trailing (right) side only.
-    expect(trigger.style.borderTopRightRadius).toBe('0px');
-    expect(trigger.style.borderBottomRightRadius).toBe('0px');
-    expect(trigger.style.borderTopLeftRadius).not.toBe('0px');
+    expect(readStyle(trigger).borderTopRightRadius).toBe('0px');
+    expect(readStyle(trigger).borderBottomRightRadius).toBe('0px');
+    expect(readStyle(trigger).borderTopLeftRadius).not.toBe('0px');
   });
 
   it('lets an explicit squareCorners prop win over the automatic UIGroup value', () => {
     render(<Select value="editor" onChange={vi.fn()} options={options} aria-label="Role" squareCorners="all" />);
     const trigger = screen.getByRole('combobox');
-    expect(trigger.style.borderTopLeftRadius).toBe('0px');
-    expect(trigger.style.borderTopRightRadius).toBe('0px');
+    expect(readStyle(trigger).borderTopLeftRadius).toBe('0px');
+    expect(readStyle(trigger).borderTopRightRadius).toBe('0px');
   });
 });

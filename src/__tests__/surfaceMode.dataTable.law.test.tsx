@@ -39,6 +39,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { render, cleanup } from '@testing-library/react';
 import { DataTable, type Column, type DataTableProps } from '../components/DataTable/DataTable';
 import { ThemeProvider } from '../theme/themeContext';
+import { setTo } from '../theme/patchAlgebra';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
 import { levelAt, levelCarriers, nestCards, region, subject, subjectRoot } from './testUtils/surfaceMode';
 import {
@@ -47,6 +48,7 @@ import {
 } from './testUtils/tableFills';
 import './testUtils/surfaceCases';
 import { rootVar } from './testUtils/documentStyles';
+import { stripColorFallbacks } from './testUtils/slicesBatch9c';
 
 afterEach(() => {
   cleanup();
@@ -269,7 +271,7 @@ describe('stripes: striped false, the consumer variable and the slice', () => {
     const failures: string[] = [];
     for (const way of WAYS) {
       for (const d of [0, 1, 2]) {
-        const { root, frame } = mount(cfg.ui({ overrides: { striped: false } }), d, way);
+        const { root, frame } = mount(cfg.ui({ overrides: { stripes: setTo({ on: false }) } }), d, way);
         for (const m of fillFailures(root, frame, levelAt(d), cfg, 'off')) failures.push(`${way}, depth ${d}: ${m}`);
         cleanup();
         document.documentElement.removeAttribute('style');
@@ -294,7 +296,7 @@ describe('stripes: striped false, the consumer variable and the slice', () => {
   });
 
   it('an override of another field (density) does not bring the stripe variable back as the old container tone', () => {
-    const { root, frame } = mount(CONFIGS[0].ui({ overrides: { density: 'sm' } }), 1, 'themed');
+    const { root, frame } = mount(CONFIGS[0].ui({ overrides: { density: setTo({ step: 'sm' }) } }), 1, 'themed');
     expect(fillFailures(root, frame, 2, CONFIGS[0], 'toned')).toEqual([]);
   });
 
@@ -304,7 +306,7 @@ describe('stripes: striped false, the consumer variable and the slice', () => {
     cleanup();
     document.documentElement.removeAttribute('style');
     render(<ThemeProvider initialParameters={{ separation: 'border' } as never}><div /></ThemeProvider>);
-    expect(rootVar('--ai-table-stripe-bg')).toBe('var(--ai-color-surface-container, #f9fafb)');
+    expect(rootVar('--ai-table-stripe-bg')).toBe('var(--ai-color-surface-container)');
   });
 
   it('server slice emission mirrors the client: no --ai-table-stripe-bg in surface mode, unchanged in border mode', () => {
@@ -312,19 +314,19 @@ describe('stripes: striped false, the consumer variable and the slice', () => {
     const border = computeServerThemeCSS({ separation: 'border' } as never).rootVariablesCSS;
     const bare = computeServerThemeCSS().rootVariablesCSS;
     expect(surface).not.toMatch(/--ai-table-stripe-bg/);
-    expect(border).toMatch(/--ai-table-stripe-bg: var\(--ai-color-surface-container, #f9fafb\);/);
+    expect(border).toMatch(/--ai-table-stripe-bg: var\(--ai-color-surface-container\);/);
     expect(bare).toBe(border);
   });
 
   it('striped false in the theme slice state still emits transparent in surface mode (client and server), so stripes stay off', () => {
-    render(<ThemeProvider initialParameters={{ separation: 'surface' } as never} initialSliceStates={{ table: { striped: false } }}><div /></ThemeProvider>);
+    render(<ThemeProvider initialParameters={{ separation: 'surface' } as never} initialSliceStates={{ table: { stripes: setTo({ on: false }) } }}><div /></ThemeProvider>);
     expect(rootVar('--ai-table-stripe-bg')).toBe('transparent');
     cleanup();
-    expect(computeServerThemeCSS({ separation: 'surface' } as never, { table: { striped: false } }).rootVariablesCSS).toMatch(/--ai-table-stripe-bg: transparent;/);
+    expect(computeServerThemeCSS({ separation: 'surface' } as never, { table: { stripes: setTo({ on: false }) } }).rootVariablesCSS).toMatch(/--ai-table-stripe-bg: transparent;/);
   });
 
   it.each(CONFIGS.map((c) => [c.name, c] as const))('%s: with the theme slice striped false and surface mode, no stripe row is toned', (_n, cfg) => {
-    const { root, frame } = mount(cfg.ui(), 1, 'themed', { initialSliceStates: { table: { striped: false } } });
+    const { root, frame } = mount(cfg.ui(), 1, 'themed', { initialSliceStates: { table: { stripes: setTo({ on: false }) } } });
     expect(fillFailures(root, frame, 2, cfg, 'off')).toEqual([]);
   });
 });
@@ -366,24 +368,26 @@ describe('T65 border mode (M4): byte-identical to main 6d31642 in every way of b
       const root = subjectRoot(container);
       if (root.querySelector('[data-ai-domain], [data-ai-edge]')) failures.push(`${cfg.name}: a domain or edge attribute appeared in border mode`);
       const thead = root.querySelector('thead')!;
-      if (thead.getAttribute('style')?.includes('background: var(--ai-color-surface-container, #f9fafb)') !== true) failures.push(`${cfg.name}: thead background changed: ${thead.getAttribute('style')}`);
+      // #1308 step 7, batch 9c: literal colour fallbacks are stripped from what is read
+      const read = (el: Element) => stripColorFallbacks(el.getAttribute('style') ?? '');
+      if (!read(thead).includes('background: var(--ai-color-surface-container)')) failures.push(`${cfg.name}: thead background changed: ${thead.getAttribute('style')}`);
       for (const th of Array.from(thead.querySelectorAll<HTMLElement>('th')).filter(isSticky)) {
-        if (!th.getAttribute('style')?.includes('background: var(--ai-color-surface-container, #f9fafb)')) failures.push(`${cfg.name}: a pinned th background changed: ${th.getAttribute('style')}`);
+        if (!read(th).includes('background: var(--ai-color-surface-container)')) failures.push(`${cfg.name}: a pinned th background changed: ${th.getAttribute('style')}`);
       }
       for (const { tr, index, stripe } of bodyRows(root)) {
-        const style = tr.getAttribute('style') ?? '';
-        const want = stripe ? 'background-color: var(--ai-table-stripe-bg, var(--ai-color-surface-container, #f9fafb))' : 'background-color: transparent';
+        const style = read(tr);
+        const want = stripe ? 'background-color: var(--ai-table-stripe-bg, var(--ai-color-surface-container))' : 'background-color: transparent';
         if (!style.includes(want)) failures.push(`${cfg.name}: row ${index} style lost "${want}": ${style}`);
         for (const td of Array.from(tr.querySelectorAll<HTMLElement>('td')).filter(isSticky)) {
-          const ts = td.getAttribute('style') ?? '';
-          const over = stripe ? 'var(--ai-table-stripe-bg, var(--ai-color-surface-container, #f9fafb))' : 'transparent';
-          const wantCell = `background: linear-gradient(${over}, ${over}), var(--ai-color-surface, #ffffff)`;
+          const ts = read(td);
+          const over = stripe ? 'var(--ai-table-stripe-bg, var(--ai-color-surface-container))' : 'transparent';
+          const wantCell = `background: linear-gradient(${over}, ${over}), var(--ai-color-surface)`;
           if (!ts.includes(wantCell)) failures.push(`${cfg.name}: row ${index} pinned cell lost "${wantCell}": ${ts}`);
         }
       }
       if (cfg.footer) {
-        const fs = footerOf(root).getAttribute('style') ?? '';
-        if (!fs.includes('background: var(--ai-color-surface-container, #f9fafb)')) failures.push(`${cfg.name}: footer background changed: ${fs}`);
+        const fs = read(footerOf(root));
+        if (!fs.includes('background: var(--ai-color-surface-container)')) failures.push(`${cfg.name}: footer background changed: ${fs}`);
       }
       cleanup();
       document.documentElement.removeAttribute('style');
@@ -393,6 +397,6 @@ describe('T65 border mode (M4): byte-identical to main 6d31642 in every way of b
 
   it('a ThemeProvider in border mode still writes the container-tone stripe variable at :root', () => {
     render(<ThemeProvider><div /></ThemeProvider>);
-    expect(rootVar('--ai-table-stripe-bg')).toBe('var(--ai-color-surface-container, #f9fafb)');
+    expect(rootVar('--ai-table-stripe-bg')).toBe('var(--ai-color-surface-container)');
   });
 });

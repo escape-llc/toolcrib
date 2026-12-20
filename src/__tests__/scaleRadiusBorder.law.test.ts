@@ -18,10 +18,13 @@ import path from 'node:path';
 import { getSparseVariables } from '../theme/slice';
 import { STEP_MULTIPLIERS, SCALE_UNITS, resolveSize, type Size3, type Size5, type SizeNone } from '../theme/scale';
 import { stripComments } from './testUtils/cssCalc';
+import { setTo } from '../theme/patchAlgebra';
+import { cornerRaw } from './testUtils/slicesBatch6';
 import {
   PROGRESS, BORDERS, PROGRESS_STEPS, PROGRESS_VALUES, PROGRESS_LEGACY, BORDER_STEPS, BORDER_VALUES, BORDER_LEGACY, OLD_ROUND_REM, OLD_BORDER_REM,
   ROUND_FACTOR, OLD_BORDER, BORDER_TAIL, OTHER_FOR_RADIUS, OTHER_FOR_BORDER, REM_LITERAL, sliceOf, topLevelExprs, tokenize,
   progressVars, radiusOf, radiusOfRaw, borderOf, borderOfRaw, borderExpected, borderWidth, evalLength, scaledUnits, unknownRadius, unknownBorder,
+  stripFallbacks, patchWith, undefinedPatch, defaultOf,
 } from './testUtils/radiusBorderFields';
 import type { ProgressTrackRadius } from '../components/Progress/ProgressSlice';
 import type { HoverCardBorderStyle } from '../components/HoverCard/HoverCardSlice';
@@ -44,7 +47,8 @@ describe('the exported types are the ladders (type-level, checked by tsc)', () =
       true as Eq<ProgressTrackRadius, Size5 | SizeNone>,
       true as Eq<HoverCardBorderStyle, Size3 | SizeNone>,
       true as Eq<PopupBorderStyle, Size3 | SizeNone>,
-      true as Eq<ProgressOverrides['round'], boolean | undefined>,
+      // #1308 step 7 batch 6: `round` is the tag of the one group `corner` (a sum), the only override key
+      true as Eq<keyof ProgressOverrides, 'corner'>,
     ];
     expect(checks).toHaveLength(4);
   });
@@ -77,11 +81,10 @@ describe('the exported types are the ladders (type-level, checked by tsc)', () =
 });
 
 describe('defaults: trackRadius md + round true; border md; the default output equals the OLD default exactly at scale 1', () => {
-  it('the Progress default state is { trackRadius: md, round: true }', () => {
+  it('the Progress default state is { corner: { kind: round } } (round true; a radius md exists only on the rounded fiber)', () => {
     const d = sliceOf(PROGRESS.slice).defaultState as Record<string, unknown>;
-    expect(d[PROGRESS.radiusKey]).toBe('md');
-    expect(d[PROGRESS.roundKey]).toBe(true);
-    expect(typeof d[PROGRESS.roundKey]).toBe('boolean');
+    expect(d).toEqual({ corner: { kind: 'round' } });
+    expect(radiusOf({ round: false })).toBe(resolveSize('radius', 'md', 1));
   });
 
   it('the Progress default output evaluates to the old default pill, 0.625rem', () => {
@@ -96,14 +99,15 @@ describe('defaults: trackRadius md + round true; border md; the default output e
   for (const b of BORDERS) {
     it(`${b.typeName}: the default is md, and its output is the old '${OLD_BORDER}' at scale 1`, () => {
       const s = sliceOf(b.slice);
-      expect((s.defaultState as Record<string, unknown>)[b.key]).toBe('md');
-      const v = (s.getCSSVariables(s.defaultState) as Record<string, string>)[b.variable];
+      // #1308 step 7 batch 2: grouped, the default is the step of the group `border`
+      expect(defaultOf(b)).toBe('md');
+      const v = stripFallbacks((s.getCSSVariables(s.defaultState) as Record<string, string>)[b.variable]);
       expect(v).not.toMatch(REM_LITERAL);
       expect(borderWidth(v)).toBeCloseTo(OLD_BORDER_REM, 9);
       expect(tokenize(v).slice(1).join(' ')).toBe(BORDER_TAIL);
       expect(v).toBe(borderOf(b, 'md'));
-      // the old text is the same string once the width is evaluated
-      expect(`${borderWidth(v)}rem ${BORDER_TAIL}`).toBe(OLD_BORDER);
+      // the old text is the same string once the width is evaluated (the literal colour fallback is ignored, #1308 step 7)
+      expect(`${borderWidth(v)}rem ${BORDER_TAIL}`).toBe(stripFallbacks(OLD_BORDER));
     });
   }
 });
@@ -282,10 +286,12 @@ describe('border width (HoverCard, Popup): Size3 + none, thickness unit', () => 
           expect(() => borderOf(b, bad), JSON.stringify(bad)).not.toThrow();
           expect(borderOf(b, bad), JSON.stringify(bad)).toBe(want);
         }
-        for (const w of BORDER_LEGACY) expect(borderOfRaw(b, { borderStyle: w }), w).toBe(want);
+        // a persisted legacy word, in the group's own place, retracts to md; the old flat key names no group and paints md too
+        for (const w of BORDER_LEGACY) expect(borderOfRaw(b, { [b.group]: { step: w } }), w).toBe(want);
+        for (const w of BORDER_LEGACY) expect(borderOfRaw(b, { borderStyle: w }), `flat ${w}`).toBe(want);
       });
 
-      it('a persisted state with no borderStyle key paints the default md border', () => {
+      it('a persisted state with no border group paints the default md border', () => {
         expect(borderOfRaw(b, {})).toBe(borderOf(b, 'md'));
       });
     });
@@ -297,55 +303,59 @@ describe('border width (HoverCard, Popup): Size3 + none, thickness unit', () => 
 });
 
 describe('overrides and getSparseVariables emit only touched variables', () => {
-  it('Progress: round alone emits exactly the radius variable, with the merged value', () => {
-    const sparse = getSparseVariables(sliceOf(PROGRESS.slice), { round: false });
+  // #1308 step 7 batch 6: an override is a PATCH on the group `corner`; the old flat keys are the corner value (`cornerRaw`)
+  const corner = (round: unknown, radius?: unknown) => ({ corner: setTo(cornerRaw(round, radius)) });
+  const radiusOnly = (radius: unknown) => ({ corner: { kind: 'fiber', fibers: { rounded: { radius: setTo(radius) } } } });
+
+  it('Progress: the rounded corner alone emits exactly the radius variable, with the merged value', () => {
+    const sparse = getSparseVariables(sliceOf(PROGRESS.slice), corner(false, 'md') as never);
     expect(Object.keys(sparse)).toEqual([PROGRESS.variable]);
     expect(sparse[PROGRESS.variable]).toBe(resolveSize('radius', 'md', 1));
   });
 
-  it('Progress: trackRadius alone emits exactly the radius variable, with the merged value (round stays true)', () => {
-    const sparse = getSparseVariables(sliceOf(PROGRESS.slice), { trackRadius: 'lg' });
+  it('Progress: a radius patch alone (on the rounded fiber) shows nothing new: the state stays round, so the variable is the pill', () => {
+    const sparse = getSparseVariables(sliceOf(PROGRESS.slice), radiusOnly('lg') as never);
     expect(Object.keys(sparse)).toEqual([PROGRESS.variable]);
-    expect(sparse[PROGRESS.variable]).toBe(radiusOf({ trackRadius: 'lg' }));
+    expect(sparse[PROGRESS.variable]).toBe(radiusOf({ round: true }));
   });
 
-  it('Progress: both keys together give the ladder step', () => {
-    const sparse = getSparseVariables(sliceOf(PROGRESS.slice), { round: false, trackRadius: 'lg' });
+  it('Progress: rounded plus a radius give the ladder step', () => {
+    const sparse = getSparseVariables(sliceOf(PROGRESS.slice), corner(false, 'lg') as never);
     expect(sparse[PROGRESS.variable]).toBe(resolveSize('radius', 'lg', 1));
   });
 
   it('Progress: none with round false is a bare 0', () => {
-    expect(getSparseVariables(sliceOf(PROGRESS.slice), { round: false, trackRadius: 'none' })[PROGRESS.variable]).toBe('0');
+    expect(getSparseVariables(sliceOf(PROGRESS.slice), corner(false, 'none') as never)[PROGRESS.variable]).toBe('0');
   });
 
-  it('Progress: a legacy trackRadius in an override does not throw and falls back like the full output', () => {
+  it('Progress: a legacy radius in an override does not throw and falls back like the md corner', () => {
     for (const w of PROGRESS_LEGACY) {
-      expect(() => getSparseVariables(sliceOf(PROGRESS.slice), { trackRadius: w } as never), w).not.toThrow();
-      expect(getSparseVariables(sliceOf(PROGRESS.slice), { trackRadius: w } as never), w).toEqual(getSparseVariables(sliceOf(PROGRESS.slice), { trackRadius: 'md' }));
+      expect(() => getSparseVariables(sliceOf(PROGRESS.slice), corner(false, w) as never), w).not.toThrow();
+      expect(getSparseVariables(sliceOf(PROGRESS.slice), corner(false, w) as never), w).toEqual(getSparseVariables(sliceOf(PROGRESS.slice), corner(false, 'md') as never));
     }
   });
 
   for (const b of BORDERS) {
-    it(`${b.typeName}: borderStyle alone emits exactly the border variable, with the merged value`, () => {
+    it(`${b.typeName}: the border group alone emits exactly the border variable, with the merged value`, () => {
       const slice = sliceOf(b.slice);
       for (const v of BORDER_VALUES) {
-        const sparse = getSparseVariables(slice, { borderStyle: v });
+        const sparse = getSparseVariables(slice, patchWith(b, v) as never);
         expect(Object.keys(sparse), v).toEqual([b.variable]);
-        expect(sparse[b.variable], v).toBe(borderOf(b, v));
+        expect(stripFallbacks(sparse[b.variable] as string), v).toBe(borderOf(b, v));
       }
     });
 
     it(`${b.typeName}: an empty override and an undefined one emit nothing; a legacy one equals md`, () => {
       const slice = sliceOf(b.slice);
       expect(getSparseVariables(slice, {})).toEqual({});
-      expect(getSparseVariables(slice, { borderStyle: undefined })).toEqual({});
-      expect(getSparseVariables(slice, { borderStyle: 'bordered' } as never)).toEqual(getSparseVariables(slice, { borderStyle: 'md' }));
+      expect(getSparseVariables(slice, undefinedPatch(b) as never)).toEqual({});
+      expect(getSparseVariables(slice, patchWith(b, 'bordered') as never)).toEqual(getSparseVariables(slice, patchWith(b, 'md') as never));
     });
   }
 
   it('an empty Progress override and an override of only undefined emit nothing', () => {
     expect(getSparseVariables(sliceOf(PROGRESS.slice), {})).toEqual({});
-    expect(getSparseVariables(sliceOf(PROGRESS.slice), { round: undefined, trackRadius: undefined })).toEqual({});
+    expect(getSparseVariables(sliceOf(PROGRESS.slice), { corner: undefined } as never)).toEqual({});
   });
 
   it('changing the radius leaves the other Progress variables alone', () => {

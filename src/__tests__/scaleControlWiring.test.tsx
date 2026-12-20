@@ -14,12 +14,16 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { render, renderHook, screen, fireEvent, within, act } from '@testing-library/react';
 import { useState, type ReactNode } from 'react';
 import { ThemeProvider, useTheme, TOOLCRIB_SCALE_STYLE_ID } from '../theme/themeContext';
+import { setTo } from '../theme/patchAlgebra';
 import { rootVar } from './testUtils/documentStyles';
+import { rootSheetDeclarationLines } from './testUtils/rootSheet';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
-import { SLICE_EDITOR_CONTROLS } from '../components/ThemeEditor/sliceEditorControls';
+import { SLICE_EDITOR_CONTROLS } from './testUtils/slicesBatch8c';
 import { Separator } from '../components/Separator/Separator';
 import { Rating } from '../components/Rating/Rating';
 import { FIELDS, SLICE_IDS, validValues, sliceOf, varsFor, evalVar, REM_LITERAL } from './testUtils/controlFields';
+import { patchWith, patchAll, fieldPath } from './testUtils/spacingFields';
+import { landEditorChange } from './testUtils/landEditorChange';
 
 if (typeof window !== 'undefined' && !window.ResizeObserver) {
   class ResizeObserverMock {
@@ -50,16 +54,29 @@ interface Call { prev: Rec; next: Rec }
 
 function Host({ id, log }: { id: string; log: Call[] }): ReactNode {
   const [s, setS] = useState<Rec>(sliceOf(id).defaultState as Rec);
-  return <>{SLICE_EDITOR_CONTROLS[id](s, (n: Rec) => { log.push({ prev: s, next: n }); setS(n); })}</>;
+  return <>{SLICE_EDITOR_CONTROLS[id](s, (change: Rec) => { const n = landEditorChange(id, s, change); log.push({ prev: s, next: n }); setS(n); })}</>;
+}
+
+const isRec = (x: unknown): x is Rec => typeof x === 'object' && x !== null && !Array.isArray(x);
+const leafAt = (o: unknown, path: string): unknown => path.split('.').reduce<unknown>((v, k) => (isRec(v) ? v[k] : undefined), o);
+/** Dotted paths of every leaf that differs between two states, descending into records. */
+function changedLeaves(a: unknown, b: unknown, prefix = ''): string[] {
+  if (isRec(a) && isRec(b)) {
+    return [...new Set([...Object.keys(a), ...Object.keys(b)])].flatMap((k) => changedLeaves(a[k], b[k], prefix ? `${prefix}.${k}` : k));
+  }
+  return a === b ? [] : [prefix];
 }
 
 /** Opens every Select of a slice's editor control and records what each one offers and writes. */
 function probe(id: string) {
   const log: Call[] = [];
-  render(<Host id={id} log={log} />);
+  const first = render(<Host id={id} log={log} />);
   const count = screen.getAllByRole('combobox').length;
+  first.unmount();
   const result: Array<{ key: string | null; labels: string[]; values: Set<unknown> }> = [];
   for (let i = 0; i < count; i++) {
+    // A fresh editor per Select: picking a sum's other variant adds or removes the sibling controls that follow it.
+    const fresh = render(<Host id={id} log={log} />);
     const start = log.length;
     let labels: string[] = [];
     for (let j = 0; ; j++) {
@@ -75,11 +92,13 @@ function probe(id: string) {
     }
     const calls = log.slice(start);
     const keys = new Set<string>();
-    for (const c of calls) for (const k of Object.keys(c.next)) if (c.next[k] !== c.prev[k]) keys.add(k);
+    // A grouped slice nests its fields, so a field is identified by its leaf path (`size.step`).
+    for (const c of calls) for (const k of changedLeaves(c.prev, c.next)) keys.add(k);
     const key = keys.size === 1 ? [...keys][0] : null;
     const values = new Set<unknown>();
-    if (key) for (const c of calls) { values.add(c.next[key]); values.add(c.prev[key]); }
+    if (key) for (const c of calls) { values.add(leafAt(c.next, key)); values.add(leafAt(c.prev, key)); }
     result.push({ key, labels, values });
+    fresh.unmount();
   }
   return { result, log };
 }
@@ -89,7 +108,7 @@ describe("ruling 5: each field's Theme Editor control offers exactly its ladder"
     it(`${id}: one Select per ladder field, with exactly the ladder (plus none where opted in), labelled by step name`, () => {
       const { result } = probe(id);
       for (const f of PLAIN.filter((x) => x.slice === id)) {
-        const hits = result.filter((r) => r.key === f.key);
+        const hits = result.filter((r) => r.key === fieldPath(f));
         expect(hits, `${id}.${f.key} has exactly one control`).toHaveLength(1);
         const h = hits[0];
         const want = validValues(f);
@@ -110,7 +129,7 @@ describe('ruling 2 + 5: ThemeProvider paints the slice output and falls back for
     for (const f of PLAIN) {
       for (const v of validValues(f)) {
         const { unmount } = render(
-          <ThemeProvider initialSliceStates={{ [f.slice]: { [f.key]: v } } as never}><div>x</div></ThemeProvider>,
+          <ThemeProvider initialSliceStates={{ [f.slice]: patchWith(f, v) } as never}><div>x</div></ThemeProvider>,
         );
         const want = varsFor(f, v);
         for (const name of Object.keys(f.old)) {
@@ -124,7 +143,7 @@ describe('ruling 2 + 5: ThemeProvider paints the slice output and falls back for
   });
 
   it('legacy stored values paint the default-step variables, without throwing', () => {
-    const legacy = Object.fromEntries(SLICE_IDS.map((id) => [id, Object.fromEntries(PLAIN.filter((f) => f.slice === id).map((f) => [f.key, 'thin']))]));
+    const legacy = Object.fromEntries(SLICE_IDS.map((id) => [id, patchAll(PLAIN.filter((f) => f.slice === id), 'thin')]));
     expect(() => render(<ThemeProvider initialSliceStates={legacy as never}><div>x</div></ThemeProvider>)).not.toThrow();
     for (const f of PLAIN) {
       const want = varsFor(f, f.def);
@@ -132,14 +151,16 @@ describe('ruling 2 + 5: ThemeProvider paints the slice output and falls back for
     }
   });
 
-  it('setSliceState changes the variables at runtime, and a legacy patch falls back to the default', () => {
+  // #1308 step 7 batch 1: Separator is grouped, so a state change is a group patch; the old flat `{ thickness: 'thick' }` is
+  // not a patch of any group and writes nothing (it used to fall back to the default).
+  it('setSliceState changes the variables at runtime, and a legacy flat patch is ignored', () => {
     const { result } = renderHook(() => useTheme(), { wrapper: ThemeProvider });
     const f = PLAIN.find((x) => x.slice === 'separator')!;
-    act(() => { result.current.setSliceState('separator', { thickness: 'xl' } as never); });
+    act(() => { result.current.setSliceState('separator', patchWith(f, 'xl') as never); });
     expect(rootVar('--ai-separator-thickness')).toBe(varsFor(f, 'xl')['--ai-separator-thickness']);
     act(() => { result.current.setSliceState('separator', { thickness: 'thick' } as never); });
-    expect(rootVar('--ai-separator-thickness')).toBe(varsFor(f, f.def)['--ai-separator-thickness']);
-    act(() => { result.current.setSliceState('separator', { thickness: 'none' } as never); });
+    expect(rootVar('--ai-separator-thickness')).toBe(varsFor(f, 'xl')['--ai-separator-thickness']);
+    act(() => { result.current.setSliceState('separator', patchWith(f, 'none') as never); });
     expect(rootVar('--ai-separator-thickness')).toBe('0');
   });
 });
@@ -149,7 +170,7 @@ describe('ruling 2: a component override reaches the element as the slice variab
 
   it('<Separator overrides={{ thickness }}> carries only the thickness variable, evaluated by the scale', () => {
     const f = PLAIN.find((x) => x.slice === 'separator')!;
-    const { container } = render(<ThemeProvider><Separator overrides={{ thickness: 'xl' } as never} /></ThemeProvider>);
+    const { container } = render(<ThemeProvider><Separator overrides={patchWith(f, 'xl') as never} /></ThemeProvider>);
     const el = carrier(container, '--ai-separator-thickness');
     expect(el, 'an element carrying --ai-separator-thickness').toBeDefined();
     expect(el!.style.getPropertyValue('--ai-separator-thickness')).toBe(varsFor(f, 'xl')['--ai-separator-thickness']);
@@ -158,13 +179,15 @@ describe('ruling 2: a component override reaches the element as the slice variab
   });
 
   it("<Separator overrides={{ thickness: 'none' }}> is a bare zero", () => {
-    const { container } = render(<ThemeProvider><Separator overrides={{ thickness: 'none' } as never} /></ThemeProvider>);
+    const f = PLAIN.find((x) => x.slice === 'separator')!;
+    const { container } = render(<ThemeProvider><Separator overrides={patchWith(f, 'none') as never} /></ThemeProvider>);
     expect(carrier(container, '--ai-separator-thickness')!.style.getPropertyValue('--ai-separator-thickness')).toBe('0');
   });
 
   it('<Rating overrides={{ iconSize }}> carries the icon-size variable and not the gap', () => {
-    const f = PLAIN.find((x) => x.slice === 'rating' && x.key === 'iconSize')!;
-    const { container } = render(<ThemeProvider><Rating defaultValue={2} overrides={{ iconSize: 'lg' } as never} /></ThemeProvider>);
+    // #1308 step 7 batch 4: Rating is grouped; the icon size is the group `iconSize`, an override is its group patch
+    const f = PLAIN.find((x) => x.slice === 'rating' && x.group === 'iconSize')!;
+    const { container } = render(<ThemeProvider><Rating defaultValue={2} overrides={{ iconSize: setTo({ step: 'lg' }) } as never} /></ThemeProvider>);
     const el = carrier(container, '--ai-rating-icon-size');
     expect(el, 'an element carrying --ai-rating-icon-size').toBeDefined();
     expect(el!.style.getPropertyValue('--ai-rating-icon-size')).toBe(varsFor(f, 'lg')['--ai-rating-icon-size']);
@@ -173,10 +196,13 @@ describe('ruling 2: a component override reaches the element as the slice variab
     expect(evalVar(f, { v: el!.style.getPropertyValue('--ai-rating-icon-size') }, 'v', 1)[0]).toBeCloseTo(1.375 * 1.5, 9);
   });
 
-  it('a legacy override value falls back to the default step instead of an invalid length', () => {
-    const f = PLAIN.find((x) => x.slice === 'rating' && x.key === 'iconSize')!;
+  // #1308 step 7 batch 4: the old flat override `{ iconSize: 'large' }` is not a group patch, so it writes nothing: the
+  // element carries no icon-size variable and the theme's value (the default step on :root) applies, never an invalid length.
+  it('a legacy flat override value writes no variable, so the theme default applies instead of an invalid length', () => {
+    const f = PLAIN.find((x) => x.slice === 'rating' && x.group === 'iconSize')!;
     const { container } = render(<ThemeProvider><Rating defaultValue={2} overrides={{ iconSize: 'large' } as never} /></ThemeProvider>);
-    expect(carrier(container, '--ai-rating-icon-size')!.style.getPropertyValue('--ai-rating-icon-size')).toBe(varsFor(f, f.def)['--ai-rating-icon-size']);
+    expect(carrier(container, '--ai-rating-icon-size')).toBeUndefined();
+    expect(rootVar('--ai-rating-icon-size')).toBe(varsFor(f, f.def)['--ai-rating-icon-size']);
   });
 });
 
@@ -184,7 +210,7 @@ describe('ruling 6: SSR output (LAWS.md T33)', () => {
   it('the default server output carries every field variable at the default step, as an inert declaration', () => {
     const css = computeServerThemeCSS().rootVariablesCSS;
     const vars = parseRootVars(css);
-    for (const line of css.split('\n').slice(1, -1)) expect(line).toMatch(/^ {2}--[\w-]+: [^;{}<>]*;$/);
+    for (const line of rootSheetDeclarationLines(css)) expect(line).toMatch(/^ {2}--[\w-]+: [^;{}<>]*;$/);
     for (const f of PLAIN) {
       const want = varsFor(f, f.def);
       for (const name of Object.keys(f.old)) {
@@ -197,8 +223,8 @@ describe('ruling 6: SSR output (LAWS.md T33)', () => {
   it('server and client agree on every field variable at every valid value', () => {
     for (const f of PLAIN) {
       for (const v of validValues(f)) {
-        const server = parseRootVars(computeServerThemeCSS({}, { [f.slice]: { [f.key]: v } } as never).rootVariablesCSS);
-        const { unmount } = render(<ThemeProvider initialSliceStates={{ [f.slice]: { [f.key]: v } } as never}><div>x</div></ThemeProvider>);
+        const server = parseRootVars(computeServerThemeCSS({}, { [f.slice]: patchWith(f, v) } as never).rootVariablesCSS);
+        const { unmount } = render(<ThemeProvider initialSliceStates={{ [f.slice]: patchWith(f, v) } as never}><div>x</div></ThemeProvider>);
         for (const name of Object.keys(f.old)) expect(rootVar(name), `${f.slice}.${f.key}=${v} ${name}`).toBe(server[name]);
         unmount();
         document.documentElement.removeAttribute('style');
@@ -207,7 +233,7 @@ describe('ruling 6: SSR output (LAWS.md T33)', () => {
   });
 
   it('legacy stored values produce the same server output as the defaults', () => {
-    const legacy = Object.fromEntries(SLICE_IDS.map((id) => [id, Object.fromEntries(PLAIN.filter((f) => f.slice === id).map((f) => [f.key, 'normal']))]));
+    const legacy = Object.fromEntries(SLICE_IDS.map((id) => [id, patchAll(PLAIN.filter((f) => f.slice === id), 'normal')]));
     const a = parseRootVars(computeServerThemeCSS({}, legacy as never).rootVariablesCSS);
     const b = parseRootVars(computeServerThemeCSS().rootVariablesCSS);
     for (const f of PLAIN) for (const name of Object.keys(f.old)) expect(a[name], name).toBe(b[name]);
@@ -219,7 +245,7 @@ describe('ruling 6: CSP, the migration adds no un-nonced style', () => {
     const { container } = render(
       <ThemeProvider
         nonce="n-1210"
-        initialSliceStates={{ carousel: { arrowSize: 'lg' }, input: { borderWidth: 'none' }, uigroup: { overlap: 'none' }, slider: { thumbSize: 'lg', trackHeight: 'sm' } } as never}
+        initialSliceStates={{ carousel: { arrow: setTo({ step: 'lg' }) }, input: { borderWidth: setTo({ step: 'none' }) }, uigroup: { overlap: setTo({ step: 'none' }) }, slider: { thumb: setTo({ shape: 'round', size: 'lg' }), trackHeight: setTo({ step: 'sm' }) } } as never}
       >
         <div>x</div>
       </ThemeProvider>,
@@ -236,9 +262,9 @@ describe('ruling 6: CSP, the migration adds no un-nonced style', () => {
     const snap = () => [...document.querySelectorAll<HTMLStyleElement>('style')].map((s) => `${s.id}|${s.nonce}`).sort();
     const before = snap();
     act(() => {
-      result.current.setSliceState('carousel', { arrowSize: 'sm' } as never);
-      result.current.setSliceState('separator', { thickness: 'none' } as never);
-      result.current.setSliceState('text', { scale: 'lg' } as never);
+      result.current.setSliceState('carousel', { arrow: setTo({ step: 'sm' }) } as never);
+      result.current.setSliceState('separator', { thickness: setTo({ step: 'none' }) } as never);
+      result.current.setSliceState('text', { scale: setTo({ scale: 'lg' }) } as never);
     });
     expect(snap()).toEqual(before);
   });

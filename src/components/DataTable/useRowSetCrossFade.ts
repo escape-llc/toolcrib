@@ -117,8 +117,8 @@ import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 're
  *    actual commit could see the ref already "consumed" for a
  *    transition that never really landed, silently skipping a real
  *    change. Matches the same safely-replayed-across-discarded-renders
- *    mechanism `Popup.tsx`'s own `useActualPopoverSide`/
- *    `closedResyncKey` already establishes -- only the DOM clone/focus
+ *    mechanism `useActualPopoverSide`'s own `wasOpen` state already
+ *    establishes -- only the DOM clone/focus
  *    read itself stays a ref, since repeating those specific reads on a
  *    discarded-then-retried render is harmless, self-correcting waste
  *    (each retry re-reads whatever the CURRENT real DOM state is),
@@ -232,7 +232,7 @@ export function useRowSetCrossFade(tableRef: RefObject<HTMLTableElement | null>,
       // 0-2 for exactly this "local stacking order, not a real
       // z-index" shape (see its own README entry).
       zIndex: '1',
-      transition: 'opacity var(--ai-duration-normal, 0.2s) var(--ai-easing, ease)',
+      transition: 'opacity var(--ai-duration-normal) var(--ai-easing)',
     });
 
     parent.insertBefore(snapshot, table.nextSibling);

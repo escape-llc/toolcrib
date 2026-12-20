@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import React from 'react';
 import { computeCornerSquaring, renderTriggerWithCornerSquaring } from '../theme/connectedPopoverStyles';
+import { readStyle } from './testUtils/ruleReads';
 
 describe('computeCornerSquaring', () => {
   it('squares the popup\'s top-left and the trigger\'s bottom-left for bottom-start (the common default)', () => {
@@ -125,7 +126,7 @@ describe('renderTriggerWithCornerSquaring', () => {
     const trigger = React.createElement('button', { style: { color: 'red' } });
     const result = renderTriggerWithCornerSquaring(trigger, squaring) as React.ReactElement<{ style?: React.CSSProperties }>;
     expect(result.props.style?.color).toBe('red'); // original style preserved
-    expect(result.props.style?.borderBottomLeftRadius).toBe(0);
+    expect(readStyle(result.props).borderBottomLeftRadius).toBe('0px');
   });
 
   it('passes non-element children through untouched', () => {

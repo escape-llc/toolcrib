@@ -114,7 +114,10 @@ export function censusSliceStates(ts: TsApi, program: any, inScope: (file: strin
   for (const sf of program.getSourceFiles()) {
     if (sf.isDeclarationFile || !inScope(sf.fileName)) continue;
     ts.forEachChild(sf, (node: any) => {
-      if (!ts.isInterfaceDeclaration(node) || !/SliceState$/.test(node.name.text)) return;
+      const isInterface = ts.isInterfaceDeclaration(node);
+      // A grouped slice's state is an exported type alias (`SliceState<groups>`, #1307); the generic `SliceState<D>` itself is not a slice.
+      const isGroupedAlias = ts.isTypeAliasDeclaration(node) && !node.typeParameters;
+      if (!(isInterface || isGroupedAlias) || !/SliceState$/.test(node.name.text)) return;
       const exported = (ts.getCombinedModifierFlags(node) & ts.ModifierFlags.Export) !== 0;
       if (!exported) return;
       const declared = checker.getTypeAtLocation(node.name);
@@ -122,7 +125,36 @@ export function censusSliceStates(ts: TsApi, program: any, inScope: (file: strin
       for (const prop of checker.getPropertiesOfType(declared)) {
         const decl = prop.valueDeclaration ?? prop.declarations?.[0] ?? node;
         const t = checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(prop, decl));
-        fields.set(prop.getName(), { members: enumMembers(ts, t) });
+        if (isGroupedAlias) {
+          // Each group is a record or a sum of records: its leaves are fields keyed `group.leaf`, merged across the variants.
+          // A leaf that is itself a record (or a union of records, such as an `Edge` inside a sum variant) is walked the
+          // same way, so its fields are keyed `group.leaf.field` (#1308 step 5).
+          const walk = (path: string, variants: any[]) => {
+            const leaves = new Map<string, { members: Set<string>; other: boolean; records: any[] }>();
+            for (const v of variants) {
+              for (const leaf of checker.getPropertiesOfType(v)) {
+                const lt = checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(leaf, leaf.valueDeclaration ?? leaf.declarations?.[0] ?? node));
+                const acc = leaves.get(leaf.getName()) ?? { members: new Set<string>(), other: false, records: [] };
+                const parts: any[] = lt.isUnion() ? lt.types : [lt];
+                for (const p of parts) {
+                  if ((p.flags & ts.TypeFlags.StringLiteral) !== 0) acc.members.add(String(p.value));
+                  else {
+                    acc.other = true;
+                    if ((p.flags & ts.TypeFlags.Object) !== 0) acc.records.push(p);
+                  }
+                }
+                leaves.set(leaf.getName(), acc);
+              }
+            }
+            for (const [leaf, acc] of leaves) {
+              if (acc.records.length > 0) walk(`${path}.${leaf}`, acc.records);
+              else fields.set(`${path}.${leaf}`, { members: !acc.other && acc.members.size >= 2 ? [...acc.members].sort() : null });
+            }
+          };
+          walk(prop.getName(), t.isUnion() ? t.types : [t]);
+        } else {
+          fields.set(prop.getName(), { members: enumMembers(ts, t) });
+        }
       }
       interfaces.set(node.name.text, { file: sf.fileName, fields });
     });
@@ -167,7 +199,7 @@ export function ladderOf(members: string[]): LadderName | null {
   return null;
 }
 
-export const CATEGORIES_A = ['css-passthrough', 'kind', 'animation-kind', 'color-role', 'font-choice', 'mode'] as const;
+export const CATEGORIES_A = ['css-passthrough', 'kind', 'animation-kind', 'color-role', 'font-choice', 'mode', 'list-ladder'] as const;
 export interface RegisterEntry {
   /** `<InterfaceName>.<field>`, e.g. `ButtonSliceState.fontWeight`. */
   key: string;
@@ -184,7 +216,9 @@ export function checkLadderLaw(census: Census, register: readonly RegisterEntry[
     keys.add(e.key);
     if (!(CATEGORIES_A as readonly string[]).includes(e.category)) problems.push(`${e.key}: unknown category '${e.category}'`);
     if (typeof e.reason !== 'string' || e.reason.trim() === '') problems.push(`${e.key}: empty reason`);
-    const [iface, field] = e.key.split('.');
+    const dot = e.key.indexOf('.');
+    const iface = e.key.slice(0, dot);
+    const field = e.key.slice(dot + 1); // a grouped slice's leaf is `group.leaf`
     const info = census.interfaces.get(iface);
     const f = info?.fields.get(field);
     if (!info) problems.push(`${e.key}: stale, interface ${iface} no longer exists`);

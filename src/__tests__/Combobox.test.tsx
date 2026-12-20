@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { stripColorFallbacks } from './testUtils/slicesBatch9c';
 import { z } from 'zod';
 import { Combobox } from '../components/Form/Combobox';
 import { Form } from '../components/Form/FormContext';
@@ -7,6 +8,7 @@ import { FormField, SubmitButton } from '../components/Form/FormComponents';
 import { UIGroup } from '../components/UIGroup/UIGroup';
 import { aiBus } from '../eventBus/eventBus';
 import { axe } from './testUtils/axe';
+import { readStyle } from './testUtils/ruleReads';
 
 if (typeof window !== 'undefined' && !window.ResizeObserver) {
   class ResizeObserverMock {
@@ -321,8 +323,8 @@ describe('Combobox Component — multiple mode', () => {
         <Combobox multiple defaultValue={['admin', 'editor']} options={options} onChange={vi.fn()}
           chipColor={v => (v === 'admin' ? { subtheme: 'error' } : undefined)} />
       );
-      expect(chip('editor').style.background).toBe('var(--ai-color-primary, #3b82f6)');
-      expect(chip('editor').style.color).toBe('var(--ai-color-on-primary, #ffffff)');
+      expect(stripColorFallbacks(chip('editor').style.background)).toBe('var(--ai-color-primary)');
+      expect(stripColorFallbacks(chip('editor').style.color)).toBe('var(--ai-color-on-primary)');
     });
 
     it('colors each chip from its own value, defaulting to the solid appearance', () => {
@@ -439,16 +441,16 @@ describe('Combobox Component — Form binding', () => {
       );
       const wrapper = screen.getByRole('combobox').parentElement!;
       // Last/trailing member -- squares its own leading (left) side only.
-      expect(wrapper.style.borderTopLeftRadius).toBe('0px');
-      expect(wrapper.style.borderBottomLeftRadius).toBe('0px');
-      expect(wrapper.style.borderTopRightRadius).not.toBe('0px');
+      expect(readStyle(wrapper).borderTopLeftRadius).toBe('0px');
+      expect(readStyle(wrapper).borderBottomLeftRadius).toBe('0px');
+      expect(readStyle(wrapper).borderTopRightRadius).not.toBe('0px');
     });
 
     it('lets an explicit squareCorners prop win over the automatic UIGroup value', () => {
       render(<Combobox options={options} onChange={vi.fn()} aria-label="Role" squareCorners="all" />);
       const wrapper = screen.getByRole('combobox').parentElement!;
-      expect(wrapper.style.borderTopLeftRadius).toBe('0px');
-      expect(wrapper.style.borderTopRightRadius).toBe('0px');
+      expect(readStyle(wrapper).borderTopLeftRadius).toBe('0px');
+      expect(readStyle(wrapper).borderTopRightRadius).toBe('0px');
     });
   });
 });

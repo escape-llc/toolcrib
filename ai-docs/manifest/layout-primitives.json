@@ -132,6 +132,11 @@
         "paddingMode": {
           "type": "PaddingMode",
           "description": "Override padding using the theme padding token scale."
+        },
+        "absorb": {
+          "type": "boolean",
+          "default": "false",
+          "description": "A row of containers directly inside a `Card.Content` or `AppShell.Sidebar` (surface mode): its direct child containers\n(Cards, DataTables) span the part's full width like a container that is the part's own child. Sets the gap to 0.\nA wrapper element between the row and a container loses the effect."
         }
       },
       "category": "Layout Primitives",
@@ -148,7 +153,7 @@
         },
         "align": {
           "type": "'start' | 'center' | 'end' | 'stretch'",
-          "default": "'stretch' (VStack) or 'center' (HStack)",
+          "default": "'center'",
           "description": "Cross-axis alignment."
         },
         "justify": {
@@ -172,6 +177,11 @@
           "type": "boolean",
           "default": "false",
           "description": "Allow children to wrap onto multiple lines instead of overflowing/shrinking."
+        },
+        "absorb": {
+          "type": "boolean",
+          "default": "false",
+          "description": "A row of containers directly inside a `Card.Content` or `AppShell.Sidebar` (surface mode): its direct child containers\n(Cards, DataTables) span the part's full width like a container that is the part's own child. Sets the gap to 0; give\nthe Cards `layout=\"auto\"` so they fill the row. A wrapper element between the row and a container loses the effect."
         }
       },
       "category": "Layout Primitives",
@@ -192,7 +202,7 @@
           "description": "Purely presentational (true) vs. a semantic content boundary announced\nto assistive tech (false)."
         },
         "overrides": {
-          "type": "Partial<SeparatorSliceState>",
+          "type": "SeparatorSlicePatch",
           "description": "Per-instance override for line thickness."
         }
       },
@@ -233,7 +243,7 @@
           "description": "Identity color (`primary`/`secondary`) for the text. Ignored if a subtheme resolves; wins over `tone`."
         },
         "overrides": {
-          "type": "Partial<TextSliceState>",
+          "type": "TextSlicePatch",
           "description": "Per-instance override for the size ramp (`scale`)."
         },
         "id": {
@@ -307,7 +317,7 @@
             "description": "Explicit corner-squaring override, e.g. for a trigger button whose\ncorner needs to flatten against an open `<Popup>`/`<DropdownMenu>`.\nApplied after the button's own computed radius, so it wins."
           },
           "overrides": {
-            "type": "Partial<ButtonSliceState>",
+            "type": "ButtonSlicePatch",
             "description": "Per-instance overrides for label weight and icon spacing. Separate from\n`subtheme` above (Button already resolves that itself via\n`useResolvedSubtheme`, unrelated to this slice's own two fields)."
           }
         }
@@ -334,7 +344,7 @@
           "description": "Arrow-key axis for the roving-tabindex group the toolbar root\nestablishes. Only affects children rendered via `<Toolbar.Button>` —\narbitrary children (a plain `<Button>`, a `<Select>`, a `<Tooltip>`\ntrigger) never joined the group in the first place, so they keep normal\ntab order regardless of this setting."
         },
         "overrides": {
-          "type": "Partial<ToolbarSliceState>",
+          "type": "ToolbarSlicePatch",
           "description": "Per-instance override for the gap within each slot (`Toolbar.Left`/`.Center`/`.Right`)."
         }
       },

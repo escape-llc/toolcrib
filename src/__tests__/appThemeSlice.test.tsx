@@ -2,12 +2,12 @@ import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import { render, renderHook, screen, fireEvent } from '@testing-library/react';
 import { ThemeProvider } from '../theme/themeContext';
 import { ThemeEditor } from '../components/ThemeEditor/ThemeEditor';
-import { globalThemeSliceRegistry, type ThemeSlice } from '../theme/slice';
-import { generateHarmonyPalette, generateMonochromaticSubTheme } from '../theme/harmonies';
-import { hsvToCSS } from '../theme/hsv';
+// #1308 step 7, batch 9c (D3): the app slice is authored through the barrel, as a consumer does.
+import {
+  css, defineGroupedSlice, defineKindedGroup, globalThemeSliceRegistry, generateMonochromaticSubTheme, hsvToCSS, setTo, useSliceOverrides,
+} from '../index';
+import { generateHarmonyPalette } from '../theme/harmonies';
 import { defaultParameters, computeServerThemeCSS } from '../theme/serverThemeCSS';
-import { useSliceOverrides } from '../theme/useSliceOverrides';
-import { SLICE_EDITOR_CONTROLS } from '../components/ThemeEditor/sliceEditorControls';
 import { rootVar } from './testUtils/documentStyles';
 
 if (typeof window !== 'undefined' && !window.ResizeObserver) {
@@ -23,18 +23,31 @@ if (typeof window !== 'undefined' && !window.ResizeObserver) {
 // An app-owned slice: registered from test code, not from src/theme/registerThemeSlices.ts,
 // and deriving its colors from the live ThemeSliceContext (#926).
 const APP_ID = 'app-priority-test';
-const AppSlice: ThemeSlice<{ hue: number }> = {
+// Built inside a function: the barrel does not export the builders until batch 9c is implemented, and a module-level
+// call would hide every test of the file behind one collection error.
+const makeSlice = () => defineGroupedSlice({
   id: APP_ID,
   name: 'App Priority',
   category: 'Data Display',
-  defaultState: { hue: 20 },
-  fieldVars: { hue: ['--app-priority-main', '--app-priority-dark'] },
-  getCSSVariables: (state, ctx) => {
-    if (!ctx) return { '--app-priority-main': 'no-context', '--app-priority-dark': 'no-context' };
-    const group = generateMonochromaticSubTheme(state.hue, ctx.palette.base, ctx.palette.bgSurface, ctx.isDarkMode);
-    return { '--app-priority-main': hsvToCSS(group.main), '--app-priority-dark': String(ctx.isDarkMode) };
+  groups: {
+    hue: defineKindedGroup({
+      vars: { '--app-priority-main': 'color', '--app-priority-dark': 'other' },
+      defaultValue: { hue: 20 },
+      emit: (value: { hue: number }, ctx) => {
+        if (!ctx) return { '--app-priority-main': css.color('no-context'), '--app-priority-dark': css.other('no-context') };
+        const group = generateMonochromaticSubTheme(value.hue, ctx.palette.base, ctx.palette.bgSurface, ctx.isDarkMode);
+        return { '--app-priority-main': css.color(hsvToCSS(group.main)), '--app-priority-dark': css.other(String(ctx.isDarkMode)) };
+      },
+      normalize: (input) => {
+        const hue = (input as { hue?: unknown } | null | undefined)?.hue;
+        return { hue: typeof hue === 'number' ? hue : 20 };
+      },
+      schema: (z) => z.strictObject({ hue: z.number() }),
+    }),
   },
-};
+}).theme;
+let cached: ReturnType<typeof makeSlice> | undefined;
+const appSlice = () => (cached ??= makeSlice());
 
 function expectedMain(hue: number, isDarkMode: boolean) {
   const palette = generateHarmonyPalette({ ...defaultParameters, isDarkMode });
@@ -47,7 +60,7 @@ const unregister = () =>
 describe('app-specific theme slice (#926)', () => {
   beforeEach(() => {
     document.documentElement.removeAttribute('style');
-    globalThemeSliceRegistry.register(AppSlice);
+    globalThemeSliceRegistry.register(appSlice());
   });
   afterEach(unregister);
 
@@ -72,19 +85,19 @@ describe('app-specific theme slice (#926)', () => {
     const wrapper = ({ children }: { children: React.ReactNode }) => (
       <ThemeProvider initialParameters={{ isDarkMode: true }}>{children}</ThemeProvider>
     );
-    const { result } = renderHook(() => useSliceOverrides(AppSlice, { hue: 200 }), { wrapper });
+    const { result } = renderHook(() => useSliceOverrides(appSlice(), { hue: setTo({ hue: 200 }) }), { wrapper });
     expect(result.current.vars['--app-priority-main']).toBe(expectedMain(200, true));
     expect(result.current.vars['--app-priority-dark']).toBe('true');
   });
 
   it('an override outside a ThemeProvider computes with no context rather than throwing', () => {
-    const { result } = renderHook(() => useSliceOverrides(AppSlice, { hue: 200 }));
+    const { result } = renderHook(() => useSliceOverrides(appSlice(), { hue: setTo({ hue: 200 }) }));
     expect(result.current.vars['--app-priority-main']).toBe('no-context');
   });
 });
 
 describe('<ThemeEditor sliceControls> (#926)', () => {
-  beforeEach(() => globalThemeSliceRegistry.register(AppSlice));
+  beforeEach(() => globalThemeSliceRegistry.register(appSlice()));
   afterEach(unregister);
 
   const open = () => {
@@ -98,7 +111,7 @@ describe('<ThemeEditor sliceControls> (#926)', () => {
         <ThemeEditor
           sliceControls={{
             [APP_ID]: (state, onChange) => (
-              <button onClick={() => onChange({ hue: 111 })}>app control hue {state.hue}</button>
+              <button onClick={() => onChange({ hue: setTo({ hue: 111 }) })}>app control hue {state.hue.hue}</button>
             ),
           }}
         />
@@ -115,21 +128,15 @@ describe('<ThemeEditor sliceControls> (#926)', () => {
     expect(screen.queryByText('App Priority')).not.toBeInTheDocument();
   });
 
-  it('the prop wins over a built-in SLICE_EDITOR_CONTROLS entry with the same id', () => {
-    const original = SLICE_EDITOR_CONTROLS[APP_ID];
-    SLICE_EDITOR_CONTROLS[APP_ID] = () => <span>built-in control</span>;
-    try {
-      render(
-        <ThemeProvider>
-          <ThemeEditor sliceControls={{ [APP_ID]: () => <span>prop control</span> }} />
-        </ThemeProvider>
-      );
-      open();
-      expect(screen.getByText('prop control')).toBeInTheDocument();
-      expect(screen.queryByText('built-in control')).not.toBeInTheDocument();
-    } finally {
-      if (original) SLICE_EDITOR_CONTROLS[APP_ID] = original;
-      else delete SLICE_EDITOR_CONTROLS[APP_ID];
-    }
+  it('the prop wins over the built-in control of a slice with the same id', () => {
+    render(
+      <ThemeProvider>
+        <ThemeEditor sliceControls={{ card: () => <span>prop control</span> }} />
+      </ThemeProvider>
+    );
+    fireEvent.click(screen.getByText('Containers', { exact: false }));
+    fireEvent.click(screen.getByText('🃏 Card Padding & Header Layout'));
+    expect(screen.getByText('prop control')).toBeInTheDocument();
+    expect(screen.queryByText('Card Padding')).not.toBeInTheDocument();
   });
 });

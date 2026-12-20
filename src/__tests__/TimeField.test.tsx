@@ -4,6 +4,7 @@ import { Time } from '@internationalized/date';
 import { TimeField } from '../components/DatePicker/TimeField';
 import { UIGroup } from '../components/UIGroup/UIGroup';
 import { aiBus } from '../eventBus/eventBus';
+import { readStyle } from './testUtils/ruleReads';
 
 describe('TimeField', () => {
   it('renders a label and editable segments', () => {
@@ -137,16 +138,16 @@ describe('TimeField', () => {
       // The bordered field is the element that carries the focus ring.
       const input = document.querySelector('.ai-focus-ring') as HTMLElement;
       // Last/trailing member -- squares its own leading (left) side only.
-      expect(input.style.borderTopLeftRadius).toBe('0px');
-      expect(input.style.borderBottomLeftRadius).toBe('0px');
-      expect(input.style.borderTopRightRadius).not.toBe('0px');
+      expect(readStyle(input).borderTopLeftRadius).toBe('0px');
+      expect(readStyle(input).borderBottomLeftRadius).toBe('0px');
+      expect(readStyle(input).borderTopRightRadius).not.toBe('0px');
     });
 
     it('lets an explicit squareCorners prop win over the automatic UIGroup value', () => {
       render(<TimeField name="startTime" aria-label="Start time" squareCorners="all" />);
       const input = document.querySelector('.ai-focus-ring') as HTMLElement;
-      expect(input.style.borderTopLeftRadius).toBe('0px');
-      expect(input.style.borderTopRightRadius).toBe('0px');
+      expect(readStyle(input).borderTopLeftRadius).toBe('0px');
+      expect(readStyle(input).borderTopRightRadius).toBe('0px');
     });
   });
 });

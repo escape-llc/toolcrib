@@ -1,8 +1,11 @@
+'use client';
+
 import React, { type ReactNode } from 'react';
 import { Avatar as BaseAvatar } from '@base-ui/react/avatar';
-import { getSparseVariables } from '../../theme/slice';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
-import { AvatarThemeSlice, type AvatarSliceState } from './AvatarSlice';
+import { cornerRadius } from '../../theme/ruleReads';
+import { avatarGrouped, type AvatarSlicePatch } from './AvatarSlice';
 
 /** Props for the `<Avatar>` user/entity image with fallback. */
 export interface AvatarProps extends DataAttributes {
@@ -24,8 +27,8 @@ export interface AvatarProps extends DataAttributes {
    * long before showing its fallback, for no benefit.
    */
   fallbackDelayMs?: number;
-  /** Per-instance override for the avatar's corner radius (`radius`, `round`). */
-  overrides?: Partial<AvatarSliceState>;
+  /** Per-instance override for the avatar's corner (`corner`: round, or rounded with a radius step). */
+  overrides?: AvatarSlicePatch;
 }
 
 const SIZE_DIAMETER: Record<NonNullable<AvatarProps['size']>, string> = {
@@ -53,7 +56,7 @@ export const Avatar: React.FC<AvatarProps> = ({
   overrides,
   ...rest
 }) => {
-  const avatarVars = getSparseVariables(AvatarThemeSlice, overrides ?? {});
+  const { vars: avatarVars, groups } = useInstanceScopedOverrides(avatarGrouped, overrides);
   return (
   <BaseAvatar.Root
     {...pickDataAttributes(rest)}
@@ -63,9 +66,9 @@ export const Avatar: React.FC<AvatarProps> = ({
       justifyContent: 'center',
       width: SIZE_DIAMETER[size],
       height: SIZE_DIAMETER[size],
-      borderRadius: 'var(--ai-avatar-radius, 50%)',
+      ...cornerRadius('var(--ai-avatar-radius, 50%)'),
       overflow: 'hidden',
-      background: 'var(--ai-color-surface-container, #f3f4f6)',
+      background: 'var(--ai-color-surface-container)',
       flexShrink: 0,
       userSelect: 'none',
       ...avatarVars,
@@ -86,11 +89,13 @@ export const Avatar: React.FC<AvatarProps> = ({
         height: '100%',
         fontSize: SIZE_FONT[size],
         fontWeight: 'var(--ai-font-weight-bold, 700)',
-        color: 'var(--ai-color-text-muted, #6b7280)',
-        background: 'var(--ai-color-surface-container, #f3f4f6)',
+        color: 'var(--ai-color-text-muted)',
+        background: 'var(--ai-color-surface-container)',
       }}
     >
-      {fallback}
+      <InstanceOverrideScope sliceId={avatarGrouped.id} groups={groups}>
+        {fallback}
+      </InstanceOverrideScope>
     </BaseAvatar.Fallback>
   </BaseAvatar.Root>
   );

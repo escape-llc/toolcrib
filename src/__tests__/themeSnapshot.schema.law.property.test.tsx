@@ -31,6 +31,8 @@ import fc from 'fast-check';
 import { renderHook, act } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { ThemeProvider, useTheme } from '../theme/themeContext';
+import { globalThemeSliceRegistry } from '../theme/slice';
+import { GROUP_ARBS, withoutUnits } from './testUtils/groupedSliceArbs';
 import type { ThemeProviderProps } from '../theme/themeContext';
 import {
   captureThemeSnapshot,
@@ -66,6 +68,17 @@ const DEFAULT_SLICES = JSON.parse(JSON.stringify(defaults.result.current.sliceSt
 >;
 const SLICE_IDS = Object.keys(DEFAULT_SLICES);
 defaults.unmount();
+
+/**
+ * What a snapshot holds for each slice at the default state: a grouped slice persists as a patch (every group a
+ * constant, #1307), any other slice as its state. The mutation sweeps start from this.
+ */
+const SNAPSHOT_DEFAULTS = Object.fromEntries(
+  SLICE_IDS.map((id) => {
+    const slice = globalThemeSliceRegistry.get(id);
+    return [id, slice?.statePatch ? JSON.parse(JSON.stringify(slice.statePatch(slice.defaultState))) : DEFAULT_SLICES[id]];
+  }),
+) as Record<string, Record<string, unknown>>;
 
 const harmony: HarmonyMode[] = ['monochromatic', 'analogous', 'split-complementary', 'triadic', 'tetradic'];
 const padding: PaddingMode[] = ['none', 'xs', 'sm', 'md', 'lg', 'xl'];
@@ -191,10 +204,10 @@ function sliceMutations(): Bad[] {
   const out: Bad[] = [];
   for (const id of SLICE_IDS) {
     const ms: Mutation[] = [];
-    walk(DEFAULT_SLICES[id], [], ms);
+    walk(SNAPSHOT_DEFAULTS[id], [], ms);
     for (const m of ms) {
       if (m.path.length === 0) continue;
-      const mutated = setAt(DEFAULT_SLICES[id], m);
+      const mutated = setAt(SNAPSHOT_DEFAULTS[id], m);
       const top = m.path[0] as string;
       out.push({
         label: `sliceStates.${id}.${m.label}`,
@@ -208,6 +221,39 @@ function sliceMutations(): Bad[] {
     }
   }
   return out;
+}
+
+/**
+ * The old flat shape of the two grouped slices (#1307): saved themes in it are rejected, not repaired.
+ * Each is a snapshot an old export could contain; the decoy parameter makes partial application visible.
+ */
+function oldFlatShapes(): Bad[] {
+  const flat: Array<[string, Record<string, unknown>]> = [
+    ['card, every old field', { padding: 'md', headerStyle: 'bordered', headerBorderWidth: 'hairline' }],
+    ['card, one old field', { headerStyle: 'flush' }],
+    ['card, valid group plus an old field', { spacing: { padding: 'md' }, headerStyle: 'flush' }],
+    ['table, every old field', { density: 'md', borderStyle: 'horizontal', borderWidth: 'hairline', stripedRows: true }],
+    ['table, one old field', { borderStyle: 'grid' }],
+    ['table, an old flat string where the density group now is', { density: 'xl' }],
+    // #1308 step 5 (B2, T30): the six container slices.
+    ['accordion, every old field', { headerPadding: 'md', borderWidth: 'hairline', itemGap: 'sm', variant: 'cards', panelAnimation: 'slide-fade' }],
+    ['accordion, one old field', { variant: 'ghost' }],
+    ['collapsible, the old padding', { padding: 'md' }],
+    ['tab, every old field', { size: 'md', variant: 'pills', activeSubtheme: 'primary', activeBorderWidth: 'hairline', panelTransition: 'fade' }],
+    ['tab, one old field', { panelTransition: 'none' }],
+    ['stepper, every old field', { size: 'md', stepTransition: 'slide' }],
+    ['stepper, an old flat string where the size group now is', { size: 'lg' }],
+    ['appshell, the old density', { density: 'md' }],
+    ['sidebar, the old item gap', { itemGap: 'sm' }],
+  ];
+  return flat.map(([what, patch]) => {
+    const id = what.slice(0, what.indexOf(','));
+    return {
+      label: `old flat shape: ${what}`,
+      name: id,
+      snapshot: { schemaVersion: 1, parameters: { hueSpread: 123.5 }, sliceStates: { [id]: patch } },
+    };
+  });
 }
 
 const PARAM_BAD = paramMutations();
@@ -285,6 +331,14 @@ const paramGens = {
   isDarkMode: fc.boolean(),
   surfaceContrast: fc.constantFrom('sm' as const, 'md' as const, 'lg' as const),
 };
+// A grouped slice's leaves are closed enums, so a random string is not a valid leaf (#1307): its groups use testUtils/groupedSliceArbs.
+const GROUPED_IDS = SLICE_IDS.filter((id) => globalThemeSliceRegistry.get(id)?.patchSchema);
+/** A valid arbitrary for one top-level field of a slice: a group's own arbitrary for a grouped slice, else derived from the default. */
+const fieldArb = (id: string, k: string): fc.Arbitrary<unknown> =>
+  GROUP_ARBS[id]?.[k]?.map((value) => ({ kind: 'const', value })) ?? likeDefault(DEFAULT_SLICES[id][k]);
+/** What a snapshot entry for slice `id` leaves in the state: a grouped slice's constants are the values themselves. */
+const asState = (id: string, patch: Record<string, unknown>): Record<string, unknown> =>
+  GROUP_ARBS[id] ? Object.fromEntries(Object.entries(patch).map(([k, p]) => [k, (p as { value: unknown }).value])) : patch;
 function likeDefault(d: unknown): fc.Arbitrary<unknown> {
   if (typeof d === 'boolean') return fc.boolean();
   if (typeof d === 'number') return dbl(-1e6, 1e6);
@@ -296,14 +350,19 @@ function likeDefault(d: unknown): fc.Arbitrary<unknown> {
   return fc.constant(d);
 }
 const fullSlices = fc.record(
-  Object.fromEntries(SLICE_IDS.map((id) => [id, likeDefault(DEFAULT_SLICES[id]) as fc.Arbitrary<Record<string, unknown>>])),
+  Object.fromEntries(
+    SLICE_IDS.map((id) => [
+      id,
+      fc.record(Object.fromEntries(withoutUnits(id, Object.keys(DEFAULT_SLICES[id])).map((k) => [k, fieldArb(id, k)]))) as fc.Arbitrary<Record<string, unknown>>,
+    ]),
+  ),
 );
 const partialSlices = fc.record(
   Object.fromEntries(
     SLICE_IDS.map((id) => [
       id,
       fc.record(
-        Object.fromEntries(Object.keys(DEFAULT_SLICES[id]).map((k) => [k, likeDefault(DEFAULT_SLICES[id][k])])),
+        Object.fromEntries(withoutUnits(id, Object.keys(DEFAULT_SLICES[id])).map((k) => [k, fieldArb(id, k)])),
         { requiredKeys: [] },
       ),
     ]),
@@ -388,6 +447,41 @@ describe('T30/T31/T32 zod-validated snapshots (seed 20261204)', { timeout: 60_00
     await sweep(SLICE_BAD);
   }, 120_000);
 
+  it('(b) the old flat shape of a grouped slice is rejected through all three entry points, atomically (#1307)', async () => {
+    const list = oldFlatShapes();
+    await sweep(list);
+    const t = mount();
+    const before = state(t.result);
+    for (const b of list) {
+      expect(() => act(() => applyThemeSnapshot(t.result.current, b.snapshot as unknown as ThemeSnapshot)), b.label).toThrow(Error);
+      expect(state(t.result), b.label).toEqual(before);
+    }
+    t.unmount();
+  }, 60_000);
+
+  it('(b) every registered grouped slice has valid-value arbitraries here, and each generated group is accepted', () => {
+    expect(GROUPED_IDS.sort()).toEqual(['accordion', 'alertdialog', 'animation', 'appshell', 'avatar', 'breadcrumb', 'button', 'card', 'carousel', 'chart', 'collapsible', 'combobox', 'commandpalette', 'contextmenu', 'datepicker', 'drawer', 'dropdownmenu', 'fileUpload', 'gallery', 'hoverCard', 'input', 'kbd', 'label', 'livingColor', 'modal', 'popup', 'progress', 'radiogroup', 'rating', 'scrollArea', 'select', 'separator', 'sidebar', 'slider', 'stepper', 'tab', 'table', 'text', 'toast', 'toggle', 'togglecontrol', 'toolbar', 'tooltip', 'tree', 'typography', 'uigroup', 'viewer', 'viewport', 'vumeter']);
+    for (const id of GROUPED_IDS) {
+      expect(Object.keys(GROUP_ARBS[id]).sort(), id).toEqual(Object.keys(DEFAULT_SLICES[id]).sort());
+    }
+    // Every run holds one generated patch for every grouped slice, so each slice gets 100 of them. One snapshot
+    // per run, not one per slice: isThemeSnapshotLike builds the schema of every registered slice on each call
+    // (~5 ms in jsdom), so per-slice calls cost that times the number of slices and timed out on CI. A snapshot
+    // is rejected whole (T30), so it is accepted only when every slice's patch is.
+    const patches = Object.fromEntries(
+      GROUPED_IDS.map((id) => [
+        id,
+        fc.record(Object.fromEntries(withoutUnits(id, Object.keys(GROUP_ARBS[id])).map((k) => [k, fieldArb(id, k)])), { requiredKeys: [] }),
+      ]),
+    );
+    fc.assert(
+      fc.property(fc.record(patches), (sliceStates) => {
+        expect(isThemeSnapshotLike({ schemaVersion: 1, sliceStates }), JSON.stringify(sliceStates)).toBe(true);
+      }),
+      { numRuns: 100 },
+    );
+  });
+
   it('(b) a valid ResponsiveModeConfig is accepted for the three *Mode fields', async () => {
     for (const [k, cfg] of [
       ['paddingMode', { base: 'xs', sm: 'md', md: 'xl', lg: 'xs', xl: 'md' }],
@@ -420,7 +514,7 @@ describe('T30/T31/T32 zod-validated snapshots (seed 20261204)', { timeout: 60_00
     const t = mount({ initialParameters: { ...VALID_PARAMS, hueSpread: 10, saturationFactor: 0.5 } as never });
     const before = state(t.result);
     let checked = 0;
-    for (const b of [...PARAM_BAD, ...SLICE_BAD, ...responsiveBad]) {
+    for (const b of [...PARAM_BAD, ...SLICE_BAD, ...responsiveBad, ...oldFlatShapes()]) {
       expect(() => act(() => applyThemeSnapshot(t.result.current, b.snapshot as unknown as ThemeSnapshot)), b.label).toThrow(Error);
       expect(state(t.result), `partial application for ${b.label}`).toEqual(before);
       checked++;
@@ -431,7 +525,7 @@ describe('T30/T31/T32 zod-validated snapshots (seed 20261204)', { timeout: 60_00
 
   it('(c) a snapshot with several valid slices and one bad leaf later in iteration order changes nothing', () => {
     const id = SLICE_IDS[SLICE_IDS.length - 1];
-    const good = Object.fromEntries(SLICE_IDS.slice(0, -1).map((s) => [s, JSON.parse(JSON.stringify(DEFAULT_SLICES[s]))]));
+    const good = Object.fromEntries(SLICE_IDS.slice(0, -1).map((s) => [s, JSON.parse(JSON.stringify(SNAPSHOT_DEFAULTS[s]))]));
     const topKey = Object.keys(DEFAULT_SLICES[id]).find((k) => typeof DEFAULT_SLICES[id][k] === 'number');
     const bad = topKey ? { [topKey]: NaN } : { __none__: 1 };
     const t = mount();
@@ -478,11 +572,11 @@ describe('T30/T31/T32 zod-validated snapshots (seed 20261204)', { timeout: 60_00
     );
   });
 
-  it('(d) unknown slice ids and unknown fields inside a known slice are accepted, not rejected', async () => {
+  it('(d) an unknown slice id is accepted, not rejected (every real slice is grouped now and rejects unknown fields: see the old flat shape case)', async () => {
     const id = SLICE_IDS[0];
     const snap = {
       schemaVersion: 1,
-      sliceStates: { 'no-such-slice': { whatever: 1, nested: { a: [1, 2] } }, [id]: { fieldFromTheFuture: 'x' } },
+      sliceStates: { 'no-such-slice': { whatever: 1, nested: { a: [1, 2] } } },
     } as unknown as ThemeSnapshot;
     expect(isThemeSnapshotLike(snap)).toBe(true);
     const t = mount();
@@ -505,7 +599,7 @@ describe('T30/T31/T32 zod-validated snapshots (seed 20261204)', { timeout: 60_00
         const expected = JSON.parse(JSON.stringify(before));
         Object.assign(expected.parameters, pp);
         for (const [id, patch] of Object.entries(ps as Record<string, Record<string, unknown>>)) {
-          Object.assign(expected.sliceStates[id], patch);
+          Object.assign(expected.sliceStates[id], asState(id, patch));
         }
         const snap = { schemaVersion: 1, parameters: pp, sliceStates: ps } as unknown as ThemeSnapshot;
         expect(isThemeSnapshotLike(snap)).toBe(true);

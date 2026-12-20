@@ -5,13 +5,13 @@ import { useFieldsetDisabled } from '../Fieldset/FieldsetContext';
 import { Slider as BaseSlider } from '@base-ui/react/slider';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
-import { getSparseVariables } from '../../theme/slice';
+import { useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { useSeparation } from '../../theme/SurfaceContext';
 import { FieldContext } from './FieldContext';
 import { useOptionalFormContext } from './FormContext';
 import { useFieldInvalid } from './useFieldInvalid';
 import { useFieldDescribedBy } from './useFieldDescribedBy';
-import { SliderThemeSlice, type SliderSliceState } from './SliderSlice';
+import { sliderGrouped, type SliderSlicePatch } from './SliderSlice';
 import { sliderRootStyle, sliderControlStyle, sliderTrackStyle, sliderRangeStyle, sliderThumbStyle, type SliderOrientation } from './sliderStyles';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 
@@ -72,7 +72,7 @@ export interface RangeSliderProps extends DataAttributes {
    */
   getAriaValueText?: (value: number, index: number) => string;
   /** Per-instance overrides for track height, thumb size and shape, and detent ticks. Shared with `<Slider>`. */
-  overrides?: Partial<SliderSliceState>;
+  overrides?: SliderSlicePatch;
 }
 
 const sameRange = (a: [number, number] | undefined, b: [number, number] | undefined) =>
@@ -136,7 +136,7 @@ export const RangeSlider: React.FC<RangeSliderProps> = ({
     setLocalValue(value);
   }
   const currentVal = commitOnRelease ? localValue : (value ?? localValue);
-  const sliderVars = getSparseVariables(SliderThemeSlice, overrides ?? {});
+  const { vars: sliderVars } = useInstanceScopedOverrides(sliderGrouped, overrides);
   const separation = useSeparation();
 
   // Each thumb points at the FormField error it's invalid for (see Slider).

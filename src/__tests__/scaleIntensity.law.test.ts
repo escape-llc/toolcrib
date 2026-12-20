@@ -20,11 +20,12 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { getSparseVariables } from '../theme/slice';
+import { setTo } from '../theme/patchAlgebra';
 import { STEP_MULTIPLIERS, resolveSize, type Size3, type Size5, type SizeNone } from '../theme/scale';
 import { stripComments } from './testUtils/cssCalc';
 import {
   FIELDS, ALL_VARS, SLICE_IDS, STEPS, OTHER_UNITS, validValues, unknownValues, sliceOf, varsFor, parseVar, parseChecked, evalFree, scaledUnits,
-  topLevelExprs, REM_LITERAL, type IntensityField,
+  topLevelExprs, REM_LITERAL, patchWith, undefinedPatch, defaultOf, fieldPath, type IntensityField,
 } from './testUtils/intensityFields';
 import type { ChartTooltipShadow, ChartHoverEmphasis } from '../components/Chart/ChartSlice';
 import type { ContextMenuShadowDepth } from '../components/ContextMenu/ContextMenuSlice';
@@ -67,7 +68,7 @@ describe('ruling 1: each exported type is the ladder (type-level, checked by tsc
       true as Eq<AlertDialogOverlayDarkness, Size3>,
     ];
     expect(checks).toHaveLength(14);
-    expect(new Set(FIELDS.map((f) => `${f.slice}.${f.key}`)).size).toBe(14);
+    expect(new Set(FIELDS.map((f) => `${f.slice}.${fieldPath(f)}`)).size).toBe(14);
   });
 
   it('the old words no longer type-check in these fields', () => {
@@ -111,8 +112,8 @@ describe('ruling 1: each exported type is the ladder (type-level, checked by tsc
 
 describe('ruling 1: the default is md, and the default state at scale 1 equals the OLD DEFAULT value exactly', () => {
   for (const f of FIELDS) {
-    it(`${f.slice}.${f.key} defaults to 'md'`, () => {
-      expect((sliceOf(f.slice).defaultState as Record<string, unknown>)[f.key]).toBe('md');
+    it(`${f.slice}.${fieldPath(f)} defaults to 'md'`, () => {
+      expect(defaultOf(f)).toBe('md');
     });
   }
 
@@ -346,7 +347,7 @@ describe('ruling 3: overrides and getSparseVariables emit only touched variables
       const touched = new Set<string>();
       for (const k of Object.keys(outs[0])) if (outs.some((o) => o[k] !== outs[0][k])) touched.add(k);
       expect([...touched].sort(), 'the field changes at least its own variables').toEqual(expect.arrayContaining(Object.keys(f.old).sort()));
-      const sparse = getSparseVariables(slice, { [f.key]: 'lg' });
+      const sparse = getSparseVariables(slice, patchWith(f, 'lg'));
       expect(Object.keys(sparse).sort()).toEqual([...touched].sort());
       const full = varsFor(f, 'lg');
       for (const [k, v] of Object.entries(sparse)) expect(v, k).toBe(full[k]);
@@ -360,24 +361,33 @@ describe('ruling 3: overrides and getSparseVariables emit only touched variables
     for (const f of FIELDS) {
       const slice = sliceOf(f.slice);
       expect(getSparseVariables(slice, {}), f.slice).toEqual({});
-      expect(getSparseVariables(slice, { [f.key]: undefined }), f.slice).toEqual({});
+      expect(getSparseVariables(slice, undefinedPatch(f)), f.slice).toEqual({});
     }
   });
 
   it('a legacy value in an override falls back to the field default, without throwing', () => {
     for (const f of FIELDS) {
       const slice = sliceOf(f.slice);
-      expect(() => getSparseVariables(slice, { [f.key]: 'subtle' }), f.slice).not.toThrow();
-      expect(getSparseVariables(slice, { [f.key]: 'subtle' }), f.slice).toEqual(getSparseVariables(slice, { [f.key]: 'md' }));
+      expect(() => getSparseVariables(slice, patchWith(f, 'subtle')), f.slice).not.toThrow();
+      expect(getSparseVariables(slice, patchWith(f, 'subtle')), f.slice).toEqual(getSparseVariables(slice, patchWith(f, 'md')));
     }
   });
 
   it('changing one field leaves the other fields of the same slice out (modal, chart)', () => {
-    expect(sparseKeys('modal', { backdropBlur: 'lg' })).toEqual(['--ai-modal-backdrop-blur']);
-    expect(sparseKeys('modal', { overlayDarkness: 'lg' })).toEqual(['--ai-modal-overlay-bg']);
-    expect(sparseKeys('modal', { nestedRecede: 'lg' })).toEqual(['--ai-modal-nested-scale-step']);
-    expect(sparseKeys('chart', { tooltipShadow: 'lg' })).toEqual(['--ai-chart-tooltip-shadow']);
-    expect(sparseKeys('chart', { hoverEmphasis: 'lg' })).toEqual(['--ai-chart-hover-brightness', '--ai-chart-hover-ring-width']);
+    expect(sparseKeys('modal', { backdrop: setTo({ step: 'lg' }) })).toEqual(['--ai-modal-backdrop-blur']);
+    expect(sparseKeys('modal', { overlay: setTo({ step: 'lg' }) })).toEqual(['--ai-modal-overlay-bg']);
+    expect(sparseKeys('modal', { recede: setTo({ step: 'lg' }) })).toEqual(['--ai-modal-nested-scale-step']);
+    // #1308 step 7 batch 2: the two-group slices are grouped, one group per old field
+    expect(sparseKeys('alertdialog', { backdrop: setTo({ step: 'lg' }) })).toEqual(['--ai-alertdialog-backdrop-blur']);
+    expect(sparseKeys('alertdialog', { overlay: setTo({ step: 'lg' }) })).toEqual(['--ai-alertdialog-overlay-bg']);
+    expect(sparseKeys('popup', { shadow: setTo({ step: 'lg' }) })).toEqual(['--ai-popup-shadow']);
+    expect(sparseKeys('hoverCard', { shadow: setTo({ step: 'lg' }) })).toEqual(['--ai-hovercard-shadow']);
+    expect(sparseKeys('dropdownmenu', { shadow: setTo({ step: 'lg' }) })).toEqual(['--ai-dropdownmenu-shadow']);
+    expect(sparseKeys('contextmenu', { shadow: setTo({ step: 'lg' }) })).toEqual(['--ai-contextmenu-shadow']);
+    expect(sparseKeys('toast', { shadow: setTo({ step: 'lg' }) })).toEqual(['--ai-toast-shadow']);
+    // #1308 step 7 batch 5: Chart is grouped (`tooltip` and `hover`, each a `{ step }`)
+    expect(sparseKeys('chart', { tooltip: setTo({ step: 'lg' }) })).toEqual(['--ai-chart-tooltip-shadow']);
+    expect(sparseKeys('chart', { hover: setTo({ step: 'lg' }) })).toEqual(['--ai-chart-hover-brightness', '--ai-chart-hover-ring-width']);
   });
 
   function sparseKeys(id: string, o: Record<string, unknown>): string[] {

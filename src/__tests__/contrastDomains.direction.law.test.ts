@@ -24,6 +24,7 @@ import { describe, it, expect } from 'vitest';
 import { contrastDomainRule } from '../theme/contrastDomains';
 import { generateHarmonyPalette } from '../theme/harmonies';
 import { defaultParameters } from '../theme/defaultParameters';
+import type { ContrastDomainName } from '../theme/contrastDomainName';
 import {
   ALL_DOMAINS,
   NEUTRAL_DOMAINS,
@@ -54,7 +55,7 @@ interface Probe {
 }
 
 function probe(domain: string, color: RGB8, luminance: number, isDarkMode: boolean, palette: (typeof palettes)[number]['palette']): Probe {
-  const css = contrastDomainRule(domain, { color: `rgb(${color[0]} ${color[1]} ${color[2]})`, luminance }, palette, isDarkMode);
+  const css = contrastDomainRule(domain as ContrastDomainName,{ color: `rgb(${color[0]} ${color[1]} ${color[2]})`, luminance }, palette, isDarkMode);
   const rules = parseDomainRules(css);
   if (rules.size !== 1 || !rules.has(domain)) throw new Error(`expected exactly the one rule for ${domain}, got ${[...rules.keys()].join(', ')}`);
   const decls = rules.get(domain)!;

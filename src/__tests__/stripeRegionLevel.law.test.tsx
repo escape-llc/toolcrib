@@ -21,10 +21,12 @@
  * surface mode, not the region; (e) fixing the fill but not the domain attribute, or the reverse.
  */
 import type { CSSProperties, ReactElement } from 'react';
+import { stripColorFallbacks } from './testUtils/slicesBatch9c';
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, cleanup } from '@testing-library/react';
 import { DataTable, type Column, type DataTableProps } from '../components/DataTable/DataTable';
 import { ThemeProvider } from '../theme/themeContext';
+import { setTo } from '../theme/patchAlgebra';
 import { levelBackground, nextLevel } from '../theme/SurfaceContext';
 import { levelAt, nestCards, region, subject, subjectRoot } from './testUtils/surfaceMode';
 import { bodyRows, fillOf, isSticky, resolveFill } from './testUtils/tableFills';
@@ -76,7 +78,7 @@ function mountAt(ui: ReactElement, depth: number, setup: Setup, themeInit?: obje
 /** Every violation of "stripe rows paint the toned level" for a table at level `L`. */
 function tonedStripeFailures(root: HTMLElement, L: number): string[] {
   const f: string[] = [];
-  const T = nextLevel(L);
+  const T = nextLevel(L as 1 | 2 | 3);
   const want = resolveFill(levelBackground(T), root); // the oracle: `--ai-color-surface-T`
   const rows = bodyRows(root).filter((r) => r.stripe);
   if (rows.length < 2) f.push(`only ${rows.length} stripe rows found: the check would be vacuous`);
@@ -137,7 +139,7 @@ describe('T70 (#1295): a table with a level paints its stripes from the level, i
   });
 
   it.each(cases)('%s: overrides striped true paints the level in a border-mode theme region (the instance-root variable overrides writes cannot defeat it)', (_n, cfg) => {
-    run((d, setup) => tonedStripeFailures(mountAt(cfg.ui({ overrides: { striped: true } }), d, setup), levelAt(d)), SETUPS);
+    run((d, setup) => tonedStripeFailures(mountAt(cfg.ui({ overrides: { stripes: setTo({ on: true }) } }), d, setup), levelAt(d)), SETUPS);
   });
 
   it.each(cases)('%s: a consumer --ai-table-stripe-bg on a wrapper is ignored at a level (T70 changed)', (_n, cfg) => {
@@ -145,30 +147,30 @@ describe('T70 (#1295): a table with a level paints its stripes from the level, i
   });
 
   it.each(cases)('%s: a consumer variable plus overrides striped true is still ignored at a level', (_n, cfg) => {
-    run((d, setup) => tonedStripeFailures(mountAt(withVar(cfg.ui({ overrides: { striped: true } }), 'rgb(10, 20, 30)'), d, setup), levelAt(d)), SETUPS, [0, 3]);
+    run((d, setup) => tonedStripeFailures(mountAt(withVar(cfg.ui({ overrides: { stripes: setTo({ on: true }) } }), 'rgb(10, 20, 30)'), d, setup), levelAt(d)), SETUPS, [0, 3]);
   });
 });
 
 describe('T70 (#1295): striped true under a theme with striped false, in surface mode', () => {
   it.each(cases)('%s: overrides striped true paints the toned level, not transparent', (_n, cfg) => {
     run(
-      (d, setup) => tonedStripeFailures(mountAt(cfg.ui({ overrides: { striped: true } }), d, setup, { initialSliceStates: { table: { striped: false } } }), levelAt(d)),
+      (d, setup) => tonedStripeFailures(mountAt(cfg.ui({ overrides: { stripes: setTo({ on: true }) } }), d, setup, { initialSliceStates: { table: { stripes: setTo({ on: false }) } } }), levelAt(d)),
       ['surface theme (no region)', 'surface theme + region'],
     );
   });
 
   it.each(cases)('%s: and without the override the theme striped false still gives no stripes', (_n, cfg) => {
-    run((d, setup) => offStripeFailures(mountAt(cfg.ui(), d, setup, { initialSliceStates: { table: { striped: false } } })), SETUPS, [0, 1, 2]);
+    run((d, setup) => offStripeFailures(mountAt(cfg.ui(), d, setup, { initialSliceStates: { table: { stripes: setTo({ on: false }) } } })), SETUPS, [0, 1, 2]);
   });
 });
 
 describe('T70 (#1295): striped false gives transparent and no domain at a level (M c)', () => {
   it.each(cases)('%s: overrides striped false, in every way of having a level', (_n, cfg) => {
-    run((d, setup) => offStripeFailures(mountAt(cfg.ui({ overrides: { striped: false } }), d, setup)), SETUPS, [0, 1, 2]);
+    run((d, setup) => offStripeFailures(mountAt(cfg.ui({ overrides: { stripes: setTo({ on: false }) } }), d, setup)), SETUPS, [0, 1, 2]);
   });
 
   it.each(cases)('%s: overrides striped false beats a consumer variable at a level', (_n, cfg) => {
-    run((d, setup) => offStripeFailures(mountAt(withVar(cfg.ui({ overrides: { striped: false } }), 'rgb(10, 20, 30)'), d, setup)), SETUPS, [0, 3]);
+    run((d, setup) => offStripeFailures(mountAt(withVar(cfg.ui({ overrides: { stripes: setTo({ on: false }) } }), 'rgb(10, 20, 30)'), d, setup)), SETUPS, [0, 3]);
   });
 });
 
@@ -180,18 +182,19 @@ describe('T70 (#1295): border mode with no level is unchanged (M b)', () => {
     ['SurfaceProvider border', (ui) => region(ui, 'border')],
     ['ThemeProvider border + SurfaceProvider border', (ui) => <ThemeProvider initialParameters={{ separation: 'border' } as never}>{region(ui, 'border')}</ThemeProvider>],
   ];
-  const READS = 'background-color: var(--ai-table-stripe-bg, var(--ai-color-surface-container, #f9fafb))';
+  // #1308 step 7, batch 9c: literal colour fallbacks are stripped from what is read
+  const READS = 'background-color: var(--ai-table-stripe-bg, var(--ai-color-surface-container))';
 
   it.each(cases)('%s: stripe rows still read the variable with the container-tone fallback and carry no domain', (_n, cfg) => {
     const failures: string[] = [];
     for (const [name, wrap] of ways) {
-      for (const overrides of [undefined, { striped: true }] as const) {
+      for (const overrides of [undefined, { stripes: setTo({ on: true }) }] as const) {
         const { container } = render(wrap(subject(cfg.ui(overrides ? { overrides } : undefined))));
         const root = subjectRoot(container);
         const rows = bodyRows(root).filter((r) => r.stripe);
         if (rows.length < 2) failures.push(`${name}: vacuous, ${rows.length} stripe rows`);
         for (const { tr, index } of rows) {
-          if (!(tr.getAttribute('style') ?? '').includes(READS)) failures.push(`${name}${overrides ? ' + overrides striped' : ''}: row ${index} style lost "${READS}": ${tr.getAttribute('style')}`);
+          if (!stripColorFallbacks(tr.getAttribute('style') ?? '').includes(READS)) failures.push(`${name}${overrides ? ' + overrides striped' : ''}: row ${index} style lost "${READS}": ${tr.getAttribute('style')}`);
           if (tr.hasAttribute('data-ai-domain')) failures.push(`${name}: row ${index} carries a domain`);
         }
         cleanup();

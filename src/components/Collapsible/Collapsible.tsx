@@ -7,9 +7,10 @@ import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { useAIEvent } from '../../eventBus/useAIEvent';
 import { useOwnEmit } from '../../eventBus/useOwnEmit';
 import { useStableId } from '../shared/useStableId';
-import { getSparseVariables } from '../../theme/slice';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { ComponentSheet } from '../../theme/styleWriter';
-import { CollapsibleThemeSlice, type CollapsibleSliceState } from './CollapsibleSlice';
+import { CONTROL_RESET, cornerRadius, paintBg } from '../../theme/ruleReads';
+import { collapsibleGrouped, type CollapsibleSlicePatch } from './CollapsibleSlice';
 
 const COLLAPSIBLE_STYLE_ID = 'toolcrib-collapsible-styles';
 
@@ -29,7 +30,7 @@ const COLLAPSIBLE_CSS = `
       transition: none;
     }
     .ai-collapsible-content[data-closed] {
-      animation: ai-collapsible-slide-up 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      animation: ai-collapsible-slide-up var(--ai-duration-normal) var(--ai-easing-emphasized);
     }
 `;
 
@@ -56,7 +57,7 @@ export interface CollapsibleProps extends DataAttributes {
   /** If true, the trigger is non-interactive and the panel can't be toggled. */
   disabled?: boolean;
   /** Per-instance override for header/content padding. */
-  overrides?: Partial<CollapsibleSliceState>;
+  overrides?: CollapsibleSlicePatch;
 }
 
 /**
@@ -75,7 +76,7 @@ export const Collapsible: React.FC<CollapsibleProps> = ({
   ...rest
 }) => {
   const id = useStableId(propId, 'collapsible');
-  const collapsibleVars = getSparseVariables(CollapsibleThemeSlice, overrides ?? {});
+  const { vars: collapsibleVars, groups: overriddenGroups } = useInstanceScopedOverrides(collapsibleGrouped, overrides);
   const [internalIsOpen, setInternalIsOpen] = useState(defaultOpen);
   const isOpen = externalIsOpen !== undefined ? externalIsOpen : internalIsOpen;
 
@@ -110,37 +111,36 @@ export const Collapsible: React.FC<CollapsibleProps> = ({
       disabled={disabled}
       style={{ width: '100%', ...collapsibleVars }}
     >
+      <InstanceOverrideScope sliceId={collapsibleGrouped.id} groups={overriddenGroups}>
       <BaseCollapsible.Trigger
         className="ai-btn"
         style={{
-          all: 'unset',
+          ...CONTROL_RESET,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           width: '100%',
           boxSizing: 'border-box',
           padding: 'var(--ai-collapsible-header-padding)',
-          borderRadius: 'var(--ai-radius-md)',
-          background: 'var(--ai-color-surface-container, #f9fafb)',
+          ...cornerRadius('var(--ai-radius-md)'),
+          background: paintBg('var(--ai-color-surface-container)'),
           fontWeight: 'var(--ai-font-weight-semibold, 600)',
           fontSize: '0.9rem',
-          color: 'var(--ai-color-text, #111827)',
+          color: 'var(--ai-color-text)',
           cursor: disabled ? 'not-allowed' : 'pointer',
           opacity: disabled ? 0.6 : 1,
-          // No inline transition here -- .ai-btn's own shared rule
-          // (interactionStyles.ts) already covers background-color and
-          // is !important, so this component's own attempt would be
-          // silently discarded outright, not just redundant (issue #411).
-          ['--ai-btn-bg' as string]: 'var(--ai-color-surface-container, #f9fafb)',
+          // No inline outline or transition -- .ai-btn's own shared rule
+          // (interactionStyles.ts) declares both (issue #411).
+          ['--ai-btn-bg' as string]: 'var(--ai-color-surface-container)',
         }}
       >
         <span>{trigger}</span>
         <span
           style={{
             fontSize: '0.75rem',
-            color: 'var(--ai-color-text-muted, #6b7280)',
+            color: 'var(--ai-color-text-muted)',
             transform: isOpen ? 'rotate(180deg)' : 'none',
-            transition: 'transform var(--ai-duration-fast, 0.15s) var(--ai-easing, ease)',
+            transition: 'transform var(--ai-duration-fast) var(--ai-easing)',
           }}
         >
           ▼
@@ -165,12 +165,13 @@ export const Collapsible: React.FC<CollapsibleProps> = ({
           style={{
             padding: 'var(--ai-collapsible-content-padding)',
             fontSize: '0.875rem',
-            color: 'var(--ai-color-text, #111827)',
+            color: 'var(--ai-color-text)',
           }}
         >
           {children}
         </div>
       </BaseCollapsible.Panel>
+      </InstanceOverrideScope>
     </BaseCollapsible.Root>
     </>
   );

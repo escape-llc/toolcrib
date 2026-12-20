@@ -51,6 +51,8 @@ function walk(dir, predicate, files = []) {
 // directly against plain strings, without needing to inject a fixture
 // file into getDefinedCSSVariables()'s own real src/components|theme walk.
 export const CSS_VARIABLE_KEY_PATTERN = /['"](--ai-[\w-]+)['"]:/g;
+// A grouped slice names the variable a step group owns as `var: '--ai-x'` (stepGroup, shadowGroup, blurGroup), not as an object key.
+export const CSS_VARIABLE_GROUP_PATTERN = /\bvar:\s*['"](--ai-[\w-]+)['"]/g;
 
 // Computed once per lint run (module-level cache), not once per file --
 // scanning the whole tree per file would make a large lint run needlessly
@@ -73,6 +75,9 @@ function getDefinedCSSVariables() {
     // definition -- a false positive in no-unscaled-boxshadow's own
     // "not a real, defined Slice variable" check below.
     for (const m of text.matchAll(CSS_VARIABLE_KEY_PATTERN)) {
+      cachedDefinedVars.add(m[1]);
+    }
+    for (const m of text.matchAll(CSS_VARIABLE_GROUP_PATTERN)) {
       cachedDefinedVars.add(m[1]);
     }
   }

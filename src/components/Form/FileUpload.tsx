@@ -21,10 +21,12 @@ import { Progress } from '../Progress/Progress';
 import { AspectRatio } from '../Layout/AspectRatio';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
-import { getSparseVariables } from '../../theme/slice';
-import { FileUploadThemeSlice, type FileUploadSliceState, type FileUploadDensity } from './FileUploadSlice';
+import { useInstanceScopedOverrides } from '../../theme/instanceScope';
+import { setTo } from '../../theme/patchAlgebra';
+import { fileUploadGrouped, type FileUploadSlicePatch, type FileUploadDensity } from './FileUploadSlice';
 import { CONTROL_FONT_SIZE_VAR, type ControlSize } from '../../theme/controlSize';
 import { type SquareCornerOption, resolveSquareCorners } from '../Card/Card';
+import { cornerRadius, readCorners } from '../../theme/ruleReads';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
 import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
 
@@ -70,7 +72,7 @@ export interface FileUploadProps extends DataAttributes {
   /** Fired whenever the accepted file list changes (add, remove, or status change). */
   onFilesChange?: (files: FileUploadItem[]) => void;
   /** Per-instance override for dropzone padding density. `overrides.density` wins over `size` below if both are set. */
-  overrides?: Partial<FileUploadSliceState>;
+  overrides?: FileUploadSlicePatch;
   /** Control size, standardized with `<Button>` and every other sized control — maps onto the same step of `overrides.density` (`sm`→`'sm'`, `md`→`'md'`, `lg`→`'lg'`) and scales the dropzone's own label text. @default 'md' */
   size?: ControlSize;
   /** Explicit corner-squaring override, e.g. for a `<UIGroup>` member. See `<Button>`'s own identical prop for the general pattern. */
@@ -122,7 +124,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
   const describedBy = useFieldDescribedBy(ariaDescribedBy, isError, fieldName ? `${fieldName}-error` : undefined);
   const formContext = useOptionalFormContext();
   const registerField = formContext?.registerField;
-  const fileUploadVars = getSparseVariables(FileUploadThemeSlice, { density: SIZE_TO_DENSITY[size], ...overrides });
+  const { vars: fileUploadVars } = useInstanceScopedOverrides(fileUploadGrouped, { density: setTo({ step: SIZE_TO_DENSITY[size] }), ...overrides });
   const uiGroupSquareCorners = useUIGroupSquareCorners();
   const separation = useSeparation();
   const cornerOverrides = resolveSquareCorners(squareCorners ?? uiGroupSquareCorners);
@@ -319,7 +321,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           if (!disabled && e.dataTransfer.files.length > 0) addFiles(e.dataTransfer.files);
         }}
         className="ai-focus-ring"
-        style={{
+        style={readCorners({
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -336,20 +338,17 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           // persistent selected/checked identity color, so it reuses the
           // same accent role Splitter's own drag-handle just adopted for
           // the identical reason.
-          border: `0.125rem dashed ${isDragOver ? 'var(--ai-color-accent, #8b5cf6)' : isError ? INVALID_COLOR : controlBorderColor(separation, '#d1d5db')}`,
-          background: isDragOver ? 'color-mix(in srgb, var(--ai-color-accent, #8b5cf6) 8%, transparent)' : 'var(--ai-color-surface-container, #f9fafb)',
+          border: `0.125rem dashed ${isDragOver ? 'var(--ai-color-accent)' : isError ? INVALID_COLOR : controlBorderColor(separation, '#d1d5db')}`,
+          background: isDragOver ? 'color-mix(in srgb, var(--ai-color-accent) 8%, transparent)' : 'var(--ai-color-surface-container)',
           boxSizing: 'border-box',
           cursor: disabled ? 'not-allowed' : 'pointer',
           opacity: disabled ? 0.6 : 1,
-          outline: 'none',
           textAlign: 'center',
-          // No inline transition -- .ai-focus-ring's own shared rule
-          // (interactionStyles.ts) already covers background-color and
-          // border-color and is !important, so this would be silently
-          // discarded outright, not just redundant (issue #411).
+          // No inline outline or transition -- .ai-focus-ring's own shared
+          // rule (interactionStyles.ts) declares both (issue #411).
           ...fileUploadVars,
           ...cornerOverrides,
-        }}
+        })}
       >
         <input
           ref={inputRef}
@@ -363,18 +362,18 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           }}
           style={{ display: 'none' }}
         />
-        <span style={{ fontSize: CONTROL_FONT_SIZE_VAR[size], color: 'var(--ai-color-text, #111827)' }}>
+        <span style={{ fontSize: CONTROL_FONT_SIZE_VAR[size], color: 'var(--ai-color-text)' }}>
           Drag and drop {multiple ? 'files' : 'a file'} here, or click to browse
         </span>
         {accept && (
-          <span style={{ fontSize: '0.75rem', color: 'var(--ai-color-text-muted, #6b7280)' }}>Accepted: {accept}</span>
+          <span style={{ fontSize: '0.75rem', color: 'var(--ai-color-text-muted)' }}>Accepted: {accept}</span>
         )}
       </div>
 
       {rejections.length > 0 && (
         <div style={{ marginTop: '0.5rem', display: 'flex', flexDirection: 'column', gap: '0.125rem' }}>
           {rejections.map((r, i) => (
-            <span key={i} style={{ fontSize: '0.75rem', color: 'var(--ai-color-error, #ef4444)' }}>{r}</span>
+            <span key={i} style={{ fontSize: '0.75rem', color: 'var(--ai-color-error)' }}>{r}</span>
           ))}
         </div>
       )}
@@ -391,23 +390,23 @@ export const FileUpload: React.FC<FileUploadProps> = ({
                   alignItems: 'center',
                   gap: '0.625rem',
                   padding: '0.5rem',
-                  border: 'thin solid var(--ai-color-border, #e5e7eb)',
-                  borderRadius: 'var(--ai-radius-md)',
-                  background: 'var(--ai-color-surface, #ffffff)',
+                  border: 'thin solid var(--ai-color-border)',
+                  ...cornerRadius('var(--ai-radius-md)'),
+                  background: 'var(--ai-color-surface)',
                 }}
               >
                 {previewUrl && (
                   <div style={{ width: '2.5rem', flexShrink: 0 }}>
                     <AspectRatio ratio={1}>
-                      <img src={previewUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'var(--ai-radius-sm)' }} />
+                      <img src={previewUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', ...cornerRadius('var(--ai-radius-sm)') }} />
                     </AspectRatio>
                   </div>
                 )}
                 <div style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-                  <span style={{ fontSize: '0.8125rem', color: 'var(--ai-color-text, #111827)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <span style={{ fontSize: '0.8125rem', color: 'var(--ai-color-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {item.file.name}
                   </span>
-                  <span style={{ fontSize: '0.6875rem', color: 'var(--ai-color-text-muted, #6b7280)' }}>
+                  <span style={{ fontSize: '0.6875rem', color: 'var(--ai-color-text-muted)' }}>
                     {formatBytes(item.file.size)}
                     {item.status === 'error' && ` · ${item.error}`}
                   </span>

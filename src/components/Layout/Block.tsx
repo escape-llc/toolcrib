@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { type StyleFreeAttributes } from '../../theme/safeProps';
+import { cornerRadius } from '../../theme/ruleReads';
 import { type PaddingMode, resolvePadding } from '../../theme/padding';
 import { type CornerRadiusMode, resolveRadius } from '../../theme/radius';
 import { useResolvedSubtheme } from '../../theme/useSliceOverrides';
@@ -61,9 +62,9 @@ const BORDER_HAIRLINE = 'thin';
 const BORDER_EDGE = '0.25rem';
 
 const BACKGROUND_VAR: Record<BlockBackground, string> = {
-  surface: 'var(--ai-color-surface, #ffffff)',
-  container: 'var(--ai-color-surface-container, #f3f4f6)',
-  primary: 'var(--ai-color-bg, #ffffff)',
+  surface: 'var(--ai-color-surface)',
+  container: 'var(--ai-color-surface-container)',
+  primary: 'var(--ai-color-bg)',
   transparent: 'transparent',
 };
 
@@ -98,7 +99,7 @@ export const Block: React.FC<BlockProps> = ({
     explicitBorder: border,
     drawsBorder: border || edgeActive,
   });
-  const borderColor = subthemeColors?.border ?? 'var(--ai-color-border, #e5e7eb)';
+  const borderColor = subthemeColors?.border ?? 'var(--ai-color-border)';
   // Longhands only, never the `border` shorthand: toggling `edge`/`border`
   // across renders must not mix a shorthand with a sometimes-present
   // longhand (React warns "Removing a style property during rerender").
@@ -124,13 +125,13 @@ export const Block: React.FC<BlockProps> = ({
     <div
       {...props}
       {...(subthemeColors?.domain ? { 'data-ai-domain': subthemeColors.domain } : {})}
-      {...(surface.level !== null ? { 'data-ai-domain': `surface-${surface.level}` } : {})}
+      {...(surface.attrs['data-ai-domain'] ? { 'data-ai-domain': surface.attrs['data-ai-domain'] } : {})}
       style={{
         boxSizing: 'border-box',
         background: subthemeColors?.background ?? surface.background ?? BACKGROUND_VAR[background],
-        color: subthemeColors?.color ?? 'var(--ai-color-text, #111827)',
+        color: subthemeColors?.color ?? 'var(--ai-color-text)',
         ...(padding !== 'none' ? { padding: resolvePadding(paddingMode, padding) } : {}),
-        ...(radius !== 'none' ? { borderRadius: resolveRadius(cornerRadiusMode, radius) } : {}),
+        ...(radius !== 'none' ? cornerRadius(resolveRadius(cornerRadiusMode, radius)) : {}),
         ...borderStyles,
       }}
     >

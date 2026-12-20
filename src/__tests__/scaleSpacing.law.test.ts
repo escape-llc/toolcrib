@@ -13,20 +13,22 @@
  *   - value(scale k) = k x value(scale 1); doubling --ai-unit-space doubles it.
  */
 import { describe, it, expect } from 'vitest';
+import { z } from 'zod';
 import fs from 'node:fs';
 import path from 'node:path';
 import { getSparseVariables } from '../theme/slice';
+import { setTo } from '../theme/patchAlgebra';
 import { STEP_MULTIPLIERS, SIZE5_STEPS, SIZE3_STEPS, scaleVariables, resolveSize, type Size5, type Size3, type SizeNone } from '../theme/scale';
 import { stripComments } from './testUtils/cssCalc';
 import {
-  FIELDS, stepsOf, validValues, unknownValues, sliceOf, varsFor, evalTokens, REM_LITERAL, type SpacingField,
+  FIELDS, stepsOf, validValues, unknownValues, sliceOf, varsFor, evalTokens, REM_LITERAL, patchWith, undefinedPatch, defaultOf, type SpacingField,
 } from './testUtils/spacingFields';
 import type { CardPadding } from '../components/Card/CardSlice';
 import type { AppShellDensity } from '../components/AppShell/AppShellSlice';
 import type { ToolbarSlotGap } from '../components/Toolbar/ToolbarSlice';
 import type { ButtonIconGap } from '../components/Form/ButtonSlice';
 import type { TreeIndent, TreeItemGap } from '../components/Tree/TreeSlice';
-import type { DrawerHeaderMargin, DrawerSliceState } from '../components/Overlay/DrawerSlice';
+import { drawerGrouped, type DrawerHeaderMargin, type DrawerSliceState } from '../components/Overlay/DrawerSlice';
 import type { CollapsiblePadding } from '../components/Collapsible/CollapsibleSlice';
 import type { AccordionHeaderPadding, AccordionItemGap } from '../components/Accordion/AccordionSlice';
 import type { TogglePadding } from '../components/ToggleGroup/ToggleSlice';
@@ -84,8 +86,8 @@ describe('ruling 1: each exported type is the ladder (type-level, checked by tsc
       true as Eq<SidebarItemGap, Size3 | SizeNone>,
       true as Eq<AccordionItemGap, Size3 | SizeNone>,
       true as Eq<TreeItemGap, Size3 | SizeNone>,
-      // `detached` leaves DrawerHeaderMargin and becomes its own boolean field
-      true as Eq<DrawerSliceState['detached'], boolean>,
+      // `detached` leaves DrawerHeaderMargin and becomes the tag of the header sum (#1307)
+      true as Eq<DrawerSliceState['header']['detached'], boolean>,
     ];
     expect(checks).toHaveLength(27);
     expect(FIELDS.map((f) => f.typeName)).toHaveLength(26);
@@ -113,12 +115,12 @@ describe('ruling 1: each exported type is the ladder (type-level, checked by tsc
 describe('ruling 2: default is the mapped step of the current default', () => {
   for (const f of FIELDS) {
     it(`${f.slice}.${f.key} defaults to '${f.def}'`, () => {
-      expect((sliceOf(f.slice).defaultState as Record<string, unknown>)[f.key]).toBe(f.def);
+      expect(defaultOf(f)).toBe(f.def);
     });
   }
 
-  it('the Drawer slice has a boolean `detached`, off by default', () => {
-    expect((sliceOf('drawer').defaultState as Record<string, unknown>).detached).toBe(false);
+  it('the Drawer header is not detached by default', () => {
+    expect((sliceOf('drawer').defaultState as Record<string, Record<string, unknown>>).header.detached).toBe(false);
   });
 });
 
@@ -248,6 +250,11 @@ describe('ruling 3: unknown or legacy stored values resolve to the field default
     expect(out).toEqual(varsFor(f, 'none'));
     expect(out['--ai-drawer-header-border-radius']).toBe('0');
   });
+
+  it("a legacy 'detached' value is not a sibling field any more: the header is one sum, so a stale flat key is rejected", () => {
+    expect(sliceOf('drawer').normalizePatch!({ detached: true, headerMargin: 'md' })).toEqual({});
+    expect(sliceOf('drawer').patchSchema!(z).safeParse({ detached: true }).success).toBe(false);
+  });
 });
 
 describe('ruling 4: overrides and getSparseVariables emit only touched variables', () => {
@@ -262,8 +269,10 @@ describe('ruling 4: overrides and getSparseVariables emit only touched variables
         expect.arrayContaining(Object.keys(f.old).sort()),
       );
       const step = f.ladder === 'S5' ? 'xl' : 'lg';
-      const sparse = getSparseVariables(slice, { [f.key]: step });
-      expect(Object.keys(sparse).sort()).toEqual([...touched].sort());
+      const sparse = getSparseVariables(slice, patchWith(f, step));
+      // A group is the unit of override (#1307): the sparse set is every variable the group owns, so a sibling variable
+      // the field never changes (the Drawer header's radius) rides along.
+      expect(Object.keys(sparse).sort()).toEqual([...touched, ...(f.groupVars ?? [])].sort());
       const full = varsFor(f, step);
       for (const [k, v] of Object.entries(sparse)) expect(v, k).toBe(full[k]);
     });
@@ -273,37 +282,37 @@ describe('ruling 4: overrides and getSparseVariables emit only touched variables
     for (const f of FIELDS) {
       const slice = sliceOf(f.slice);
       expect(getSparseVariables(slice, {}), f.slice).toEqual({});
-      expect(getSparseVariables(slice, { [f.key]: undefined }), f.slice).toEqual({});
+      expect(getSparseVariables(slice, undefinedPatch(f)), f.slice).toEqual({});
     }
   });
 
   it('a legacy value in an override falls back to the field default, without throwing', () => {
     for (const f of FIELDS) {
       const slice = sliceOf(f.slice);
-      expect(() => getSparseVariables(slice, { [f.key]: 'compact' }), f.slice).not.toThrow();
-      expect(getSparseVariables(slice, { [f.key]: 'compact' }), f.slice).toEqual(getSparseVariables(slice, { [f.key]: f.def }));
+      expect(() => getSparseVariables(slice, patchWith(f, 'compact')), f.slice).not.toThrow();
+      expect(getSparseVariables(slice, patchWith(f, 'compact')), f.slice).toEqual(getSparseVariables(slice, patchWith(f, f.def)));
     }
   });
 });
 
-describe('ruling 1: the Drawer `detached` boolean', () => {
+describe('ruling 1: the Drawer `detached` tag of the header sum', () => {
   const drawer = () => sliceOf('drawer');
   const out = (patch: Record<string, unknown>) => drawer().getCSSVariables({ ...drawer().defaultState, ...patch }) as Record<string, string>;
 
   it('detached paints the header radius with the radius token (the pre-change detached behaviour), not detached is 0', () => {
-    expect(out({ detached: true })['--ai-drawer-header-border-radius']).toBe('var(--ai-radius-md)');
-    expect(out({ detached: false })['--ai-drawer-header-border-radius']).toBe('0');
+    expect(out({ header: { detached: true, margin: 'md' } })['--ai-drawer-header-border-radius']).toBe('var(--ai-radius-md)');
+    expect(out({ header: { detached: false, margin: 'none' } })['--ai-drawer-header-border-radius']).toBe('0');
     expect(out({})['--ai-drawer-header-border-radius']).toBe('0');
   });
 
-  it("'none' stays a size: headerMargin none with detached off is a zero margin", () => {
-    const off = evalTokens(out({ detached: false, headerMargin: 'none' })['--ai-drawer-header-margin'], 1);
+  it("'none' stays a size: header margin none with detached off is a zero margin", () => {
+    const off = evalTokens(out({ header: { detached: false, margin: 'none' } })['--ai-drawer-header-margin'], 1);
     expect(off.every((n) => n === 0)).toBe(true);
   });
 
   it('a detached header margin is a scale expression: no rem literal, finite, non-negative, for every size', () => {
     for (const step of ['none', ...SIZE5_STEPS]) {
-      const v = out({ detached: true, headerMargin: step })['--ai-drawer-header-margin'];
+      const v = out({ header: drawerGrouped.groups.header.normalize({ detached: true, margin: step }) })['--ai-drawer-header-margin'];
       expect(v, step).not.toMatch(REM_LITERAL);
       for (const n of evalTokens(v, 1)) {
         expect(Number.isFinite(n), `${step}: ${v}`).toBe(true);
@@ -313,16 +322,16 @@ describe('ruling 1: the Drawer `detached` boolean', () => {
   });
 
   it('toggling detached alone is a sparse override that emits the radius variable and nothing from other fields', () => {
-    const sparse = getSparseVariables(drawer(), { detached: true });
+    const sparse = getSparseVariables(drawer(), { header: setTo({ detached: true, margin: 'md' }) });
     expect(Object.keys(sparse)).toContain('--ai-drawer-header-border-radius');
     for (const other of ['--ai-drawer-width', '--ai-drawer-backdrop-blur', '--ai-drawer-duration', '--ai-drawer-easing']) {
       expect(Object.keys(sparse), other).not.toContain(other);
     }
   });
 
-  it('every other Drawer variable is independent of detached and headerMargin', () => {
+  it('every other Drawer variable is independent of the header group', () => {
     const base = out({});
-    for (const patch of [{ detached: true }, { headerMargin: 'xl' }, { detached: true, headerMargin: 'lg' }]) {
+    for (const patch of [{ header: { detached: true, margin: 'md' } }, { header: { detached: false, margin: 'xl' } }, { header: { detached: true, margin: 'lg' } }]) {
       const o = out(patch);
       for (const k of ['--ai-drawer-width', '--ai-drawer-duration', '--ai-drawer-easing', '--ai-drawer-backdrop-blur']) {
         expect(o[k], k).toBe(base[k]);
@@ -342,7 +351,7 @@ describe('ruling 5: zero rem literals for these fields in the touched slice file
     Form: ['0.875rem', '0.375rem', '1.125rem', '0.5rem', '1.375rem', '0.625rem', '0.0625rem', '0.125rem', '0.1875rem'],
     Rating: ['1rem', '1.375rem', '1.75rem'],
     DataTable: ['0.0625rem solid var(--ai-color-border, #e5e7eb)'],
-    CommandPalette: ['21.875rem'],
+    CommandPalette: [], // #1308 step 7 batch 4 (D4): the free `21.875rem` list height is the size ladder `list`; no rem literal is left
     ContextMenu: ['0 0.625rem 1.5625rem -0.3125rem rgba(0,0,0,0.15)', '0 1.25rem 2.5rem -0.5rem rgba(0,0,0,0.28)'],
     DropdownMenu: ['0 0.625rem 1.5625rem -0.3125rem rgba(0,0,0,0.15)', '0 1.25rem 2.5rem -0.5rem rgba(0,0,0,0.28)'],
   };

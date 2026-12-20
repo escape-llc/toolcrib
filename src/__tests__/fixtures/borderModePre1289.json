@@ -41,9 +41,9 @@
    "thead||background: var(--ai-color-surface-container, #f9fafb); border-bottom: thin solid var(--ai-color-border, #e5e7eb)|domain=|edge=",
    "th||color: var(--ai-color-text, #111827)|domain=|edge=",
    "th||color: var(--ai-color-text, #111827)|domain=|edge=",
-   "tr||border-bottom: thin solid var(--ai-color-border, #f3f4f6); background-color: transparent|domain=|edge=",
-   "td||color: var(--ai-color-text, #111827); border-right: var(--ai-table-border, none); box-shadow: none|domain=|edge=",
-   "td||color: var(--ai-color-text, #111827); border-right: var(--ai-table-border, none); box-shadow: none|domain=|edge=",
+   "tr||border-bottom: var(--ai-table-row-border, thin solid var(--ai-color-border, #f3f4f6)); background-color: transparent|domain=|edge=",
+   "td||color: var(--ai-color-text, #111827); border-right: var(--ai-table-column-border, none); box-shadow: none|domain=|edge=",
+   "td||color: var(--ai-color-text, #111827); border-right: var(--ai-table-column-border, none); box-shadow: none|domain=|edge=",
    "div||border-top: thin solid var(--ai-color-border, #e5e7eb); background: var(--ai-color-surface-container, #f9fafb)|domain=|edge=",
    "div|status|color: var(--ai-color-text-muted, #6b7280)|domain=|edge=",
    "span||border: 0px|domain=|edge=",
@@ -121,7 +121,7 @@
    "div||border-top: thin solid var(--ai-color-border, #e5e7eb); background: var(--ai-color-surface-container, #f9fafb)|domain=|edge="
   ],
   "plain:Card header bordered none": [
-   "div||background: var(--ai-color-surface, #ffffff); border-top-left-radius: var(--ai-radius-lg); border-top-right-radius: var(--ai-radius-lg); border-bottom-left-radius: var(--ai-radius-lg); border-bottom-right-radius: var(--ai-radius-lg); border: thin solid var(--ai-color-border, #e5e7eb); box-shadow: var(--ai-shadow-sm); --ai-card-header-border: 0 solid var(--ai-color-border, #e5e7eb)|domain=|edge=",
+   "div||background: var(--ai-color-surface, #ffffff); border-top-left-radius: var(--ai-radius-lg); border-top-right-radius: var(--ai-radius-lg); border-bottom-left-radius: var(--ai-radius-lg); border-bottom-right-radius: var(--ai-radius-lg); border: thin solid var(--ai-color-border, #e5e7eb); box-shadow: var(--ai-shadow-sm); --ai-card-header-border: none|domain=|edge=",
    "div||background: var(--ai-card-header-bg, transparent); border-bottom: var(--ai-card-header-border, thin solid var(--ai-color-border, #e5e7eb)); color: var(--ai-color-text, #111827)|domain=|edge=",
    "div||color: var(--ai-color-text, #111827)|domain=|edge=",
    "div||border-top: thin solid var(--ai-color-border, #e5e7eb); background: var(--ai-color-surface-container, #f9fafb)|domain=|edge="
@@ -139,7 +139,7 @@
    "div||border-top: thin solid var(--ai-color-border, #e5e7eb); background: var(--ai-color-surface-container, #f9fafb)|domain=|edge="
   ],
   "plain:Card header subtle-bg none": [
-   "div||background: var(--ai-color-surface, #ffffff); border-top-left-radius: var(--ai-radius-lg); border-top-right-radius: var(--ai-radius-lg); border-bottom-left-radius: var(--ai-radius-lg); border-bottom-right-radius: var(--ai-radius-lg); border: thin solid var(--ai-color-border, #e5e7eb); box-shadow: var(--ai-shadow-sm); --ai-card-header-border: 0 solid var(--ai-color-border, #e5e7eb)|domain=|edge=",
+   "div||background: var(--ai-color-surface, #ffffff); border-top-left-radius: var(--ai-radius-lg); border-top-right-radius: var(--ai-radius-lg); border-bottom-left-radius: var(--ai-radius-lg); border-bottom-right-radius: var(--ai-radius-lg); border: thin solid var(--ai-color-border, #e5e7eb); box-shadow: var(--ai-shadow-sm); --ai-card-header-border: none|domain=|edge=",
    "div||background: var(--ai-card-header-bg, transparent); border-bottom: var(--ai-card-header-border, thin solid var(--ai-color-border, #e5e7eb)); color: var(--ai-color-text, #111827)|domain=|edge=",
    "div||color: var(--ai-color-text, #111827)|domain=|edge=",
    "div||border-top: thin solid var(--ai-color-border, #e5e7eb); background: var(--ai-color-surface-container, #f9fafb)|domain=|edge="
@@ -366,9 +366,9 @@
    "thead||background: var(--ai-color-surface-container, #f9fafb); border-bottom: thin solid var(--ai-color-border, #e5e7eb)|domain=|edge=",
    "th||color: var(--ai-color-text, #111827)|domain=|edge=",
    "th||color: var(--ai-color-text, #111827)|domain=|edge=",
-   "tr||border-bottom: thin solid var(--ai-color-border, #f3f4f6); background-color: transparent|domain=|edge=",
-   "td||color: var(--ai-color-text, #111827); border-right: var(--ai-table-border, none); box-shadow: none|domain=|edge=",
-   "td||color: var(--ai-color-text, #111827); border-right: var(--ai-table-border, none); box-shadow: none|domain=|edge=",
+   "tr||border-bottom: var(--ai-table-row-border, thin solid var(--ai-color-border, #f3f4f6)); background-color: transparent|domain=|edge=",
+   "td||color: var(--ai-color-text, #111827); border-right: var(--ai-table-column-border, none); box-shadow: none|domain=|edge=",
+   "td||color: var(--ai-color-text, #111827); border-right: var(--ai-table-column-border, none); box-shadow: none|domain=|edge=",
    "div||border-top: thin solid var(--ai-color-border, #e5e7eb); background: var(--ai-color-surface-container, #f9fafb)|domain=|edge=",
    "div|status|color: var(--ai-color-text-muted, #6b7280)|domain=|edge=",
    "span||border: 0px|domain=|edge=",
@@ -412,7 +412,7 @@
    "span||border: 0px|domain=|edge="
   ],
   "overlay:ChartTooltip": [
-   "div|tooltip||domain=surface|edge=",
+   "div|tooltip|background: var(--ai-color-surface); border: 1px solid var(--ai-color-border); border-radius: var(--ai-radius-sm); box-shadow: var(--ai-chart-tooltip-shadow)|domain=surface|edge=",
    "div||color: var(--ai-color-text)|domain=|edge=",
    "span||color: var(--ai-color-text)|domain=|edge=",
    "strong||color: var(--ai-color-text)|domain=|edge=",

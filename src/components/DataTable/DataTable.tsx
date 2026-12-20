@@ -15,7 +15,7 @@ import type { ZodType } from 'zod';
 import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox';
 import { Menu } from '@base-ui/react/menu';
 import { DROPDOWN_COLLISION, OverlayCSP, useAnchoredBoundary } from '../Overlay/baseui/overlayLayer';
-import { ResetPositionDomains } from '../shared/ResetPositionDomains';
+import { PortalBoundary } from '../../theme/portalBoundary';
 import { menuItemStyle, menuPopupStyle } from '../DropdownMenu/menuParts';
 import { Rows2, Rows3, Rows4, Download, Columns3, ChevronRight, ChevronDown } from 'lucide-react';
 import { UIGroup } from '../UIGroup/UIGroup';
@@ -26,15 +26,17 @@ import { VisuallyHidden } from '../Layout/VisuallyHidden';
 import { Toolbar } from '../Toolbar/Toolbar';
 import { Z_INDEX } from '../../theme/zIndex';
 import { useAdaptiveSize } from '../../observer/useAdaptiveSize';
-import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { useThemeSliceContext } from '../../theme/SliceContextContext';
-import { useSurfaceContainer, useSurfaceOverlay, nextLevel, levelBackground } from '../../theme/SurfaceContext';
+import { useSurfaceContainer, useSurfaceOverlay, nextLevel } from '../../theme/SurfaceContext';
+import { type Painted, PAINTS_NOTHING, paintedAttrs, paintedBackground } from '../../theme/surfaceDomain';
 import { resolveSubtheme, type SubthemeName, type SubthemeColors } from '../../theme/subtheme';
 import { useStableId } from '../shared/useStableId';
 import { usePagination } from '../shared/usePagination';
 import { aiBus } from '../../eventBus/eventBus';
 import { useAIEvent } from '../../eventBus/useAIEvent';
-import { DataTableThemeSlice, type TableSliceState, type TableDensity, densityMetrics, DENSITY_SELECTION_HEADER_PADDING_V } from './DataTableSlice';
+import { DataTableThemeSlice, tableGrouped, type TableSliceState, type TableSlicePatch, type TableDensity, densityMetrics, DENSITY_SELECTION_HEADER_PADDING_V } from './DataTableSlice';
+import { setTo } from '../../theme/patchAlgebra';
 import { useStepFactors } from '../../theme/stepFactorsContext';
 import { columnsToCsv, downloadCsvFile } from './csvExport';
 import { useLocaleStrings } from '../Locale/LocaleContext';
@@ -58,6 +60,7 @@ import { useTableColumnVisibility } from './useTableColumnVisibility';
 import { useTableColumnPinning } from './useTableColumnPinning';
 import { useTargetDocument } from '../../theme/targetDocumentContext';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { CONTROL_RESET, cornerRadius, paintBg } from '../../theme/ruleReads';
 
 /** Argument passed to a `Column.render` callback for one cell. */
 export interface CellContext<T = any> {
@@ -597,8 +600,8 @@ export interface DataTableProps<T = any> extends DataAttributes {
    * `localStorage` write without flooding it mid-drag.
    */
   onColumnWidthsChange?: (widths: Record<string, number>) => void;
-  /** Per-instance overrides for density, border style, and striping. */
-  overrides?: Partial<TableSliceState>;
+  /** Per-instance overrides for density, row and column lines, and striping: a patch per group (`{ density: shift(+1) }` is one step roomier than the theme). */
+  overrides?: TableSlicePatch;
   /**
    * Renders a built-in compact/normal/spacious toggle-button-group above
    * the table (in the same bar `quickFilter`'s search box occupies) that
@@ -800,13 +803,13 @@ const DENSITY_OPTION_NAME = { sm: 'compact', md: 'normal', lg: 'spacious' } as c
 function paginationNavButtonStyle(disabled: boolean): React.CSSProperties {
   return {
     padding: 'var(--ai-padding-xs)',
-    border: 'thin solid var(--ai-color-border, #d1d5db)',
-    background: 'var(--ai-color-surface, #ffffff)',
-    color: 'var(--ai-color-text, #111827)',
+    border: 'thin solid var(--ai-color-border)',
+    background: paintBg('var(--ai-color-surface)'),
+    color: 'var(--ai-color-text)',
     fontSize: '0.75rem',
     cursor: disabled ? 'not-allowed' : 'pointer',
     opacity: disabled ? 0.5 : 1,
-    ['--ai-btn-bg' as string]: 'var(--ai-color-surface, #ffffff)',
+    ['--ai-btn-bg' as string]: 'var(--ai-color-surface)',
   };
 }
 
@@ -919,9 +922,13 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
   // density at all, which is exactly the class of regression `overrides`'s
   // own sparse-CSS-variable design (useSliceOverrides) exists to avoid.
   const densityFeatureActive = densitySelector || controlledDensity !== undefined || defaultDensity !== undefined;
+  // The overrides resolved against the theme's own table state (a `shift` is relative to it), for the few JS reads below.
+  const themeTableState = useThemeSliceContext()?.sliceStates?.table as TableSliceState | undefined;
+  const effectiveTable = DataTableThemeSlice.applyPatch(themeTableState ?? DataTableThemeSlice.defaultState, overrides ?? {});
+  const overriddenDensity = overrides?.density ? effectiveTable.density.step : undefined;
   const { density: liveDensity, handleDensityChange } = useTableDensity({
     density: controlledDensity,
-    defaultDensity: defaultDensity ?? overrides?.density,
+    defaultDensity: defaultDensity ?? overriddenDensity,
     onDensityChange,
     tableId: id,
   });
@@ -930,11 +937,11 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
   // the current global theme) for the non-feature case, and additionally
   // folds in the live toggle state when the feature is engaged.
   const effectiveDensity = fieldStep(
-    densityFeatureActive ? liveDensity : overrides?.density,
+    densityFeatureActive ? liveDensity : overriddenDensity,
     SIZE5_STEPS,
-    DataTableThemeSlice.defaultState.density,
+    DataTableThemeSlice.defaultState.density.step,
   ) as TableDensity;
-  const mergedOverrides = densityFeatureActive ? { ...overrides, density: liveDensity } : overrides;
+  const mergedOverrides: TableSlicePatch | undefined = densityFeatureActive ? { ...overrides, density: setTo({ step: liveDensity }) } : overrides;
   // The JS px layout numbers follow the live step factors from the theme (the default
   // kit with no provider), so a kit change re-lays the table out.
   const stepFactors = useStepFactors();
@@ -948,7 +955,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
   // its own, so it keeps the original, unscaled 28px rather than guessing
   // at a fit against a row height this table didn't choose.
   const rowCommandButtonSizePx = explicitItemHeight ? 28 : metrics.rowCommandButtonPx[effectiveDensity];
-  const { vars } = useSliceOverrides(DataTableThemeSlice, mergedOverrides);
+  const { vars, groups: overriddenGroups } = useInstanceScopedOverrides(tableGrouped, mergedOverrides);
   // Surface mode: the frame takes a level and drops its edge (the table's own row and column lines stay).
   const surface = useSurfaceContainer();
   // Interior fills in surface mode: a base fill (the pinned cells' opaque underlay) paints the frame's level L; a
@@ -956,19 +963,20 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
   // text contrast matches. With no level (border mode) every fill keeps its original token.
   const fillLevel = surface.level;
   const toneLevel = fillLevel === null ? null : nextLevel(fillLevel);
-  const baseFill = fillLevel === null ? 'var(--ai-color-surface, #ffffff)' : levelBackground(fillLevel);
-  const tonedFill = toneLevel === null ? 'var(--ai-color-surface-container, #f9fafb)' : levelBackground(toneLevel);
-  const tonedAttrs: { 'data-ai-domain'?: string } = toneLevel === null ? {} : { 'data-ai-domain': `surface-${toneLevel}` };
+  const baseFill = surface.background ?? 'var(--ai-color-surface)';
+  // A toned fill keeps its cells' own lines, so it never drops an edge.
+  const toned: Painted = toneLevel === null ? PAINTS_NOTHING : { kind: 'level', level: toneLevel, edge: 'keep' };
+  const tonedFill = paintedBackground(toned) ?? 'var(--ai-color-surface-container)';
+  const tonedAttrs = paintedAttrs(toned);
   // Whether stripes are on: the instance override, else the theme's table state, else the slice default. Only the
   // domain attribute needs it in JS (a stripe row carries a domain only when it paints a tone).
-  const themeTableState = useThemeSliceContext()?.sliceStates?.table as Partial<TableSliceState> | undefined;
-  const striped = overrides?.striped ?? themeTableState?.striped ?? DataTableThemeSlice.defaultState.striped;
+  const striped = effectiveTable.stripes.on;
   const stripeAttrs = striped ? tonedAttrs : {};
   // At a level the stripe fill is the toned level directly (no --ai-table-stripe-bg read, so a region's level always
   // wins over an inherited consumer value); striped off at a level paints nothing. With no level the stripe variable
   // still applies, falling back to the container token.
   const stripeFill = toneLevel === null
-    ? 'var(--ai-table-stripe-bg, var(--ai-color-surface-container, #f9fafb))'
+    ? 'var(--ai-table-stripe-bg, var(--ai-color-surface-container))'
     : striped ? tonedFill : 'transparent';
   // The column menu is a portaled overlay: level 2 in surface mode, whatever the table's own level.
   const columnMenuSurface = useSurfaceOverlay();
@@ -977,7 +985,9 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
   // usage further down), so a flagged row's dashed border needs its own
   // read of the effective borderStyle to respect `overrides={{ borderStyle:
   // 'none' }}` instead of always drawing a border regardless.
-  const effectiveBorderStyle = overrides?.borderStyle ?? DataTableThemeSlice.defaultState.borderStyle;
+  // Only the dashed subtheme row border still needs the row line in JS; plain row and column lines come from the
+  // slice's `--ai-table-row-border` / `--ai-table-column-border`. Read like `striped`: instance, then theme, then default.
+  const effectiveBorderStyle = effectiveTable.rowLines.line;
   // Column show/hide (issue #340). `visibleColumns` is what every render
   // loop below (colgroup, header row, body cells) actually iterates over --
   // a hidden column occupies no grid position at all, not just a
@@ -1700,7 +1710,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
     const slot = blocks.getRow(actualIndex);
     const rowStyle: React.CSSProperties = {
       height: `${itemHeight}px`,
-      borderBottom: 'thin solid var(--ai-color-border, #f3f4f6)',
+      borderBottom: 'var(--ai-table-row-border, thin solid var(--ai-color-border))',
       backgroundColor: actualIndex % 2 === 0 ? 'transparent' : stripeFill,
     };
     const stripeRowAttrs = actualIndex % 2 === 0 ? {} : stripeAttrs;
@@ -1762,7 +1772,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                 style={{
                   padding: 'var(--ai-table-cell-padding)',
                   overflow: isFirst && showRetry ? 'visible' : 'hidden',
-                  borderRight: 'var(--ai-table-border, none)',
+                  borderRight: 'var(--ai-table-column-border, none)',
                   color: resolveSubtheme('error').color,
                   ...getPinnedCellStyle(col, false, pinnedBackground),
                 }}
@@ -1798,7 +1808,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
               style={{
                 padding: 'var(--ai-table-cell-padding)',
                 overflow: 'hidden',
-                borderRight: 'var(--ai-table-border, none)',
+                borderRight: 'var(--ai-table-column-border, none)',
                 ...getPinnedCellStyle(col, false, pinnedBackground),
               }}
             >
@@ -2216,13 +2226,13 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
           style={{
             width: '0.125rem',
             height: '100%',
-            borderRadius: 'var(--ai-radius-sm)',
+            ...cornerRadius('var(--ai-radius-sm)'),
             // Issue #402: accent, not primary, once actually resizing --
             // same reasoning as Splitter's own drag-handle and
             // FileUpload's dropzone: a momentary active-resize highlight,
             // distinct from DataTable's own persistent row-selection
             // color (which stays primary).
-            background: isResizing(col.key) ? 'var(--ai-color-accent, #8b5cf6)' : 'var(--ai-color-border, #e5e7eb)',
+            background: isResizing(col.key) ? 'var(--ai-color-accent)' : 'var(--ai-color-border)',
           }}
         />
       </div>
@@ -2235,10 +2245,10 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
       style={{
         display: 'flex',
         flexDirection: 'column',
-        border: `${surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border, #e5e7eb)`,
-        borderRadius: 'var(--ai-radius-lg)',
+        border: `${surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border)`,
+        ...cornerRadius('var(--ai-radius-lg)'),
         overflow: 'hidden',
-        background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
+        background: surface.background ?? 'var(--ai-color-surface)',
         fontFamily: 'inherit',
         width: '100%',
         height: isAutoHeight ? '100%' : undefined,
@@ -2247,6 +2257,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
         ...vars,
       }}
     >
+      <InstanceOverrideScope sliceId={tableGrouped.id} groups={overriddenGroups}>
       {surface.wrap(<>
       {/* Top Toolbar — a single, always-mounted (not toggled by any
           runtime state as a WHOLE) bar combining search, bulk-selection
@@ -2259,7 +2270,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
           narrower visibility trick, the same one this used to apply to a
           whole separate second row. */}
       {(quickFilter || densitySelector || csvExport || columnVisibility || selectable || renderToolbarExtra || showCoGridToggle) && (
-        <div style={{ padding: '0.625rem 1rem', borderBottom: 'thin solid var(--ai-color-border, #e5e7eb)', flex: '0 0 auto' }}>
+        <div style={{ padding: '0.625rem 1rem', borderBottom: 'thin solid var(--ai-color-border)', flex: '0 0 auto' }}>
           <Toolbar>
             {quickFilter && (
               <Toolbar.Left>
@@ -2275,11 +2286,11 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                     maxWidth: '20rem',
                     boxSizing: 'border-box',
                     padding: 'var(--ai-padding-xs)',
-                    border: 'thin solid var(--ai-color-border, #d1d5db)',
-                    borderRadius: 'var(--ai-radius-md)',
+                    border: 'thin solid var(--ai-color-border)',
+                    ...cornerRadius('var(--ai-radius-md)'),
                     fontSize: '0.875rem',
-                    background: 'var(--ai-color-surface, #ffffff)',
-                    color: 'var(--ai-color-text, #111827)',
+                    background: 'var(--ai-color-surface)',
+                    color: 'var(--ai-color-text)',
                   }}
                 />
               </Toolbar.Left>
@@ -2303,7 +2314,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                     visibility: selectedKeySet.size > 0 ? 'visible' : 'hidden',
                   }}
                 >
-                  <span style={{ fontSize: '0.875rem', fontWeight: 'var(--ai-font-weight-semibold, 600)', color: 'var(--ai-color-text, #111827)' }}>
+                  <span style={{ fontSize: '0.875rem', fontWeight: 'var(--ai-font-weight-semibold, 600)', color: 'var(--ai-color-text)' }}>
                     {selectedKeySet.size} selected
                   </span>
                   {renderBulkActions?.(Array.from(selectedKeySet), { startEditingRows })}
@@ -2468,8 +2479,8 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                   <OverlayCSP>
                   <Menu.Root>
                     <Menu.Trigger render={<Button type="button" size="sm" variant="outline" aria-label={strings.columnsButtonLabel} title={strings.columnsButtonLabel} icon={<Columns3 size="1em" />} />} />
-                    <ResetPositionDomains>
                     <Menu.Portal container={targetDocument?.body}>
+                    <PortalBoundary>
                       <Menu.Positioner {...boundary} align="end" sideOffset={4} collisionAvoidance={DROPDOWN_COLLISION} style={{ zIndex: Z_INDEX.DROPDOWN }}>
                       <Menu.Popup
                         className="ai-focus-ring"
@@ -2477,7 +2488,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                         {...columnMenuSurface.attrs}
                         style={{
                           ...menuPopupStyle('--ai-shadow-md', columnMenuSurface),
-                          borderRadius: 'var(--ai-radius-md)',
+                          ...cornerRadius('var(--ai-radius-md)'),
                         }}
                       >
                         {/*
@@ -2561,8 +2572,8 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                         })()}
                       </Menu.Popup>
                       </Menu.Positioner>
+                    </PortalBoundary>
                     </Menu.Portal>
-                    </ResetPositionDomains>
                   </Menu.Root>
                   </OverlayCSP>
                 )}
@@ -2705,7 +2716,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
               top: 0,
               zIndex: Z_INDEX.STICKY,
               background: tonedFill,
-              borderBottom: 'thin solid var(--ai-color-border, #e5e7eb)',
+              borderBottom: 'thin solid var(--ai-color-border)',
             }}
             {...tonedAttrs}
           >
@@ -2761,12 +2772,12 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                       data-ai-grid-col={0}
                       tabIndex={isFocusedCell(0, 0) ? 0 : -1}
                       style={{
-                        all: 'unset',
+                        ...CONTROL_RESET,
                         width: '1.125rem',
                         height: '1.125rem',
-                        borderRadius: 'var(--ai-radius-sm)',
-                        border: `thin solid ${allOnPageSelected || someOnPageSelected ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-color-border, #d1d5db)'}`,
-                        background: allOnPageSelected || someOnPageSelected ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-color-surface, #ffffff)',
+                        ...cornerRadius('var(--ai-radius-sm)'),
+                        border: `thin solid ${allOnPageSelected || someOnPageSelected ? 'var(--ai-color-primary)' : 'var(--ai-color-border)'}`,
+                        background: allOnPageSelected || someOnPageSelected ? 'var(--ai-color-primary)' : 'var(--ai-color-surface)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -2775,7 +2786,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                       }}
                     >
                       <BaseCheckbox.Indicator
-                        style={{ color: 'var(--ai-color-on-primary, #ffffff)', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-black, 900)', display: 'flex' }}
+                        style={{ color: 'var(--ai-color-on-primary)', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-black, 900)', display: 'flex' }}
                       >
                         {allOnPageSelected ? '✓' : '−'}
                       </BaseCheckbox.Indicator>
@@ -2823,7 +2834,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                         ? 0
                         : 'var(--ai-table-header-padding)',
                       fontWeight: 'var(--ai-font-weight-semibold, 600)',
-                      color: 'var(--ai-color-text, #111827)',
+                      color: 'var(--ai-color-text)',
                       cursor: isSortable ? undefined : 'default',
                       // A percentage height on the button below only
                       // resolves against a <th> with an explicit height of
@@ -2951,9 +2962,9 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                               style={{
                                 fontSize: '0.625rem',
                                 fontWeight: 'var(--ai-font-weight-bold, 700)',
-                                color: 'var(--ai-color-on-primary, #ffffff)',
-                                background: 'var(--ai-color-primary, #3b82f6)',
-                                borderRadius: 'var(--ai-radius-xl)',
+                                color: 'var(--ai-color-on-primary)',
+                                background: 'var(--ai-color-primary)',
+                                ...cornerRadius('var(--ai-radius-xl)'),
                                 minWidth: '1rem',
                                 height: '1rem',
                                 display: 'inline-flex',
@@ -3002,7 +3013,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
             data-ai-stale={isStale ? 'true' : undefined}
             style={{
               opacity: isStale ? 'var(--ai-datatable-stale-opacity, 0.55)' : undefined,
-              transition: 'opacity var(--ai-duration-fast, 0.15s) var(--ai-easing, ease)',
+              transition: 'opacity var(--ai-duration-fast) var(--ai-easing)',
             }}
           >
             {loadedTotalCount === 0 && emptyState ? (
@@ -3028,7 +3039,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                       for the same structural reason) is the honest, safe
                       version: reuses ai-scale-in (opacity + transform,
                       already shared/injected by ThemeProvider -- no new
-                      keyframe needed) and the same --ai-transition-* tokens
+                      keyframe needed) and the same duration and easing tokens
                       the focus-ring fade/Toast's own animations already
                       use, which collapse to 0s automatically under
                       reducedMotion (theme/animation.tsx's own token
@@ -3042,7 +3053,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                       transition-shorthand collision class of bug fixed for
                       Toast (issue #358) doesn't apply here -- checked, not
                       assumed. */}
-                  <div style={{ animation: 'ai-scale-in var(--ai-duration-normal, 200ms) var(--ai-easing, ease)' }}>
+                  <div style={{ animation: 'ai-scale-in var(--ai-duration-normal) var(--ai-easing)' }}>
                     {emptyState}
                   </div>
                 </td>
@@ -3107,7 +3118,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                     isRowSelected && prevRecord !== undefined && selectedKeySet.has(getSelectionKey(prevRecord, actualIndex - 1));
                   const nextRowSelected =
                     isRowSelected && nextRecord !== undefined && selectedKeySet.has(getSelectionKey(nextRecord, actualIndex + 1));
-                  const selectionAccentColor = 'var(--ai-color-primary, #3b82f6)';
+                  const selectionAccentColor = 'var(--ai-color-primary)';
                   const selectionFrameShadows: string[] = [];
                   if (isRowSelected && !prevRowSelected) selectionFrameShadows.push(`inset 0 0.125rem 0 0 ${selectionAccentColor}`);
                   if (isRowSelected && !nextRowSelected) selectionFrameShadows.push(`inset 0 -0.125rem 0 0 ${selectionAccentColor}`);
@@ -3141,7 +3152,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                   const editingKey = editable ? getEditingKey(record, actualIndex) : null;
                   const isRowEditing = editingKey !== null && editingKeySet.has(editingKey);
                   const isPairedEditing = isRowEditing && currentPageEditingKeys.has(editingKey!);
-                  const editingAccentColor = 'var(--ai-color-quaternary, #a855f7)';
+                  const editingAccentColor = 'var(--ai-color-quaternary)';
                   const editingCapSize = isPairedEditing ? '0.1875rem' : '0.125rem';
                   const editingShadow = isRowEditing
                     ? `inset 0 ${editingCapSize} 0 0 ${editingAccentColor}, inset 0 -${editingCapSize} 0 0 ${editingAccentColor}`
@@ -3222,7 +3233,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                           ? effectiveBorderStyle === 'none'
                             ? 'none'
                             : `thin dashed ${subthemeColors.border}`
-                          : 'thin solid var(--ai-color-border, #f3f4f6)',
+                          : 'var(--ai-table-row-border, thin solid var(--ai-color-border))',
                         backgroundColor: rowBackgroundColor,
                         // Selection no longer washes the row's own
                         // background at all (issue #360) -- a custom
@@ -3232,7 +3243,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                         // color coding. The left-indicator + inset-border
                         // treatment (each <td>'s own boxShadow, computed
                         // above) is what conveys selection now.
-                        transition: 'background-color var(--ai-duration-fast, 0.15s) var(--ai-easing, ease)',
+                        transition: 'background-color var(--ai-duration-fast) var(--ai-easing)',
                         // Entrance for the empty->populated transition (see
                         // justLeftEmptyState's own comment) -- ai-fade-in,
                         // not ai-scale-in: the empty state's own div wrapper
@@ -3245,7 +3256,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                         // (border/background distortion) the empty state's
                         // own comment already documents avoiding.
                         animation: justLeftEmptyState
-                          ? 'ai-fade-in var(--ai-duration-normal, 200ms) var(--ai-easing, ease)'
+                          ? 'ai-fade-in var(--ai-duration-normal) var(--ai-easing)'
                           : undefined,
                       }}
                     >
@@ -3303,12 +3314,12 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                               data-ai-grid-col={0}
                               tabIndex={isFocusedCell(gridRow, 0) ? 0 : -1}
                               style={{
-                                all: 'unset',
+                                ...CONTROL_RESET,
                                 width: '1.125rem',
                                 height: '1.125rem',
-                                borderRadius: '50%',
-                                border: `thin solid ${isRowSelected ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-color-border, #d1d5db)'}`,
-                                background: 'var(--ai-color-surface, #ffffff)',
+                                ...cornerRadius('50%'),
+                                border: `thin solid ${isRowSelected ? 'var(--ai-color-primary)' : 'var(--ai-color-border)'}`,
+                                background: 'var(--ai-color-surface)',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
@@ -3319,7 +3330,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                               {isRowSelected && (
                                 <span
                                   aria-hidden="true"
-                                  style={{ width: '0.5rem', height: '0.5rem', borderRadius: '50%', background: 'var(--ai-color-primary, #3b82f6)' }}
+                                  style={{ width: '0.5rem', height: '0.5rem', ...cornerRadius('50%'), background: 'var(--ai-color-primary)' }}
                                 />
                               )}
                             </button>
@@ -3333,12 +3344,12 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                               data-ai-grid-col={0}
                               tabIndex={isFocusedCell(gridRow, 0) ? 0 : -1}
                               style={{
-                                all: 'unset',
+                                ...CONTROL_RESET,
                                 width: '1.125rem',
                                 height: '1.125rem',
-                                borderRadius: 'var(--ai-radius-sm)',
-                                border: `thin solid ${isRowSelected ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-color-border, #d1d5db)'}`,
-                                background: isRowSelected ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-color-surface, #ffffff)',
+                                ...cornerRadius('var(--ai-radius-sm)'),
+                                border: `thin solid ${isRowSelected ? 'var(--ai-color-primary)' : 'var(--ai-color-border)'}`,
+                                background: isRowSelected ? 'var(--ai-color-primary)' : 'var(--ai-color-surface)',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
@@ -3347,7 +3358,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                               }}
                             >
                               <BaseCheckbox.Indicator
-                                style={{ color: 'var(--ai-color-on-primary, #ffffff)', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-black, 900)', display: 'flex' }}
+                                style={{ color: 'var(--ai-color-on-primary)', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-black, 900)', display: 'flex' }}
                               >
                                 ✓
                               </BaseCheckbox.Indicator>
@@ -3376,11 +3387,11 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                             className="ai-focus-ring"
                             style={{
                               padding: 'var(--ai-table-cell-padding)',
-                              color: subthemeColors?.color ?? 'var(--ai-color-text, #111827)',
+                              color: subthemeColors?.color ?? 'var(--ai-color-text)',
                               whiteSpace: 'nowrap',
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
-                              borderRight: 'var(--ai-table-border, none)',
+                              borderRight: 'var(--ai-table-column-border, none)',
                               // Only the true first cell of the row (this
                               // column when there's no selection <td>
                               // rendered before it) carries the left accent
@@ -3487,31 +3498,15 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                                   // with no background at rest.
                                   //
                                   // Explicit resets below (border/background/
-                                  // padding/font), NOT `all: 'unset'` --
-                                  // real, Gemini-caught defect on this PR's
-                                  // first pass, confirmed directly: `all:
-                                  // 'unset'` is itself an INLINE declaration,
-                                  // which (per the CSS cascade's origin/
-                                  // importance rules, not a specificity
-                                  // contest) beats any stylesheet rule that
-                                  // ISN'T `!important`. `.ai-btn:hover`'s
-                                  // background and `.ai-focus-ring`'s
-                                  // outline ARE `!important` (confirmed
-                                  // still working, directly, in a real
-                                  // browser), but `.ai-btn:active`'s own
-                                  // press-down `transform` deliberately
-                                  // isn't -- so the inline `all: 'unset'`
-                                  // silently reset `transform` to `none` and
-                                  // no press feedback ever showed. Matching
-                                  // Carousel's/Select's own established
-                                  // pattern (explicit per-property resets,
-                                  // never `all: 'unset'`) leaves `transform`
-                                  // untouched inline, so `.ai-btn:active`'s
-                                  // class rule is free to apply normally.
+                                  // padding/font), NOT `all: 'unset'`: an
+                                  // inline declaration beats a sheet rule, so
+                                  // that reset `transform` too and no press
+                                  // feedback ever showed. These leave
+                                  // `transform` to `.ai-btn:active`.
                                   className="ai-btn ai-focus-ring"
                                   style={{
                                     border: 'none',
-                                    background: 'transparent',
+                                    background: paintBg('transparent'),
                                     padding: 0,
                                     font: 'inherit',
                                     display: 'flex',
@@ -3519,7 +3514,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                                     justifyContent: 'center',
                                     width: `${rowCommandButtonSizePx}px`,
                                     height: `${rowCommandButtonSizePx}px`,
-                                    borderRadius: 'var(--ai-radius-sm)',
+                                    ...cornerRadius('var(--ai-radius-sm)'),
                                     // isDisabled -- direct visual feedback
                                     // ("when a row is in edit, do not hide
                                     // the edit command, just disable it to
@@ -3530,7 +3525,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
                                     // file, not a one-off convention.
                                     cursor: isCmdDisabled ? 'not-allowed' : 'pointer',
                                     opacity: isCmdDisabled ? 0.5 : 1,
-                                    color: 'var(--ai-color-text-muted, #6b7280)',
+                                    color: 'var(--ai-color-text-muted)',
                                     fontSize: '0.875rem',
                                   }}
                                 >
@@ -3615,7 +3610,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
           alignItems: 'center',
           justifyContent: 'space-between',
           padding: 'var(--ai-padding-md)',
-          borderTop: 'thin solid var(--ai-color-border, #e5e7eb)',
+          borderTop: 'thin solid var(--ai-color-border)',
           background: tonedFill,
           fontSize: '0.875rem',
           flex: '0 0 auto',
@@ -3623,7 +3618,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
           boxSizing: 'border-box',
         }}
       >
-        <div role="status" aria-live="polite" aria-atomic="true" style={{ color: 'var(--ai-color-text-muted, #6b7280)' }}>
+        <div role="status" aria-live="polite" aria-atomic="true" style={{ color: 'var(--ai-color-text-muted)' }}>
           {/* No total exists before a data source's first answer, so say
               so instead of "0 of 0". */}
           {loadedTotalCount === null && isLoading
@@ -3671,12 +3666,12 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
               className="ai-btn"
               style={{
                 padding: 'var(--ai-padding-xs)',
-                border: 'thin solid var(--ai-color-border, #d1d5db)',
-                background: 'var(--ai-color-surface, #ffffff)',
-                color: 'var(--ai-color-text, #111827)',
+                border: 'thin solid var(--ai-color-border)',
+                background: paintBg('var(--ai-color-surface)'),
+                color: 'var(--ai-color-text)',
                 fontSize: '0.75rem',
                 cursor: 'pointer',
-                ['--ai-btn-bg' as string]: 'var(--ai-color-surface, #ffffff)',
+                ['--ai-btn-bg' as string]: 'var(--ai-color-surface)',
               }}
             >
               <option value="auto">{strings.perPageAutoOption}</option>
@@ -3716,11 +3711,11 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
             <span
               style={{
                 padding: 'var(--ai-padding-xs)',
-                border: 'thin solid var(--ai-color-border, #d1d5db)',
-                background: 'var(--ai-color-surface, #ffffff)',
+                border: 'thin solid var(--ai-color-border)',
+                background: 'var(--ai-color-surface)',
                 fontSize: '0.75rem',
                 fontWeight: 'var(--ai-font-weight-semibold, 600)',
-                color: 'var(--ai-color-text, #111827)',
+                color: 'var(--ai-color-text)',
               }}
             >
               {validCurrentPage} / {totalPages}
@@ -3750,6 +3745,7 @@ export function DataTable<T extends Record<string, any> = Record<string, any>>({
       </div>
       )}
       </>)}
+      </InstanceOverrideScope>
     </div>
   );
 }

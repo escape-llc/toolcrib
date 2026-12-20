@@ -3,14 +3,15 @@
 import React, { type ReactNode, useState } from 'react';
 import { useStableId } from '../shared/useStableId';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
-import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { cornerRadius, paintBg } from '../../theme/ruleReads';
+import { useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { type SubthemeName } from '../../theme/subtheme';
 import { Grid } from '../Layout/Grid';
 import { DeferredContent } from '../Layout/DeferredContent';
 import { Viewer } from '../Viewer/Viewer';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 import { useSurfaceContainer, frameStyle } from '../../theme/SurfaceContext';
-import { GalleryThemeSlice, type GallerySliceState } from './GallerySlice';
+import { galleryGrouped, type GallerySlicePatch } from './GallerySlice';
 
 /** Data shape for each item in a `<Gallery>`. */
 export interface GalleryItem {
@@ -53,7 +54,7 @@ export interface GalleryProps extends DataAttributes {
    */
   onItemClick?: (item: GalleryItem, index: number) => void;
   /** Per-instance overrides for thumbnail aspect ratio. */
-  overrides?: Partial<GallerySliceState> & { subtheme?: SubthemeName };
+  overrides?: GallerySlicePatch & { subtheme?: SubthemeName };
 }
 
 /**
@@ -73,7 +74,7 @@ export const Gallery: React.FC<GalleryProps> = ({
 }) => {
   const id = useStableId(propId, 'gallery');
   const strings = useLocaleStrings().gallery;
-  const { vars } = useSliceOverrides(GalleryThemeSlice, overrides);
+  const { vars } = useInstanceScopedOverrides(galleryGrouped, overrides);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   // Each thumbnail is a frame one level down (siblings, so each takes depth + 1).
   const surface = useSurfaceContainer({ drawsBorder: false });
@@ -103,12 +104,15 @@ export const Gallery: React.FC<GalleryProps> = ({
                 display: 'block',
                 width: '100%',
                 padding: 0,
-                border: 'thin solid var(--ai-color-border, #e5e7eb)',
-                borderRadius: 'var(--ai-radius-md)',
+                border: 'thin solid var(--ai-color-border)',
+                ...cornerRadius('var(--ai-radius-md)'),
                 overflow: 'hidden',
                 cursor: 'pointer',
                 ['--ai-btn-bg' as string]: surface.background ?? 'transparent',
                 ...frameStyle(surface),
+                // Declared so the hover rule can repaint the tile; unframed,
+                // `revert` leaves it on the browser's own button fill.
+                background: paintBg((surface.level !== null && surface.background) || 'revert'),
               }}
             >
               <img

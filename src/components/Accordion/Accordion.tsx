@@ -4,11 +4,14 @@ import React, { type ReactNode, useRef } from 'react';
 import { Accordion as BaseAccordion } from '@base-ui/react/accordion';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
-import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
+import { useThemeSliceContext } from '../../theme/SliceContextContext';
+import { deepEqual } from '../../theme/patchAlgebra';
 import { useSurfaceContainer } from '../../theme/SurfaceContext';
-import { AccordionThemeSlice, type AccordionSliceState } from './AccordionSlice';
+import { accordionGrouped, type AccordionSlicePatch } from './AccordionSlice';
 import { useStableId } from '../shared/useStableId';
 import { ComponentSheet } from '../../theme/styleWriter';
+import { CONTROL_RESET, cornerRadius, paintBg, paintColor } from '../../theme/ruleReads';
 
 const ACCORDION_STYLE_ID = 'toolcrib-accordion-styles';
 
@@ -30,14 +33,14 @@ const ACCORDION_CSS = `
     }
     .ai-accordion-content[data-ending-style],
     .ai-accordion-content[data-closed] {
-      animation: var(--ai-accordion-close-animation, ai-accordion-slide-up 0.25s cubic-bezier(0.16, 1, 0.3, 1));
+      animation: var(--ai-accordion-close-animation, ai-accordion-slide-up var(--ai-duration-normal) var(--ai-easing-emphasized));
     }
     .ai-accordion-trigger:hover {
-      background: var(--ai-accordion-hover-bg, var(--ai-color-surface, #ffffff)) !important;
-      color: var(--ai-color-primary-readable, #1e3a8a) !important;
+      --ai-paint-bg: var(--ai-accordion-hover-bg, var(--ai-color-surface));
+      --ai-paint-color: var(--ai-color-primary-readable);
     }
     .ai-accordion-chevron {
-      transition: transform var(--ai-duration-normal, 0.22s) var(--ai-easing, cubic-bezier(0.16, 1, 0.3, 1));
+      transition: transform var(--ai-duration-normal) var(--ai-easing-emphasized);
     }
 `;
 
@@ -71,8 +74,21 @@ export interface AccordionProps extends DataAttributes {
   type?: 'single' | 'multiple';
   /** Value of the initially expanded panel (for `type='single'`). */
   defaultValue?: string;
-  /** Per-instance overrides for header padding, item gap, variant, and panel animation. */
-  overrides?: Partial<AccordionSliceState>;
+  /** Per-instance overrides for header padding, item gap, frame (variant and edge), and panel animation. */
+  overrides?: AccordionSlicePatch;
+}
+
+/**
+ * Whether the instance chose its own item frame: a constant other than the slice's default, or a fiber patch that
+ * changes the theme's current frame. A restated default and a theme-level value do not count.
+ */
+function useExplicitFrame(overrides: AccordionSlicePatch | undefined): boolean {
+  const sliceContext = useThemeSliceContext();
+  const patch = accordionGrouped.normalizePatch(overrides).frame;
+  if (patch === undefined || patch.kind === 'id') return false;
+  if (patch.kind === 'const') return !deepEqual(patch.value, accordionGrouped.defaultState.frame);
+  const themeState = accordionGrouped.normalizeState(sliceContext?.sliceStates?.accordion);
+  return !deepEqual(accordionGrouped.apply(themeState, { frame: patch }).frame, themeState.frame);
 }
 
 /**
@@ -89,14 +105,9 @@ export const Accordion: React.FC<AccordionProps> = ({
   ...rest
 }) => {
   const id = useStableId(propId, 'accordion');
-  const { vars } = useSliceOverrides(AccordionThemeSlice, overrides);
-  // An explicit border choice (an instance override of the border width or the variant, other than the slice
-  // default) keeps its line and takes no level. A theme-level slice value never counts, nor does a restated default.
-  const defaults = AccordionThemeSlice.defaultState;
-  const explicitBorder =
-    (overrides?.borderWidth !== undefined && overrides.borderWidth !== defaults.borderWidth) ||
-    (overrides?.variant !== undefined && overrides.variant !== defaults.variant);
-  const surface = useSurfaceContainer({ explicitBorder });
+  const { vars, groups: overriddenGroups } = useInstanceScopedOverrides(accordionGrouped, overrides);
+  // An explicit border choice keeps its line and takes no level.
+  const surface = useSurfaceContainer({ explicitBorder: useExplicitFrame(overrides) });
 
   // Tracks which item values are currently open so onValueChange can emit
   // one accordion:opened/closed per item that actually changed state —
@@ -137,6 +148,7 @@ export const Accordion: React.FC<AccordionProps> = ({
         ...vars,
       }}
     >
+      <InstanceOverrideScope sliceId={accordionGrouped.id} groups={overriddenGroups}>
       {surface.wrap(items.map((item) => (
         <BaseAccordion.Item
           key={item.value}
@@ -144,11 +156,11 @@ export const Accordion: React.FC<AccordionProps> = ({
           disabled={item.disabled}
           {...surface.attrs}
           style={{
-            borderRadius: 'var(--ai-accordion-border-radius, var(--ai-radius-md))',
+            ...cornerRadius('var(--ai-accordion-border-radius, var(--ai-radius-md))'),
             border: surface.dropEdge
-              ? 'var(--ai-edge-width, thin) solid var(--ai-color-border, #e5e7eb)'
-              : 'var(--ai-accordion-border, thin solid var(--ai-color-border, #e5e7eb))',
-            background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
+              ? 'var(--ai-edge-width, thin) solid var(--ai-color-border)'
+              : 'var(--ai-accordion-border, thin solid var(--ai-color-border))',
+            background: surface.background ?? 'var(--ai-color-surface)',
             // The stylesheet's trigger hover reads this, so a level's hover tone replaces the page's.
             ...(surface.level !== null ? { '--ai-accordion-hover-bg': 'var(--ai-color-hover-bg)' } : {}),
             overflow: 'hidden',
@@ -158,7 +170,7 @@ export const Accordion: React.FC<AccordionProps> = ({
             <BaseAccordion.Trigger
               className="ai-accordion-trigger ai-focus-ring"
               style={{
-                all: 'unset',
+                ...CONTROL_RESET,
                 width: '100%',
                 boxSizing: 'border-box',
                 padding: 'var(--ai-accordion-header-padding)',
@@ -167,14 +179,13 @@ export const Accordion: React.FC<AccordionProps> = ({
                 justifyContent: 'space-between',
                 fontWeight: 'var(--ai-font-weight-semibold, 600)',
                 fontSize: '0.9rem',
-                color: 'var(--ai-color-text, #111827)',
+                color: paintColor('var(--ai-color-text)'),
                 cursor: item.disabled ? 'not-allowed' : 'pointer',
-                background: surface.level !== null ? 'transparent' : 'var(--ai-color-surface-container, #f9fafb)',
-                transition: 'background var(--ai-duration-fast, 0.15s) var(--ai-easing, ease), color var(--ai-duration-fast, 0.15s) var(--ai-easing, ease)',
+                background: paintBg(surface.level !== null ? 'transparent' : 'var(--ai-color-surface-container)'),
               }}
             >
               <span>{item.title}</span>
-              <span className="ai-accordion-chevron" style={{ fontSize: '0.75rem', color: 'var(--ai-color-text-muted, #6b7280)' }}>▼</span>
+              <span className="ai-accordion-chevron" style={{ fontSize: '0.75rem', color: 'var(--ai-color-text-muted)' }}>▼</span>
             </BaseAccordion.Trigger>
           </BaseAccordion.Header>
 
@@ -208,8 +219,8 @@ export const Accordion: React.FC<AccordionProps> = ({
               style={{
                 padding: 'var(--ai-padding-xl)',
                 fontSize: '0.875rem',
-                color: 'var(--ai-color-text, #111827)',
-                borderTop: 'thin solid var(--ai-color-border, #e5e7eb)',
+                color: 'var(--ai-color-text)',
+                borderTop: 'thin solid var(--ai-color-border)',
               }}
             >
               {item.content}
@@ -217,6 +228,7 @@ export const Accordion: React.FC<AccordionProps> = ({
           </BaseAccordion.Panel>
         </BaseAccordion.Item>
       )))}
+      </InstanceOverrideScope>
     </BaseAccordion.Root>
     </>
   );

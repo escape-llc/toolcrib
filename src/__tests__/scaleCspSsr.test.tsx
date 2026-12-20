@@ -16,6 +16,7 @@ import { ThemeProvider, TOOLCRIB_SCALE_STYLE_ID } from '../theme/themeContext';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
 import { scaleVariables, scaleInitialValuesCSS } from '../theme/scale';
 import { rootVar, parseHTML, requireSheet } from './testUtils/documentStyles';
+import { rootSheetDeclarationLines } from './testUtils/rootSheet';
 
 const STYLE_ID = 'toolcrib-scale';
 
@@ -124,13 +125,10 @@ describe('scale under SSR', () => {
     expect(css).toMatch(/--ai-scale:\s*1;/);
     expect(css).not.toContain('</style');
     expect(css).not.toContain('<script');
-    // the whole output is exactly one root block; no `}` other than its closer,
-    // and every declaration line ends with a single `;` and has none inside.
-    const lines = css.split('\n');
-    expect(lines[0]).toBe(':where(:root) {');
-    expect(lines[lines.length - 1]).toBe('}');
-    expect(css.indexOf('}')).toBe(css.length - 1);
-    for (const line of lines.slice(1, -1)) {
+    // the whole output is one root block and its `@media` blocks (the helper
+    // throws on any other line, #1308 A10), and every declaration line ends
+    // with a single `;` and has none inside.
+    for (const line of rootSheetDeclarationLines(css)) {
       expect(line).toMatch(/^ {2}--[\w-]+: [^;{}<>]*;$/);
     }
   });

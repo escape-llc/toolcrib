@@ -6,11 +6,11 @@ import { test, expect } from '@playwright/test';
 // jsdom by construction: jsdom never evaluates real @media rules against a
 // real viewport, so a jsdom test could only assert the generated CSS
 // *string* (already covered by src/__tests__/responsive.test.ts), never
-// that the browser's cascade actually applies it. That distinction matters
-// concretely here: ThemeProvider writes every other variable into its root
-// variables sheet, so the way this feature can silently do nothing is if a
-// responsive-controlled variable is *also* declared there, or set inline on
-// <html>. The root-sheet and inline assertions below exist specifically to
+// that the browser's cascade actually applies it. Since #1308 A10 the tiers are
+// `@media` blocks of ThemeProvider's root variables sheet, after its base rule,
+// so the way this feature can silently do nothing is if the variable is also
+// set inline on <html>, or declared by another sheet, either of which would win
+// over the block. The sheet and inline assertions below exist specifically to
 // catch that failure mode, not just to double-check the visible number.
 
 // --ai-margin-md is a calc() over the scale variables (#1206), so the value is
@@ -40,8 +40,11 @@ async function readMarginMd(page: import('@playwright/test').Page) {
     return {
       rem: px / parseFloat(getComputedStyle(document.documentElement).fontSize),
       inline: document.documentElement.style.getPropertyValue('--ai-margin-md').trim(),
-      // The provider's root sheet, which holds every variable no tier controls.
+      // The provider's root sheet: the base tier in its root rule, the others in its `@media` blocks.
       root: document.getElementById('toolcrib-root-variables')!.textContent!,
+      otherSheets: Array.from(document.querySelectorAll('style[id^="toolcrib-"]'))
+        .filter((el) => el.id !== 'toolcrib-root-variables' && el.textContent!.includes('--ai-margin-md:'))
+        .map((el) => el.id),
     };
   });
 }
@@ -54,8 +57,9 @@ test('a responsive marginMode config resolves to its base tier below the configu
   expect(result.rem).toBeCloseTo(SM_MARGIN_REM, 3);
   // The load-bearing assertions -- see header comment.
   expect(result.inline).toBe('');
-  expect(result.root).toContain('--ai-');
-  expect(result.root).not.toContain('--ai-margin-md:');
+  expect(result.root.split('@media')[0]).toContain('--ai-margin-md:');
+  expect(result.root).toMatch(/@media \(min-width: 1024px\) \{\s*:where\(:root\) \{[^}]*--ai-margin-md:/);
+  expect(result.otherSheets).toEqual([]);
 });
 
 test('the same config resolves to its overridden tier above the configured breakpoint, and back again on resize -- live re-matching, not a value baked in once at load', async ({ page }) => {

@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-// Covers TypographyThemeSlice end-to-end — switching Font Family in the
+// Covers the grouped typography slice (typographyGrouped) end-to-end — switching Font Family in the
 // Theme Editor actually reaches --ai-font-sans on :root and from there
 // the real computed font on document.body. Not about CSS mechanics jsdom
 // can't do (computed font-family resolution works fine in jsdom) — this is
@@ -36,7 +36,7 @@ test('switching Font Family in the Theme Editor updates --ai-font-sans and the r
   expect(after.bodyFont).toContain('Consolas');
 });
 
-// Same round-trip as above, for the other half of TypographyThemeSlice —
+// Same round-trip as above, for the other half of the typography slice —
 // added specifically because this one was actually broken: the CSS
 // variable updated correctly but nothing consumed it as a real font-size
 // anywhere (see src/theme/themeContext.tsx's injectGlobalStyle call for

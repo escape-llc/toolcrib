@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { Card } from '../components/Card/Card';
 import { CardSimple } from '../components/Card/CardSimple';
 import { axe } from './testUtils/axe';
+import { readStyle } from './testUtils/ruleReads';
 
 describe('Card Component & layout="auto" Bounding Box Integration', () => {
   it('renders standard Card with header, content, footer and actions', async () => {
@@ -67,10 +68,10 @@ describe('Card Component & layout="auto" Bounding Box Integration', () => {
       const { rerender } = render(<Card data-testid="card">Body</Card>);
       rerender(<Card data-testid="card" squareCorners="top">Body</Card>);
       const card = screen.getByTestId('card');
-      expect(card.style.borderTopLeftRadius).toBe('0px');
-      expect(card.style.borderBottomLeftRadius).toBe('var(--ai-radius-lg)');
+      expect(readStyle(card).borderTopLeftRadius).toBe('0px');
+      expect(readStyle(card).borderBottomLeftRadius).toBe('var(--ai-radius-lg)');
       rerender(<Card data-testid="card">Body</Card>);
-      expect(card.style.borderTopLeftRadius).toBe('var(--ai-radius-lg)');
+      expect(readStyle(card).borderTopLeftRadius).toBe('var(--ai-radius-lg)');
 
       const styleWarnings = errorSpy.mock.calls.filter(args => String(args[0]).includes('style property'));
       errorSpy.mockRestore();

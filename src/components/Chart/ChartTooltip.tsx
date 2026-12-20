@@ -2,6 +2,7 @@
 
 import { TooltipWithBounds } from '@visx/tooltip';
 import { useSurfaceOverlay } from '../../theme/SurfaceContext';
+import { cornerRadius } from '../../theme/ruleReads';
 
 export interface ChartTooltipRow {
   label: string;
@@ -37,10 +38,7 @@ export function ChartTooltip({
     <TooltipWithBounds
       left={left}
       top={top}
-      // visx drops the `style` below whenever `unstyled` is set, so in border mode (frozen byte-identical by
-      // #1289's N4 fixture) the shell paints nothing today. Surface mode needs its level and edge, so it
-      // lets the style through. Whether border mode should too is a separate decision.
-      unstyled={!surface.surface}
+      // No `unstyled`: visx drops the `style` below when it is set, and the box is needed in both modes.
       applyPositionStyle
       role="tooltip"
       data-ai-domain="surface"
@@ -48,7 +46,7 @@ export function ChartTooltip({
       style={{
         background: surface.background ?? 'var(--ai-color-surface)',
         border: `${surface.dropEdge ? 'var(--ai-edge-width, 1px)' : '1px'} solid var(--ai-color-border)`,
-        borderRadius: 'var(--ai-radius-sm)',
+        ...cornerRadius('var(--ai-radius-sm)'),
         padding: '0.5rem 0.625rem',
         boxShadow: 'var(--ai-chart-tooltip-shadow)',
         pointerEvents: 'none',

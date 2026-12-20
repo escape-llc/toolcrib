@@ -48,7 +48,7 @@
           "description": "Explicit corner-squaring override, e.g. for a trigger button whose\ncorner needs to flatten against an open `<Popup>`/`<DropdownMenu>`.\nApplied after the button's own computed radius, so it wins."
         },
         "overrides": {
-          "type": "Partial<ButtonSliceState>",
+          "type": "ButtonSlicePatch",
           "description": "Per-instance overrides for label weight and icon spacing. Separate from\n`subtheme` above (Button already resolves that itself via\n`useResolvedSubtheme`, unrelated to this slice's own two fields)."
         }
       },
@@ -102,13 +102,13 @@
           "description": "BCP 47 locale tag controlling month/day names, week start day, and\ndate-grid layout. Fixed, not browser-auto-detected -- see\n`<TimeField>`'s own doc for why an explicit default (not just a\nprovider's presence) is what actually prevents an SSR hydration\nmismatch."
         },
         "overrides": {
-          "type": "Partial<DatePickerSliceState>",
-          "description": "Per-instance override for grid cell size. `overrides.cellSize` wins over `size` below if both are set."
+          "type": "DatePickerSlicePatch",
+          "description": "Per-instance override for grid cell size. `overrides.cell` wins over `size` below if both are set."
         },
         "size": {
           "type": "'sm' | 'md' | 'lg'",
           "default": "'md'",
-          "description": "Control size, standardized with `<Button>` and every other sized control — maps onto the same scale as `overrides.cellSize` and scales the month heading's font size."
+          "description": "Control size, standardized with `<Button>` and every other sized control — maps onto the same scale as `overrides.cell` and scales the month heading's font size."
         },
         "aria-label": {
           "type": "string",
@@ -163,7 +163,7 @@
           "description": "Change handler. Receives the new boolean value directly, like `<Switch>`'s."
         },
         "overrides": {
-          "type": "Partial<ToggleControlSliceState>",
+          "type": "ToggleControlSlicePatch",
           "description": "Per-instance size override. Shared with `<Switch>`."
         },
         "squareCorners": {
@@ -256,7 +256,7 @@
           "description": "Control size, standardized with `<Button>` and every other sized control: the option label's font size."
         },
         "overrides": {
-          "type": "Partial<ToggleControlSliceState>",
+          "type": "ToggleControlSlicePatch",
           "description": "Per-instance checkbox size override. Shared with `<Checkbox>`/`<Switch>`."
         }
       },
@@ -353,7 +353,7 @@
           "description": "Message shown when no options match."
         },
         "overrides": {
-          "type": "Partial<ComboboxSliceState>",
+          "type": "ComboboxSlicePatch",
           "description": "Per-instance overrides for input padding and item density. Only applies at the default `size=\"md\"` — see `<Input>`'s own `size` doc for why."
         },
         "size": {
@@ -424,7 +424,7 @@
           "description": "BCP 47 locale tag. Fixed, not browser-auto-detected -- see\n`<TimeField>`'s own doc for why an explicit default (not just a\nprovider's presence) is what actually prevents an SSR hydration\nmismatch."
         },
         "overrides": {
-          "type": "Partial<DatePickerSliceState>",
+          "type": "DatePickerSlicePatch",
           "description": "Per-instance override for the calendar popover's grid cell size."
         },
         "size": {
@@ -510,7 +510,7 @@
           "description": "BCP 47 locale tag. Fixed, not browser-auto-detected -- see\n`<TimeField>`'s own doc for why an explicit default prevents an SSR\nhydration mismatch."
         },
         "overrides": {
-          "type": "Partial<DatePickerSliceState>",
+          "type": "DatePickerSlicePatch",
           "description": "Per-instance override for the calendar popover's grid cell size."
         },
         "size": {
@@ -626,7 +626,7 @@
           "description": "Fired whenever the accepted file list changes (add, remove, or status change)."
         },
         "overrides": {
-          "type": "Partial<FileUploadSliceState>",
+          "type": "FileUploadSlicePatch",
           "description": "Per-instance override for dropzone padding density. `overrides.density` wins over `size` below if both are set."
         },
         "size": {
@@ -756,7 +756,7 @@
           "description": "Override corner radius using the theme radius token scale."
         },
         "overrides": {
-          "type": "Partial<InputSliceState> & { subtheme?: SubthemeName }",
+          "type": "InputSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for padding and border width. Shared with `<Textarea>`. Only applies at the default `size=\"md\"` — `sm`/`lg` resolve through the shared control padding scale instead, so they line up with a `sm`/`lg` `<Button>` in the same `<UIGroup>`."
         },
         "squareCorners": {
@@ -815,7 +815,7 @@
       "import": "import { Label } from '#toolcrib'",
       "props": {
         "overrides": {
-          "type": "Partial<LabelSliceState>",
+          "type": "LabelSlicePatch",
           "description": "Per-instance override for the label's font weight and gap (when wrapping a control plus its own text)."
         }
       },
@@ -1190,7 +1190,7 @@
           "description": "If true, all options are disabled."
         },
         "overrides": {
-          "type": "Partial<RadioGroupSliceState>",
+          "type": "RadioGroupSlicePatch",
           "description": "Per-instance overrides for option spacing and radio dot size. `overrides.dotSize` wins over `size` below if both are set."
         },
         "size": {
@@ -1269,8 +1269,8 @@
           "description": "BCP 47 locale tag controlling month/day names, week start day, and\ndate-grid layout. Fixed, not browser-auto-detected -- see `<TimeField>`'s\nown doc for why an explicit default prevents an SSR hydration mismatch."
         },
         "overrides": {
-          "type": "Partial<DatePickerSliceState>",
-          "description": "Per-instance override for grid cell size. `overrides.cellSize` wins over `size` below if both are set."
+          "type": "DatePickerSlicePatch",
+          "description": "Per-instance override for grid cell size. `overrides.cell` wins over `size` below if both are set."
         },
         "size": {
           "type": "'sm' | 'md' | 'lg'",
@@ -1386,7 +1386,7 @@
           "description": "Sets each thumb's spoken value (`aria-valuetext`) from its numeric value and\nindex (0 = lower, 1 = upper), e.g. to add a unit: `(v) => `$${v}``.\nWithout it each thumb announces the plain number."
         },
         "overrides": {
-          "type": "Partial<SliderSliceState>",
+          "type": "SliderSlicePatch",
           "description": "Per-instance overrides for track height, thumb size and shape, and detent ticks. Shared with `<Slider>`."
         }
       },
@@ -1457,7 +1457,7 @@
           "description": "If true, the stars can't be changed. Also set by an enclosing `<Fieldset disabled>`."
         },
         "overrides": {
-          "type": "Partial<RatingSliceState>",
+          "type": "RatingSlicePatch",
           "description": "Per-instance overrides for icon size and gap."
         }
       },
@@ -1528,7 +1528,7 @@
           "description": "If true, the select is non-interactive."
         },
         "overrides": {
-          "type": "Partial<SelectSliceState> & { subtheme?: SubthemeName }",
+          "type": "SelectSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for trigger padding and item density. Only applies at the default `size=\"md\"` — see `<Input>`'s own `size` doc for why."
         },
         "size": {
@@ -1629,7 +1629,7 @@
           "description": "Sets the thumb's spoken value (`aria-valuetext`) from its numeric value, for\nwhen the number alone isn't what a screen reader should say, e.g. a unit:\n`(v) => `${v}ms``. Without it the thumb announces the plain number."
         },
         "overrides": {
-          "type": "Partial<SliderSliceState>",
+          "type": "SliderSlicePatch",
           "description": "Per-instance overrides for track height, thumb size and shape, and detent ticks."
         }
       },
@@ -1688,7 +1688,7 @@
           "description": "Explicit corner-squaring override, e.g. for a trigger button whose\ncorner needs to flatten against an open `<Popup>`/`<DropdownMenu>`.\nApplied after the button's own computed radius, so it wins."
         },
         "overrides": {
-          "type": "Partial<ButtonSliceState>",
+          "type": "ButtonSlicePatch",
           "description": "Per-instance overrides for label weight and icon spacing. Separate from\n`subtheme` above (Button already resolves that itself via\n`useResolvedSubtheme`, unrelated to this slice's own two fields)."
         }
       },
@@ -1721,7 +1721,7 @@
           "description": "Change handler. Receives the new boolean value directly, like `<Checkbox>`'s."
         },
         "overrides": {
-          "type": "Partial<ToggleControlSliceState>",
+          "type": "ToggleControlSlicePatch",
           "description": "Per-instance size override. Shared with `<Checkbox>`."
         },
         "squareCorners": {
@@ -1767,7 +1767,7 @@
           "description": "Override corner radius using the theme radius token scale."
         },
         "overrides": {
-          "type": "Partial<InputSliceState> & { subtheme?: SubthemeName }",
+          "type": "InputSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for padding and border width. Shared with `<Input>`. Only applies at the default `size=\"md\"` — see `<Input>`'s own `size` doc."
         },
         "size": {
@@ -1833,7 +1833,7 @@
         },
         "sliceControls": {
           "type": "Record<string, (state: any, onChange: (next: any) => void) => ReactNode>",
-          "description": "Editor controls for app-specific slices, keyed by the slice's own `id`:\n`(state, onChange) => ReactNode`, where `onChange` takes a partial state\npatch. A slice registered with `globalThemeSliceRegistry` appears in its\n`category` section when it has a control here or in the built-in set; this\nprop wins over a built-in control with the same id. Nothing global is\nmutated, so the control UI stays out of bundles that never render the editor."
+          "description": "Editor controls for app-specific slices, keyed by the slice's own `id`:\n`(state, onChange) => ReactNode`, where `onChange` takes a patch of group\npatches (`{ hue: setTo(...) }`). A slice registered with `globalThemeSliceRegistry` appears in its\n`category` section when it has a control here or in the built-in set; this\nprop wins over a built-in control with the same id. Nothing global is\nmutated, so the control UI stays out of bundles that never render the editor."
         }
       },
       "category": "Form Controls",
@@ -1948,7 +1948,7 @@
           "description": "If true, the toggle is non-interactive."
         },
         "overrides": {
-          "type": "Partial<ToggleSliceState>",
+          "type": "ToggleSlicePatch",
           "description": "Per-instance override for padding density. Shared with `<ToggleGroup>`. Only applies at the default `size=\"md\"` — see `<Input>`'s own `size` doc for why."
         },
         "size": {
@@ -2008,7 +2008,7 @@
           "description": "If true, every option is disabled."
         },
         "overrides": {
-          "type": "Partial<ToggleSliceState>",
+          "type": "ToggleSlicePatch",
           "description": "Per-instance override for padding density. Shared with `<Toggle>`. Only applies at the default `size=\"md\"` — see `<Input>`'s own `size` doc for why."
         },
         "size": {

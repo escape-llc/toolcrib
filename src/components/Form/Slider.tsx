@@ -5,13 +5,13 @@ import { useFieldsetDisabled } from '../Fieldset/FieldsetContext';
 import { Slider as BaseSlider } from '@base-ui/react/slider';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
-import { getSparseVariables } from '../../theme/slice';
+import { useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { useSeparation } from '../../theme/SurfaceContext';
 import { FieldContext } from './FieldContext';
 import { useOptionalFormContext } from './FormContext';
 import { useFieldInvalid } from './useFieldInvalid';
 import { useFieldDescribedBy } from './useFieldDescribedBy';
-import { SliderThemeSlice, type SliderSliceState } from './SliderSlice';
+import { sliderGrouped, type SliderSlicePatch } from './SliderSlice';
 import { sliderRootStyle, sliderControlStyle, sliderTrackStyle, sliderRangeStyle, sliderThumbStyle, type SliderOrientation } from './sliderStyles';
 
 // The `orientation` prop's type, public through this file's barrel export
@@ -87,7 +87,7 @@ export interface SliderProps extends DataAttributes {
    */
   getAriaValueText?: (value: number) => string;
   /** Per-instance overrides for track height, thumb size and shape, and detent ticks. */
-  overrides?: Partial<SliderSliceState>;
+  overrides?: SliderSlicePatch;
 }
 
 /**
@@ -171,7 +171,7 @@ export const Slider: React.FC<SliderProps> = ({
   // correctly on every tick (reported directly: "messages indicate the
   // value is changing" but nothing on screen does).
   const currentVal = commitOnRelease ? localValue : (value !== undefined ? value : localValue);
-  const sliderVars = getSparseVariables(SliderThemeSlice, overrides ?? {});
+  const { vars: sliderVars } = useInstanceScopedOverrides(sliderGrouped, overrides);
   const separation = useSeparation();
 
   const commitValue = (newVal: number) => {

@@ -4,9 +4,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import { aiBus } from '../../eventBus/eventBus';
 import { useStableId } from '../shared/useStableId';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
-import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { CONTROL_RESET, cornerRadius, paintBg } from '../../theme/ruleReads';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { type SubthemeName } from '../../theme/subtheme';
-import { ViewerThemeSlice, type ViewerSliceState } from './ViewerSlice';
+import { viewerGrouped, type ViewerSlicePatch } from './ViewerSlice';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 import { VisuallyHidden } from '../Layout/VisuallyHidden';
 import { useSurfaceContainer, frameStyle } from '../../theme/SurfaceContext';
@@ -51,7 +52,7 @@ export interface ViewerContentProps extends DataAttributes {
    */
   onClose?: () => void;
   /** Per-instance overrides for nav button size and caption placement. */
-  overrides?: Partial<ViewerSliceState> & { subtheme?: SubthemeName };
+  overrides?: ViewerSlicePatch & { subtheme?: SubthemeName };
 }
 
 /**
@@ -73,7 +74,7 @@ export const ViewerContent: React.FC<ViewerContentProps> = ({
 }) => {
   const id = useStableId(propId, 'viewer');
   const strings = useLocaleStrings().viewer;
-  const { vars } = useSliceOverrides(ViewerThemeSlice, overrides);
+  const { vars, groups: overriddenGroups } = useInstanceScopedOverrides(viewerGrouped, overrides);
   // The viewer is one frame, so its content sits one level deeper (the frame draws no line in border mode).
   const surface = useSurfaceContainer({ drawsBorder: false });
   const containerRef = useRef<HTMLDivElement>(null);
@@ -163,7 +164,7 @@ export const ViewerContent: React.FC<ViewerContentProps> = ({
         flex: '1 1 0px',
         minHeight: 0,
         position: 'relative',
-        background: 'var(--ai-color-surface, #ffffff)',
+        background: 'var(--ai-color-surface)',
         ...frameStyle(surface),
         ...vars,
       }}
@@ -190,12 +191,12 @@ export const ViewerContent: React.FC<ViewerContentProps> = ({
             justifyContent: 'center',
             width: '2rem',
             height: '2rem',
-            borderRadius: 'var(--ai-radius-md)',
-            background: 'var(--ai-color-surface-container, #f9fafb)',
-            border: 'thin solid var(--ai-color-border, #e5e7eb)',
-            color: 'var(--ai-color-text, #111827)',
+            ...cornerRadius('var(--ai-radius-md)'),
+            background: paintBg('var(--ai-color-surface-container)'),
+            border: 'thin solid var(--ai-color-border)',
+            color: 'var(--ai-color-text)',
             cursor: 'pointer',
-            ['--ai-btn-bg' as string]: 'var(--ai-color-surface-container, #f9fafb)',
+            ['--ai-btn-bg' as string]: 'var(--ai-color-surface-container)',
           }}
         >
           ✕
@@ -236,12 +237,12 @@ export const ViewerContent: React.FC<ViewerContentProps> = ({
               justifyContent: 'center',
               width: 'var(--ai-viewer-nav-button-size)',
               height: 'var(--ai-viewer-nav-button-size)',
-              borderRadius: '50%',
-              background: 'var(--ai-color-surface, #ffffff)',
-              border: 'thin solid var(--ai-color-border, #d1d5db)',
-              color: 'var(--ai-color-text, #111827)',
+              ...cornerRadius('50%'),
+              background: paintBg('var(--ai-color-surface)'),
+              border: 'thin solid var(--ai-color-border)',
+              color: 'var(--ai-color-text)',
               boxShadow: 'var(--ai-shadow-sm)',
-              ['--ai-btn-bg' as string]: 'var(--ai-color-surface, #ffffff)',
+              ['--ai-btn-bg' as string]: 'var(--ai-color-surface)',
             }}
           >
             ◀
@@ -269,7 +270,8 @@ export const ViewerContent: React.FC<ViewerContentProps> = ({
             aria-pressed={isZoomed}
             className="ai-btn"
             style={{
-              all: 'unset',
+              ...CONTROL_RESET,
+              background: paintBg('transparent'),
               cursor: isZoomed ? 'zoom-out' : 'zoom-in',
               margin: 'auto',
               maxWidth: isZoomed ? 'none' : '100%',
@@ -311,12 +313,12 @@ export const ViewerContent: React.FC<ViewerContentProps> = ({
               justifyContent: 'center',
               width: 'var(--ai-viewer-nav-button-size)',
               height: 'var(--ai-viewer-nav-button-size)',
-              borderRadius: '50%',
-              background: 'var(--ai-color-surface, #ffffff)',
-              border: 'thin solid var(--ai-color-border, #d1d5db)',
-              color: 'var(--ai-color-text, #111827)',
+              ...cornerRadius('50%'),
+              background: paintBg('var(--ai-color-surface)'),
+              border: 'thin solid var(--ai-color-border)',
+              color: 'var(--ai-color-text)',
               boxShadow: 'var(--ai-shadow-sm)',
-              ['--ai-btn-bg' as string]: 'var(--ai-color-surface, #ffffff)',
+              ['--ai-btn-bg' as string]: 'var(--ai-color-surface)',
             }}
           >
             ▶
@@ -327,13 +329,13 @@ export const ViewerContent: React.FC<ViewerContentProps> = ({
         <div
           style={{
             padding: 'var(--ai-padding-md)',
-            background: 'var(--ai-viewer-caption-bg, transparent)',
-            color: 'var(--ai-viewer-caption-color, var(--ai-color-text, #111827))',
+            background: 'var(--ai-viewer-caption-bg)',
+            color: 'var(--ai-viewer-caption-color)',
             fontSize: '0.875rem',
             textAlign: 'center',
           }}
         >
-          {activeItem.caption}
+          <InstanceOverrideScope sliceId={viewerGrouped.id} groups={overriddenGroups}>{activeItem.caption}</InstanceOverrideScope>
         </div>
       )}
       </>)}

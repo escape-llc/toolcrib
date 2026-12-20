@@ -39,8 +39,9 @@ describe('theme slice registration is lazy and idempotent (#1033)', () => {
     const { ThemeProvider } = await import('../theme/themeContext');
     document.documentElement.removeAttribute('style');
     render(<ThemeProvider><div /></ThemeProvider>);
-    // Every variable the server computed is applied identically by the provider.
-    const decls = server.rootVariablesCSS.match(/(--ai-[\w-]+):\s*([^;]+);/g) ?? [];
+    // Every variable the server computed is applied identically by the provider. The base rule only: the `@media`
+    // blocks after it (#1308 A10) apply at other viewports.
+    const decls = server.rootVariablesCSS.split('@media')[0].match(/(--ai-[\w-]+):\s*([^;]+);/g) ?? [];
     expect(decls.length).toBeGreaterThan(50);
     for (const d of decls) {
       const [, name, value] = d.match(/(--ai-[\w-]+):\s*([^;]+);/)!;
@@ -51,14 +52,9 @@ describe('theme slice registration is lazy and idempotent (#1033)', () => {
   it('an app slice registered at module scope (before the built-ins) still comes last and wins on a shared id or variable', async () => {
     const { globalThemeSliceRegistry } = await import('../theme/slice');
     const { ensureThemeSlicesRegistered } = await import('../theme/registerThemeSlices');
-    const appSlice = {
-      id: 'app-priority', name: 'Priority', category: 'Data Display' as const,
-      defaultState: {}, getCSSVariables: () => ({ '--ai-padding-md': 'APP' }),
-    };
-    const replacement = {
-      id: 'card', name: 'Card (app)', category: 'Containers' as const,
-      defaultState: {}, getCSSVariables: () => ({}),
-    };
+    const { emittingSlice } = await import('./testUtils/slicesBatch9c');
+    const appSlice = emittingSlice('app-priority', { '--ai-padding-md': 'APP' }, 'Priority', 'Data Display');
+    const replacement = emittingSlice('card', {}, 'Card (app)', 'Containers');
     globalThemeSliceRegistry.register(appSlice);
     globalThemeSliceRegistry.register(replacement);
     ensureThemeSlicesRegistered();

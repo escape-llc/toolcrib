@@ -4,6 +4,7 @@ import React, { type ReactNode } from 'react';
 import { type MarginMode, resolveMargin } from '../../theme/margin';
 import { type SquareCornerOption, resolveSquareCorners } from '../Card/Card';
 import { useCornerSquaring } from '../Splitter/LayoutDomainContext';
+import { readCorners } from '../../theme/ruleReads';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
 import { type StyleFreeAttributes } from '../../theme/safeProps';
 
@@ -41,7 +42,7 @@ const ContentRoot: React.FC<ContentProps> = ({ children, gap = 'md', marginMode,
   return (
     <div
       {...props}
-      style={{
+      style={readCorners({
         height: '100%',
         width: '100%',
         boxSizing: 'border-box',
@@ -51,7 +52,7 @@ const ContentRoot: React.FC<ContentProps> = ({ children, gap = 'md', marginMode,
         gap: resolveMargin(marginMode, gap),
         ...domainCornerStyle,
         ...resolveSquareCorners(squareCorners ?? uiGroupSquareCorners),
-      }}
+      })}
     >
       {children}
     </div>

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import { stripColorFallbacks } from './testUtils/slicesBatch9c';
 import { Badge } from '../components/Badge/Badge';
 import { axe } from './testUtils/axe';
 
@@ -13,7 +14,7 @@ describe('Badge', () => {
   it('renders a neutral appearance with no subtheme', () => {
     render(<Badge>Neutral</Badge>);
     const badge = screen.getByText('Neutral');
-    expect(badge.style.background).toBe('var(--ai-color-surface-container, #f3f4f6)');
+    expect(stripColorFallbacks(badge.style.background)).toBe('var(--ai-color-surface-container)');
   });
 
   it.each(['error', 'success', 'warning', 'info'] as const)(

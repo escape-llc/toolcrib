@@ -15,7 +15,7 @@ The engine runs in two places that must agree byte for byte: the client (`compon
 - Contrast: the JavaScript solvers that pick palette inputs, and the CSS-expression solvers that derive text roles at paint time (`file:src/theme/cssContrast.ts`).
 - Surface levels: four stepped neutral backgrounds with paired texts.
 - The unified size scale and every sizing domain built on it (`file:src/theme/scale.ts`).
-- Theme slices, sparse per-instance overrides, subthemes and style domains.
+- The global emitters that theme slices and parameters feed.
 - Client emission, server emission, SSR and CSP constraints.
 - The token naming convention and its tiers.
 
@@ -23,6 +23,7 @@ The engine runs in two places that must agree byte for byte: the client (`compon
 
 - Consumer usage rules. Those are in `file:ai-docs/CORE.md` and the files it links; this document describes how the engine is built, not how an app uses it.
 - Component internals. A component's own layout is its own business; this document covers only how it obtains theme values.
+- Grouped slices, patches, overrides, domain folds, the portal boundary and the strata (`dd:5`), and surface mode (`dd:6`).
 - Cascade layers. The toolkit uses none and does not account for an app's (owner ruling, `issue:1252`). Contrast domains use neither `@layer` nor `@scope`.
 - The generator pipeline (manifest, docs, barrel) and the test procedure; see `agents:Testing` for the latter.
 
@@ -59,7 +60,7 @@ The engine runs in two places that must agree byte for byte: the client (`compon
 - Each level has two paired texts, for example `token:--ai-color-on-surface-0` and `token:--ai-color-on-surface-0-muted`, solved in CSS against that level's own `--ai-lum-surface-N`.
 - The separation between levels is the `surfaceContrast` parameter (`sm`, `md`, `lg`), a table of saturation and value pairs per mode (`SURFACE_TONES` in `file:src/theme/harmonies.ts`). A parameter outside the three steps resolves to the default.
 - The bordered-mode neutrals are separate and stay: `token:--ai-color-bg`, `token:--ai-color-surface`, `token:--ai-color-surface-container`. In light mode the card surface is lighter than the page, while level N is darker with depth, so the two sets are not interchangeable.
-- The Theme Editor exposes `surfaceContrast`. Components paint a level only in surface mode (see Surface mode below).
+- The Theme Editor exposes `surfaceContrast`. Components paint a level only in surface mode (`dd:6`).
 
 ### Contrast domains
 
@@ -77,26 +78,9 @@ A contrast domain is a background (a neutral surface or a fill) together with th
 - The root map holds nine of the tokens, with the `page` domain's values: `token:--ai-color-link`, `token:--ai-color-link-visited`, `token:--ai-color-placeholder`, `token:--ai-color-input-border`, `token:--ai-color-hover-bg`, `token:--ai-color-selected` and the three `-selected` roles. `link` and `link-visited` equal the readable colors so existing links do not change. Every root key that existed before keeps its value (`file:src/theme/contrastDomains.ts#contrastRootVariables`, `law:T57`).
 - Delivery: `file:src/theme/themeContext.tsx#ThemeProvider` renders the text as a `<style>` element with the id `file:src/theme/contrastDomains.ts#TOOLCRIB_CONTRAST_DOMAINS_STYLE_ID` (see Provider and client emission). `file:src/theme/serverThemeCSS.ts#computeServerThemeCSS` returns the same text as `contrastDomainsCSS`, so the server and client text are identical (`law:T55`). The module has no `'use client'` directive and no module-scope side effects, so the server path can import it.
 - The whole stylesheet is wrapped in one `@media not (forced-colors: active)` block, so no domain rule applies under forced colors (`law:T64`, `law:T55`).
-- Components that set `data-ai-domain` (on the element that paints the background, computed after any consumer `data-*`): in border mode `data-ai-domain="surface"` (in surface mode `surface-2`, `law:T63`) on Modal, AlertDialog, the Drawer panel, Popup, HoverCard, the DropdownMenu, ContextMenu and DataTable column-menu popups, the Select popup, the Combobox popup and ChartTooltip; `<s>-bg` on a soft subtheme Alert, Badge, Block and Combobox chip (`file:src/theme/colorVariant.ts#resolveColorVariant` returns it as `domain`). Solid, outline and soft variant results start none. Tooltip and Toast carry none (`law:T60`). Inside an overlay, `Block background="primary"` paints the overlay's background; this is accepted.
+- Components that set `data-ai-domain` (on the element that paints the background, computed after any consumer `data-*`): in border mode `data-ai-domain="surface"` (in surface mode `surface-2`, `law:T63`) on Modal, AlertDialog, the Drawer panel, Popup, HoverCard, the DropdownMenu, ContextMenu and DataTable column-menu popups, the Select popup, the Combobox popup and ChartTooltip; a Toast in surface mode (`surface-2`); `<s>-bg` on a soft subtheme Alert, Badge, Block and Combobox chip (`file:src/theme/colorVariant.ts#resolveColorVariant` returns it as `domain`). Solid, outline and soft variant results start none. Tooltip carries none, and Toast none in border mode (`law:T60`). Inside an overlay, `Block background="primary"` paints the overlay's background; this is accepted.
 - `file:src/components/Link/Link.tsx#Link` and `file:src/theme/serverThemeCSS.ts#TOOLCRIB_LINK_CSS` (`a, .ai-link`) set the property `text-decoration-line` to `underline`, never with `!important`, so Breadcrumb and Sidebar links keep their inline `none`. `<Link>` means a link in running text.
-- Follow-ups, not done: filled domains, Button domains, the tint and Heatmap bases (planned law T59), hover highlights and level P (see Surface mode).
-
-### Surface mode
-
-Surface mode tells containers apart by their level instead of by a line. `issue:1252` is the design and `issue:1289` the build.
-
-- Setting: `file:src/theme/defaultParameters.ts#Separation` is `border` or `surface`. The theme parameter `separation` defaults to `defaultParameters.separation`, which is `border`; `file:src/theme/defaultParameters.ts#resolveSeparation` sends any other value to that default, read at call time. `ThemeProvider` carries it, and `setSeparation` changes it.
-- Context: `file:src/theme/SurfaceContext.tsx#SurfaceProvider` starts a region. It sets the region's `separation` (omitted, it inherits) and restarts the depth at 0. It renders no element and sets no attribute or variable, and the separation travels by React context only, so a portaled popup or modal follows the region of its trigger's place in the tree, never its DOM ancestors. `file:src/theme/SurfaceContext.tsx#useSurface` reads the separation and depth.
-- Level function: a container at depth d paints level `min(d + 1, 3)`, painting `token:--ai-color-surface-1` to `-3` inline and setting `data-ai-domain="surface-<level>"`, so the contrast domain of that level governs its content. Its content is at depth d + 1. The page is level 0 and the deepest level is 3 (`law:T62`).
-- Border to surface mapping: in border mode a container draws its line and its `surface` tone; in surface mode it takes its level and drops the line. A container that keeps an explicit border (a prop or an `overrides` value that differs from the slice default) keeps it, takes no level and does not step the depth; a restated default is not a choice. A Block is a container for `surface` and `container` backgrounds only. `AppShell.Main` is page level. A region started inside a bordered container keeps that region's first container edge. A composite (Carousel, Filmstrip, Gallery, Viewer) gives each frame level `depth + 1` as siblings (`law:T67`).
-- Overlays: a portaled overlay is level 2 in surface mode, whatever the trigger's depth, with its own nested containers stepping up from there (a Card in a Modal is level 3). It keeps its shadow. In border mode it keeps `data-ai-domain="surface"` (`law:T63`, `law:T60`).
-- DataTable interior fills: when the DataTable's frame took level L (`useSurfaceContainer().level` is not null), its fills split in two kinds, following the Card footer. Base fills (the opaque underlay of pinned body cells, in body and placeholder rows) paint level L and carry no domain of their own. Toned fills (the header row, the pinned header cells including select-all and row commands, stripe rows and the pagination footer) paint `nextLevel(L)`, capped at 3, and each carries `data-ai-domain="surface-<that level>"` on the painting element, so its text follows that domain with no wrapper. A pinned cell is its row's own fill over level L, so a striped pinned cell reads L + 1. At L = 3 the toned level equals the frame's, so stripes vanish and the header row and footer paint `surface-3` or nothing; the table lines stay, sticky header cells stay opaque, and no fallback colour is added. Controls (pagination buttons, page-size select, quick-filter input, row checkboxes and radios) are not interior fills and keep `token:--ai-color-surface`. With no frame level (border mode) every fill keeps its pre-surface token (`law:T69`, `law:T65`).
-- DataTable stripe variable: in surface mode `file:src/components/DataTable/DataTableSlice.tsx` stops emitting `--ai-table-stripe-bg` except `transparent` when the slice's striped field is false, so stripes fall through to the toned level, on the client and the server alike. A consumer-set `--ai-table-stripe-bg` wins only when the table has no level; at a level (including inside a region) the stripe fill is the toned level directly and the variable is never read. Border mode still emits the container-tone value (`law:T70`).
-- Edge mechanism: a dropped edge writes its width as `var(--ai-edge-width, <border-mode width>)` and sets `data-ai-edge="drop"`. `file:src/theme/serverThemeCSS.ts#TOOLCRIB_EDGE_CSS` sets `--ai-edge-width: 0` for that attribute, inside `@media not (forced-colors: active)`. It is a constant, delivered as `edgeCSS` by `computeServerThemeCSS` and as a `<style>` element with the id `file:src/theme/themeContext.tsx#TOOLCRIB_EDGE_STYLE_ID` by `ThemeProvider`, so the server and client text are identical and no parameter changes it (`law:T68`).
-- Forced colors: the contrast-domain stylesheet is one `@media not (forced-colors: active)` block, so under forced colors no domain rule applies, system colors win, and a dropped edge falls back to its border-mode width (`law:T64`). `color-scheme` on a dark domain is emitted by the domain rule inside that block.
-- Outlines: in surface mode a control reads `token:--ai-color-input-border` for its outline, which is at least 3:1 on its level's background; in border mode it reads `token:--ai-color-border` (`law:T66`).
-- Border mode is the baseline: with `border` as the separation and no region every component emits what it emitted before surface mode (`law:T65`).
-- Level P, a separate tone for portaled content tunable apart from the 0 to 3 ramp, is a follow-up (`issue:1289`). It swaps the overlay domain from `surface-2` to a domain of its own and changes nothing in the levels, edges or forced colors.
+- Follow-ups, not done: filled domains, Button domains, the tint and Heatmap bases (planned law T59), hover highlights and level P (`dd:6`).
 
 ### Scale and sizing domains
 
@@ -105,35 +89,32 @@ Surface mode tells containers apart by their level instead of by a line. `issue:
 - Domains (`file:src/theme/scale.ts#SCALE_DOMAINS`): space, control, thickness, blur, alpha, radius. A resolved size is unit times `token:--ai-scale` times the step factor times a per-site factor. `alpha` ignores `--ai-scale` and clamps to 1.
 - Step factors: `file:src/theme/stepKits.ts#STEP_KITS` holds named spreads, `file:src/theme/stepKits.ts#normalizeStepFactors` makes any input four in-band, on-grid factors plus `md` equal to 1.
 - Fonts: `file:src/theme/scale.ts#FONT_RATIOS` times the master font size, in px, `--ai-font-size-<step>`. `token:--ai-scale` does not scale fonts. `token:--ai-font-size-control-md` and its siblings map the three control sizes onto ladder steps.
-- Extent: a viewport-relative domain, `file:src/theme/scale.ts#resolveExtent`, capped at `100vw` or `100vh`. `file:src/theme/scale.ts#extentCSS` emits one `:root` rule and one mobile-first `@media (min-width)` block per breakpoint (`file:src/theme/responsive.ts#BREAKPOINTS`), so the stylesheet, not JavaScript, picks the tier. The unit variables are `token:--ai-unit-extent` and `token:--ai-unit-extent-block`.
-- Per-domain emitters: `file:src/theme/padding.ts#getPaddingVariables`, `file:src/theme/margin.ts#getMarginVariables`, `file:src/theme/radius.ts#getRadiusVariables`, `file:src/theme/shadow.ts#getShadowVariables`, and `file:src/theme/controlSize.ts#resolveControlPadding` for sized controls. The four parameter-driven slices (padding, margin, radius, shadow) can take a responsive configuration (`file:src/theme/responsive.ts#generateResponsiveCSS`).
+- Extent: a viewport-relative domain, `file:src/theme/scale.ts#resolveExtent`, capped at `100vw` or `100vh`. `file:src/theme/scale.ts#extentGroup` varies over the viewport width: its base row goes in the `:root` rule and `file:src/theme/sections.ts#groupBlocks` writes one mobile-first `@media (min-width)` block per breakpoint (`file:src/theme/responsive.ts#BREAKPOINTS`) that differs from the one below, so the stylesheet, not JavaScript, picks the tier. The unit variables are `token:--ai-unit-extent` and `token:--ai-unit-extent-block`.
+- Per-domain emitters: `file:src/theme/padding.ts#getPaddingVariables`, `file:src/theme/margin.ts#getMarginVariables`, `file:src/theme/radius.ts#getRadiusVariables`, `file:src/theme/shadow.ts#getShadowVariables`, and `file:src/theme/controlSize.ts#resolveControlPadding` for sized controls. The padding, margin and radius slices can take a responsive configuration (`file:src/theme/responsive.ts#ResponsiveModeConfig`): their group (`file:src/theme/groups/tierGroup.ts#tierGroup`) varies over the viewport width.
 - Other global families: motion (`file:src/theme/animation.tsx#getAnimationVariables`, for example `token:--ai-duration-normal` and `token:--ai-easing`), typography (`file:src/theme/typography.tsx#getTypographyVariables`, for example `token:--ai-font-sans`), layering (`file:src/theme/zIndex.ts#Z_INDEX`, `file:src/theme/zIndexStack.tsx`), viewport and safe-area insets (`file:src/theme/viewport.ts`).
 
-### Slices, overrides, subthemes, domains
+### Slices and subthemes
 
-- `file:src/theme/slice.ts#ThemeSlice` is the unit of component theming: an id, a category, a default state, `getCSSVariables`, and optional `fieldVars` (state field to the variables it influences). `file:src/theme/slice.ts#globalThemeSliceRegistry` holds every registered slice; `file:src/theme/registerThemeSlices.ts#ensureThemeSlicesRegistered` populates it lazily and both emission paths call it before reading.
-- Each slice's data stays in its own file and registers eagerly with the registry; only the Theme Editor control for it lives in `file:src/components/ThemeEditor/sliceEditorControls.tsx`, so a consumer that never mounts the editor does not bundle its controls.
-- `file:src/theme/slice.ts#getSparseVariables` computes only the variables a partial state touches, through `fieldVars`. A slice without `fieldVars` returns its full result, which is correct but shadows the global value for fields the caller never named.
-- `file:src/theme/useSliceOverrides.ts#useSliceOverrides` turns a component's `overrides` prop into `{ vars, subtheme }`. The component spreads `vars` into its root `style` after its own properties.
+- `file:src/theme/slice.ts#ThemeSlice` is the unit of component theming. `file:src/theme/slice.ts#globalThemeSliceRegistry` holds every registered slice; `file:src/theme/registerThemeSlices.ts#ensureThemeSlicesRegistered` populates it lazily and both emission paths call it before reading. Its shape, patches and instance overrides are in `dd:5`.
 - `file:src/theme/useSliceOverrides.ts#useResolvedSubtheme` serves components that have a subtheme but no slice. `file:src/theme/subtheme.ts#resolveSubtheme` is the single place that knows a subtheme's variable names.
-- `file:src/theme/StyleDomainContext.tsx#StyleDomainProvider` lets a subtree default to a subtheme. It is React context rather than CSS inheritance because portaled overlays leave the DOM subtree but stay in the React tree. The instance value wins over the domain value, and providers nest as `dd:4` describes.
-- `file:src/theme/SliceContextContext.tsx` supplies the live palette and dark-mode flag to `useSliceOverrides`, so an instance override computes the same colors as `:root`.
+- `file:src/theme/StyleDomainContext.tsx#StyleDomainProvider` lets a subtree default to a subtheme. The instance value wins over the domain value, and providers nest as `dd:4` describes.
+- `file:src/theme/SliceContextContext.tsx` supplies the live palette, dark-mode flag, separation and slice states to instance overrides, so an override computes the same colors as `:root`.
 
 ### Provider and client emission
 
 - `file:src/theme/themeContext.tsx#ThemeProvider` holds parameters and slice states, computes the palette (memoized), builds `cssVariables` by merging palette variables, slice variables and `scaleVariables`, and renders its sheets as `<style>` elements before its children, so they are in server HTML. Nothing is written inline on `<html>`.
-- The sheets are the root variables, the responsive tiers, contrast domains, typography base, link, theme transitions, dropped edge, scrollbar, the scale `@property` rules (`token:--ai-scale` and the rest), extent tiers, shared keyframes, living color, the interaction rules and the first-paint rules. A first-paint rule is one that changes how server HTML looks with no interaction.
+- The sheets are the root variables (with their `@media` blocks), contrast domains, typography base, link, theme transitions, dropped edge, scrollbar, the scale `@property` rules (`token:--ai-scale` and the rest), shared keyframes, living color, the interaction rules and the first-paint rules. A first-paint rule is one that changes how server HTML looks with no interaction.
 - Rules that declare `--ai-*` variables select `:where(:root)`, which has no specificity, so an app's `:root` rule wins wherever it sits.
 - `file:src/theme/styleWriter.tsx` is the only code that writes document CSS. It renders the provider's sheets, or writes them into `targetDocument`. A component's sheet is hoisted by React, or written to the document head when there is a `nonce` or a `targetDocument`. Both happen before any layout effect below them.
 - Some things depend on measurement and appear only after hydration, such as the edge fade of `component:ScrollArea`.
-- A variable family under responsive control is left out of the root rule, so only its `@media` blocks declare it.
+- A variable that varies over an environment factor is declared in the root rule at the default point, and in an `@media` block for each point that differs (`dd:5`).
 - The provider emits `event:theme:changed` from an effect, with parameters, palette and variables.
 - `file:src/theme/themePersistence.ts#captureThemeSnapshot` and `file:src/theme/themePersistence.ts#applyThemeSnapshot` round-trip the full theme state; `file:src/theme/themeFileTransfer.ts` moves it through files. Apply validates first and changes nothing on failure.
 - `targetDocument` and `nonce` thread through every injection: a portaled iframe document gets its own variables, and a strict nonce-based `style-src` accepts every tag.
 
 ### Server emission
 
-- `file:src/theme/serverThemeCSS.ts#computeServerThemeCSS` is the DOM-free counterpart: given the same `initialParameters` and `initialSliceStates`, it returns separate strings (root variables, responsive, extent, typography, link, keyframes, transitions, living color, scrollbar), the same text the provider renders. An app does not need to call it.
+- `file:src/theme/serverThemeCSS.ts#computeServerThemeCSS` is the DOM-free counterpart: given the same `initialParameters` and `initialSliceStates`, it returns separate strings (root variables with their `@media` blocks, typography, link, keyframes, transitions, living color, scrollbar, contrast domains, dropped edge), the same text the provider renders. An app does not need to call it.
 - The module has no `'use client'` directive and must not import `file:src/theme/themeContext.tsx`: a client-marked module makes every export unusable from a Server Component.
 - `rootVariablesCSS` is concatenated text, the only place theme values are joined into markup. A declaration whose name is not a custom property, or whose value contains `<`, `>`, `{`, `}` or `;`, is dropped.
 - `computeServerThemeCSS` returns no `@property` rules; the provider renders them itself.
@@ -175,14 +156,13 @@ Each stage takes the previous stage's output and guarantees something the next s
 
 ### Stage 4: variables to the document
 
-- Client: `ThemeProvider` writes each variable to `<html>` inline, skipping responsive-controlled keys, and injects the stylesheets. Server: `computeServerThemeCSS` returns the same variables as `:root` text through the sanitizer, so output is safe to render into a `<style>` tag (`law:T33`).
+- Client and server both write the variables as one root sheet: a `:where(:root)` rule followed by its `@media` blocks, through the sanitizer, so output is safe to render into a `<style>` tag (`law:T33`).
 - Guarantees: the two paths produce the same variable set for the same input; responsive blocks are `:root` first, then ascending `min-width` blocks (`law:T34`); a snapshot applied to the provider reproduces the captured state (`law:T30`, `law:T31`, `law:T32`).
-- Why inline plus stylesheet: inline writes make updates immediate and exact, while `@media` and `@property` need stylesheet text; the two never carry the same key.
 
 ### Stage 5: slice variables
 
-- Takes: slice states merged over each slice's `defaultState`, plus the palette context.
-- Guarantees: `getCSSVariables` is total and never yields an undefined value, even for corrupted state (`law:T28`); `getSparseVariables` returns a subset of the full output with equal values, and every `fieldVars` entry names an emitted variable (`law:T27`). Slice registration order decides collisions: the latest registration wins.
+- Takes: each slice's state (a patch applied to its default), plus the palette context.
+- Guarantees: emission is total and never yields an undefined value, even for corrupted state (`law:T28`); a sparse emission is a subset of the full output with equal values (`law:T27`). Grouped slices are in `dd:5`.
 - Every enum field on a slice state is on a ladder or is registered as a non-ladder field (`law:Z01`); no new literal `rem` lands in a slice or theme file (`law:Z02`).
 
 ### Stage 6: component reads
@@ -218,7 +198,7 @@ Live inputs are the scale family: `token:--ai-scale`, `--ai-scale-<step>` and `-
 - CSS resolves every level, but a painter outside CSS does not: canvas 2D, WebGL, or a library that takes a color string. To these, `var(...)` is not a color. `getPropertyValue` on a declared calc returns its substituted text, which is still a calc.
 - The read that works at every level is a computed `color`. Set the `style.color` of an element inside the right domain to `var(--ai-...)`, then read `getComputedStyle(element).color`, which returns a resolved color.
 - A read is a snapshot. `event:theme:changed` is the engine's runtime signal, so a non-CSS painter listens for it, reads its colors again and repaints.
-- `@property` rules (`file:src/theme/scale.ts#scaleInitialValuesCSS`) register each scale variable with an initial value equal to its default emission, typed `<number>` or `<length>`. They are injected by the client provider only; the server emits none. Because the initial value is the single fallback, no component writes `var(--x, literal)` for a scale variable.
+- `@property` rules (`file:src/theme/scale.ts#scaleInitialValuesCSS`) register each scale variable with an initial value equal to its default emission. One renderer (`file:src/theme/propertyRules.ts#propertyRulesCSS`) writes them from each variable's declared kind and initial value: typed `<number>` or `<length>`, except the five `rem` units (space, control, thickness, blur, radius), which are `*` because browsers reject a typed `rem` initial value. They are injected by the client provider only; the server emits none. Because the initial value is the single fallback, no component writes `var(--x, literal)` for a scale variable.
 
 ## L. Laws
 
@@ -273,24 +253,12 @@ Law text lives in `contributing/LAWS.md`. One line each on what the law guards h
 - `law:T60`: a component sets `data-ai-domain` on its painting element exactly where the contract says (soft + subtheme gives `<s>-bg`; the listed overlays give `surface` in border mode and `surface-2` in surface mode; every other row gives none).
 - `law:T61`: a Card, an input and a neutral Badge stay at 4.5:1 inside each `<s>-bg` domain.
 
-### Surface mode
-
-- `law:T62`: a container at depth d paints level `min(d + 1, 3)`, and a provider restarts the depth.
-- `law:T63`: every listed overlay is level 2 for every trigger depth, and its nested container is level 3.
-- `law:T64`: no domain rule applies under forced colors.
-- `law:T65`: border mode emits what it emitted before surface mode.
-- `law:T66`: a control's outline is at least 3:1 on its level in surface mode.
-- `law:T67`: dropped and kept edges follow the edge table (partial: composites by example).
-- `law:T68`: `data-ai-edge="drop"` appears only in surface mode, and its rule is a constant inside the forced-colors condition.
-- `law:T69`: DataTable base fills paint level L, toned fills paint `min(L + 1, 3)` with their own domain, and the tone disappears at the cap.
-- `law:T70`: in surface mode the slice emits no stripe variable except `transparent` when the slice's striped field is false, and a consumer value wins only when the table has no level.
-
 ### Layering, motion, interaction
 
 - `law:T23`: the z-index tiers form a strict total order.
 - `law:T24`: concurrent stack registrations get distinct depths.
 - `law:T25`: durations are ordered fast, normal, slow for every preset.
-- `law:T26`: reduced motion zeroes every duration.
+- `law:T26`: reduced motion zeroes every duration and fixes every easing.
 - `law:T35`: easing control points stay in range.
 - `law:T36`: the focus ring is visible against adjacent colors.
 
@@ -335,9 +303,6 @@ Law text lives in `contributing/LAWS.md`. One line each on what the law guards h
 - `kit:scale-resolve-size`: every component size resolves through the one formula; nothing authors a size literal.
 - `kit:property-initial-values`: the single fallback for a scale variable is its `@property` initial value.
 - `kit:step-kits`: named step spreads are the only table of step factors, normalized by one function.
-- `kit:sparse-slice-variables`: a per-instance override emits only the variables its fields influence.
-- `kit:theme-slice-registry`: a new component theme axis is one slice file, registered lazily, with its editor control in the consolidated controls file.
-- `kit:subtheme-variables`: subtheme variable names come from one resolver.
 - `kit:global-style-injection`: a rule that inline styles cannot express is injected once per document and id, with the CSP nonce.
 - `kit:ladder-scan`: an AST scan with exact-count allowlists keeps sizing literals from growing.
 
@@ -381,7 +346,7 @@ Law text lives in `contributing/LAWS.md`. One line each on what the law guards h
 
 ### Portaled overlays take one fixed surface domain
 
-- Decision: a portaled overlay (modal, dialog, drawer panel, popup, hover card, menu, select and combobox popup, chart tooltip) sets `data-ai-domain="surface"` on its painting element in border mode, and `surface-2` in surface mode (level 2 whatever the trigger's depth, with its shadow kept; its nested containers step up from 2), whatever the trigger's own domain. Tooltip and Toast set none.
+- Decision: a portaled overlay (modal, dialog, drawer panel, popup, hover card, menu, select and combobox popup, chart tooltip) sets `data-ai-domain="surface"` on its painting element in border mode, and `surface-2` in surface mode (level 2 whatever the trigger's depth, with its shadow kept; its nested containers step up from 2), whatever the trigger's own domain. A Toast is `surface-2` in surface mode and sets none in border mode. Tooltip sets none.
 - Rejected: the level of the nearest ancestor (a portal's DOM ancestors are not its visual context).
 - Source: `issue:1271`, `issue:1289`.
 
@@ -389,12 +354,6 @@ Law text lives in `contributing/LAWS.md`. One line each on what the law guards h
 
 - Decision: when the media feature `(forced-colors: active)` matches, no domain rule applies. The domain stylesheet is wrapped in `@media not (forced-colors: active)`, system colors win, and a dropped container edge returns its border-mode width through the unset `--ai-edge-width`. `color-scheme` on a dark domain is part of the domain rule, so it sits inside the wrapper too.
 - Rejected: zeroing the edge with a fixed inline `0` (it would stay invisible under forced colors, where the border is the only separation).
-- Source: `issue:1252`, `issue:1289`.
-
-### Surface mode is context, not CSS cascade
-
-- Decision: the separation and depth travel by React context (`file:src/theme/SurfaceContext.tsx#SurfaceProvider`), and a level is painted inline with an attribute for the domain, so portaled overlays and every depth follow without `@scope` or per-region variables. Separation is not emitted into the stylesheet, so the server text does not depend on it.
-- Rejected: a CSS variable or attribute on the region (a portal leaves the region's DOM subtree).
 - Source: `issue:1252`, `issue:1289`.
 
 ### Contrast is checked on the painted color
@@ -447,7 +406,7 @@ Law text lives in `contributing/LAWS.md`. One line each on what the law guards h
 
 ### Slice editor UI is separate from slice data
 
-- Decision: a slice's variables stay in its own file and register eagerly; its editor control is in `file:src/components/ThemeEditor/sliceEditorControls.tsx`.
+- Decision: a slice's variables stay in its own file and register eagerly; its editor control is derived from its groups and the table in `file:src/components/ThemeEditor/sliceSpecs.ts`.
 - Rejected: a render function on the slice (every slice file would import the editor's field components, and an app that imports one component would bundle every control).
 - Source: `issue:1252`.
 
@@ -464,7 +423,6 @@ Law text lives in `contributing/LAWS.md`. One line each on what the law guards h
 - A non-CSS painter whose element moves into another domain receives no `event:theme:changed`. Does the engine signal a domain change, or is it the painter's own concern? See `issue:1271`.
 - Should component bodies follow `--ai-scale`, or only slice-owned values, given about 770 literal `rem` sites that bypass it? See `issue:1229`.
 - Should the adjust functions accept negative factors, and what do they return when they do? See `issue:1175`.
-- Which slice fields lack `fieldVars` coverage, and should a missing entry be a build failure rather than an over-shadowing fallback? See `issue:1175`.
 - What bound and which discontinuity list define Lipschitz continuity of the palette in the base color (T43)? See `issue:1175`.
 - Does simulating color-vision deficiency twice equal simulating once, within a stated tolerance, once clamping is accounted for (T44)? See `issue:1175`.
 - What remains of the CVD palette review points after the CVD harmony modes? See `issue:1175`.

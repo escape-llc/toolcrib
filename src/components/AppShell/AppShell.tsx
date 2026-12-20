@@ -1,11 +1,12 @@
 'use client';
 
 import React, { type ReactNode, createContext, useContext } from 'react';
-import { type PaddingMode, resolvePadding } from '../../theme/padding';
+import { type PaddingMode, resolveLgPaddingSides, resolvePadding } from '../../theme/padding';
 import { type StyleFreeAttributes } from '../../theme/safeProps';
-import { getSparseVariables } from '../../theme/slice';
-import { useSurfaceContainer } from '../../theme/SurfaceContext';
-import { AppShellThemeSlice, type AppShellSliceState } from './AppShellSlice';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
+import { OfferInset, useSurfaceContainer } from '../../theme/SurfaceContext';
+import { insetPartAttrs, insetPartPadding } from '../../theme/insetPart';
+import { appShellGrouped, type AppShellSlicePatch } from './AppShellSlice';
 
 // AppShell.Sidebar draws a divider border on the side facing AppShell.Main
 // -- which physical side that is depends entirely on the parent
@@ -74,7 +75,7 @@ export interface AppShellProps extends StyleFreeAttributes<HTMLDivElement> {
    */
   layout?: 'default' | 'sidebar-left' | 'sidebar-right';
   /** Per-instance override for Header/Main/Sidebar padding density. Since AppShell is meant to render once, this mostly exists for consistency with other components — the global Theme Editor control is the more typical way to change this. */
-  overrides?: Partial<AppShellSliceState>;
+  overrides?: AppShellSlicePatch;
 }
 
 /** Props for the `<AppShell.Header>` slot. Renders as a `<header>` with themed padding, background, and a bottom border. */
@@ -99,7 +100,12 @@ export interface AppShellSidebarProps extends StyleFreeAttributes<HTMLDivElement
 }
 
 const AppShellRoot: React.FC<AppShellProps> = ({ children, layout = 'default', overrides, ...props }) => {
-  const appShellVars = getSparseVariables(AppShellThemeSlice, overrides ?? {});
+  const { vars: appShellVars, groups: overriddenGroups } = useInstanceScopedOverrides(appShellGrouped, overrides);
+  const scoped = (content: ReactNode) => (
+    <InstanceOverrideScope sliceId={appShellGrouped.id} groups={overriddenGroups}>
+      {content}
+    </InstanceOverrideScope>
+  );
   const rootStyle: React.CSSProperties = {
     height: '100vh',
     width: '100vw',
@@ -114,7 +120,7 @@ const AppShellRoot: React.FC<AppShellProps> = ({ children, layout = 'default', o
   if (layout === 'default') {
     return (
       <div {...props} style={rootStyle}>
-        {children}
+        {scoped(children)}
       </div>
     );
   }
@@ -125,20 +131,22 @@ const AppShellRoot: React.FC<AppShellProps> = ({ children, layout = 'default', o
 
   return (
     <div {...props} style={rootStyle}>
-      {headerChild}
-      <SidebarPositionContext.Provider value={layout === 'sidebar-left' ? SIDEBAR_LEFT : SIDEBAR_RIGHT}>
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'row',
-            flex: '1 1 0px',
-            minHeight: 0,
-            overflow: 'hidden',
-          }}
-        >
-          {bodyChildren}
-        </div>
-      </SidebarPositionContext.Provider>
+      {scoped(<>
+        {headerChild}
+        <SidebarPositionContext.Provider value={layout === 'sidebar-left' ? SIDEBAR_LEFT : SIDEBAR_RIGHT}>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              flex: '1 1 0px',
+              minHeight: 0,
+              overflow: 'hidden',
+            }}
+          >
+            {bodyChildren}
+          </div>
+        </SidebarPositionContext.Provider>
+      </>)}
     </div>
   );
 };
@@ -203,22 +211,34 @@ const AppShellSidebar: React.FC<AppShellSidebarProps> = ({ children, paddingMode
   // Surface mode: the sidebar takes a level (its content sees the next) and drops its divider.
   const surface = useSurfaceContainer();
   const dividerWidth = surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin';
+  // A part (surface mode, theme padding): a container directly inside takes the sidebar's inset, see insetFirstPaint.ts.
+  const part = surface.level !== null && !paddingMode;
+  // Horizontal padding drops to 0 while collapsed, regardless of paddingMode (see below).
+  const own = collapsed
+    ? { block: '1rem', inline: '0' }
+    : paddingMode
+      ? resolveLgPaddingSides(paddingMode)
+      : { block: 'var(--ai-appshell-sidebar-padding-block)', inline: 'var(--ai-appshell-sidebar-inset)' };
 
   return (
     <aside
       {...props}
       {...surface.attrs}
+      {...insetPartAttrs(part)}
       style={{
         flexShrink: 0,
         order: inRow ? (position === 'left' ? -1 : 1) : undefined,
-        width: collapsed ? SIDEBAR_COLLAPSED_WIDTH : 'var(--ai-appshell-sidebar-width)',
-        // Same transition value as Sidebar's own inner rail (Sidebar.tsx)
-        // -- both widths need to animate in lockstep, or the rail visibly
-        // outruns (or lags) the aside's own edge during the collapse. The
-        // var alone, not `width ${var}` -- see Sidebar.tsx's own comment
-        // on why prepending a property name in front of
-        // --ai-transition-normal produces invalid, silently-dropped CSS.
-        transition: 'var(--ai-transition-normal, all 0.2s cubic-bezier(0.4, 0, 0.2, 1))',
+        // The aside is content-box: when the gate zeroes the inline padding, `--ai-surface-gain` (the inset) adds it
+        // back to the width, so the aside and Main do not move.
+        width: collapsed ? SIDEBAR_COLLAPSED_WIDTH : part ? 'calc(var(--ai-appshell-sidebar-width) + 2 * var(--ai-surface-gain, 0px))' : 'var(--ai-appshell-sidebar-width)',
+        // Same timing as Sidebar's own inner rail (Sidebar.tsx) -- both
+        // widths need to animate in lockstep, or the rail visibly outruns
+        // (or lags) the aside's own edge during the collapse. Collapsing
+        // changes the width and the horizontal padding, so those two are
+        // the properties named.
+        transitionProperty: 'width, padding',
+        transitionDuration: 'var(--ai-duration-normal)',
+        transitionTimingFunction: 'var(--ai-easing)',
         overflowX: 'hidden',
         overflowY: 'auto',
         background: surface.background ?? 'var(--ai-color-surface)',
@@ -234,10 +254,10 @@ const AppShellSidebar: React.FC<AppShellSidebarProps> = ({ children, paddingMode
         // 'auto' (a barely-there scrollbar was the only sign), a hard
         // right-edge crop on every icon once it became 'hidden' instead
         // (reported directly, from a real screenshot).
-        padding: collapsed ? '1rem 0' : paddingMode ? resolvePadding(paddingMode, 'lg') : 'var(--ai-appshell-sidebar-padding)',
+        ...insetPartPadding(part, own, collapsed ? '0px' : own.inline),
       }}
     >
-      <SidebarCollapseContext.Provider value={contextValue}>{surface.wrap(children)}</SidebarCollapseContext.Provider>
+      <SidebarCollapseContext.Provider value={contextValue}>{surface.wrap(part ? <OfferInset>{children}</OfferInset> : children)}</SidebarCollapseContext.Provider>
     </aside>
   );
 };

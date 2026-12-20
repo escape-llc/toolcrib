@@ -2,12 +2,13 @@
 
 import React, { type ReactNode } from 'react';
 import { ScrollArea as BaseScrollArea } from '@base-ui/react/scroll-area';
-import { getSparseVariables } from '../../theme/slice';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { cornerRadius } from '../../theme/ruleReads';
 import { ComponentSheet } from '../../theme/styleWriter';
 import { SCROLLAREA_SCROLLBAR_CLASS as SCROLLBAR_CLASS } from './scrollAreaFirstPaint';
 import { OverlayCSP } from '../Overlay/baseui/overlayLayer';
-import { ScrollAreaThemeSlice, type ScrollAreaSliceState } from './ScrollAreaSlice';
+import { scrollAreaGrouped, type ScrollAreaSlicePatch } from './ScrollAreaSlice';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 
 /** Props for the `<ScrollArea>` themed-scrollbar container. */
 export interface ScrollAreaProps extends DataAttributes {
@@ -26,7 +27,7 @@ export interface ScrollAreaProps extends DataAttributes {
    */
   maxHeight?: string;
   /** Per-instance override for the scrollbar thumb's thickness. */
-  overrides?: Partial<ScrollAreaSliceState>;
+  overrides?: ScrollAreaSlicePatch;
 }
 
 // Edge fade (#737). Base UI writes how far the viewport is from each edge
@@ -48,7 +49,7 @@ const FADE_X = /* @__PURE__ */ fadeGradient('right', 'x');
 // overflow; `always` is also kept mounted without overflow (keepMounted).
 // The hiding rule is in scrollAreaFirstPaint.ts; this is only the fade.
 const SCROLLBAR_CSS = `
-.${SCROLLBAR_CLASS} { transition: opacity var(--ai-duration-fast, 160ms) var(--ai-easing, ease); }
+.${SCROLLBAR_CLASS} { transition: opacity var(--ai-duration-fast) var(--ai-easing); }
 `;
 
 /**
@@ -67,7 +68,7 @@ export const ScrollArea: React.FC<ScrollAreaProps> = ({
   overrides,
   ...rest
 }) => {
-  const scrollAreaVars = getSparseVariables(ScrollAreaThemeSlice, overrides ?? {});
+  const { vars: scrollAreaVars, groups: overriddenGroups } = useInstanceScopedOverrides(scrollAreaGrouped, overrides);
   // Issue #625: the viewport's own injected <style> (hiding the native
   // scrollbar) needs the CSP nonce; OverlayCSP below hands it to Base UI.
   const showVertical = orientation === 'vertical' || orientation === 'both';
@@ -103,7 +104,7 @@ export const ScrollArea: React.FC<ScrollAreaProps> = ({
           maskComposite: showVertical && showHorizontal ? 'intersect' : undefined,
         }}
       >
-        {children}
+        <InstanceOverrideScope sliceId={scrollAreaGrouped.id} groups={overriddenGroups}>{children}</InstanceOverrideScope>
       </BaseScrollArea.Viewport>
       {showVertical && (
         <BaseScrollArea.Scrollbar
@@ -116,14 +117,14 @@ export const ScrollArea: React.FC<ScrollAreaProps> = ({
             padding: '0.125rem',
             width: 'var(--ai-scrollarea-thumb-size)',
             background: 'transparent',
-            transition: 'background var(--ai-duration-fast, 160ms) var(--ai-easing, ease)',
+            transition: 'background var(--ai-duration-fast) var(--ai-easing)',
           }}
         >
           <BaseScrollArea.Thumb
             style={{
               flex: 1,
-              background: 'var(--ai-color-border, #d1d5db)',
-              borderRadius: 'var(--ai-radius-xl)',
+              background: 'var(--ai-color-border)',
+              ...cornerRadius('var(--ai-radius-xl)'),
               position: 'relative',
             }}
           />
@@ -140,7 +141,7 @@ export const ScrollArea: React.FC<ScrollAreaProps> = ({
             padding: '0.125rem',
             height: 'var(--ai-scrollarea-thumb-size)',
             background: 'transparent',
-            transition: 'background var(--ai-duration-fast, 160ms) var(--ai-easing, ease)',
+            transition: 'background var(--ai-duration-fast) var(--ai-easing)',
           }}
         >
           {/* No `flex: 1` here: in this row scrollbar it grew the thumb along
@@ -148,15 +149,15 @@ export const ScrollArea: React.FC<ScrollAreaProps> = ({
               default stretch already fills the track's height. */}
           <BaseScrollArea.Thumb
             style={{
-              background: 'var(--ai-color-border, #d1d5db)',
-              borderRadius: 'var(--ai-radius-xl)',
+              background: 'var(--ai-color-border)',
+              ...cornerRadius('var(--ai-radius-xl)'),
               position: 'relative',
             }}
           />
         </BaseScrollArea.Scrollbar>
       )}
       {orientation === 'both' && (
-        <BaseScrollArea.Corner style={{ background: 'var(--ai-color-surface-container, #f3f4f6)' }} />
+        <BaseScrollArea.Corner style={{ background: 'var(--ai-color-surface-container)' }} />
       )}
     </BaseScrollArea.Root>
     </OverlayCSP>

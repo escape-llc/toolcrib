@@ -35,3 +35,23 @@ export interface ToolcribSliceStateMap {}
 export type ToolcribSliceStates = {
   [K in keyof ToolcribSliceStateMap]: Required<ToolcribSliceStateMap[K]>;
 };
+
+/**
+ * The override shape of a slice whose override is not a partial state: a grouped slice's override is a product of
+ * group patches (identity, constant, and for a chain group a clamped shift). Declaration-merged from the slice file,
+ * like the state map; a slice without an entry takes a `Partial` of its state.
+ * @barrelExport
+ */
+export interface ToolcribSlicePatchMap {}
+
+/** What `setSliceState` and a saved theme accept for slice `K`. */
+export type ToolcribSlicePatch<K extends keyof ToolcribSliceStateMap> = K extends keyof ToolcribSlicePatchMap
+  ? ToolcribSlicePatchMap[K]
+  : Partial<ToolcribSliceStates[K]>;
+
+/**
+ * A patch per slice, any subset: the shape of `ThemeProviderProps.initialSliceStates` and of a saved theme's
+ * `sliceStates`. A grouped slice's entry is applied to its default state, so a `shift` is relative to the default.
+ * @barrelExport
+ */
+export type ToolcribSlicePatches = { [K in keyof ToolcribSliceStateMap]?: ToolcribSlicePatch<K> };

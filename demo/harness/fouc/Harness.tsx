@@ -8,8 +8,9 @@
 //              inside nested Splitters (T77);
 //  - 'surface': surface separation with nested Cards and subtheme Alert and
 //              Badge, so the dropped-edge and contrast-domain rules have
-//              elements to style (T71).
-import { useEffect } from 'react';
+//              elements to style (T71);
+//  - 'replay': Accordion and Collapsible panels open on their first render (#1308 L-no-replay).
+import { useEffect, useState, type ReactNode } from 'react';
 import { CalendarDate, Time } from '@internationalized/date';
 import {
   Accordion,
@@ -21,6 +22,7 @@ import {
   Combobox,
   Content,
   DatePicker,
+  Grid,
   Link,
   ScrollArea,
   Splitter,
@@ -30,10 +32,11 @@ import {
   UIGroup,
   useToastActions,
   VStack,
+  setTo,
 } from '#toolcrib';
 
 export interface HarnessProps {
-  scenario: 'all' | 'layout' | 'surface';
+  scenario: 'all' | 'layout' | 'surface' | 'replay';
   nonce?: string;
 }
 
@@ -259,6 +262,21 @@ const Surface = () => (
         </Card>
       </Card.Content>
     </Card>
+    {/* #1308 step 6 (T71): a part whose last child is a marked row of containers, and one holding a wrapped container */}
+    <Card>
+      <Card.Content>
+        <div>Above the row</div>
+        <Grid columns={2} {...({ absorb: true } as object)}>
+          <Card><Card.Content>Cell one</Card.Content></Card>
+          <Card><Card.Content>Cell two</Card.Content></Card>
+        </Grid>
+      </Card.Content>
+    </Card>
+    <Card>
+      <Card.Content>
+        <div><Card><Card.Content>Wrapped</Card.Content></Card></div>
+      </Card.Content>
+    </Card>
     <Alert subtheme="warning">
       <Alert.Title>Warning title</Alert.Title>
       <Alert.Description>Warning description</Alert.Description>
@@ -274,7 +292,41 @@ const Surface = () => (
   </VStack>
 );
 
-const SCENARIOS = { all: All, layout: Layout, surface: Surface };
+/** A panel under observation: `data-replay` names it to the spec. */
+const Replayed = ({ name, children }: { name: string; children: ReactNode }) => <div data-replay={name}>{children}</div>;
+
+/** #1308 L-no-replay: every way a panel can be open on its first render. */
+const Replay = () => {
+  const [open, setOpen] = useState(true);
+  return (
+    <VStack>
+      <Replayed name="accordion-default">
+        <Accordion id="replay-accordion" defaultValue="one" items={[{ value: 'one', title: 'Accordion default', content: <p>Body</p> }]} />
+      </Replayed>
+      <Replayed name="accordion-multiple-expand">
+        <Accordion
+          id="replay-accordion-multiple"
+          type="multiple"
+          defaultValue="one"
+          overrides={{ panel: setTo({ animation: 'expand' }) }}
+          items={[{ value: 'one', title: 'Accordion multiple', content: <p>Body</p> }]}
+        />
+      </Replayed>
+      <Replayed name="collapsible-default">
+        <Collapsible id="replay-collapsible" trigger="Collapsible default" defaultOpen>
+          <p>Body</p>
+        </Collapsible>
+      </Replayed>
+      <Replayed name="collapsible-controlled">
+        <Collapsible id="replay-collapsible-controlled" trigger="Collapsible controlled" isOpen={open} onOpenChange={setOpen}>
+          <p>Body</p>
+        </Collapsible>
+      </Replayed>
+    </VStack>
+  );
+};
+
+const SCENARIOS = { all: All, layout: Layout, surface: Surface, replay: Replay };
 
 export const Harness = ({ scenario, nonce }: HarnessProps) => {
   const Scenario = SCENARIOS[scenario];

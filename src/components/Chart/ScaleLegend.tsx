@@ -1,5 +1,6 @@
 import { SEQUENTIAL_GRADIENT_CSS } from './sequentialColor';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { cornerRadius } from '../../theme/ruleReads';
 
 export interface ScaleLegendProps extends DataAttributes {
   /** Value at the light end of the ramp. */
@@ -31,7 +32,7 @@ export function ScaleLegend({ min, max, formatValue = (v: number) => String(v), 
         {...pickDataAttributes(rest)}
         role="img"
         aria-label={`Scale from ${formatValue(min)} to ${formatValue(max)}`}
-        style={{ width, height: '0.625rem', borderRadius: '0.25rem', background: SEQUENTIAL_GRADIENT_CSS }}
+        style={{ width, height: '0.625rem', ...cornerRadius('0.25rem'), background: SEQUENTIAL_GRADIENT_CSS }}
       />
       <span style={{ fontSize: '0.75rem', color: 'var(--ai-color-text-muted)' }}>{formatValue(max)}</span>
     </div>

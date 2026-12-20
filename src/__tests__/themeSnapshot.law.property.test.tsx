@@ -40,6 +40,7 @@ import type { ThemeProviderProps } from '../theme/themeContext';
 import { captureThemeSnapshot, applyThemeSnapshot } from '../theme/themePersistence';
 import type { ThemeSnapshot } from '../theme/themePersistence';
 import { downloadThemeSnapshot, readThemeSnapshotFromFile } from '../theme/themeFileTransfer';
+import { GROUP_ARBS, withoutUnits } from './testUtils/groupedSliceArbs';
 import type { HarmonyMode } from '../theme/harmonies';
 import type { PaddingMode } from '../theme/padding';
 import type { MarginMode } from '../theme/margin';
@@ -105,15 +106,27 @@ const undefinedLeaves: string[] = [];
   else if (v && typeof v === 'object') for (const [k, c] of Object.entries(v)) scan(c, `${path}.${k}`);
 })(DEFAULT_SLICES, 'sliceStates');
 
+/** A valid arbitrary for one top-level field of a slice: a grouped slice's group has its own (its leaves are closed enums, #1307), else mirrored from the default. */
+// A grouped slice's snapshot entry is a patch per group: here a constant (`asState` reads the value back).
+const fieldArb = (id: string, k: string): fc.Arbitrary<unknown> =>
+  GROUP_ARBS[id]?.[k]?.map((value) => ({ kind: 'const', value })) ?? likeDefault(DEFAULT_SLICES[id][k]);
+/** What a snapshot entry for slice `id` leaves in the state: a grouped slice's constants are the values themselves. */
+const asState = (id: string, patch: Record<string, unknown>): Record<string, unknown> =>
+  GROUP_ARBS[id] ? Object.fromEntries(Object.entries(patch).map(([k, p]) => [k, (p as { value: unknown }).value])) : patch;
 const fullSlices = fc.record(
-  Object.fromEntries(SLICE_IDS.map((id) => [id, likeDefault(DEFAULT_SLICES[id]) as fc.Arbitrary<Record<string, unknown>>])),
+  Object.fromEntries(
+    SLICE_IDS.map((id) => [
+      id,
+      fc.record(Object.fromEntries(withoutUnits(id, Object.keys(DEFAULT_SLICES[id])).map((k) => [k, fieldArb(id, k)]))) as fc.Arbitrary<Record<string, unknown>>,
+    ]),
+  ),
 );
 const partialSlices = fc.record(
   Object.fromEntries(
     SLICE_IDS.map((id) => [
       id,
       fc.record(
-        Object.fromEntries(Object.keys(DEFAULT_SLICES[id] ?? {}).map((k) => [k, likeDefault(DEFAULT_SLICES[id][k])])),
+        Object.fromEntries(withoutUnits(id, Object.keys(DEFAULT_SLICES[id] ?? {})).map((k) => [k, fieldArb(id, k)])),
         { requiredKeys: [] },
       ),
     ]),
@@ -242,7 +255,7 @@ describe('T32 theme snapshot laws (property, seed 20261204)', () => {
         const expected = JSON.parse(JSON.stringify(before));
         Object.assign(expected.parameters, pp);
         for (const [id, patch] of Object.entries(ps as Record<string, Record<string, unknown>>)) {
-          Object.assign(expected.sliceStates[id], patch);
+          Object.assign(expected.sliceStates[id], asState(id, patch));
         }
 
         act(() => applyThemeSnapshot(t.result.current, { schemaVersion: 1, parameters: pp as never, sliceStates: ps as never }));

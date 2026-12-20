@@ -3,7 +3,7 @@ import { gotoTab } from './nav';
 
 // Regression coverage for issue #411: the shared `.ai-btn`/`.ai-tab-trigger`/
 // `.ai-focus-ring` rule's own `transition` used to be `outline-color` only,
-// as an `!important` shorthand -- which wins the WHOLE transition-property
+// as an `!important` shorthand (not `!important` since #1308) -- which wins the WHOLE transition-property
 // set for any element carrying one of those classes (cascade never merges
 // two competing `transition` declarations, confirmed the same way as
 // Toast's own #358). That silently discarded 14 real components' own inline

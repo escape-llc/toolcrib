@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { type StyleFreeAttributes } from '../../theme/safeProps';
+import { cornerRadius } from '../../theme/ruleReads';
 import { useResolvedSubtheme } from '../../theme/useSliceOverrides';
 import { resolveSubtheme, type SubthemeName } from '../../theme/subtheme';
 import { useLocaleStrings } from '../Locale/LocaleContext';
@@ -42,10 +43,10 @@ export const Spinner: React.FC<SpinnerProps> = ({ size = 'md', subtheme: instanc
         display: 'inline-block',
         width: diameter,
         height: diameter,
-        borderRadius: '999rem',
-        border: '0.1875rem solid var(--ai-color-surface-container, #e5e7eb)',
-        borderTopColor: subthemeColors ? subthemeColors.main : 'var(--ai-color-primary, #3b82f6)',
-        animation: 'ai-spin 0.8s linear infinite',
+        ...cornerRadius('999rem'),
+        border: '0.1875rem solid var(--ai-color-surface-container)',
+        borderTopColor: subthemeColors ? subthemeColors.main : 'var(--ai-color-primary)',
+        animation: 'ai-spin var(--ai-duration-loop-spin) linear infinite',
       }}
     />
   );

@@ -8,6 +8,7 @@
 import React, { type CSSProperties } from 'react';
 import { Menu } from '@base-ui/react/menu';
 import { aiBus } from '../../eventBus/eventBus';
+import { cornerRadius } from '../../theme/ruleReads';
 import { type MenuItemData } from './DropdownMenu';
 
 /** Enter/exit keyframes for every menu popup, keyed on this class. */
@@ -21,13 +22,14 @@ export function menuPopupStyle(shadowVar: string, surface?: { background: string
   return {
     minWidth: '11.25rem',
     padding: 'var(--ai-padding-sm)',
-    background: surface?.background ?? 'var(--ai-color-surface, #ffffff)',
-    border: `${surface?.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border, #e5e7eb)`,
+    background: surface?.background ?? 'var(--ai-color-surface)',
+    border: `${surface?.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border)`,
     boxShadow: `var(${shadowVar})`,
     display: 'flex',
     flexDirection: 'column',
     gap: '0.125rem',
-    outline: 'none',
+    // No inline outline: the panel is an .ai-focus-ring, whose shared rules
+    // (interactionStyles.ts) set it.
     // Fits the viewport (#736): Base UI's Positioner sets --available-height
     // (space from the trigger, or the pointer, to the viewport edge on this
     // side); a longer menu scrolls instead of running off-screen.
@@ -47,18 +49,18 @@ export function menuItemStyle(disabled: boolean | undefined, paddingVar: string)
     padding: `var(${paddingVar}, 0.4375rem 0.75rem)`,
     fontSize: '0.875rem',
     fontWeight: 'var(--ai-font-weight-medium, 500)',
-    borderRadius: 'var(--ai-radius-sm)',
-    color: 'var(--ai-color-text, #111827)',
+    ...cornerRadius('var(--ai-radius-sm)'),
+    color: 'var(--ai-color-text)',
     cursor: disabled ? 'not-allowed' : 'pointer',
     opacity: disabled ? 0.5 : 1,
     outline: 'none',
-    transition: 'background var(--ai-duration-fast, 0.15s) var(--ai-easing, ease)',
+    transition: 'background var(--ai-duration-fast) var(--ai-easing)',
   };
 }
 
 const SEPARATOR_STYLE: CSSProperties = {
   height: '0.0625rem',
-  background: 'var(--ai-color-border, #e5e7eb)',
+  background: 'var(--ai-color-border)',
   margin: '0.25rem 0',
 };
 

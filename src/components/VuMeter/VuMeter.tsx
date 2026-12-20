@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
-import { VuMeterThemeSlice, type VuMeterSliceState } from './VuMeterSlice';
+import { cornerRadius } from '../../theme/ruleReads';
+import { vuMeterGrouped, type VuMeterSlicePatch } from './VuMeterSlice';
 import { FONT_MONO_FALLBACK } from '../../theme/typography';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 
@@ -61,7 +62,7 @@ export interface VuMeterProps extends DataAttributes {
    */
   valueText?: string;
   /** Per-instance override of the meter's theme values (scale thickness). */
-  overrides?: Partial<VuMeterSliceState>;
+  overrides?: VuMeterSlicePatch;
 }
 
 const PEAK_HOLD_MS = 3000;
@@ -70,7 +71,7 @@ const LEVEL_GRADIENT =
   'linear-gradient(90deg, var(--ai-color-success) 0 70%, var(--ai-color-warning) 70% 88%, var(--ai-color-error) 88%)';
 const SHARE_FILL = 'color-mix(in srgb, var(--ai-color-primary) 75%, transparent)';
 // The kit's motion tokens, so the Motion preset and reduced motion apply (the duration is 0s under reducedMotion).
-const SMOOTH = 'var(--ai-duration-normal, 0.22s) var(--ai-easing, ease)';
+const SMOOTH = 'var(--ai-duration-normal) var(--ai-easing)';
 
 /**
  * @manifest Live level meter: a scale with peak hold, backlog band, limit mark, alarm LED and readout, framed like a Button
@@ -113,7 +114,7 @@ export const VuMeter: React.FC<VuMeterProps> = ({
   const thickness = 'var(--ai-vumeter-thickness, 1.75)';
   const scaleHeight = sm ? `min(calc(0.3rem * ${thickness}), 0.9rem)` : `calc(0.55rem * ${thickness})`;
   const zoneColor = zone === 'error' ? 'var(--ai-color-error-text)' : zone === 'warn' ? 'var(--ai-color-warning-text)' : undefined;
-  const { vars } = useSliceOverrides(VuMeterThemeSlice, overrides);
+  const { vars } = useInstanceScopedOverrides(vuMeterGrouped, overrides);
   const strings = useLocaleStrings();
   // The readout carries the units ("1.2k pkt/s"), so it beats a bare percentage. The LED is aria-hidden, so a lit
   // alarm has to be part of the spoken value or a screen-reader user never hears it.
@@ -145,7 +146,7 @@ export const VuMeter: React.FC<VuMeterProps> = ({
         minHeight: '1.75rem',
         padding: framed ? (sm ? '0 0.35rem' : '0 0.5rem') : 0,
         border: framed ? 'thin solid var(--ai-color-border)' : 0,
-        borderRadius: 'var(--ai-radius-md)',
+        ...cornerRadius('var(--ai-radius-md)'),
         background: 'transparent',
         fontSize: 'var(--ai-text-size-xs)',
         color: 'var(--ai-color-text-muted)',
@@ -163,7 +164,7 @@ export const VuMeter: React.FC<VuMeterProps> = ({
             flex: fill ? '1 1 auto' : 'none',
             width: fill ? 'auto' : sm ? '2.25rem' : '5.5rem',
             height: scaleHeight,
-            borderRadius: '0.125rem',
+            ...cornerRadius('0.125rem'),
             background: 'color-mix(in srgb, var(--ai-color-text-muted) 18%, transparent)',
             overflow: 'hidden',
           }}
@@ -235,7 +236,7 @@ export const VuMeter: React.FC<VuMeterProps> = ({
             flex: 'none',
             width: sm ? '0.4rem' : '0.45rem',
             height: sm ? '0.4rem' : '0.45rem',
-            borderRadius: '50%',
+            ...cornerRadius('50%'),
             background: led ? 'var(--ai-color-error)' : 'color-mix(in srgb, var(--ai-color-error) 20%, transparent)',
             boxShadow: led ? '0 0 0.35rem var(--ai-color-error)' : undefined,
           }}

@@ -7,6 +7,8 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import { getSparseVariables } from '../theme/slice';
+import { setTo } from '../theme/patchAlgebra';
+import { cornerRaw } from './testUtils/slicesBatch6';
 import { STEP_MULTIPLIERS, resolveSize, type Size5, type SizeNone } from '../theme/scale';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
 import { evalLength } from './testUtils/radiusBorderFields';
@@ -111,10 +113,10 @@ describe('property: Avatar radius over arbitrary (radius, round)', () => {
   it('getSparseVariables agrees with the full output for any provided pair', () => {
     fc.assert(
       fc.property(anything, anything, (radius, round) => {
-        const sparse = getSparseVariables(sliceOf(AVATAR.slice), { radius, round } as never);
-        const provided = radius !== undefined || round !== undefined;
-        if (!provided) expect(sparse).toEqual({});
-        else expect(sparse[AVATAR.variable]).toBe(avatarRadius({ radius, round }));
+        // a constant patch of the corner the pair describes (#1308 step 7 batch 6: the pair is the old flat description)
+        const sparse = getSparseVariables(sliceOf(AVATAR.slice), { corner: setTo(cornerRaw(round, radius)) } as never);
+        expect(sparse[AVATAR.variable]).toBe(avatarRadius({ radius, round }));
+        expect(Object.keys(sparse)).toEqual([AVATAR.variable]);
       }),
       cfg,
     );
@@ -123,7 +125,7 @@ describe('property: Avatar radius over arbitrary (radius, round)', () => {
   it('SSR emits the same string as the slice for every valid pair, with no smuggling for junk', () => {
     fc.assert(
       fc.property(anything, anything, (radius, round) => {
-        const css = computeServerThemeCSS({}, { [AVATAR.slice]: { radius, round } } as never).rootVariablesCSS;
+        const css = computeServerThemeCSS({}, { [AVATAR.slice]: { corner: setTo(cornerRaw(round, radius)) } } as never).rootVariablesCSS;
         const m = new RegExp(`${AVATAR.variable}\\s*:\\s*([^;}]+)`).exec(css);
         expect(m).not.toBeNull();
         expect(m![1].trim()).toBe(avatarRadius({ radius, round }));

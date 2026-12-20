@@ -4,7 +4,8 @@
  *    sheets are in `renderToString` output, with no consumer step.
  *  - T75 (N5): every toolkit root rule declaring `--ai-*` is `:where(:root)`.
  *  - T76 (N6): with a nonce every style element in the server HTML carries it.
- *  - T34 as changed by R3: responsive tiers are `:where(:root)` blocks.
+ *  - T34 as changed by R3: responsive tiers are `:where(:root)` blocks, in the
+ *    root sheet's `@media (min-width)` rules (#1308 A10).
  *  - T33 extended (amendment 1): no value in the rendered text has unbalanced
  *    parentheses, brackets, quotes or comments, so no declaration swallows the
  *    next one.
@@ -26,8 +27,8 @@ import fc from 'fast-check';
 import { ThemeProvider } from '../theme/themeContext';
 import * as themeContext from '../theme/themeContext';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
+import { emittingSlice } from './testUtils/slicesBatch9c';
 import { defaultParameters } from '../theme/defaultParameters';
-import { generateResponsiveCSS, type ResponsiveThemeInput } from '../theme/responsive';
 import { globalThemeSliceRegistry } from '../theme/slice';
 import { Stepper } from '../components/Stepper/Stepper';
 import {
@@ -115,14 +116,18 @@ describe('T71: the server HTML carries the provider sheets', () => {
     expect(requireSheet(html, 'toolcrib-root-variables').textContent).toBe(server);
   });
 
-  it('the responsive sheet is omitted when no mode is responsive', () => {
+  it('there is no responsive or extent sheet, and with no responsive mode no @media block sets a spacing or radius variable', () => {
     const html = serverRender(
       <ThemeProvider>
         <p>x</p>
       </ThemeProvider>
     );
-    requireSheet(html, 'toolcrib-root-variables');
     expect(findSheet(html, 'toolcrib-responsive-theme')).toBeNull();
+    expect(findSheet(html, 'toolcrib-extent')).toBeNull();
+    const media = parseStyleRules(requireSheet(html, 'toolcrib-root-variables').textContent!).filter(r => r.context.length > 0);
+    // The extent tiers are always there, so this cannot pass on a sheet with no @media block.
+    expect(media.length).toBeGreaterThan(0);
+    expect(media.flatMap(r => r.declarations).filter(([p]) => /^--ai-(padding|margin|radius)-/.test(p))).toEqual([]);
   });
 
   it('without a nonce a component sheet is in server HTML as a hoisted toolcrib sheet', () => {
@@ -168,10 +173,11 @@ describe('T75: toolkit root variables have zero specificity', () => {
 
   it('computeServerThemeCSS uses the same selectors for its variable rules', () => {
     const out = computeServerThemeCSS(PARAMS as never);
-    for (const css of [out.rootVariablesCSS, out.responsiveCSS!, out.extentCSS]) {
-      for (const rule of parseStyleRules(css)) {
-        if (rule.declarations.some(([p]) => p.startsWith('--ai-'))) expect(rule.selector).toBe(':where(:root)');
-      }
+    const rules = parseStyleRules(out.rootVariablesCSS);
+    // The base rule and the responsive and extent tiers.
+    expect(rules.filter(r => r.context.length > 0).length).toBeGreaterThanOrEqual(2);
+    for (const rule of rules) {
+      if (rule.declarations.some(([p]) => p.startsWith('--ai-'))) expect(rule.selector).toBe(':where(:root)');
     }
   });
 
@@ -193,11 +199,15 @@ describe('T34 (changed by R3): every responsive tier is a :where(:root) block', 
       .map(r => Object.fromEntries(Object.entries(r).filter(([, v]) => v !== undefined)));
     fc.assert(
       fc.property(config, config, (padding, margin) => {
-        const rules = parseStyleRules(generateResponsiveCSS({ padding, margin } as unknown as ResponsiveThemeInput));
+        const css = computeServerThemeCSS({ paddingMode: padding, marginMode: margin } as never).rootVariablesCSS;
+        const rules = parseStyleRules(css);
         expect(rules.length).toBeGreaterThan(0);
         for (const rule of rules) {
           expect(rule.selector).toBe(':where(:root)');
-          for (const at of rule.context) expect(at).toMatch(/^@media\s*\(\s*min-width\s*:\s*\d+px\s*\)$/);
+          // The spacing variables only ever sit in the base rule or a viewport tier.
+          if (rule.declarations.some(([p]) => /^--ai-(padding|margin)-/.test(p))) {
+            for (const at of rule.context) expect(at).toMatch(/^@media\s*\(\s*min-width\s*:\s*\d+px\s*\)$/);
+          }
         }
       }),
       { seed: 1303, numRuns: 100 }
@@ -213,13 +223,7 @@ describe('T33 extended: an unbalanced value never swallows the text after it', (
   });
 
   function emit(value: string) {
-    registry.register({
-      id: SLICE,
-      name: 'T33',
-      category: 'Layout Primitives',
-      defaultState: {},
-      getCSSVariables: () => ({ '--ai-zz-value': value, '--ai-zz-canary': 'kept' }),
-    });
+    registry.register(emittingSlice(SLICE, { '--ai-zz-value': value, '--ai-zz-canary': 'kept' }, 'T33'));
     return {
       server: computeServerThemeCSS().rootVariablesCSS,
       rendered: () =>
@@ -313,13 +317,7 @@ describe('T33 extended: an unbalanced value never swallows the text after it', (
   });
 
   it('a variable name that is not one custom property is not emitted', () => {
-    registry.register({
-      id: SLICE,
-      name: 'T33',
-      category: 'Layout Primitives',
-      defaultState: {},
-      getCSSVariables: () => ({ '--ai-zz-name: 0; zz-smuggled': '1', '--ai-zz-canary': 'kept' }),
-    });
+    registry.register(emittingSlice(SLICE, { '--ai-zz-name: 0; zz-smuggled': '1', '--ai-zz-canary': 'kept' }, 'T33'));
     const css = computeServerThemeCSS().rootVariablesCSS;
     expect(css).not.toContain('zz-smuggled');
     expect(css).toContain('\n  --ai-zz-canary: kept;');

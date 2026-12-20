@@ -17,6 +17,7 @@ import { useFieldDescribedBy } from '../Form/useFieldDescribedBy';
 import { FieldContext } from '../Form/FieldContext';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { paintBg, readCorners } from '../../theme/ruleReads';
 import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
 import { CONTROL_FONT_SIZE_VAR, resolveControlPadding, type ControlSize } from '../../theme/controlSize';
 import { type SquareCornerOption, resolveSquareCorners } from '../Card/Card';
@@ -87,8 +88,8 @@ const STEPPER_STYLE: React.CSSProperties = {
   alignSelf: 'stretch',
   padding: 0,
   border: 'none',
-  background: 'transparent',
-  color: 'var(--ai-color-text-muted, #6b7280)',
+  background: /* @__PURE__ */ paintBg('transparent'),
+  color: 'var(--ai-color-text-muted)',
   cursor: 'pointer',
 };
 
@@ -182,13 +183,13 @@ export const NumberField: React.FC<NumberFieldProps> = ({
         style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem', width: '100%' }}
       >
         {label && (
-          <Label style={{ display: 'block', fontSize: CONTROL_FONT_SIZE_VAR[size], fontWeight: 'var(--ai-font-weight-semibold, 600)', color: 'var(--ai-color-text, #111827)' }}>
+          <Label style={{ display: 'block', fontSize: CONTROL_FONT_SIZE_VAR[size], fontWeight: 'var(--ai-font-weight-semibold, 600)', color: 'var(--ai-color-text)' }}>
             {label}
           </Label>
         )}
         <Group
           className="ai-focus-ring"
-          style={{
+          style={readCorners({
             display: 'flex',
             alignItems: 'stretch',
             boxSizing: 'border-box',
@@ -198,12 +199,12 @@ export const NumberField: React.FC<NumberFieldProps> = ({
             borderTopRightRadius: 'var(--ai-radius-md)',
             borderBottomLeftRadius: 'var(--ai-radius-md)',
             borderBottomRightRadius: 'var(--ai-radius-md)',
-            background: isDisabled ? 'var(--ai-color-surface-container, #f3f4f6)' : 'var(--ai-color-surface, #ffffff)',
+            background: isDisabled ? 'var(--ai-color-surface-container)' : 'var(--ai-color-surface)',
             overflow: 'hidden',
             cursor: isDisabled ? 'not-allowed' : undefined,
             opacity: isDisabled ? 0.6 : undefined,
             ...cornerOverrides,
-          }}
+          })}
         >
           <AriaButton slot="decrement" className="ai-btn" style={STEPPER_STYLE}>
             <Minus size="1em" aria-hidden="true" />
@@ -222,7 +223,7 @@ export const NumberField: React.FC<NumberFieldProps> = ({
               background: 'transparent',
               fontSize: CONTROL_FONT_SIZE_VAR[size],
               fontFamily: 'inherit',
-              color: 'var(--ai-color-text, #111827)',
+              color: 'var(--ai-color-text)',
               textAlign: 'center',
               fontVariantNumeric: 'tabular-nums',
             }}

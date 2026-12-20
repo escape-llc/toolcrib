@@ -56,7 +56,7 @@ const STACKING_CSS = `
     .toolcrib-group > *:focus,
     .toolcrib-group > *:focus-within,
     .toolcrib-group > *:active {
-      z-index: 2 !important;
+      z-index: 2;
     }
 `;
 

@@ -6,8 +6,9 @@ import { I18nProvider } from 'react-aria-components/I18nProvider';
 import { CalendarDate } from '@internationalized/date';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
-import { useSliceOverrides } from '../../theme/useSliceOverrides';
-import { DatePickerThemeSlice, type DatePickerSliceState } from './DatePickerSlice';
+import { useInstanceScopedOverrides } from '../../theme/instanceScope';
+import { setTo } from '../../theme/patchAlgebra';
+import { datePickerGrouped, type DatePickerSlicePatch } from './DatePickerSlice';
 import { type ControlSize } from '../../theme/controlSize';
 import { CalendarNav, CalendarMonthGrid } from './calendarParts';
 import { useCalendarFormBinding } from './calendarFormBinding';
@@ -43,9 +44,9 @@ export interface CalendarProps extends DataAttributes {
    * @default 'en-US'
    */
   locale?: string;
-  /** Per-instance override for grid cell size. `overrides.cellSize` wins over `size` below if both are set. */
-  overrides?: Partial<DatePickerSliceState>;
-  /** Control size, standardized with `<Button>` and every other sized control — maps onto the same scale as `overrides.cellSize` and scales the month heading's font size. @default 'md' */
+  /** Per-instance override for grid cell size. `overrides.cell` wins over `size` below if both are set. */
+  overrides?: DatePickerSlicePatch;
+  /** Control size, standardized with `<Button>` and every other sized control — maps onto the same scale as `overrides.cell` and scales the month heading's font size. @default 'md' */
   size?: ControlSize;
   /** Accessible name for the calendar grid. Required for a meaningful accessible name unless `aria-labelledby` is given instead — without either, React Aria's own `useCalendar` warns and the grid has none at all. */
   'aria-label'?: string;
@@ -81,7 +82,7 @@ export const Calendar: React.FC<CalendarProps> = ({
   'aria-describedby': ariaDescribedBy,
   ...rest
 }) => {
-  const { vars } = useSliceOverrides(DatePickerThemeSlice, { cellSize: size, ...overrides });
+  const { vars } = useInstanceScopedOverrides(datePickerGrouped, { cell: setTo({ step: size }), ...overrides });
   const binding = useCalendarFormBinding<CalendarDate>(propName, defaultValue ?? null, isDisabledProp, ariaInvalid, ariaDescribedBy);
   const name = binding.fieldName || undefined;
   // Controlled while bound to a Form, like the pickers; never because

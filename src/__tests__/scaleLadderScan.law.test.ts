@@ -45,38 +45,56 @@ const ts = loadTs();
 const r = (key: string, category: (typeof CATEGORIES_A)[number], reason: string): RegisterEntry => ({ key, category, reason });
 
 const NOT_ON_A_LADDER: RegisterEntry[] = [
-  r('ButtonSliceState.fontWeight', 'css-passthrough', 'CSS font-weight keyword passed through, not a size'),
-  r('LabelSliceState.weight', 'css-passthrough', 'CSS font-weight keyword passed through, not a size'),
-  r('GallerySliceState.thumbnailAspectRatio', 'css-passthrough', 'aspect-ratio keyword, not a size'),
+  // #1308 step 7, batch 3: Button and Label are grouped, so each weight is keyed by its group (`weight`, leaf `weight`).
+  r('ButtonSliceState.weight.weight', 'css-passthrough', 'CSS font-weight keyword passed through, not a size'),
+  r('LabelSliceState.weight.weight', 'css-passthrough', 'CSS font-weight keyword passed through, not a size'),
+  // #1308 step 7, batch 4 (D4): CommandPalette's list height is a four-step ladder (Size5 without xs), proven below; it is not Size5 or Size3.
+  r('CommandPaletteSliceState.list.step', 'list-ladder', 'four-step list ladder sm, md, lg, xl (D4), see the proof test'),
+  // #1308 step 7, batch 1: the slice is grouped, so the field is keyed by its group (`thumbnail`, leaf `aspectRatio`).
+  r('GallerySliceState.thumbnail.aspectRatio', 'css-passthrough', 'aspect-ratio keyword, not a size'),
   // #1240: DrawerSliceState.width is deleted; `extent` is a Size5 ladder field and passes Law A with no entry.
-  r('DrawerSliceState.position', 'css-passthrough', 'screen edge, a placement not a size'),
-  // The issue says `DataTableSlice.borderStyle`; the interface in DataTableSlice.tsx is named TableSliceState.
-  r('TableSliceState.borderStyle', 'css-passthrough', 'grid / horizontal / none line layout, not a size'),
+  r('DrawerSliceState.placement.position', 'css-passthrough', 'screen edge, a placement not a size'),
+  // The issue says `DataTableSlice.borderStyle`; the state in DataTableSlice.tsx is named TableSliceState and (#1307) is grouped: the line is each shared `Edge` group's tag.
+  r('TableSliceState.rowLines.line', 'kind', 'line present or absent, not a size'),
+  r('TableSliceState.columnLines.line', 'kind', 'line present or absent, not a size'),
+  r('CardSliceState.headerEdge.line', 'kind', 'line present or absent, not a size'),
+  r('CardSliceState.headerPaint.paint', 'kind', 'header fill kind'),
 
-  r('AccordionSliceState.variant', 'kind', 'visual variant'),
-  r('TabSliceState.variant', 'kind', 'visual variant'),
-  r('CardSliceState.headerStyle', 'kind', 'header treatment kind'),
-  r('KbdSliceState.appearance', 'kind', 'raised or flat kind'),
-  r('ViewerSliceState.captionStyle', 'kind', 'caption treatment kind'),
-  r('ToastSliceState.accentStyle', 'kind', 'stripe or border-only kind'),
-  r('SliderSliceState.thumbShape', 'kind', 'cap or round shape kind'),
-  r('ChartSliceState.gridStyle', 'kind', 'grid visible or hidden'),
-  r('LivingColorSliceState.enabled', 'kind', 'on or off switch'),
+  r('AccordionSliceState.frame.variant', 'kind', 'visual variant'),
+  r('TabSliceState.active.variant', 'kind', 'visual variant'),
+  r('AccordionSliceState.frame.edge.line', 'kind', 'line present or absent, not a size'),
+  r('TabSliceState.active.edge.line', 'kind', 'line present or absent, not a size'),
+  r('KbdSliceState.bottomEdge.appearance', 'kind', 'raised or flat kind'),
+  // #1308 step 7, batch 8: Viewer is grouped; the caption style is a choice group, field `style`
+  r('ViewerSliceState.captionStyle.style', 'kind', 'caption treatment kind'),
+  // #1308 step 7, batch 6: Avatar and Progress are a `round | rounded` sum; the tag is a kind, the radius (`corner.radius`) is a Size5 + none ladder
+  r('AvatarSliceState.corner.kind', 'kind', 'round or rounded corner kind'),
+  r('ProgressSliceState.corner.kind', 'kind', 'round or rounded corner kind'),
+  // #1308 step 7, batch 2: the slice is grouped, so the field is keyed by its group (`accent`, leaf `style`).
+  r('ToastSliceState.accent.style', 'kind', 'stripe or border-only kind'),
+  // #1308 step 7, batch 7: Slider is grouped; the thumb is a `round | cap` sum (the tag is a kind, `thumb.size` a Size3 ladder), detents a choice
+  r('SliderSliceState.thumb.shape', 'kind', 'cap or round shape kind'),
+  r('SliderSliceState.detents.mode', 'kind', 'detent ticks off or on'),
+  r('ChartSliceState.grid.style', 'kind', 'grid visible or hidden'),
+  // #1308 step 7, batch 9a: livingColor is grouped; the switch is the tag `enabled` of the `loop` sum (the duration is a number, not an enum)
+  r('LivingColorSliceState.loop.enabled', 'kind', 'on or off switch'),
 
-  r('AccordionSliceState.panelAnimation', 'animation-kind', 'animation kind'),
-  r('StepperSliceState.stepTransition', 'animation-kind', 'transition kind'),
-  r('TabSliceState.panelTransition', 'animation-kind', 'transition kind'),
-  r('AnimationSliceState.preset', 'animation-kind', 'motion preset'),
-  r('AnimationSliceState.reducedMotion', 'animation-kind', 'reduced-motion policy'),
+  r('AccordionSliceState.panel.animation', 'animation-kind', 'animation kind'),
+  r('StepperSliceState.transition.enter', 'animation-kind', 'transition kind'),
+  r('TabSliceState.panel.transition', 'animation-kind', 'transition kind'),
+  r('AnimationSliceState.motion.preset', 'animation-kind', 'motion preset'),
+  r('AnimationSliceState.motion.reducedMotion', 'animation-kind', 'reduced-motion policy'),
 
-  r('CarouselSliceState.dotActiveSubtheme', 'color-role', 'subtheme color role'),
-  r('TabSliceState.activeSubtheme', 'color-role', 'subtheme color role'),
-  r('TooltipSliceState.theme', 'color-role', 'tooltip color role'),
+  r('CarouselSliceState.dotActive.subtheme', 'color-role', 'subtheme color role'),
+  r('TabSliceState.active.subtheme', 'color-role', 'subtheme color role'),
+  // #1308 step 7, batch 8: Tooltip is grouped; the theme is a choice group, field `theme`
+  r('TooltipSliceState.theme.theme', 'color-role', 'tooltip color role'),
 
-  r('TypographySliceState.fontFamily', 'font-choice', 'a font family choice'),
-  r('TypographySliceState.monoFamily', 'font-choice', 'a mono font family choice'),
+  // #1308 step 7, batch 9a: typography and viewport are grouped; each family is a choice group (field `family`), the mode is the tag of the `inset` sum
+  r('TypographySliceState.fontFamily.family', 'font-choice', 'a font family choice'),
+  r('TypographySliceState.monoFamily.family', 'font-choice', 'a mono font family choice'),
 
-  r('ViewportSliceState.mode', 'mode', 'viewport inset mode'),
+  r('ViewportSliceState.inset.mode', 'mode', 'viewport inset mode'),
 ];
 
 const a = (file: string, literal: string, count: number, category: (typeof CATEGORIES_B)[number], reason: string): AllowEntry => ({
@@ -89,7 +107,7 @@ const REM_ALLOWLIST: AllowEntry[] = [
   // sites emit the CSS keyword `thin` through a ladder field that opts in to 'hairline'.
   // #1244: Avatar's `0rem` square-shape literal is deleted; `radius` is a ladder and `round` a boolean.
 
-  a('components/CommandPalette/CommandPaletteSlice.tsx', '21.875rem', 1, 'passthrough', 'free CSS max-height'),
+  // #1308 step 7 batch 4 (D4): CommandPalette's free `21.875rem` max-height is the size ladder `list`; its entry is deleted.
   // #1240: the three Drawer width-preset entries (20rem, 26rem, 36rem) are deleted; the width is the extent domain.
 
   // #1232: the Kbd, Toast, Slider and Tab kind-depth entries are deleted; those sites resolve
@@ -124,12 +142,12 @@ describe('Law A on the real source: every enum field is on a ladder or declared 
       expect(census.interfaces.has(name), name).toBe(true);
     }
     // alias-typed enum fields (misreading 1) are resolved, not skipped
-    expect(census.interfaces.get('AccordionSliceState')!.fields.get('variant')!.members).toEqual(['bordered', 'cards', 'ghost']);
-    expect(census.interfaces.get('TabSliceState')!.fields.get('variant')!.members).toEqual(['cards', 'pills', 'segment', 'underline']);
+    expect(census.interfaces.get('AccordionSliceState')!.fields.get('frame.variant')!.members).toEqual(['bordered', 'cards', 'ghost']);
+    expect(census.interfaces.get('TabSliceState')!.fields.get('active.variant')!.members).toEqual(['cards', 'pills', 'segment', 'underline']);
   });
 
-  it('the register is exactly the issue\'s corrected list (25 entries after #1244 drops AvatarSliceState.shape) with valid categories and reasons', () => {
-    expect(NOT_ON_A_LADDER).toHaveLength(25);
+  it('the register is exactly the issue\'s corrected list (25 entries after #1244 drops AvatarSliceState.shape, 27 once #1307 groups add the edge lines and the header fill, 29 with the Accordion and Tab edges of #1308 step 5, 30 with the CommandPalette list ladder of step 7) with valid categories and reasons', () => {
+    expect(NOT_ON_A_LADDER).toHaveLength(33);
     for (const e of NOT_ON_A_LADDER) {
       expect(CATEGORIES_A as readonly string[]).toContain(e.category);
       expect(e.reason.trim().length).toBeGreaterThan(0);
@@ -146,16 +164,40 @@ describe('Law A on the real source: every enum field is on a ladder or declared 
   });
 
   // #1228: four new fields opt in to 'hairline'. Proposed names are U (see the report).
+  // The shared `Edge` group (#1307) writes a zero width as `line: 'none'`, so its width is Size5 | hairline.
   const HAIRLINE_FIELDS = [
-    ['AccordionSliceState', 'borderWidth'],
-    ['CardSliceState', 'headerBorderWidth'],
-    ['TableSliceState', 'borderWidth'],
-    ['TabSliceState', 'activeBorderWidth'],
+    ['AccordionSliceState', 'frame.edge.width', 'Size5|hairline'],
+    ['CardSliceState', 'headerEdge.width', 'Size5|hairline'],
+    ['TableSliceState', 'rowLines.width', 'Size5|hairline'],
+    ['TableSliceState', 'columnLines.width', 'Size5|hairline'],
+    ['TabSliceState', 'active.edge.width', 'Size5|hairline'],
   ] as const;
-  it.each(HAIRLINE_FIELDS)('%s.%s is exactly Size5 | none | hairline, passing by the ladder rule, not by a register entry', (iface, field) => {
+  it.each(HAIRLINE_FIELDS)('%s.%s is exactly %s, passing by the ladder rule, not by a register entry', (iface, field, ladder) => {
     const m = census.interfaces.get(iface)?.fields.get(field)?.members;
     expect(m, `${iface}.${field} is an enum field`).toBeTruthy();
-    expect(ladderOf(m!)).toBe('Size5|none|hairline');
+    expect(ladderOf(m!)).toBe(ladder);
+    expect(NOT_ON_A_LADDER.some((e) => e.key === `${iface}.${field}`)).toBe(false);
+  });
+  // #1308 step 7, batch 6: the radius of the `rounded` case is the whole Size5 + none ladder, with no register entry.
+  it.each(['AvatarSliceState', 'ProgressSliceState'])('%s.corner.radius is exactly Size5 + none, on the ladder by the rule', (iface) => {
+    const m = census.interfaces.get(iface)?.fields.get('corner.radius')?.members;
+    expect(m, `${iface}.corner.radius is an enum field`).toBeTruthy();
+    expect(ladderOf(m!)).toBe('Size5|none');
+    expect(NOT_ON_A_LADDER.some((e) => e.key === `${iface}.corner.radius`)).toBe(false);
+  });
+  // #1308 step 7, batch 7: the single-step groups of RadioGroup and Slider, and the thumb's size, are on a ladder by the rule.
+  it.each([
+    ['RadioGroupSliceState', 'gap.step', 'Size5'],
+    ['RadioGroupSliceState', 'dotSize.step', 'Size3'],
+    ['SliderSliceState', 'trackHeight.step', 'Size3'],
+    ['SliderSliceState', 'thumb.size', 'Size3'],
+    // #1308 step 7, batch 8: the single-step groups of Tooltip and Viewer are on a ladder by the rule.
+    ['TooltipSliceState', 'size.step', 'Size3'],
+    ['ViewerSliceState', 'navButtonSize.step', 'Size3'],
+  ] as const)('%s.%s is exactly %s, on the ladder by the rule, with no register entry', (iface, field, ladder) => {
+    const m = census.interfaces.get(iface)?.fields.get(field)?.members;
+    expect(m, `${iface}.${field} is an enum field`).toBeTruthy();
+    expect(ladderOf(m!)).toBe(ladder);
     expect(NOT_ON_A_LADDER.some((e) => e.key === `${iface}.${field}`)).toBe(false);
   });
   it('opt-in is no wider than the four sites: no other enum field carries the hairline member', () => {
@@ -164,13 +206,14 @@ describe('Law A on the real source: every enum field is on a ladder or declared 
       for (const [field, f] of info.fields) if (f.members?.includes('hairline')) carriers.push(`${iface}.${field}`);
     }
     expect(carriers.sort()).toEqual(HAIRLINE_FIELDS.map(([i, f]) => `${i}.${f}`).sort());
+    // (each shared Edge group is one carrier; a slice that reuses it adds one entry above)
   });
 
   // #1240: the mixed `width` union is gone; the Drawer's size is a Size5 `extent`, on the ladder by the rule.
   it('DrawerSliceState has no width field, and extent is exactly Size5, on the ladder without a register entry', () => {
     const fields = census.interfaces.get('DrawerSliceState')!.fields;
     expect(fields.has('width')).toBe(false);
-    expect(ladderOf(fields.get('extent')!.members!)).toBe('Size5');
+    expect(ladderOf(fields.get('size.extent')!.members!)).toBe('Size5');
     expect(NOT_ON_A_LADDER.some((e) => e.key === 'DrawerSliceState.extent' || e.key === 'DrawerSliceState.width')).toBe(false);
   });
   it('the Drawer slice holds no rem literal at all (its widths are the extent domain)', () => {
@@ -179,8 +222,8 @@ describe('Law A on the real source: every enum field is on a ladder or declared 
 
   // Seeded drift against the real census: each mutation of the register must be caught.
   it('fails when a register entry is removed (an unregistered enum field)', () => {
-    const without = NOT_ON_A_LADDER.filter((e) => e.key !== 'SliderSliceState.thumbShape');
-    expect(checkLadderLaw(census, without).join('\n')).toMatch(/SliderSliceState\.thumbShape.*neither on a ladder nor in NOT_ON_A_LADDER/);
+    const without = NOT_ON_A_LADDER.filter((e) => e.key !== 'SliderSliceState.thumb.shape');
+    expect(checkLadderLaw(census, without).join('\n')).toMatch(/SliderSliceState\.thumb\.shape.*neither on a ladder nor in NOT_ON_A_LADDER/);
   });
   it('fails for an entry whose interface no longer exists (misreading 3, whole-interface case)', () => {
     const bad = [...NOT_ON_A_LADDER, r('GoneSliceState.x', 'kind', 'was removed')];
@@ -191,8 +234,8 @@ describe('Law A on the real source: every enum field is on a ladder or declared 
     expect(checkLadderLaw(census, bad).join('\n')).toMatch(/SliderSliceState\.renamedField.*stale/);
   });
   it('fails for an entry whose field is now on a ladder (misreading 3, moved case)', () => {
-    const bad = [...NOT_ON_A_LADDER, r('CardSliceState.padding', 'kind', 'padding is a Size5 | none ladder')];
-    expect(checkLadderLaw(census, bad).join('\n')).toMatch(/CardSliceState\.padding.*now on a ladder/);
+    const bad = [...NOT_ON_A_LADDER, r('CardSliceState.spacing.step', 'kind', 'padding is a Size5 | none ladder')];
+    expect(checkLadderLaw(census, bad).join('\n')).toMatch(/CardSliceState\.spacing\.step.*now on a ladder/);
   });
   it('fails for an entry whose field is not an enum at all (synthetic: boolean, number, plain string)', () => {
     const c = censusOfSources(ts, { 'a.ts': `export interface FooSliceState { on: boolean; n: number; s: string; e: 'a' | 'b' }` });
@@ -201,7 +244,7 @@ describe('Law A on the real source: every enum field is on a ladder or declared 
     }
   });
   it('fails for a missing, empty or unknown category and for an empty or blank reason (misreading 7)', () => {
-    const k = 'SliderSliceState.thumbShape';
+    const k = 'SliderSliceState.thumb.shape';
     const base = NOT_ON_A_LADDER.filter((e) => e.key !== k);
     expect(checkLadderLaw(census, [...base, { key: k, category: 'whatever', reason: 'x' }]).join('\n')).toMatch(/unknown category/);
     expect(checkLadderLaw(census, [...base, { key: k, category: '', reason: 'x' }]).join('\n')).toMatch(/unknown category/);
@@ -210,6 +253,15 @@ describe('Law A on the real source: every enum field is on a ladder or declared 
   });
   it('fails for a duplicate register key', () => {
     expect(checkLadderLaw(census, [...NOT_ON_A_LADDER, NOT_ON_A_LADDER[0]]).join('\n')).toMatch(/duplicate/);
+  });
+});
+
+describe('Law A: the four-step list ladder is a real, tested ladder (#1308 step 7, D4)', () => {
+  it('the register entry is exactly Size5 without xs, in order, and is what the batch 4 spec tests', async () => {
+    const { LIST_STEPS } = await import('./testUtils/slicesBatch4');
+    expect(LIST_STEPS).toEqual(SIZE5_STEPS.filter((s) => s !== 'xs'));
+    expect(ladderOf(LIST_STEPS)).toBeNull(); // not Size5 or Size3: only the register carries it
+    expect(NOT_ON_A_LADDER.some((e) => e.key === 'CommandPaletteSliceState.list.step' && e.category === 'list-ladder')).toBe(true);
   });
 });
 
@@ -346,7 +398,8 @@ describe('Law B on the real source: no new literal rem in a slice or a theme fil
 
   it('the seeded sites from the issue are really there (misreading 7)', () => {
     expect(actual['theme/viewport.ts']['0rem']).toBe(4); // misreading 4: 0rem is listed
-    expect(actual['components/CommandPalette/CommandPaletteSlice.tsx']['21.875rem']).toBe(1);
+    expect(actual['components/CommandPalette/CommandPaletteSlice.tsx']?.['21.875rem']).toBeUndefined(); // #1308 step 7 batch 4 (D4)
+    expect(REM_ALLOWLIST.some((e) => e.file === 'components/CommandPalette/CommandPaletteSlice.tsx')).toBe(false);
     // #1244: Avatar's round shape is one `50%` constant, not a rem literal.
     expect(actual['components/Avatar/AvatarSlice.tsx']).toBeUndefined();
     expect(REM_ALLOWLIST.some((e) => e.file === 'components/Avatar/AvatarSlice.tsx')).toBe(false);
@@ -402,8 +455,8 @@ describe('Law B on the real source: no new literal rem in a slice or a theme fil
 
   // Seeded drift against the real scan.
   it('fails when a real literal loses its allowlist entry (misreading 5: no whole-file pass)', () => {
-    const without = REM_ALLOWLIST.filter((e) => !(e.file === 'components/CommandPalette/CommandPaletteSlice.tsx' && e.literal === '21.875rem'));
-    expect(checkRemLaw(actual, without).join('\n')).toMatch(/CommandPaletteSlice\.tsx: unlisted literal 21\.875rem/);
+    const without = REM_ALLOWLIST.filter((e) => !(e.file === 'theme/viewport.ts' && e.literal === '0rem'));
+    expect(checkRemLaw(actual, without).join('\n')).toMatch(/viewport\.ts: unlisted literal 0rem/);
   });
   it('fails when the allowlisted count is off by one in either direction', () => {
     const up = REM_ALLOWLIST.map((e) => (e.file === 'theme/viewport.ts' ? { ...e, count: e.count + 1 } : e));

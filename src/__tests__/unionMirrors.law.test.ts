@@ -104,15 +104,15 @@ describe('T46: runtime lists mirroring a union equal it (type-checked)', () => {
     expect(fromManifest).toEqual(keys(EVENTS).sort());
   });
 
-  it('every registered slice fieldVars key is a key of that slice state', () => {
+  it('every registered slice ownedVars key is a key of that slice state', () => {
     ensureThemeSlicesRegistered();
     const slices = globalThemeSliceRegistry.getAll();
     expect(slices.length).toBeGreaterThan(0);
     for (const slice of slices) {
-      if (!slice.fieldVars || typeof slice.defaultState !== 'object' || slice.defaultState === null) continue;
+      expect(slice.ownedVars, slice.id).toBeDefined();
       const stateKeys = Object.keys(slice.defaultState as object);
-      for (const k of Object.keys(slice.fieldVars)) {
-        expect(stateKeys, `slice '${slice.id}' fieldVars key '${k}'`).toContain(k);
+      for (const k of Object.keys(slice.ownedVars)) {
+        expect(stateKeys, `slice '${slice.id}' ownedVars key '${k}'`).toContain(k);
       }
     }
   });

@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, type ReactNode } from 'react';
 import { type SubthemeName } from './subtheme';
+import { subthemeDomain } from './subthemeDomain';
 
 /** @barrelExport */
 export interface StyleDomainInfo {
@@ -23,13 +24,12 @@ export interface StyleDomainProviderProps extends StyleDomainInfo {
  * `overrides.subtheme ?? useStyleDomain()?.subtheme` (instance beats
  * domain beats nothing).
  *
- * Deliberately Context-based, not CSS-variable inheritance: Modal, Popup,
- * and Drawer all render their content through a portal to
- * `document.body`, and CSS custom properties only cascade through the
- * real DOM tree, not the React tree — a value set via inline style on an
- * ancestor in JSX would never reach portaled descendants. React Context
- * follows the component tree regardless of portals, so it's the only
- * mechanism that works uniformly for every component, portaled or not.
+ * Deliberately Context-based, not CSS-variable inheritance, so the value is
+ * read at render time. Overlays start neutral: their content goes through
+ * `PortalBoundary` (`portalBoundary.tsx`), which gives the subtheme the
+ * `fresh` rule, so a provider around the component that opened an overlay
+ * does not tint it. To tint an overlay, set its `overrides.subtheme` or put a
+ * `<StyleDomainProvider>` inside its content.
  *
  * Domains nest: a provider whose `subtheme` is omitted or `undefined` keeps
  * the outer one; a defined `subtheme` replaces it. There is no way to clear an
@@ -38,7 +38,7 @@ export interface StyleDomainProviderProps extends StyleDomainInfo {
 export const StyleDomainProvider: React.FC<StyleDomainProviderProps> = ({ children, subtheme }) => {
   const outer = useContext(StyleDomainContext);
   return (
-    <StyleDomainContext.Provider value={{ subtheme: subtheme ?? outer?.subtheme }}>{children}</StyleDomainContext.Provider>
+    <StyleDomainContext.Provider value={{ subtheme: subthemeDomain.act(outer?.subtheme, subtheme) }}>{children}</StyleDomainContext.Provider>
   );
 };
 

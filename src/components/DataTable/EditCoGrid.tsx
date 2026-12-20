@@ -8,6 +8,7 @@ import { Input, Label } from '../Form/FormComponents';
 import { UIGroup } from '../UIGroup/UIGroup';
 import { VisuallyHidden } from '../Layout/VisuallyHidden';
 import { Z_INDEX } from '../../theme/zIndex';
+import { paintBg, readCorners } from '../../theme/ruleReads';
 import { useAIEvent } from '../../eventBus/useAIEvent';
 import type { Column, CellContext } from './DataTable';
 
@@ -80,7 +81,7 @@ export interface EditCoGridProps<T extends Record<string, any>> {
 const ACTIONS_COLUMN_WIDTH = 104;
 const GLYPH_BUTTON_PX = 23;
 
-const glyphButtonStyle: CSSProperties = {
+const glyphButtonStyle: CSSProperties = /* @__PURE__ */ readCorners({
   border: 'none',
   padding: 0,
   font: 'inherit',
@@ -92,7 +93,7 @@ const glyphButtonStyle: CSSProperties = {
   borderRadius: 'var(--ai-radius-sm)',
   cursor: 'pointer',
   fontSize: '0.875rem',
-};
+});
 
 /**
  * Discards in-progress changes back to the row's original values
@@ -116,8 +117,8 @@ function ResetEditRowButton() {
       className="ai-btn ai-focus-ring"
       style={{
         ...glyphButtonStyle,
-        background: 'transparent',
-        color: 'var(--ai-color-text-muted, #6b7280)',
+        background: paintBg('transparent'),
+        color: 'var(--ai-color-text-muted)',
       }}
       onClick={resetForm}
     >
@@ -164,14 +165,14 @@ function SaveEditRowButton({ formId }: { formId: string }) {
         // green/red for apply/cancel"), reusing this toolkit's own
         // semantic success/error subtheme tokens rather than a one-off
         // literal color.
-        background: 'var(--ai-color-success, #22c55e)',
-        color: 'var(--ai-color-on-success, #ffffff)',
+        background: paintBg('var(--ai-color-success)'),
+        color: 'var(--ai-color-on-success)',
         // --ai-btn-bg -- see the identical comment on the Cancel button
         // below for why this is required, not redundant with
         // `background` above: `.ai-btn:hover` reads `--ai-btn-bg`
         // specifically, and without it hover replaces this real green
         // background with a near-invisible white-on-light-page tint.
-        ['--ai-btn-bg' as string]: 'var(--ai-color-success, #22c55e)',
+        ['--ai-btn-bg' as string]: 'var(--ai-color-success)',
         cursor: isValid ? 'pointer' : 'not-allowed',
         opacity: isValid ? 1 : 0.5,
       }}
@@ -335,7 +336,7 @@ function CompactField({ name, title }: { name: string; title: ReactNode }) {
           lineHeight: ERROR_SLOT_HEIGHT,
           height: ERROR_SLOT_HEIGHT,
           marginTop: '0.125rem',
-          color: error ? 'var(--ai-color-error, #ef4444)' : 'transparent',
+          color: error ? 'var(--ai-color-error)' : 'transparent',
           overflow: 'hidden',
           whiteSpace: 'nowrap',
           textOverflow: 'ellipsis',
@@ -436,8 +437,8 @@ function EditCoGridRow<T extends Record<string, any>>({
         <div
           style={{
             display: 'table-row',
-            boxShadow: isPaired ? 'inset 0.25rem 0 0 0 var(--ai-color-quaternary, #a855f7)' : 'none',
-            borderBottom: 'thin solid var(--ai-color-border, #f3f4f6)',
+            boxShadow: isPaired ? 'inset 0.25rem 0 0 0 var(--ai-color-quaternary)' : 'none',
+            borderBottom: 'thin solid var(--ai-color-border)',
           }}
         >
           {columns.map(col => {
@@ -522,11 +523,8 @@ function EditCoGridRow<T extends Record<string, any>>({
                   extra wiring. `borderRadius` matches these buttons' own
                   existing (smaller) radius scale rather than UIGroup's
                   own larger default -- each button's own
-                  `glyphButtonStyle`-supplied `borderRadius` is
-                  harmlessly redundant now (UIGroup's CSS overrides it
-                  via `!important` regardless), left in place rather
-                  than stripped since it's a shared constant other,
-                  non-grouped buttons in this file also use. */}
+                  `glyphButtonStyle`-supplied radius is read through the
+                  group's corner variables, so the group's rule wins. */}
               <UIGroup borderRadius="var(--ai-radius-sm)">
                 {/* Glyph-only, not text "Save"/"Cancel" -- direct visual
                     feedback ("placement of save/cancel is horrible; go
@@ -557,16 +555,16 @@ function EditCoGridRow<T extends Record<string, any>>({
                     // Red, not transparent/secondary -- direct visual
                     // feedback ("I want green/red for apply/cancel"), same
                     // semantic-subtheme convention as Save's green above.
-                    background: 'var(--ai-color-error, #ef4444)',
-                    color: 'var(--ai-color-on-error, #ffffff)',
+                    background: paintBg('var(--ai-color-error)'),
+                    color: 'var(--ai-color-on-error)',
                     // --ai-btn-bg, not just `background` -- direct visual
                     // feedback ("whatever effect is for hover, it loses
                     // contrast on the cancel button, because of the white
                     // glyph"). `.ai-btn:hover` (interactionStyles.ts)
                     // computes its own tint as `color-mix(currentColor
-                    // 12%, var(--ai-btn-bg, transparent))` and applies it
-                    // `!important` -- reading `--ai-btn-bg`, NOT the
-                    // plain `background` property above. Without this
+                    // 12%, var(--ai-btn-bg, transparent))` into the
+                    // paint variable `background` reads -- mixing from
+                    // `--ai-btn-bg`, NOT the plain value above. Without this
                     // set, hover fell back to mixing 12% of currentColor
                     // (white, this button's own text color) into
                     // TRANSPARENT, replacing the real red background
@@ -576,7 +574,7 @@ function EditCoGridRow<T extends Record<string, any>>({
                     // something real to tint FROM, so the button stays
                     // red (just lightened toward white) instead of
                     // losing its background altogether.
-                    ['--ai-btn-bg' as string]: 'var(--ai-color-error, #ef4444)',
+                    ['--ai-btn-bg' as string]: 'var(--ai-color-error)',
                   }}
                   onClick={() => onCancel(key)}
                 >
@@ -723,9 +721,9 @@ export function EditCoGrid<T extends Record<string, any>>({
         // is what keeps this container actually rendered long enough for
         // the exit animation to play in a real browser, the same
         // present-vs-actually-gone split `EditCoGridRow` already uses.
-        animation: `${shouldShow ? 'ai-scale-in' : 'ai-fade-out'} var(--ai-duration-normal, 200ms) var(--ai-easing, ease)`,
-        borderTop: '0.125rem solid var(--ai-color-quaternary, #a855f7)',
-        background: 'var(--ai-color-surface-container, #f9fafb)',
+        animation: `${shouldShow ? 'ai-scale-in' : 'ai-fade-out'} var(--ai-duration-normal) var(--ai-easing)`,
+        borderTop: '0.125rem solid var(--ai-color-quaternary)',
+        background: 'var(--ai-color-surface-container)',
         // Fixed viewport-relative cap, deliberately NOT derived from any
         // measured sibling -- editing many rows (bounded by
         // maxEditingRows) shouldn't push the rest of the page down by
@@ -764,7 +762,7 @@ export function EditCoGrid<T extends Record<string, any>>({
       <OnUnmount fn={() => setEverShown(false)} />
 
       {truncatedCount > 0 && (
-        <div role="status" style={{ padding: 'var(--ai-padding-sm)', fontSize: '0.8125rem', color: 'var(--ai-color-text-muted, #6b7280)' }}>
+        <div role="status" style={{ padding: 'var(--ai-padding-sm)', fontSize: '0.8125rem', color: 'var(--ai-color-text-muted)' }}>
           {`Showing ${rows.size} of ${rows.size + truncatedCount} rows being edited — save or cancel some to see the rest.`}
         </div>
       )}
@@ -796,7 +794,7 @@ export function EditCoGrid<T extends Record<string, any>>({
           // longer takes a `present` prop at all, since it no longer
           // renders any animation of its own.
           <Presence key={key} present={present}>
-            <div style={{ animation: `${present ? 'ai-fade-in' : 'ai-fade-out'} var(--ai-duration-normal, 200ms) var(--ai-easing, ease)` }}>
+            <div style={{ animation: `${present ? 'ai-fade-in' : 'ai-fade-out'} var(--ai-duration-normal) var(--ai-easing)` }}>
               <EditCoGridRow
                 tableId={tableId}
                 entry={entry}

@@ -4,7 +4,7 @@ import { getChartVariables } from '../components/Chart/ChartSlice';
 import { getPopupVariables } from '../components/Overlay/PopupSlice';
 import { getHoverCardVariables } from '../components/HoverCard/HoverCardSlice';
 import { getToastVariables } from '../components/Toast/ToastSlice';
-import { getDrawerVariables, defaultDrawerState } from '../components/Overlay/DrawerSlice';
+import { getDrawerVariables, defaultDrawerState, drawerGrouped } from '../components/Overlay/DrawerSlice';
 
 // Pinned-behaviour tests (#1215). They lock in current output for behaviour that no
 // contract covers, produced by a mutation-driven gap-fill pass (phase 2C).
@@ -55,36 +55,40 @@ describe('scale.ts gaps', () => {
 
 describe('non-intensity fields of the touched slices', () => {
   it('Chart gridStyle hidden/visible maps to opacity 0/1', () => {
-    expect(getChartVariables({ gridStyle: 'hidden', tooltipShadow: 'md', hoverEmphasis: 'md' })['--ai-chart-grid-opacity'], `${P} - hidden grid`).toBe('0');
-    expect(getChartVariables({ gridStyle: 'visible', tooltipShadow: 'md', hoverEmphasis: 'md' })['--ai-chart-grid-opacity'], `${P} - visible grid`).toBe('1');
+    // #1308 step 7 batch 5: Chart is grouped (`grid` is the choice group `{ style }`, `tooltip` and `hover` are `{ step }`)
+    const state = (style: string) => ({ grid: { style }, tooltip: { step: 'md' }, hover: { step: 'md' } }) as never;
+    expect(getChartVariables(state('hidden'))['--ai-chart-grid-opacity'], `${P} - hidden grid`).toBe('0');
+    expect(getChartVariables(state('visible'))['--ai-chart-grid-opacity'], `${P} - visible grid`).toBe('1');
   });
 
   it('Popup and HoverCard border', () => {
     // 'none' replaces the old 'borderless'; 'md' (the field default) replaces the old 'bordered'.
-    const bordered = 'calc(var(--ai-unit-thickness) * var(--ai-scale) * var(--ai-scale-md) * 0.5) solid var(--ai-color-border, #e5e7eb)';
-    expect(getPopupVariables({ shadowDepth: 'md', borderStyle: 'none' })['--ai-popup-border'], `${P} - popup none`).toBe('none');
-    expect(getPopupVariables({ shadowDepth: 'md', borderStyle: 'md' })['--ai-popup-border'], `${P} - popup md`).toBe(bordered);
-    expect(getHoverCardVariables({ shadowDepth: 'md', borderStyle: 'none' })['--ai-hovercard-border'], `${P} - hovercard none`).toBe('none');
-    expect(getHoverCardVariables({ shadowDepth: 'md', borderStyle: 'md' })['--ai-hovercard-border'], `${P} - hovercard md`).toBe(bordered);
+    // #1308 step 7 batch 2: grouped (`shadow` and `border`, each a `{ step }`); the literal colour fallback goes, names and values stay
+    const noFallback = (v: string): string => v.replace(/var\((--[\w-]+),[^()]*\)/g, 'var($1)');
+    const bordered = 'calc(var(--ai-unit-thickness) * var(--ai-scale) * var(--ai-scale-md) * 0.5) solid var(--ai-color-border)';
+    expect(getPopupVariables({ shadow: { step: 'md' }, border: { step: 'none' } })['--ai-popup-border'], `${P} - popup none`).toBe('none');
+    expect(noFallback(getPopupVariables({ shadow: { step: 'md' }, border: { step: 'md' } })['--ai-popup-border']), `${P} - popup md`).toBe(bordered);
+    expect(getHoverCardVariables({ shadow: { step: 'md' }, border: { step: 'none' } })['--ai-hovercard-border'], `${P} - hovercard none`).toBe('none');
+    expect(noFallback(getHoverCardVariables({ shadow: { step: 'md' }, border: { step: 'md' } })['--ai-hovercard-border']), `${P} - hovercard md`).toBe(bordered);
   });
 
   it('Toast accent width', () => {
-    expect(getToastVariables({ shadowDepth: 'md', accentStyle: 'stripe' })['--ai-toast-accent-width'], `${P} - stripe`).toBe('calc(var(--ai-unit-thickness) * var(--ai-scale) * var(--ai-scale-md) * 2.5)');
-    expect(getToastVariables({ shadowDepth: 'md', accentStyle: 'border-only' })['--ai-toast-accent-width'], `${P} - border-only`).toBe('0');
+    expect(getToastVariables({ shadow: { step: 'md' }, accent: { style: 'stripe' } })['--ai-toast-accent-width'], `${P} - stripe`).toBe('calc(var(--ai-unit-thickness) * var(--ai-scale) * var(--ai-scale-md) * 2.5)');
+    expect(getToastVariables({ shadow: { step: 'md' }, accent: { style: 'border-only' } })['--ai-toast-accent-width'], `${P} - border-only`).toBe('0');
   });
 
   it('Drawer detached header always floats inset, unset margin counts as md (documented in slice comment)', () => {
     const md = 'calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * ';
-    const detachedNone = getDrawerVariables({ ...defaultDrawerState, detached: true, headerMargin: 'none' })['--ai-drawer-header-margin'];
+    const detachedNone = getDrawerVariables({ ...defaultDrawerState, header: drawerGrouped.groups.header.normalize({ detached: true, margin: 'none' }) })['--ai-drawer-header-margin'];
     expect(detachedNone, `${P} - detached, unset margin`).toBe(`${md}1.5) ${md}1.5) ${md}1) ${md}1.5)`);
     const lg = 'calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * ';
-    expect(getDrawerVariables({ ...defaultDrawerState, detached: true, headerMargin: 'lg' })['--ai-drawer-header-margin'], `${P} - detached, lg margin`).toBe(`${lg}1.5) ${lg}1.5) ${lg}1) ${lg}1.5)`);
+    expect(getDrawerVariables({ ...defaultDrawerState, header: { detached: true, margin: 'lg' } })['--ai-drawer-header-margin'], `${P} - detached, lg margin`).toBe(`${lg}1.5) ${lg}1.5) ${lg}1) ${lg}1.5)`);
     // not detached and unset: bare zeros, never md
-    expect(getDrawerVariables({ ...defaultDrawerState, detached: false, headerMargin: 'none' })['--ai-drawer-header-margin'], `${P} - not detached, unset margin`).toBe('0 0 0 0');
+    expect(getDrawerVariables({ ...defaultDrawerState, header: { detached: false, margin: 'none' } })['--ai-drawer-header-margin'], `${P} - not detached, unset margin`).toBe('0 0 0 0');
   });
 
-  it('Drawer easing keeps its css fallback', () => {
-    expect(getDrawerVariables()['--ai-drawer-easing'], `${P} - easing`).toBe('var(--ai-easing, cubic-bezier(0.4, 0, 0.2, 1))');
-    expect(getDrawerVariables()['--ai-drawer-duration'], `${P} - duration`).toBe('var(--ai-duration-normal, 250ms)');
+  it('Drawer easing and duration are the theme tokens, with no literal fallback (#1308 A6)', () => {
+    expect(getDrawerVariables()['--ai-drawer-easing'], `${P} - easing`).toBe('var(--ai-easing)');
+    expect(getDrawerVariables()['--ai-drawer-duration'], `${P} - duration`).toBe('var(--ai-duration-normal)');
   });
 });

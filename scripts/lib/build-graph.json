@@ -6,7 +6,8 @@
       "outputs": ["ai-docs/component-manifest.json", "ai-docs/manifest/**"],
       "inputs": [
         { "pattern": "src/**", "reason": "generateComponents()'s prop-type resolution cross-scans the entire src/ tree via listSourceFiles(SRC) (extract.js:562-568), not just src/components/ -- a component's prop can reference an interface declared anywhere under src/." },
-        { "pattern": "package.json", "reason": "name/version read directly by generate-manifest.js" }
+        { "pattern": "package.json", "reason": "name/version read directly by generate-manifest.js" },
+        { "pattern": "scripts/lib/themeTokens.js", "reason": "loads src/ through Vite and produces themeSystem.tokens" }
       ],
       "check": "npm run check-manifest",
       "write": "npm run generate-manifest"

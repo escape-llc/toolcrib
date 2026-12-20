@@ -10,20 +10,21 @@ import { useFieldsetDisabled } from '../Fieldset/FieldsetContext';
 import { Popover as BasePopover } from '@base-ui/react/popover';
 import { ANCHORED_POP, DROPDOWN_COLLISION, OverlayAnimationSheet, OverlayCSP, useAnchoredBoundary, useOverlayLayer } from '../Overlay/baseui/overlayLayer';
 import { Listbox, type ListboxOptionData } from '../Listbox/Listbox';
-import { ResetPositionDomains } from '../shared/ResetPositionDomains';
+import { PortalBoundary } from '../../theme/portalBoundary';
 import { useOptionalFormContext } from './FormContext';
 import { FieldContext } from './FieldContext';
 import { useFieldInvalid, INVALID_COLOR } from './useFieldInvalid';
 import { useFieldDescribedBy } from './useFieldDescribedBy';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
-import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { useSurfaceOverlay, useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
 import { useTargetDocument } from '../../theme/targetDocumentContext';
 import { type SubthemeName } from '../../theme/subtheme';
 import { type SquareCornerOption, resolveSquareCorners } from '../Card/Card';
+import { cornerRadius, paintBg, readCorners } from '../../theme/ruleReads';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
-import { SelectThemeSlice, type SelectSliceState } from './SelectSlice';
+import { selectGrouped, type SelectSlicePatch } from './SelectSlice';
 import { CONTROL_FONT_SIZE_VAR, resolveControlPadding, type ControlSize } from '../../theme/controlSize';
 
 /** Data shape for each option in a `<Select>` dropdown. */
@@ -79,7 +80,7 @@ export interface SelectProps extends DataAttributes {
   /** If true, the select is non-interactive. */
   disabled?: boolean;
   /** Per-instance overrides for trigger padding and item density. Only applies at the default `size="md"` — see `<Input>`'s own `size` doc for why. */
-  overrides?: Partial<SelectSliceState> & { subtheme?: SubthemeName };
+  overrides?: SelectSlicePatch & { subtheme?: SubthemeName };
   /** Control size, standardized with `<Button>` and every other sized control so instances line up in a `<UIGroup>` row. @default 'md' */
   size?: ControlSize;
   /** Explicit corner-squaring override, e.g. for a `<UIGroup>` member. See `<Button>`'s own identical prop for the general pattern. */
@@ -117,7 +118,7 @@ export const Select: React.FC<SelectProps> = ({
   const registerField = formContext?.registerField;
   const isError = useFieldInvalid(fieldName, ariaInvalid);
   const describedBy = useFieldDescribedBy(ariaDescribedBy, isError, fieldName ? `${fieldName}-error` : undefined);
-  const { vars: selectVars } = useSliceOverrides(SelectThemeSlice, overrides);
+  const { vars: selectVars, groups: overriddenGroups } = useInstanceScopedOverrides(selectGrouped, overrides);
   const targetDocument = useTargetDocument();
   // Surface mode (from React context): the popup is level 2 with no border, and the trigger's outline reads the domain's 3:1 input border.
   const surface = useSurfaceOverlay();
@@ -311,7 +312,7 @@ export const Select: React.FC<SelectProps> = ({
           // list. Presses inside the popup never take focus (see onMouseDown
           // on the Popup), so they don't close it.
           onBlur={() => setOpen(false)}
-          style={{
+          style={readCorners({
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -324,29 +325,28 @@ export const Select: React.FC<SelectProps> = ({
             borderBottomRightRadius: 'var(--ai-radius-md)',
             // The error color when invalid, like Input; it only said so before.
             border: `thin solid ${isError ? INVALID_COLOR : controlBorderColor(separation, '#d1d5db')}`,
-            background: 'var(--ai-color-surface, #ffffff)',
-            color: selected ? 'var(--ai-color-text, #111827)' : 'var(--ai-color-text-muted, #6b7280)',
+            background: paintBg('var(--ai-color-surface)'),
+            color: selected ? 'var(--ai-color-text)' : 'var(--ai-color-text-muted)',
             fontSize: CONTROL_FONT_SIZE_VAR[size],
             textAlign: 'left',
-            outline: 'none',
             boxSizing: 'border-box',
             cursor: disabled ? 'not-allowed' : 'pointer',
             opacity: disabled ? 0.6 : 1,
-            ['--ai-btn-bg' as string]: 'var(--ai-color-surface, #ffffff)',
+            ['--ai-btn-bg' as string]: 'var(--ai-color-surface)',
             ...selectVars,
             ...cornerOverrides,
-          }}
+          })}
         >
           <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            {selected ? selected.label : placeholder}
+            <InstanceOverrideScope sliceId={selectGrouped.id} groups={overriddenGroups}>{selected ? selected.label : placeholder}</InstanceOverrideScope>
           </span>
-          <span aria-hidden="true" style={{ color: 'var(--ai-color-text-muted, #6b7280)', fontSize: '0.75rem' }}>
+          <span aria-hidden="true" style={{ color: 'var(--ai-color-text-muted)', fontSize: '0.75rem' }}>
             ▼
           </span>
         </button>
 
-        <ResetPositionDomains>
         <BasePopover.Portal container={container}>
+        <PortalBoundary instance={{ subtheme: overrides?.subtheme }}>
           <BasePopover.Positioner {...boundary} anchor={triggerRef} side="bottom" align="start" sideOffset={4} collisionAvoidance={DROPDOWN_COLLISION} style={{ zIndex }}>
             {/* selectVars again: the popup portals away from the trigger, and
                 CSS variables only inherit through the real DOM tree. */}
@@ -371,32 +371,35 @@ export const Select: React.FC<SelectProps> = ({
                 display: 'flex',
                 flexDirection: 'column',
                 minWidth: 'max(11.25rem, var(--anchor-width))',
-                background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
-                borderRadius: 'var(--ai-radius-md)',
-                border: `${surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border, #e5e7eb)`,
+                background: surface.background ?? 'var(--ai-color-surface)',
+                ...cornerRadius('var(--ai-radius-md)'),
+                border: `${surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border)`,
                 boxShadow: 'var(--ai-shadow-md)',
                 overflow: 'hidden',
                 ...selectVars,
               }}
             >
-              <Listbox
-                id={listboxId}
-                // Named like the field it belongs to: axe exempts a listbox only while
-                // an open combobox points at it, and during the exit animation the field
-                // has already dropped aria-controls (#736).
-                aria-label={ariaLabel}
-                aria-labelledby={ariaLabel ? undefined : fieldCtx.labelId}
-                options={listOptions}
-                activeIndex={activeIndex}
-                selectedValues={selected ? [selected.value] : []}
-                onSelect={o => pick(options.findIndex(x => x.value === o.value))}
-                itemPadding="var(--ai-select-item-padding)"
-                size={size}
-              />
+              {/* Inside the portal boundary, which starts fresh: the popup carries selectVars, so it publishes them. */}
+              <InstanceOverrideScope sliceId={selectGrouped.id} groups={overriddenGroups}>
+                <Listbox
+                  id={listboxId}
+                  // Named like the field it belongs to: axe exempts a listbox only while
+                  // an open combobox points at it, and during the exit animation the field
+                  // has already dropped aria-controls (#736).
+                  aria-label={ariaLabel}
+                  aria-labelledby={ariaLabel ? undefined : fieldCtx.labelId}
+                  options={listOptions}
+                  activeIndex={activeIndex}
+                  selectedValues={selected ? [selected.value] : []}
+                  onSelect={o => pick(options.findIndex(x => x.value === o.value))}
+                  itemPadding="var(--ai-select-item-padding)"
+                  size={size}
+                />
+              </InstanceOverrideScope>
             </BasePopover.Popup>
           </BasePopover.Positioner>
+        </PortalBoundary>
         </BasePopover.Portal>
-        </ResetPositionDomains>
       </BasePopover.Root>
     </OverlayCSP>
   );

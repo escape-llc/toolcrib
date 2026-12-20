@@ -3,10 +3,11 @@
 import React, { type ReactNode, useState, useRef, useMemo, type KeyboardEvent } from 'react';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { cornerRadius } from '../../theme/ruleReads';
 import { useStableId } from '../shared/useStableId';
-import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { DeferredContent } from '../Layout/DeferredContent';
-import { TreeThemeSlice, type TreeSliceState } from './TreeSlice';
+import { treeGrouped, type TreeSlicePatch } from './TreeSlice';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 
 /** Data shape for each node in a data-driven `<Tree>`. */
@@ -68,7 +69,7 @@ export interface TreeProps extends DataAttributes {
   /** Called whenever selection changes, whether controlled or uncontrolled. */
   onSelectChange?: (id: string | undefined) => void;
   /** Per-instance overrides for indent and row spacing. */
-  overrides?: Partial<TreeSliceState>;
+  overrides?: TreeSlicePatch;
   /** Accessible name of the tree. Give each tree on a page its own. @default the locale's `tree.treeLabel` ("Tree") */
   'aria-label'?: string;
   /** Id of an element that names the tree; wins over `aria-label`. */
@@ -98,7 +99,7 @@ export const Tree: React.FC<TreeProps> = ({
   ...rest
 }) => {
   const id = useStableId(propId, 'tree');
-  const { vars } = useSliceOverrides(TreeThemeSlice, overrides);
+  const { vars, groups: overriddenGroups } = useInstanceScopedOverrides(treeGrouped, overrides);
   const strings = useLocaleStrings().tree;
 
   const [internalExpanded, setInternalExpanded] = useState<Set<string>>(() => new Set(defaultExpandedIds ?? []));
@@ -267,11 +268,11 @@ export const Tree: React.FC<TreeProps> = ({
                 marginLeft: `calc(var(--ai-tree-indent) * ${node.level})`,
                 marginBottom: 'var(--ai-tree-item-gap, 0)',
                 padding: '0.25rem 0.5rem',
-                borderRadius: 'var(--ai-radius-sm)',
+                ...cornerRadius('var(--ai-radius-sm)'),
                 cursor: node.item.disabled ? 'not-allowed' : 'pointer',
                 opacity: node.item.disabled ? 0.5 : 1,
-                background: isSelected ? 'var(--ai-color-info-bg, rgba(59, 130, 246, 0.1))' : 'transparent',
-                color: 'var(--ai-color-text, #111827)',
+                background: isSelected ? 'var(--ai-color-info-bg)' : 'transparent',
+                color: 'var(--ai-color-text)',
                 fontSize: '0.875rem',
               }}
             >
@@ -287,9 +288,9 @@ export const Tree: React.FC<TreeProps> = ({
                     width: '1rem',
                     flexShrink: 0,
                     justifyContent: 'center',
-                    color: 'var(--ai-color-text-muted, #6b7280)',
+                    color: 'var(--ai-color-text-muted)',
                     transform: isExpanded ? 'rotate(90deg)' : 'none',
-                    transition: 'transform var(--ai-duration-fast, 0.15s) var(--ai-easing, ease)',
+                    transition: 'transform var(--ai-duration-fast) var(--ai-easing)',
                   }}
                 >
                   ▶
@@ -297,7 +298,7 @@ export const Tree: React.FC<TreeProps> = ({
               ) : (
                 <span style={{ width: '1rem', flexShrink: 0 }} />
               )}
-              {node.item.label}
+              <InstanceOverrideScope sliceId={treeGrouped.id} groups={overriddenGroups}>{node.item.label}</InstanceOverrideScope>
             </div>
           </DeferredContent>
         );

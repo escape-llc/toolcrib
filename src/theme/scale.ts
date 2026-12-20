@@ -1,8 +1,14 @@
+import type { z } from 'zod';
+import type { Zod } from './patchAlgebra';
 import { defaultParameters } from './defaultParameters';
+import { css, type Css } from './cssKinds';
+import { propertyRulesCSS, type PropertyDeclarations } from './propertyRules';
 import { STEP_KITS, normalizeStepFactors } from './stepKits';
+import { defineKindedGroup } from './groupedSlice';
+import { UNIT, type Unit } from './groups/constGroup';
 
 export { STEP_BANDS, STEP_GRID, STEP_KITS, STEP_DECIMALS, normalizeStepFactors, stepFactorsMatchKit, toStepFactors, type StepFactors, type StepFactorKey } from './stepKits';
-import { BREAKPOINTS, BREAKPOINT_ORDER, type Breakpoint } from './responsive';
+import { type Breakpoint } from './responsive';
 
 /**
  * The unified size scale (issue #1204, campaign #1202). The ONLY place sizing
@@ -27,6 +33,9 @@ export type SizeHairline = 'hairline';
 export const SIZE5_STEPS: readonly Size5[] = ['xs', 'sm', 'md', 'lg', 'xl'];
 /** Three-step ladder, ascending; a subset of `SIZE5_STEPS`. */
 export const SIZE3_STEPS: readonly Size3[] = ['sm', 'md', 'lg'];
+/** Four-step ladder, ascending (no `xs`); a subset of `SIZE5_STEPS`. */
+export type Size4 = 'sm' | 'md' | 'lg' | 'xl';
+export const SIZE4_STEPS: readonly Size4[] = ['sm', 'md', 'lg', 'xl'];
 
 /**
  * Unitless multiplier per step. `md` is the identity step.
@@ -126,18 +135,26 @@ export function resolveExtent(step: Size5, axis: 'inline' | 'block'): string {
     : `min(100vh, calc(var(--ai-unit-extent-block) * var(--ai-scale) * var(--ai-scale-${s})))`;
 }
 
+const extentRow = (t: 'base' | Breakpoint) => ({
+  '--ai-unit-extent': css.length(`${EXTENT_UNITS[t]}vw`),
+  '--ai-unit-extent-block': css.length(`${EXTENT_UNITS_BLOCK[t]}vh`),
+});
+
 /**
- * The always-on extent stylesheet: `:where(:root)` for the base row, then one mobile-first
- * `@media (min-width)` block per tier. Never inline, so the browser picks the tier.
+ * The extent units as a group with support `{W}` and a constant value: its section over the viewport is the
+ * tables above, one row per point. It is emitted into the root sheet like any section (the base row in the root
+ * rule, one `@media (min-width)` block per tier whose row differs from the one below), never inline, so the
+ * browser picks the tier.
  */
-export function extentCSS(): string {
-  const decls = (t: 'base' | Breakpoint) =>
-    `  --ai-unit-extent: ${EXTENT_UNITS[t]}vw;\n  --ai-unit-extent-block: ${EXTENT_UNITS_BLOCK[t]}vh;`;
-  const blocks = BREAKPOINT_ORDER.map(
-    (bp) => `@media (min-width: ${BREAKPOINTS[bp]}px) {\n  :where(:root) {\n${decls(bp).replace(/^ {2}/gm, '    ')}\n  }\n}`,
-  );
-  return [`:where(:root) {\n${decls('base')}\n}`, ...blocks].join('\n');
-}
+export const extentGroup = /* @__PURE__ */ defineKindedGroup({
+  vars: { '--ai-unit-extent': 'length', '--ai-unit-extent-block': 'length' },
+  defaultValue: UNIT,
+  emit: () => extentRow('base'),
+  emitAt: (_value, e) => extentRow(e.W),
+  support: ['W'],
+  normalize: () => UNIT,
+  schema: (z: Zod) => z.strictObject({}) as unknown as z.ZodType<Unit>,
+});
 
 /** Inline-to-block ratio of two-value paddings (`--ai-space-x-ratio`, unitless). */
 export const SPACE_X_RATIO = '2';
@@ -161,6 +178,9 @@ export function normalizeSize(
  * variables. `'none'` is exactly `'0'`; an unknown step falls back to `md`.
  * `alpha` ignores the global scale and is clamped to 1.
  */
+export function resolveSize(domain: 'alpha', step: Size5 | SizeNone | SizeHairline, factor?: number): Css<'alpha'>;
+export function resolveSize(domain: Exclude<ScaleDomain, 'alpha'>, step: Size5 | SizeNone | SizeHairline, factor?: number): Css<'length'>;
+export function resolveSize(domain: ScaleDomain, step: Size5 | SizeNone | SizeHairline, factor?: number): Css<'length'> | Css<'alpha'>;
 export function resolveSize(domain: ScaleDomain, step: Size5 | SizeNone | SizeHairline, factor = 1): string {
   if (step === 'none') return '0';
   if (step === 'hairline') return 'thin';
@@ -205,7 +225,7 @@ export function fieldStep(
  * per token (a multiple of `--ai-unit-space`). `'none'` is a bare `0` per token,
  * so the token count never changes.
  */
-export function spaceTokens(step: Size5 | SizeNone, factors: readonly number[]): string {
+export function spaceTokens(step: Size5 | SizeNone, factors: readonly number[]): Css<'length'> {
   return sizeTokens('space', step, factors);
 }
 
@@ -213,10 +233,10 @@ export function spaceTokens(step: Size5 | SizeNone, factors: readonly number[]):
  * Like `spaceTokens`, for any length domain (`control`, `thickness`, ...): one
  * factor per whitespace-separated token; `'none'` is a bare `0` per token.
  */
-export function sizeTokens(domain: ScaleDomain, step: Size5 | SizeNone | SizeHairline, factors: readonly number[]): string {
-  if (step === 'none') return factors.map(() => '0').join(' ');
-  if (step === 'hairline') return factors.map(() => 'thin').join(' ');
-  return factors.map((f) => resolveSize(domain, step, f)).join(' ');
+export function sizeTokens(domain: Exclude<ScaleDomain, 'alpha'>, step: Size5 | SizeNone | SizeHairline, factors: readonly number[]): Css<'length'> {
+  if (step === 'none') return css.length(factors.map(() => '0').join(' '));
+  if (step === 'hairline') return css.length(factors.map(() => 'thin').join(' '));
+  return css.length(factors.map((f) => resolveSize(domain, step, f)).join(' '));
 }
 
 /**
@@ -227,13 +247,15 @@ export function sizeTokens(domain: ScaleDomain, step: Size5 | SizeNone | SizeHai
 export function shadowValue(
   step: Size5 | SizeNone,
   layers: ReadonlyArray<readonly [y: number, blur: number, spread: number, alpha: number]>,
-): string {
-  if (step === 'none') return 'none';
-  return layers
-    .map(([y, blur, spread, alpha]) =>
-      `0 ${resolveSize('blur', step, y)} ${resolveSize('blur', step, blur)} ${resolveSize('blur', step, spread)} rgba(0, 0, 0, ${resolveSize('alpha', step, alpha)})`,
-    )
-    .join(', ');
+): Css<'shadow'> {
+  if (step === 'none') return css.shadow('none');
+  return css.shadow(
+    layers
+      .map(([y, blur, spread, alpha]) =>
+        `0 ${resolveSize('blur', step, y)} ${resolveSize('blur', step, blur)} ${resolveSize('blur', step, spread)} rgba(0, 0, 0, ${resolveSize('alpha', step, alpha)})`,
+      )
+      .join(', '),
+  );
 }
 
 /**
@@ -241,11 +263,11 @@ export function shadowValue(
  * the step-scaled part, e.g. a brightness `1 + ...` or a recede amount. `'none'`
  * is a bare `0`.
  */
-export function unitlessValue(step: Size5 | SizeNone, factor: number, offset = 0): string {
-  if (step === 'none') return '0';
+export function unitlessValue(step: Size5 | SizeNone, factor: number, offset = 0): Css<'ratio'> {
+  if (step === 'none') return css.ratio('0');
   const s = (SIZE5_STEPS as readonly string[]).includes(step) ? step : 'md';
   const part = `var(--ai-unit-alpha) * var(--ai-scale-${s}) * ${factor}`;
-  return offset === 0 ? `calc(${part})` : `calc(${offset} + ${part})`;
+  return css.ratio(offset === 0 ? `calc(${part})` : `calc(${offset} + ${part})`);
 }
 
 /** The CSS custom properties for a given scale (default scale when missing or invalid). */
@@ -261,22 +283,26 @@ export function scaleVariables(scale?: number, stepFactors?: unknown): Record<st
   return vars;
 }
 
-/**
- * One `@property` rule per scale variable, `initial-value` equal to the default
- * emission: the single fallback, so no component writes `var(--x, literal)`.
- */
-export function scaleInitialValuesCSS(): string {
-  const vars = {
+/** The registration of every scale variable, `initial` equal to the default emission. */
+export function scaleDeclarations(): PropertyDeclarations {
+  const initials: Record<string, string> = {
     ...scaleVariables(),
     ...fontSizeVariables(defaultParameters.masterFontSize),
-    '--ai-unit-extent': `${EXTENT_UNITS.base}vw`,
-    '--ai-unit-extent-block': `${EXTENT_UNITS_BLOCK.base}vh`,
+    ...extentRow('base'),
   };
-  return Object.entries(vars)
-    .map(([name, value]) => {
-      const numeric =
-        name === '--ai-scale' || name.startsWith('--ai-scale-') || name === '--ai-unit-alpha' || name === '--ai-space-x-ratio';
-      return `@property ${name} { syntax: '${numeric ? '<number>' : '<length>'}'; inherits: true; initial-value: ${value}; }`;
-    })
-    .join('\n');
+  const ratios = ['--ai-scale', ...SIZE5_STEPS.map((s) => `--ai-scale-${s}`), '--ai-space-x-ratio'];
+  return Object.fromEntries(
+    Object.entries(initials).map(([name, initial]) => {
+      const kind = name === '--ai-unit-alpha' ? 'alpha' : ratios.includes(name) ? 'ratio' : 'length';
+      return [name, { kind, inherits: true, initial }];
+    }),
+  );
+}
+
+/**
+ * One `@property` rule per scale variable: the initial value is the single
+ * fallback, so no component writes `var(--x, literal)`.
+ */
+export function scaleInitialValuesCSS(): string {
+  return propertyRulesCSS(scaleDeclarations());
 }

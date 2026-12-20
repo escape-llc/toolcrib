@@ -7,12 +7,13 @@ import { useOptionalFormContext } from './FormContext';
 import { useFieldInvalid, INVALID_COLOR } from './useFieldInvalid';
 import { useFieldDescribedBy } from './useFieldDescribedBy';
 import { FieldContext } from './FieldContext';
-import { getSparseVariables } from '../../theme/slice';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
 import { CONTROL_FONT_SIZE_VAR, type ControlSize } from '../../theme/controlSize';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
-import { ToggleControlThemeSlice, type ToggleControlSliceState } from './ToggleControlSlice';
+import { CONTROL_RESET, cornerRadius } from '../../theme/ruleReads';
+import { toggleControlGrouped, type ToggleControlSlicePatch } from './ToggleControlSlice';
 
 /** Data shape for each option in a `<CheckboxGroup>`. */
 export interface CheckboxOption {
@@ -58,7 +59,7 @@ export interface CheckboxGroupProps extends DataAttributes {
   /** Control size, standardized with `<Button>` and every other sized control: the option label's font size. @default 'md' */
   size?: ControlSize;
   /** Per-instance checkbox size override. Shared with `<Checkbox>`/`<Switch>`. */
-  overrides?: Partial<ToggleControlSliceState>;
+  overrides?: ToggleControlSlicePatch;
 }
 
 /**
@@ -92,7 +93,7 @@ export const CheckboxGroup: React.FC<CheckboxGroupProps> = ({
   const fieldName = propName || fieldCtx.name || '';
   const formContext = useOptionalFormContext();
   const registerField = formContext?.registerField;
-  const toggleVars = getSparseVariables(ToggleControlThemeSlice, overrides ?? {});
+  const { vars: toggleVars, groups: overriddenGroups } = useInstanceScopedOverrides(toggleControlGrouped, overrides);
   const ownLabelId = useId();
   const separation = useSeparation();
 
@@ -144,8 +145,9 @@ export const CheckboxGroup: React.FC<CheckboxGroupProps> = ({
       aria-describedby={describedBy}
       style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', ...toggleVars }}
     >
+      <InstanceOverrideScope sliceId={toggleControlGrouped.id} groups={overriddenGroups}>
       {label && (
-        <span id={ownLabelId} style={{ fontSize: CONTROL_FONT_SIZE_VAR[size], fontWeight: 'var(--ai-font-weight-semibold, 600)', color: 'var(--ai-color-text, #111827)' }}>
+        <span id={ownLabelId} style={{ fontSize: CONTROL_FONT_SIZE_VAR[size], fontWeight: 'var(--ai-font-weight-semibold, 600)', color: 'var(--ai-color-text)' }}>
           {label}
         </span>
       )}
@@ -187,12 +189,12 @@ export const CheckboxGroup: React.FC<CheckboxGroupProps> = ({
                 onCheckedChange={c => toggle(opt.value, c)}
                 className="ai-focus-ring"
                 style={{
-                  all: 'unset',
+                  ...CONTROL_RESET,
                   width: 'var(--ai-togglecontrol-checkbox-size)',
                   height: 'var(--ai-togglecontrol-checkbox-size)',
-                  borderRadius: 'var(--ai-radius-sm)',
-                  border: `thin solid ${isError ? INVALID_COLOR : isChecked ? 'var(--ai-color-primary, #3b82f6)' : controlBorderColor(separation, '#d1d5db')}`,
-                  background: isChecked ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-color-surface, #ffffff)',
+                  ...cornerRadius('var(--ai-radius-sm)'),
+                  border: `thin solid ${isError ? INVALID_COLOR : isChecked ? 'var(--ai-color-primary)' : controlBorderColor(separation, '#d1d5db')}`,
+                  background: isChecked ? 'var(--ai-color-primary)' : 'var(--ai-color-surface)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -205,18 +207,18 @@ export const CheckboxGroup: React.FC<CheckboxGroupProps> = ({
                 {/* aria-hidden: Base UI names a checkbox inside a <label> by
                     aria-labelledby on that label, whose text would otherwise
                     include this glyph ("✓ Cheese"). Same in Checkbox. */}
-                <BaseCheckbox.Indicator aria-hidden="true" style={{ color: 'var(--ai-color-on-primary, #ffffff)', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-black, 900)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <BaseCheckbox.Indicator aria-hidden="true" style={{ color: 'var(--ai-color-on-primary)', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-black, 900)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   ✓
                 </BaseCheckbox.Indicator>
               </BaseCheckbox.Root>
-              <span style={{ fontSize: CONTROL_FONT_SIZE_VAR[size], color: 'var(--ai-color-text, #111827)' }}>{opt.label}</span>
+              <span style={{ fontSize: CONTROL_FONT_SIZE_VAR[size], color: 'var(--ai-color-text)' }}>{opt.label}</span>
             </label>
             {opt.helperText && (
               <span
                 id={helperId}
                 style={{
                   fontSize: 'var(--ai-text-size-xs)',
-                  color: 'var(--ai-color-text-muted, #6b7280)',
+                  color: 'var(--ai-color-text-muted)',
                   marginTop: '0.125rem',
                   // Aligns under the label text: box width + the label's gap.
                   paddingLeft: 'calc(var(--ai-togglecontrol-checkbox-size) + 0.5rem)',
@@ -229,6 +231,7 @@ export const CheckboxGroup: React.FC<CheckboxGroupProps> = ({
           );
         })}
       </div>
+      </InstanceOverrideScope>
     </div>
   );
 };

@@ -1,8 +1,9 @@
 'use client';
 
-import React, { type ReactNode, useMemo, useState, useRef } from 'react';
+import React, { type ReactNode, useEffect, useMemo, useState, useRef } from 'react';
 import { useTheme } from '../../theme/themeContext';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { cornerRadius } from '../../theme/ruleReads';
 import { type HarmonyMode } from '../../theme/harmonies';
 import { hsvToCSS } from '../../theme/hsv';
 import { type PaddingMode } from '../../theme/padding';
@@ -29,7 +30,8 @@ import { Grid } from '../Layout/Grid';
 import { defaultParameters, type Separation } from '../../theme/defaultParameters';
 import { STEP_BANDS, STEP_GRID, STEP_DECIMALS, STEP_KITS, toStepFactors, stepFactorsMatchKit, type StepFactors, type Size3 } from '../../theme/scale';
 import { FieldRow } from './ThemeEditorFieldRow';
-import { SLICE_EDITOR_CONTROLS } from './sliceEditorControls';
+import { deriveControls } from './deriveControls';
+import { SLICE_GROUPS, SLICE_SPECS } from './sliceSpecs';
 
 /** The shared size ladder every global mode select offers (the shadow ladder omits the ends). */
 const SIZE5_OPTIONS = [
@@ -102,8 +104,8 @@ export interface ThemeEditorProps extends DataAttributes {
   themeManagementSlot?: ReactNode;
   /**
    * Editor controls for app-specific slices, keyed by the slice's own `id`:
-   * `(state, onChange) => ReactNode`, where `onChange` takes a partial state
-   * patch. A slice registered with `globalThemeSliceRegistry` appears in its
+   * `(state, onChange) => ReactNode`, where `onChange` takes a patch of group
+   * patches (`{ hue: setTo(...) }`). A slice registered with `globalThemeSliceRegistry` appears in its
    * `category` section when it has a control here or in the built-in set; this
    * prop wins over a built-in control with the same id. Nothing global is
    * mutated, so the control UI stays out of bundles that never render the editor.
@@ -119,11 +121,10 @@ export interface ThemeEditorProps extends DataAttributes {
 //    migrated to sliceStates/setSliceState, so they were never part of
 //    the generic slice-consolidation effort.
 //  - animation/typography: real sliceStates slices (and each has a real
-//    control in SLICE_EDITOR_CONTROLS, same as everything else), kept in
+//    control in `sliceSpecs.ts`, same as everything else), kept in
 //    their current curated position inside "Global" for UX rather than
 //    reshuffled into "Layout Primitives" (their own declared category) —
-//    the Global section just calls SLICE_EDITOR_CONTROLS.animation/
-//    .typography directly instead of re-inlining the JSX, so there's no
+//    the Global section calls the same derived controls, so there's no
 //    duplication.
 const GLOBAL_ONLY_SLICE_IDS = new Set(['padding', 'margin', 'radius', 'shadow', 'animation', 'typography']);
 
@@ -134,7 +135,8 @@ const GLOBAL_ONLY_SLICE_IDS = new Set(['padding', 'margin', 'radius', 'shadow', 
  */
 export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true, themeManagementSlot, sliceControls, ...rest }) => {
   // The prop wins over a built-in control for the same slice id.
-  const controls = useMemo(() => ({ ...SLICE_EDITOR_CONTROLS, ...sliceControls }), [sliceControls]);
+  const builtIn = useMemo(() => Object.fromEntries(Object.entries(SLICE_GROUPS).map(([id, grouped]) => [id, deriveControls(grouped, SLICE_SPECS[id])])), []);
+  const controls = useMemo(() => ({ ...builtIn, ...sliceControls }), [builtIn, sliceControls]);
   // The whole context object, not just its destructured fields below — the
   // save/load handlers need to hand it as a unit to captureThemeSnapshot/
   // applyThemeSnapshot (see themePersistence.ts), which take the full
@@ -183,7 +185,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
   // Global section above, grouped by category and sorted alphabetically by
   // name within each — fully self-registering: a new component's own slice
   // file is the only thing that needs touching (its own state/CSS-variable
-  // registration, plus a matching entry in sliceEditorControls.tsx), never
+  // registration, plus its entries in sliceSpecs.ts), never
   // this file. Recomputed only when the registry's contents change, which
   // is never during a single session (every slice registers once, at
   // module load, in themeContext.tsx) — but the registry itself isn't a
@@ -240,7 +242,14 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
   // component (not demo-only code) — anyone who mounts <ThemeEditor> gets
   // save/load with zero wiring of their own.
   const [themeName, setThemeName] = useState('');
-  const [savedThemes, setSavedThemes] = useState<SavedTheme[]>(() => listSavedThemes());
+  // Read after mount, never in the initializer: the server has no storage, so
+  // the first client render must not have these either, or hydration fails.
+  const [savedThemes, setSavedThemes] = useState<SavedTheme[]>([]);
+  useEffect(() => {
+    // Reads an external system (localStorage) once it exists.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSavedThemes(listSavedThemes());
+  }, []);
   const [importError, setImportError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   // "Save current theme" lives in a Popup (name field + OK/Cancel) now, not
@@ -297,7 +306,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
   const appearanceContent = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
       {/* Light / Dark Mode Toggle */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 'var(--ai-padding-lg)', background: 'var(--ai-color-surface-container, #f9fafb)', borderRadius: 'var(--ai-radius-sm)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 'var(--ai-padding-lg)', background: 'var(--ai-color-surface-container)', ...cornerRadius('var(--ai-radius-sm)') }}>
         <span style={{ fontWeight: 'var(--ai-font-weight-semibold, 600)', fontSize: '0.875rem' }}>Mode Appearance</span>
         <Button size="sm" variant="outline" onClick={toggleDarkMode}>
           {parameters.isDarkMode ? '🌙 Dark Mode' : '☀️ Light Mode'}
@@ -328,7 +337,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
             style={{
               width: '1.5rem',
               height: '1.5rem',
-              borderRadius: '50%',
+              ...cornerRadius('50%'),
               background: 'var(--ai-color-base)',
               border: '0.125rem solid #ffffff',
               boxShadow: 'var(--ai-shadow-sm)',
@@ -508,16 +517,14 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
     </div>
   );
 
-  // Thin wrappers delegating to SLICE_EDITOR_CONTROLS, instead of
-  // re-inlining their JSX here — animation/typography stay hand-placed
-  // inside "Global" (see GLOBAL_ONLY_SLICE_IDS's own comment for why), but
-  // no longer duplicate their control markup to do it.
-  const animationContent = SLICE_EDITOR_CONTROLS.animation!(
+  // The built-in controls of the two slices hand-placed inside "Global" (see
+  // GLOBAL_ONLY_SLICE_IDS's own comment for why).
+  const animationContent = builtIn.animation!(
     sliceStates.animation,
     patch => setSliceState('animation', patch)
   );
 
-  const typographyContent = SLICE_EDITOR_CONTROLS.typography!(
+  const typographyContent = builtIn.typography!(
     sliceStates.typography,
     patch => setSliceState('typography', patch)
   );
@@ -571,7 +578,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
           be visually confirmed as producing 4 genuinely DISTINCT colors,
           not just an abstract expectation. */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-        <div style={{ fontSize: '0.75rem', color: 'var(--ai-color-text-muted, #6b7280)' }}>
+        <div style={{ fontSize: '0.75rem', color: 'var(--ai-color-text-muted)' }}>
           Harmony palette preview — the 4 hue-derived color roles the controls above compute.
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
@@ -590,7 +597,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
                 padding: 'var(--ai-padding-md)',
                 background: `var(--ai-color-${role})`,
                 color: `var(--ai-color-on-${role})`,
-                borderRadius: 'var(--ai-radius-sm)',
+                ...cornerRadius('var(--ai-radius-sm)'),
                 textAlign: 'center',
               }}
             >
@@ -619,20 +626,20 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
 
   const subthemeContent = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-      <div style={{ fontSize: '0.75rem', color: 'var(--ai-color-text-muted, #6b7280)' }}>
+      <div style={{ fontSize: '0.75rem', color: 'var(--ai-color-text-muted)' }}>
         Monochromatic sub-schemes anchored off Red (0°), Green (140°), Amber (38°), and Blue (210°) carrying base SV axes with WCAG contrast ratios.
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', marginTop: '0.25rem' }}>
-        <div style={{ padding: 'var(--ai-padding-md)', background: 'var(--ai-color-error-bg)', color: 'var(--ai-color-error-text)', border: 'thin solid var(--ai-color-error-border)', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
+        <div style={{ padding: 'var(--ai-padding-md)', background: 'var(--ai-color-error-bg)', color: 'var(--ai-color-error-text)', border: 'thin solid var(--ai-color-error-border)', ...cornerRadius('var(--ai-radius-sm)'), textAlign: 'center', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
           Error Subtheme
         </div>
-        <div style={{ padding: 'var(--ai-padding-md)', background: 'var(--ai-color-success-bg)', color: 'var(--ai-color-success-text)', border: 'thin solid var(--ai-color-success-border)', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
+        <div style={{ padding: 'var(--ai-padding-md)', background: 'var(--ai-color-success-bg)', color: 'var(--ai-color-success-text)', border: 'thin solid var(--ai-color-success-border)', ...cornerRadius('var(--ai-radius-sm)'), textAlign: 'center', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
           Success Subtheme
         </div>
-        <div style={{ padding: 'var(--ai-padding-md)', background: 'var(--ai-color-warning-bg)', color: 'var(--ai-color-warning-text)', border: 'thin solid var(--ai-color-warning-border)', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
+        <div style={{ padding: 'var(--ai-padding-md)', background: 'var(--ai-color-warning-bg)', color: 'var(--ai-color-warning-text)', border: 'thin solid var(--ai-color-warning-border)', ...cornerRadius('var(--ai-radius-sm)'), textAlign: 'center', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
           Warning Subtheme
         </div>
-        <div style={{ padding: 'var(--ai-padding-md)', background: 'var(--ai-color-info-bg)', color: 'var(--ai-color-info-text)', border: 'thin solid var(--ai-color-info-border)', borderRadius: 'var(--ai-radius-sm)', textAlign: 'center', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
+        <div style={{ padding: 'var(--ai-padding-md)', background: 'var(--ai-color-info-bg)', color: 'var(--ai-color-info-text)', border: 'thin solid var(--ai-color-info-border)', ...cornerRadius('var(--ai-radius-sm)'), textAlign: 'center', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-semibold, 600)' }}>
           Info Subtheme
         </div>
       </div>
@@ -796,7 +803,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
 
       {showLibrary && savedThemes.length > 0 && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.375rem', alignItems: 'center' }}>
-          <span style={{ fontSize: '0.75rem', color: 'var(--ai-color-text-muted, #6b7280)' }}>Saved:</span>
+          <span style={{ fontSize: '0.75rem', color: 'var(--ai-color-text-muted)' }}>Saved:</span>
           {savedThemes.map(entry => (
             <UIGroup key={entry.id}>
               <Button size="sm" variant="ghost" onClick={() => handleLoadSavedTheme(entry.id)}>
@@ -816,7 +823,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
       )}
 
       {importError && (
-        <span style={{ fontSize: '0.75rem', color: 'var(--ai-color-error, #ef4444)' }}>{importError}</span>
+        <span style={{ fontSize: '0.75rem', color: 'var(--ai-color-error)' }}>{importError}</span>
       )}
     </>
   );
@@ -838,7 +845,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
             flexDirection: 'column',
             gap: '0.625rem',
             paddingBottom: '0.875rem',
-            borderBottom: 'thin solid var(--ai-color-border, #e5e7eb)',
+            borderBottom: 'thin solid var(--ai-color-border)',
           }}
         >
           {themeManagementSlot ?? defaultThemeManagementContent}

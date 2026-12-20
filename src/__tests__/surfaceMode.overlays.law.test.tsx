@@ -13,8 +13,9 @@
  *    positions, Popup, HoverCard, DropdownMenu, ContextMenu, the DataTable column menu, Select, Combobox,
  *    ChartTooltip) carries `surface-2` on the element that paints `--ai-color-surface-2`, for every trigger depth
  *    0 to 6; its first nested container is level 3. Exhaustive over the table and the depths.
- *  - T60 narrowed: in border mode each carries `surface` and paints `--ai-color-surface`; Tooltip and Toast
- *    still carry none, in either mode.
+ *  - T60: in border mode each carries `surface` and paints `--ai-color-surface`. Tooltip carries none in either
+ *    mode, on itself or on any ancestor (#1308 step 4, L-one-stamp). Toast carries none in border mode and
+ *    `surface-2` in surface mode (#1308 step 4, O2; `overlayBoundary.law.test.tsx`).
  *
  * Sources outside the code: owner ruling 2026-12-11 #2; DD-0001 "Portaled overlays take one fixed surface
  * domain" (a portal's DOM ancestors are not its visual context); React docs (a portal keeps its React context).
@@ -32,7 +33,7 @@ import { Tooltip } from '../components/Tooltip/Tooltip';
 import { ThemeProvider } from '../theme/themeContext';
 import { SurfaceProvider } from '../theme/SurfaceContext';
 import { OVERLAYS, OVERLAY_MARK, identity, type OverlayCase } from './testUtils/surfaceCases';
-import { DOMAIN_ATTR, describeEl, outermost, paintersIn, portaledPainters } from './testUtils/domainAttribution';
+import { DOMAIN_ATTR, describeEl, outermost, paintersIn, paintsToken, portaledPainters } from './testUtils/domainAttribution';
 import { dropsEdge, levelAt, levelCarriers, levelToken, nestCards, region } from './testUtils/surfaceMode';
 
 afterEach(() => cleanup());
@@ -61,6 +62,7 @@ describe('N2: every overlay is level 2 in surface mode, whatever the trigger dep
       const painters = painterOf(o, container, levelToken(2));
       if (o.scope === 'portal' && painters.length === 0) failures.push(`depth ${d}: nothing paints ${levelToken(2)}`);
       for (const p of painters) {
+        if (!paintsToken(p, levelToken(2))) failures.push(`depth ${d}: ${describeEl(p)} does not paint ${levelToken(2)}`);
         if (p.getAttribute(DOMAIN_ATTR) !== 'surface-2') failures.push(`depth ${d}: ${describeEl(p)} has ${DOMAIN_ATTR}=${JSON.stringify(p.getAttribute(DOMAIN_ATTR))}, want "surface-2"`);
       }
       cleanup();
@@ -115,6 +117,7 @@ describe('T60 narrowed: border mode is unchanged', () => {
       const container = await o.open(wrap);
       if (o.scope === 'tooltip') {
         expect(screen.getByRole('tooltip').getAttribute(DOMAIN_ATTR)).toBe('surface');
+        expect(paintsToken(screen.getByRole('tooltip'), '--ai-color-surface')).toBe(true);
       } else {
         const painters = outermost(portaledPainters(container, '--ai-color-surface', o.name));
         expect(painters.length).toBeGreaterThan(0);
@@ -126,7 +129,9 @@ describe('T60 narrowed: border mode is unchanged', () => {
   });
 });
 
-describe('T60: Tooltip carries no domain in either mode', () => {
+// #1308 step 4: a Tooltip paints no surface level, so nothing on it or above it names one (the portal boundary
+// stamps none).
+describe('T60, L-one-stamp: Tooltip carries no domain on itself or on any ancestor, in either mode', () => {
   it.each(['border', 'surface'] as const)('%s', async (mode) => {
     render(
       region(
@@ -139,6 +144,7 @@ describe('T60: Tooltip carries no domain in either mode', () => {
     fireEvent.mouseMove(target);
     const tip = await waitFor(() => screen.getByRole('tooltip'));
     expect(tip).toHaveTextContent('Help text');
-    expect(document.querySelectorAll(`[${DOMAIN_ATTR}]`)).toHaveLength(0);
+    const stamped = tip.closest(`[${DOMAIN_ATTR}]`);
+    expect(stamped).toBeNull();
   });
 });

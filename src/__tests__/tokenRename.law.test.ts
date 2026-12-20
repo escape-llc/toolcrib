@@ -73,7 +73,7 @@ function allEmitted(d: EmissionDump): { maps: Record<string, string>[]; texts: s
     ...Object.values(d.typography),
   ];
   const statics = (s: ServerEmission) =>
-    [s.responsiveCSS ?? '', s.extentCSS, s.typographyCSS, s.linkCSS, s.keyframesCSS, s.transitionsCSS, s.livingColorCSS, s.scrollbarCSS, s.contrastDomainsCSS ?? ''];
+    [s.rootVariablesCSS, s.typographyCSS,s.linkCSS, s.keyframesCSS, s.transitionsCSS, s.livingColorCSS, s.scrollbarCSS, s.contrastDomainsCSS ?? ''];
   const texts = [d.scaleInitialValuesCSS, ...statics(d.serverSliceOverride), ...Object.values(d.server).flatMap(statics)];
   return { maps, texts };
 }
@@ -154,9 +154,12 @@ describe('#1255 post-conditions on the current emission', () => {
     // The four harmony fills keep their names.
     for (const role of ROLES) expect(root).toHaveProperty(`--ai-color-${role}`);
     // Component-agnostic families named as unchanged in the issue.
-    expect(root).toHaveProperty('--ai-transition-fast');
-    expect(root).toHaveProperty('--ai-transition-normal');
-    expect(root).toHaveProperty('--ai-transition-slow');
+    // The motion family's tiers and easing (#1308 M2 removed the composite `--ai-transition-*`).
+    for (const n of ['fast', 'normal', 'slow']) {
+      expect(root).toHaveProperty(`--ai-duration-${n}`);
+      expect(root).not.toHaveProperty(`--ai-transition-${n}`);
+    }
+    expect(root).toHaveProperty('--ai-easing');
   });
 
   it('--ai-font-size-base and --ai-font-size-control-* are emitted but get no @property rule', () => {

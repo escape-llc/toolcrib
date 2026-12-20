@@ -10,18 +10,19 @@ import React, { useState, type ReactNode, type ReactElement } from 'react';
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { cornerRadius, paintBg, readCorners } from '../../theme/ruleReads';
 import { useAIEvent } from '../../eventBus/useAIEvent';
 import { useOwnEmit } from '../../eventBus/useOwnEmit';
 import { AIErrorBoundary } from '../ErrorBoundary/AIErrorBoundary';
 import { useStableId } from '../shared/useStableId';
-import { ResetPositionDomains } from '../shared/ResetPositionDomains';
+import { PortalBoundary } from '../../theme/portalBoundary';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 import { VIEWPORT_EDGES, VIEWPORT_INSET } from '../../theme/viewport';
 import { useSurfaceOverlay } from '../../theme/SurfaceContext';
 import { OverlayAnimationSheet, OverlayCSP, triggerRenderProps, useOverlayLayer } from './baseui/overlayLayer';
 
 const POSITIONS = ['top', 'right', 'bottom', 'left'] as const;
-const DRAWER_TIMING = 'var(--ai-drawer-duration, 250ms) var(--ai-drawer-easing, ease)';
+const DRAWER_TIMING = 'var(--ai-drawer-duration) var(--ai-drawer-easing)';
 // Every position's keyframes in one stylesheet, so drawers on different
 // edges share it instead of overwriting each other's.
 const DRAWER_ANIMATIONS = [
@@ -142,8 +143,8 @@ export const Drawer: React.FC<DrawerProps> = ({
         {/* render, not a wrapper div: trigger semantics and focus return land
             on the consumer's own element (see Modal). */}
         {trigger && <BaseDialog.Trigger {...triggerRenderProps(trigger)} />}
-        <ResetPositionDomains>
         <BaseDialog.Portal container={container}>
+        <PortalBoundary>
           <BaseDialog.Backdrop
             // Test point (AGENTS.md: a data-ai-testid over a guessed selector).
             data-ai-testid="drawer-backdrop"
@@ -161,10 +162,10 @@ export const Drawer: React.FC<DrawerProps> = ({
             {...pickDataAttributes(rest)}
             aria-modal="true"
             className={`ai-drawer-panel-${position}`}
-            data-ai-domain={surface.level !== null ? `surface-${surface.level}` : 'surface'}
-            style={{
+            data-ai-domain={surface.attrs['data-ai-domain'] ?? 'surface'}
+            style={readCorners({
               position: 'fixed',
-              background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
+              background: surface.background ?? 'var(--ai-color-surface)',
               boxShadow: 'var(--ai-shadow-lg)',
               display: 'flex',
               flexDirection: 'column',
@@ -176,7 +177,7 @@ export const Drawer: React.FC<DrawerProps> = ({
               // also being a containment boundary for what's inside it.
               contain: 'content',
               ...getPositionStyles(),
-            }}
+            })}
           >
             <div
               style={{
@@ -185,13 +186,13 @@ export const Drawer: React.FC<DrawerProps> = ({
                 justifyContent: 'space-between',
                 padding: 'var(--ai-padding-lg)',
                 margin: 'var(--ai-drawer-header-margin, 0)',
-                borderRadius: 'var(--ai-drawer-header-border-radius, 0)',
-                borderBottom: 'thin solid var(--ai-color-border, #e5e7eb)',
-                background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
+                ...cornerRadius('var(--ai-drawer-header-border-radius, 0)'),
+                borderBottom: 'thin solid var(--ai-color-border)',
+                background: surface.background ?? 'var(--ai-color-surface)',
               }}
             >
               <BaseDialog.Title
-                style={{ margin: 0, fontWeight: 'var(--ai-font-weight-bold, 700)', fontSize: '1.125rem', color: 'var(--ai-color-text, #111827)' }}
+                style={{ margin: 0, fontWeight: 'var(--ai-font-weight-bold, 700)', fontSize: '1.125rem', color: 'var(--ai-color-text)' }}
               >
                 {title || strings.defaultTitle}
               </BaseDialog.Title>
@@ -199,11 +200,11 @@ export const Drawer: React.FC<DrawerProps> = ({
                 aria-label={strings.closeDrawer}
                 className="ai-btn"
                 style={{
-                  background: 'transparent',
+                  background: paintBg('transparent'),
                   border: 'none',
                   fontSize: '1.25rem',
                   cursor: 'pointer',
-                  color: 'var(--ai-color-text-muted, #6b7280)',
+                  color: 'var(--ai-color-text-muted)',
                   ['--ai-btn-bg' as string]: 'transparent',
                 }}
               >
@@ -211,12 +212,12 @@ export const Drawer: React.FC<DrawerProps> = ({
               </BaseDialog.Close>
             </div>
 
-            <div style={{ padding: 'var(--ai-padding-lg)', flex: 1, color: 'var(--ai-color-text, #111827)' }}>
-              <AIErrorBoundary componentName="Drawer">{surface.wrap(children)}</AIErrorBoundary>
+            <div style={{ padding: 'var(--ai-padding-lg)', flex: 1, color: 'var(--ai-color-text)' }}>
+              <AIErrorBoundary componentName="Drawer">{children}</AIErrorBoundary>
             </div>
           </BaseDialog.Popup>
+        </PortalBoundary>
         </BaseDialog.Portal>
-        </ResetPositionDomains>
       </BaseDialog.Root>
     </OverlayCSP>
   );

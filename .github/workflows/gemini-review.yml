@@ -142,10 +142,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2
 
-      # `gh pr diff` (GitHub's own API), not a manual `git diff
-      # origin/<base>...HEAD` -- avoids depending on fetch-depth/remote-ref
-      # gymnastics entirely. Written INSIDE the checked-out workspace, not
+      # `git diff HEAD^1 HEAD` on the checked-out PR merge commit, not
+      # `gh pr diff`: GitHub's API refuses a diff of more than 300 files
+      # (HTTP 406, PR #1323). HEAD^1 is the base, so this is the PR's own
+      # diff; `fetch-depth: 2` above is what makes HEAD^1 available. Written INSIDE the checked-out workspace, not
       # $RUNNER_TEMP -- a real finding from this exact workflow's own first
       # run of this design: GEMINI_CLI_TRUST_WORKSPACE scopes read_file
       # access to the trusted workspace directory specifically, and
@@ -164,7 +167,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -o pipefail
-          gh pr diff "${{ github.event.pull_request.number }}" \
+          git diff HEAD^1 HEAD \
             | node scripts/filter-review-diff.js --count-file "${RUNNER_TEMP}/omitted-generated-count" \
             > "${GITHUB_WORKSPACE}/.gemini-review-diff.txt"
 

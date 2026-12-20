@@ -1,11 +1,11 @@
 'use client';
 
 import React, { type AriaAttributes, type ReactNode } from 'react';
-import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { type SubthemeName } from '../../theme/subtheme';
 import { resolveColorVariant, type ColorVariant } from '../../theme/colorVariant';
 import { FONT_MONO_FALLBACK } from '../../theme/typography';
-import { TextThemeSlice, type TextSize, type TextSliceState } from './TextSlice';
+import { textGrouped, type TextSize, type TextSlicePatch } from './TextSlice';
 
 /**
  * The elements `<Text>` can render. Deliberately closed: text-level
@@ -43,7 +43,7 @@ export interface TextProps extends AriaAttributes {
   /** Identity color (`primary`/`secondary`) for the text. Ignored if a subtheme resolves; wins over `tone`. */
   variant?: ColorVariant;
   /** Per-instance override for the size ramp (`scale`). */
-  overrides?: Partial<TextSliceState>;
+  overrides?: TextSlicePatch;
   id?: string;
   title?: string;
   lang?: string;
@@ -59,8 +59,8 @@ const WEIGHT_VAR: Record<TextWeight, string> = {
 };
 
 const TONE_VAR: Record<TextTone, string> = {
-  default: 'var(--ai-color-text, #111827)',
-  secondary: 'var(--ai-color-text-muted, #6b7280)',
+  default: 'var(--ai-color-text)',
+  secondary: 'var(--ai-color-text-muted)',
 };
 
 /**
@@ -83,7 +83,7 @@ export const Text: React.FC<TextProps> = /* @__PURE__ */ Object.assign(({
   children,
   ...props
 }: TextProps) => {
-  const { vars, subtheme } = useSliceOverrides(TextThemeSlice, { ...overrides, subtheme: instanceSubtheme });
+  const { vars, subtheme, groups: overriddenGroups } = useInstanceScopedOverrides(textGrouped, { ...overrides, subtheme: instanceSubtheme });
   // 'outline' is the appearance whose text color reads on the page's own
   // surface: the contrast-checked `--ai-color-*-text` / `-readable` tokens.
   const colored = subtheme || variant ? resolveColorVariant({ subtheme, variant, appearance: 'outline' }) : null;
@@ -101,7 +101,7 @@ export const Text: React.FC<TextProps> = /* @__PURE__ */ Object.assign(({
         ...vars,
       }}
     >
-      {children}
+      <InstanceOverrideScope sliceId={textGrouped.id} groups={overriddenGroups}>{children}</InstanceOverrideScope>
     </Element>
   );
 }, { displayName: 'Text' });

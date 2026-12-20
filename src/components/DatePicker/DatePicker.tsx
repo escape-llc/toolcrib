@@ -16,7 +16,7 @@ import { Z_INDEX } from '../../theme/zIndex';
 import { Calendar } from './Calendar';
 import { type SquareCornerOption, resolveSquareCorners } from '../Card/Card';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
-import { type DatePickerSliceState } from './DatePickerSlice';
+import { type DatePickerSlicePatch } from './DatePickerSlice';
 import { CONTROL_FONT_SIZE_VAR, type ControlSize } from '../../theme/controlSize';
 import { fieldGroupStyle, DateSegments, CalendarPopupTrigger } from './calendarParts';
 import { focusRingClassName } from './focusRing';
@@ -53,7 +53,7 @@ export interface DatePickerProps extends DataAttributes {
    */
   locale?: string;
   /** Per-instance override for the calendar popover's grid cell size. */
-  overrides?: Partial<DatePickerSliceState>;
+  overrides?: DatePickerSlicePatch;
   /** Control size, standardized with `<Button>` and every other sized control so instances line up in a `<UIGroup>` row. @default 'md' */
   size?: ControlSize;
   /**
@@ -85,7 +85,7 @@ export interface DatePickerProps extends DataAttributes {
  * (only available *inside* `<DatePicker>`, not from the props this
  * component's caller has direct access to).
  */
-const DatePickerFieldAndCalendar: React.FC<{ overrides?: Partial<DatePickerSliceState>; size: ControlSize; squareCorners?: SquareCornerOption }> = ({ overrides, size, squareCorners }) => {
+const DatePickerFieldAndCalendar: React.FC<{ overrides?: DatePickerSlicePatch; size: ControlSize; squareCorners?: SquareCornerOption }> = ({ overrides, size, squareCorners }) => {
   const state = useContext(DatePickerStateContext)!;
   const uiGroupSquareCorners = useUIGroupSquareCorners();
   const separation = useSeparation();
@@ -230,7 +230,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
         style={isDisabled ? { opacity: 0.6, cursor: 'not-allowed' } : undefined}
       >
         {label && (
-          <Label style={{ display: 'block', fontSize: CONTROL_FONT_SIZE_VAR[size], fontWeight: 'var(--ai-font-weight-semibold, 600)', marginBottom: '0.375rem', color: 'var(--ai-color-text, #111827)' }}>
+          <Label style={{ display: 'block', fontSize: CONTROL_FONT_SIZE_VAR[size], fontWeight: 'var(--ai-font-weight-semibold, 600)', marginBottom: '0.375rem', color: 'var(--ai-color-text)' }}>
             {label}
           </Label>
         )}

@@ -11,7 +11,8 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, renderHook, screen, fireEvent, within, act, waitFor } from '@testing-library/react';
 import { useEffect, type ReactNode } from 'react';
-import { ThemeProvider, useTheme, TOOLCRIB_RESPONSIVE_STYLE_ID, TOOLCRIB_SCALE_STYLE_ID, type ThemeContextType } from '../theme/themeContext';
+import { ThemeProvider, useTheme, TOOLCRIB_ROOT_STYLE_ID, TOOLCRIB_SCALE_STYLE_ID, type ThemeContextType } from '../theme/themeContext';
+import { rootSheetDeclarationLines } from './testUtils/rootSheet';
 import { ThemeEditor } from '../components/ThemeEditor/ThemeEditor';
 import { rootVar } from './testUtils/documentStyles';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
@@ -193,30 +194,33 @@ describe('legacy stored values fall back to md (ruling 2)', () => {
 });
 
 describe('responsive mode configs still work with the new value sets (ruling 6)', () => {
-  it('SSR: a responsive padding config emits @media rules built from the tier modes, and keeps them out of :root', () => {
-    const out = computeServerThemeCSS({ paddingMode: { base: 'md', md: 'lg', lg: 'xl' } } as never);
-    expect(out.responsiveCSS).not.toBeNull();
-    expect(out.responsiveCSS).toContain('@media');
-    expect(out.responsiveCSS).toContain(getPaddingVariables('lg')['--ai-padding-md']);
-    expect(out.responsiveCSS).toContain(getPaddingVariables('xl')['--ai-padding-md']);
-    expect(parseRootVars(out.rootVariablesCSS)['--ai-padding-md']).toBeUndefined();
+  // #1308 A10: the tiers are `@media` blocks of the root sheet, after its base rule.
+  const atWidth = (css: string, width: number) =>
+    [...css.matchAll(new RegExp(`@media \\(min-width: ${width}px\\) \\{\\s*:where\\(:root\\) \\{([^}]*)\\}`, 'g'))].map((m) => m[1]).join('\n');
+
+  it('SSR: a responsive padding config puts its base in the root rule and its tiers in @media blocks built from the tier modes', () => {
+    const css = computeServerThemeCSS({ paddingMode: { base: 'md', md: 'lg', lg: 'xl' } } as never).rootVariablesCSS;
+    const padding = (mode: 'md' | 'lg' | 'xl') => `--ai-padding-md: ${getPaddingVariables(mode)['--ai-padding-md']};`;
+    expect(css.slice(0, css.indexOf('@media'))).toContain(padding('md'));
+    expect(atWidth(css, 768)).toContain(padding('lg'));
+    expect(atWidth(css, 1024)).toContain(padding('xl'));
   });
 
   it('a legacy tier value falls back to md for that tier, without throwing', () => {
     const legacy = computeServerThemeCSS({ cornerRadiusMode: { base: 'md', lg: 'pill' } } as never);
     const md = computeServerThemeCSS({ cornerRadiusMode: { base: 'md', lg: 'md' } } as never);
-    expect(legacy.responsiveCSS).toBe(md.responsiveCSS);
+    expect(legacy.rootVariablesCSS).toBe(md.rootVariablesCSS);
   });
 
-  it('ThemeProvider injects the responsive stylesheet with the tier values', () => {
+  it('ThemeProvider injects the root stylesheet with the tier values', () => {
     render(
       <ThemeProvider initialParameters={{ marginMode: { base: 'md', xl: 'xs' } } as never}>
         <div>x</div>
       </ThemeProvider>,
     );
-    const el = document.getElementById(TOOLCRIB_RESPONSIVE_STYLE_ID);
+    const el = document.getElementById(TOOLCRIB_ROOT_STYLE_ID);
     expect(el).not.toBeNull();
-    expect(el!.textContent).toContain(getMarginVariables('xs')['--ai-margin-md']);
+    expect(atWidth(el!.textContent!, 1280)).toContain(`--ai-margin-md: ${getMarginVariables('xs')['--ai-margin-md']};`);
   });
 });
 
@@ -232,8 +236,8 @@ describe('SSR output (ruling 8, LAWS.md T33)', () => {
   it('no mode declaration carries a literal rem, and every declaration is inert', () => {
     for (const step of ['none', ...SIZE5_STEPS] as const) {
       const css = computeServerThemeCSS({ paddingMode: step, marginMode: step, cornerRadiusMode: step, shadowMode: step === 'xs' || step === 'xl' ? 'md' : step } as never).rootVariablesCSS;
-      const lines = css.split('\n');
-      for (const line of lines.slice(1, -1)) expect(line, step).toMatch(/^ {2}--[\w-]+: [^;{}<>]*;$/);
+      const lines = rootSheetDeclarationLines(css);
+      for (const line of lines) expect(line, step).toMatch(/^ {2}--[\w-]+: [^;{}<>]*;$/);
       // --ai-radius-full is a kind (always fully round), exempt by name from the no-literal check (#1246)
       const full = lines.filter((l) => /--ai-radius-full:/.test(l));
       expect(full, step).toEqual(['  --ai-radius-full: 999rem;']);

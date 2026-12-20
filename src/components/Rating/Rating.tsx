@@ -5,14 +5,15 @@ import { RadioGroup } from '@base-ui/react/radio-group';
 import { Radio } from '@base-ui/react/radio';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { CONTROL_RESET } from '../../theme/ruleReads';
 import { useLocaleStrings } from '../Locale/LocaleContext';
-import { getSparseVariables } from '../../theme/slice';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { FieldContext } from '../Form/FieldContext';
 import { useFieldsetDisabled } from '../Fieldset/FieldsetContext';
 import { useOptionalFormContext } from '../Form/FormContext';
 import { useFieldInvalid, INVALID_COLOR } from '../Form/useFieldInvalid';
 import { useFieldDescribedBy } from '../Form/useFieldDescribedBy';
-import { RatingThemeSlice, type RatingSliceState } from './RatingSlice';
+import { ratingGrouped, type RatingSlicePatch } from './RatingSlice';
 
 /** Props for the `<Rating>` star control. */
 export interface RatingProps extends DataAttributes {
@@ -52,7 +53,7 @@ export interface RatingProps extends DataAttributes {
   /** If true, the stars can't be changed. Also set by an enclosing `<Fieldset disabled>`. @default false */
   disabled?: boolean;
   /** Per-instance overrides for icon size and gap. */
-  overrides?: Partial<RatingSliceState>;
+  overrides?: RatingSlicePatch;
 }
 
 const DEFAULT_ICON = '★';
@@ -100,7 +101,7 @@ export const Rating: React.FC<RatingProps> = ({
   const formValue = isFormBound ? (formContext!.values[name!] as number | undefined) : undefined;
   const isControlled = externalValue !== undefined || isFormBound;
   const value = externalValue !== undefined ? externalValue : isFormBound ? formValue ?? internalValue : internalValue;
-  const ratingVars = getSparseVariables(RatingThemeSlice, overrides ?? {});
+  const { vars: ratingVars, groups } = useInstanceScopedOverrides(ratingGrouped, overrides);
 
   const handleChange = (val: unknown) => {
     const numeric = Number(val);
@@ -123,6 +124,13 @@ export const Rating: React.FC<RatingProps> = ({
     justifyContent: 'center',
   };
 
+  /** The caller's `icon`, outside this instance's override scope. */
+  const glyph = (
+    <InstanceOverrideScope sliceId={ratingGrouped.id} groups={groups}>
+      {icon ?? DEFAULT_ICON}
+    </InstanceOverrideScope>
+  );
+
   if (readOnly) {
     return (
       <div
@@ -139,8 +147,8 @@ export const Rating: React.FC<RatingProps> = ({
           // content the way clip-path on a wrapping box is.
           const fillFraction = Math.max(0, Math.min(1, value - i));
           return (
-            <span key={i} style={{ ...iconStyle, position: 'relative', color: 'var(--ai-color-border, #d1d5db)' }}>
-              <span aria-hidden="true">{icon ?? DEFAULT_ICON}</span>
+            <span key={i} style={{ ...iconStyle, position: 'relative', color: 'var(--ai-color-border)' }}>
+              <span aria-hidden="true">{glyph}</span>
               {fillFraction > 0 && (
                 <span
                   aria-hidden="true"
@@ -150,10 +158,10 @@ export const Rating: React.FC<RatingProps> = ({
                     inset: 0,
                     overflow: 'hidden',
                     width: `${fillFraction * 100}%`,
-                    color: 'var(--ai-color-primary, #3b82f6)',
+                    color: 'var(--ai-color-primary)',
                   }}
                 >
-                  {icon ?? DEFAULT_ICON}
+                  {glyph}
                 </span>
               )}
             </span>
@@ -175,7 +183,7 @@ export const Rating: React.FC<RatingProps> = ({
       aria-labelledby={ariaLabel ? undefined : fieldCtx.labelId}
       aria-invalid={isError || undefined}
       aria-describedby={describedBy}
-      style={{ display: 'inline-flex', gap: 'var(--ai-rating-gap)', outline: 'none', ...ratingVars }}
+      style={{ display: 'inline-flex', gap: 'var(--ai-rating-gap)', ...ratingVars }}
     >
       {Array.from({ length: max }, (_, i) => {
         const position = i + 1;
@@ -187,19 +195,17 @@ export const Rating: React.FC<RatingProps> = ({
             aria-label={strings.starCount(position)}
             className="ai-focus-ring"
             style={{
-              all: 'unset',
+              ...CONTROL_RESET,
               ...iconStyle,
               cursor: disabled ? 'not-allowed' : 'pointer',
               opacity: disabled ? 0.5 : 1,
-              color: isFilled ? 'var(--ai-color-primary, #3b82f6)' : isError ? INVALID_COLOR : 'var(--ai-color-border, #d1d5db)',
+              color: isFilled ? 'var(--ai-color-primary)' : isError ? INVALID_COLOR : 'var(--ai-color-border)',
               // No inline transition -- .ai-focus-ring's own shared rule
-              // (interactionStyles.ts) already covers color and is
-              // !important, so this (like the `all: 'unset'` above) would
-              // be silently discarded outright, not just redundant
-              // (issue #411).
+              // (interactionStyles.ts) already covers color, and an inline
+              // declaration would override it (issue #411).
             }}
           >
-            {icon ?? DEFAULT_ICON}
+            {glyph}
           </Radio.Root>
         );
       })}

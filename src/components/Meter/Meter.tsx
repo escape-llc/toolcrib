@@ -5,6 +5,7 @@ import { Meter as BaseMeter } from '@base-ui/react/meter';
 import { useResolvedSubtheme } from '../../theme/useSliceOverrides';
 import { resolveSubtheme, type SubthemeName } from '../../theme/subtheme';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { cornerRadius } from '../../theme/ruleReads';
 
 /**
  * Props for the `<Meter>` gauge.
@@ -139,14 +140,14 @@ export const Meter: React.FC<MeterProps> = ({
       {(label || showValue) && (
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem' }}>
           {label ? (
-            <BaseMeter.Label style={{ color: 'var(--ai-color-text-muted, #4b5563)', fontSize: '0.875rem' }}>
+            <BaseMeter.Label style={{ color: 'var(--ai-color-text-muted)', fontSize: '0.875rem' }}>
               {label}
             </BaseMeter.Label>
           ) : (
             <span />
           )}
           {showValue && (
-            <BaseMeter.Value style={{ color: 'var(--ai-color-text, #111827)', fontSize: '0.875rem' }} />
+            <BaseMeter.Value style={{ color: 'var(--ai-color-text)', fontSize: '0.875rem' }} />
           )}
         </div>
       )}
@@ -157,8 +158,8 @@ export const Meter: React.FC<MeterProps> = ({
           width: '100%',
           height: SIZE_HEIGHT[size],
           // Shares Progress's track shape, so the two read as one family.
-          borderRadius: 'var(--ai-progress-radius)',
-          background: 'var(--ai-color-surface-container, #f3f4f6)',
+          ...cornerRadius('var(--ai-progress-radius)'),
+          background: 'var(--ai-color-surface-container)',
         }}
       >
         <BaseMeter.Indicator
@@ -166,10 +167,12 @@ export const Meter: React.FC<MeterProps> = ({
             position: 'absolute',
             top: 0,
             bottom: 0,
-            background: subthemeColors ? subthemeColors.main : 'var(--ai-color-primary, #3b82f6)',
-            borderRadius: 'inherit',
-            // The var alone, not `transform ${var}` -- see Progress.tsx.
-            transition: 'var(--ai-transition-normal, all 0.3s cubic-bezier(0.4, 0, 0.2, 1))',
+            background: subthemeColors ? subthemeColors.main : 'var(--ai-color-primary)',
+            ...cornerRadius('inherit'),
+            // Base UI sizes the fill by `width`; the subtheme can change its color.
+            transitionProperty: 'width, background-color',
+            transitionDuration: 'var(--ai-duration-normal)',
+            transitionTimingFunction: 'var(--ai-easing)',
           }}
         />
       </BaseMeter.Track>

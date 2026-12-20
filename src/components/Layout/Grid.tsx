@@ -1,9 +1,10 @@
 'use client';
 import React, { type ReactNode } from 'react';
+import { INSET_ROW_ATTR, INSET_ROW_VALUE } from '../../theme/insetPart';
 import { resolveMargin, type MarginMode } from '../../theme/margin';
 import { resolvePadding, type PaddingMode } from '../../theme/padding';
 import { type StyleFreeAttributes } from '../../theme/safeProps';
-import { LayoutDomainContext } from '../Splitter/LayoutDomainContext';
+import { ResetLayoutDomain } from '../shared/ResetPositionDomains';
 
 /**
  * Props for the `<Grid>` responsive multi-column layout container.
@@ -26,6 +27,13 @@ export interface GridProps extends StyleFreeAttributes<HTMLDivElement> {
   marginMode?: MarginMode;
   /** Override padding using the theme padding token scale. */
   paddingMode?: PaddingMode;
+  /**
+   * A row of containers directly inside a `Card.Content` or `AppShell.Sidebar` (surface mode): its direct child containers
+   * (Cards, DataTables) span the part's full width like a container that is the part's own child. Sets the gap to 0.
+   * A wrapper element between the row and a container loses the effect.
+   * @default false
+   */
+  absorb?: boolean;
 }
 
 /**
@@ -40,6 +48,7 @@ export const Grid: React.FC<GridProps> = ({
   gap = 'gap',
   marginMode,
   paddingMode,
+  absorb = false,
   ...props
 }) => {
   let gridTemplateColumns: string;
@@ -53,10 +62,11 @@ export const Grid: React.FC<GridProps> = ({
   return (
     <div
       {...props}
+      {...(absorb ? { [INSET_ROW_ATTR]: INSET_ROW_VALUE } : {})}
       style={{
         display: 'grid',
         gridTemplateColumns,
-        gap: resolveMargin(marginMode, gap),
+        gap: absorb ? 0 : resolveMargin(marginMode, gap),
         width: '100%',
         boxSizing: 'border-box',
         padding: paddingMode ? resolvePadding(paddingMode, 'md') : undefined,
@@ -75,9 +85,9 @@ export const Grid: React.FC<GridProps> = ({
           directly: a `layout="auto"` demo Card two Grid levels deep picked
           up squared bottom corners intended for a completely unrelated
           outer Splitter many components away. */}
-      <LayoutDomainContext.Provider value={null}>
+      <ResetLayoutDomain>
         {children}
-      </LayoutDomainContext.Provider>
+      </ResetLayoutDomain>
     </div>
   );
 };

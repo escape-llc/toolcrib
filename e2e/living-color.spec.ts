@@ -34,7 +34,7 @@ test('a .ai-living-glow element runs the pulse keyframes with a non-zero duratio
   expect(duration).not.toBe('0s');
 });
 
-test('prefers-reduced-motion: reduce genuinely disables the living-color animation', async ({ page }) => {
+test('prefers-reduced-motion: reduce zeroes the living-color animation duration', async ({ page }) => {
   // Set before goto -- the media feature must already be active when the
   // stylesheet's @media (prefers-reduced-motion: reduce) block first
   // evaluates against the page, not applied after the fact.
@@ -43,8 +43,10 @@ test('prefers-reduced-motion: reduce genuinely disables the living-color animati
   await gotoTab(page, 'Theme system');
   const el = page.locator('.ai-living-accent').first();
   await expect(el).toBeVisible();
-  const animationName = await el.evaluate(node => getComputedStyle(node).animationName);
-  expect(animationName).toBe('none');
+  // Living colour has no media guard of its own: its animation-duration reads
+  // --ai-duration-slow, which is 0s under reduced motion.
+  const duration = await el.evaluate(node => getComputedStyle(node).animationDuration);
+  expect(duration).toBe('0s');
 });
 
 test('the running animation actually drives background-color over time, not frozen by the ambient theme-change transition', async ({ page }) => {

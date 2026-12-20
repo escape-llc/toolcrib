@@ -2,7 +2,9 @@
 import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
 import { VuMeter } from '../components/VuMeter/VuMeter';
+import { readStyle } from './testUtils/ruleReads';
 import { FONT_MONO_FALLBACK } from '../theme/typography';
+import { setTo } from '../theme/patchAlgebra';
 import { StyleDomainProvider } from '../theme/StyleDomainContext';
 import { getVuMeterVariables, VUMETER_THICKNESS_MAX, VUMETER_THICKNESS_MIN } from '../components/VuMeter/VuMeterSlice';
 
@@ -72,7 +74,7 @@ describe('VuMeter', () => {
     expect(meter.dataset.aiKind).toBe('share');
     expect(meter.dataset.aiZone).toBe('error');
     expect(meter.dataset.aiLive).toBe('true');
-    expect(meter.style.borderRadius).toBe('var(--ai-radius-md)');
+    expect(readStyle(meter).borderRadius).toBe('var(--ai-radius-md)');
     expect(meter.style.padding).not.toBe('0px');
     rerender(<VuMeter label="L" level={0.5} framed={false} fill dimmed />);
     expect(meter.style.padding).toBe('0px');
@@ -82,7 +84,7 @@ describe('VuMeter', () => {
   });
 
   it('takes a per-instance thickness override', () => {
-    const { getByRole } = render(<VuMeter label="L" level={0.5} overrides={{ thickness: 3 }} />);
+    const { getByRole } = render(<VuMeter label="L" level={0.5} overrides={{ thickness: setTo({ value: 3 }) }} />);
     expect(getByRole('meter').style.getPropertyValue('--ai-vumeter-thickness')).toBe('3');
   });
 });
@@ -106,7 +108,7 @@ describe('VuMeter motion, font and slice plumbing', () => {
   it('resolves its slice through useSliceOverrides, so a style domain does not break it', () => {
     const { getByRole } = render(
       <StyleDomainProvider subtheme="success">
-        <VuMeter label="L" level={0.5} overrides={{ thickness: 2 }} />
+        <VuMeter label="L" level={0.5} overrides={{ thickness: setTo({ value: 2 }) }} />
       </StyleDomainProvider>,
     );
     expect(getByRole('meter').style.getPropertyValue('--ai-vumeter-thickness')).toBe('2');
@@ -116,8 +118,10 @@ describe('VuMeter motion, font and slice plumbing', () => {
 describe('VuMeter theme slice', () => {
   it('clamps the thickness to its range and falls back to the default for a bad value', () => {
     expect(getVuMeterVariables()['--ai-vumeter-thickness']).toBe('1.75');
-    expect(getVuMeterVariables({ thickness: 99 })['--ai-vumeter-thickness']).toBe(String(VUMETER_THICKNESS_MAX));
-    expect(getVuMeterVariables({ thickness: 0 })['--ai-vumeter-thickness']).toBe(String(VUMETER_THICKNESS_MIN));
-    expect(getVuMeterVariables({ thickness: Number.NaN })['--ai-vumeter-thickness']).toBe('1.75');
+    // #1308 step 7 batch 6: the thickness is the `{ value }` of the numberGroup `thickness`
+    const at = (value: number) => getVuMeterVariables({ thickness: { value } } as never)['--ai-vumeter-thickness'];
+    expect(at(99)).toBe(String(VUMETER_THICKNESS_MAX));
+    expect(at(0)).toBe(String(VUMETER_THICKNESS_MIN));
+    expect(at(Number.NaN)).toBe('1.75');
   });
 });

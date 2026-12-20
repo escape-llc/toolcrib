@@ -6,11 +6,12 @@ import { aiBus } from '../../eventBus/eventBus';
 import { useAIEvent } from '../../eventBus/useAIEvent';
 import { useStableId } from '../shared/useStableId';
 import { useLocaleStrings } from '../Locale/LocaleContext';
-import { getSparseVariables } from '../../theme/slice';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { CONTROL_RESET, cornerRadius, paintBg } from '../../theme/ruleReads';
 import { ComponentSheet } from '../../theme/styleWriter';
 import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
-import { StepperThemeSlice, type StepperSliceState } from './StepperSlice';
+import { stepperGrouped, type StepperSlicePatch } from './StepperSlice';
 
 // #740: a step's content enters from the direction of travel. Base UI's
 // Tabs panel carries data-activation-direction (right = forward through a
@@ -20,7 +21,7 @@ import { StepperThemeSlice, type StepperSliceState } from './StepperSlice';
 // on --ai-duration-normal, which is 0s under reduced motion.
 const PANEL_CLASS = 'ai-stepper-panel';
 // Without a slice value (no ThemeProvider), still time on the motion tokens.
-const FALLBACK_TIMING = 'var(--ai-duration-normal, 0.22s) var(--ai-easing, ease)';
+const FALLBACK_TIMING = 'var(--ai-duration-normal) var(--ai-easing)';
 const STEPPER_CSS = `
 @keyframes ai-stepper-slide-from-right { from { opacity: 0; transform: translateX(1.5rem); } to { opacity: 1; transform: none; } }
 @keyframes ai-stepper-slide-from-left { from { opacity: 0; transform: translateX(-1.5rem); } to { opacity: 1; transform: none; } }
@@ -68,7 +69,7 @@ export interface StepperProps extends DataAttributes {
   /** Called whenever the active step changes, whether controlled or uncontrolled. */
   onActiveIndexChange?: (index: number) => void;
   /** Per-instance override for indicator/label size. */
-  overrides?: Partial<StepperSliceState>;
+  overrides?: StepperSlicePatch;
 }
 
 /**
@@ -91,7 +92,7 @@ export const Stepper: React.FC<StepperProps> = ({
   const strings = useLocaleStrings().stepper;
   const id = useStableId(propId, 'stepper');
   const separation = useSeparation();
-  const stepperVars = getSparseVariables(StepperThemeSlice, overrides ?? {});
+  const { vars: stepperVars, groups: overriddenGroups } = useInstanceScopedOverrides(stepperGrouped, overrides);
   const [internalIndex, setInternalIndex] = useState(() => clampIndex(defaultActiveIndex, steps.length));
   const isControlled = controlledIndex !== undefined;
   const activeIndex = clampIndex(isControlled ? controlledIndex : internalIndex, steps.length);
@@ -153,6 +154,7 @@ export const Stepper: React.FC<StepperProps> = ({
       }}
       style={{ display: 'flex', flexDirection: 'column', width: '100%', ...stepperVars }}
     >
+      <InstanceOverrideScope sliceId={stepperGrouped.id} groups={overriddenGroups}>
       {/* activateOnFocus: arrow keys select the step they reach (#702). */}
       <BaseTabs.List activateOnFocus style={{ display: 'flex', alignItems: 'center', marginBottom: '1.25rem' }}>
         {steps.map((step, index) => {
@@ -167,7 +169,7 @@ export const Stepper: React.FC<StepperProps> = ({
                 aria-current={isActive ? 'step' : undefined}
                 className="ai-focus-ring"
                 style={{
-                  all: 'unset',
+                  ...CONTROL_RESET,
                   display: 'flex',
                   alignItems: 'center',
                   gap: '0.5rem',
@@ -179,18 +181,18 @@ export const Stepper: React.FC<StepperProps> = ({
                   style={{
                     width: 'var(--ai-stepper-indicator-size)',
                     height: 'var(--ai-stepper-indicator-size)',
-                    borderRadius: '999rem',
+                    ...cornerRadius('999rem'),
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     fontSize: 'var(--ai-stepper-font-size, 0.875rem)',
                     fontWeight: 'var(--ai-font-weight-semibold, 600)',
                     flexShrink: 0,
-                    background: isActive || isCompleted ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-color-surface-container, #f3f4f6)',
+                    background: isActive || isCompleted ? 'var(--ai-color-primary)' : 'var(--ai-color-surface-container)',
                     // --ai-color-on-primary is the theme's WCAG-computed text
                     // color on the primary fill; the #ffffff is only the
                     // fallback outside a mounted provider.
-                    color: isActive || isCompleted ? 'var(--ai-color-on-primary, #ffffff)' : 'var(--ai-color-text-muted, #6b7280)',
+                    color: isActive || isCompleted ? 'var(--ai-color-on-primary)' : 'var(--ai-color-text-muted)',
                   }}
                 >
                   {isCompleted ? '✓' : index + 1}
@@ -199,7 +201,7 @@ export const Stepper: React.FC<StepperProps> = ({
                   style={{
                     fontSize: 'var(--ai-stepper-font-size, 0.875rem)',
                     fontWeight: isActive ? 'var(--ai-font-weight-semibold, 600)' : 'var(--ai-font-weight-normal, 400)',
-                    color: isActive ? 'var(--ai-color-text, #111827)' : 'var(--ai-color-text-muted, #6b7280)',
+                    color: isActive ? 'var(--ai-color-text)' : 'var(--ai-color-text-muted)',
                   }}
                 >
                   {step.label}
@@ -211,7 +213,7 @@ export const Stepper: React.FC<StepperProps> = ({
                     flex: 1,
                     height: '0.125rem',
                     margin: '0 0.75rem',
-                    background: index < maxReachableIndex ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-color-border, #e5e7eb)',
+                    background: index < maxReachableIndex ? 'var(--ai-color-primary)' : 'var(--ai-color-border)',
                   }}
                 />
               )}
@@ -235,19 +237,19 @@ export const Stepper: React.FC<StepperProps> = ({
           style={{
             padding: 'var(--ai-padding-md)',
             border: `thin solid ${controlBorderColor(separation, '#d1d5db')}`,
-            background: 'var(--ai-color-surface, #ffffff)',
-            borderRadius: 'var(--ai-radius-md)',
+            background: paintBg('var(--ai-color-surface)'),
+            ...cornerRadius('var(--ai-radius-md)'),
             cursor: activeIndex === 0 ? 'not-allowed' : 'pointer',
             opacity: activeIndex === 0 ? 0.5 : 1,
             // --ai-btn-bg -- toolkit-wide audit (issue found on the
             // DataTable edit co-grid's Save/Cancel buttons, direct
             // feedback): `.ai-btn:hover` reads this custom property
-            // specifically, not the plain `background` above, computing
-            // `color-mix(currentColor 12%, var(--ai-btn-bg, transparent))`
-            // `!important`. Without it, hover replaced this button's real
-            // background with a tint mixed into the transparent fallback
-            // instead of this button's own actual color.
-            ['--ai-btn-bg' as string]: 'var(--ai-color-surface, #ffffff)',
+            // specifically, not the `background` above, painting
+            // `color-mix(currentColor 12%, var(--ai-btn-bg, transparent))`.
+            // Without it, hover replaced this button's real background with
+            // a tint mixed into the transparent fallback instead of this
+            // button's own actual color.
+            ['--ai-btn-bg' as string]: 'var(--ai-color-surface)',
           }}
         >
           {strings.back}
@@ -260,9 +262,9 @@ export const Stepper: React.FC<StepperProps> = ({
           style={{
             padding: 'var(--ai-padding-md)',
             border: 'none',
-            background: 'var(--ai-color-primary, #3b82f6)',
-            color: 'var(--ai-color-on-primary, #ffffff)',
-            borderRadius: 'var(--ai-radius-md)',
+            background: paintBg('var(--ai-color-primary)'),
+            color: 'var(--ai-color-on-primary)',
+            ...cornerRadius('var(--ai-radius-md)'),
             cursor: canAdvance ? 'pointer' : 'not-allowed',
             opacity: canAdvance ? 1 : 0.5,
             // --ai-btn-bg -- see the Back button's identical comment
@@ -270,12 +272,13 @@ export const Stepper: React.FC<StepperProps> = ({
             // text on primary blue losing its real background on hover
             // read as the same lost-contrast bug reported on the
             // DataTable co-grid's Cancel button.
-            ['--ai-btn-bg' as string]: 'var(--ai-color-primary, #3b82f6)',
+            ['--ai-btn-bg' as string]: 'var(--ai-color-primary)',
           }}
         >
           {strings.next}
         </button>
       </div>
+      </InstanceOverrideScope>
     </BaseTabs.Root>
     </>
   );
