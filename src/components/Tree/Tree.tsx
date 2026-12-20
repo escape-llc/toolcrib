@@ -5,7 +5,7 @@ import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { cornerRadius } from '../../theme/ruleReads';
 import { useStableId } from '../shared/useStableId';
-import { useInstanceScopedOverrides } from '../../theme/instanceScope';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { DeferredContent } from '../Layout/DeferredContent';
 import { treeGrouped, type TreeSlicePatch } from './TreeSlice';
 import { useLocaleStrings } from '../Locale/LocaleContext';
@@ -99,7 +99,7 @@ export const Tree: React.FC<TreeProps> = ({
   ...rest
 }) => {
   const id = useStableId(propId, 'tree');
-  const { vars } = useInstanceScopedOverrides(treeGrouped, overrides);
+  const { vars, groups: overriddenGroups } = useInstanceScopedOverrides(treeGrouped, overrides);
   const strings = useLocaleStrings().tree;
 
   const [internalExpanded, setInternalExpanded] = useState<Set<string>>(() => new Set(defaultExpandedIds ?? []));
@@ -298,7 +298,7 @@ export const Tree: React.FC<TreeProps> = ({
               ) : (
                 <span style={{ width: '1rem', flexShrink: 0 }} />
               )}
-              {node.item.label}
+              <InstanceOverrideScope sliceId={treeGrouped.id} groups={overriddenGroups}>{node.item.label}</InstanceOverrideScope>
             </div>
           </DeferredContent>
         );

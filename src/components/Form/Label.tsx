@@ -2,7 +2,7 @@
 
 import React, { type LabelHTMLAttributes } from 'react';
 import { type StyleFree } from '../../theme/safeProps';
-import { useInstanceScopedOverrides } from '../../theme/instanceScope';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { labelGrouped, type LabelSlicePatch } from './LabelSlice';
 
 /** Props for the `<Label>` form control label. */
@@ -24,7 +24,7 @@ export interface LabelProps extends StyleFree<LabelHTMLAttributes<HTMLLabelEleme
  * @manifestCategory Form Controls
  */
 export const Label: React.FC<LabelProps> = ({ children, overrides, onMouseDown, ...props }) => {
-  const { vars: labelVars } = useInstanceScopedOverrides(labelGrouped, overrides);
+  const { vars: labelVars, groups: overriddenGroups } = useInstanceScopedOverrides(labelGrouped, overrides);
 
   return (
     <label
@@ -49,7 +49,7 @@ export const Label: React.FC<LabelProps> = ({ children, overrides, onMouseDown, 
         ...labelVars,
       }}
     >
-      {children}
+      <InstanceOverrideScope sliceId={labelGrouped.id} groups={overriddenGroups}>{children}</InstanceOverrideScope>
     </label>
   );
 };

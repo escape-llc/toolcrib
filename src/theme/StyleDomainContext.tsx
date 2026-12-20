@@ -24,13 +24,12 @@ export interface StyleDomainProviderProps extends StyleDomainInfo {
  * `overrides.subtheme ?? useStyleDomain()?.subtheme` (instance beats
  * domain beats nothing).
  *
- * Deliberately Context-based, not CSS-variable inheritance: Modal, Popup,
- * and Drawer all render their content through a portal to
- * `document.body`, and CSS custom properties only cascade through the
- * real DOM tree, not the React tree — a value set via inline style on an
- * ancestor in JSX would never reach portaled descendants. React Context
- * follows the component tree regardless of portals, so it's the only
- * mechanism that works uniformly for every component, portaled or not.
+ * Deliberately Context-based, not CSS-variable inheritance, so the value is
+ * read at render time. Overlays start neutral: their content goes through
+ * `PortalBoundary` (`portalBoundary.tsx`), which gives the subtheme the
+ * `fresh` rule, so a provider around the component that opened an overlay
+ * does not tint it. To tint an overlay, set its `overrides.subtheme` or put a
+ * `<StyleDomainProvider>` inside its content.
  *
  * Domains nest: a provider whose `subtheme` is omitted or `undefined` keeps
  * the outer one; a defined `subtheme` replaces it. There is no way to clear an

@@ -11,7 +11,7 @@ import { useOptionalFormContext } from './FormContext';
 import { FieldContext } from './FieldContext';
 import { useFieldInvalid, INVALID_COLOR } from './useFieldInvalid';
 import { useFieldDescribedBy } from './useFieldDescribedBy';
-import { useInstanceScopedOverrides } from '../../theme/instanceScope';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { setTo } from '../../theme/patchAlgebra';
 import { radioGroupGrouped, type RadioGroupSlicePatch } from './RadioGroupSlice';
 import { CONTROL_FONT_SIZE_VAR, type ControlSize } from '../../theme/controlSize';
@@ -108,7 +108,7 @@ const RadioGroupRoot: React.FC<RadioGroupProps> = ({
   const registerField = formContext?.registerField;
   const isError = useFieldInvalid(fieldName, ariaInvalid);
   const describedBy = useFieldDescribedBy(ariaDescribedBy, isError, fieldName ? `${fieldName}-error` : undefined);
-  const { vars: radioGroupVars } = useInstanceScopedOverrides(radioGroupGrouped, { dotSize: setTo({ step: size }), ...radioGroupGrouped.normalizePatch(overrides) });
+  const { vars: radioGroupVars, groups: overriddenGroups } = useInstanceScopedOverrides(radioGroupGrouped, { dotSize: setTo({ step: size }), ...radioGroupGrouped.normalizePatch(overrides) });
 
   // See Select.tsx for why this matters: without it, a RadioGroup left at
   // its default (nothing selected) on first submit never gets marked
@@ -201,17 +201,19 @@ const RadioGroupRoot: React.FC<RadioGroupProps> = ({
           ...radioGroupVars,
         }}
       >
-        {options
-          ? options.map(opt => (
-              <RadioGroup.Option
-                key={opt.value}
-                value={opt.value}
-                label={opt.label}
-                disabled={opt.disabled || disabled}
-                helperText={opt.helperText}
-              />
-            ))
-          : children}
+        <InstanceOverrideScope sliceId={radioGroupGrouped.id} groups={overriddenGroups}>
+          {options
+            ? options.map(opt => (
+                <RadioGroup.Option
+                  key={opt.value}
+                  value={opt.value}
+                  label={opt.label}
+                  disabled={opt.disabled || disabled}
+                  helperText={opt.helperText}
+                />
+              ))
+            : children}
+        </InstanceOverrideScope>
       </BaseRadioGroup>
     </RadioGroupContext.Provider>
   );

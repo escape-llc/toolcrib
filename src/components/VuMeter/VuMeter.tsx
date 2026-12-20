@@ -1,10 +1,10 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { cornerRadius } from '../../theme/ruleReads';
-import { VuMeterThemeSlice, type VuMeterSlicePatch } from './VuMeterSlice';
+import { vuMeterGrouped, type VuMeterSlicePatch } from './VuMeterSlice';
 import { FONT_MONO_FALLBACK } from '../../theme/typography';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 
@@ -114,7 +114,7 @@ export const VuMeter: React.FC<VuMeterProps> = ({
   const thickness = 'var(--ai-vumeter-thickness, 1.75)';
   const scaleHeight = sm ? `min(calc(0.3rem * ${thickness}), 0.9rem)` : `calc(0.55rem * ${thickness})`;
   const zoneColor = zone === 'error' ? 'var(--ai-color-error-text)' : zone === 'warn' ? 'var(--ai-color-warning-text)' : undefined;
-  const { vars } = useSliceOverrides(VuMeterThemeSlice, overrides);
+  const { vars } = useInstanceScopedOverrides(vuMeterGrouped, overrides);
   const strings = useLocaleStrings();
   // The readout carries the units ("1.2k pkt/s"), so it beats a bare percentage. The LED is aria-hidden, so a lit
   // alarm has to be part of the spoken value or a screen-reader user never hears it.

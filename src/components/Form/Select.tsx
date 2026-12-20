@@ -17,7 +17,7 @@ import { useFieldInvalid, INVALID_COLOR } from './useFieldInvalid';
 import { useFieldDescribedBy } from './useFieldDescribedBy';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
-import { useInstanceScopedOverrides } from '../../theme/instanceScope';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { useSurfaceOverlay, useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
 import { useTargetDocument } from '../../theme/targetDocumentContext';
 import { type SubthemeName } from '../../theme/subtheme';
@@ -118,7 +118,7 @@ export const Select: React.FC<SelectProps> = ({
   const registerField = formContext?.registerField;
   const isError = useFieldInvalid(fieldName, ariaInvalid);
   const describedBy = useFieldDescribedBy(ariaDescribedBy, isError, fieldName ? `${fieldName}-error` : undefined);
-  const { vars: selectVars } = useInstanceScopedOverrides(selectGrouped, overrides);
+  const { vars: selectVars, groups: overriddenGroups } = useInstanceScopedOverrides(selectGrouped, overrides);
   const targetDocument = useTargetDocument();
   // Surface mode (from React context): the popup is level 2 with no border, and the trigger's outline reads the domain's 3:1 input border.
   const surface = useSurfaceOverlay();
@@ -338,7 +338,7 @@ export const Select: React.FC<SelectProps> = ({
           })}
         >
           <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            {selected ? selected.label : placeholder}
+            <InstanceOverrideScope sliceId={selectGrouped.id} groups={overriddenGroups}>{selected ? selected.label : placeholder}</InstanceOverrideScope>
           </span>
           <span aria-hidden="true" style={{ color: 'var(--ai-color-text-muted)', fontSize: '0.75rem' }}>
             ▼
@@ -379,20 +379,23 @@ export const Select: React.FC<SelectProps> = ({
                 ...selectVars,
               }}
             >
-              <Listbox
-                id={listboxId}
-                // Named like the field it belongs to: axe exempts a listbox only while
-                // an open combobox points at it, and during the exit animation the field
-                // has already dropped aria-controls (#736).
-                aria-label={ariaLabel}
-                aria-labelledby={ariaLabel ? undefined : fieldCtx.labelId}
-                options={listOptions}
-                activeIndex={activeIndex}
-                selectedValues={selected ? [selected.value] : []}
-                onSelect={o => pick(options.findIndex(x => x.value === o.value))}
-                itemPadding="var(--ai-select-item-padding)"
-                size={size}
-              />
+              {/* Inside the portal boundary, which starts fresh: the popup carries selectVars, so it publishes them. */}
+              <InstanceOverrideScope sliceId={selectGrouped.id} groups={overriddenGroups}>
+                <Listbox
+                  id={listboxId}
+                  // Named like the field it belongs to: axe exempts a listbox only while
+                  // an open combobox points at it, and during the exit animation the field
+                  // has already dropped aria-controls (#736).
+                  aria-label={ariaLabel}
+                  aria-labelledby={ariaLabel ? undefined : fieldCtx.labelId}
+                  options={listOptions}
+                  activeIndex={activeIndex}
+                  selectedValues={selected ? [selected.value] : []}
+                  onSelect={o => pick(options.findIndex(x => x.value === o.value))}
+                  itemPadding="var(--ai-select-item-padding)"
+                  size={size}
+                />
+              </InstanceOverrideScope>
             </BasePopover.Popup>
           </BasePopover.Positioner>
         </PortalBoundary>

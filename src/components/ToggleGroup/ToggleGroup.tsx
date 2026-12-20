@@ -9,7 +9,7 @@ import { useFieldsetDisabled } from '../Fieldset/FieldsetContext';
 import { Toggle as BaseToggle } from '@base-ui/react/toggle';
 import { ToggleGroup as BaseToggleGroup } from '@base-ui/react/toggle-group';
 import { aiBus } from '../../eventBus/eventBus';
-import { useInstanceScopedOverrides } from '../../theme/instanceScope';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
 import { toggleGrouped, type ToggleSlicePatch } from './ToggleSlice';
 import { CONTROL_FONT_SIZE_VAR, resolveControlPadding, type ControlSize } from '../../theme/controlSize';
@@ -104,7 +104,7 @@ export const Toggle: React.FC<ToggleProps> = ({
   const binding = useFormBinding<boolean>(name, defaultPressed, ariaDescribedBy);
   const [internalPressed, setInternalPressed] = useState(defaultPressed);
   const isPressed = externalPressed !== undefined ? externalPressed : binding.formValue ?? internalPressed;
-  const { vars: toggleVars } = useInstanceScopedOverrides(toggleGrouped, overrides);
+  const { vars: toggleVars, groups: overriddenGroups } = useInstanceScopedOverrides(toggleGrouped, overrides);
   const separation = useSeparation();
 
   const handlePressedChange = (next: boolean) => {
@@ -147,7 +147,7 @@ export const Toggle: React.FC<ToggleProps> = ({
         ...toggleVars,
       }}
     >
-      {children}
+      <InstanceOverrideScope sliceId={toggleGrouped.id} groups={overriddenGroups}>{children}</InstanceOverrideScope>
     </BaseToggle>
   );
 };
@@ -247,7 +247,7 @@ export const ToggleGroup: React.FC<ToggleGroupProps> = ({
   const binding = useFormBinding<string | string[]>(name, seed, rest['aria-describedby']);
   const [internalValue, setInternalValue] = useState<string | string[]>(seed);
   const currentValue = externalValue !== undefined ? externalValue : binding.formValue ?? internalValue;
-  const { vars: toggleGroupVars } = useInstanceScopedOverrides(toggleGrouped, overrides);
+  const { vars: toggleGroupVars, groups: overriddenGroups } = useInstanceScopedOverrides(toggleGrouped, overrides);
   const separation = useSeparation();
   // The root draws the frame, so an ancestor <UIGroup> squares the root's
   // corners; the first and last options follow whatever the root resolved to.
@@ -370,8 +370,10 @@ export const ToggleGroup: React.FC<ToggleGroupProps> = ({
                 ...toggleGroupVars,
               })}
             >
-              {opt.icon}
-              {opt.label}
+              <InstanceOverrideScope sliceId={toggleGrouped.id} groups={overriddenGroups}>
+                {opt.icon}
+                {opt.label}
+              </InstanceOverrideScope>
             </BaseToggle>
           </React.Fragment>
         );

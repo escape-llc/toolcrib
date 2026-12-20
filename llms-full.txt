@@ -61,7 +61,7 @@ npx toolcrib init
 **Theming**
 - Built to counteract the Tailwind Soup of CSS classes applied inconsistently by models
 - All aspects of styling (typography, margin, padding) are "slice" based and consistent
-- HSV-derived CSS variable system with a four-layer override hierarchy (global → component-type default → contextual domain → per-instance)
+- HSV-derived CSS variable system with a three-layer override order (component default → theme → instance)
 - Color theory accurate via Harmonies (e.g. Analogous, Split-Complementary)
 - Live, in-app Theme Editor — style without touching code, then bake presets into your own app at `init`
 - Automatic WCAG contrast enforcement — no manually-picked color pair silently fails accessibility

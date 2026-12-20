@@ -7,7 +7,7 @@ import { useOptionalFormContext } from './FormContext';
 import { useFieldInvalid, INVALID_COLOR } from './useFieldInvalid';
 import { useFieldDescribedBy } from './useFieldDescribedBy';
 import { FieldContext } from './FieldContext';
-import { useInstanceScopedOverrides } from '../../theme/instanceScope';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
 import { CONTROL_FONT_SIZE_VAR, type ControlSize } from '../../theme/controlSize';
 import { aiBus } from '../../eventBus/eventBus';
@@ -93,7 +93,7 @@ export const CheckboxGroup: React.FC<CheckboxGroupProps> = ({
   const fieldName = propName || fieldCtx.name || '';
   const formContext = useOptionalFormContext();
   const registerField = formContext?.registerField;
-  const { vars: toggleVars } = useInstanceScopedOverrides(toggleControlGrouped, overrides);
+  const { vars: toggleVars, groups: overriddenGroups } = useInstanceScopedOverrides(toggleControlGrouped, overrides);
   const ownLabelId = useId();
   const separation = useSeparation();
 
@@ -145,6 +145,7 @@ export const CheckboxGroup: React.FC<CheckboxGroupProps> = ({
       aria-describedby={describedBy}
       style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', ...toggleVars }}
     >
+      <InstanceOverrideScope sliceId={toggleControlGrouped.id} groups={overriddenGroups}>
       {label && (
         <span id={ownLabelId} style={{ fontSize: CONTROL_FONT_SIZE_VAR[size], fontWeight: 'var(--ai-font-weight-semibold, 600)', color: 'var(--ai-color-text)' }}>
           {label}
@@ -230,6 +231,7 @@ export const CheckboxGroup: React.FC<CheckboxGroupProps> = ({
           );
         })}
       </div>
+      </InstanceOverrideScope>
     </div>
   );
 };

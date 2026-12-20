@@ -4,14 +4,14 @@ import React, { type ReactNode, useState } from 'react';
 import { useStableId } from '../shared/useStableId';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { cornerRadius, paintBg } from '../../theme/ruleReads';
-import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { type SubthemeName } from '../../theme/subtheme';
 import { Grid } from '../Layout/Grid';
 import { DeferredContent } from '../Layout/DeferredContent';
 import { Viewer } from '../Viewer/Viewer';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 import { useSurfaceContainer, frameStyle } from '../../theme/SurfaceContext';
-import { GalleryThemeSlice, type GallerySlicePatch } from './GallerySlice';
+import { galleryGrouped, type GallerySlicePatch } from './GallerySlice';
 
 /** Data shape for each item in a `<Gallery>`. */
 export interface GalleryItem {
@@ -74,7 +74,7 @@ export const Gallery: React.FC<GalleryProps> = ({
 }) => {
   const id = useStableId(propId, 'gallery');
   const strings = useLocaleStrings().gallery;
-  const { vars } = useSliceOverrides(GalleryThemeSlice, overrides);
+  const { vars } = useInstanceScopedOverrides(galleryGrouped, overrides);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   // Each thumbnail is a frame one level down (siblings, so each takes depth + 1).
   const surface = useSurfaceContainer({ drawsBorder: false });

@@ -6,7 +6,7 @@ import { useAdaptiveSize } from '../../observer/useAdaptiveSize';
 import { DropdownMenu } from '../DropdownMenu/DropdownMenu';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 import { aiBus } from '../../eventBus/eventBus';
-import { useInstanceScopedOverrides } from '../../theme/instanceScope';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { CONTROL_RESET } from '../../theme/ruleReads';
 import { breadcrumbGrouped, type BreadcrumbSlicePatch } from './BreadcrumbSlice';
@@ -61,7 +61,7 @@ export function computeVisibleCrumbs(crumbs: CrumbInfo[], isOverflowing: boolean
 
 const BreadcrumbRoot: React.FC<BreadcrumbProps> = ({ children, separator, overrides, ...rest }) => {
   const strings = useLocaleStrings().breadcrumb;
-  const { vars } = useInstanceScopedOverrides(breadcrumbGrouped, overrides);
+  const { vars, groups: overriddenGroups } = useInstanceScopedOverrides(breadcrumbGrouped, overrides);
   const containerRef = useRef<HTMLDivElement>(null);
   const { width } = useAdaptiveSize(containerRef, { id: 'breadcrumb' });
   const [isOverflowing, setIsOverflowing] = useState(false);
@@ -168,8 +168,10 @@ const BreadcrumbRoot: React.FC<BreadcrumbProps> = ({ children, separator, overri
           // <AriaBreadcrumb> child), which is always this trail's true
           // last slot whether or not the middle is collapsed.
           <AriaBreadcrumb key={slot.key} style={{ display: 'flex', alignItems: 'center', gap: 'var(--ai-breadcrumb-gap)' }}>
-            {slot.content}
-            {i < slots.length - 1 && separatorNode}
+            <InstanceOverrideScope sliceId={breadcrumbGrouped.id} groups={overriddenGroups}>
+              {slot.content}
+              {i < slots.length - 1 && separatorNode}
+            </InstanceOverrideScope>
           </AriaBreadcrumb>
         ))}
       </AriaBreadcrumbs>

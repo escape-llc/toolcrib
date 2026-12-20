@@ -10,7 +10,7 @@ import { factorQuery } from '../../theme/factors';
 import { useTargetDocument } from '../../theme/targetDocumentContext';
 import { useStableId } from '../shared/useStableId';
 import { VisuallyHidden } from '../Layout/VisuallyHidden';
-import { useInstanceScopedOverrides } from '../../theme/instanceScope';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { type SubthemeName } from '../../theme/subtheme';
 import { carouselGrouped, type CarouselSlicePatch } from './CarouselSlice';
 import { useLocaleStrings } from '../Locale/LocaleContext';
@@ -67,7 +67,7 @@ export const Carousel: React.FC<CarouselProps> = ({
 }) => {
   const id = useStableId(propId, 'carousel');
   const strings = useLocaleStrings().carousel;
-  const { vars } = useInstanceScopedOverrides(carouselGrouped, overrides);
+  const { vars, groups: overriddenGroups } = useInstanceScopedOverrides(carouselGrouped, overrides);
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop });
   // Each slide is a frame one level down (siblings, so each takes depth + 1); the carousel itself draws no line.
   const surface = useSurfaceContainer({ drawsBorder: false });
@@ -291,7 +291,7 @@ export const Carousel: React.FC<CarouselProps> = ({
                 {...surface.attrs}
                 style={{ flex: '0 0 100%', minWidth: 0, ...frameStyle(surface) }}
               >
-                {slide.content}
+                <InstanceOverrideScope sliceId={carouselGrouped.id} groups={overriddenGroups}>{slide.content}</InstanceOverrideScope>
               </div>
             );
           }))}

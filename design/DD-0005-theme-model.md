@@ -51,7 +51,7 @@ The default state, then the theme, then the instance. A theme's initial state is
 
 ### Instance scope
 
-An override applies to its own instance. `file:src/theme/instanceScope.tsx#useInstanceScopedOverrides` writes the instance's sparse variables, and, for each group that an ancestor of the same slice overrides and this instance does not, the theme's value (`initial` where the theme writes none). `file:src/theme/instanceScope.tsx#InstanceOverrideScope` publishes the groups an instance overrides. The variables are inline, so without this a nested instance inherits them through CSS.
+An override applies to its own instance. `file:src/theme/instanceScope.tsx#useInstanceScopedOverrides` writes the instance's sparse variables, and, for each group that an ancestor of the same slice overrides and this instance does not, the theme's value (`initial` where the theme writes none). `file:src/theme/instanceScope.tsx#InstanceOverrideScope` publishes the groups an instance overrides. The variables are inline, so without this a nested instance inherits them through CSS. Every component that reads `overrides` does so through the hook, and one that places caller content below its variables wraps that content in the scope. Inside an overlay the wrap goes within the portal boundary, around the content of the element that carries the variables.
 
 ### Domains
 
@@ -138,4 +138,4 @@ One emitter turns declarations into each output, and no slice writes CSS text.
 
 ## Q. Questions
 
-- `component:Gallery`, `component:Kbd`, `component:Text` and `component:VuMeter` read `overrides` through `file:src/theme/useSliceOverrides.ts#useSliceOverrides`, so a nested instance inherits the outer one's variables. Do they take the instance scope?
+- The node content of `component:Avatar` (`fallback`), `component:Rating` (`icon`), `component:Tooltip` (`content`), `component:DropdownMenu`, `component:ContextMenu` and `component:CommandPalette` (item labels) and `component:Combobox` (`noResultsMessage`) is below their variables and not wrapped in the scope, so a same-slice instance there inherits the override. Do they wrap it?

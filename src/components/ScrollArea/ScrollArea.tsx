@@ -8,7 +8,7 @@ import { ComponentSheet } from '../../theme/styleWriter';
 import { SCROLLAREA_SCROLLBAR_CLASS as SCROLLBAR_CLASS } from './scrollAreaFirstPaint';
 import { OverlayCSP } from '../Overlay/baseui/overlayLayer';
 import { scrollAreaGrouped, type ScrollAreaSlicePatch } from './ScrollAreaSlice';
-import { useInstanceScopedOverrides } from '../../theme/instanceScope';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 
 /** Props for the `<ScrollArea>` themed-scrollbar container. */
 export interface ScrollAreaProps extends DataAttributes {
@@ -68,7 +68,7 @@ export const ScrollArea: React.FC<ScrollAreaProps> = ({
   overrides,
   ...rest
 }) => {
-  const { vars: scrollAreaVars } = useInstanceScopedOverrides(scrollAreaGrouped, overrides);
+  const { vars: scrollAreaVars, groups: overriddenGroups } = useInstanceScopedOverrides(scrollAreaGrouped, overrides);
   // Issue #625: the viewport's own injected <style> (hiding the native
   // scrollbar) needs the CSP nonce; OverlayCSP below hands it to Base UI.
   const showVertical = orientation === 'vertical' || orientation === 'both';
@@ -104,7 +104,7 @@ export const ScrollArea: React.FC<ScrollAreaProps> = ({
           maskComposite: showVertical && showHorizontal ? 'intersect' : undefined,
         }}
       >
-        {children}
+        <InstanceOverrideScope sliceId={scrollAreaGrouped.id} groups={overriddenGroups}>{children}</InstanceOverrideScope>
       </BaseScrollArea.Viewport>
       {showVertical && (
         <BaseScrollArea.Scrollbar

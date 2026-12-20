@@ -7,7 +7,7 @@ import { type MarginMode } from '../../theme/margin';
 import { type CornerRadiusMode, resolveRadius } from '../../theme/radius';
 import { type StyleFreeAttributes, type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { cornerRadius } from '../../theme/ruleReads';
-import { useInstanceScopedOverrides } from '../../theme/instanceScope';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { toolbarGrouped, type ToolbarSlicePatch } from './ToolbarSlice';
 import { Button, type ButtonProps } from '../Form/FormComponents';
 import { TooltipGroup } from '../Tooltip/Tooltip';
@@ -61,7 +61,7 @@ export interface ToolbarSlotProps extends StyleFreeAttributes<HTMLDivElement> {
 export interface ToolbarSeparatorProps extends DataAttributes {}
 
 const ToolbarRoot: React.FC<ToolbarProps> = ({ children, paddingMode, marginMode, cornerRadiusMode, orientation = 'horizontal', overrides, ...props }) => {
-  const { vars: toolbarVars } = useInstanceScopedOverrides(toolbarGrouped, overrides);
+  const { vars: toolbarVars, groups: overriddenGroups } = useInstanceScopedOverrides(toolbarGrouped, overrides);
   return (
     // Base UI's Toolbar.Root: a div with role="toolbar" plus the roving-focus
     // context that `Toolbar.Button` below participates in.
@@ -88,7 +88,9 @@ const ToolbarRoot: React.FC<ToolbarProps> = ({ children, paddingMode, marginMode
       {/* Tooltips anywhere in the toolbar form one group (#739): sweeping
           across icon buttons opens each tooltip instantly after the first. */}
       <ToolbarOrientationContext.Provider value={orientation}>
-        <TooltipGroup>{children}</TooltipGroup>
+        <InstanceOverrideScope sliceId={toolbarGrouped.id} groups={overriddenGroups}>
+          <TooltipGroup>{children}</TooltipGroup>
+        </InstanceOverrideScope>
       </ToolbarOrientationContext.Provider>
     </BaseToolbar.Root>
   );

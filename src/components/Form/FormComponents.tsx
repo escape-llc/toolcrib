@@ -9,7 +9,7 @@ import { type PaddingMode, resolvePadding } from '../../theme/padding';
 import { type CornerRadiusMode, resolveRadius } from '../../theme/radius';
 import { type StyleFree, type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { useResolvedSubtheme } from '../../theme/useSliceOverrides';
-import { useInstanceScopedOverrides } from '../../theme/instanceScope';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { setTo } from '../../theme/patchAlgebra';
 import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
 import { resolveSubtheme, type SubthemeName } from '../../theme/subtheme';
@@ -396,7 +396,7 @@ export const Button = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwar
   // Button already resolves subtheme itself via useResolvedSubtheme above
   // (its pre-existing, unrelated mechanism), so only the vars of this slice
   // are read from the scoped overrides.
-  const { vars: buttonVars } = useInstanceScopedOverrides(buttonGrouped, overrides);
+  const { vars: buttonVars, groups: buttonGroups } = useInstanceScopedOverrides(buttonGrouped, overrides);
   const separation = useSeparation();
 
   const getSizeStyles = (): React.CSSProperties => ({
@@ -500,17 +500,19 @@ export const Button = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwar
         ...buttonVars,
       }}
     >
-      {startIcon && (
-        <span style={{ ...ICON_WRAPPER_STYLE, justifyContent: 'center', fontSize: '1.1em' }}>
-          {startIcon}
-        </span>
-      )}
-      {children}
-      {trailingIcon && (
-        <span style={{ ...ICON_WRAPPER_STYLE, justifyContent: 'center', fontSize: '1.1em' }}>
-          {trailingIcon}
-        </span>
-      )}
+      <InstanceOverrideScope sliceId={buttonGrouped.id} groups={buttonGroups}>
+        {startIcon && (
+          <span style={{ ...ICON_WRAPPER_STYLE, justifyContent: 'center', fontSize: '1.1em' }}>
+            {startIcon}
+          </span>
+        )}
+        {children}
+        {trailingIcon && (
+          <span style={{ ...ICON_WRAPPER_STYLE, justifyContent: 'center', fontSize: '1.1em' }}>
+            {trailingIcon}
+          </span>
+        )}
+      </InstanceOverrideScope>
     </button>
   );
 }), { displayName: 'Button' });
@@ -608,7 +610,7 @@ export const Input = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forward
   const name = propName || fieldCtx.name || '';
   const formContext = useOptionalFormContext();
   const registerField = formContext?.registerField;
-  const { vars: inputVars } = useInstanceScopedOverrides(inputGrouped, overrides);
+  const { vars: inputVars, groups: inputGroups } = useInstanceScopedOverrides(inputGrouped, overrides);
   const separation = useSeparation();
   const strings = useLocaleStrings().input;
   const inputRef = useRef<HTMLInputElement>(null);
@@ -863,7 +865,7 @@ export const Input = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forward
     >
       {hasLeading && (
         <span data-ai-input-section="leading" onMouseDown={focusInputFromSection} style={{ ...sectionStyle, paddingLeft: '0.625rem' }}>
-          {renderInputSection(leadingSection)}
+          <InstanceOverrideScope sliceId={inputGrouped.id} groups={inputGroups}>{renderInputSection(leadingSection)}</InstanceOverrideScope>
         </span>
       )}
       {inputElement}
@@ -873,7 +875,7 @@ export const Input = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forward
           onMouseDown={focusInputFromSection}
           style={{ ...sectionStyle, paddingRight: showClearButton || showRevealToggle ? '0.375rem' : '0.625rem' }}
         >
-          {renderInputSection(trailingSection)}
+          <InstanceOverrideScope sliceId={inputGrouped.id} groups={inputGroups}>{renderInputSection(trailingSection)}</InstanceOverrideScope>
         </span>
       )}
       {clearButton}

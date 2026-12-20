@@ -5,7 +5,7 @@ import { aiBus } from '../../eventBus/eventBus';
 import { useStableId } from '../shared/useStableId';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { CONTROL_RESET, cornerRadius, paintBg } from '../../theme/ruleReads';
-import { useInstanceScopedOverrides } from '../../theme/instanceScope';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { type SubthemeName } from '../../theme/subtheme';
 import { viewerGrouped, type ViewerSlicePatch } from './ViewerSlice';
 import { useLocaleStrings } from '../Locale/LocaleContext';
@@ -74,7 +74,7 @@ export const ViewerContent: React.FC<ViewerContentProps> = ({
 }) => {
   const id = useStableId(propId, 'viewer');
   const strings = useLocaleStrings().viewer;
-  const { vars } = useInstanceScopedOverrides(viewerGrouped, overrides);
+  const { vars, groups: overriddenGroups } = useInstanceScopedOverrides(viewerGrouped, overrides);
   // The viewer is one frame, so its content sits one level deeper (the frame draws no line in border mode).
   const surface = useSurfaceContainer({ drawsBorder: false });
   const containerRef = useRef<HTMLDivElement>(null);
@@ -335,7 +335,7 @@ export const ViewerContent: React.FC<ViewerContentProps> = ({
             textAlign: 'center',
           }}
         >
-          {activeItem.caption}
+          <InstanceOverrideScope sliceId={viewerGrouped.id} groups={overriddenGroups}>{activeItem.caption}</InstanceOverrideScope>
         </div>
       )}
       </>)}
