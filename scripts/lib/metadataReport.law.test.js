@@ -736,3 +736,43 @@ describe('X41: yield, coverage, violations and groups', () => {
     expect(report(records).summary).toEqual(summarize(records));
   });
 });
+
+describe('X41: boundaries of process, matching and the yes conditions', () => {
+  it('X41 a process that is not written as hex digits is "unknown", even if it prints as them', () => {
+    expect(report([step({ process: [SHA] })]).coverage.missing.process).toEqual({ count: 1, share: 1 });
+  });
+
+  it('X41 (M4) step reports under other names do not stand in for steps "1" and "3"', () => {
+    const records = [step({ step: '2' }), step({ step: '4', role: 'implementer' }), metrics(), review(), resolution()];
+    expect(report(records).firstTimeThrough.items).toEqual({ 1: 'unknown' });
+  });
+
+  it('X41 a review without a source.number belongs to no PR, even for pr-metrics without one', () => {
+    const numberless = metrics({}, { url: 'u/pr', created_at: at(1) });
+    const orphan = { ...review(), source: { url: 'u/review', created_at: at(2) } };
+    const records = [step(), step({ step: '3', role: 'implementer' }), numberless, orphan, resolution()];
+    expect(report(records).firstTimeThrough.items).toEqual({ 1: 'unknown' });
+  });
+
+  it('X41 a review with no source at all belongs to no PR', () => {
+    const { source: _source, ...sourceless } = review(6);
+    expect(report([...yesItem(), sourceless]).firstTimeThrough.items).toEqual({ 1: 'yes' });
+  });
+
+  it('X41 a run whose run_attempt is not a number on one side is matched as summarize does: by position', () => {
+    const items = (first, second) => report([
+      step(), step({ step: '3', role: 'implementer' }), metrics(), first, second, resolution(),
+    ]).firstTimeThrough.items;
+    const on = (number, attempt) => ({ ...review(5, number), data: { run_id: 5, run_attempt: attempt, model: 'g' } });
+    expect(items(on(99, undefined), on(10, 1))).toEqual({ 1: 'yes' });
+    expect(items(on(99, 1), on(10, undefined))).toEqual({ 1: 'yes' });
+  });
+
+  it('X41 only a review-resolution record resolves a run', () => {
+    const lookalike = step(
+      { step: '5', review_run_id: '5', findings: [{ verdict: 'confirmed', fixed_in: 'abc' }] },
+      { url: 'u/like', number: 10, created_at: at(9) },
+    );
+    expect(report([...yesItem(), lookalike]).firstTimeThrough.items).toEqual({ 1: 'yes' });
+  });
+});
