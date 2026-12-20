@@ -92,7 +92,7 @@ const CASES: Record<string, () => ReactNode> = {
 
 const params = new URLSearchParams(window.location.search);
 const name = params.get('case') ?? '';
-const make = Object.hasOwn(CASES, name) ? CASES[name] : undefined;
+const make = Object.prototype.hasOwnProperty.call(CASES, name) ? CASES[name] : undefined;
 if (typeof make !== 'function')throw new Error(`overlay-exit harness: unknown case "${name}"`);
 const bottom = params.get('at') === 'bottom';
 
