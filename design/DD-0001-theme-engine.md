@@ -218,7 +218,7 @@ Live inputs are the scale family: `token:--ai-scale`, `--ai-scale-<step>` and `-
 - CSS resolves every level, but a painter outside CSS does not: canvas 2D, WebGL, or a library that takes a color string. To these, `var(...)` is not a color. `getPropertyValue` on a declared calc returns its substituted text, which is still a calc.
 - The read that works at every level is a computed `color`. Set the `style.color` of an element inside the right domain to `var(--ai-...)`, then read `getComputedStyle(element).color`, which returns a resolved color.
 - A read is a snapshot. `event:theme:changed` is the engine's runtime signal, so a non-CSS painter listens for it, reads its colors again and repaints.
-- `@property` rules (`file:src/theme/scale.ts#scaleInitialValuesCSS`) register each scale variable with an initial value equal to its default emission, typed `<number>` or `<length>`. They are injected by the client provider only; the server emits none. Because the initial value is the single fallback, no component writes `var(--x, literal)` for a scale variable.
+- `@property` rules (`file:src/theme/scale.ts#scaleInitialValuesCSS`) register each scale variable with an initial value equal to its default emission. One renderer (`file:src/theme/propertyRules.ts#propertyRulesCSS`) writes them from each variable's declared kind and initial value: typed `<number>` or `<length>`, except the five `rem` units (space, control, thickness, blur, radius), which are `*` because browsers reject a typed `rem` initial value. They are injected by the client provider only; the server emits none. Because the initial value is the single fallback, no component writes `var(--x, literal)` for a scale variable.
 
 ## L. Laws
 

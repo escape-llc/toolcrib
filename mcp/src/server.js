@@ -236,7 +236,7 @@ export function buildServer({ root, parserMap } = {}) {
     'get_theme_system',
     {
       description:
-        'Returns the HSV-derived theme system *reference* (CSS variable names/roles, supported harmony modes, theme slice list) and the z-index scale. This is static documentation, not a live resolver — it does not compute actual CSS values for a given theme config.',
+        'Returns the HSV-derived theme system *reference* (CSS variable names/roles, supported harmony modes, theme slice list) and the z-index scale. Per-variable token entries are omitted (they are in component-manifest.json). This is static documentation, not a live resolver — it does not compute actual CSS values for a given theme config.',
     },
     async () => {
       refreshIfStale();

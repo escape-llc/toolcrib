@@ -50,7 +50,7 @@ looking for `toolcrib/.toolcrib-lock.json`.
 | `get_example` | One worked example's full content. |
 | `get_core_doc` | `CORE.md`, whole or one section. |
 | `get_event_channels` | The event bus's channel/payload reference and helper methods, or one channel by name. |
-| `get_theme_system` | The theme system *reference* (CSS variable names/roles, supported harmonies, theme slices) and the z-index scale. This is documentation, not a live resolver — it does not compute actual CSS values for a given theme config. |
+| `get_theme_system` | The theme system *reference* (CSS variable names/roles, supported harmonies, theme slices) and the z-index scale. The manifest's per-variable token entries are omitted. This is documentation, not a live resolver — it does not compute actual CSS values for a given theme config. |
 | `list_test_source` | The real component test files vendored by `toolcrib init --with-tests`, with an inferred component name where the filename follows the `X.test.tsx` convention. Reports `isInstalled: false` with an empty list if this project never opted in. |
 | `get_test_source` | One vendored test file's full content by its exact relative path. Real reference source — not guaranteed runnable as-is if your project uses a different test runner than Vitest. |
 | `get_test_dependencies_patch` | A real unified diff proposing the test suite's own peer dependencies (`vitest`, `@testing-library/react`, etc.) be added to your project's `package.json` `devDependencies` — computed by reading your real `package.json` directly, never modified. This server has no write access to your project at all; the calling agent decides whether to apply, adapt, or ignore it. |

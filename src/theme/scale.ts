@@ -2,6 +2,7 @@ import type { z } from 'zod';
 import type { Zod } from './patchAlgebra';
 import { defaultParameters } from './defaultParameters';
 import { css, type Css } from './cssKinds';
+import { propertyRulesCSS, type PropertyDeclarations } from './propertyRules';
 import { STEP_KITS, normalizeStepFactors } from './stepKits';
 import { defineKindedGroup } from './groupedSlice';
 import { UNIT, type Unit } from './groups/constGroup';
@@ -282,22 +283,26 @@ export function scaleVariables(scale?: number, stepFactors?: unknown): Record<st
   return vars;
 }
 
-/**
- * One `@property` rule per scale variable, `initial-value` equal to the default
- * emission: the single fallback, so no component writes `var(--x, literal)`.
- */
-export function scaleInitialValuesCSS(): string {
-  const vars = {
+/** The registration of every scale variable, `initial` equal to the default emission. */
+export function scaleDeclarations(): PropertyDeclarations {
+  const initials: Record<string, string> = {
     ...scaleVariables(),
     ...fontSizeVariables(defaultParameters.masterFontSize),
-    '--ai-unit-extent': `${EXTENT_UNITS.base}vw`,
-    '--ai-unit-extent-block': `${EXTENT_UNITS_BLOCK.base}vh`,
+    ...extentRow('base'),
   };
-  return Object.entries(vars)
-    .map(([name, value]) => {
-      const numeric =
-        name === '--ai-scale' || name.startsWith('--ai-scale-') || name === '--ai-unit-alpha' || name === '--ai-space-x-ratio';
-      return `@property ${name} { syntax: '${numeric ? '<number>' : '<length>'}'; inherits: true; initial-value: ${value}; }`;
-    })
-    .join('\n');
+  const ratios = ['--ai-scale', ...SIZE5_STEPS.map((s) => `--ai-scale-${s}`), '--ai-space-x-ratio'];
+  return Object.fromEntries(
+    Object.entries(initials).map(([name, initial]) => {
+      const kind = name === '--ai-unit-alpha' ? 'alpha' : ratios.includes(name) ? 'ratio' : 'length';
+      return [name, { kind, inherits: true, initial }];
+    }),
+  );
+}
+
+/**
+ * One `@property` rule per scale variable: the initial value is the single
+ * fallback, so no component writes `var(--x, literal)`.
+ */
+export function scaleInitialValuesCSS(): string {
+  return propertyRulesCSS(scaleDeclarations());
 }

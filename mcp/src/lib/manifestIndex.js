@@ -113,7 +113,10 @@ export function loadManifestIndex(vendoredRoot) {
     },
 
     getThemeSystem() {
-      return { themeSystem: manifest.themeSystem, zIndexScale: manifest.zIndexScale };
+      // The per-variable token entries are large and stay in the manifest file.
+      const themeSystem = manifest.themeSystem && { ...manifest.themeSystem };
+      delete themeSystem?.tokens;
+      return { themeSystem, zIndexScale: manifest.zIndexScale };
     },
   };
 }

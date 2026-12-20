@@ -5,6 +5,7 @@
 // the fallback.
 
 import type { CSSProperties } from 'react';
+import { propertyRulesCSS, type PropertyDeclarations } from './propertyRules';
 
 /**
  * The registrations of those variables: not inherited, so a nested element never
@@ -15,18 +16,19 @@ import type { CSSProperties } from 'react';
  * `none` makes it a bare 0 (a number), which `calc(width + 2 * inset)` rejects; registered as a length, the 0 computes
  * to 0px, so everything that reads it gets a length.
  */
-export const RULE_VARIABLES_CSS = `
-    @property --ai-corner-tl { syntax: '*'; inherits: false; }
-    @property --ai-corner-tr { syntax: '*'; inherits: false; }
-    @property --ai-corner-br { syntax: '*'; inherits: false; }
-    @property --ai-corner-bl { syntax: '*'; inherits: false; }
-    @property --ai-paint-bg { syntax: '*'; inherits: false; }
-    @property --ai-paint-color { syntax: '*'; inherits: false; }
-    @property --ai-surface-pad-inline { syntax: '*'; inherits: false; }
-    @property --ai-surface-pad-end { syntax: '*'; inherits: false; }
-    @property --ai-surface-gain { syntax: '*'; inherits: false; }
-    @property --ai-surface-inset { syntax: '<length>'; inherits: true; initial-value: 0px; }
-`;
+export const RULE_VARIABLE_DECLARATIONS: PropertyDeclarations = {
+  '--ai-corner-tl': { kind: 'length', inherits: false },
+  '--ai-corner-tr': { kind: 'length', inherits: false },
+  '--ai-corner-br': { kind: 'length', inherits: false },
+  '--ai-corner-bl': { kind: 'length', inherits: false },
+  '--ai-paint-bg': { kind: 'other', inherits: false },  '--ai-paint-color': { kind: 'color', inherits: false },
+  '--ai-surface-pad-inline': { kind: 'length', inherits: false },
+  '--ai-surface-pad-end': { kind: 'length', inherits: false },
+  '--ai-surface-gain': { kind: 'length', inherits: false },
+  '--ai-surface-inset': { kind: 'length', inherits: true, initial: '0px' },
+};
+
+export const RULE_VARIABLES_CSS = /* @__PURE__ */ propertyRulesCSS(RULE_VARIABLE_DECLARATIONS);
 
 const CORNERS = [
   ['borderTopLeftRadius', 'tl'],
