@@ -177,6 +177,8 @@ describe('focus ring: width and offset are the thickness md calc, with no variab
     expect(css).toMatch(/@property --ai-scale \{[^}]*initial-value: 1;/);
     expect(css).toMatch(/@property --ai-scale-md \{[^}]*initial-value: 1;/);
     expect(css).toMatch(/@property --ai-unit-thickness \{[^}]*initial-value: 0\.125rem;/);
+    // Browsers register a rem initial value only under the universal syntax (#1308 ruling).
+    expect(css).toMatch(/@property --ai-unit-thickness \{[^}]*syntax: '\*';/);
   });
   it('Combobox writes the ring from the same expression and no provider-only ring variable', () => {
     // The chip-remove ring box is a first-paint rule, so it sits beside the component (#1303).

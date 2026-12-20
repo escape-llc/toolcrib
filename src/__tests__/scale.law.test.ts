@@ -216,14 +216,17 @@ describe('scaleInitialValuesCSS (law 6)', () => {
     for (const r of parseRules(scaleInitialValuesCSS())) expect(r.inherits, r.name).toBe('true');
   });
 
-  it("uses '<number>' for the scale, the steps, the alpha unit and the x ratio and '<length>' for other units", () => {
+  // Owner ruling on #1308: a typed syntax rejects a rem initial value (Properties and Values API 3.3, computational
+  // independence), so the rem units are registered as '*'.
+  it("uses '<number>' for the scale, the steps, the alpha unit and the x ratio, '*' for the rem units and '<length>' for the rest", () => {
     for (const r of parseRules(scaleInitialValuesCSS())) {
       const numeric =
         r.name === '--ai-scale' ||
         /^--ai-scale-(xs|sm|md|lg|xl)$/.test(r.name) ||
         r.name === '--ai-unit-alpha' ||
         r.name === '--ai-space-x-ratio';
-      expect(r.syntax.replace(/['"]/g, ''), r.name).toBe(numeric ? '<number>' : '<length>');
+      const rem = /^--ai-unit-(space|control|thickness|blur|radius)$/.test(r.name);
+      expect(r.syntax.replace(/['"]/g, ''), r.name).toBe(numeric ? '<number>' : rem ? '*' : '<length>');
     }
   });
 

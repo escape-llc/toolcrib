@@ -2,7 +2,8 @@
 /**
  * Helpers of #1308 step 8, batch 8e (`@property` from declared kinds). See `slicesBatch8e.law.test.tsx`.
  *
- * The frozen tables are what the two sheets register at c82da62, written out by hand. The new API is reached through
+ * The frozen tables are what the two sheets register at c82da62, written out by hand, except that the five `rem`
+ * unit variables are `*` there (owner ruling on #1308: browsers reject a typed `rem` initial value). The new API is reached through
  * `import.meta.glob` and namespace reads, so that it is missing fails a law and not the whole file. Every helper
  * throws on an empty or missing read.
  */
@@ -20,15 +21,14 @@ export type Declarations = Record<string, Declaration>;
 
 export const VAR_KINDS: readonly VarKind[] = ['length', 'color', 'border', 'shadow', 'alpha', 'ratio', 'time', 'easing', 'other'];
 
-/** The `syntax` of a registration that has an initial value, for the kinds the two sheets use. */
+/** The typed `syntax` of each kind the two sheets use. */
 export const SYNTAX_OF = { length: '<length>', ratio: '<number>', alpha: '<number>' } as const;
 
 /**
- * The registrations whose initial value Chromium 159, Firefox 159 and WebKit 27.2 reject (a `rem` length is not
- * computationally independent there). Their `initial-value` is deliberately not frozen here: a rejected registration
- * is not recorded as correct.
+ * An initial value a typed registration may not have: it holds an `em` or `rem` length or a `var()`, so it is not
+ * computationally independent (Properties and Values API 1, 3.3; measured in Chromium, Firefox and WebKit).
  */
-export const REJECTED_INITIAL = ['--ai-unit-space', '--ai-unit-control', '--ai-unit-thickness', '--ai-unit-blur', '--ai-unit-radius'];
+export const DEPENDENT_INITIAL = /[\d.]r?em\b|\bvar\(/;
 
 const reg = (syntax: string, inherits: boolean, initialValue: string | undefined): PropertyRegistration => ({
   syntax,
@@ -36,7 +36,8 @@ const reg = (syntax: string, inherits: boolean, initialValue: string | undefined
   initialValue,
 });
 const num = (value: string) => reg('<number>', true, value);
-const len = (value: string | undefined) => reg('<length>', true, value);
+const len = (value: string) => reg('<length>', true, value);
+const untyped = (value: string) => reg('*', true, value);
 const free = reg('*', false, undefined);
 
 export const SCALE_BASELINE: Readonly<Record<string, PropertyRegistration>> = {
@@ -46,12 +47,12 @@ export const SCALE_BASELINE: Readonly<Record<string, PropertyRegistration>> = {
   '--ai-scale-md': num('1'),
   '--ai-scale-lg': num('1.5'),
   '--ai-scale-xl': num('2'),
-  '--ai-unit-space': len(undefined),
-  '--ai-unit-control': len(undefined),
-  '--ai-unit-thickness': len(undefined),
-  '--ai-unit-blur': len(undefined),
+  '--ai-unit-space': untyped('0.5rem'),
+  '--ai-unit-control': untyped('2rem'),
+  '--ai-unit-thickness': untyped('0.125rem'),
+  '--ai-unit-blur': untyped('0.5rem'),
   '--ai-unit-alpha': num('0.5'),
-  '--ai-unit-radius': len(undefined),
+  '--ai-unit-radius': untyped('0.375rem'),
   '--ai-space-x-ratio': num('2'),
   '--ai-font-size-xs': len('12px'),
   '--ai-font-size-sm': len('13px'),
@@ -82,13 +83,6 @@ export function parsed(css: string): Record<string, PropertyRegistration> {
   const count = css.replace(/\/\*[\s\S]*?\*\//g, '').match(/@property\s/g)?.length;
   if (count !== map.size) throw new Error(`${count} @property rules but ${map.size} names`);
   return Object.fromEntries(map);
-}
-
-/** A sheet's registrations with the unfrozen initial values blanked, to compare with a baseline. */
-export function comparable(css: string): Record<string, PropertyRegistration> {
-  return Object.fromEntries(
-    Object.entries(parsed(css)).map(([name, r]) => [name, REJECTED_INITIAL.includes(name) ? { ...r, initialValue: undefined } : r]),
-  );
 }
 
 const RENDERERS = import.meta.glob('../../theme/propertyRules.ts', { eager: true }) as Record<string, Record<string, unknown>>;

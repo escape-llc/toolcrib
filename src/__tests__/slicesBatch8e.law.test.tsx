@@ -2,9 +2,11 @@
  * #1308 step 8, batch 8e: the two `@property` sheets are driven from declared kinds.
  *
  * Contract: ruling D1 (no new registrations; `scaleInitialValuesCSS` and `RULE_VARIABLES_CSS` are driven from declared
- * kinds) and the batch 8e brief. Laws applied: T33 is preserved (the server emits no `@property`, `scaleCspSsr.test.tsx`).
- * New law: "a registration's syntax is a function of its declared kind and of whether it has an initial value, never of
- * its name; every declaration is registered".
+ * kinds), the batch 8e brief and the owner ruling that the five `rem` unit variables are registered as `*` with the
+ * same initial value and `inherits`. Laws applied: T33 is preserved (the server emits no `@property`,
+ * `scaleCspSsr.test.tsx`). New laws: "a registration's syntax is a function of its declaration (kind and initial value),
+ * never of its name; every declaration is registered" and "no typed registration has an `em`, `rem` or `var()` initial
+ * value".
  * Oracles: CSS Properties and Values API Level 1 (section 3.3: any syntax but `*` needs an initial value, which must be
  * computationally independent; with `*` it is optional); `cssKinds.ts`'s definitions of `ratio` and `alpha`; the sheets
  * at c82da62 (frozen by hand in `testUtils/slicesBatch8e.ts`).
@@ -19,8 +21,9 @@
  *  - `theme/propertyRules.ts` exports `propertyRulesCSS(declarations)`, one rule per entry, the only code that writes
  *    an `@property` rule under src/theme; `declarations` is `Record<name, {kind: VarKind, inherits: boolean,
  *    initial?: string}>`;
- *  - syntax: no `initial` gives `*`; with one, `length` gives `<length>`, `ratio` and `alpha` give `<number>`. Other
- *    kinds with an initial value are not specified (no sheet has one);
+ *  - syntax: no `initial`, or one holding `em`, `rem` or `var()`, gives `*`; otherwise `length` gives `<length>`,
+ *    `ratio` and `alpha` give `<number>`. So the five unit variables stay `length` and need no extra field. Other kinds
+ *    with an independent initial value are not specified (no sheet has one);
  *  - `theme/scale.ts` exports `scaleDeclarations()`; `scaleInitialValuesCSS()` is its rendering;
  *  - `theme/ruleReads.ts` exports `RULE_VARIABLE_DECLARATIONS`; `RULE_VARIABLES_CSS` is its rendering (still a string).
  *
@@ -28,13 +31,12 @@
  * WebKit 27.2 all REJECT `syntax: '<length>'` with `initial-value: 0.5rem` or `0.375rem`: the computed value of an
  * unset property is empty, and `CSS.registerProperty` throws SyntaxError. `16px`, `85vw`, `50vh` and `<number>` are
  * accepted; `2em` and `var()` are rejected like `rem` (controls). So `--ai-unit-space`, `-control`, `-thickness`,
- * `-blur` and `-radius` are not registered in any engine today. Their names, syntax and `inherits` are frozen; their
- * initial values are not, and no law here says they are valid.
+ * `-blur` and `-radius` are not registered in any engine at c82da62. With `syntax: '*'` and the same `rem` initial
+ * value all three engines register them: `width: var(--t)` computes to 8px, and 16px at a 32px root font size.
  *
  * DOUBTS:
- *  A1 (NEEDS A RULING) the five rejected rules. Byte-identity with c82da62 keeps them broken; `DD-0001` calls them the
- *     single fallback, and `scale.law.test.ts` / `scaleThickness.law.test.ts` pin the `rem` text ("without a provider
- *     the ring resolves" is false in a browser). A fix (px, or another syntax) changes behaviour and is not in 8e.
+ *  A1 the test for a dependent initial value covers `em`, `rem` and `var()` only, as ruled; other relative units
+ *     (`ex`, `ch`, `lh`) appear in no sheet.
  *  A2 the module, export names and object shape are mine. A different shape that still takes synthetic declarations
  *     needs only the helpers changed.
  *  A3 the kinds of the rule-set variables are not pinned (they do not change `*`), except `--ai-surface-inset`.
@@ -55,7 +57,10 @@
  *  M8  a scale initial value or `inherits` changed -> "scale sheet unchanged".
  *  M9  a new registration added (D1) -> "scale sheet unchanged" / "rule sheet unchanged".
  *
- * MUTATION RUN AT c82da62 (src reverted after; only the frozen laws pass today, so only they can see a mutant):
+ *  M10 a `rem` or `var()` initial value typed by its kind -> "syntax follows the declaration", "no typed
+ *      registration", "scale sheet unchanged".
+ *
+ * MUTATION RUN AT c82da62 (before the ruling; src reverted after):
  *  caught: M7 (`--ai-surface-inset` to `inherits: false`: "rule sheet unchanged"), M8 (`SCALE_UNITS.alpha` to `0.6`:
  *  "scale sheet unchanged"), M9 (an extra `--ai-extra` rule in `RULE_VARIABLES_CSS`: "rule sheet unchanged").
  *  NOT RUN: M1 to M6 need the new API; the arbiter plants them once it exists.
@@ -67,17 +72,29 @@ import { RULE_VARIABLES_CSS, cornerRadius, paintBg, paintColor } from '../theme/
 import { typographyGrouped } from '../theme/typography';
 import { defaultParameters } from '../theme/defaultParameters';
 import {
-  RULE_BASELINE, SCALE_BASELINE, REJECTED_INITIAL, SYNTAX_OF, VAR_KINDS,
-  comparable, parsed, render, scaleDecls, ruleDecls, filesWritingPropertyRules, type Declarations,
+  RULE_BASELINE, SCALE_BASELINE, DEPENDENT_INITIAL, SYNTAX_OF, VAR_KINDS,
+  parsed, render, scaleDecls, ruleDecls, filesWritingPropertyRules, type Declarations,
 } from './testUtils/slicesBatch8e';
 
-describe('the sheets register what they did at c82da62 (ruling D1)', () => {
+/** No registration pairs a typed syntax with an initial value browsers reject. */
+function expectNoTypedDependentInitial(css: string) {
+  for (const [name, r] of Object.entries(parsed(css))) {
+    if (r.syntax !== '*') expect(r.initialValue ?? '', name).not.toMatch(DEPENDENT_INITIAL);
+  }
+}
+
+describe('the sheets register what they did at c82da62 (ruling D1), the rem units as *', () => {
   it('scale sheet unchanged: names, syntax, inherits, initial value', () => {
-    expect(comparable(scaleInitialValuesCSS())).toEqual(SCALE_BASELINE);
+    expect(parsed(scaleInitialValuesCSS())).toEqual(SCALE_BASELINE);
   });
 
   it('rule sheet unchanged: names, syntax, inherits, initial value', () => {
-    expect(comparable(RULE_VARIABLES_CSS)).toEqual(RULE_BASELINE);
+    expect(parsed(RULE_VARIABLES_CSS)).toEqual(RULE_BASELINE);
+  });
+
+  it('no typed registration has an em, rem or var() initial value', () => {
+    expectNoTypedDependentInitial(scaleInitialValuesCSS());
+    expectNoTypedDependentInitial(RULE_VARIABLES_CSS);
   });
 
   it('every emitted scale variable is registered', () => {
@@ -106,7 +123,7 @@ const declarationArb = fc.oneof(
   fc.record({
     kind: fc.constantFrom('length' as const, 'ratio' as const, 'alpha' as const),
     inherits: fc.boolean(),
-    initial: fc.constantFrom('0', '1px', '0.5'),
+    initial: fc.constantFrom('0', '1px', '0.5', '85vw', '0.5rem', '2em', '.5rem', 'var(--x)', 'calc(1rem + 2px)'),
   }),
   fc.record({ kind: fc.constantFrom(...VAR_KINDS), inherits: fc.boolean() }),
 );
@@ -119,7 +136,7 @@ const expectedRules = (declarations: Declarations) =>
     Object.entries(declarations).map(([name, d]) => [
       name,
       {
-        syntax: d.initial === undefined ? '*' : SYNTAX_OF[d.kind as keyof typeof SYNTAX_OF],
+        syntax: d.initial === undefined || DEPENDENT_INITIAL.test(d.initial) ? '*' : SYNTAX_OF[d.kind as keyof typeof SYNTAX_OF],
         inherits: String(d.inherits),
         initialValue: d.initial,
       },
@@ -127,10 +144,11 @@ const expectedRules = (declarations: Declarations) =>
   );
 
 describe('propertyRulesCSS: a registration follows its declaration', () => {
-  it('syntax follows the kind, whatever the name; one rule per declaration', () => {
+  it('syntax follows the declaration, whatever the name; one rule per declaration', () => {
     fc.assert(
       fc.property(declarationsArb, (declarations) => {
         expect(parsed(render(declarations))).toEqual(expectedRules(declarations));
+        expectNoTypedDependentInitial(render(declarations));
       }),
       { seed: 1308, numRuns: 300 },
     );
@@ -181,7 +199,6 @@ describe('both sheets are the rendering of their declarations', () => {
     };
     const scale = scaleDecls();
     for (const name of Object.keys(SCALE_BASELINE)) expect(scale[name]?.initial, name).toBe(emitted[name]);
-    expect(REJECTED_INITIAL.every((name) => name in scale)).toBe(true);
   });
 
   it('only the renderer writes @property rules under src/theme', () => {
