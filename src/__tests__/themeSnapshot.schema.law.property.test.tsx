@@ -463,13 +463,23 @@ describe('T30/T31/T32 zod-validated snapshots (seed 20261204)', { timeout: 60_00
     expect(GROUPED_IDS.sort()).toEqual(['accordion', 'alertdialog', 'animation', 'appshell', 'avatar', 'breadcrumb', 'button', 'card', 'carousel', 'chart', 'collapsible', 'combobox', 'commandpalette', 'contextmenu', 'datepicker', 'drawer', 'dropdownmenu', 'fileUpload', 'gallery', 'hoverCard', 'input', 'kbd', 'label', 'livingColor', 'modal', 'popup', 'progress', 'radiogroup', 'rating', 'scrollArea', 'select', 'separator', 'sidebar', 'slider', 'stepper', 'tab', 'table', 'text', 'toast', 'toggle', 'togglecontrol', 'toolbar', 'tooltip', 'tree', 'typography', 'uigroup', 'viewer', 'viewport', 'vumeter']);
     for (const id of GROUPED_IDS) {
       expect(Object.keys(GROUP_ARBS[id]).sort(), id).toEqual(Object.keys(DEFAULT_SLICES[id]).sort());
-      fc.assert(
-        fc.property(fc.record(Object.fromEntries(withoutUnits(id, Object.keys(GROUP_ARBS[id])).map((k) => [k, fieldArb(id, k)])), { requiredKeys: [] }), (patch) => {
-          expect(isThemeSnapshotLike({ schemaVersion: 1, sliceStates: { [id]: patch } }), JSON.stringify(patch)).toBe(true);
-        }),
-        { numRuns: 100 },
-      );
     }
+    // Every run holds one generated patch for every grouped slice, so each slice gets 100 of them. One snapshot
+    // per run, not one per slice: isThemeSnapshotLike builds the schema of every registered slice on each call
+    // (~5 ms in jsdom), so per-slice calls cost that times the number of slices and timed out on CI. A snapshot
+    // is rejected whole (T30), so it is accepted only when every slice's patch is.
+    const patches = Object.fromEntries(
+      GROUPED_IDS.map((id) => [
+        id,
+        fc.record(Object.fromEntries(withoutUnits(id, Object.keys(GROUP_ARBS[id])).map((k) => [k, fieldArb(id, k)])), { requiredKeys: [] }),
+      ]),
+    );
+    fc.assert(
+      fc.property(fc.record(patches), (sliceStates) => {
+        expect(isThemeSnapshotLike({ schemaVersion: 1, sliceStates }), JSON.stringify(sliceStates)).toBe(true);
+      }),
+      { numRuns: 100 },
+    );
   });
 
   it('(b) a valid ResponsiveModeConfig is accepted for the three *Mode fields', async () => {

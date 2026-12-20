@@ -29,7 +29,12 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const NONCE = 'insetn0nce1308';
 const CSP = `style-src 'self' 'nonce-${NONCE}'; style-src-attr 'unsafe-inline'`;
 
-let renderHarness: (props: { scenario: string; nonce?: string }) => string;
+const SCENARIOS: readonly string[] = [
+  'card3', 'sidebar', 'rows', 'widths', 'portal', 'border',
+  ...['none', 'xs', 'sm', 'md', 'lg', 'xl'].flatMap((step) => [`sidebar-${step}`, `sidebar-${step}-plain`]),
+];
+
+let renderHarness:(props: { scenario: string; nonce?: string }) => string;
 let outDir = '';
 let server: http.Server;
 let origin = '';
@@ -47,7 +52,14 @@ function serve(req: http.IncomingMessage, res: http.ServerResponse) {
     res.end(fs.readFileSync(file));
     return;
   }
-  const scenario = url.searchParams.get('scenario') ?? 'card3';
+  // Only a known scenario reaches the HTML, and as this list's own string, never the request's.
+  const requested = url.searchParams.get('scenario') ?? 'card3';
+  const scenario = SCENARIOS.find((s) => s === requested);
+  if (scenario === undefined) {
+    res.statusCode = 404;
+    res.end('not found');
+    return;
+  }
   const nonce = url.searchParams.has('nonce') ? NONCE : undefined;
   res.setHeader('content-type', 'text/html');
   if (nonce) res.setHeader('content-security-policy', CSP);
