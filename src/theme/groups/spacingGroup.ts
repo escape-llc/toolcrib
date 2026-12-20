@@ -48,9 +48,11 @@ export function spacingGroup<const V extends string, const N extends boolean, co
     if ('noneAs' in site) return spaceTokens(step === 'none' ? site.noneAs : step, site.factors);
     return spaceTokens(step, site);
   };
+  const positions: string[] = [...(opts.none ? ['none'] : []), ...ladder];
   const group = defineKindedGroup(
     {
       vars: Object.fromEntries(names.map((n) => [n, 'length'])) as { [P in V]: 'length' },
+      control: { type: 'step', field: 'step', values: positions },
       defaultValue: { step: opts.defaultStep } as G,
       emit: (value: G) => {
         const step = coerce(value.step);
@@ -60,7 +62,7 @@ export function spacingGroup<const V extends string, const N extends boolean, co
       schema: (z: Zod) => z.strictObject({ step: z.enum(members) }) as unknown as z.ZodType<G>,
     },
     // `none` is a real zero, and an adjoined fixed point: the value is `1 + C`, so a relative shift never creates or removes it.
-    stepChain([...(opts.none ? ['none'] : []), ...ladder], 'spacing', opts.none) as unknown as Chain<G>,
+    stepChain(positions, 'spacing', opts.none) as unknown as Chain<G>,
   );
   return group;
 }

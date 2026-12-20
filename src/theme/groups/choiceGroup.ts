@@ -26,6 +26,7 @@ export function choiceGroup<const F extends string, const O extends string, cons
   };
   return defineKindedGroup({
     vars: opts.vars,
+    control: { type: 'choice', field: opts.field, options },
     defaultValue: { [opts.field]: opts.defaultOption } as G,
     emit: (value: G) => opts.emit(pick(value)),
     normalize: (input) => ({ [opts.field]: pick(input) }) as G,

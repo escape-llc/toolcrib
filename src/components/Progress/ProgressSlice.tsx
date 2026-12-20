@@ -30,7 +30,7 @@ const corner = /* @__PURE__ */ sumGroup({
   cases: [
     {
       tag: 'round',
-      fields: { fixed:/* @__PURE__ */ constGroup({ '--ai-progress-radius': /* @__PURE__ */ resolveSize('radius', 'md', ROUND_FACTOR) }) },
+      fields: { fixed:/* @__PURE__ */ constGroup({ '--ai-progress-radius': /* @__PURE__ */ resolveSize('radius', 'md', ROUND_FACTOR) }, 'length') },
     },
     {
       tag: 'rounded',

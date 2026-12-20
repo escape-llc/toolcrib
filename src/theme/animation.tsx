@@ -186,7 +186,7 @@ const motion = /* @__PURE__ */ defineKindedGroup({
 const loop = /* @__PURE__ */ constGroup({
   '--ai-duration-loop-spin': /* @__PURE__ */ css.time('0.8s'),
   '--ai-duration-loop-shimmer': /* @__PURE__ */ css.time('calc(1.5s * var(--ai-motion-on))'),
-});
+}, 'time');
 
 /** The properties the ambient transition animates on a theme swap or hover (never `all`, never layout). */
 const transitionProperties = /* @__PURE__ */ constGroup({

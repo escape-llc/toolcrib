@@ -72,7 +72,7 @@ const thumb = /* @__PURE__ */ sumGroup({
           '--ai-slider-thumb-radius': /* @__PURE__ */ css.length('50%'),
           '--ai-slider-thumb-face': ROUND_FACE,
           '--ai-slider-thumb-face-vertical': ROUND_FACE,
-        }),
+        }, { '--ai-slider-thumb-radius': 'length' }),
       },
     },
     {
@@ -95,7 +95,7 @@ const thumb = /* @__PURE__ */ sumGroup({
           '--ai-slider-thumb-radius': /* @__PURE__ */ css.length('var(--ai-radius-sm)'),
           '--ai-slider-thumb-face': /* @__PURE__ */ capFace('180deg'),
           '--ai-slider-thumb-face-vertical': /* @__PURE__ */ capFace('90deg'),
-        }),
+        }, { '--ai-slider-thumb-radius': 'length' }),
       },
     },
   ],

@@ -83,14 +83,14 @@ const header = /* @__PURE__ */ sumGroup({
       tag: false,
       fields: {
         margin: /* @__PURE__ */ leafGroup(/* @__PURE__ */ spacingGroup({ sites: { '--ai-drawer-header-margin': [0, 0, 2, 0] }, none: true, defaultStep: 'none' }), 'step'),
-        radius: /* @__PURE__ */ constGroup({ '--ai-drawer-header-border-radius': /* @__PURE__ */ css.length('0') }),
+        radius: /* @__PURE__ */ constGroup({ '--ai-drawer-header-border-radius': /* @__PURE__ */ css.length('0') }, 'length'),
       },
     },
     {
       tag: true,
       fields: {
         margin: /* @__PURE__ */ leafGroup(/* @__PURE__ */ spacingGroup({ sites: { '--ai-drawer-header-margin': [1.5, 1.5, 1, 1.5] }, none: false, defaultStep: 'md' }), 'step'),
-        radius: /* @__PURE__ */ constGroup({ '--ai-drawer-header-border-radius': /* @__PURE__ */ css.length('var(--ai-radius-md)') }),
+        radius: /* @__PURE__ */ constGroup({ '--ai-drawer-header-border-radius': /* @__PURE__ */ css.length('var(--ai-radius-md)') }, 'length'),
       },
     },
   ],

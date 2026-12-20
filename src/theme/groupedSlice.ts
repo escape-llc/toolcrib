@@ -27,10 +27,29 @@ import type { SumCase } from './groups/sumGroup';
  *  - `normalize` is an idempotent retraction onto valid values.
  */
 
+/**
+ * What an editor needs to draw one group, as plain data; it carries no text for people. A `field` is the key of the
+ * group's value, or `null` when the value is the bare thing (`leafGroup`). `custom` means the group does not say.
+ */
+export type GroupControl =
+  | { readonly type: 'choice'; readonly field: string | null; readonly options: readonly string[] }
+  /** `values` are the chain positions, in chain order. */
+  | { readonly type: 'step'; readonly field: string | null; readonly values: readonly string[] }
+  | { readonly type: 'number'; readonly field: string | null; readonly min: number; readonly max: number }
+  | { readonly type: 'edge'; readonly widths: readonly string[] }
+  | { readonly type: 'sum'; readonly tag: string; readonly cases: readonly { readonly tag: string | boolean; readonly fields: Readonly<Record<string, GroupControl>> }[] }
+  | { readonly type: 'tier'; readonly values: readonly string[] }
+  | { readonly type: 'unit' }
+  | { readonly type: 'custom' };
+
 /** A group: owns the variables `V`, holds a value of type `G`. A `null` variable means "deliberately not written" (e.g. surface mode paints it from a level). */
 export interface Group<G, V extends string, Ch extends boolean = false, R = Record<V, string | null>> {
   /** Runtime list of the variables this group owns; its element type IS `V`. */
   readonly vars: readonly V[];
+  /** The kind of each variable; `other` where the group does not declare one. */
+  readonly kinds: Readonly<Record<V, VarKind>>;
+  /** The editor control the group describes. */
+  readonly control: GroupControl;
   readonly defaultValue: G;
   /**
    * Total over `G`; the return type forces every owned variable to be present. `R` is that record: `Record<V, string | null>`
@@ -61,14 +80,16 @@ export interface Group<G, V extends string, Ch extends boolean = false, R = Reco
   readonly patches?: SumPatches<G>;
 }
 
-type GroupInput<G, V extends string, R extends Record<V, string | null> = Record<V, string | null>> = Omit<Group<G, V, false, R>, 'chain' | 'patches' | 'support' | 'emitAt'> &
-  Partial<Pick<Group<G, V, false, R>, 'support' | 'emitAt'>>;
+type GroupInput<G, V extends string, R extends Record<V, string | null> = Record<V, string | null>> = Omit<Group<G, V, false, R>, 'chain' | 'patches' | 'support' | 'emitAt' | 'kinds' | 'control'> &
+  Partial<Pick<Group<G, V, false, R>, 'support' | 'emitAt' | 'kinds' | 'control'>>;
 
-/** `support` and `emitAt` filled in: a group with no support is constant, so `emitAt` is `emit` at every point. */
+/** The defaults filled in: a group with no support is constant, so `emitAt` is `emit` at every point. */
 function withSupport<G, V extends string, R extends Record<V, string | null>>(group: GroupInput<G, V, R>) {
   return {
     ...group,
     support: group.support ?? [],
+    kinds: group.kinds ?? (Object.fromEntries(group.vars.map((v) => [v, 'other'])) as Record<V, VarKind>),
+    control: group.control ?? ({ type: 'custom' } as const),
     emitAt: group.emitAt ?? ((value: G, _e: Env, ctx?: ThemeSliceContext) => group.emit(value, ctx)),
   };
 }
@@ -92,6 +113,8 @@ export type KindedVars<K extends VarKinds> = { [V in keyof K]: Css<K[V]> | null 
 
 interface KindedInput<G, K extends VarKinds> {
   readonly vars: K;
+  /** The default is `custom`. */
+  readonly control?: GroupControl;
   readonly defaultValue: G;
   readonly emit: (value: G, ctx?: ThemeSliceContext) => KindedVars<K>;
   readonly normalize: (input: unknown) => G;
@@ -111,6 +134,8 @@ export function defineKindedGroup<G, const K extends VarKinds>(group: KindedInpu
 export function defineKindedGroup<G, const K extends VarKinds>(group: KindedInput<G, K>, chain?: Chain<G>): Group<G, keyof K & string, boolean, KindedVars<K>> {
   const plain = {
     vars: Object.keys(group.vars) as (keyof K & string)[],
+    kinds: group.vars as Record<keyof K & string, VarKind>,
+    control: group.control,
     defaultValue: group.defaultValue,
     emit: group.emit,
     normalize: group.normalize,

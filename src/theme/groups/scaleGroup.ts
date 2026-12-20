@@ -45,9 +45,11 @@ export function scaleGroup<const V extends string, const N extends boolean, cons
     if (typeof site === 'function') return step === 'none' ? sizeTokens('space', step, [0]) : site(step);
     return sizeTokens(site.domain, step, site.factors);
   };
+  const positions: string[] = [...(opts.none ? ['none' as const] : []), ...ladder];
   return defineKindedGroup(
     {
       vars: Object.fromEntries(names.map((n) => [n, 'length'])) as { [P in V]: 'length' },
+      control: { type: 'step', field: 'step', values: positions },
       defaultValue: { step: opts.defaultStep } as G,
       emit: (value: G) => {
         const step = coerce(value.step);
@@ -57,6 +59,6 @@ export function scaleGroup<const V extends string, const N extends boolean, cons
       schema: (z: Zod) => z.strictObject({ step: z.enum(members) }) as unknown as z.ZodType<G>,
     },
     // `none` is a size on the step axis, the lowest position of the chain (not a fixed point of a density shift).
-    stepChain([...(opts.none ? ['none' as const] : []), ...ladder] as string[], 'step') as unknown as Chain<G>,
+    stepChain(positions, 'step') as unknown as Chain<G>,
   );
 }

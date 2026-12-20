@@ -52,7 +52,7 @@ const loop = /* @__PURE__ */ sumGroup({
       tag: 'on',
       fields: {
         duration: /* @__PURE__ */ leafGroup(duration, 'value'),
-        easing: /* @__PURE__ */ constGroup({ '--ai-living-color-easing': /* @__PURE__ */ css.easing('var(--ai-easing)') }),
+        easing: /* @__PURE__ */ constGroup({ '--ai-living-color-easing': /* @__PURE__ */ css.easing('var(--ai-easing)') }, 'easing'),
       },
     },
     {
@@ -61,7 +61,7 @@ const loop = /* @__PURE__ */ sumGroup({
         fixed: /* @__PURE__ */ constGroup({
           '--ai-living-color-duration': /* @__PURE__ */ css.time('0s'),
           '--ai-living-color-easing': /* @__PURE__ */ css.easing('linear'),
-        }),
+        }, { '--ai-living-color-duration': 'time', '--ai-living-color-easing': 'easing' }),
       },
     },
   ],

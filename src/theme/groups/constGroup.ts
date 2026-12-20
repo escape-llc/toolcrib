@@ -21,12 +21,24 @@ export interface UnitGroup<V extends string, R = Record<V, string | null>> exten
 /** `true` for a `UnitGroup`. */
 export const isUnitGroup = (g: Group<any, string, boolean, any>): g is UnitGroup<string, any> => (g as { unit?: unknown }).unit === true;
 
-/** A group that owns `values`' variables and writes exactly those values, each at the kind the caller gave it. */
-export function constGroup<const T extends Readonly<Record<string, Css<VarKind>>>>(values: T): UnitGroup<keyof T & string, { [P in keyof T]: T[P] }> {
+type KindOf<C> = C extends Css<infer K> ? K : never;
+
+/**
+ * A group that owns `values`' variables and writes exactly those values, each at the kind the caller gave it. A kind
+ * does not exist at run time, so `kinds` names it again: one kind for every variable, or one per variable; `other`
+ * for a variable it leaves out.
+ */
+export function constGroup<const T extends Readonly<Record<string, Css<VarKind>>>>(
+  values: T,
+  kinds?: KindOf<T[keyof T]> | { readonly [P in keyof T]?: KindOf<T[P]> },
+): UnitGroup<keyof T & string, { [P in keyof T]: T[P] }> {
   type V = keyof T & string;
   type R = { [P in keyof T]: T[P] };
+  const vars = Object.keys(values) as V[];
   const group = defineGroup<Unit, V, R>({
-    vars: Object.keys(values) as V[],
+    vars,
+    kinds: Object.fromEntries(vars.map((v) => [v, (typeof kinds === 'string' ? kinds : (kinds as Partial<Record<V, VarKind>> | undefined)?.[v]) ?? 'other'])) as Record<V, VarKind>,
+    control: { type: 'unit' },
     defaultValue: UNIT,
     emit: () => ({ ...values }) as R,
     normalize: () => UNIT,

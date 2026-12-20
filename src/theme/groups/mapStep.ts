@@ -29,6 +29,7 @@ export function mapStep<V extends string, const W extends string, const K extend
   return {
     ...group,
     vars: [...group.vars, opts.var],
+    kinds: { ...group.kinds, [opts.var]: opts.kind },
     emit: (value: Step<Size5>, ctx?: Parameters<typeof group.emit>[1]) =>
       ({ ...group.emit(value, ctx), [opts.var]: opts.f(group.normalize(value).step) }) as Record<V | W, string | null>,
   } as unknown as Group<Step<Size5>, V | W, Ch>;

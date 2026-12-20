@@ -28,7 +28,7 @@ const corner = /* @__PURE__ */ sumGroup({
   cases: [
     {
       tag: 'round',
-      fields: { fixed:/* @__PURE__ */ constGroup({ '--ai-avatar-radius': /* @__PURE__ */ css.length('50%') }) },
+      fields: { fixed:/* @__PURE__ */ constGroup({ '--ai-avatar-radius': /* @__PURE__ */ css.length('50%') }, 'length') },
     },
     {
       tag: 'rounded',

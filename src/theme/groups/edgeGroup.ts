@@ -20,6 +20,7 @@ export function edgeGroup<const V extends string>(opts: { var: V; defaultValue: 
   const width = (v: unknown): EdgeWidth => fieldStep(v, SIZE5_STEPS, 'hairline', { hairline: true }) as EdgeWidth;
   const group = defineKindedGroup({
     vars: { [opts.var]: 'border' } as { [P in V]: 'border' },
+    control: { type: 'edge', widths: WIDTHS },
     defaultValue: opts.defaultValue,
     emit: (e: Edge) => {
       const border = e.line === 'none' ? css.border('none') : css.border(`${sizeTokens('thickness', width(e.width), [1])} solid var(--ai-color-border)`);

@@ -93,7 +93,7 @@ const insetGroup = /* @__PURE__ */ sumGroup({
           '--ai-viewport-inset-right': /* @__PURE__ */ css.length('0rem'),
           '--ai-viewport-inset-bottom': /* @__PURE__ */ css.length('0rem'),
           '--ai-viewport-inset-left': /* @__PURE__ */ css.length('0rem'),
-        }),
+        }, 'length'),
       },
     },
   ],

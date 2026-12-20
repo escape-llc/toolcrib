@@ -50,20 +50,20 @@ const frame = /* @__PURE__ */ sumGroup({
         look: /* @__PURE__ */ constGroup({
           '--ai-accordion-border-radius': /* @__PURE__ */ css.length('0'),
           '--ai-accordion-border': /* @__PURE__ */ css.border('none'),
-        }),
+        }, { '--ai-accordion-border-radius': 'length', '--ai-accordion-border': 'border' }),
       },
     },
     {
       tag: 'bordered',
       fields: {
-        corner: /* @__PURE__ */ constGroup({ '--ai-accordion-border-radius': /* @__PURE__ */ css.length('var(--ai-radius-md)') }),
+        corner: /* @__PURE__ */ constGroup({ '--ai-accordion-border-radius': /* @__PURE__ */ css.length('var(--ai-radius-md)') }, 'length'),
         edge: itemEdge,
       },
     },
     {
       tag: 'cards',
       fields: {
-        corner: /* @__PURE__ */ constGroup({ '--ai-accordion-border-radius': /* @__PURE__ */ css.length('var(--ai-radius-lg)') }),
+        corner: /* @__PURE__ */ constGroup({ '--ai-accordion-border-radius': /* @__PURE__ */ css.length('var(--ai-radius-lg)') }, 'length'),
         edge: itemEdge,
       },
     },

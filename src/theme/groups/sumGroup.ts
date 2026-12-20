@@ -15,6 +15,7 @@ import {
   type SumPatches,
   type Zod,
 } from '../patchAlgebra';
+import type { VarKind } from '../cssKinds';
 import { isUnitGroup, UNIT, type UnitGroup } from './constGroup';
 
 /**
@@ -208,8 +209,22 @@ export function sumGroup<const K extends string, const C extends readonly [SumCa
     return { [tagKey]: c.tag, ...Object.fromEntries(valued(c).map(([k, g]) => [k, g.normalize(input[k])])) } as G;
   };
 
+  // The cases agree on a variable's kind (`KindAgreement`); a constant that did not name it says `other`, which yields.
+  const kinds: Record<string, VarKind> = {};
+  for (const c of cases) {
+    for (const g of Object.values(c.fields)) {
+      for (const [v, k] of Object.entries<VarKind>(g.kinds)) if (k !== 'other' || !kinds[v]) kinds[v] = k;
+    }
+  }
+
   const group = defineGroup<G, V, SumEmit<C>>({
     vars: all as V[],
+    kinds: kinds as Record<V, VarKind>,
+    control: {
+      type: 'sum',
+      tag: tagKey,
+      cases: cases.map((c) => ({ tag: c.tag, fields: Object.fromEntries(Object.entries(c.fields).map(([k, g]) => [k, g.control])) })),
+    },
     defaultValue: defaultValue as G,
     // Total over the cases and over junk: the value is normalized (a no-op on a valid one) before it is read.
     emit: (value, ctx) => {
@@ -246,6 +261,8 @@ export function leafGroup<G extends Record<K, unknown>, V extends string, Ch ext
   const wrap = (x: unknown) => ({ [key]: x }) as unknown as G;
   const plain = {
     vars: group.vars,
+    kinds: group.kinds,
+    control: 'field' in group.control ? { ...group.control, field: null } : group.control,
     defaultValue: group.defaultValue[key],
     emit: (value: G[K], ctx?: Parameters<typeof group.emit>[1]) => group.emit(wrap(value), ctx),
     normalize: (input: unknown) => group.normalize(wrap(input))[key],

@@ -35,16 +35,18 @@ export function stepGroup<const V extends string, const K extends VarKind, const
   const ladder: readonly Size5[] = opts.ladder === 'size3' ? SIZE3_STEPS : SIZE5_STEPS;
   const members = [...ladder, ...(opts.none ? ['none' as const] : [])] as [string, ...string[]];
   const coerce = (v: unknown) => fieldStep(v, ladder, opts.defaultStep as Size5, { none: opts.none }) as LadderStep<L> | SizeNone;
+  // `none` is a real zero, below the smallest step.
+  const positions: string[] = [...(opts.none ? ['none' as const] : []), ...ladder];
   const group = defineKindedGroup(
     {
       vars: { [opts.var]: opts.kind } as { [P in V]: K },
+      control: { type: 'step', field: 'step', values: positions },
       defaultValue: { step: opts.defaultStep } as G,
       emit: (value: G) => ({ [opts.var]: opts.render(coerce(value.step)) }) as { [P in V]: Css<K> },
       normalize: (input): G => ({ step: coerce(isRecord(input) ? input.step : undefined) }) as G,
       schema: (z: Zod) => z.strictObject({ step: z.enum(members) }) as unknown as z.ZodType<G>,
     },
-    // `none` is a real zero, below the smallest step.
-    stepChain([...(opts.none ? ['none' as const] : []), ...ladder] as string[], 'step') as unknown as Chain<G>,
+    stepChain(positions, 'step') as unknown as Chain<G>,
   );
   return group;
 }

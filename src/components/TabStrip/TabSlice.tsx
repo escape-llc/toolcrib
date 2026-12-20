@@ -89,7 +89,7 @@ const active = /* @__PURE__ */ sumGroup({
           '--ai-tab-border-radius': /* @__PURE__ */ css.length('var(--ai-radius-md)'),
           '--ai-tab-active-bg': /* @__PURE__ */ css.color('var(--ai-color-surface)'),
           '--ai-tab-active-border': /* @__PURE__ */ css.border('none'),
-        }),
+        }, { '--ai-tab-border-radius': 'length', '--ai-tab-active-bg': 'color', '--ai-tab-active-border': 'border' }),
       },
     },
     {
@@ -99,7 +99,7 @@ const active = /* @__PURE__ */ sumGroup({
         look: /* @__PURE__ */ constGroup({
           '--ai-tab-border-radius': /* @__PURE__ */ css.length('0'),
           '--ai-tab-active-bg': /* @__PURE__ */ css.color('transparent'),
-        }),
+        }, { '--ai-tab-border-radius': 'length', '--ai-tab-active-bg': 'color' }),
       },
     },
     {
@@ -109,7 +109,7 @@ const active = /* @__PURE__ */ sumGroup({
         look: /* @__PURE__ */ constGroup({
           '--ai-tab-border-radius': /* @__PURE__ */ css.length('var(--ai-radius-md) var(--ai-radius-md) 0 0'),
           '--ai-tab-active-bg': /* @__PURE__ */ css.color('var(--ai-color-surface)'),
-        }),
+        }, { '--ai-tab-border-radius': 'length', '--ai-tab-active-bg': 'color' }),
         edge: /* @__PURE__ */ edgeGroup({ var: '--ai-tab-active-border', defaultValue: { line: 'solid', width: 'hairline' } }),
       },
     },
@@ -121,13 +121,13 @@ const active = /* @__PURE__ */ sumGroup({
           '--ai-tab-border-radius': /* @__PURE__ */ css.length('var(--ai-radius-sm)'),
           '--ai-tab-active-bg': /* @__PURE__ */ css.color('var(--ai-color-surface)'),
           '--ai-tab-active-border': /* @__PURE__ */ css.border('none'),
-        }),
+        }, { '--ai-tab-border-radius': 'length', '--ai-tab-active-bg': 'color', '--ai-tab-active-border': 'border' }),
       },
     },
   ],
 });
 
-const inactive = /* @__PURE__ */ constGroup({ '--ai-tab-inactive-color': /* @__PURE__ */ css.color('var(--ai-color-text-muted)') });
+const inactive = /* @__PURE__ */ constGroup({ '--ai-tab-inactive-color': /* @__PURE__ */ css.color('var(--ai-color-text-muted)') }, 'color');
 
 const PANEL_ANIMATIONS: Record<TabPanelTransition, string> = {
   fade: 'ai-fade-in var(--ai-duration-normal) var(--ai-easing)',

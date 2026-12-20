@@ -64,6 +64,8 @@ export function tierGroup<const K extends VarKinds>(opts: {
   type G = ResponsiveModeConfig<TierMode>;
   return defineKindedGroup({
     vars: opts.vars,
+    // A getter for the same reason `modes` is a function: the slices build their group while `scale.ts` may be loading.
+    control: { type: 'tier', get values() { return modes(); } },
     defaultValue: { base: 'md' } as G,
     emit: (value: G) => opts.emit(modeAt(value, 'base')),
     emitAt: (value: G, e) => opts.emit(modeAt(value, e.W)),

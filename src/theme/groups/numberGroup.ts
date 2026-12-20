@@ -52,6 +52,7 @@ export function numberGroup(opts: {
   const coerce = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) + 0 : opts.default);
   return defineKindedGroup({
     vars,
+    control: { type: 'number', field: 'value', min, max },
     defaultValue: { value: opts.default },
     emit: (value: NumberValue) => renderAll(coerce(isRecord(value) ? value.value : undefined)) as KindedVars<VarKinds>,
     normalize: (input): NumberValue => ({ value: coerce(isRecord(input) ? input.value : undefined) }),

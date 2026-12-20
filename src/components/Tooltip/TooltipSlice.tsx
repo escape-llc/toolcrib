@@ -49,7 +49,7 @@ const size = /* @__PURE__ */ scaleGroup({
 });
 
 /** The corner radius: constant. */
-const corner = /* @__PURE__ */ constGroup({ '--ai-tooltip-border-radius': /* @__PURE__ */ css.length('var(--ai-radius-sm)') });
+const corner = /* @__PURE__ */ constGroup({ '--ai-tooltip-border-radius': /* @__PURE__ */ css.length('var(--ai-radius-sm)') }, 'length');
 
 export const tooltipGrouped = /* @__PURE__ */ defineGroupedSlice({
   id: 'tooltip',

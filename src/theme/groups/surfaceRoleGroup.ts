@@ -55,6 +55,8 @@ export function roleFillGroup<const V extends string, const F extends string, co
   };
   return defineGroup<G, V, R>({
     vars: [opts.var],
+    kinds: { [opts.var]: 'color' } as { [P in V]: 'color' },
+    control: { type: 'choice', field: opts.field, options: names },
     defaultValue: { [opts.field]: opts.defaultOption } as G,
     emit: (value) => ({ [opts.var]: surfaceFill(opts.options[pick(value)]) }) as R,
     normalize: (input) => ({ [opts.field]: pick(input) }) as G,
