@@ -92,8 +92,8 @@ const CASES: Record<string, () => ReactNode> = {
 
 const params = new URLSearchParams(window.location.search);
 const name = params.get('case') ?? '';
-// A Map holds only the listed cases, so a query string cannot reach a prototype member.
-const make = new Map(Object.entries(CASES)).get(name);
+// The query string is only compared, never used as a key, so it cannot reach a prototype member.
+const make = Object.entries(CASES).find(([key]) => key === name)?.[1];
 if (!make) throw new Error(`overlay-exit harness: unknown case "${name}"`);
 const bottom = params.get('at') === 'bottom';
 
