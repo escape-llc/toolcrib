@@ -510,7 +510,7 @@ import { useSliceOverrides } from '#toolcrib';
 // An override is a patch per group: `<PriorityBadge overrides={{ hue: setTo({ hue: 200 }) }}>`.
 function PriorityBadge({ overrides, children }: { overrides?: Parameters<typeof PrioritySlice.sparseVariables>[0]; children: React.ReactNode }) {
   const { vars } = useSliceOverrides(PrioritySlice, overrides);
-  // `vars` is empty without an override, so :root's values apply.
+  // `vars` is empty without an override, so :root's values apply. A nested PriorityBadge inherits them through CSS.
   return (
     <span style={{ ...vars, background: 'var(--app-priority-bg)', color: 'var(--app-priority-text)' }}>
       {children}
@@ -559,7 +559,16 @@ A step stays in proportion to every other size in the theme and follows `--ai-sc
 
 ## 10. Per-Instance Overrides & Style Domains
 
-A component with theme-controlled visual axes exposes them through an `overrides` prop instead of `style` — a typed, sparse patch applied only to that one instance, layered on top of (never replacing) the global Theme Editor state:
+A component with theme-controlled visual axes exposes them through an `overrides` prop instead of `style` — a typed, sparse patch applied only to that one instance, layered on top of (never replacing) the global Theme Editor state.
+
+**Syntax.** An override names groups of the component's slice; each named group takes a patch, and every other group keeps the theme's value. A group's value is replaced whole, so write all of its fields.
+- `setTo(value)` replaces the group, whatever the theme has.
+- `shift(n)` moves the theme's value `n` steps along the group's ladder (negative is smaller), clamped at the ends. Only a group with a ladder accepts it; on any other group it throws. An app-wide `shift` stays relative when the theme changes.
+- A group with variants (the Slider `thumb`, one case per `shape`) shifts one field per case: `{ kind: 'fiber', fibers: { round: { size: shift(1) }, cap: { size: shift(1) } } }`.
+
+`setTo` and `shift` are imported from `#toolcrib`. The same patches go to `setSliceState(id, patch)` (from `useTheme()`) and `initialSliceStates`; `applyDensityShift(setSliceState, 1)` shifts every spacing ladder of every slice one step. A saved theme stores patches, and a flat slice state (`{ padding: 'lg' }`) is rejected.
+
+**Instance scope.** An override reaches its own instance only: a `Card` nested inside `<Card overrides={...}>` reads the theme's values, not the outer Card's.
 
 ```tsx
 <Card overrides={{ spacing: setTo({ step: 'sm' }) }}>
@@ -569,7 +578,7 @@ A component with theme-controlled visual axes exposes them through an `overrides
 </Card>
 ```
 
-Not every component has an `overrides` prop — only ones with a registered theme slice (Card, TabStrip, Accordion, Tooltip, DataTable) or explicit theme-controlled fields (Button's `subtheme`). A component with nothing theme-controlled beyond structural props (children, callbacks, `id`) simply has none to expose.
+Not every component has an `overrides` prop — only ones with a registered theme slice (the manifest lists each component's props) or explicit theme-controlled fields (Button's `subtheme`). A component with nothing theme-controlled beyond structural props (children, callbacks, `id`) simply has none to expose.
 
 **Subtheme** (`'error' | 'success' | 'warning' | 'info'`) resolves the same way wherever a component supports it: `overrides.subtheme` (or `subtheme` directly on components like `Button` that don't have a full `overrides` object) wins if set; otherwise it falls back to the nearest ancestor `<StyleDomainProvider>`:
 
@@ -587,7 +596,9 @@ import { StyleDomainProvider } from '#toolcrib';
 </StyleDomainProvider>
 ```
 
-This is Context-based on purpose, not CSS-variable inheritance — `<Modal>`, `<Popup>`, and `<Drawer>` all render their content through a portal elsewhere in the DOM, and `<StyleDomainProvider>` still reaches them correctly because it follows the component tree, not DOM position. Nested providers compose: one whose `subtheme` is omitted or `undefined` keeps the outer subtheme, and there is no way to clear it.
+Nested providers compose: one whose `subtheme` is omitted or `undefined` keeps the outer subtheme, and there is no way to clear it.
+
+**Overlays start neutral.** The content of `<Modal>`, `<Popup>`, `<Drawer>`, menus, popups, tooltips and toasts takes no subtheme, override or Splitter/UIGroup position from around the component that opened it. To tint an overlay, set `overrides={{ subtheme: 'error' }}` on it where it has that prop, or put a `<StyleDomainProvider>` inside its content.
 
 If neither `overrides` nor a style domain covers what you need on a specific component, that's a real, intentional boundary on that component — the toolkit trades some flexibility for keeping visual decisions theme-driven and AI-legible. Work down principle 7's ladder (§3) before leaving the theme: a themed primitive (`<Block>`, `<Text>`, `<VStack>`/`<HStack>`/`<Grid>`) or a theme-level change usually covers it. A raw `<div>`/`<span>` with `style` is the last resort, not a shortcut — and its `style` still reads the theme's CSS variables (§8) rather than hardcoding values, so it keeps following the Theme Editor, dark mode and subthemes like everything around it.
 

@@ -83,7 +83,7 @@ import { useSliceOverrides } from '#toolcrib';
 // An override is a patch per group: `<PriorityBadge overrides={{ hue: setTo({ hue: 200 }) }}>`.
 function PriorityBadge({ overrides, children }: { overrides?: Parameters<typeof PrioritySlice.sparseVariables>[0]; children: React.ReactNode }) {
   const { vars } = useSliceOverrides(PrioritySlice, overrides);
-  // `vars` is empty without an override, so :root's values apply.
+  // `vars` is empty without an override, so :root's values apply. A nested PriorityBadge inherits them through CSS.
   return (
     <span style={{ ...vars, background: 'var(--app-priority-bg)', color: 'var(--app-priority-text)' }}>
       {children}
