@@ -92,8 +92,9 @@ const CASES: Record<string, () => ReactNode> = {
 
 const params = new URLSearchParams(window.location.search);
 const name = params.get('case') ?? '';
-const make = Object.prototype.hasOwnProperty.call(CASES, name) ? CASES[name] : undefined;
-if (typeof make !== 'function')throw new Error(`overlay-exit harness: unknown case "${name}"`);
+// A Map holds only the listed cases, so a query string cannot reach a prototype member.
+const make = new Map(Object.entries(CASES)).get(name);
+if (!make) throw new Error(`overlay-exit harness: unknown case "${name}"`);
 const bottom = params.get('at') === 'bottom';
 
 createRoot(document.getElementById('root')!).render(
