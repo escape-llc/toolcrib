@@ -30,7 +30,8 @@ import { Grid } from '../Layout/Grid';
 import { defaultParameters, type Separation } from '../../theme/defaultParameters';
 import { STEP_BANDS, STEP_GRID, STEP_DECIMALS, STEP_KITS, toStepFactors, stepFactorsMatchKit, type StepFactors, type Size3 } from '../../theme/scale';
 import { FieldRow } from './ThemeEditorFieldRow';
-import { SLICE_EDITOR_CONTROLS } from './sliceEditorControls';
+import { deriveControls } from './deriveControls';
+import { SLICE_GROUPS, SLICE_SPECS } from './sliceSpecs';
 
 /** The shared size ladder every global mode select offers (the shadow ladder omits the ends). */
 const SIZE5_OPTIONS = [
@@ -120,11 +121,10 @@ export interface ThemeEditorProps extends DataAttributes {
 //    migrated to sliceStates/setSliceState, so they were never part of
 //    the generic slice-consolidation effort.
 //  - animation/typography: real sliceStates slices (and each has a real
-//    control in SLICE_EDITOR_CONTROLS, same as everything else), kept in
+//    control in `sliceSpecs.ts`, same as everything else), kept in
 //    their current curated position inside "Global" for UX rather than
 //    reshuffled into "Layout Primitives" (their own declared category) —
-//    the Global section just calls SLICE_EDITOR_CONTROLS.animation/
-//    .typography directly instead of re-inlining the JSX, so there's no
+//    the Global section calls the same derived controls, so there's no
 //    duplication.
 const GLOBAL_ONLY_SLICE_IDS = new Set(['padding', 'margin', 'radius', 'shadow', 'animation', 'typography']);
 
@@ -135,7 +135,8 @@ const GLOBAL_ONLY_SLICE_IDS = new Set(['padding', 'margin', 'radius', 'shadow', 
  */
 export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true, themeManagementSlot, sliceControls, ...rest }) => {
   // The prop wins over a built-in control for the same slice id.
-  const controls = useMemo(() => ({ ...SLICE_EDITOR_CONTROLS, ...sliceControls }), [sliceControls]);
+  const builtIn = useMemo(() => Object.fromEntries(Object.entries(SLICE_GROUPS).map(([id, grouped]) => [id, deriveControls(grouped, SLICE_SPECS[id])])), []);
+  const controls = useMemo(() => ({ ...builtIn, ...sliceControls }), [builtIn, sliceControls]);
   // The whole context object, not just its destructured fields below — the
   // save/load handlers need to hand it as a unit to captureThemeSnapshot/
   // applyThemeSnapshot (see themePersistence.ts), which take the full
@@ -184,7 +185,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
   // Global section above, grouped by category and sorted alphabetically by
   // name within each — fully self-registering: a new component's own slice
   // file is the only thing that needs touching (its own state/CSS-variable
-  // registration, plus a matching entry in sliceEditorControls.tsx), never
+  // registration, plus its entries in sliceSpecs.ts), never
   // this file. Recomputed only when the registry's contents change, which
   // is never during a single session (every slice registers once, at
   // module load, in themeContext.tsx) — but the registry itself isn't a
@@ -516,16 +517,14 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
     </div>
   );
 
-  // Thin wrappers delegating to SLICE_EDITOR_CONTROLS, instead of
-  // re-inlining their JSX here — animation/typography stay hand-placed
-  // inside "Global" (see GLOBAL_ONLY_SLICE_IDS's own comment for why), but
-  // no longer duplicate their control markup to do it.
-  const animationContent = SLICE_EDITOR_CONTROLS.animation!(
+  // The built-in controls of the two slices hand-placed inside "Global" (see
+  // GLOBAL_ONLY_SLICE_IDS's own comment for why).
+  const animationContent = builtIn.animation!(
     sliceStates.animation,
     patch => setSliceState('animation', patch)
   );
 
-  const typographyContent = SLICE_EDITOR_CONTROLS.typography!(
+  const typographyContent = builtIn.typography!(
     sliceStates.typography,
     patch => setSliceState('typography', patch)
   );

@@ -3,7 +3,7 @@
 The theme system is extensible via **slices**. Each slice is a product of **groups**, authored with `defineGroupedSlice`. Each slice provides:
 - One group per independent choice: its value, the CSS variables it owns, how it emits them, how it repairs bad input, and its schema
 - A patch per group to override it: `setTo(value)` sets it, `shift(n)` moves it along a ladder (only for a group that has one)
-- Its Theme Editor control, if it has one. Controls live in `components/ThemeEditor/sliceEditorControls.tsx`, keyed by the slice's `id`, not on the slice object
+- Its Theme Editor control, if it has one. It is drawn from the groups; `components/ThemeEditor/sliceSpecs.ts` holds the slice's groups (`SLICE_GROUPS`) and its labels and order (`SLICE_SPECS`), both keyed by the slice's `id`, not on the slice object
 
 Built-in slices: `padding`, `margin`, `radius`, `shadow`, `table`, `animation`, `tab`, `drawer`, `accordion`, `card`, `tooltip`, `button`, `input`, `togglecontrol`, `select`, `radiogroup`, `slider`, `modal`, `alertdialog`, `popup`, `toast`, `dropdownmenu`, `contextmenu`, `progress`, `separator`, `avatar`, `toggle`, `collapsible`, `uigroup`, `toolbar`, `appshell`, `typography`, `viewport`, `tree`, `rating`, `sidebar`, `stepper`, `datepicker`, `breadcrumb`, `carousel`, `combobox`, `commandpalette`, `fileUpload`, `gallery`, `hoverCard`, `label`, `scrollArea`, `viewer`, `chart`, `livingColor`, `text`, `kbd`, `vumeter`.
 
@@ -36,7 +36,7 @@ globalThemeSliceRegistry.register(mySlice.theme);
 
 ### App-specific slices
 
-A slice that belongs to your app, not to a component you plan to send upstream, lives entirely in your own code. Do not edit `toolcrib/theme/registerThemeSlices.ts` or `toolcrib/components/ThemeEditor/sliceEditorControls.tsx` for it; those two files are for components meant to go upstream (see "Extending toolcrib" below).
+A slice that belongs to your app, not to a component you plan to send upstream, lives entirely in your own code. Do not edit `toolcrib/theme/registerThemeSlices.ts` or `toolcrib/components/ThemeEditor/sliceSpecs.ts` for it; those two files are for components meant to go upstream (see "Extending toolcrib" below).
 
 Register it at module scope of your slice file, and import that file from your app entry before anything renders. `<ThemeProvider>` and `computeServerThemeCSS` read the registry when they compute, so a slice registered later misses the first `:root` pass.
 

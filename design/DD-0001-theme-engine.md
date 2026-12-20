@@ -112,7 +112,7 @@ Surface mode tells containers apart by their level instead of by a line. `issue:
 ### Slices, overrides, subthemes, domains
 
 - `file:src/theme/slice.ts#ThemeSlice` is the unit of component theming: an id, a category, a default state, `getCSSVariables`, and optional `fieldVars` (state field to the variables it influences). `file:src/theme/slice.ts#globalThemeSliceRegistry` holds every registered slice; `file:src/theme/registerThemeSlices.ts#ensureThemeSlicesRegistered` populates it lazily and both emission paths call it before reading.
-- Each slice's data stays in its own file and registers eagerly with the registry; only the Theme Editor control for it lives in `file:src/components/ThemeEditor/sliceEditorControls.tsx`, so a consumer that never mounts the editor does not bundle its controls.
+- Each slice's data stays in its own file and registers eagerly with the registry; the Theme Editor draws its control from the group descriptors (`file:src/components/ThemeEditor/deriveControls.tsx#deriveControls`) with the labels and layout in `file:src/components/ThemeEditor/sliceSpecs.ts#SLICE_SPECS`, so a consumer that never mounts the editor does not bundle its controls.
 - `file:src/theme/slice.ts#getSparseVariables` computes only the variables a partial state touches, through `fieldVars`. A slice without `fieldVars` returns its full result, which is correct but shadows the global value for fields the caller never named.
 - `file:src/theme/useSliceOverrides.ts#useSliceOverrides` turns a component's `overrides` prop into `{ vars, subtheme }`. The component spreads `vars` into its root `style` after its own properties.
 - `file:src/theme/useSliceOverrides.ts#useResolvedSubtheme` serves components that have a subtheme but no slice. `file:src/theme/subtheme.ts#resolveSubtheme` is the single place that knows a subtheme's variable names.
@@ -447,7 +447,7 @@ Law text lives in `contributing/LAWS.md`. One line each on what the law guards h
 
 ### Slice editor UI is separate from slice data
 
-- Decision: a slice's variables stay in its own file and register eagerly; its editor control is in `file:src/components/ThemeEditor/sliceEditorControls.tsx`.
+- Decision: a slice's variables stay in its own file and register eagerly; its editor control is derived from its groups and the table in `file:src/components/ThemeEditor/sliceSpecs.ts`.
 - Rejected: a render function on the slice (every slice file would import the editor's field components, and an app that imports one component would bundle every control).
 - Source: `issue:1252`.
 
