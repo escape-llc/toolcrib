@@ -529,6 +529,1094 @@
         "id": "vumeter",
         "name": "🎚️ VU Meter Thickness"
       }
+    ],
+    "tokens": [
+      {
+        "name": "--ai-padding-xs",
+        "kind": "length",
+        "slice": "padding",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-padding-sm",
+        "kind": "length",
+        "slice": "padding",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-padding-md",
+        "kind": "length",
+        "slice": "padding",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-padding-lg",
+        "kind": "length",
+        "slice": "padding",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-padding-xl",
+        "kind": "length",
+        "slice": "padding",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-margin-xs",
+        "kind": "length",
+        "slice": "margin",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-margin-sm",
+        "kind": "length",
+        "slice": "margin",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-margin-md",
+        "kind": "length",
+        "slice": "margin",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-margin-lg",
+        "kind": "length",
+        "slice": "margin",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-margin-xl",
+        "kind": "length",
+        "slice": "margin",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-margin-gap",
+        "kind": "length",
+        "slice": "margin",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-radius-sm",
+        "kind": "length",
+        "slice": "radius",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-radius-md",
+        "kind": "length",
+        "slice": "radius",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-radius-lg",
+        "kind": "length",
+        "slice": "radius",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-radius-xl",
+        "kind": "length",
+        "slice": "radius",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-radius-full",
+        "kind": "length",
+        "slice": "radius",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-shadow-sm",
+        "kind": "shadow",
+        "slice": "shadow",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-shadow-md",
+        "kind": "shadow",
+        "slice": "shadow",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-shadow-lg",
+        "kind": "shadow",
+        "slice": "shadow",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-table-cell-padding",
+        "kind": "length",
+        "slice": "table",
+        "group": "density"
+      },
+      {
+        "name": "--ai-table-header-padding",
+        "kind": "length",
+        "slice": "table",
+        "group": "density"
+      },
+      {
+        "name": "--ai-table-row-height",
+        "kind": "length",
+        "slice": "table",
+        "group": "density"
+      },
+      {
+        "name": "--ai-table-row-border",
+        "kind": "border",
+        "slice": "table",
+        "group": "rowLines"
+      },
+      {
+        "name": "--ai-table-column-border",
+        "kind": "border",
+        "slice": "table",
+        "group": "columnLines"
+      },
+      {
+        "name": "--ai-table-stripe-bg",
+        "kind": "color",
+        "slice": "table",
+        "group": "stripes"
+      },
+      {
+        "name": "--ai-duration-fast",
+        "kind": "time",
+        "slice": "animation",
+        "group": "motion"
+      },
+      {
+        "name": "--ai-duration-normal",
+        "kind": "time",
+        "slice": "animation",
+        "group": "motion"
+      },
+      {
+        "name": "--ai-duration-slow",
+        "kind": "time",
+        "slice": "animation",
+        "group": "motion"
+      },
+      {
+        "name": "--ai-easing",
+        "kind": "easing",
+        "slice": "animation",
+        "group": "motion"
+      },
+      {
+        "name": "--ai-easing-emphasized",
+        "kind": "easing",
+        "slice": "animation",
+        "group": "motion"
+      },
+      {
+        "name": "--ai-transform-hover",
+        "kind": "other",
+        "slice": "animation",
+        "group": "motion"
+      },
+      {
+        "name": "--ai-transform-active",
+        "kind": "other",
+        "slice": "animation",
+        "group": "motion"
+      },
+      {
+        "name": "--ai-shadow-hover",
+        "kind": "other",
+        "slice": "animation",
+        "group": "motion"
+      },
+      {
+        "name": "--ai-motion-on",
+        "kind": "ratio",
+        "slice": "animation",
+        "group": "motion"
+      },
+      {
+        "name": "--ai-duration-loop-spin",
+        "kind": "time",
+        "slice": "animation",
+        "group": "loop"
+      },
+      {
+        "name": "--ai-duration-loop-shimmer",
+        "kind": "time",
+        "slice": "animation",
+        "group": "loop"
+      },
+      {
+        "name": "--ai-theme-transition-properties",
+        "kind": "other",
+        "slice": "animation",
+        "group": "transitionProperties"
+      },
+      {
+        "name": "--ai-tab-padding",
+        "kind": "length",
+        "slice": "tab",
+        "group": "size"
+      },
+      {
+        "name": "--ai-tab-font-size",
+        "kind": "length",
+        "slice": "tab",
+        "group": "size"
+      },
+      {
+        "name": "--ai-tab-active-bg",
+        "kind": "color",
+        "slice": "tab",
+        "group": "active"
+      },
+      {
+        "name": "--ai-tab-active-border",
+        "kind": "border",
+        "slice": "tab",
+        "group": "active"
+      },
+      {
+        "name": "--ai-tab-active-color",
+        "kind": "color",
+        "slice": "tab",
+        "group": "active"
+      },
+      {
+        "name": "--ai-tab-border-radius",
+        "kind": "length",
+        "slice": "tab",
+        "group": "active"
+      },
+      {
+        "name": "--ai-tab-inactive-color",
+        "kind": "color",
+        "slice": "tab",
+        "group": "inactive"
+      },
+      {
+        "name": "--ai-tab-panel-animation",
+        "kind": "other",
+        "slice": "tab",
+        "group": "panel"
+      },
+      {
+        "name": "--ai-drawer-width",
+        "kind": "length",
+        "slice": "drawer",
+        "group": "size"
+      },
+      {
+        "name": "--ai-drawer-height",
+        "kind": "length",
+        "slice": "drawer",
+        "group": "size"
+      },
+      {
+        "name": "--ai-drawer-backdrop-blur",
+        "kind": "length",
+        "slice": "drawer",
+        "group": "backdrop"
+      },
+      {
+        "name": "--ai-drawer-header-border-radius",
+        "kind": "length",
+        "slice": "drawer",
+        "group": "header"
+      },
+      {
+        "name": "--ai-drawer-header-margin",
+        "kind": "length",
+        "slice": "drawer",
+        "group": "header"
+      },
+      {
+        "name": "--ai-drawer-duration",
+        "kind": "other",
+        "slice": "drawer",
+        "group": "motion"
+      },
+      {
+        "name": "--ai-drawer-easing",
+        "kind": "other",
+        "slice": "drawer",
+        "group": "motion"
+      },
+      {
+        "name": "--ai-accordion-header-padding",
+        "kind": "length",
+        "slice": "accordion",
+        "group": "headerPadding"
+      },
+      {
+        "name": "--ai-accordion-item-gap",
+        "kind": "length",
+        "slice": "accordion",
+        "group": "itemGap"
+      },
+      {
+        "name": "--ai-accordion-border",
+        "kind": "border",
+        "slice": "accordion",
+        "group": "frame"
+      },
+      {
+        "name": "--ai-accordion-border-radius",
+        "kind": "length",
+        "slice": "accordion",
+        "group": "frame"
+      },
+      {
+        "name": "--ai-accordion-animation",
+        "kind": "other",
+        "slice": "accordion",
+        "group": "panel"
+      },
+      {
+        "name": "--ai-accordion-close-animation",
+        "kind": "other",
+        "slice": "accordion",
+        "group": "panel"
+      },
+      {
+        "name": "--ai-card-padding",
+        "kind": "length",
+        "slice": "card",
+        "group": "spacing"
+      },
+      {
+        "name": "--ai-card-header-padding",
+        "kind": "length",
+        "slice": "card",
+        "group": "spacing"
+      },
+      {
+        "name": "--ai-card-padding-block",
+        "kind": "length",
+        "slice": "card",
+        "group": "spacing"
+      },
+      {
+        "name": "--ai-card-inset",
+        "kind": "length",
+        "slice": "card",
+        "group": "spacing"
+      },
+      {
+        "name": "--ai-card-header-bg",
+        "kind": "color",
+        "slice": "card",
+        "group": "headerPaint"
+      },
+      {
+        "name": "--ai-card-header-border",
+        "kind": "border",
+        "slice": "card",
+        "group": "headerEdge"
+      },
+      {
+        "name": "--ai-tooltip-bg",
+        "kind": "color",
+        "slice": "tooltip",
+        "group": "theme"
+      },
+      {
+        "name": "--ai-tooltip-color",
+        "kind": "color",
+        "slice": "tooltip",
+        "group": "theme"
+      },
+      {
+        "name": "--ai-tooltip-padding",
+        "kind": "length",
+        "slice": "tooltip",
+        "group": "size"
+      },
+      {
+        "name": "--ai-tooltip-font-size",
+        "kind": "length",
+        "slice": "tooltip",
+        "group": "size"
+      },
+      {
+        "name": "--ai-tooltip-border-radius",
+        "kind": "length",
+        "slice": "tooltip",
+        "group": "corner"
+      },
+      {
+        "name": "--ai-button-font-weight",
+        "kind": "other",
+        "slice": "button",
+        "group": "weight"
+      },
+      {
+        "name": "--ai-button-icon-gap",
+        "kind": "length",
+        "slice": "button",
+        "group": "iconGap"
+      },
+      {
+        "name": "--ai-input-padding",
+        "kind": "length",
+        "slice": "input",
+        "group": "padding"
+      },
+      {
+        "name": "--ai-input-border-width",
+        "kind": "length",
+        "slice": "input",
+        "group": "borderWidth"
+      },
+      {
+        "name": "--ai-togglecontrol-checkbox-size",
+        "kind": "length",
+        "slice": "togglecontrol",
+        "group": "size"
+      },
+      {
+        "name": "--ai-togglecontrol-switch-width",
+        "kind": "length",
+        "slice": "togglecontrol",
+        "group": "size"
+      },
+      {
+        "name": "--ai-togglecontrol-switch-height",
+        "kind": "length",
+        "slice": "togglecontrol",
+        "group": "size"
+      },
+      {
+        "name": "--ai-togglecontrol-switch-thumb-size",
+        "kind": "length",
+        "slice": "togglecontrol",
+        "group": "size"
+      },
+      {
+        "name": "--ai-togglecontrol-switch-thumb-inset",
+        "kind": "length",
+        "slice": "togglecontrol",
+        "group": "size"
+      },
+      {
+        "name": "--ai-togglecontrol-switch-thumb-travel",
+        "kind": "length",
+        "slice": "togglecontrol",
+        "group": "size"
+      },
+      {
+        "name": "--ai-select-trigger-padding",
+        "kind": "length",
+        "slice": "select",
+        "group": "padding"
+      },
+      {
+        "name": "--ai-select-item-padding",
+        "kind": "length",
+        "slice": "select",
+        "group": "item"
+      },
+      {
+        "name": "--ai-radiogroup-gap-horizontal",
+        "kind": "length",
+        "slice": "radiogroup",
+        "group": "gap"
+      },
+      {
+        "name": "--ai-radiogroup-gap-vertical",
+        "kind": "length",
+        "slice": "radiogroup",
+        "group": "gap"
+      },
+      {
+        "name": "--ai-radiogroup-dot-size",
+        "kind": "length",
+        "slice": "radiogroup",
+        "group": "dotSize"
+      },
+      {
+        "name": "--ai-radiogroup-dot-inner-size",
+        "kind": "length",
+        "slice": "radiogroup",
+        "group": "dotSize"
+      },
+      {
+        "name": "--ai-slider-track-height",
+        "kind": "length",
+        "slice": "slider",
+        "group": "trackHeight"
+      },
+      {
+        "name": "--ai-slider-thumb-face",
+        "kind": "other",
+        "slice": "slider",
+        "group": "thumb"
+      },
+      {
+        "name": "--ai-slider-thumb-face-vertical",
+        "kind": "other",
+        "slice": "slider",
+        "group": "thumb"
+      },
+      {
+        "name": "--ai-slider-thumb-height",
+        "kind": "length",
+        "slice": "slider",
+        "group": "thumb"
+      },
+      {
+        "name": "--ai-slider-thumb-radius",
+        "kind": "length",
+        "slice": "slider",
+        "group": "thumb"
+      },
+      {
+        "name": "--ai-slider-thumb-size",
+        "kind": "length",
+        "slice": "slider",
+        "group": "thumb"
+      },
+      {
+        "name": "--ai-slider-thumb-width",
+        "kind": "length",
+        "slice": "slider",
+        "group": "thumb"
+      },
+      {
+        "name": "--ai-slider-detents",
+        "kind": "color",
+        "slice": "slider",
+        "group": "detents"
+      },
+      {
+        "name": "--ai-modal-backdrop-blur",
+        "kind": "length",
+        "slice": "modal",
+        "group": "backdrop"
+      },
+      {
+        "name": "--ai-modal-overlay-bg",
+        "kind": "color",
+        "slice": "modal",
+        "group": "overlay"
+      },
+      {
+        "name": "--ai-modal-nested-scale-step",
+        "kind": "ratio",
+        "slice": "modal",
+        "group": "recede"
+      },
+      {
+        "name": "--ai-alertdialog-backdrop-blur",
+        "kind": "length",
+        "slice": "alertdialog",
+        "group": "backdrop"
+      },
+      {
+        "name": "--ai-alertdialog-overlay-bg",
+        "kind": "color",
+        "slice": "alertdialog",
+        "group": "overlay"
+      },
+      {
+        "name": "--ai-popup-shadow",
+        "kind": "shadow",
+        "slice": "popup",
+        "group": "shadow"
+      },
+      {
+        "name": "--ai-popup-border",
+        "kind": "border",
+        "slice": "popup",
+        "group": "border"
+      },
+      {
+        "name": "--ai-toast-shadow",
+        "kind": "shadow",
+        "slice": "toast",
+        "group": "shadow"
+      },
+      {
+        "name": "--ai-toast-accent-width",
+        "kind": "length",
+        "slice": "toast",
+        "group": "accent"
+      },
+      {
+        "name": "--ai-dropdownmenu-shadow",
+        "kind": "shadow",
+        "slice": "dropdownmenu",
+        "group": "shadow"
+      },
+      {
+        "name": "--ai-dropdownmenu-item-padding",
+        "kind": "length",
+        "slice": "dropdownmenu",
+        "group": "item"
+      },
+      {
+        "name": "--ai-contextmenu-shadow",
+        "kind": "shadow",
+        "slice": "contextmenu",
+        "group": "shadow"
+      },
+      {
+        "name": "--ai-contextmenu-item-padding",
+        "kind": "length",
+        "slice": "contextmenu",
+        "group": "item"
+      },
+      {
+        "name": "--ai-progress-radius",
+        "kind": "length",
+        "slice": "progress",
+        "group": "corner"
+      },
+      {
+        "name": "--ai-separator-thickness",
+        "kind": "length",
+        "slice": "separator",
+        "group": "thickness"
+      },
+      {
+        "name": "--ai-avatar-radius",
+        "kind": "length",
+        "slice": "avatar",
+        "group": "corner"
+      },
+      {
+        "name": "--ai-toggle-padding",
+        "kind": "length",
+        "slice": "toggle",
+        "group": "padding"
+      },
+      {
+        "name": "--ai-toggle-gap",
+        "kind": "length",
+        "slice": "toggle",
+        "group": "padding"
+      },
+      {
+        "name": "--ai-collapsible-header-padding",
+        "kind": "length",
+        "slice": "collapsible",
+        "group": "padding"
+      },
+      {
+        "name": "--ai-collapsible-content-padding",
+        "kind": "length",
+        "slice": "collapsible",
+        "group": "padding"
+      },
+      {
+        "name": "--ai-uigroup-overlap",
+        "kind": "length",
+        "slice": "uigroup",
+        "group": "overlap"
+      },
+      {
+        "name": "--ai-toolbar-slot-gap",
+        "kind": "length",
+        "slice": "toolbar",
+        "group": "slotGap"
+      },
+      {
+        "name": "--ai-appshell-header-padding",
+        "kind": "length",
+        "slice": "appshell",
+        "group": "density"
+      },
+      {
+        "name": "--ai-appshell-main-padding",
+        "kind": "length",
+        "slice": "appshell",
+        "group": "density"
+      },
+      {
+        "name": "--ai-appshell-sidebar-padding",
+        "kind": "length",
+        "slice": "appshell",
+        "group": "density"
+      },
+      {
+        "name": "--ai-appshell-sidebar-padding-block",
+        "kind": "length",
+        "slice": "appshell",
+        "group": "density"
+      },
+      {
+        "name": "--ai-appshell-sidebar-inset",
+        "kind": "length",
+        "slice": "appshell",
+        "group": "density"
+      },
+      {
+        "name": "--ai-appshell-sidebar-width",
+        "kind": "length",
+        "slice": "appshell",
+        "group": "density"
+      },
+      {
+        "name": "--ai-font-sans",
+        "kind": "other",
+        "slice": "typography",
+        "group": "fontFamily"
+      },
+      {
+        "name": "--ai-font-mono",
+        "kind": "other",
+        "slice": "typography",
+        "group": "monoFamily"
+      },
+      {
+        "name": "--ai-font-size-base",
+        "kind": "length",
+        "slice": "typography",
+        "group": "masterFontSize"
+      },
+      {
+        "name": "--ai-font-size-control-sm",
+        "kind": "length",
+        "slice": "typography",
+        "group": "masterFontSize"
+      },
+      {
+        "name": "--ai-font-size-control-md",
+        "kind": "length",
+        "slice": "typography",
+        "group": "masterFontSize"
+      },
+      {
+        "name": "--ai-font-size-control-lg",
+        "kind": "length",
+        "slice": "typography",
+        "group": "masterFontSize"
+      },
+      {
+        "name": "--ai-font-size-xs",
+        "kind": "length",
+        "slice": "typography",
+        "group": "masterFontSize"
+      },
+      {
+        "name": "--ai-font-size-sm",
+        "kind": "length",
+        "slice": "typography",
+        "group": "masterFontSize"
+      },
+      {
+        "name": "--ai-font-size-md",
+        "kind": "length",
+        "slice": "typography",
+        "group": "masterFontSize"
+      },
+      {
+        "name": "--ai-font-size-lg",
+        "kind": "length",
+        "slice": "typography",
+        "group": "masterFontSize"
+      },
+      {
+        "name": "--ai-font-size-xl",
+        "kind": "length",
+        "slice": "typography",
+        "group": "masterFontSize"
+      },
+      {
+        "name": "--ai-line-height",
+        "kind": "ratio",
+        "slice": "typography",
+        "group": "baseLineHeight"
+      },
+      {
+        "name": "--ai-viewport-inset-bottom",
+        "kind": "length",
+        "slice": "viewport",
+        "group": "inset"
+      },
+      {
+        "name": "--ai-viewport-inset-left",
+        "kind": "length",
+        "slice": "viewport",
+        "group": "inset"
+      },
+      {
+        "name": "--ai-viewport-inset-right",
+        "kind": "length",
+        "slice": "viewport",
+        "group": "inset"
+      },
+      {
+        "name": "--ai-viewport-inset-top",
+        "kind": "length",
+        "slice": "viewport",
+        "group": "inset"
+      },
+      {
+        "name": "--ai-tree-indent",
+        "kind": "length",
+        "slice": "tree",
+        "group": "indent"
+      },
+      {
+        "name": "--ai-tree-item-gap",
+        "kind": "length",
+        "slice": "tree",
+        "group": "itemGap"
+      },
+      {
+        "name": "--ai-rating-icon-size",
+        "kind": "length",
+        "slice": "rating",
+        "group": "iconSize"
+      },
+      {
+        "name": "--ai-rating-gap",
+        "kind": "length",
+        "slice": "rating",
+        "group": "gap"
+      },
+      {
+        "name": "--ai-sidebar-item-gap",
+        "kind": "length",
+        "slice": "sidebar",
+        "group": "itemGap"
+      },
+      {
+        "name": "--ai-stepper-indicator-size",
+        "kind": "length",
+        "slice": "stepper",
+        "group": "size"
+      },
+      {
+        "name": "--ai-stepper-font-size",
+        "kind": "length",
+        "slice": "stepper",
+        "group": "size"
+      },
+      {
+        "name": "--ai-stepper-enter-forward",
+        "kind": "other",
+        "slice": "stepper",
+        "group": "transition"
+      },
+      {
+        "name": "--ai-stepper-enter-backward",
+        "kind": "other",
+        "slice": "stepper",
+        "group": "transition"
+      },
+      {
+        "name": "--ai-datepicker-cell-size",
+        "kind": "length",
+        "slice": "datepicker",
+        "group": "cell"
+      },
+      {
+        "name": "--ai-datepicker-popover-padding",
+        "kind": "length",
+        "slice": "datepicker",
+        "group": "cell"
+      },
+      {
+        "name": "--ai-breadcrumb-gap",
+        "kind": "length",
+        "slice": "breadcrumb",
+        "group": "gap"
+      },
+      {
+        "name": "--ai-carousel-arrow-size",
+        "kind": "length",
+        "slice": "carousel",
+        "group": "arrow"
+      },
+      {
+        "name": "--ai-carousel-dot-size",
+        "kind": "length",
+        "slice": "carousel",
+        "group": "dot"
+      },
+      {
+        "name": "--ai-carousel-slide-gap",
+        "kind": "length",
+        "slice": "carousel",
+        "group": "gap"
+      },
+      {
+        "name": "--ai-carousel-dot-active-color",
+        "kind": "color",
+        "slice": "carousel",
+        "group": "dotActive"
+      },
+      {
+        "name": "--ai-combobox-input-padding",
+        "kind": "length",
+        "slice": "combobox",
+        "group": "padding"
+      },
+      {
+        "name": "--ai-combobox-item-padding",
+        "kind": "length",
+        "slice": "combobox",
+        "group": "item"
+      },
+      {
+        "name": "--ai-commandpalette-item-padding",
+        "kind": "length",
+        "slice": "commandpalette",
+        "group": "item"
+      },
+      {
+        "name": "--ai-commandpalette-max-list-height",
+        "kind": "length",
+        "slice": "commandpalette",
+        "group": "list"
+      },
+      {
+        "name": "--ai-fileupload-dropzone-padding",
+        "kind": "length",
+        "slice": "fileUpload",
+        "group": "density"
+      },
+      {
+        "name": "--ai-gallery-thumbnail-aspect-ratio",
+        "kind": "other",
+        "slice": "gallery",
+        "group": "thumbnail"
+      },
+      {
+        "name": "--ai-hovercard-shadow",
+        "kind": "shadow",
+        "slice": "hoverCard",
+        "group": "shadow"
+      },
+      {
+        "name": "--ai-hovercard-border",
+        "kind": "border",
+        "slice": "hoverCard",
+        "group": "border"
+      },
+      {
+        "name": "--ai-label-weight",
+        "kind": "other",
+        "slice": "label",
+        "group": "weight"
+      },
+      {
+        "name": "--ai-label-gap",
+        "kind": "length",
+        "slice": "label",
+        "group": "gap"
+      },
+      {
+        "name": "--ai-scrollarea-thumb-size",
+        "kind": "length",
+        "slice": "scrollArea",
+        "group": "thumb"
+      },
+      {
+        "name": "--ai-scrollarea-fade-size",
+        "kind": "length",
+        "slice": "scrollArea",
+        "group": "fade"
+      },
+      {
+        "name": "--ai-viewer-nav-button-size",
+        "kind": "length",
+        "slice": "viewer",
+        "group": "navButtonSize"
+      },
+      {
+        "name": "--ai-viewer-caption-bg",
+        "kind": "color",
+        "slice": "viewer",
+        "group": "captionStyle"
+      },
+      {
+        "name": "--ai-viewer-caption-color",
+        "kind": "color",
+        "slice": "viewer",
+        "group": "captionStyle"
+      },
+      {
+        "name": "--ai-chart-grid-opacity",
+        "kind": "alpha",
+        "slice": "chart",
+        "group": "grid"
+      },
+      {
+        "name": "--ai-chart-tooltip-shadow",
+        "kind": "shadow",
+        "slice": "chart",
+        "group": "tooltip"
+      },
+      {
+        "name": "--ai-chart-hover-brightness",
+        "kind": "ratio",
+        "slice": "chart",
+        "group": "hover"
+      },
+      {
+        "name": "--ai-chart-hover-ring-width",
+        "kind": "length",
+        "slice": "chart",
+        "group": "hover"
+      },
+      {
+        "name": "--ai-living-color-duration",
+        "kind": "time",
+        "slice": "livingColor",
+        "group": "loop"
+      },
+      {
+        "name": "--ai-living-color-easing",
+        "kind": "easing",
+        "slice": "livingColor",
+        "group": "loop"
+      },
+      {
+        "name": "--ai-text-size-xs",
+        "kind": "length",
+        "slice": "text",
+        "group": "scale"
+      },
+      {
+        "name": "--ai-text-size-sm",
+        "kind": "length",
+        "slice": "text",
+        "group": "scale"
+      },
+      {
+        "name": "--ai-text-size-md",
+        "kind": "length",
+        "slice": "text",
+        "group": "scale"
+      },
+      {
+        "name": "--ai-text-size-lg",
+        "kind": "length",
+        "slice": "text",
+        "group": "scale"
+      },
+      {
+        "name": "--ai-text-size-xl",
+        "kind": "length",
+        "slice": "text",
+        "group": "scale"
+      },
+      {
+        "name": "--ai-kbd-border-bottom-width",
+        "kind": "length",
+        "slice": "kbd",
+        "group": "bottomEdge"
+      },
+      {
+        "name": "--ai-vumeter-thickness",
+        "kind": "ratio",
+        "slice": "vumeter",
+        "group": "thickness"
+      }
     ]
   },
   "zIndexScale": {

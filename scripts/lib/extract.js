@@ -246,6 +246,16 @@ export function resolveModuleFile(basePathNoExt) {
  * see that module's header comment.
  */
 export function generateThemeSlices() {
+  return builtInRegistrations().map(({ identifier, file }) => readSliceIdentity(identifier, file));
+}
+
+/** The files that declare the registered built-in slices, in registration order (no repeats). */
+export function builtInSliceFiles() {
+  return [...new Set(builtInRegistrations().map((r) => r.file))];
+}
+
+/** Each `register(X)` of `registerBuiltInSlices()`, with the file `X` is imported from. */
+function builtInRegistrations() {
   const registerThemeSlicesPath = path.join(THEME_DIR, 'registerThemeSlices.ts');
   const sourceFile = parse(registerThemeSlicesPath);
 
@@ -291,35 +301,39 @@ export function generateThemeSlices() {
     if (!resolvedBase) {
       throw new Error(`generateThemeSlices: '${identifier}' is registered but not imported in registerThemeSlices.ts`);
     }
-    const sliceFile = resolveModuleFile(resolvedBase);
-    const sliceSourceFile = parse(sliceFile);
-    const stmt = findTopLevel(
-      sliceSourceFile,
-      (n) => ts.isVariableStatement(n) && n.declarationList.declarations.some((d) => d.name.getText() === identifier)
-    );
-    if (!stmt) throw new Error(`generateThemeSlices: '${identifier}' not declared in ${sliceFile}`);
-    const decl = stmt.declarationList.declarations.find((d) => d.name.getText() === identifier);
-    let obj = decl.initializer;
-    // A slice built by spreading another object is wrapped as `(() => ({ ... }))()`, so it tree-shakes.
-    if (obj && ts.isCallExpression(obj) && obj.arguments.length === 0 && ts.isParenthesizedExpression(obj.expression)) {
-      const fn = obj.expression.expression;
-      if (ts.isArrowFunction(fn) && ts.isParenthesizedExpression(fn.body)) obj = fn.body.expression;
-    }
-    while (obj && (ts.isAsExpression(obj) || ts.isSatisfiesExpression(obj))) obj = obj.expression;
-    if (!obj || !ts.isObjectLiteralExpression(obj)) {
-      throw new Error(`generateThemeSlices: '${identifier}' in ${sliceFile} is not an object literal`);
-    }
-
-    const idProp = obj.properties.find((p) => ts.isPropertyAssignment(p) && p.name.getText() === 'id');
-    const nameProp = obj.properties.find((p) => ts.isPropertyAssignment(p) && p.name.getText() === 'name');
-    if (!idProp || !ts.isStringLiteralLike(idProp.initializer)) {
-      throw new Error(`generateThemeSlices: '${identifier}' in ${sliceFile} is missing a string 'id' field`);
-    }
-    if (!nameProp || !ts.isStringLiteralLike(nameProp.initializer)) {
-      throw new Error(`generateThemeSlices: '${identifier}' in ${sliceFile} is missing a string 'name' field`);
-    }
-    return { id: idProp.initializer.text, name: nameProp.initializer.text };
+    return { identifier, file: resolveModuleFile(resolvedBase) };
   });
+}
+
+/** `X`'s own `id` and `name` fields, read from its declaration. */
+function readSliceIdentity(identifier, sliceFile) {
+  const sliceSourceFile = parse(sliceFile);
+  const stmt = findTopLevel(
+    sliceSourceFile,
+    (n) => ts.isVariableStatement(n) && n.declarationList.declarations.some((d) => d.name.getText() === identifier)
+  );
+  if (!stmt) throw new Error(`generateThemeSlices: '${identifier}' not declared in ${sliceFile}`);
+  const decl = stmt.declarationList.declarations.find((d) => d.name.getText() === identifier);
+  let obj = decl.initializer;
+  // A slice built by spreading another object is wrapped as `(() => ({ ... }))()`, so it tree-shakes.
+  if (obj && ts.isCallExpression(obj) && obj.arguments.length === 0 && ts.isParenthesizedExpression(obj.expression)) {
+    const fn = obj.expression.expression;
+    if (ts.isArrowFunction(fn) && ts.isParenthesizedExpression(fn.body)) obj = fn.body.expression;
+  }
+  while (obj && (ts.isAsExpression(obj) || ts.isSatisfiesExpression(obj))) obj = obj.expression;
+  if (!obj || !ts.isObjectLiteralExpression(obj)) {
+    throw new Error(`generateThemeSlices: '${identifier}' in ${sliceFile} is not an object literal`);
+  }
+
+  const idProp = obj.properties.find((p) => ts.isPropertyAssignment(p) && p.name.getText() === 'id');
+  const nameProp = obj.properties.find((p) => ts.isPropertyAssignment(p) && p.name.getText() === 'name');
+  if (!idProp || !ts.isStringLiteralLike(idProp.initializer)) {
+    throw new Error(`generateThemeSlices: '${identifier}' in ${sliceFile} is missing a string 'id' field`);
+  }
+  if (!nameProp || !ts.isStringLiteralLike(nameProp.initializer)) {
+    throw new Error(`generateThemeSlices: '${identifier}' in ${sliceFile} is missing a string 'name' field`);
+  }
+  return { id: idProp.initializer.text, name: nameProp.initializer.text };
 }
 
 // -------------------------------------------------------------------------
