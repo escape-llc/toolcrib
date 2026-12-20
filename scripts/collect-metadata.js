@@ -5,7 +5,8 @@
 // conversation comments, and Discussions in the "AI Session Summaries" category
 // (bodies and top-level comments). Every yaml block found inside a <details> element
 // (see scripts/lib/metadataBlocks.js) becomes one JSONL line `{ source, ...record }`
-// in the file given by --out. The summarize() result is printed to stdout.
+// in the file given by --out. Progress goes to stderr and nothing to stdout;
+// scripts/metadata-report.js reports over the file.
 //
 // Usage:
 //   node scripts/collect-metadata.js --repo <owner/name> --out <file.jsonl> [--since <ISO date>]
@@ -15,7 +16,7 @@ import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:f
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { extractBlocks, summarize } from './lib/metadataBlocks.js';
+import { extractBlocks } from './lib/metadataBlocks.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DISCUSSIONS_QUERY = resolve(HERE, 'lib', 'collectDiscussions.graphql');
@@ -171,7 +172,6 @@ function main(argv) {
     return 1;
   }
   console.error(`wrote ${records.length} records to ${out}`);
-  process.stdout.write(`${JSON.stringify(summarize(records), null, 2)}\n`);
   return 0;
 }
 
