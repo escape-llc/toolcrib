@@ -119,7 +119,7 @@ import { isThemeSnapshotLike } from '../theme/themePersistence';
 import type { GroupedSlice, GroupDefs } from '../theme/groupedSlice';
 import type { ThemeSliceContext } from '../theme/slice';
 import { rootVar } from './testUtils/documentStyles';
-import { SLICE_EDITOR_CONTROLS } from '../components/ThemeEditor/sliceEditorControls';
+import { SLICE_EDITOR_CONTROLS } from './testUtils/slicesBatch8c';
 import { landEditorChange } from './testUtils/landEditorChange';
 import {
   DETENT_MODES, RADIOGROUP_SPEC, S3, S5, SHAPES, SLICES7, SLIDER_SPEC, STEP_ROWS, THUMB_TAG, THUMB_VARS, groupedState, radioKey, rowOf,

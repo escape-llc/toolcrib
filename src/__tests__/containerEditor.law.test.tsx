@@ -11,7 +11,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, screen, fireEvent, within, cleanup } from '@testing-library/react';
 import { useState, type ReactNode } from 'react';
-import { SLICE_EDITOR_CONTROLS } from '../components/ThemeEditor/sliceEditorControls';
+import { SLICE_EDITOR_CONTROLS } from './testUtils/slicesBatch8c';
 import { globalThemeSliceRegistry } from '../theme/slice';
 import { ensureThemeSlicesRegistered } from '../theme/registerThemeSlices';
 

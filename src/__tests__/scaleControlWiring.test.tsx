@@ -18,7 +18,7 @@ import { setTo } from '../theme/patchAlgebra';
 import { rootVar } from './testUtils/documentStyles';
 import { rootSheetDeclarationLines } from './testUtils/rootSheet';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
-import { SLICE_EDITOR_CONTROLS } from '../components/ThemeEditor/sliceEditorControls';
+import { SLICE_EDITOR_CONTROLS } from './testUtils/slicesBatch8c';
 import { Separator } from '../components/Separator/Separator';
 import { Rating } from '../components/Rating/Rating';
 import { FIELDS, SLICE_IDS, validValues, sliceOf, varsFor, evalVar, REM_LITERAL } from './testUtils/controlFields';

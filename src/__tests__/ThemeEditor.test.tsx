@@ -6,7 +6,7 @@ import { ThemeProvider } from '../theme/themeContext';
 import { ThemeEditor } from '../components/ThemeEditor/ThemeEditor';
 import { globalThemeSliceRegistry } from '../theme/slice';
 import { ensureThemeSlicesRegistered } from '../theme/registerThemeSlices';
-import { SLICE_EDITOR_CONTROLS } from '../components/ThemeEditor/sliceEditorControls';
+import { SLICE_EDITOR_CONTROLS } from './testUtils/slicesBatch8c';
 import { axe } from './testUtils/axe';
 import { actAndSettle, settleOverlay } from './testUtils/overlay';
 
@@ -292,8 +292,8 @@ describe('ThemeEditor', () => {
   // Every test above only ever checks a section's *displayed default*
   // value — none of them change anything. That left each registered
   // slice's own onChange closure (the `val => onChange({ ...state, field:
-  // val })` line inside ~40 separate entries in sliceEditorControls.tsx,
-  // extracted out of each *Slice.tsx file per issue #577) never actually
+  // val })` line inside ~40 separate editor controls, now derived from each
+  // slice's groups and the editor's spec table) never actually
   // invoked by any test, since nothing ever opened a FieldRow's Select and
   // picked a different option. Rather than hand-writing ~40 near-identical
   // "open category, open section, pick an option" tests (and having to

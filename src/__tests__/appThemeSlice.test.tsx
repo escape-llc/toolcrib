@@ -8,7 +8,6 @@ import {
 } from '../index';
 import { generateHarmonyPalette } from '../theme/harmonies';
 import { defaultParameters, computeServerThemeCSS } from '../theme/serverThemeCSS';
-import { SLICE_EDITOR_CONTROLS } from '../components/ThemeEditor/sliceEditorControls';
 import { rootVar } from './testUtils/documentStyles';
 
 if (typeof window !== 'undefined' && !window.ResizeObserver) {
@@ -129,21 +128,15 @@ describe('<ThemeEditor sliceControls> (#926)', () => {
     expect(screen.queryByText('App Priority')).not.toBeInTheDocument();
   });
 
-  it('the prop wins over a built-in SLICE_EDITOR_CONTROLS entry with the same id', () => {
-    const original = SLICE_EDITOR_CONTROLS[APP_ID];
-    SLICE_EDITOR_CONTROLS[APP_ID] = () => <span>built-in control</span>;
-    try {
-      render(
-        <ThemeProvider>
-          <ThemeEditor sliceControls={{ [APP_ID]: () => <span>prop control</span> }} />
-        </ThemeProvider>
-      );
-      open();
-      expect(screen.getByText('prop control')).toBeInTheDocument();
-      expect(screen.queryByText('built-in control')).not.toBeInTheDocument();
-    } finally {
-      if (original) SLICE_EDITOR_CONTROLS[APP_ID] = original;
-      else delete SLICE_EDITOR_CONTROLS[APP_ID];
-    }
+  it('the prop wins over the built-in control of a slice with the same id', () => {
+    render(
+      <ThemeProvider>
+        <ThemeEditor sliceControls={{ card: () => <span>prop control</span> }} />
+      </ThemeProvider>
+    );
+    fireEvent.click(screen.getByText('Containers', { exact: false }));
+    fireEvent.click(screen.getByText('🃏 Card Padding & Header Layout'));
+    expect(screen.getByText('prop control')).toBeInTheDocument();
+    expect(screen.queryByText('Card Padding')).not.toBeInTheDocument();
   });
 });

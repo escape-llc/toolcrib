@@ -17,7 +17,7 @@ import { setTo } from '../theme/patchAlgebra';
 import { rootVar } from './testUtils/documentStyles';
 import { rootSheetDeclarationLines } from './testUtils/rootSheet';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
-import { SLICE_EDITOR_CONTROLS } from '../components/ThemeEditor/sliceEditorControls';
+import { SLICE_EDITOR_CONTROLS } from './testUtils/slicesBatch8c';
 import { landEditorChange } from './testUtils/landEditorChange';
 import { ScrollArea } from '../components/ScrollArea/ScrollArea';
 import { settleOverlay } from './testUtils/overlay';

@@ -234,7 +234,7 @@ export interface SectionShot {
 
 const clean = (s: string | null | undefined) => (s ?? '').replace(/✓\s*$/, '').replace(/\s+/g, ' ').trim();
 const byIds = (ids: string | null) => (ids ? clean(ids.split(' ').map((i) => document.getElementById(i)?.textContent ?? '').join(' ')) : '');
-const labelOf = (el: Element): string =>
+export const labelOf = (el: Element): string =>
   el.getAttribute('aria-label') ||
   byIds(el.getAttribute('aria-labelledby')) ||
   (el.id ? clean(document.querySelector(`label[for="${el.id}"]`)?.textContent) : '') ||
@@ -256,7 +256,8 @@ function openSection(title: string, scope?: HTMLElement): HTMLElement {
   return panel;
 }
 
-async function shoot(panel: HTMLElement, harness: Harness): Promise<SectionShot> {
+/** Every control under `panel`: what it shows and, per interaction, what the harness logged. */
+export async function shoot(panel: HTMLElement, harness: Harness): Promise<SectionShot> {
   const text = clean(panel.textContent);
   const found = Array.from(panel.querySelectorAll<HTMLElement>('[role="combobox"], [role="switch"], [role="checkbox"], input[type="range"]'));
   const controls: ControlShot[] = [];

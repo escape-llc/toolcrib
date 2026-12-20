@@ -109,7 +109,7 @@ import type { GroupedSlice, GroupDefs } from '../theme/groupedSlice';
 import type { ThemeSliceContext } from '../theme/slice';
 import { editableGroupNames, isUnitGroup } from '../theme/groups/constGroup';
 import { rootVar } from './testUtils/documentStyles';
-import { SLICE_EDITOR_CONTROLS } from '../components/ThemeEditor/sliceEditorControls';
+import { SLICE_EDITOR_CONTROLS } from './testUtils/slicesBatch8c';
 import { landEditorChange } from './testUtils/landEditorChange';
 import {
   CHOICE_ROWS, DEFAULTS, DEFAULT_KEY, S3, SLICES8, STEP_ROWS, TOOLTIP_SPEC, VIEWER_SPEC, choiceOf, choiceState, choiceValue, groupedState, rowOf,

@@ -17,7 +17,8 @@
  *    (`hairline (thin)`; `Solid` starts at hairline); `number`: a slider named by the label; `sum`: a tag select
  *    (option text `String(tag)`) followed by the current case's field controls in field order (their labels are free);
  *    `unit`, `custom`: nothing.
- *  - `SLICE_EDITOR_CONTROLS` keeps every id (many existing tests index it); a simple id's entry is derived, not written.
+ *  - 8c deleted the hand-written record; `testUtils/slicesBatch8c.ts` derives it for the tests that index it, and the
+ *    law "no hand-written entry" below was replaced by 8c's deletion law.
  *
  * CONSUMER SLICE with no `sliceControls` and no spec: `<ThemeEditor>` omits it, as today (`appThemeSlice.test.tsx` pins
  * that, and the registry's `ThemeSlice` carries no groups to derive from). The function itself, called with no spec,
@@ -272,7 +273,6 @@ describe('8b-1: the emitter, over synthetic slices', () => {
 const sources = import.meta.glob(['../**/*.{ts,tsx}', '!../__tests__/**'], { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
 const editorDir = '../components/ThemeEditor/';
 const uncomment = (text: string) => text.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
-const HAND = sources[`${editorDir}sliceEditorControls.tsx`] ?? '';
 
 interface Shot {
   label: string;
@@ -315,10 +315,6 @@ describe('8b-2: the simple slices are emitted', () => {
       expect(selects().map((el) => [labelOf(el), helpOf(el)]), name).toEqual(labelsAt(id, name));
       cleanup();
     }
-  });
-
-  it.each(SIMPLE)('%s: no hand-written entry', (id) => {
-    expect(uncomment(HAND)).not.toMatch(new RegExp(`^\\s*['"]?${id}['"]?\\s*(:\\s*(async\\s+)?(function\\b|\\()|\\()`, 'm'));
   });
 
   it.each(SIMPLE)('%s: no label spelled outside the table', (id) => {

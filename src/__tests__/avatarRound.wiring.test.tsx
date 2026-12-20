@@ -31,7 +31,7 @@ import { useState, type ReactNode } from 'react';
 import { ThemeProvider, useTheme } from '../theme/themeContext';
 import { rootVar } from './testUtils/documentStyles';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
-import { SLICE_EDITOR_CONTROLS } from '../components/ThemeEditor/sliceEditorControls';
+import { SLICE_EDITOR_CONTROLS } from './testUtils/slicesBatch8c';
 import { Avatar } from '../components/Avatar/Avatar';
 import { resolveSize } from '../theme/scale';
 import { setTo } from '../theme/patchAlgebra';

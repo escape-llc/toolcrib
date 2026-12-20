@@ -21,7 +21,7 @@ import { landEditorChange } from './testUtils/landEditorChange';
 import { cornerRaw } from './testUtils/slicesBatch6';
 import { rootSheetDeclarationLines } from './testUtils/rootSheet';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
-import { SLICE_EDITOR_CONTROLS } from '../components/ThemeEditor/sliceEditorControls';
+import { SLICE_EDITOR_CONTROLS } from './testUtils/slicesBatch8c';
 import { Progress } from '../components/Progress/Progress';
 import { resolveSize } from '../theme/scale';
 import {

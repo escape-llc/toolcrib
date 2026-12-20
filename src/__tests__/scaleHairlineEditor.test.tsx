@@ -14,7 +14,7 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { useState, type ReactNode } from 'react';
-import { SLICE_EDITOR_CONTROLS } from '../components/ThemeEditor/sliceEditorControls';
+import { SLICE_EDITOR_CONTROLS } from './testUtils/slicesBatch8c';
 import { landEditorChange } from './testUtils/landEditorChange';
 import { AccordionThemeSlice } from '../components/Accordion/AccordionSlice';
 import { CardThemeSlice } from '../components/Card/CardSlice';

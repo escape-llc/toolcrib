@@ -46,12 +46,13 @@ export const Modal: React.FC = () => {
   return null;
 };
 `,
-    'components/ThemeEditor/sliceEditorControls.tsx': `import { type CardSliceState } from '../Card/CardSlice';
-import { FieldRow } from './FieldRow';
-
-export const SLICE_EDITOR_CONTROLS = {
-  card: (state: CardSliceState) => FieldRow(state),
-  modal: (state: unknown) => FieldRow(state),
+    'components/ThemeEditor/sliceSpecs.ts': `export const SLICE_SPECS = {
+  card: {
+    padding: { label: 'Card Padding' },
+  },
+  modal: {
+    overlay: { label: 'Modal Overlay Darkness' },
+  },
 };
 `,
     'eventBus/eventBus.ts': `export interface AIEventMap {
@@ -167,14 +168,16 @@ globalThemeSliceRegistry.register(GaugeThemeSlice);
 // end of registrations
 `;
 
-  files['components/ThemeEditor/sliceEditorControls.tsx'] = `import { type CardSliceState } from '../Card/CardSlice';
-import { type GaugeSliceState } from '../Gauge/GaugeSlice';
-import { FieldRow } from './FieldRow';
-
-export const SLICE_EDITOR_CONTROLS = {
-  card: (state: CardSliceState) => FieldRow(state),
-  gauge: (state: GaugeSliceState) => FieldRow(state),
-  modal: (state: unknown) => FieldRow(state),
+  files['components/ThemeEditor/sliceSpecs.ts'] = `export const SLICE_SPECS = {
+  card: {
+    padding: { label: 'Card Padding' },
+  },
+  gauge: {
+    size: { label: 'Gauge Size' },
+  },
+  modal: {
+    overlay: { label: 'Modal Overlay Darkness' },
+  },
 };
 `;
 

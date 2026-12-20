@@ -427,7 +427,7 @@ test('overlay content unreachable by the tab sweep has zero automatable WCAG 2.1
 test('every Theme Designer section has zero automatable WCAG 2.1 AA violations (#1040)', async ({ page }) => {
   // The drawer opens with only Global > Appearance expanded, and Base UI does
   // not keep closed Accordion panels mounted, so every other section (and
-  // every per-slice section in sliceEditorControls.tsx) was never in the DOM
+  // every per-slice control section) was never in the DOM
   // for any scan. Walk both accordion levels, waiting on aria-expanded, and
   // scan each section while it is open. ~50 full-page scans, each slow with
   // the drawer open, so a generous cumulative budget.

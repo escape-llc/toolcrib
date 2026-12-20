@@ -139,7 +139,7 @@ import { numberGroup } from '../theme/groups/numberGroup';
 import type { GroupedSlice, GroupDefs, Group } from '../theme/groupedSlice';
 import type { ThemeSliceContext } from '../theme/slice';
 import { rootVar } from './testUtils/documentStyles';
-import { SLICE_EDITOR_CONTROLS } from '../components/ThemeEditor/sliceEditorControls';
+import { SLICE_EDITOR_CONTROLS } from './testUtils/slicesBatch8c';
 import { landEditorChange } from './testUtils/landEditorChange';
 import { checkGroup } from './testUtils/groupLaws';
 import {

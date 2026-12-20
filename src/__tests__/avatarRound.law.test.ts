@@ -252,8 +252,8 @@ describe('source scan: AvatarSlice.tsx and the removed shape vocabulary', () => 
     // raw text on purpose: the prop doc comment flows into the manifest, so it must be reworded too (ruling "Missed edits")
     const avatar = fs.readFileSync(path.join(ROOT, 'components/Avatar/Avatar.tsx'), 'utf8');
     expect(avatar).not.toMatch(/\bshape\b/i);
-    const editor = fs.readFileSync(path.join(ROOT, 'components/ThemeEditor/sliceEditorControls.tsx'), 'utf8');
-    expect(editor).not.toMatch(/state\.shape\b/);
-    expect(editor).not.toMatch(/Avatar Shape/);
+    const table = fs.readFileSync(path.join(ROOT, 'components/ThemeEditor/sliceSpecs.ts'), 'utf8');
+    expect(table).not.toMatch(/state\.shape\b/);
+    expect(table).not.toMatch(/Avatar Shape/);
   });
 });

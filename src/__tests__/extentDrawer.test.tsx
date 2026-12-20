@@ -25,7 +25,7 @@ import {
 // @ts-expect-error the old DrawerWidth type is deleted along with the presets
 import type { DrawerWidth } from '../components/Overlay/DrawerSlice';
 import { Drawer } from '../components/Overlay/Drawer';
-import { SLICE_EDITOR_CONTROLS } from '../components/ThemeEditor/sliceEditorControls';
+import { SLICE_EDITOR_CONTROLS } from './testUtils/slicesBatch8c';
 import { getSparseVariables } from '../theme/slice';
 import { setTo } from '../theme/patchAlgebra';
 import { resolveExtent, scaleVariables, SIZE5_STEPS, EXTENT_UNITS, EXTENT_UNITS_BLOCK, type Size5 } from '../theme/scale';

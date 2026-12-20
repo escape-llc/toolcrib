@@ -79,7 +79,7 @@ import { defineGroupedSlice, defineKindedGroup } from '../theme/groupedSlice';
 import { css } from '../theme/cssKinds';
 import { setTo } from '../theme/patchAlgebra';
 import { isThemeSnapshotLike } from '../theme/themePersistence';
-import { SLICE_EDITOR_CONTROLS } from '../components/ThemeEditor/sliceEditorControls';
+import { SLICE_EDITOR_CONTROLS } from './testUtils/slicesBatch8c';
 import type { ToolcribSliceStateMap, ToolcribSlicePatchMap } from '../theme/sliceStateMap';
 import { LITERAL_COLOR_FALLBACK, readRepo, stripColorFallbacks, walk } from './testUtils/slicesBatch9c';
 
