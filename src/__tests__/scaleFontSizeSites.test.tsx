@@ -13,6 +13,7 @@ import path from 'node:path';
 import { render, renderHook, screen, act } from '@testing-library/react';
 import { ThemeProvider, useTheme } from '../theme/themeContext';
 import { rootVar } from './testUtils/documentStyles';
+import { setTo } from '../theme/patchAlgebra';
 import { FONT_RATIOS, SIZE5_STEPS, fontSizeVariables, fontDegrees } from '../theme/scale';
 import { Text } from '../components/Text/Text';
 import { Kbd } from '../components/Kbd/Kbd';
@@ -30,21 +31,21 @@ afterEach(() => {
 
 describe('slices that held font-size literals now reference the ladder (ruling 3)', () => {
   it('Stepper: sm -> xs, md -> md, lg -> lg', () => {
-    const f = (size: 'sm' | 'md' | 'lg') => getStepperVariables({ ...defaultStepperState, size })['--ai-stepper-font-size'];
+    const f = (size: 'sm' | 'md' | 'lg') => getStepperVariables({ ...defaultStepperState, size: { step: size } } as never)['--ai-stepper-font-size'];
     expect(f('sm')).toBe('var(--ai-font-size-xs)');
     expect(f('md')).toBe('var(--ai-font-size-md)');
     expect(f('lg')).toBe('var(--ai-font-size-lg)');
   });
 
   it('Tab: sm -> xs, md -> md, lg -> lg', () => {
-    const f = (size: 'sm' | 'md' | 'lg') => getTabVariables({ ...defaultTabState, size })['--ai-tab-font-size'];
+    const f = (size: 'sm' | 'md' | 'lg') => getTabVariables({ ...defaultTabState, size: { step: size } } as never)['--ai-tab-font-size'];
     expect(f('sm')).toBe('var(--ai-font-size-xs)');
     expect(f('md')).toBe('var(--ai-font-size-md)');
     expect(f('lg')).toBe('var(--ai-font-size-lg)');
   });
 
   it('Tooltip: sm -> xs (0.75rem), md and lg -> sm (0.8125rem)', () => {
-    const f = (size: 'sm' | 'md' | 'lg') => getTooltipVariables({ ...defaultTooltipState, size })['--ai-tooltip-font-size'];
+    const f = (size: 'sm' | 'md' | 'lg') => getTooltipVariables({ ...defaultTooltipState, size: { step: size } } as never)['--ai-tooltip-font-size']; // #1308 step 7 batch 8: grouped
     expect(f('sm')).toBe('var(--ai-font-size-xs)');
     expect(f('md')).toBe('var(--ai-font-size-sm)');
     expect(f('lg')).toBe('var(--ai-font-size-sm)');
@@ -105,7 +106,8 @@ describe('ThemeProvider drives the font variables from the master (ruling 1, 2)'
   });
 
   it('initialSliceStates masterFontSize 20 gives md 17.5px and control md 17.5px', () => {
-    render(<ThemeProvider initialSliceStates={{ typography: { masterFontSize: 20 } }}><div>x</div></ThemeProvider>);
+    // #1308 step 7, batch 9a: typography is grouped; the master is the number group `masterFontSize`, set by a constant patch
+    render(<ThemeProvider initialSliceStates={{ typography: { masterFontSize: setTo({ value: 20 }) } }}><div>x</div></ThemeProvider>);
     expect(rootVar(NAME('md'))).toBe('17.5px');
     expect(rootVar('--ai-font-size-control-md')).toBe('17.5px');
     expect(rootVar('--ai-font-size-control-sm')).toBe('15px');
@@ -113,7 +115,7 @@ describe('ThemeProvider drives the font variables from the master (ruling 1, 2)'
 
   it('changing the master at runtime updates the ladder; changing --ai-scale does not touch any font variable', () => {
     const { result } = renderHook(() => useTheme(), { wrapper: ThemeProvider });
-    act(() => { result.current.setSliceState('typography', { masterFontSize: 20 }); });
+    act(() => { result.current.setSliceState('typography', { masterFontSize: setTo({ value: 20 }) }); });
     for (const [name, value] of Object.entries(fontSizeVariables(20))) expect(rootVar(name), name).toBe(value);
     const before = Object.fromEntries(SIZE5_STEPS.map((s) => [NAME(s), rootVar(NAME(s))]));
     const ctl = rootVar('--ai-font-size-control-md');

@@ -1,7 +1,29 @@
 'use client';
 
 import { createContext, useContext, useMemo, type CSSProperties, type ReactNode } from 'react';
-import { defaultParameters, resolveSeparation, type Separation } from './defaultParameters';
+import { defaultParameters, type Separation } from './defaultParameters';
+import { type Level } from './contrastDomainName';
+import {
+  type InsetOffer,
+  type Painted,
+  type SurfaceState,
+  containerChild,
+  containerMode,
+  containerPaint,
+  levelAtDepth,
+  levelBackground,
+  nextLevel,
+  overlayFooterPaint,
+  overlayPaint,
+  paintedAttrs,
+  paintedBackground,
+  paintedDropsEdge,
+  paintedLevel,
+  regionState,
+  rootSurface,
+} from './surfaceDomain';
+
+export { levelAtDepth, levelBackground, nextLevel };
 
 /**
  * What a component can read about how its region separates containers.
@@ -14,17 +36,17 @@ export interface SurfaceInfo {
   depth: number;
 }
 
-interface SurfaceState extends SurfaceInfo {
-  /** An enclosing border-mode container that draws a line sits above, inside this region's parent. */
-  bordered: boolean;
-  /** The region began inside a bordered container: its first container keeps its border (and is still level 1). */
-  keepFirst: boolean;
-}
+export const SurfaceStateContext = /* @__PURE__ */ createContext<SurfaceState | null>(null);
 
-const SurfaceStateContext = /* @__PURE__ */ createContext<SurfaceState | null>(null);
+/**
+ * Whether the nearest enclosing part (Card content, the sidebar) offers its inset to the container directly inside
+ * it (`JointState.inset`). A part provides `offered`; a container or a region resets it. The CSS gate takes the
+ * offer up, so nothing reads this in React except the portal boundary, which starts a portaled overlay at `none`.
+ */
+export const InsetOfferContext = /* @__PURE__ */ createContext<InsetOffer>('none');
 
 /** The outermost state: the theme's separation, no container above. Read at call time so `defaultParameters` stays the one fallback source. */
-const rootState = (): SurfaceState => ({ separation: defaultParameters.separation, depth: 0, bordered: false, keepFirst: false });
+export const rootState = (): SurfaceState => rootSurface(defaultParameters.separation);
 
 function useSurfaceState(): SurfaceState {
   return useContext(SurfaceStateContext) ?? rootState();
@@ -35,8 +57,13 @@ function useSurfaceState(): SurfaceState {
  * the public surface. React context only, so portaled overlays see it too.
  */
 export function ThemeSeparationProvider({ separation, children }: { separation: Separation; children: ReactNode }) {
-  const value = useMemo<SurfaceState>(() => ({ separation, depth: 0, bordered: false, keepFirst: false }), [separation]);
+  const value = useMemo<SurfaceState>(() => rootSurface(separation), [separation]);
   return <SurfaceStateContext.Provider value={value}>{children}</SurfaceStateContext.Provider>;
+}
+
+/** A part's offer: the containers directly inside see `offered` (`JointState.inset`). */
+export function OfferInset({ children }: { children: ReactNode }) {
+  return <InsetOfferContext.Provider value="offered">{children}</InsetOfferContext.Provider>;
 }
 
 export interface SurfaceProviderProps {
@@ -53,11 +80,17 @@ export interface SurfaceProviderProps {
  */
 export function SurfaceProvider({ separation, children }: SurfaceProviderProps) {
   const parent = useSurfaceState();
-  const resolved = separation === undefined ? parent.separation : resolveSeparation(separation);
   // Inside a bordered container the region's own first container keeps its border.
-  const keepFirst = resolved === 'surface' && parent.bordered;
-  const value = useMemo<SurfaceState>(() => ({ separation: resolved, depth: 0, bordered: false, keepFirst }), [resolved, keepFirst]);
-  return <SurfaceStateContext.Provider value={value}>{children}</SurfaceStateContext.Provider>;
+  const { separation: parentSeparation, bordered: parentBordered } = parent;
+  const value = useMemo<SurfaceState>(
+    () => regionState({ ...rootSurface(parentSeparation), bordered: parentBordered }, separation),
+    [parentSeparation, parentBordered, separation],
+  );
+  return (
+    <SurfaceStateContext.Provider value={value}>
+      <InsetOfferContext.Provider value="none">{children}</InsetOfferContext.Provider>
+    </SurfaceStateContext.Provider>
+  );
 }
 
 /**
@@ -70,15 +103,6 @@ export function useSurface(): SurfaceInfo {
   return useMemo(() => ({ separation, depth }), [separation, depth]);
 }
 
-/** The deepest surface level (page plus three). */
-const MAX_LEVEL = 3;
-
-/** The level a container at `depth` paints (1 to 3). */
-export const levelAtDepth = (depth: number): number => Math.min(depth + 1, MAX_LEVEL);
-
-/** The level one step below `level`, capped. */
-export const nextLevel = (level: number): number => Math.min(level + 1, MAX_LEVEL);
-
 export interface SurfaceContainerOptions {
   /** False for a component that is not a container in this case (a transparent Block): it passes through untouched. @default true */
   container?: boolean;
@@ -90,20 +114,29 @@ export interface SurfaceContainerOptions {
 
 export interface SurfaceContainer {
   /** The surface level (1 to 3) this container paints, or `null` when it paints no level (border mode, an explicit border, a non-container). */
-  level: number | null;
+  level: Level | null;
   /** True when the container's edge is dropped (surface mode, a level, and not the region's kept first edge). */
   dropEdge: boolean;
-  /** `data-ai-domain` and `data-ai-edge` for the painting element; empty when the container paints no level. */
-  attrs: { 'data-ai-domain'?: string; 'data-ai-edge'?: 'drop' };
-  /** The inline background that paints the level, or `undefined`. */
+  /** `data-ai-domain` and `data-ai-edge` for the painting element; empty when the container paints no level. Derived from `painted`. */
+  attrs: ReturnType<typeof paintedAttrs>;
+  /** The inline background that paints the level, or `undefined`. Derived from `painted`. */
   background: string | undefined;
+  /** What the container paints: the one source `level`, `dropEdge`, `attrs` and `background` are derived from. */
+  painted: Painted;
   /** Wraps the container's content so it sees the next depth. A no-op when nothing changes. */
   wrap: (children: ReactNode) => ReactNode;
 }
 
-const NO_ATTRS: SurfaceContainer['attrs'] = {};
-
-export const levelBackground = (level: number): string => `var(--ai-color-surface-${level})`;
+/** The container fields that are derived from what it paints, so they cannot disagree. */
+function fromPainted(painted: Painted): Pick<SurfaceContainer, 'level' | 'dropEdge' | 'attrs' | 'background' | 'painted'> {
+  return {
+    level: paintedLevel(painted),
+    dropEdge: paintedDropsEdge(painted),
+    attrs: paintedAttrs(painted),
+    background: paintedBackground(painted),
+    painted,
+  };
+}
 
 /**
  * What a container component needs in surface mode. In `border` mode (and for a container that kept an explicit
@@ -112,31 +145,23 @@ export const levelBackground = (level: number): string => `var(--ai-color-surfac
  * its content sees the next depth.
  */
 export function useSurfaceContainer(options: SurfaceContainerOptions = {}): SurfaceContainer {
-  const { container = true, explicitBorder = false, drawsBorder = true } = options;
   const state = useSurfaceState();
-  const { separation, depth, keepFirst } = state;
+  const { depth, keepFirst } = state;
 
   // Only these decide the child context, so a memoized value is stable across renders.
-  const mode: 'pass' | 'border' | 'level' = !container ? 'pass' : separation === 'border' ? (drawsBorder ? 'border' : 'pass') : explicitBorder ? 'pass' : 'level';
-  const childValue = useMemo<SurfaceState | null>(() => {
-    if (mode === 'border') return { separation: 'border', depth, bordered: true, keepFirst: false };
-    if (mode === 'level') return { separation: 'surface', depth: depth + 1, bordered: false, keepFirst: false };
-    return null;
-  }, [mode, depth]);
+  const mode = containerMode(state, options);
+  const childValue = useMemo<SurfaceState | null>(() => containerChild(mode, depth), [mode, depth]);
 
-  const level = mode === 'level' ? levelAtDepth(depth) : null;
-  const dropEdge = level !== null && !keepFirst;
   const wrap = (children: ReactNode): ReactNode =>
-    childValue ? <SurfaceStateContext.Provider value={childValue}>{children}</SurfaceStateContext.Provider> : children;
+    childValue ? (
+      <SurfaceStateContext.Provider value={childValue}>
+        <InsetOfferContext.Provider value="none">{children}</InsetOfferContext.Provider>
+      </SurfaceStateContext.Provider>
+    ) : (
+      children
+    );
 
-  if (level === null) return { level, dropEdge: false, attrs: NO_ATTRS, background: undefined, wrap };
-  return {
-    level,
-    dropEdge,
-    attrs: dropEdge ? { 'data-ai-domain': `surface-${level}`, 'data-ai-edge': 'drop' } : { 'data-ai-domain': `surface-${level}` },
-    background: levelBackground(level),
-    wrap,
-  };
+  return { ...fromPainted(containerPaint(mode, depth, keepFirst)), wrap };
 }
 
 /**
@@ -154,31 +179,14 @@ export function frameStyle(surface: SurfaceContainer): CSSProperties {
 }
 
 /**
- * The container used by an overlay that is portaled out of its trigger's place (Modal, Popup, menus, ...). In
- * `surface` mode it is level 2 whatever the trigger's depth, drops its edge, and its content is at depth 2 (a
- * nested container is level 3). In `border` mode it changes nothing. The separation comes from context, never
- * from DOM ancestors, so a portal keeps it. An overlay whose instance asked for its own border
- * (`explicitBorder`) keeps that line and takes no level, like any container.
+ * What the panel of an overlay that is portaled out of its trigger's place (Modal, Popup, menus, ...) paints. In
+ * `surface` mode it is level 2 whatever the trigger's depth and drops its edge. In `border` mode it changes
+ * nothing. The separation comes from context, never from DOM ancestors, so a portal keeps it. An overlay whose
+ * instance asked for its own border (`explicitBorder`) keeps that line and takes no level, like any container.
+ * It says nothing about the content: `<PortalBoundary>` puts the content at depth 2 (a nested container is level 3).
  */
-export function useSurfaceOverlay(explicitBorder = false): SurfaceContainer & { surface: boolean } {
-  const { separation, depth } = useSurfaceState();
-  const surface = separation === 'surface' && !explicitBorder;
-  const childValue = useMemo<SurfaceState | null>(() => {
-    if (surface) return { separation: 'surface', depth: 2, bordered: false, keepFirst: false };
-    if (separation === 'border') return { separation: 'border', depth, bordered: true, keepFirst: false };
-    return null;
-  }, [surface, separation, depth]);
-  const wrap = (children: ReactNode): ReactNode =>
-    childValue ? <SurfaceStateContext.Provider value={childValue}>{children}</SurfaceStateContext.Provider> : children;
-  if (!surface) return { surface, level: null, dropEdge: false, attrs: NO_ATTRS, background: undefined, wrap };
-  return {
-    surface,
-    level: 2,
-    dropEdge: true,
-    attrs: { 'data-ai-domain': 'surface-2', 'data-ai-edge': 'drop' },
-    background: levelBackground(2),
-    wrap,
-  };
+export function useSurfaceOverlay(explicitBorder = false): Omit<SurfaceContainer, 'wrap'> {
+  return fromPainted(overlayPaint(useSeparation(), explicitBorder));
 }
 
 /**
@@ -186,11 +194,11 @@ export function useSurfaceOverlay(explicitBorder = false): SurfaceContainer & { 
  * (the panel is level 2, so level 3), a different tone from the body, so its rule is dropped. `null` in border
  * mode, where the footer is unchanged.
  */
-export function useOverlayFooterSurface(): { attrs: { 'data-ai-domain': string; 'data-ai-edge': 'drop' }; background: string } | null {
+export function useOverlayFooterSurface(): { attrs: ReturnType<typeof paintedAttrs>; background: string } | null {
   const { separation, depth } = useSurfaceState();
-  if (separation !== 'surface') return null;
-  const level = levelAtDepth(depth);
-  return { attrs: { 'data-ai-domain': `surface-${level}`, 'data-ai-edge': 'drop' }, background: levelBackground(level) };
+  const painted = overlayFooterPaint(separation, depth);
+  if (painted.kind !== 'level') return null;
+  return { attrs: paintedAttrs(painted), background: paintedBackground(painted) };
 }
 
 /** The separation at this point, for components that only need to know the mode (controls). */

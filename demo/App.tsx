@@ -121,6 +121,7 @@ import {
   NumberField,
   CheckboxGroup,
   OTPField,
+  setTo,
 } from '#toolcrib';
 import {
   Command,
@@ -1299,7 +1300,7 @@ export const App: React.FC = () => {
           <Kbd keys={['Ctrl', 'K']} />
           <Kbd keys={['⌘', 'Shift', 'P']} />
           <Kbd size="sm">Enter</Kbd>
-          <Kbd overrides={{ appearance: 'flat' }}>Tab</Kbd>
+          <Kbd overrides={{ bottomEdge: setTo({ appearance: 'flat' }) }}>Tab</Kbd>
         </HStack>
         <Text size="sm" tone="secondary">
           Press <Kbd size="sm">?</Kbd> for help. The Theme Editor&apos;s <em>Keyboard Key Appearance</em> switches every key between raised and flat.
@@ -1605,7 +1606,7 @@ export const App: React.FC = () => {
     ScrollArea: (
       <VStack gap="sm">
         <Text size="xs" weight="semibold" tone="secondary">Themed Custom Scrollbar (`&lt;ScrollArea&gt;`)</Text>
-        <ScrollArea maxHeight="8rem" overrides={{ thumbWidth: 'lg' }}>
+        <ScrollArea maxHeight="8rem" overrides={{ thumb: setTo({ step: 'lg' }) }}>
           <VStack gap="xs">
             {Array.from({ length: 20 }, (_, i) => (
               <div key={i} style={{ padding: '0.375rem 0.625rem', fontSize: '0.8125rem', borderBottom: '0.0625rem solid var(--ai-color-border, #f3f4f6)' }}>
@@ -2807,9 +2808,9 @@ export const App: React.FC = () => {
       <VStack gap="sm">
         <Text size="xs" weight="semibold" tone="secondary">Two-Thumb Range (`&lt;RangeSlider&gt;`) — ${priceRange[0]} to ${priceRange[1]}</Text>
         <RangeSlider aria-label="Price" min={0} max={1000} step={10} minStepsBetweenThumbs={5} value={priceRange} onChange={setPriceRange} />
-        <Text size="xs" weight="semibold" tone="secondary">Vertical with detents (`orientation="vertical"`, `overrides=&#123;&#123; detents: true &#125;&#125;`)</Text>
+        <Text size="xs" weight="semibold" tone="secondary">Vertical with detents (`orientation="vertical"`, `overrides=&#123;&#123; detents: setTo(&#123; mode: 'on' &#125;) &#125;&#125;`)</Text>
         <div style={{ height: '10rem' }}>
-          <RangeSlider aria-label="Comfort band" orientation="vertical" min={0} max={12} step={1} defaultValue={[4, 9]} overrides={{ detents: true }} />
+          <RangeSlider aria-label="Comfort band" orientation="vertical" min={0} max={12} step={1} defaultValue={[4, 9]} overrides={{ detents: setTo({ mode: 'on' }) }} />
         </div>
       </VStack>
     ),
@@ -2927,15 +2928,15 @@ export const App: React.FC = () => {
       <VStack gap="sm">
         <Text size="xs" weight="semibold" tone="secondary">Interactive Range Slider (`&lt;Slider&gt;`)</Text>
         <Slider aria-label="Interactive range slider" defaultValue={65} onChange={val => addToast({ type: 'info', message: `Slider value changed to ${val}%`, priority: 'low' })} />
-        <Text size="xs" weight="semibold" tone="secondary">Fader cap with detents (`overrides=&#123;&#123; thumbShape: 'cap', detents: true &#125;&#125;`)</Text>
-        <Slider aria-label="Stepped fader" min={0} max={10} step={1} defaultValue={4} overrides={{ thumbShape: 'cap', detents: true }} />
+        <Text size="xs" weight="semibold" tone="secondary">Fader cap with detents (`overrides=&#123;&#123; thumb: setTo(&#123; shape: 'cap', size: 'md' &#125;), detents: setTo(&#123; mode: 'on' &#125;) &#125;&#125;`)</Text>
+        <Slider aria-label="Stepped fader" min={0} max={10} step={1} defaultValue={4} overrides={{ thumb: setTo({ shape: 'cap', size: 'md' }), detents: setTo({ mode: 'on' }) }} />
         <Text size="xs" weight="semibold" tone="secondary">Vertical (`orientation="vertical"`): fills its container's height</Text>
         <HStack gap="lg">
           <div style={{ height: '10rem' }}>
-            <Slider aria-label="Channel 1 fader" orientation="vertical" defaultValue={70} overrides={{ thumbShape: 'cap' }} />
+            <Slider aria-label="Channel 1 fader" orientation="vertical" defaultValue={70} overrides={{ thumb: setTo({ shape: 'cap', size: 'md' }) }} />
           </div>
           <div style={{ height: '10rem' }}>
-            <Slider aria-label="Channel 2 fader" orientation="vertical" min={0} max={8} step={1} defaultValue={3} overrides={{ thumbShape: 'cap', detents: true }} />
+            <Slider aria-label="Channel 2 fader" orientation="vertical" min={0} max={8} step={1} defaultValue={3} overrides={{ thumb: setTo({ shape: 'cap', size: 'md' }), detents: setTo({ mode: 'on' }) }} />
           </div>
           <div style={{ height: '10rem' }}>
             <Slider aria-label="Channel 3 level" orientation="vertical" defaultValue={40} />
@@ -3024,7 +3025,7 @@ export const App: React.FC = () => {
       parts: ['overrides', 'ThemeSlice', 'useSliceOverrides', 'StyleDomainProvider', 'subtheme', 'colorVariant', 'controlSize', 'radius', 'padding', 'shadow', 'typography'],
       demo: (
         <Grid columns={2} gap="lg">
-          <Card overrides={{ padding: 'sm', headerStyle: 'subtle-bg' }}>
+          <Card overrides={{ spacing: setTo({ step: 'sm' }), headerPaint: setTo({ paint: 'tone' }) }}>
             <Card.Header>Per-Instance Override (`overrides`)</Card.Header>
             <Card.Content>
               <Text>
@@ -3053,7 +3054,7 @@ export const App: React.FC = () => {
       parts: ['FONT_RATIOS', 'fontSizeVariables', 'fontDegrees', 'masterFontSize'],
       demo: (
         <VStack gap="sm">
-          {fontDegrees(typographyState.masterFontSize).map((row) => (
+          {fontDegrees(typographyState.masterFontSize.value).map((row) => (
             <div key={row.name} style={{ display: 'flex', gap: 'var(--ai-space-md)', alignItems: 'baseline' }}>
               <code>{row.name}</code>
               <strong>{row.px}</strong>
@@ -3354,7 +3355,7 @@ export const App: React.FC = () => {
               />
             </Tooltip>
             <span>
-              Harmony: <strong style={{ color: 'var(--ai-color-text)' }}>{parameters.harmonyMode}</strong> | Mode: <strong style={{ color: 'var(--ai-color-text)' }}>{parameters.isDarkMode ? 'Dark 🌙' : 'Light ☀️'}</strong> | Master Font: <strong style={{ color: 'var(--ai-color-text)' }}>{typographyState.masterFontSize}px</strong>
+              Harmony: <strong style={{ color: 'var(--ai-color-text)' }}>{parameters.harmonyMode}</strong> | Mode: <strong style={{ color: 'var(--ai-color-text)' }}>{parameters.isDarkMode ? 'Dark 🌙' : 'Light ☀️'}</strong> | Master Font: <strong style={{ color: 'var(--ai-color-text)' }}>{typographyState.masterFontSize.value}px</strong>
             </span>
           </div>
           <Drawer
@@ -3468,19 +3469,19 @@ export const App: React.FC = () => {
                       <Card.Header>🗺️ How the crib is laid out</Card.Header>
                       <Card.Content>
                         <Grid columns={3} gap="sm">
-                          <CardSimple title="🔧 Shadow board" overrides={{ padding: 'sm' }}>
+                          <CardSimple title="🔧 Shadow board" overrides={{ spacing: setTo({ step: 'sm' }) }}>
                             <VStack gap="sm">
                               <Text size="sm">Every tool in its outline, grouped by drawer: layout, containers, overlays, data display, form controls. Open one for its full bin.</Text>
                               <Link href={routeHref({ page: 'catalog' })}>Go to the shadow board</Link>
                             </VStack>
                           </CardSimple>
-                          <CardSimple title="🔌 Fixtures" overrides={{ padding: 'sm' }}>
+                          <CardSimple title="🔌 Fixtures" overrides={{ spacing: setTo({ step: 'sm' }) }}>
                             <VStack gap="sm">
                               <Text size="sm">What every tool plugs into: the theme engine, the event bus, the form engine, toasts, motion. An app built from the tools inherits all of it.</Text>
                               <Link href={routeHref({ page: 'catalog', system: 'theme' })}>Start with the theme engine</Link>
                             </VStack>
                           </CardSimple>
-                          <CardSimple title="📦 Kits" overrides={{ padding: 'sm' }}>
+                          <CardSimple title="📦 Kits" overrides={{ spacing: setTo({ step: 'sm' }) }}>
                             <VStack gap="sm">
                               <Text size="sm">Tools pre-assembled for a common job: a live analytics dashboard, and wireframes of the page layouts you'll build most.</Text>
                               <Link href={routeHref({ page: 'kits' })}>Open the kits</Link>
@@ -3516,7 +3517,7 @@ export const App: React.FC = () => {
                             Two real, deployed products built entirely from the crib: fully client-side PWAs, no backend, no code shared with this demo.
                           </Text>
                           <Grid columns={2} gap="sm">
-                            <CardSimple title="📰 feed-farmer-pwa" overrides={{ padding: 'sm' }}>
+                            <CardSimple title="📰 feed-farmer-pwa" overrides={{ spacing: setTo({ step: 'sm' }) }}>
                               <VStack gap="md">
                                 <Text size="sm">
                                   An RSS/Atom feed reader: Zod-driven forms, the event bus, <code>Tree</code>, <code>CommandPalette</code>, <code>Combobox</code>, the live Theme Editor, <code>UIGroup</code>, <code>Skeleton</code>, and the responsive breakpoint framework.
@@ -3524,7 +3525,7 @@ export const App: React.FC = () => {
                                 <Link href="https://escape-llc.github.io/feed-farmer-pwa/" target="_blank">Live demo ↗</Link>
                               </VStack>
                             </CardSimple>
-                            <CardSimple title="🏢 founders-desk" overrides={{ padding: 'sm' }}>
+                            <CardSimple title="🏢 founders-desk" overrides={{ spacing: setTo({ step: 'sm' }) }}>
                               <VStack gap="md">
                                 <Text size="sm">
                                   A personal command center: <code>Tree</code> + <code>TabStrip</code> + <code>Splitter</code> for a notebook, <code>DataTable</code> + a bar chart + <code>DatePicker</code> for a ledger, and <code>CommandPalette</code> quick-open across both.
@@ -3578,7 +3579,7 @@ export const App: React.FC = () => {
                                   body: <>Vendored into your repo, not locked in a package. Per-instance <code>overrides</code> and style domains give fine control without a raw <code>style</code>/<code>className</code> escape hatch.</>,
                                 },
                               ].map(item => (
-                                <CardSimple key={item.title} title={<>{item.icon} {item.title}</>} overrides={{ padding: 'sm' }}>
+                                <CardSimple key={item.title} title={<>{item.icon} {item.title}</>} overrides={{ spacing: setTo({ step: 'sm' }) }}>
                                   <Text size="sm">{item.body}</Text>
                                 </CardSimple>
                               ))}

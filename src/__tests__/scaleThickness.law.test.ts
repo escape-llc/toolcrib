@@ -50,9 +50,10 @@ describe('the thickness md expression the sites must use', () => {
 });
 
 describe('Kbd: raised is thickness md, flat is `thin`', () => {
-  const v = (appearance: unknown) => getKbdVariables({ ...defaultKbdState, appearance } as never)['--ai-kbd-border-bottom-width'];
+  // #1308 step 7: Kbd is grouped; the one group is `bottomEdge`, holding `{ appearance }`
+  const v = (appearance: unknown) => getKbdVariables({ ...defaultKbdState, bottomEdge: { appearance } } as never)['--ai-kbd-border-bottom-width'];
   it('the default (raised) emits the md calc', () => {
-    expect(defaultKbdState.appearance).toBe('raised');
+    expect(defaultKbdState.bottomEdge.appearance).toBe('raised');
     expect(getKbdVariables()['--ai-kbd-border-bottom-width']).toBe(T_MD);
     expect(v('raised')).toBe(T_MD);
   });
@@ -64,15 +65,17 @@ describe('Kbd: raised is thickness md, flat is `thin`', () => {
     for (const bad of ['banana', undefined, null, 3]) expect(v(bad), String(bad)).toBe(T_MD);
   });
   it('appearance is still a kind (raised | flat) driving the one variable, with no new state field', () => {
-    expect(Object.keys(KbdThemeSlice.defaultState)).toEqual(['appearance']);
-    expect(KbdThemeSlice.fieldVars).toEqual({ appearance: ['--ai-kbd-border-bottom-width'] });
+    expect(Object.keys(KbdThemeSlice.defaultState)).toEqual(['bottomEdge']);
+    expect(KbdThemeSlice.defaultState).toEqual({ bottomEdge: { appearance: 'raised' } });
+    expect(KbdThemeSlice.ownedVars).toEqual({ bottomEdge: ['--ai-kbd-border-bottom-width'] });
   });
 });
 
 describe('Toast: stripe is thickness md at factor 2.5; border-only is none', () => {
-  const w = (accentStyle: unknown) => getToastVariables({ ...defaultToastState, accentStyle } as never)['--ai-toast-accent-width'];
+  // #1308 step 7 batch 2: Toast is grouped; the accent is the choice group `accent`, holding `{ style }`
+  const w = (style: unknown) => getToastVariables({ ...defaultToastState, accent: { style } } as never)['--ai-toast-accent-width'];
   it('stripe emits resolveSize(thickness, md, 2.5)', () => {
-    expect(defaultToastState.accentStyle).toBe('stripe');
+    expect(defaultToastState.accent.style).toBe('stripe');
     expect(w('stripe')).toBe(resolveSize('thickness', 'md', 2.5));
     expect(w('stripe')).toMatch(/\* 2\.5\)$/);
     expect(getToastVariables()['--ai-toast-accent-width']).toBe(resolveSize('thickness', 'md', 2.5));
@@ -81,15 +84,17 @@ describe('Toast: stripe is thickness md at factor 2.5; border-only is none', () 
     expect(w('border-only')).toBe('0');
     expect(w('border-only')).toBe(resolveSize('thickness', 'none'));
   });
-  it('accentStyle stays a kind driving the one variable, with no new state field', () => {
+  it('the accent stays a kind driving the one variable, with no new state field', () => {
     expect(Object.keys(ToastThemeSlice.defaultState).sort()).toEqual(Object.keys(defaultToastState).sort());
-    expect(ToastThemeSlice.fieldVars?.accentStyle).toEqual(['--ai-toast-accent-width']);
+    expect(Object.keys(defaultToastState).sort()).toEqual(['accent', 'shadow']);
+    expect(ToastThemeSlice.ownedVars?.accent).toEqual(['--ai-toast-accent-width']);
     expect(Object.keys(defaultToastState)).not.toContain('accentWidth');
   });
 });
 
 describe('Slider cap face: thickness md calc in background-size, both orientations', () => {
-  const cap = getSliderVariables({ ...defaultSliderState, thumbShape: 'cap' } as never);
+  // #1308 step 7 batch 7: Slider is grouped; the thumb is the sum `thumb` = `{ shape, size }`
+  const cap = getSliderVariables({ ...defaultSliderState, thumb: { shape: 'cap', size: 'md' } } as never);
   const faceH = cap['--ai-slider-thumb-face'];
   const faceV = cap['--ai-slider-thumb-face-vertical'];
   it('the face (horizontal slider, narrow tall cap) sizes the centre line as `<thickness md> 100%`', () => {
@@ -108,22 +113,26 @@ describe('Slider cap face: thickness md calc in background-size, both orientatio
     }
   });
   it('no emitted Slider variable, in either shape, holds a 0.125rem literal or `thin`', () => {
-    for (const thumbShape of ['round', 'cap']) {
-      const all = Object.values(getSliderVariables({ ...defaultSliderState, thumbShape } as never)).join('\n');
-      expect(all, thumbShape).not.toMatch(/0\.125rem|\bthin\b/);
+    for (const shape of ['round', 'cap']) {
+      const all = Object.values(getSliderVariables({ ...defaultSliderState, thumb: { shape, size: 'md' } } as never)).join('\n');
+      expect(all, shape).not.toMatch(/0\.125rem|\bthin\b/);
     }
   });
-  it('thumbShape stays a kind with the same field variables', () => {
-    expect(SliderThemeSlice.fieldVars?.thumbShape).toEqual([
-      '--ai-slider-thumb-width', '--ai-slider-thumb-height', '--ai-slider-thumb-radius', '--ai-slider-thumb-face', '--ai-slider-thumb-face-vertical',
+  it('the shape stays a kind: the thumb group owns the size, width, height, radius and both faces, in both shapes', () => {
+    expect([...(SliderThemeSlice.ownedVars?.thumb ?? [])].sort()).toEqual([
+      '--ai-slider-thumb-face', '--ai-slider-thumb-face-vertical', '--ai-slider-thumb-height', '--ai-slider-thumb-radius', '--ai-slider-thumb-size', '--ai-slider-thumb-width',
     ]);
   });
 });
 
 describe('Tab underline: thickness md inside the border shorthand, independent of activeBorderWidth', () => {
-  const active = (activeBorderWidth: unknown, variant = 'underline') =>
-    getTabVariables({ ...defaultTabState, variant, activeSubtheme: 'primary', activeBorderWidth } as never)['--ai-tab-active-border'];
-  const EXPECTED = `${T_MD} solid var(--ai-color-primary, #3b82f6)`;
+  // var() fallbacks are not part of the contract (#1308 step 5, B1).
+  const active = (width: unknown, variant = 'underline') => {
+    const edge = width === 'none' ? { line: 'none' } : { line: 'solid', width };
+    const value = getTabVariables({ ...defaultTabState, active: { variant, subtheme: 'primary', edge } } as never)['--ai-tab-active-border'];
+    return value.replace(/var\((--[\w-]+),[^()]*\)/g, 'var($1)');
+  };
+  const EXPECTED = `${T_MD} solid var(--ai-color-primary)`;
   it('emits `<thickness md> solid <active colour>`', () => {
     expect(active('hairline')).toBe(EXPECTED);
   });
@@ -134,7 +143,7 @@ describe('Tab underline: thickness md inside the border shorthand, independent o
     expect(active('hairline')).not.toMatch(/\bthin\b|0\.125rem/);
   });
   it('the other variants are unchanged: cards follows activeBorderWidth, pills and segment are none', () => {
-    expect(active('hairline', 'cards')).toBe('thin solid var(--ai-color-border, #e5e7eb)');
+    expect(active('hairline', 'cards')).toBe('thin solid var(--ai-color-border)');
     expect(active('pills', 'pills')).toBe('none');
     expect(active('none', 'segment')).toBe('none');
   });
@@ -168,6 +177,8 @@ describe('focus ring: width and offset are the thickness md calc, with no variab
     expect(css).toMatch(/@property --ai-scale \{[^}]*initial-value: 1;/);
     expect(css).toMatch(/@property --ai-scale-md \{[^}]*initial-value: 1;/);
     expect(css).toMatch(/@property --ai-unit-thickness \{[^}]*initial-value: 0\.125rem;/);
+    // Browsers register a rem initial value only under the universal syntax (#1308 ruling).
+    expect(css).toMatch(/@property --ai-unit-thickness \{[^}]*syntax: '\*';/);
   });
   it('Combobox writes the ring from the same expression and no provider-only ring variable', () => {
     // The chip-remove ring box is a first-paint rule, so it sits beside the component (#1303).

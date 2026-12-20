@@ -25,7 +25,8 @@ const RATIOS = { xs: 0.75, sm: 0.8125, md: 0.875, lg: 1, xl: 1.125 } as const;
 const RATIO_X10000 = { xs: 7500, sm: 8125, md: 8750, lg: 10000, xl: 11250 } as const;
 const NAME = (s: string) => `--ai-font-size-${s}`;
 
-const typo = (masterFontSize: number) => ({ ...defaultTypographyState, masterFontSize });
+// #1308 step 7, batch 9a: typography is grouped; the master font size is the number group `masterFontSize`, holding `{ value }`
+const typo = (masterFontSize: number) => ({ ...defaultTypographyState, masterFontSize: { value: masterFontSize } });
 
 describe('FONT_RATIOS (ruling 1: one ratio table)', () => {
   it('is exactly the ruled table over the Size5 steps', () => {
@@ -122,7 +123,7 @@ describe('defaultParameters.masterFontSize (ruling 4: one source for the default
   });
 
   it('defaultTypographyState reads it (no second 16)', () => {
-    expect(defaultTypographyState.masterFontSize).toBe(defaultParameters.masterFontSize);
+    expect(defaultTypographyState.masterFontSize).toEqual({ value: defaultParameters.masterFontSize });
   });
 });
 
@@ -148,17 +149,18 @@ describe('typography slice (ruling 2)', () => {
     for (const m of [16, 20, 14.6]) expect(getTypographyVariables(typo(m))).toMatchObject(fontSizeVariables(m));
   });
 
-  it('masterFontSize fieldVars include every ladder variable and keep the existing four', () => {
-    const fv = TypographyThemeSlice.fieldVars?.masterFontSize ?? [];
+  // #1308 step 7, batch 9c: `ownedVars` is the slice's derived map from each group (named as the old field) to the variables it owns
+  it('masterFontSize ownedVars include every ladder variable and keep the existing four', () => {
+    const fv = TypographyThemeSlice.ownedVars?.masterFontSize ?? [];
     for (const s of SIZE5_STEPS) expect(fv, NAME(s)).toContain(NAME(s));
     for (const n of ['--ai-font-size-base', '--ai-font-size-control-sm', '--ai-font-size-control-md', '--ai-font-size-control-lg']) {
       expect(fv, n).toContain(n);
     }
   });
 
-  it('every variable a fieldVars entry names is one the slice emits', () => {
+  it('every variable an ownedVars entry names is one the slice emits', () => {
     const emitted = Object.keys(getTypographyVariables(typo(16)));
-    for (const names of Object.values(TypographyThemeSlice.fieldVars ?? {})) {
+    for (const names of Object.values(TypographyThemeSlice.ownedVars ?? {})) {
       for (const n of names as string[]) expect(emitted, n).toContain(n);
     }
   });
@@ -174,7 +176,7 @@ describe('typography slice (ruling 2)', () => {
 
 describe('Text size ramp (amendment: the ladder variable x scale factor, applied once, evaluated)', () => {
   const SIZES = ['xs', 'sm', 'md', 'lg', 'xl'] as const;
-  const tv = (scale: 'sm' | 'md' | 'lg') => getTextVariables({ scale });
+  const tv = (scale: 'sm' | 'md' | 'lg') => getTextVariables({ scale: { scale } });
   /** Evaluates each Text variable against the ladder emitted for `master` (px numbers). */
   const px = (scale: 'sm' | 'md' | 'lg', master = 16) =>
     SIZES.map((s) => evalCss(tv(scale)[`--ai-text-size-${s}`], fontSizeVariables(master)));
@@ -271,6 +273,6 @@ describe('@property rules for the font variables (ruling 4)', () => {
     expect(initial[NAME('xs')]).toBe('13.5px');
     expect(initial[NAME('md')]).toBe('15.75px');
     expect(initial[NAME('lg')]).toBe('18px');
-    expect(typography.defaultTypographyState.masterFontSize).toBe(18);
+    expect(typography.defaultTypographyState.masterFontSize).toEqual({ value: 18 });
   });
 });

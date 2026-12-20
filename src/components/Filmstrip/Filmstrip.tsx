@@ -3,12 +3,13 @@
 import React, { useRef, useState, useEffect, type ReactNode } from 'react';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
-import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { cornerRadius, paintBg } from '../../theme/ruleReads';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { useScrollOverflow } from '../shared/useScrollOverflow';
 import { useStableId } from '../shared/useStableId';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 import { useSurfaceContainer, frameStyle } from '../../theme/SurfaceContext';
-import { TabThemeSlice, type TabSliceState } from '../TabStrip/TabSlice';
+import { tabGrouped, type TabSlicePatch } from '../TabStrip/TabSlice';
 
 /** Data shape for each thumbnail in a `<Filmstrip>`. */
 export interface FilmstripItem {
@@ -53,11 +54,11 @@ export interface FilmstripProps extends DataAttributes {
   /**
    * Per-instance overrides for the active-item indicator. Reuses
    * `<TabStrip>`'s own registered `ThemeSlice` (its active-indicator
-   * tokens — `variant`/`size` are ignored here) rather than a second,
-   * parallel slice, so a filmstrip's active-thumbnail ring always matches
-   * the app's tab styling.
+   * tokens; only the `active` group's colour and radius show here) rather
+   * than a second, parallel slice, so a filmstrip's active-thumbnail ring
+   * always matches the app's tab styling.
    */
-  overrides?: Partial<TabSliceState>;
+  overrides?: Omit<TabSlicePatch, 'panel'>;
 }
 
 /**
@@ -81,7 +82,7 @@ export const Filmstrip: React.FC<FilmstripProps> = ({
 }) => {
   const id = useStableId(propId, 'filmstrip');
   const strings = useLocaleStrings().filmstrip;
-  const { vars } = useSliceOverrides(TabThemeSlice, overrides);
+  const { vars, groups: overriddenGroups } = useInstanceScopedOverrides(tabGrouped, overrides);
   const surface = useSurfaceContainer({ drawsBorder: false });
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const { canScrollLeft, canScrollRight, scrollBy } = useScrollOverflow(scrollContainerRef, [items]);
@@ -179,17 +180,17 @@ export const Filmstrip: React.FC<FilmstripProps> = ({
             justifyContent: 'center',
             width: '1.75rem',
             height: '1.75rem',
-            borderRadius: 'var(--ai-radius-md)',
-            background: 'var(--ai-color-surface, #ffffff)',
-            border: 'thin solid var(--ai-color-border, #d1d5db)',
-            color: 'var(--ai-color-text, #111827)',
+            ...cornerRadius('var(--ai-radius-md)'),
+            background: paintBg('var(--ai-color-surface)'),
+            border: 'thin solid var(--ai-color-border)',
+            color: 'var(--ai-color-text)',
             cursor: canScrollLeft ? 'pointer' : 'not-allowed',
             opacity: canScrollLeft ? 1 : 0.4,
             fontSize: '0.75rem',
             boxShadow: 'var(--ai-shadow-sm)',
             flexShrink: 0,
             zIndex: 2,
-            ['--ai-btn-bg' as string]: 'var(--ai-color-surface, #ffffff)',
+            ['--ai-btn-bg' as string]: 'var(--ai-color-surface)',
           }}
         >
           ◀
@@ -215,6 +216,7 @@ export const Filmstrip: React.FC<FilmstripProps> = ({
           outline: 'none',
         }}
       >
+        <InstanceOverrideScope sliceId={tabGrouped.id} groups={overriddenGroups}>
         {surface.wrap(items.map((item, index) => {
           const isActive = item.id === activeId;
           return (
@@ -246,22 +248,25 @@ export const Filmstrip: React.FC<FilmstripProps> = ({
                 flexShrink: 0,
                 borderRadius: 'var(--ai-tab-border-radius, var(--ai-radius-md))',
                 border: isActive
-                  ? `0.125rem solid var(--ai-tab-active-color, var(--ai-color-primary, #3b82f6))`
-                  : 'thin solid var(--ai-color-border, #d1d5db)',
+                  ? `0.125rem solid var(--ai-tab-active-color, var(--ai-color-primary))`
+                  : 'thin solid var(--ai-color-border)',
                 cursor: item.disabled ? 'not-allowed' : 'pointer',
                 opacity: item.disabled ? 0.5 : 1,
                 // No inline transition -- .ai-btn's own shared rule
-                // (interactionStyles.ts) already covers border-color and
-                // is !important, so this would be silently discarded
-                // outright, not just redundant (issue #411).
-                ['--ai-btn-bg' as string]: !isActive && surface.background ? surface.background : 'var(--ai-color-surface, #ffffff)',
+                // (interactionStyles.ts) already covers border-color, and an
+                // inline declaration would override it (issue #411).
+                ['--ai-btn-bg' as string]: !isActive && surface.background ? surface.background : 'var(--ai-color-surface)',
                 ...(isActive ? {} : frameStyle(surface)),
+                // Declared so the hover rule can repaint the thumbnail;
+                // unframed, `revert` leaves it on the browser's button fill.
+                background: paintBg((!isActive && surface.level !== null && surface.background) || 'revert'),
               }}
             >
               {item.content}
             </button>
           );
         }))}
+        </InstanceOverrideScope>
       </div>
 
       {(canScrollRight || rightFocused) && (
@@ -279,17 +284,17 @@ export const Filmstrip: React.FC<FilmstripProps> = ({
             justifyContent: 'center',
             width: '1.75rem',
             height: '1.75rem',
-            borderRadius: 'var(--ai-radius-md)',
-            background: 'var(--ai-color-surface, #ffffff)',
-            border: 'thin solid var(--ai-color-border, #d1d5db)',
-            color: 'var(--ai-color-text, #111827)',
+            ...cornerRadius('var(--ai-radius-md)'),
+            background: paintBg('var(--ai-color-surface)'),
+            border: 'thin solid var(--ai-color-border)',
+            color: 'var(--ai-color-text)',
             cursor: canScrollRight ? 'pointer' : 'not-allowed',
             opacity: canScrollRight ? 1 : 0.4,
             fontSize: '0.75rem',
             boxShadow: 'var(--ai-shadow-sm)',
             flexShrink: 0,
             zIndex: 2,
-            ['--ai-btn-bg' as string]: 'var(--ai-color-surface, #ffffff)',
+            ['--ai-btn-bg' as string]: 'var(--ai-color-surface)',
           }}
         >
           ▶

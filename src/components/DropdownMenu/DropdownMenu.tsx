@@ -13,16 +13,18 @@ import React, { useRef, useState, type ReactNode, type ReactElement } from 'reac
 import { Menu } from '@base-ui/react/menu';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { readCorners } from '../../theme/ruleReads';
 import { useStableId } from '../shared/useStableId';
-import { ResetPositionDomains } from '../shared/ResetPositionDomains';
-import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { PortalBoundary } from '../../theme/portalBoundary';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { useSurfaceOverlay } from '../../theme/SurfaceContext';
 import { computeCornerSquaring, renderTriggerWithCornerSquaring, useActualPopoverSide } from '../../theme/connectedPopoverStyles';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
 import { type SubthemeName } from '../../theme/subtheme';
-import { DropdownMenuThemeSlice, type DropdownMenuSliceState } from './DropdownMenuSlice';
-import { ANCHORED_POP, DROPDOWN_COLLISION, OverlayAnimationSheet, OverlayCSP, triggerRenderProps, useAnchoredBoundary, useOverlayLayer } from '../Overlay/baseui/overlayLayer';
+import { dropdownMenuGrouped, type DropdownMenuSlicePatch } from './DropdownMenuSlice';
+import { DROPDOWN_COLLISION, OverlayCSP, triggerRenderProps, useAnchoredBoundary, useOverlayLayer } from '../Overlay/baseui/overlayLayer';
 import { MENU_POPUP_CLASS, MenuItemList, menuPopupStyle } from './menuParts';
+import { MenuAnimationSheet } from './MenuAnimationSheet';
 
 /** Data shape for each item in a `<DropdownMenu>`. */
 export interface MenuItemData {
@@ -67,7 +69,7 @@ export interface DropdownMenuProps extends DataAttributes {
    */
   align?: 'start' | 'center' | 'end';
   /** Per-instance overrides for shadow depth and item density. */
-  overrides?: Partial<DropdownMenuSliceState> & { subtheme?: SubthemeName };
+  overrides?: DropdownMenuSlicePatch & { subtheme?: SubthemeName };
 }
 
 /**
@@ -84,7 +86,7 @@ export const DropdownMenu: React.FC<DropdownMenuProps> = ({
   ...rest
 }) => {
   const id = useStableId(propId, 'menu');
-  const { vars: menuVars } = useSliceOverrides(DropdownMenuThemeSlice, overrides);
+  const { vars: menuVars, groups } = useInstanceScopedOverrides(dropdownMenuGrouped, overrides);
   const surface = useSurfaceOverlay();
   const { container, zIndex } = useOverlayLayer('DROPDOWN');
   const boundary = useAnchoredBoundary();
@@ -99,7 +101,7 @@ export const DropdownMenu: React.FC<DropdownMenuProps> = ({
 
   return (
     <OverlayCSP>
-      <OverlayAnimationSheet styleId="toolcrib-menu-animations-baseui" parts={[{ className: MENU_POPUP_CLASS, ...ANCHORED_POP }]} />
+      <MenuAnimationSheet />
       <Menu.Root
         onOpenChange={open => {
           setIsOpen(open);
@@ -107,8 +109,8 @@ export const DropdownMenu: React.FC<DropdownMenuProps> = ({
         }}
       >
         <Menu.Trigger {...triggerRenderProps(renderedTrigger)} />
-        <ResetPositionDomains>
         <Menu.Portal container={container}>
+        <PortalBoundary instance={{ subtheme: overrides?.subtheme }}>
           <Menu.Positioner {...boundary} side={side} align={align} sideOffset={squaring.sideOffset} collisionAvoidance={DROPDOWN_COLLISION} style={{ zIndex }}>
             <Menu.Popup
               {...pickDataAttributes(rest)}
@@ -116,17 +118,19 @@ export const DropdownMenu: React.FC<DropdownMenuProps> = ({
               className={`ai-focus-ring ${MENU_POPUP_CLASS}`}
               data-ai-domain="surface"
               {...surface.attrs}
-              style={{
+              style={readCorners({
                 ...menuPopupStyle('--ai-dropdownmenu-shadow', surface),
                 ...squaring.popupCornerStyle,
                 ...menuVars,
-              }}
+              })}
             >
-              <MenuItemList id={id} items={items} paddingVar="--ai-dropdownmenu-item-padding" />
+              <InstanceOverrideScope sliceId={dropdownMenuGrouped.id} groups={groups}>
+                <MenuItemList id={id} items={items} paddingVar="--ai-dropdownmenu-item-padding" />
+              </InstanceOverrideScope>
             </Menu.Popup>
           </Menu.Positioner>
+        </PortalBoundary>
         </Menu.Portal>
-        </ResetPositionDomains>
       </Menu.Root>
     </OverlayCSP>
   );

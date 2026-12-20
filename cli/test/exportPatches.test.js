@@ -12,6 +12,7 @@ describe('analyzeExport — full fixture', () => {
   it('exports the allowlist and shared-file constants', () => {
     expect(ALLOWLIST).toEqual(['components', 'theme', 'eventBus', 'observer']);
     expect(SHARED_FILES).toContain('eventBus/eventBus.ts');
+    expect(SHARED_FILES).toContain('components/ThemeEditor/sliceSpecs.ts');
   });
 
   it('orders component units alphabetically, then infrastructure', () => {
@@ -27,7 +28,7 @@ describe('analyzeExport — full fixture', () => {
     expect(filePaths(gauge)).toEqual([
       'components/Gauge/Gauge.tsx',
       'components/Gauge/GaugeSlice.ts',
-      'components/ThemeEditor/sliceEditorControls.tsx',
+      'components/ThemeEditor/sliceSpecs.ts',
       'eventBus/eventBus.ts',
       'theme/gaugeMath.ts',
       'theme/registerThemeSlices.ts',
@@ -41,7 +42,7 @@ describe('analyzeExport — full fixture', () => {
     const hunks = (p) => gauge.files.find((f) => f.relPath === p).hunks;
     expect(hunks('eventBus/eventBus.ts')).toBe(1);
     expect(hunks('theme/registerThemeSlices.ts')).toBe(2);
-    expect(hunks('components/ThemeEditor/sliceEditorControls.tsx')).toBe(2);
+    expect(hunks('components/ThemeEditor/sliceSpecs.ts')).toBe(1);
   });
 
   it("gives each contribution only its own hunks, so it applies to the base on its own", () => {
@@ -330,10 +331,30 @@ describe('analyzeExport — checklist rules', () => {
   });
 
   it('theme_slice fails when the registry hunks are missing', () => {
-    const slice = `import type { ThemeSlice } from '../../theme/slice';\nexport const FooThemeSlice: ThemeSlice<{}> = { id: 'foo' };\n`;
+    const slice = `import { defineGroupedSlice } from '../../theme/groupedSlice';\nexport const FooThemeSlice = defineGroupedSlice({ id: 'foo', name: 'Foo', groups: {} }).theme;\n`;
     const c = newComponent(`${header}export const Foo = () => null;\n`, { 'components/Foo/FooSlice.ts': slice });
     expect(c.theme_slice.status).toBe('fail');
     expect(c.theme_slice.details).toHaveLength(2);
+  });
+
+  // #1308 step 7 batch 9c (ruling D3): a consumer slice is one built by defineGroupedSlice, also when the object is spread
+  // into a literal. A hand-written `: ThemeSlice<` object is no longer a slice.
+  it('theme_slice detects the spread literal form of a grouped slice', () => {
+    const slice = `import { defineGroupedSlice } from '../../theme/groupedSlice';\nconst foo = defineGroupedSlice({ id: 'foo', name: 'Foo', groups: {} });\nexport const FooThemeSlice = { ...foo.theme, id: 'foo', name: 'Foo' };\n`;
+    const c = newComponent(`${header}export const Foo = () => null;\n`, { 'components/Foo/FooSlice.ts': slice });
+    expect(c.theme_slice.status).toBe('fail');
+  });
+
+  it('theme_slice does not apply to a hand-written `: ThemeSlice<` object', () => {
+    const slice = `import type { ThemeSlice } from '../../theme/slice';\nexport const FooThemeSlice: ThemeSlice<{}> = { id: 'foo' };\n`;
+    const c = newComponent(`${header}export const Foo = () => null;\n`, { 'components/Foo/FooSlice.ts': slice });
+    expect(c.theme_slice.status).toBe('n/a');
+  });
+
+  it('theme_slice does not apply to a file that only mentions defineGroupedSlice in a comment', () => {
+    const slice = `// see defineGroupedSlice(\nexport const foo = { id: 'foo' };\n`;
+    const c = newComponent(`${header}export const Foo = () => null;\n`, { 'components/Foo/FooSlice.ts': slice });
+    expect(c.theme_slice.status).toBe('n/a');
   });
 
   it('event_prefix fails when an attributed channel is not one of the contribution prefixes', () => {
@@ -376,19 +397,19 @@ describe('analyzeExport — attribution of quoted and hyphenated keys', () => {
   it('attributes a double-quoted channel and a quoted hyphenated registry key to their component', () => {
     const release = {
       'eventBus/eventBus.ts': `export interface AIEventMap {\n  'card:opened': {};\n}\n`,
-      'components/ThemeEditor/sliceEditorControls.tsx': `export const SLICE_EDITOR_CONTROLS = {\n  card: (state: any) => null,\n};\n`,
+      'components/ThemeEditor/sliceSpecs.ts': `export const SLICE_SPECS = {\n  card: {},\n};\n`,
     };
     const local = {
       'eventBus/eventBus.ts': `export interface AIEventMap {\n  'card:opened': {};\n  "widget:changed": { v: number };\n}\n`,
-      'components/ThemeEditor/sliceEditorControls.tsx': `export const SLICE_EDITOR_CONTROLS = {\n  card: (state: any) => null,\n  'my-widget': (state: any) => null,\n};\n`,
+      'components/ThemeEditor/sliceSpecs.ts': `export const SLICE_SPECS = {\n  card: {},\n  'my-widget': {},\n};\n`,
       'components/Widget/Widget.tsx': `/**\n * @manifest A widget\n * @manifestCategory Containers\n */\nexport const Widget = () => null;\n`,
-      'components/Widget/WidgetSlice.ts': `import type { ThemeSlice } from '../../theme/slice';\nexport const WidgetThemeSlice: ThemeSlice<{}> = { id: "my-widget" };\n`,
+      'components/Widget/WidgetSlice.ts': `import { defineGroupedSlice } from '../../theme/groupedSlice';\nexport const WidgetThemeSlice = defineGroupedSlice({ id: "my-widget", name: 'Widget', groups: {} }).theme;\n`,
     };
     const r = run(release, local);
     const widget = byName(r, 'Widget');
     expect(r.appSpecific).toEqual([]);
     expect(r.ambiguous).toEqual([]);
     expect(widget.files.find((f) => f.relPath === 'eventBus/eventBus.ts').hunks).toBe(1);
-    expect(widget.files.find((f) => f.relPath === 'components/ThemeEditor/sliceEditorControls.tsx').hunks).toBe(1);
+    expect(widget.files.find((f) => f.relPath === 'components/ThemeEditor/sliceSpecs.ts').hunks).toBe(1);
   });
 });

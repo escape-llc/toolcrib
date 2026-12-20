@@ -9,19 +9,20 @@ import React, { useState, type ReactNode, type ReactElement } from 'react';
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { cornerRadius } from '../../theme/ruleReads';
 import { useAIEvent } from '../../eventBus/useAIEvent';
 import { useOwnEmit } from '../../eventBus/useOwnEmit';
 import { AIErrorBoundary } from '../ErrorBoundary/AIErrorBoundary';
 import { useStableId } from '../shared/useStableId';
-import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { useSurfaceOverlay, useOverlayFooterSurface } from '../../theme/SurfaceContext';
 import { type SubthemeName } from '../../theme/subtheme';
 import { Button } from '../Form/FormComponents';
-import { ModalThemeSlice, type ModalSliceState } from './ModalSlice';
+import { modalGrouped, type ModalSlicePatch } from './ModalSlice';
 import { VIEWPORT_EDGES, VIEWPORT_INSET } from '../../theme/viewport';
 import { OverlayAnimationSheet, OverlayCSP, triggerRenderProps, useOverlayLayer } from './baseui/overlayLayer';
 import { ComponentSheet } from '../../theme/styleWriter';
-import { ResetPositionDomains } from '../shared/ResetPositionDomains';
+import { PortalBoundary } from '../../theme/portalBoundary';
 
 // #738: while another dialog is open on top of this one, it recedes.
 // Base UI marks the parent popup [data-nested-dialog-open] and sets
@@ -31,7 +32,7 @@ import { ResetPositionDomains } from '../shared/ResetPositionDomains';
 // individual `scale` property, not `transform`, so it composes with the
 // enter/exit keyframes and any transform the popup gets later.
 const NESTED_RECEDE_CSS = `
-.ai-modal-content { transition: scale var(--ai-duration-normal, 220ms) var(--ai-easing, ease); }
+.ai-modal-content { transition: scale var(--ai-duration-normal) var(--ai-easing); }
 .ai-modal-content[data-nested-dialog-open] { scale: calc(1 - var(--ai-modal-nested-scale-step) * var(--nested-dialogs, 1)); }
 `;
 
@@ -102,7 +103,7 @@ export interface ModalProps extends DataAttributes {
    */
   align?: 'center' | 'top';
   /** Per-instance overrides for backdrop blur and overlay darkness. */
-  overrides?: Partial<ModalSliceState> & { subtheme?: SubthemeName };
+  overrides?: ModalSlicePatch & { subtheme?: SubthemeName };
 }
 
 /** Props for the `<Modal.Header>`, `.Body`, `.Footer` and `.Actions` slots. */
@@ -131,7 +132,7 @@ const ModalRoot: React.FC<ModalProps> = ({
 }) => {
   const id = useStableId(propId, 'modal');
   const { container, zIndex } = useOverlayLayer('MODAL', zIndexProp);
-  const { vars: modalVars } = useSliceOverrides(ModalThemeSlice, overrides);
+  const { vars: modalVars, groups: overriddenGroups } = useInstanceScopedOverrides(modalGrouped, overrides);
   // Surface mode (from React context, so the portal follows): level 2, no border, content one level deeper.
   const surface = useSurfaceOverlay();
   const [internalIsOpen, setInternalIsOpen] = useState(false);
@@ -166,8 +167,8 @@ const ModalRoot: React.FC<ModalProps> = ({
             (aria-haspopup/expanded, focus return on close) land on the
             consumer's own element. */}
         {trigger && <BaseDialog.Trigger {...triggerRenderProps(trigger)} />}
-        <ResetPositionDomains>
         <BaseDialog.Portal container={container}>
+        <PortalBoundary instance={{ subtheme: overrides?.subtheme }}>
           <BaseDialog.Backdrop
             className="ai-modal-overlay"
             style={{
@@ -199,9 +200,9 @@ const ModalRoot: React.FC<ModalProps> = ({
               {...surface.attrs}
               className="ai-focus-ring ai-modal-content"
               style={{
-                background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
-                borderRadius: 'var(--ai-radius-lg)',
-                border: `${surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border, #e5e7eb)`,
+                background: surface.background ?? 'var(--ai-color-surface)',
+                ...cornerRadius('var(--ai-radius-lg)'),
+                border: `${surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border)`,
                 boxShadow: 'var(--ai-shadow-lg)',
                 width,
                 height,
@@ -212,7 +213,6 @@ const ModalRoot: React.FC<ModalProps> = ({
                 overflow: 'hidden',
                 position: 'relative',
                 zIndex: zIndex + 1,
-                outline: 'none',
                 contain: 'content',
                 // The popup reads --ai-modal-nested-scale-step, so an
                 // instance override has to reach it, not just the backdrop.
@@ -220,11 +220,15 @@ const ModalRoot: React.FC<ModalProps> = ({
               }}
             >
               <BaseDialog.Title style={{ display: 'none' }}>{ariaLabel}</BaseDialog.Title>
-              <AIErrorBoundary componentName="Modal">{surface.wrap(children)}</AIErrorBoundary>
+              <AIErrorBoundary componentName="Modal">
+                <InstanceOverrideScope sliceId={modalGrouped.id} groups={overriddenGroups}>
+                  {children}
+                </InstanceOverrideScope>
+              </AIErrorBoundary>
             </BaseDialog.Popup>
           </BaseDialog.Viewport>
+        </PortalBoundary>
         </BaseDialog.Portal>
-        </ResetPositionDomains>
       </BaseDialog.Root>
     </OverlayCSP>
   );
@@ -235,10 +239,10 @@ const ModalHeader: React.FC<ModalSectionProps> = ({ children, ...rest }) => (
     {...pickDataAttributes(rest)}
     style={{
       padding: 'var(--ai-padding-xl)',
-      borderBottom: 'thin solid var(--ai-color-border, #e5e7eb)',
+      borderBottom: 'thin solid var(--ai-color-border)',
       fontWeight: 'var(--ai-font-weight-bold, 700)',
       fontSize: '1.25rem',
-      color: 'var(--ai-color-text, #111827)',
+      color: 'var(--ai-color-text)',
     }}
   >
     {children}
@@ -251,7 +255,7 @@ const ModalBody: React.FC<ModalSectionProps> = ({ children, ...rest }) => (
     style={{
       padding: 'var(--ai-padding-xl)',
       overflowY: 'auto',
-      color: 'var(--ai-color-text, #111827)',
+      color: 'var(--ai-color-text)',
       fontSize: '0.875rem',
       flex: 1,
       minHeight: 0,
@@ -270,8 +274,8 @@ const ModalFooter: React.FC<ModalSectionProps> = ({ children, ...rest }) => {
       {...surface?.attrs}
       style={{
         padding: 'var(--ai-padding-xl)',
-        borderTop: `${surface ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border, #e5e7eb)`,
-        background: surface?.background ?? 'var(--ai-color-surface-container, #f9fafb)',
+        borderTop: `${surface ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border)`,
+        background: surface?.background ?? 'var(--ai-color-surface-container)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',

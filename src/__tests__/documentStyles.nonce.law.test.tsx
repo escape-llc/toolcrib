@@ -60,7 +60,7 @@ describe('nonce path', () => {
     const seen: Record<string, string | null> = {};
     const Probe = () => {
       useLayoutEffect(() => {
-        for (const id of [...PROVIDER_SHEETS.filter(s => s !== 'toolcrib-responsive-theme'), ...FIRST_PAINT_SHEETS, ...COMPONENT_SHEETS]) {
+        for (const id of [...PROVIDER_SHEETS, ...FIRST_PAINT_SHEETS, ...COMPONENT_SHEETS]) {
           const el = findSheet(document, id);
           seen[id] = el ? el.nonce : null;
         }

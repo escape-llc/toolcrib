@@ -14,7 +14,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { getSparseVariables } from '../theme/slice';
 import { STEP_MULTIPLIERS, SCALE_UNITS, resolveSize, type Size5, type SizeNone } from '../theme/scale';
-import { defaultAvatarState, type AvatarSliceState } from '../components/Avatar/AvatarSlice';
+import { defaultAvatarState, type AvatarSliceState, type AvatarRadius } from '../components/Avatar/AvatarSlice';
+import { setTo } from '../theme/patchAlgebra';
+import { cornerRaw } from './testUtils/slicesBatch6';
 import { stripComments } from './testUtils/cssCalc';
 import { evalLength } from './testUtils/radiusBorderFields';
 import {
@@ -28,23 +30,25 @@ const RADIUS_UNIT = parseFloat(SCALE_UNITS.radius);
 type Eq<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
 
 describe('the state type (type-level, checked by tsc)', () => {
-  it('AvatarSliceState is exactly { radius: Size5 | none; round: boolean }', () => {
+  it('AvatarSliceState is exactly { corner: round | rounded with a Size5 | none radius } (#1308 step 7 batch 6: the flat radius and round became the sum)', () => {
+    type Corner = AvatarSliceState['corner'];
     const checks: true[] = [
-      true as Eq<AvatarSliceState['radius'], Size5 | SizeNone>,
-      true as Eq<AvatarSliceState['round'], boolean>,
-      true as Eq<keyof AvatarSliceState, 'radius' | 'round'>,
+      true as Eq<AvatarRadius, Size5 | SizeNone>,
+      true as Eq<keyof AvatarSliceState, 'corner'>,
+      true as Eq<Extract<Corner, { kind: 'rounded' }>['radius'], Size5 | SizeNone>,
+      true as Eq<Corner['kind'], 'round' | 'rounded'>,
     ];
-    expect(checks).toHaveLength(3);
+    expect(checks).toHaveLength(4);
   });
 });
 
 describe('defaults', () => {
-  it('the exported default state is { radius: md, round: true }', () => {
-    expect(defaultAvatarState).toEqual({ radius: 'md', round: true });
+  it('the exported default state is { corner: { kind: round } } (the old { radius: md, round: true })', () => {
+    expect(defaultAvatarState).toEqual({ corner: { kind: 'round' } });
   });
 
   it('the registered slice default is that same state', () => {
-    expect(sliceOf(AVATAR.slice).defaultState).toEqual({ radius: 'md', round: true });
+    expect(sliceOf(AVATAR.slice).defaultState).toEqual({ corner: { kind: 'round' } });
   });
 
   it('the default output is exactly 50%', () => {
@@ -114,7 +118,7 @@ describe('round false: the radius ladder', () => {
   it('an invalid radius falls back to the default radius (md), not to a circle and not through', () => {
     for (const bad of unknownRadius()) {
       expect(() => flat(bad), JSON.stringify(bad)).not.toThrow();
-      expect(flat(bad), JSON.stringify(bad)).toBe(resolveSize('radius', defaultAvatarState.radius, 1));
+      expect(flat(bad), JSON.stringify(bad)).toBe(resolveSize('radius', 'md', 1));
     }
   });
 
@@ -141,9 +145,9 @@ describe('both round values are enumerated: only the boolean true gives 50%', ()
     }
   });
 
-  it('the fallback for round comes from defaultAvatarState.round (true)', () => {
-    expect(defaultAvatarState.round).toBe(true);
-    expect(typeof defaultAvatarState.round).toBe('boolean');
+  it('the fallback for an unknown tag is the default corner, round', () => {
+    expect(defaultAvatarState.corner.kind).toBe('round');
+    expect(cornerRaw('false', 'lg')).toEqual({ kind: 'false', radius: 'lg' });
   });
 });
 
@@ -155,48 +159,49 @@ describe('global corner-radius mode: Avatar radius with round false does not fol
 
 describe('sparse overrides (getSparseVariables)', () => {
   const slice = () => sliceOf(AVATAR.slice);
+  const sparse = (patch: unknown) => getSparseVariables(slice(), patch as never);
+  const corner = (round: unknown, radius?: unknown) => ({ corner: setTo(cornerRaw(round, radius)) });
+  /** A patch of the radius alone: it acts on the rounded fiber, so under a round theme it shows nothing. */
+  const radiusOnly = (r: unknown) => ({ corner: { kind: 'fiber', fibers: { rounded: { radius: setTo(r) } } } });
 
-  it('fieldVars maps both radius and round to --ai-avatar-radius', () => {
-    const fv = slice().fieldVars as Record<string, string[]>;
-    expect(fv).toBeDefined();
-    expect(fv[AVATAR.radiusKey]).toEqual([AVATAR.variable]);
-    expect(fv[AVATAR.roundKey]).toEqual([AVATAR.variable]);
+  it('ownedVars maps the corner to --ai-avatar-radius', () => {
+    expect(slice().ownedVars).toEqual({ corner: [AVATAR.variable] });
   });
 
-  it('round alone emits exactly the one variable, with the merged value', () => {
-    const sparse = getSparseVariables(slice(), { round: false });
-    expect(Object.keys(sparse)).toEqual([AVATAR.variable]);
-    expect(sparse[AVATAR.variable]).toBe(resolveSize('radius', 'md', 1));
-    expect(getSparseVariables(slice(), { round: true })[AVATAR.variable]).toBe('50%');
+  it('flipping to rounded emits exactly the one variable, with the default radius md; round is 50%', () => {
+    const out = sparse(corner(false, 'md'));
+    expect(Object.keys(out)).toEqual([AVATAR.variable]);
+    expect(out[AVATAR.variable]).toBe(resolveSize('radius', 'md', 1));
+    expect(sparse(corner(true))[AVATAR.variable]).toBe('50%');
   });
 
-  it('radius alone under the default (round true) shows nothing: the value stays 50%', () => {
+  it('a radius patch alone under the default (round) shows nothing: the value stays 50%', () => {
     for (const r of AVATAR_VALUES) {
-      const sparse = getSparseVariables(slice(), { radius: r } as never);
-      expect(Object.keys(sparse)).toEqual([AVATAR.variable]);
-      expect(sparse[AVATAR.variable], r).toBe('50%');
+      const out = sparse(radiusOnly(r));
+      expect(Object.keys(out)).toEqual([AVATAR.variable]);
+      expect(out[AVATAR.variable], r).toBe('50%');
     }
   });
 
-  it('radius with round false shows the ladder value', () => {
-    expect(getSparseVariables(slice(), { round: false, radius: 'lg' })[AVATAR.variable]).toBe(resolveSize('radius', 'lg', 1));
-    expect(getSparseVariables(slice(), { round: false, radius: 'none' })[AVATAR.variable]).toBe('0');
+  it('rounded with a radius shows the ladder value', () => {
+    expect(sparse(corner(false, 'lg'))[AVATAR.variable]).toBe(resolveSize('radius', 'lg', 1));
+    expect(sparse(corner(false, 'none'))[AVATAR.variable]).toBe('0');
   });
 
-  it('round true with an explicit radius still wins', () => {
-    expect(getSparseVariables(slice(), { round: true, radius: 'xl' })[AVATAR.variable]).toBe('50%');
-    expect(getSparseVariables(slice(), { round: true, radius: 'none' })[AVATAR.variable]).toBe('50%');
+  it('round with a stray radius is still round (the round fiber has no radius)', () => {
+    expect(sparse(corner(true, 'xl'))[AVATAR.variable]).toBe('50%');
+    expect(sparse(corner(true, 'none'))[AVATAR.variable]).toBe('50%');
   });
 
   it('nothing provided emits nothing', () => {
-    expect(getSparseVariables(slice(), {})).toEqual({});
-    expect(getSparseVariables(slice(), { round: undefined, radius: undefined } as never)).toEqual({});
+    expect(sparse({})).toEqual({});
+    expect(sparse({ corner: undefined })).toEqual({});
   });
 
   it('an invalid radius in an override does not throw and falls back like the full output', () => {
     for (const w of unknownRadius()) {
-      expect(() => getSparseVariables(slice(), { round: false, radius: w } as never), String(w)).not.toThrow();
-      expect(getSparseVariables(slice(), { round: false, radius: w } as never), String(w)).toEqual(getSparseVariables(slice(), { round: false, radius: 'md' }));
+      expect(() => sparse(corner(false, w)), String(w)).not.toThrow();
+      expect(sparse(corner(false, w)), String(w)).toEqual(sparse(corner(false, 'md')));
     }
   });
 });
@@ -247,8 +252,8 @@ describe('source scan: AvatarSlice.tsx and the removed shape vocabulary', () => 
     // raw text on purpose: the prop doc comment flows into the manifest, so it must be reworded too (ruling "Missed edits")
     const avatar = fs.readFileSync(path.join(ROOT, 'components/Avatar/Avatar.tsx'), 'utf8');
     expect(avatar).not.toMatch(/\bshape\b/i);
-    const editor = fs.readFileSync(path.join(ROOT, 'components/ThemeEditor/sliceEditorControls.tsx'), 'utf8');
-    expect(editor).not.toMatch(/state\.shape\b/);
-    expect(editor).not.toMatch(/Avatar Shape/);
+    const table = fs.readFileSync(path.join(ROOT, 'components/ThemeEditor/sliceSpecs.ts'), 'utf8');
+    expect(table).not.toMatch(/state\.shape\b/);
+    expect(table).not.toMatch(/Avatar Shape/);
   });
 });

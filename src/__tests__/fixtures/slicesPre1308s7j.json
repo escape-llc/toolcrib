@@ -1,0 +1,1938 @@
+{
+ "source": "feat/1308-theme-rewrite ce5ab0f",
+ "densityShiftNames": [],
+ "families": {
+  "padding": {
+   "getter": {
+    "default": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+    },
+    "none": {
+     "--ai-padding-xs": "0",
+     "--ai-padding-sm": "0 0",
+     "--ai-padding-md": "0 0",
+     "--ai-padding-lg": "0 0",
+     "--ai-padding-xl": "0 0"
+    },
+    "xs": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 2) * var(--ai-space-x-ratio))"
+    },
+    "sm": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 2) * var(--ai-space-x-ratio))"
+    },
+    "md": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+    },
+    "lg": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 2) * var(--ai-space-x-ratio))"
+    },
+    "xl": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 2) * var(--ai-space-x-ratio))"
+    },
+    "bad:string:spacious": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+    },
+    "bad:string:compact": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+    },
+    "bad:string:normal": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+    },
+    "bad:string:pill": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+    },
+    "bad:string:": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+    },
+    "bad:string:XL": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+    },
+    "bad:string:hairline": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+    },
+    "bad:number:7": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+    },
+    "bad:object:null": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+    }
+   },
+   "slice": {
+    "default": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+    },
+    "none": {
+     "--ai-padding-xs": "0",
+     "--ai-padding-sm": "0 0",
+     "--ai-padding-md": "0 0",
+     "--ai-padding-lg": "0 0",
+     "--ai-padding-xl": "0 0"
+    },
+    "xs": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 2) * var(--ai-space-x-ratio))"
+    },
+    "sm": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 2) * var(--ai-space-x-ratio))"
+    },
+    "md": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+    },
+    "lg": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 2) * var(--ai-space-x-ratio))"
+    },
+    "xl": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 2) * var(--ai-space-x-ratio))"
+    },
+    "bad:string:spacious": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+    },
+    "bad:string:compact": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+    },
+    "bad:string:normal": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+    },
+    "bad:string:pill": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+    },
+    "bad:string:": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+    },
+    "bad:string:XL": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+    },
+    "bad:string:hairline": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+    },
+    "bad:number:7": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+    },
+    "bad:object:null": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+    }
+   },
+   "theme": {
+    "none": {
+     "--ai-padding-xs": "0",
+     "--ai-padding-sm": "0 0",
+     "--ai-padding-md": "0 0",
+     "--ai-padding-lg": "0 0",
+     "--ai-padding-xl": "0 0"
+    },
+    "xs": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 2) * var(--ai-space-x-ratio))"
+    },
+    "sm": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 2) * var(--ai-space-x-ratio))"
+    },
+    "md": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+    },
+    "lg": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 2) * var(--ai-space-x-ratio))"
+    },
+    "xl": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 2) * var(--ai-space-x-ratio))"
+    },
+    "bad:string:spacious": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+    },
+    "bad:string:compact": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+    },
+    "bad:string:normal": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+    },
+    "bad:string:pill": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+    },
+    "bad:string:": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+    },
+    "bad:string:XL": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+    },
+    "bad:string:hairline": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+    },
+    "bad:number:7": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+    },
+    "bad:object:null": {
+     "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+     "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+     "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+     "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+    }
+   },
+   "tiers": {
+    "base only": {
+     "vars": {
+      "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+      "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+      "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+      "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+      "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+     },
+     "blocks": []
+    },
+    "one tier": {
+     "vars": {
+      "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 0.5)",
+      "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 0.75) * var(--ai-space-x-ratio))",
+      "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1) * var(--ai-space-x-ratio))",
+      "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1.5) * var(--ai-space-x-ratio))",
+      "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 2) * var(--ai-space-x-ratio))"
+     },
+     "blocks": [
+      {
+       "factor": "W",
+       "point": "md",
+       "query": "(min-width: 768px)",
+       "vars": {
+        "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 0.5)",
+        "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 0.75) * var(--ai-space-x-ratio))",
+        "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1) * var(--ai-space-x-ratio))",
+        "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1.5) * var(--ai-space-x-ratio))",
+        "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 2) * var(--ai-space-x-ratio))"
+       }
+      }
+     ]
+    },
+    "tiers up and down": {
+     "vars": {
+      "--ai-padding-xs": "0",
+      "--ai-padding-sm": "0 0",
+      "--ai-padding-md": "0 0",
+      "--ai-padding-lg": "0 0",
+      "--ai-padding-xl": "0 0"
+     },
+     "blocks": [
+      {
+       "factor": "W",
+       "point": "sm",
+       "query": "(min-width: 640px)",
+       "vars": {
+        "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 0.5)",
+        "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 0.75) * var(--ai-space-x-ratio))",
+        "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1) * var(--ai-space-x-ratio))",
+        "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1.5) * var(--ai-space-x-ratio))",
+        "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 2) * var(--ai-space-x-ratio))"
+       }
+      },
+      {
+       "factor": "W",
+       "point": "lg",
+       "query": "(min-width: 1024px)",
+       "vars": {
+        "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 0.5)",
+        "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 0.75) * var(--ai-space-x-ratio))",
+        "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1) * var(--ai-space-x-ratio))",
+        "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1.5) * var(--ai-space-x-ratio))",
+        "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 2) * var(--ai-space-x-ratio))"
+       }
+      }
+     ]
+    },
+    "every tier": {
+     "vars": {
+      "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 0.5)",
+      "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 0.75) * var(--ai-space-x-ratio))",
+      "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1) * var(--ai-space-x-ratio))",
+      "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1.5) * var(--ai-space-x-ratio))",
+      "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 2) * var(--ai-space-x-ratio))"
+     },
+     "blocks": [
+      {
+       "factor": "W",
+       "point": "sm",
+       "query": "(min-width: 640px)",
+       "vars": {
+        "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 0.5)",
+        "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 0.75) * var(--ai-space-x-ratio))",
+        "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1) * var(--ai-space-x-ratio))",
+        "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1.5) * var(--ai-space-x-ratio))",
+        "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 2) * var(--ai-space-x-ratio))"
+       }
+      },
+      {
+       "factor": "W",
+       "point": "md",
+       "query": "(min-width: 768px)",
+       "vars": {
+        "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+        "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+        "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+        "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+        "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+       }
+      },
+      {
+       "factor": "W",
+       "point": "lg",
+       "query": "(min-width: 1024px)",
+       "vars": {
+        "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 0.5)",
+        "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 0.75) * var(--ai-space-x-ratio))",
+        "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1) * var(--ai-space-x-ratio))",
+        "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1.5) * var(--ai-space-x-ratio))",
+        "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 2) * var(--ai-space-x-ratio))"
+       }
+      },
+      {
+       "factor": "W",
+       "point": "xl",
+       "query": "(min-width: 1280px)",
+       "vars": {
+        "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 0.5)",
+        "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 0.75) * var(--ai-space-x-ratio))",
+        "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1) * var(--ai-space-x-ratio))",
+        "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1.5) * var(--ai-space-x-ratio))",
+        "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 2) * var(--ai-space-x-ratio))"
+       }
+      }
+     ]
+    },
+    "tier below to none": {
+     "vars": {
+      "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 0.5)",
+      "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 0.75) * var(--ai-space-x-ratio))",
+      "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1) * var(--ai-space-x-ratio))",
+      "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1.5) * var(--ai-space-x-ratio))",
+      "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 2) * var(--ai-space-x-ratio))"
+     },
+     "blocks": [
+      {
+       "factor": "W",
+       "point": "xl",
+       "query": "(min-width: 1280px)",
+       "vars": {
+        "--ai-padding-xs": "0",
+        "--ai-padding-sm": "0 0",
+        "--ai-padding-md": "0 0",
+        "--ai-padding-lg": "0 0",
+        "--ai-padding-xl": "0 0"
+       }
+      }
+     ]
+    },
+    "a tier equal to the tier below": {
+     "vars": {
+      "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 0.5)",
+      "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 0.75) * var(--ai-space-x-ratio))",
+      "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1) * var(--ai-space-x-ratio))",
+      "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1.5) * var(--ai-space-x-ratio))",
+      "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 2) * var(--ai-space-x-ratio))"
+     },
+     "blocks": [
+      {
+       "factor": "W",
+       "point": "xl",
+       "query": "(min-width: 1280px)",
+       "vars": {
+        "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 0.5)",
+        "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 0.75) * var(--ai-space-x-ratio))",
+        "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1) * var(--ai-space-x-ratio))",
+        "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1.5) * var(--ai-space-x-ratio))",
+        "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 2) * var(--ai-space-x-ratio))"
+       }
+      }
+     ]
+    },
+    "a bad tier": {
+     "vars": {
+      "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 0.5)",
+      "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 0.75) * var(--ai-space-x-ratio))",
+      "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1) * var(--ai-space-x-ratio))",
+      "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1.5) * var(--ai-space-x-ratio))",
+      "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 2) * var(--ai-space-x-ratio))"
+     },
+     "blocks": [
+      {
+       "factor": "W",
+       "point": "md",
+       "query": "(min-width: 768px)",
+       "vars": {
+        "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+        "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+        "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+        "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+        "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+       }
+      }
+     ]
+    },
+    "a bad base": {
+     "vars": {
+      "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+      "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75) * var(--ai-space-x-ratio))",
+      "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) * var(--ai-space-x-ratio))",
+      "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5) * var(--ai-space-x-ratio))",
+      "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2) * var(--ai-space-x-ratio))"
+     },
+     "blocks": [
+      {
+       "factor": "W",
+       "point": "lg",
+       "query": "(min-width: 1024px)",
+       "vars": {
+        "--ai-padding-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 0.5)",
+        "--ai-padding-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 0.75) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 0.75) * var(--ai-space-x-ratio))",
+        "--ai-padding-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1) * var(--ai-space-x-ratio))",
+        "--ai-padding-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1.5) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1.5) * var(--ai-space-x-ratio))",
+        "--ai-padding-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 2) calc(calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 2) * var(--ai-space-x-ratio))"
+       }
+      }
+     ]
+    }
+   }
+  },
+  "margin": {
+   "getter": {
+    "default": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+    },
+    "none": {
+     "--ai-margin-xs": "0",
+     "--ai-margin-sm": "0",
+     "--ai-margin-md": "0",
+     "--ai-margin-lg": "0",
+     "--ai-margin-xl": "0",
+     "--ai-margin-gap": "0"
+    },
+    "xs": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1.75)"
+    },
+    "sm": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1.75)"
+    },
+    "md": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+    },
+    "lg": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1.75)"
+    },
+    "xl": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1.75)"
+    },
+    "bad:string:spacious": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+    },
+    "bad:string:compact": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+    },
+    "bad:string:normal": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+    },
+    "bad:string:pill": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+    },
+    "bad:string:": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+    },
+    "bad:string:XL": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+    },
+    "bad:string:hairline": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+    },
+    "bad:number:7": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+    },
+    "bad:object:null": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+    }
+   },
+   "slice": {
+    "default": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+    },
+    "none": {
+     "--ai-margin-xs": "0",
+     "--ai-margin-sm": "0",
+     "--ai-margin-md": "0",
+     "--ai-margin-lg": "0",
+     "--ai-margin-xl": "0",
+     "--ai-margin-gap": "0"
+    },
+    "xs": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1.75)"
+    },
+    "sm": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1.75)"
+    },
+    "md": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+    },
+    "lg": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1.75)"
+    },
+    "xl": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1.75)"
+    },
+    "bad:string:spacious": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+    },
+    "bad:string:compact": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+    },
+    "bad:string:normal": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+    },
+    "bad:string:pill": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+    },
+    "bad:string:": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+    },
+    "bad:string:XL": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+    },
+    "bad:string:hairline": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+    },
+    "bad:number:7": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+    },
+    "bad:object:null": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+    }
+   },
+   "theme": {
+    "none": {
+     "--ai-margin-xs": "0",
+     "--ai-margin-sm": "0",
+     "--ai-margin-md": "0",
+     "--ai-margin-lg": "0",
+     "--ai-margin-xl": "0",
+     "--ai-margin-gap": "0"
+    },
+    "xs": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1.75)"
+    },
+    "sm": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1.75)"
+    },
+    "md": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+    },
+    "lg": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1.75)"
+    },
+    "xl": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1.75)"
+    },
+    "bad:string:spacious": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+    },
+    "bad:string:compact": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+    },
+    "bad:string:normal": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+    },
+    "bad:string:pill": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+    },
+    "bad:string:": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+    },
+    "bad:string:XL": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+    },
+    "bad:string:hairline": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+    },
+    "bad:number:7": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+    },
+    "bad:object:null": {
+     "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+     "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+     "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+     "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+     "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+    }
+   },
+   "tiers": {
+    "base only": {
+     "vars": {
+      "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+      "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+      "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+      "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+      "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+      "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+     },
+     "blocks": []
+    },
+    "one tier": {
+     "vars": {
+      "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 0.5)",
+      "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1)",
+      "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1.75)",
+      "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 2.5)",
+      "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 3.5)",
+      "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1.75)"
+     },
+     "blocks": [
+      {
+       "factor": "W",
+       "point": "md",
+       "query": "(min-width: 768px)",
+       "vars": {
+        "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 0.5)",
+        "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1)",
+        "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1.75)",
+        "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 2.5)",
+        "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 3.5)",
+        "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1.75)"
+       }
+      }
+     ]
+    },
+    "tiers up and down": {
+     "vars": {
+      "--ai-margin-xs": "0",
+      "--ai-margin-sm": "0",
+      "--ai-margin-md": "0",
+      "--ai-margin-lg": "0",
+      "--ai-margin-xl": "0",
+      "--ai-margin-gap": "0"
+     },
+     "blocks": [
+      {
+       "factor": "W",
+       "point": "sm",
+       "query": "(min-width: 640px)",
+       "vars": {
+        "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 0.5)",
+        "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1)",
+        "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1.75)",
+        "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 2.5)",
+        "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 3.5)",
+        "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1.75)"
+       }
+      },
+      {
+       "factor": "W",
+       "point": "lg",
+       "query": "(min-width: 1024px)",
+       "vars": {
+        "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 0.5)",
+        "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1)",
+        "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1.75)",
+        "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 2.5)",
+        "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 3.5)",
+        "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1.75)"
+       }
+      }
+     ]
+    },
+    "every tier": {
+     "vars": {
+      "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 0.5)",
+      "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1)",
+      "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1.75)",
+      "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 2.5)",
+      "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 3.5)",
+      "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1.75)"
+     },
+     "blocks": [
+      {
+       "factor": "W",
+       "point": "sm",
+       "query": "(min-width: 640px)",
+       "vars": {
+        "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 0.5)",
+        "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1)",
+        "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1.75)",
+        "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 2.5)",
+        "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 3.5)",
+        "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1.75)"
+       }
+      },
+      {
+       "factor": "W",
+       "point": "md",
+       "query": "(min-width: 768px)",
+       "vars": {
+        "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+        "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+        "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+        "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+        "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+        "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+       }
+      },
+      {
+       "factor": "W",
+       "point": "lg",
+       "query": "(min-width: 1024px)",
+       "vars": {
+        "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 0.5)",
+        "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1)",
+        "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1.75)",
+        "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 2.5)",
+        "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 3.5)",
+        "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1.75)"
+       }
+      },
+      {
+       "factor": "W",
+       "point": "xl",
+       "query": "(min-width: 1280px)",
+       "vars": {
+        "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 0.5)",
+        "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1)",
+        "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1.75)",
+        "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 2.5)",
+        "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 3.5)",
+        "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1.75)"
+       }
+      }
+     ]
+    },
+    "tier below to none": {
+     "vars": {
+      "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 0.5)",
+      "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1)",
+      "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1.75)",
+      "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 2.5)",
+      "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 3.5)",
+      "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1.75)"
+     },
+     "blocks": [
+      {
+       "factor": "W",
+       "point": "xl",
+       "query": "(min-width: 1280px)",
+       "vars": {
+        "--ai-margin-xs": "0",
+        "--ai-margin-sm": "0",
+        "--ai-margin-md": "0",
+        "--ai-margin-lg": "0",
+        "--ai-margin-xl": "0",
+        "--ai-margin-gap": "0"
+       }
+      }
+     ]
+    },
+    "a tier equal to the tier below": {
+     "vars": {
+      "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 0.5)",
+      "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1)",
+      "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1.75)",
+      "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 2.5)",
+      "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 3.5)",
+      "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1.75)"
+     },
+     "blocks": [
+      {
+       "factor": "W",
+       "point": "xl",
+       "query": "(min-width: 1280px)",
+       "vars": {
+        "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 0.5)",
+        "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1)",
+        "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1.75)",
+        "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 2.5)",
+        "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 3.5)",
+        "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1.75)"
+       }
+      }
+     ]
+    },
+    "a bad tier": {
+     "vars": {
+      "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 0.5)",
+      "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1)",
+      "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1.75)",
+      "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 2.5)",
+      "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 3.5)",
+      "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1.75)"
+     },
+     "blocks": [
+      {
+       "factor": "W",
+       "point": "md",
+       "query": "(min-width: 768px)",
+       "vars": {
+        "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+        "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+        "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+        "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+        "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+        "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+       }
+      }
+     ]
+    },
+    "a bad base": {
+     "vars": {
+      "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)",
+      "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+      "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)",
+      "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+      "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3.5)",
+      "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.75)"
+     },
+     "blocks": [
+      {
+       "factor": "W",
+       "point": "lg",
+       "query": "(min-width: 1024px)",
+       "vars": {
+        "--ai-margin-xs": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 0.5)",
+        "--ai-margin-sm": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1)",
+        "--ai-margin-md": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1.75)",
+        "--ai-margin-lg": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 2.5)",
+        "--ai-margin-xl": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 3.5)",
+        "--ai-margin-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1.75)"
+       }
+      }
+     ]
+    }
+   }
+  },
+  "radius": {
+   "getter": {
+    "default": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "none": {
+     "--ai-radius-sm": "0",
+     "--ai-radius-md": "0",
+     "--ai-radius-lg": "0",
+     "--ai-radius-xl": "0",
+     "--ai-radius-full": "999rem"
+    },
+    "xs": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xs) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xs) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xs) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xs) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "sm": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-sm) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-sm) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-sm) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-sm) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "md": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "lg": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-lg) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-lg) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-lg) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-lg) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "xl": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xl) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xl) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xl) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xl) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "bad:string:spacious": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "bad:string:subtle": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "bad:string:pill": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "bad:string:rounded": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "bad:string:": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "bad:string:XL": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "bad:string:hairline": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "bad:number:7": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "bad:object:null": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)",
+     "--ai-radius-full": "999rem"
+    }
+   },
+   "slice": {
+    "default": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "none": {
+     "--ai-radius-sm": "0",
+     "--ai-radius-md": "0",
+     "--ai-radius-lg": "0",
+     "--ai-radius-xl": "0",
+     "--ai-radius-full": "999rem"
+    },
+    "xs": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xs) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xs) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xs) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xs) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "sm": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-sm) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-sm) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-sm) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-sm) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "md": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "lg": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-lg) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-lg) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-lg) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-lg) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "xl": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xl) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xl) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xl) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xl) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "bad:string:spacious": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "bad:string:subtle": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "bad:string:pill": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "bad:string:rounded": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "bad:string:": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "bad:string:XL": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "bad:string:hairline": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "bad:number:7": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "bad:object:null": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)",
+     "--ai-radius-full": "999rem"
+    }
+   },
+   "theme": {
+    "none": {
+     "--ai-radius-sm": "0",
+     "--ai-radius-md": "0",
+     "--ai-radius-lg": "0",
+     "--ai-radius-xl": "0",
+     "--ai-radius-full": "999rem"
+    },
+    "xs": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xs) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xs) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xs) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xs) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "sm": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-sm) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-sm) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-sm) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-sm) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "md": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "lg": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-lg) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-lg) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-lg) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-lg) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "xl": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xl) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xl) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xl) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xl) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "bad:string:spacious": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "bad:string:subtle": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "bad:string:pill": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "bad:string:rounded": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "bad:string:": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "bad:string:XL": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "bad:string:hairline": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "bad:number:7": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)",
+     "--ai-radius-full": "999rem"
+    },
+    "bad:object:null": {
+     "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+     "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+     "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+     "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)",
+     "--ai-radius-full": "999rem"
+    }
+   },
+   "tiers": {
+    "base only": {
+     "vars": {
+      "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+      "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+      "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+      "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)",
+      "--ai-radius-full": "999rem"
+     },
+     "blocks": []
+    },
+    "one tier": {
+     "vars": {
+      "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xs) * 0.67)",
+      "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xs) * 1)",
+      "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xs) * 1.33)",
+      "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xs) * 2)",
+      "--ai-radius-full": "999rem"
+     },
+     "blocks": [
+      {
+       "factor": "W",
+       "point": "md",
+       "query": "(min-width: 768px)",
+       "vars": {
+        "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-lg) * 0.67)",
+        "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-lg) * 1)",
+        "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-lg) * 1.33)",
+        "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-lg) * 2)"
+       }
+      }
+     ]
+    },
+    "tiers up and down": {
+     "vars": {
+      "--ai-radius-sm": "0",
+      "--ai-radius-md": "0",
+      "--ai-radius-lg": "0",
+      "--ai-radius-xl": "0",
+      "--ai-radius-full": "999rem"
+     },
+     "blocks": [
+      {
+       "factor": "W",
+       "point": "sm",
+       "query": "(min-width: 640px)",
+       "vars": {
+        "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-sm) * 0.67)",
+        "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-sm) * 1)",
+        "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-sm) * 1.33)",
+        "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-sm) * 2)"
+       }
+      },
+      {
+       "factor": "W",
+       "point": "lg",
+       "query": "(min-width: 1024px)",
+       "vars": {
+        "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xl) * 0.67)",
+        "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xl) * 1)",
+        "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xl) * 1.33)",
+        "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xl) * 2)"
+       }
+      }
+     ]
+    },
+    "every tier": {
+     "vars": {
+      "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xs) * 0.67)",
+      "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xs) * 1)",
+      "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xs) * 1.33)",
+      "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xs) * 2)",
+      "--ai-radius-full": "999rem"
+     },
+     "blocks": [
+      {
+       "factor": "W",
+       "point": "sm",
+       "query": "(min-width: 640px)",
+       "vars": {
+        "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-sm) * 0.67)",
+        "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-sm) * 1)",
+        "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-sm) * 1.33)",
+        "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-sm) * 2)"
+       }
+      },
+      {
+       "factor": "W",
+       "point": "md",
+       "query": "(min-width: 768px)",
+       "vars": {
+        "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+        "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+        "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+        "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)"
+       }
+      },
+      {
+       "factor": "W",
+       "point": "lg",
+       "query": "(min-width: 1024px)",
+       "vars": {
+        "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-lg) * 0.67)",
+        "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-lg) * 1)",
+        "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-lg) * 1.33)",
+        "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-lg) * 2)"
+       }
+      },
+      {
+       "factor": "W",
+       "point": "xl",
+       "query": "(min-width: 1280px)",
+       "vars": {
+        "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xl) * 0.67)",
+        "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xl) * 1)",
+        "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xl) * 1.33)",
+        "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xl) * 2)"
+       }
+      }
+     ]
+    },
+    "tier below to none": {
+     "vars": {
+      "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-lg) * 0.67)",
+      "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-lg) * 1)",
+      "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-lg) * 1.33)",
+      "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-lg) * 2)",
+      "--ai-radius-full": "999rem"
+     },
+     "blocks": [
+      {
+       "factor": "W",
+       "point": "xl",
+       "query": "(min-width: 1280px)",
+       "vars": {
+        "--ai-radius-sm": "0",
+        "--ai-radius-md": "0",
+        "--ai-radius-lg": "0",
+        "--ai-radius-xl": "0"
+       }
+      }
+     ]
+    },
+    "a tier equal to the tier below": {
+     "vars": {
+      "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-lg) * 0.67)",
+      "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-lg) * 1)",
+      "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-lg) * 1.33)",
+      "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-lg) * 2)",
+      "--ai-radius-full": "999rem"
+     },
+     "blocks": [
+      {
+       "factor": "W",
+       "point": "xl",
+       "query": "(min-width: 1280px)",
+       "vars": {
+        "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xs) * 0.67)",
+        "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xs) * 1)",
+        "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xs) * 1.33)",
+        "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xs) * 2)"
+       }
+      }
+     ]
+    },
+    "a bad tier": {
+     "vars": {
+      "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xs) * 0.67)",
+      "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xs) * 1)",
+      "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xs) * 1.33)",
+      "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xs) * 2)",
+      "--ai-radius-full": "999rem"
+     },
+     "blocks": [
+      {
+       "factor": "W",
+       "point": "md",
+       "query": "(min-width: 768px)",
+       "vars": {
+        "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+        "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+        "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+        "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)"
+       }
+      }
+     ]
+    },
+    "a bad base": {
+     "vars": {
+      "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 0.67)",
+      "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1)",
+      "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 1.33)",
+      "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-md) * 2)",
+      "--ai-radius-full": "999rem"
+     },
+     "blocks": [
+      {
+       "factor": "W",
+       "point": "lg",
+       "query": "(min-width: 1024px)",
+       "vars": {
+        "--ai-radius-sm": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xl) * 0.67)",
+        "--ai-radius-md": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xl) * 1)",
+        "--ai-radius-lg": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xl) * 1.33)",
+        "--ai-radius-xl": "calc(var(--ai-unit-radius) * var(--ai-scale) * var(--ai-scale-xl) * 2)"
+       }
+      }
+     ]
+    }
+   }
+  },
+  "shadow": {
+   "getter": {
+    "default": {
+     "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.1)))",
+     "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.2)))",
+     "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.3)))"
+    },
+    "none": {
+     "--ai-shadow-sm": "none",
+     "--ai-shadow-md": "none",
+     "--ai-shadow-lg": "none"
+    },
+    "sm": {
+     "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-sm) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-sm) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-sm) * 0.1)))",
+     "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-sm) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-sm) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-sm) * 0.2)))",
+     "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-sm) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-sm) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-sm) * 0.3)))"
+    },
+    "md": {
+     "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.1)))",
+     "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.2)))",
+     "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.3)))"
+    },
+    "lg": {
+     "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-lg) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-lg) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-lg) * 0.1)))",
+     "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-lg) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-lg) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-lg) * 0.2)))",
+     "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-lg) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-lg) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-lg) * 0.3)))"
+    },
+    "bad:string:xs": {
+     "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.1)))",
+     "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.2)))",
+     "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.3)))"
+    },
+    "bad:string:xl": {
+     "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.1)))",
+     "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.2)))",
+     "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.3)))"
+    },
+    "bad:string:bogus": {
+     "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.1)))",
+     "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.2)))",
+     "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.3)))"
+    },
+    "bad:string:": {
+     "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.1)))",
+     "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.2)))",
+     "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.3)))"
+    },
+    "bad:string:MD": {
+     "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.1)))",
+     "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.2)))",
+     "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.3)))"
+    },
+    "bad:string:hairline": {
+     "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.1)))",
+     "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.2)))",
+     "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.3)))"
+    },
+    "bad:number:7": {
+     "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.1)))",
+     "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.2)))",
+     "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.3)))"
+    },
+    "bad:object:null": {
+     "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.1)))",
+     "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.2)))",
+     "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.3)))"
+    }
+   },
+   "slice": {
+    "default": {
+     "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.1)))",
+     "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.2)))",
+     "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.3)))"
+    },
+    "none": {
+     "--ai-shadow-sm": "none",
+     "--ai-shadow-md": "none",
+     "--ai-shadow-lg": "none"
+    },
+    "sm": {
+     "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-sm) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-sm) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-sm) * 0.1)))",
+     "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-sm) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-sm) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-sm) * 0.2)))",
+     "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-sm) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-sm) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-sm) * 0.3)))"
+    },
+    "md": {
+     "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.1)))",
+     "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.2)))",
+     "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.3)))"
+    },
+    "lg": {
+     "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-lg) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-lg) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-lg) * 0.1)))",
+     "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-lg) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-lg) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-lg) * 0.2)))",
+     "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-lg) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-lg) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-lg) * 0.3)))"
+    },
+    "bad:string:xs": {
+     "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.1)))",
+     "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.2)))",
+     "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.3)))"
+    },
+    "bad:string:xl": {
+     "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.1)))",
+     "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.2)))",
+     "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.3)))"
+    },
+    "bad:string:bogus": {
+     "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.1)))",
+     "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.2)))",
+     "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.3)))"
+    },
+    "bad:string:": {
+     "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.1)))",
+     "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.2)))",
+     "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.3)))"
+    },
+    "bad:string:MD": {
+     "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.1)))",
+     "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.2)))",
+     "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.3)))"
+    },
+    "bad:string:hairline": {
+     "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.1)))",
+     "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.2)))",
+     "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.3)))"
+    },
+    "bad:number:7": {
+     "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.1)))",
+     "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.2)))",
+     "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.3)))"
+    },
+    "bad:object:null": {
+     "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.1)))",
+     "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.2)))",
+     "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.3)))"
+    }
+   },
+   "theme": {
+    "none": {
+     "--ai-shadow-sm": "none",
+     "--ai-shadow-md": "none",
+     "--ai-shadow-lg": "none"
+    },
+    "sm": {
+     "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-sm) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-sm) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-sm) * 0.1)))",
+     "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-sm) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-sm) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-sm) * 0.2)))",
+     "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-sm) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-sm) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-sm) * 0.3)))"
+    },
+    "md": {
+     "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.1)))",
+     "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.2)))",
+     "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.3)))"
+    },
+    "lg": {
+     "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-lg) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-lg) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-lg) * 0.1)))",
+     "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-lg) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-lg) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-lg) * 0.2)))",
+     "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-lg) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-lg) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-lg) * 0.3)))"
+    },
+    "bad:string:xs": {
+     "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.1)))",
+     "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.2)))",
+     "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.3)))"
+    },
+    "bad:string:xl": {
+     "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.1)))",
+     "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.2)))",
+     "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.3)))"
+    },
+    "bad:string:bogus": {
+     "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.1)))",
+     "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.2)))",
+     "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.3)))"
+    },
+    "bad:string:": {
+     "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.1)))",
+     "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.2)))",
+     "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.3)))"
+    },
+    "bad:string:MD": {
+     "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.1)))",
+     "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.2)))",
+     "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.3)))"
+    },
+    "bad:string:hairline": {
+     "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.1)))",
+     "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.2)))",
+     "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.3)))"
+    },
+    "bad:number:7": {
+     "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.1)))",
+     "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.2)))",
+     "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.3)))"
+    },
+    "bad:object:null": {
+     "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.1)))",
+     "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.2)))",
+     "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.3)))"
+    }
+   },
+   "themeUndefined": {
+    "--ai-shadow-sm": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.125) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.25) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.1)))",
+    "--ai-shadow-md": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 0.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.2)))",
+    "--ai-shadow-lg": "0 calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 1.5) calc(var(--ai-unit-blur) * var(--ai-scale) * var(--ai-scale-md) * 3) rgba(0, 0, 0, min(1, calc(var(--ai-unit-alpha) * var(--ai-scale-md) * 0.3)))"
+   }
+  }
+ }
+}

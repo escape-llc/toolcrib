@@ -17,6 +17,9 @@
  *    (the law says which mode applies at w; those functions say what that mode is).
  *
  * The cascade evaluator is an independent mini-parser written in this file.
+ * The tiers are read from the root sheet of `computeServerThemeCSS` (#1308
+ * A10: a media condition is a factor of the model; there is no separate
+ * responsive sheet, and each variable is declared in the root sheet only).
  * Generated configs use fast-check with seed 20261204 (every family
  * present/absent, every base, every tier present/absent with any mode).
  * Widths: bp-1, bp, bp+1 for every breakpoint, plus 0 and 5000.
@@ -25,21 +28,35 @@ import { describe, it, expect, afterEach } from 'vitest';
 import fc from 'fast-check';
 import React from 'react';
 import { render } from '@testing-library/react';
-import {
-  BREAKPOINTS,
-  BREAKPOINT_ORDER,
-  generateResponsiveCSS,
-  getResponsiveVariableKeys,
-  type ResponsiveModeConfig,
-  type ResponsiveThemeInput,
-} from '../theme/responsive';
+import { BREAKPOINTS, BREAKPOINT_ORDER, type ResponsiveModeConfig } from '../theme/responsive';
+import { computeServerThemeCSS } from '../theme/serverThemeCSS';
 import { getPaddingVariables, type PaddingMode } from '../theme/padding';
 import { getMarginVariables, type MarginMode } from '../theme/margin';
 import { getRadiusVariables, type CornerRadiusMode } from '../theme/radius';
-import { ThemeProvider, TOOLCRIB_RESPONSIVE_STYLE_ID } from '../theme/themeContext';
-import { rootDeclarations } from './testUtils/documentStyles';
+import { ThemeProvider, TOOLCRIB_ROOT_STYLE_ID } from '../theme/themeContext';
+import { requireSheet, toolkitStyles } from './testUtils/documentStyles';
 
 fc.configureGlobal({ seed: 20261204 });
+
+/** The responsive families a theme may configure. */
+interface ResponsiveThemeInput {
+  padding?: ResponsiveModeConfig<PaddingMode>;
+  margin?: ResponsiveModeConfig<MarginMode>;
+  radius?: ResponsiveModeConfig<CornerRadiusMode>;
+}
+
+/** The root sheet of a theme with these families responsive. */
+function rootSheet(input: ResponsiveThemeInput): string {
+  return computeServerThemeCSS({
+    ...(input.padding ? { paddingMode: input.padding } : {}),
+    ...(input.margin ? { marginMode: input.margin } : {}),
+    ...(input.radius ? { cornerRadiusMode: input.radius } : {}),
+  }).rootVariablesCSS;
+}
+
+/** `got` restricted to the keys of `expected` (the root sheet declares every other theme variable too). */
+const only = (got: Record<string, string>, expected: Record<string, string>) =>
+  Object.fromEntries(Object.keys(expected).map(k => [k, got[k]]));
 
 // Design contract, pinned literally.
 const CONTRACT: Record<string, number> = { sm: 640, md: 768, lg: 1024, xl: 1280 };
@@ -63,8 +80,13 @@ function parseDecls(body: string): Array<[string, string]> {
   return out;
 }
 
-/** Parses `:where(:root) {}` and `@media (min-width: Npx) { :where(:root) {} }` blocks, in source order. */
-function parseCSS(css: string): Block[] {
+/**
+ * Parses `:where(:root) {}` and `@media (min-width: Npx) { :where(:root) {} }` blocks, in source order. The
+ * `prefers-reduced-motion: reduce` block (the motion factor) is not a viewport block: these widths are evaluated
+ * with no preference to reduce, so it is removed. Any other header throws.
+ */
+function parseCSS(sheet: string): Block[] {
+  const css = sheet.replace(/@media \(prefers-reduced-motion: reduce\) \{\s*:where\(:root\) \{[^}]*\}\s*\}/g, '');
   const blocks: Block[] = [];
   let i = 0;
   while (i < css.length) {
@@ -165,9 +187,10 @@ describe('T34: responsive tiers take effect exactly at their breakpoints', () =>
   it('every variable at width w is the widest configured tier with bp <= w, else base (padding, margin, radius)', () => {
     fc.assert(
       fc.property(inputArb, input => {
-        const blocks = parseCSS(generateResponsiveCSS(input));
+        const blocks = parseCSS(rootSheet(input));
         for (const w of widths) {
-          expect(evaluateAt(blocks, w), `width ${w}, input ${JSON.stringify(input)}`).toEqual(expectedAt(input, w));
+          const expected = expectedAt(input, w);
+          expect(only(evaluateAt(blocks, w), expected), `width ${w}, input ${JSON.stringify(input)}`).toEqual(expected);
         }
       }),
       { numRuns: 400 }
@@ -180,10 +203,10 @@ describe('T34: responsive tiers take effect exactly at their breakpoints', () =>
     const compact = getPaddingVariables('xs');
     const spacious = getPaddingVariables('xl');
     for (const t of TIERS) {
-      const blocks = parseCSS(generateResponsiveCSS({ padding: { base: 'xs', [t]: 'xl' } }));
-      expect(evaluateAt(blocks, CONTRACT[t] - 1), `${t} at bp-1`).toEqual(compact);
-      expect(evaluateAt(blocks, CONTRACT[t]), `${t} at bp`).toEqual(spacious);
-      expect(evaluateAt(blocks, CONTRACT[t] + 1), `${t} at bp+1`).toEqual(spacious);
+      const blocks = parseCSS(rootSheet({ padding: { base: 'xs', [t]: 'xl' } }));
+      expect(only(evaluateAt(blocks, CONTRACT[t] - 1), compact), `${t} at bp-1`).toEqual(compact);
+      expect(only(evaluateAt(blocks, CONTRACT[t]), spacious), `${t} at bp`).toEqual(spacious);
+      expect(only(evaluateAt(blocks, CONTRACT[t] + 1), spacious), `${t} at bp+1`).toEqual(spacious);
     }
   });
 
@@ -194,7 +217,7 @@ describe('T34: responsive tiers take effect exactly at their breakpoints', () =>
         const stripped: ResponsiveThemeInput = { ...input };
         if (stripped.margin) { const { [t]: _drop, ...rest } = stripped.margin; stripped.margin = rest; }
         if (stripped.radius) { const { [t]: _drop, ...rest } = stripped.radius; stripped.radius = rest; }
-        const blocks = parseCSS(generateResponsiveCSS(stripped));
+        const blocks = parseCSS(rootSheet(stripped));
         const bp = CONTRACT[t];
         // Independence: margin/radius at bp equal their value at bp-1 when they have no tier t,
         // unless a narrower tier... which is already covered, since bp-1 includes all narrower tiers.
@@ -222,7 +245,7 @@ describe('T34: provider path (the base root rule must never shadow a responsive 
   };
   afterEach(clear);
 
-  it('responsive keys are absent from the root sheet and inline style while the responsive sheet carries the tier rules', () => {
+  it('the responsive variables are in the root sheet only, never inline, and its tiers win over its base rule', () => {
     clear();
     const paddingMode = { base: 'xs', md: 'md', xl: 'xl' } as const;
     const marginMode = { base: 'xl', lg: 'xs' } as const;
@@ -239,23 +262,24 @@ describe('T34: provider path (the base root rule must never shadow a responsive 
       )
     );
 
-    const keys = getResponsiveVariableKeys(input);
-    expect(keys.size).toBeGreaterThan(0);
-    const root = rootDeclarations();
-    for (const key of keys) {
-      expect(root, `root sheet ${key}`).not.toHaveProperty(key);
-      expect(document.documentElement.style.getPropertyValue(key), `inline ${key}`).toBe('');
+    const keys = Object.keys(expectedAt(input, 0));
+    expect(keys.length).toBeGreaterThan(0);
+    for (const key of keys) expect(document.documentElement.style.getPropertyValue(key), `inline ${key}`).toBe('');
+
+    // L-one-sheet (#1308 A10): no other toolkit sheet declares them.
+    for (const sheet of toolkitStyles(document)) {
+      if (sheet.id === TOOLCRIB_ROOT_STYLE_ID) continue;
+      for (const key of keys) expect(sheet.textContent ?? '', `${sheet.id} declares ${key}`).not.toContain(`${key}:`);
     }
 
-    const el = document.getElementById(TOOLCRIB_RESPONSIVE_STYLE_ID);
-    expect(el, 'responsive <style> element').not.toBeNull();
-    const blocks = parseCSS(el!.textContent ?? '');
+    const blocks = parseCSS(requireSheet(document, TOOLCRIB_ROOT_STYLE_ID).textContent ?? '');
     expect(blocks.some(b => b.minWidth === 640)).toBe(true);
     expect(blocks.some(b => b.minWidth === 768)).toBe(true);
     expect(blocks.some(b => b.minWidth === 1024)).toBe(true);
     expect(blocks.some(b => b.minWidth === 1280)).toBe(true);
     for (const w of widths) {
-      expect(evaluateAt(blocks, w), `stylesheet at width ${w}`).toEqual(expectedAt(input, w));
+      const expected = expectedAt(input, w);
+      expect(only(evaluateAt(blocks, w), expected), `stylesheet at width ${w}`).toEqual(expected);
     }
   });
 });

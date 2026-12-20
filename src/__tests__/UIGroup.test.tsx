@@ -5,6 +5,7 @@ import { UIGroup } from '../components/UIGroup/UIGroup';
 import { Button, Input } from '../components/Form/FormComponents';
 import { ThemeProvider } from '../theme/themeContext';
 import { axe } from './testUtils/axe';
+import { readStyle } from './testUtils/ruleReads';
 
 // Wraps its own `trigger` child in an intermediate <div>, the same shape
 // Modal/Popup/AlertDialog's own internal trigger wrapper takes (see their
@@ -119,20 +120,20 @@ describe('UIGroup automatic corner-squaring via context', () => {
     const last = screen.getByText('Last');
 
     // First: trailing edge (right, for horizontal) squared, leading (left) not.
-    expect(first.style.borderTopRightRadius).toBe('0px');
-    expect(first.style.borderBottomRightRadius).toBe('0px');
-    expect(first.style.borderTopLeftRadius).not.toBe('0px');
+    expect(readStyle(first).borderTopRightRadius).toBe('0px');
+    expect(readStyle(first).borderBottomRightRadius).toBe('0px');
+    expect(readStyle(first).borderTopLeftRadius).not.toBe('0px');
 
     // Middle: every corner squared.
-    expect(middle.style.borderTopLeftRadius).toBe('0px');
-    expect(middle.style.borderTopRightRadius).toBe('0px');
-    expect(middle.style.borderBottomLeftRadius).toBe('0px');
-    expect(middle.style.borderBottomRightRadius).toBe('0px');
+    expect(readStyle(middle).borderTopLeftRadius).toBe('0px');
+    expect(readStyle(middle).borderTopRightRadius).toBe('0px');
+    expect(readStyle(middle).borderBottomLeftRadius).toBe('0px');
+    expect(readStyle(middle).borderBottomRightRadius).toBe('0px');
 
     // Last: leading edge (left) squared, trailing (right) not.
-    expect(last.style.borderTopLeftRadius).toBe('0px');
-    expect(last.style.borderBottomLeftRadius).toBe('0px');
-    expect(last.style.borderTopRightRadius).not.toBe('0px');
+    expect(readStyle(last).borderTopLeftRadius).toBe('0px');
+    expect(readStyle(last).borderBottomLeftRadius).toBe('0px');
+    expect(readStyle(last).borderTopRightRadius).not.toBe('0px');
   });
 
   it('does not square a single child (only member of the group)', () => {
@@ -142,8 +143,8 @@ describe('UIGroup automatic corner-squaring via context', () => {
       </UIGroup>
     );
     const only = screen.getByText('Only');
-    expect(only.style.borderTopLeftRadius).not.toBe('0px');
-    expect(only.style.borderTopRightRadius).not.toBe('0px');
+    expect(readStyle(only).borderTopLeftRadius).not.toBe('0px');
+    expect(readStyle(only).borderTopRightRadius).not.toBe('0px');
   });
 
   it('reaches a Button nested behind an intermediate wrapper <div> -- the Modal/Popup/AlertDialog trigger shape', () => {
@@ -161,10 +162,10 @@ describe('UIGroup automatic corner-squaring via context', () => {
     );
 
     const wrapped = screen.getByText('Wrapped');
-    expect(wrapped.style.borderTopLeftRadius).toBe('0px');
-    expect(wrapped.style.borderTopRightRadius).toBe('0px');
-    expect(wrapped.style.borderBottomLeftRadius).toBe('0px');
-    expect(wrapped.style.borderBottomRightRadius).toBe('0px');
+    expect(readStyle(wrapped).borderTopLeftRadius).toBe('0px');
+    expect(readStyle(wrapped).borderTopRightRadius).toBe('0px');
+    expect(readStyle(wrapped).borderBottomLeftRadius).toBe('0px');
+    expect(readStyle(wrapped).borderBottomRightRadius).toBe('0px');
   });
 
   it('lets an explicit squareCorners prop win over the automatic UIGroup value', () => {
@@ -177,8 +178,8 @@ describe('UIGroup automatic corner-squaring via context', () => {
     );
 
     const override = screen.getByText('Override');
-    expect(override.style.borderTopLeftRadius).not.toBe('0px');
-    expect(override.style.borderTopRightRadius).not.toBe('0px');
+    expect(readStyle(override).borderTopLeftRadius).not.toBe('0px');
+    expect(readStyle(override).borderTopRightRadius).not.toBe('0px');
   });
 
   it('skips non-element children (a falsy conditional) when computing first/last position', () => {
@@ -196,8 +197,8 @@ describe('UIGroup automatic corner-squaring via context', () => {
     // not treated as a middle item just because three JSX children were
     // authored.
     const last = screen.getByText('Last');
-    expect(last.style.borderTopLeftRadius).toBe('0px');
-    expect(last.style.borderTopRightRadius).not.toBe('0px');
+    expect(readStyle(last).borderTopLeftRadius).toBe('0px');
+    expect(readStyle(last).borderTopRightRadius).not.toBe('0px');
   });
 
   it('squares top/bottom (not left/right) for a vertical group', () => {
@@ -210,13 +211,13 @@ describe('UIGroup automatic corner-squaring via context', () => {
 
     const first = screen.getByText('First');
     const last = screen.getByText('Last');
-    expect(first.style.borderBottomLeftRadius).toBe('0px');
-    expect(first.style.borderBottomRightRadius).toBe('0px');
-    expect(first.style.borderTopLeftRadius).not.toBe('0px');
+    expect(readStyle(first).borderBottomLeftRadius).toBe('0px');
+    expect(readStyle(first).borderBottomRightRadius).toBe('0px');
+    expect(readStyle(first).borderTopLeftRadius).not.toBe('0px');
 
-    expect(last.style.borderTopLeftRadius).toBe('0px');
-    expect(last.style.borderTopRightRadius).toBe('0px');
-    expect(last.style.borderBottomLeftRadius).not.toBe('0px');
+    expect(readStyle(last).borderTopLeftRadius).toBe('0px');
+    expect(readStyle(last).borderTopRightRadius).toBe('0px');
+    expect(readStyle(last).borderBottomLeftRadius).not.toBe('0px');
   });
 
   it('also squares an Input the same way -- its squareCorners prop was previously destructured but never applied at all', () => {
@@ -227,8 +228,8 @@ describe('UIGroup automatic corner-squaring via context', () => {
       </UIGroup>
     );
     const input = screen.getByLabelText('search');
-    expect(input.style.borderTopRightRadius).toBe('0px');
-    expect(input.style.borderBottomRightRadius).toBe('0px');
-    expect(input.style.borderTopLeftRadius).not.toBe('0px');
+    expect(readStyle(input).borderTopRightRadius).toBe('0px');
+    expect(readStyle(input).borderBottomRightRadius).toBe('0px');
+    expect(readStyle(input).borderTopLeftRadius).not.toBe('0px');
   });
 });

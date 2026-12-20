@@ -7,7 +7,8 @@
  *    paints the background. Exhaustive over appearance x variant x subtheme, "none" rows included.
  *  - C2: `data-ai-domain="surface"` on the element that paints `--ai-color-surface`, for Modal, AlertDialog,
  *    the Drawer panel, Popup, HoverCard, the menu popups (DropdownMenu, ContextMenu, the DataTable columns
- *    menu), the Select popup, the Combobox popup and ChartTooltip. Tooltip and Toast carry none.
+ *    menu), the Select popup, the Combobox popup and ChartTooltip. Tooltip and Toast carry none in border mode
+ *    (in surface mode a toast carries `surface-2`, #1308 step 4: `overlayBoundary.law.test.tsx`).
  *
  * Sources outside the code: the contract table above; dd:1 P "Contrast domains" (a rule per domain,
  * `[data-ai-domain="<name>"]`, the attribute goes on a descendant of `<html>`, "it never paints a
@@ -40,6 +41,7 @@ import { ContextMenu } from '../components/ContextMenu/ContextMenu';
 import { DataTable, type Column } from '../components/DataTable/DataTable';
 import { ChartTooltip } from '../components/Chart/ChartTooltip';
 import { Tooltip } from '../components/Tooltip/Tooltip';
+import { setTo } from '../theme/patchAlgebra';
 import { ToastProvider, useToast } from '../components/Toast/ToastContext';
 import { ToastContainer } from '../components/Toast/Toast';
 import type { Appearance, ColorVariant } from '../theme/colorVariant';
@@ -52,6 +54,7 @@ import {
   domainElementsIn,
   outermost,
   paintersIn,
+  paintsToken,
   portaledPainters,
 } from './testUtils/domainAttribution';
 
@@ -235,8 +238,8 @@ interface Overlay {
   name: string;
   /**
    * Renders and opens the overlay; returns the container and where its painting element lives: 'portal' (found
-   * by its inline style, outside the container) or 'tooltip' (the single `role="tooltip"` element; ChartTooltip's
-   * background does not show in a jsdom inline style, so its one element is named by role instead).
+   * by its inline style, outside the container) or 'tooltip' (ChartTooltip is not portaled: its one element is
+   * named by `role="tooltip"`).
    */
   open: () => Promise<{ container: HTMLElement; scope: 'portal' | 'tooltip' }>;
 }
@@ -367,6 +370,7 @@ describe('T60 C2: the element that paints --ai-color-surface in each overlay car
     const { container, scope } = await overlay.open();
     const painters = scope === 'portal' ? portaledPainters(container, SURFACE, overlay.name) : [screen.getByRole('tooltip')];
     expect(painters.length, `${overlay.name}: no element paints ${SURFACE}`).toBeGreaterThan(0);
+    for (const p of painters) expect(paintsToken(p, SURFACE), `${overlay.name}: ${describeEl(p)} paints ${SURFACE}`).toBe(true);
     // The panel itself is the outermost painter: an inner header strip or block does not count (Drawer: "the panel, not the header").
     const failures = outermost(painters)
       .filter((p) => p.getAttribute(DOMAIN_ATTR) !== 'surface')
@@ -377,10 +381,10 @@ describe('T60 C2: the element that paints --ai-color-surface in each overlay car
   });
 });
 
-describe('T60 C2: Tooltip and Toast carry no domain', () => {
+describe('T60 C2: in border mode Tooltip and Toast carry no domain', () => {
   it.each(['dark', 'light', 'accent'] as const)('Tooltip theme=%s', async (theme) => {
     render(
-      <Tooltip content="Help text" delayDuration={0} overrides={{ theme }}>
+      <Tooltip content="Help text" delayDuration={0} overrides={{ theme: setTo({ theme }) }}>
         <button>Hover target</button>
       </Tooltip>
     );

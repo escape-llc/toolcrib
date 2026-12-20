@@ -27,6 +27,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, cleanup, screen } from '@testing-library/react';
 import { Card } from '../components/Card/Card';
+import { setTo } from '../theme/patchAlgebra';
 import { Accordion } from '../components/Accordion/Accordion';
 import { Block } from '../components/Layout/Block';
 import { Separator } from '../components/Separator/Separator';
@@ -76,7 +77,7 @@ describe('N7: data-ai-edge="drop" always comes with a width written through --ai
 
 describe('A5/Q4: explicit choices beat surface mode, a default restated is not a choice', () => {
   it('a Card whose overrides restate every slice default still drops its edge and takes its level', () => {
-    const { container } = render(region(<Card overrides={{ padding: 'md', headerStyle: 'bordered', headerBorderWidth: 'hairline' }}>x</Card>));
+    const { container } = render(region(<Card overrides={{ spacing: setTo({ step: 'md' }), headerPaint: setTo({ paint: 'none' }), headerEdge: setTo({ line: 'solid', width: 'hairline' }) }}>x</Card>));
     const [card] = expectCarriers(container, 1);
     expect(hasLevel(card, 1)).toBe(true);
     expect(dropsEdge(card)).toBe(true);
@@ -87,7 +88,7 @@ describe('A5/Q4: explicit choices beat surface mode, a default restated is not a
     const witness = render(region(<Accordion items={items} defaultValue="a" />));
     expect(levelCarriers(witness.container), 'witness: without the override surface mode gives the Accordion a level').toHaveLength(1);
     witness.unmount();
-    const { container } = render(region(<Accordion items={items} defaultValue="a" overrides={{ borderWidth: 'md' }} />));
+    const { container } = render(region(<Accordion items={items} defaultValue="a" overrides={{ frame: setTo({ variant: 'cards', edge: { line: 'solid', width: 'md' } }) }} />));
     const root = container.firstElementChild as HTMLElement;
     expect(levelCarriers(root)).toEqual([]);
     expect(root.querySelectorAll(`[${EDGE_ATTR}]`)).toHaveLength(0);
@@ -96,7 +97,7 @@ describe('A5/Q4: explicit choices beat surface mode, a default restated is not a
 
   it('Q4 negative on Accordion: overrides that restate the slice default (borderWidth hairline) are not a request', () => {
     const items = [{ value: 'a', title: 'Title A', content: 'body' }];
-    const { container } = render(region(<Accordion items={items} defaultValue="a" overrides={{ borderWidth: 'hairline' }} />));
+    const { container } = render(region(<Accordion items={items} defaultValue="a" overrides={{ frame: setTo({ variant: 'cards', edge: { line: 'solid', width: 'hairline' } }) }} />));
     const [acc] = expectCarriers(container, 1);
     expect(hasLevel(acc, 1)).toBe(true);
     expect(dropsEdge(acc)).toBe(true);

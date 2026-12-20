@@ -1,4 +1,5 @@
 import { resolveSubtheme, type SubthemeName } from './subtheme';
+import type { ContrastDomainName } from './contrastDomainName';
 
 /**
  * Identity color from the harmony palette — distinct from `SubthemeName`'s
@@ -33,7 +34,7 @@ export interface ResolvedColorVariant {
    * none, so the enclosing domain is kept. The component puts it on the
    * painting element as `data-ai-domain`.
    */
-  domain?: string;
+  domain?: ContrastDomainName;
 }
 
 // No precomputed soft-tint/neutral-surface-readable-text pair exists for

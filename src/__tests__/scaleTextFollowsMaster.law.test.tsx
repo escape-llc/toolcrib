@@ -16,6 +16,7 @@ import path from 'node:path';
 import { render, renderHook, act } from '@testing-library/react';
 import { ThemeProvider, useTheme } from '../theme/themeContext';
 import { fontSizeVariables, fontDegrees } from '../theme/scale';
+import { setTo } from '../theme/patchAlgebra';
 import { getTextVariables, type TextScale } from '../components/Text/TextSlice';
 import { evalCss } from './testUtils/cssCalc';
 import { rootVar } from './testUtils/documentStyles';
@@ -29,7 +30,8 @@ const RATIO: Record<(typeof STEPS)[number], number> = { xs: 0.75, sm: 0.8125, md
 
 /** Resolves a Text variable's string against a map of `--ai-font-size-*` values (numbers, px). */
 function resolveText(scale: TextScale, ladder: Record<string, string>): Record<string, number> {
-  const vars = getTextVariables({ scale });
+  // #1308 step 7 batch 3: Text is grouped; the scale is the choice group `scale`, holding `{ scale }`
+  const vars = getTextVariables({ scale: { scale } });
   return Object.fromEntries(STEPS.map((s) => [s, evalCss(vars[TEXT(s) as keyof typeof vars], ladder)]));
 }
 
@@ -84,7 +86,7 @@ describe('Text vars evaluated against the live ladder (master x ratio x factor, 
 
   it('every Text variable names the ladder variable of its own step and nothing master-literal', () => {
     for (const scale of ['sm', 'md', 'lg'] as const) {
-      const vars = getTextVariables({ scale });
+      const vars = getTextVariables({ scale: { scale } });
       for (const s of STEPS) expect(vars[TEXT(s) as keyof typeof vars], `${scale} ${s}`).toContain(`var(${LADDER(s)})`);
     }
   });
@@ -114,20 +116,21 @@ describe('ThemeProvider: the Text ramp, emitted with the ladder, resolves to mas
   };
 
   it('master 20, default text scale: ramp is 15 / 16.25 / 17.5 / 20 / 22.5', () => {
-    render(<ThemeProvider initialSliceStates={{ typography: { masterFontSize: 20 } }}><div>x</div></ThemeProvider>);
+    // #1308 step 7, batch 9a: typography is grouped; the master is the number group `masterFontSize`, set by a constant patch
+    render(<ThemeProvider initialSliceStates={{ typography: { masterFontSize: setTo({ value: 20 }) } }}><div>x</div></ThemeProvider>);
     const got = resolvedFromRoot();
     expect(STEPS.map((s) => got[s])).toEqual([15, 16.25, 17.5, 20, 22.5].map((n) => expect.closeTo(n, 9)));
   });
 
   it('master 20, text scale lg: md is 19.6875px', () => {
     render(
-      <ThemeProvider initialSliceStates={{ typography: { masterFontSize: 20 }, text: { scale: 'lg' } }}><div>x</div></ThemeProvider>,
+      <ThemeProvider initialSliceStates={{ typography: { masterFontSize: setTo({ value: 20 }) }, text: { scale: setTo({ scale: 'lg' }) } }}><div>x</div></ThemeProvider>,
     );
     expect(resolvedFromRoot().md).toBeCloseTo(19.6875, 9);
   });
 
   it('master 16, text scale sm: md is 12.6px', () => {
-    render(<ThemeProvider initialSliceStates={{ text: { scale: 'sm' } }}><div>x</div></ThemeProvider>);
+    render(<ThemeProvider initialSliceStates={{ text: { scale: setTo({ scale: 'sm' }) } }}><div>x</div></ThemeProvider>);
     expect(resolvedFromRoot().md).toBeCloseTo(12.6, 9);
   });
 
@@ -135,11 +138,11 @@ describe('ThemeProvider: the Text ramp, emitted with the ladder, resolves to mas
     const { result } = renderHook(() => useTheme(), { wrapper: ThemeProvider });
     const before = resolvedFromRoot();
     expect(before.md).toBeCloseTo(14, 9);
-    act(() => { result.current.setSliceState('typography', { masterFontSize: 24 }); });
+    act(() => { result.current.setSliceState('typography', { masterFontSize: setTo({ value: 24 }) }); });
     const after = resolvedFromRoot();
     expect(after.md).toBeCloseTo(21, 9);
     expect(after.xl).toBeCloseTo(27, 9);
-    act(() => { result.current.setSliceState('text', { scale: 'lg' } as never); });
+    act(() => { result.current.setSliceState('text', { scale: setTo({ scale: 'lg' }) } as never); });
     expect(resolvedFromRoot().md).toBeCloseTo(21 * 1.125, 9);
   });
 });

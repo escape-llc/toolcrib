@@ -7,9 +7,9 @@ import { BarRounded } from '@visx/shape';
 import { AxisBottom, AxisLeft } from '@visx/axis';
 import { useTooltip } from '@visx/tooltip';
 import { localPoint } from '@visx/event';
-import { getSparseVariables } from '../../theme/slice';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
-import { ChartThemeSlice, type ChartSliceState } from './ChartSlice';
+import { chartGrouped, type ChartSlicePatch } from './ChartSlice';
+import { useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { useRovingFocus } from './useRovingFocus';
 import { ChartLegend } from './ChartLegend';
 import { ChartTooltip } from './ChartTooltip';
@@ -31,7 +31,7 @@ export interface BarChartProps extends DataAttributes {
   /** `'bottom'` (default) wraps the legend below the chart; `'side'` places it beside the chart, stacked vertically. */
   legendPosition?: 'bottom' | 'side';
   /** Per-instance override for the chart's gridline visibility. */
-  overrides?: Partial<ChartSliceState>;
+  overrides?: ChartSlicePatch;
 }
 
 const MARGIN = { top: 16, right: 16, bottom: 32, left: 44 };
@@ -59,7 +59,7 @@ export const BarChart: React.FC<BarChartProps> = ({
   ...rest
 }) => {
   const isSide = legendPosition === 'side';
-  const chartVars = getSparseVariables(ChartThemeSlice, overrides ?? {});
+  const { vars: chartVars } = useInstanceScopedOverrides(chartGrouped, overrides);
   const { tooltipData, tooltipLeft, tooltipTop, tooltipOpen, showTooltip, hideTooltip } = useTooltip<HoverDatum>();
 
   const { getItemProps } = useRovingFocus(categories.length * series.length);
@@ -100,7 +100,7 @@ export const BarChart: React.FC<BarChartProps> = ({
       <svg {...pickDataAttributes(rest)} width={width} height={height} role="graphics-document" aria-roledescription="bar chart" aria-label={title}>
         <title>{title}</title>
         <Group left={MARGIN.left} top={MARGIN.top}>
-          <g aria-hidden="true" style={{ opacity: 'var(--ai-chart-grid-opacity, 1)' } as React.CSSProperties}>
+          <g aria-hidden="true" style={{ opacity: 'var(--ai-chart-grid-opacity)' } as React.CSSProperties}>
             {valueScale.ticks(5).map((tick, i) => (
               <line
                 key={i}

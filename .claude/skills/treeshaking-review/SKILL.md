@@ -77,8 +77,10 @@ last and still win a shared id or CSS variable, as they did at import time
 itself, it was each slice file's own `renderEditorControl` — a real JSX
 function (used only by the Theme Editor's settings panel) that imported
 `FieldRow`, transitively pulling in Select/Label/etc. Every one of those
-functions moved out of each `*Slice.tsx` file into one consolidated
-`src/components/ThemeEditor/sliceEditorControls.tsx`, keyed by slice `id`.
+functions moved out of each `*Slice.tsx` file into the editor's own
+directory; since #1308 the controls are derived from the groups by
+`src/components/ThemeEditor/deriveControls.tsx`, with the table in
+`sliceSpecs.ts`, keyed by slice `id`.
 Each `*Slice.tsx` file no longer imports `FieldRow` (or `Slider`, for the
 three Global-section slices) at all — confirmed directly via a real Vite
 production build: a `<Button>` + `<ThemeProvider>`-only bundle contains
@@ -90,14 +92,14 @@ no longer has a `renderEditorControl` field at all.
 **Re-verify by:** (1) grepping `src/components/**/*Slice.tsx` and
 `src/theme/{animation,livingColor,typography}.tsx` for `FieldRow`/`Slider`
 imports — should be zero matches; any hit is a regression, a slice file
-that grew a new inline editor control instead of adding an entry to
-`sliceEditorControls.tsx`. (2) Re-running the real-build check above
+that grew a new inline editor control instead of adding entries to
+`ThemeEditor/sliceSpecs.ts`. (2) Re-running the real-build check above
 (`vite build` against a minimal `<Button>`+`<ThemeProvider>` entry,
 `grep` the output bundle for a control-only string like `"Button Font
 Weight"`) if there's ever doubt the fix regressed. (3) Confirming
-`sliceEditorControls.tsx` is still `ThemeEditor.tsx`'s own sole import of
-it — nothing else (especially not `themeContext.tsx`) should import that
-file, or the whole point is defeated again.
+`sliceSpecs.ts` and `deriveControls.tsx` are imported only inside
+`ThemeEditor/` — nothing else (especially not `themeContext.tsx`) should
+import them, or the whole point is defeated again.
 
 ## 2. General sweep — is there a second offender?
 

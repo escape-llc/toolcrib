@@ -10,6 +10,7 @@ describe('CONTROL_FONT_SIZE_VAR', () => {
   });
 
   it('fallbacks match what the typography engine actually emits at the default 16px master size', () => {
+    // (#1308 step 7, batch 9a: the typography state is grouped; the default state is the one this reads)
     const vars = getTypographyVariables(defaultTypographyState);
     expect(vars['--ai-font-size-control-sm']).toBe('12px');
     expect(vars['--ai-font-size-control-md']).toBe('14px');

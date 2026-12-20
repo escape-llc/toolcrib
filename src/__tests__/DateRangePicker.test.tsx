@@ -11,6 +11,7 @@ import { UIGroup } from '../components/UIGroup/UIGroup';
 import { aiBus } from '../eventBus/eventBus';
 import { axe } from './testUtils/axe';
 import { actAndSettle } from './testUtils/overlay';
+import { readStyle } from './testUtils/ruleReads';
 
 const MARCH = { start: new CalendarDate(2026, 3, 15), end: new CalendarDate(2026, 3, 18) };
 
@@ -148,8 +149,8 @@ describe('DateRangePicker', () => {
       </UIGroup>
     );
     const group = document.querySelector('.react-aria-Group') as HTMLElement;
-    expect(group.style.borderTopRightRadius).toBe('0px');
-    expect(group.style.borderTopLeftRadius).not.toBe('0px');
+    expect(readStyle(group).borderTopRightRadius).toBe('0px');
+    expect(readStyle(group).borderTopLeftRadius).not.toBe('0px');
   });
 
   it('has no axe violations, closed or with the calendar open', async () => {

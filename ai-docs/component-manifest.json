@@ -27,7 +27,9 @@
       "--ai-alertdialog-overlay-bg",
       "--ai-appshell-header-padding",
       "--ai-appshell-main-padding",
+      "--ai-appshell-sidebar-inset",
       "--ai-appshell-sidebar-padding",
+      "--ai-appshell-sidebar-padding-block",
       "--ai-appshell-sidebar-width",
       "--ai-arrow-bg",
       "--ai-arrow-border",
@@ -40,7 +42,9 @@
       "--ai-card-header-bg",
       "--ai-card-header-border",
       "--ai-card-header-padding",
+      "--ai-card-inset",
       "--ai-card-padding",
+      "--ai-card-padding-block",
       "--ai-carousel-arrow-size",
       "--ai-carousel-dot-active-color",
       "--ai-carousel-dot-size",
@@ -128,6 +132,10 @@
       "--ai-commandpalette-max-list-height",
       "--ai-contextmenu-item-padding",
       "--ai-contextmenu-shadow",
+      "--ai-corner-bl",
+      "--ai-corner-br",
+      "--ai-corner-tl",
+      "--ai-corner-tr",
       "--ai-datatable-stale-opacity",
       "--ai-datepicker-cell-size",
       "--ai-datepicker-popover-padding",
@@ -141,9 +149,12 @@
       "--ai-dropdownmenu-item-padding",
       "--ai-dropdownmenu-shadow",
       "--ai-duration-fast",
+      "--ai-duration-loop-shimmer",
+      "--ai-duration-loop-spin",
       "--ai-duration-normal",
       "--ai-duration-slow",
       "--ai-easing",
+      "--ai-easing-emphasized",
       "--ai-edge-width",
       "--ai-fileupload-dropzone-padding",
       "--ai-font-mono",
@@ -198,11 +209,14 @@
       "--ai-modal-backdrop-blur",
       "--ai-modal-nested-scale-step",
       "--ai-modal-overlay-bg",
+      "--ai-motion-on",
       "--ai-padding-lg",
       "--ai-padding-md",
       "--ai-padding-sm",
       "--ai-padding-xl",
       "--ai-padding-xs",
+      "--ai-paint-bg",
+      "--ai-paint-color",
       "--ai-popup-border",
       "--ai-popup-shadow",
       "--ai-progress-radius",
@@ -241,6 +255,10 @@
       "--ai-stepper-enter-forward",
       "--ai-stepper-font-size",
       "--ai-stepper-indicator-size",
+      "--ai-surface-gain",
+      "--ai-surface-inset",
+      "--ai-surface-pad-end",
+      "--ai-surface-pad-inline",
       "--ai-tab-active-bg",
       "--ai-tab-active-border",
       "--ai-tab-active-color",
@@ -253,7 +271,9 @@
       "--ai-tab-panel-animation",
       "--ai-table-border",
       "--ai-table-cell-padding",
+      "--ai-table-column-border",
       "--ai-table-header-padding",
+      "--ai-table-row-border",
       "--ai-table-row-height",
       "--ai-table-stripe-bg",
       "--ai-text-size-lg",
@@ -263,10 +283,7 @@
       "--ai-text-size-xs",
       "--ai-theme-transition-properties",
       "--ai-toast-accent-width",
-      "--ai-toast-exit-duration",
       "--ai-toast-shadow",
-      "--ai-toast-stack-duration",
-      "--ai-toast-swipe-exit-duration",
       "--ai-toggle-gap",
       "--ai-toggle-padding",
       "--ai-togglecontrol-checkbox-size",
@@ -283,9 +300,6 @@
       "--ai-tooltip-padding",
       "--ai-transform-active",
       "--ai-transform-hover",
-      "--ai-transition-fast",
-      "--ai-transition-normal",
-      "--ai-transition-slow",
       "--ai-tree-indent",
       "--ai-tree-item-gap",
       "--ai-uigroup-overlap",
@@ -514,6 +528,1094 @@
       {
         "id": "vumeter",
         "name": "🎚️ VU Meter Thickness"
+      }
+    ],
+    "tokens": [
+      {
+        "name": "--ai-padding-xs",
+        "kind": "length",
+        "slice": "padding",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-padding-sm",
+        "kind": "length",
+        "slice": "padding",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-padding-md",
+        "kind": "length",
+        "slice": "padding",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-padding-lg",
+        "kind": "length",
+        "slice": "padding",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-padding-xl",
+        "kind": "length",
+        "slice": "padding",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-margin-xs",
+        "kind": "length",
+        "slice": "margin",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-margin-sm",
+        "kind": "length",
+        "slice": "margin",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-margin-md",
+        "kind": "length",
+        "slice": "margin",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-margin-lg",
+        "kind": "length",
+        "slice": "margin",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-margin-xl",
+        "kind": "length",
+        "slice": "margin",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-margin-gap",
+        "kind": "length",
+        "slice": "margin",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-radius-sm",
+        "kind": "length",
+        "slice": "radius",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-radius-md",
+        "kind": "length",
+        "slice": "radius",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-radius-lg",
+        "kind": "length",
+        "slice": "radius",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-radius-xl",
+        "kind": "length",
+        "slice": "radius",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-radius-full",
+        "kind": "length",
+        "slice": "radius",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-shadow-sm",
+        "kind": "shadow",
+        "slice": "shadow",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-shadow-md",
+        "kind": "shadow",
+        "slice": "shadow",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-shadow-lg",
+        "kind": "shadow",
+        "slice": "shadow",
+        "group": "mode"
+      },
+      {
+        "name": "--ai-table-cell-padding",
+        "kind": "length",
+        "slice": "table",
+        "group": "density"
+      },
+      {
+        "name": "--ai-table-header-padding",
+        "kind": "length",
+        "slice": "table",
+        "group": "density"
+      },
+      {
+        "name": "--ai-table-row-height",
+        "kind": "length",
+        "slice": "table",
+        "group": "density"
+      },
+      {
+        "name": "--ai-table-row-border",
+        "kind": "border",
+        "slice": "table",
+        "group": "rowLines"
+      },
+      {
+        "name": "--ai-table-column-border",
+        "kind": "border",
+        "slice": "table",
+        "group": "columnLines"
+      },
+      {
+        "name": "--ai-table-stripe-bg",
+        "kind": "color",
+        "slice": "table",
+        "group": "stripes"
+      },
+      {
+        "name": "--ai-duration-fast",
+        "kind": "time",
+        "slice": "animation",
+        "group": "motion"
+      },
+      {
+        "name": "--ai-duration-normal",
+        "kind": "time",
+        "slice": "animation",
+        "group": "motion"
+      },
+      {
+        "name": "--ai-duration-slow",
+        "kind": "time",
+        "slice": "animation",
+        "group": "motion"
+      },
+      {
+        "name": "--ai-easing",
+        "kind": "easing",
+        "slice": "animation",
+        "group": "motion"
+      },
+      {
+        "name": "--ai-easing-emphasized",
+        "kind": "easing",
+        "slice": "animation",
+        "group": "motion"
+      },
+      {
+        "name": "--ai-transform-hover",
+        "kind": "other",
+        "slice": "animation",
+        "group": "motion"
+      },
+      {
+        "name": "--ai-transform-active",
+        "kind": "other",
+        "slice": "animation",
+        "group": "motion"
+      },
+      {
+        "name": "--ai-shadow-hover",
+        "kind": "other",
+        "slice": "animation",
+        "group": "motion"
+      },
+      {
+        "name": "--ai-motion-on",
+        "kind": "ratio",
+        "slice": "animation",
+        "group": "motion"
+      },
+      {
+        "name": "--ai-duration-loop-spin",
+        "kind": "time",
+        "slice": "animation",
+        "group": "loop"
+      },
+      {
+        "name": "--ai-duration-loop-shimmer",
+        "kind": "time",
+        "slice": "animation",
+        "group": "loop"
+      },
+      {
+        "name": "--ai-theme-transition-properties",
+        "kind": "other",
+        "slice": "animation",
+        "group": "transitionProperties"
+      },
+      {
+        "name": "--ai-tab-padding",
+        "kind": "length",
+        "slice": "tab",
+        "group": "size"
+      },
+      {
+        "name": "--ai-tab-font-size",
+        "kind": "length",
+        "slice": "tab",
+        "group": "size"
+      },
+      {
+        "name": "--ai-tab-active-bg",
+        "kind": "color",
+        "slice": "tab",
+        "group": "active"
+      },
+      {
+        "name": "--ai-tab-active-border",
+        "kind": "border",
+        "slice": "tab",
+        "group": "active"
+      },
+      {
+        "name": "--ai-tab-active-color",
+        "kind": "color",
+        "slice": "tab",
+        "group": "active"
+      },
+      {
+        "name": "--ai-tab-border-radius",
+        "kind": "length",
+        "slice": "tab",
+        "group": "active"
+      },
+      {
+        "name": "--ai-tab-inactive-color",
+        "kind": "color",
+        "slice": "tab",
+        "group": "inactive"
+      },
+      {
+        "name": "--ai-tab-panel-animation",
+        "kind": "other",
+        "slice": "tab",
+        "group": "panel"
+      },
+      {
+        "name": "--ai-drawer-width",
+        "kind": "length",
+        "slice": "drawer",
+        "group": "size"
+      },
+      {
+        "name": "--ai-drawer-height",
+        "kind": "length",
+        "slice": "drawer",
+        "group": "size"
+      },
+      {
+        "name": "--ai-drawer-backdrop-blur",
+        "kind": "length",
+        "slice": "drawer",
+        "group": "backdrop"
+      },
+      {
+        "name": "--ai-drawer-header-border-radius",
+        "kind": "length",
+        "slice": "drawer",
+        "group": "header"
+      },
+      {
+        "name": "--ai-drawer-header-margin",
+        "kind": "length",
+        "slice": "drawer",
+        "group": "header"
+      },
+      {
+        "name": "--ai-drawer-duration",
+        "kind": "other",
+        "slice": "drawer",
+        "group": "motion"
+      },
+      {
+        "name": "--ai-drawer-easing",
+        "kind": "other",
+        "slice": "drawer",
+        "group": "motion"
+      },
+      {
+        "name": "--ai-accordion-header-padding",
+        "kind": "length",
+        "slice": "accordion",
+        "group": "headerPadding"
+      },
+      {
+        "name": "--ai-accordion-item-gap",
+        "kind": "length",
+        "slice": "accordion",
+        "group": "itemGap"
+      },
+      {
+        "name": "--ai-accordion-border",
+        "kind": "border",
+        "slice": "accordion",
+        "group": "frame"
+      },
+      {
+        "name": "--ai-accordion-border-radius",
+        "kind": "length",
+        "slice": "accordion",
+        "group": "frame"
+      },
+      {
+        "name": "--ai-accordion-animation",
+        "kind": "other",
+        "slice": "accordion",
+        "group": "panel"
+      },
+      {
+        "name": "--ai-accordion-close-animation",
+        "kind": "other",
+        "slice": "accordion",
+        "group": "panel"
+      },
+      {
+        "name": "--ai-card-padding",
+        "kind": "length",
+        "slice": "card",
+        "group": "spacing"
+      },
+      {
+        "name": "--ai-card-header-padding",
+        "kind": "length",
+        "slice": "card",
+        "group": "spacing"
+      },
+      {
+        "name": "--ai-card-padding-block",
+        "kind": "length",
+        "slice": "card",
+        "group": "spacing"
+      },
+      {
+        "name": "--ai-card-inset",
+        "kind": "length",
+        "slice": "card",
+        "group": "spacing"
+      },
+      {
+        "name": "--ai-card-header-bg",
+        "kind": "color",
+        "slice": "card",
+        "group": "headerPaint"
+      },
+      {
+        "name": "--ai-card-header-border",
+        "kind": "border",
+        "slice": "card",
+        "group": "headerEdge"
+      },
+      {
+        "name": "--ai-tooltip-bg",
+        "kind": "color",
+        "slice": "tooltip",
+        "group": "theme"
+      },
+      {
+        "name": "--ai-tooltip-color",
+        "kind": "color",
+        "slice": "tooltip",
+        "group": "theme"
+      },
+      {
+        "name": "--ai-tooltip-padding",
+        "kind": "length",
+        "slice": "tooltip",
+        "group": "size"
+      },
+      {
+        "name": "--ai-tooltip-font-size",
+        "kind": "length",
+        "slice": "tooltip",
+        "group": "size"
+      },
+      {
+        "name": "--ai-tooltip-border-radius",
+        "kind": "length",
+        "slice": "tooltip",
+        "group": "corner"
+      },
+      {
+        "name": "--ai-button-font-weight",
+        "kind": "other",
+        "slice": "button",
+        "group": "weight"
+      },
+      {
+        "name": "--ai-button-icon-gap",
+        "kind": "length",
+        "slice": "button",
+        "group": "iconGap"
+      },
+      {
+        "name": "--ai-input-padding",
+        "kind": "length",
+        "slice": "input",
+        "group": "padding"
+      },
+      {
+        "name": "--ai-input-border-width",
+        "kind": "length",
+        "slice": "input",
+        "group": "borderWidth"
+      },
+      {
+        "name": "--ai-togglecontrol-checkbox-size",
+        "kind": "length",
+        "slice": "togglecontrol",
+        "group": "size"
+      },
+      {
+        "name": "--ai-togglecontrol-switch-width",
+        "kind": "length",
+        "slice": "togglecontrol",
+        "group": "size"
+      },
+      {
+        "name": "--ai-togglecontrol-switch-height",
+        "kind": "length",
+        "slice": "togglecontrol",
+        "group": "size"
+      },
+      {
+        "name": "--ai-togglecontrol-switch-thumb-size",
+        "kind": "length",
+        "slice": "togglecontrol",
+        "group": "size"
+      },
+      {
+        "name": "--ai-togglecontrol-switch-thumb-inset",
+        "kind": "length",
+        "slice": "togglecontrol",
+        "group": "size"
+      },
+      {
+        "name": "--ai-togglecontrol-switch-thumb-travel",
+        "kind": "length",
+        "slice": "togglecontrol",
+        "group": "size"
+      },
+      {
+        "name": "--ai-select-trigger-padding",
+        "kind": "length",
+        "slice": "select",
+        "group": "padding"
+      },
+      {
+        "name": "--ai-select-item-padding",
+        "kind": "length",
+        "slice": "select",
+        "group": "item"
+      },
+      {
+        "name": "--ai-radiogroup-gap-horizontal",
+        "kind": "length",
+        "slice": "radiogroup",
+        "group": "gap"
+      },
+      {
+        "name": "--ai-radiogroup-gap-vertical",
+        "kind": "length",
+        "slice": "radiogroup",
+        "group": "gap"
+      },
+      {
+        "name": "--ai-radiogroup-dot-size",
+        "kind": "length",
+        "slice": "radiogroup",
+        "group": "dotSize"
+      },
+      {
+        "name": "--ai-radiogroup-dot-inner-size",
+        "kind": "length",
+        "slice": "radiogroup",
+        "group": "dotSize"
+      },
+      {
+        "name": "--ai-slider-track-height",
+        "kind": "length",
+        "slice": "slider",
+        "group": "trackHeight"
+      },
+      {
+        "name": "--ai-slider-thumb-face",
+        "kind": "other",
+        "slice": "slider",
+        "group": "thumb"
+      },
+      {
+        "name": "--ai-slider-thumb-face-vertical",
+        "kind": "other",
+        "slice": "slider",
+        "group": "thumb"
+      },
+      {
+        "name": "--ai-slider-thumb-height",
+        "kind": "length",
+        "slice": "slider",
+        "group": "thumb"
+      },
+      {
+        "name": "--ai-slider-thumb-radius",
+        "kind": "length",
+        "slice": "slider",
+        "group": "thumb"
+      },
+      {
+        "name": "--ai-slider-thumb-size",
+        "kind": "length",
+        "slice": "slider",
+        "group": "thumb"
+      },
+      {
+        "name": "--ai-slider-thumb-width",
+        "kind": "length",
+        "slice": "slider",
+        "group": "thumb"
+      },
+      {
+        "name": "--ai-slider-detents",
+        "kind": "color",
+        "slice": "slider",
+        "group": "detents"
+      },
+      {
+        "name": "--ai-modal-backdrop-blur",
+        "kind": "length",
+        "slice": "modal",
+        "group": "backdrop"
+      },
+      {
+        "name": "--ai-modal-overlay-bg",
+        "kind": "color",
+        "slice": "modal",
+        "group": "overlay"
+      },
+      {
+        "name": "--ai-modal-nested-scale-step",
+        "kind": "ratio",
+        "slice": "modal",
+        "group": "recede"
+      },
+      {
+        "name": "--ai-alertdialog-backdrop-blur",
+        "kind": "length",
+        "slice": "alertdialog",
+        "group": "backdrop"
+      },
+      {
+        "name": "--ai-alertdialog-overlay-bg",
+        "kind": "color",
+        "slice": "alertdialog",
+        "group": "overlay"
+      },
+      {
+        "name": "--ai-popup-shadow",
+        "kind": "shadow",
+        "slice": "popup",
+        "group": "shadow"
+      },
+      {
+        "name": "--ai-popup-border",
+        "kind": "border",
+        "slice": "popup",
+        "group": "border"
+      },
+      {
+        "name": "--ai-toast-shadow",
+        "kind": "shadow",
+        "slice": "toast",
+        "group": "shadow"
+      },
+      {
+        "name": "--ai-toast-accent-width",
+        "kind": "length",
+        "slice": "toast",
+        "group": "accent"
+      },
+      {
+        "name": "--ai-dropdownmenu-shadow",
+        "kind": "shadow",
+        "slice": "dropdownmenu",
+        "group": "shadow"
+      },
+      {
+        "name": "--ai-dropdownmenu-item-padding",
+        "kind": "length",
+        "slice": "dropdownmenu",
+        "group": "item"
+      },
+      {
+        "name": "--ai-contextmenu-shadow",
+        "kind": "shadow",
+        "slice": "contextmenu",
+        "group": "shadow"
+      },
+      {
+        "name": "--ai-contextmenu-item-padding",
+        "kind": "length",
+        "slice": "contextmenu",
+        "group": "item"
+      },
+      {
+        "name": "--ai-progress-radius",
+        "kind": "length",
+        "slice": "progress",
+        "group": "corner"
+      },
+      {
+        "name": "--ai-separator-thickness",
+        "kind": "length",
+        "slice": "separator",
+        "group": "thickness"
+      },
+      {
+        "name": "--ai-avatar-radius",
+        "kind": "length",
+        "slice": "avatar",
+        "group": "corner"
+      },
+      {
+        "name": "--ai-toggle-padding",
+        "kind": "length",
+        "slice": "toggle",
+        "group": "padding"
+      },
+      {
+        "name": "--ai-toggle-gap",
+        "kind": "length",
+        "slice": "toggle",
+        "group": "padding"
+      },
+      {
+        "name": "--ai-collapsible-header-padding",
+        "kind": "length",
+        "slice": "collapsible",
+        "group": "padding"
+      },
+      {
+        "name": "--ai-collapsible-content-padding",
+        "kind": "length",
+        "slice": "collapsible",
+        "group": "padding"
+      },
+      {
+        "name": "--ai-uigroup-overlap",
+        "kind": "length",
+        "slice": "uigroup",
+        "group": "overlap"
+      },
+      {
+        "name": "--ai-toolbar-slot-gap",
+        "kind": "length",
+        "slice": "toolbar",
+        "group": "slotGap"
+      },
+      {
+        "name": "--ai-appshell-header-padding",
+        "kind": "length",
+        "slice": "appshell",
+        "group": "density"
+      },
+      {
+        "name": "--ai-appshell-main-padding",
+        "kind": "length",
+        "slice": "appshell",
+        "group": "density"
+      },
+      {
+        "name": "--ai-appshell-sidebar-padding",
+        "kind": "length",
+        "slice": "appshell",
+        "group": "density"
+      },
+      {
+        "name": "--ai-appshell-sidebar-padding-block",
+        "kind": "length",
+        "slice": "appshell",
+        "group": "density"
+      },
+      {
+        "name": "--ai-appshell-sidebar-inset",
+        "kind": "length",
+        "slice": "appshell",
+        "group": "density"
+      },
+      {
+        "name": "--ai-appshell-sidebar-width",
+        "kind": "length",
+        "slice": "appshell",
+        "group": "density"
+      },
+      {
+        "name": "--ai-font-sans",
+        "kind": "other",
+        "slice": "typography",
+        "group": "fontFamily"
+      },
+      {
+        "name": "--ai-font-mono",
+        "kind": "other",
+        "slice": "typography",
+        "group": "monoFamily"
+      },
+      {
+        "name": "--ai-font-size-base",
+        "kind": "length",
+        "slice": "typography",
+        "group": "masterFontSize"
+      },
+      {
+        "name": "--ai-font-size-control-sm",
+        "kind": "length",
+        "slice": "typography",
+        "group": "masterFontSize"
+      },
+      {
+        "name": "--ai-font-size-control-md",
+        "kind": "length",
+        "slice": "typography",
+        "group": "masterFontSize"
+      },
+      {
+        "name": "--ai-font-size-control-lg",
+        "kind": "length",
+        "slice": "typography",
+        "group": "masterFontSize"
+      },
+      {
+        "name": "--ai-font-size-xs",
+        "kind": "length",
+        "slice": "typography",
+        "group": "masterFontSize"
+      },
+      {
+        "name": "--ai-font-size-sm",
+        "kind": "length",
+        "slice": "typography",
+        "group": "masterFontSize"
+      },
+      {
+        "name": "--ai-font-size-md",
+        "kind": "length",
+        "slice": "typography",
+        "group": "masterFontSize"
+      },
+      {
+        "name": "--ai-font-size-lg",
+        "kind": "length",
+        "slice": "typography",
+        "group": "masterFontSize"
+      },
+      {
+        "name": "--ai-font-size-xl",
+        "kind": "length",
+        "slice": "typography",
+        "group": "masterFontSize"
+      },
+      {
+        "name": "--ai-line-height",
+        "kind": "ratio",
+        "slice": "typography",
+        "group": "baseLineHeight"
+      },
+      {
+        "name": "--ai-viewport-inset-bottom",
+        "kind": "length",
+        "slice": "viewport",
+        "group": "inset"
+      },
+      {
+        "name": "--ai-viewport-inset-left",
+        "kind": "length",
+        "slice": "viewport",
+        "group": "inset"
+      },
+      {
+        "name": "--ai-viewport-inset-right",
+        "kind": "length",
+        "slice": "viewport",
+        "group": "inset"
+      },
+      {
+        "name": "--ai-viewport-inset-top",
+        "kind": "length",
+        "slice": "viewport",
+        "group": "inset"
+      },
+      {
+        "name": "--ai-tree-indent",
+        "kind": "length",
+        "slice": "tree",
+        "group": "indent"
+      },
+      {
+        "name": "--ai-tree-item-gap",
+        "kind": "length",
+        "slice": "tree",
+        "group": "itemGap"
+      },
+      {
+        "name": "--ai-rating-icon-size",
+        "kind": "length",
+        "slice": "rating",
+        "group": "iconSize"
+      },
+      {
+        "name": "--ai-rating-gap",
+        "kind": "length",
+        "slice": "rating",
+        "group": "gap"
+      },
+      {
+        "name": "--ai-sidebar-item-gap",
+        "kind": "length",
+        "slice": "sidebar",
+        "group": "itemGap"
+      },
+      {
+        "name": "--ai-stepper-indicator-size",
+        "kind": "length",
+        "slice": "stepper",
+        "group": "size"
+      },
+      {
+        "name": "--ai-stepper-font-size",
+        "kind": "length",
+        "slice": "stepper",
+        "group": "size"
+      },
+      {
+        "name": "--ai-stepper-enter-forward",
+        "kind": "other",
+        "slice": "stepper",
+        "group": "transition"
+      },
+      {
+        "name": "--ai-stepper-enter-backward",
+        "kind": "other",
+        "slice": "stepper",
+        "group": "transition"
+      },
+      {
+        "name": "--ai-datepicker-cell-size",
+        "kind": "length",
+        "slice": "datepicker",
+        "group": "cell"
+      },
+      {
+        "name": "--ai-datepicker-popover-padding",
+        "kind": "length",
+        "slice": "datepicker",
+        "group": "cell"
+      },
+      {
+        "name": "--ai-breadcrumb-gap",
+        "kind": "length",
+        "slice": "breadcrumb",
+        "group": "gap"
+      },
+      {
+        "name": "--ai-carousel-arrow-size",
+        "kind": "length",
+        "slice": "carousel",
+        "group": "arrow"
+      },
+      {
+        "name": "--ai-carousel-dot-size",
+        "kind": "length",
+        "slice": "carousel",
+        "group": "dot"
+      },
+      {
+        "name": "--ai-carousel-slide-gap",
+        "kind": "length",
+        "slice": "carousel",
+        "group": "gap"
+      },
+      {
+        "name": "--ai-carousel-dot-active-color",
+        "kind": "color",
+        "slice": "carousel",
+        "group": "dotActive"
+      },
+      {
+        "name": "--ai-combobox-input-padding",
+        "kind": "length",
+        "slice": "combobox",
+        "group": "padding"
+      },
+      {
+        "name": "--ai-combobox-item-padding",
+        "kind": "length",
+        "slice": "combobox",
+        "group": "item"
+      },
+      {
+        "name": "--ai-commandpalette-item-padding",
+        "kind": "length",
+        "slice": "commandpalette",
+        "group": "item"
+      },
+      {
+        "name": "--ai-commandpalette-max-list-height",
+        "kind": "length",
+        "slice": "commandpalette",
+        "group": "list"
+      },
+      {
+        "name": "--ai-fileupload-dropzone-padding",
+        "kind": "length",
+        "slice": "fileUpload",
+        "group": "density"
+      },
+      {
+        "name": "--ai-gallery-thumbnail-aspect-ratio",
+        "kind": "other",
+        "slice": "gallery",
+        "group": "thumbnail"
+      },
+      {
+        "name": "--ai-hovercard-shadow",
+        "kind": "shadow",
+        "slice": "hoverCard",
+        "group": "shadow"
+      },
+      {
+        "name": "--ai-hovercard-border",
+        "kind": "border",
+        "slice": "hoverCard",
+        "group": "border"
+      },
+      {
+        "name": "--ai-label-weight",
+        "kind": "other",
+        "slice": "label",
+        "group": "weight"
+      },
+      {
+        "name": "--ai-label-gap",
+        "kind": "length",
+        "slice": "label",
+        "group": "gap"
+      },
+      {
+        "name": "--ai-scrollarea-thumb-size",
+        "kind": "length",
+        "slice": "scrollArea",
+        "group": "thumb"
+      },
+      {
+        "name": "--ai-scrollarea-fade-size",
+        "kind": "length",
+        "slice": "scrollArea",
+        "group": "fade"
+      },
+      {
+        "name": "--ai-viewer-nav-button-size",
+        "kind": "length",
+        "slice": "viewer",
+        "group": "navButtonSize"
+      },
+      {
+        "name": "--ai-viewer-caption-bg",
+        "kind": "color",
+        "slice": "viewer",
+        "group": "captionStyle"
+      },
+      {
+        "name": "--ai-viewer-caption-color",
+        "kind": "color",
+        "slice": "viewer",
+        "group": "captionStyle"
+      },
+      {
+        "name": "--ai-chart-grid-opacity",
+        "kind": "alpha",
+        "slice": "chart",
+        "group": "grid"
+      },
+      {
+        "name": "--ai-chart-tooltip-shadow",
+        "kind": "shadow",
+        "slice": "chart",
+        "group": "tooltip"
+      },
+      {
+        "name": "--ai-chart-hover-brightness",
+        "kind": "ratio",
+        "slice": "chart",
+        "group": "hover"
+      },
+      {
+        "name": "--ai-chart-hover-ring-width",
+        "kind": "length",
+        "slice": "chart",
+        "group": "hover"
+      },
+      {
+        "name": "--ai-living-color-duration",
+        "kind": "time",
+        "slice": "livingColor",
+        "group": "loop"
+      },
+      {
+        "name": "--ai-living-color-easing",
+        "kind": "easing",
+        "slice": "livingColor",
+        "group": "loop"
+      },
+      {
+        "name": "--ai-text-size-xs",
+        "kind": "length",
+        "slice": "text",
+        "group": "scale"
+      },
+      {
+        "name": "--ai-text-size-sm",
+        "kind": "length",
+        "slice": "text",
+        "group": "scale"
+      },
+      {
+        "name": "--ai-text-size-md",
+        "kind": "length",
+        "slice": "text",
+        "group": "scale"
+      },
+      {
+        "name": "--ai-text-size-lg",
+        "kind": "length",
+        "slice": "text",
+        "group": "scale"
+      },
+      {
+        "name": "--ai-text-size-xl",
+        "kind": "length",
+        "slice": "text",
+        "group": "scale"
+      },
+      {
+        "name": "--ai-kbd-border-bottom-width",
+        "kind": "length",
+        "slice": "kbd",
+        "group": "bottomEdge"
+      },
+      {
+        "name": "--ai-vumeter-thickness",
+        "kind": "ratio",
+        "slice": "vumeter",
+        "group": "thickness"
       }
     ]
   },
@@ -1016,8 +2118,8 @@
           "description": "Value of the initially expanded panel (for `type='single'`)."
         },
         "overrides": {
-          "type": "Partial<AccordionSliceState>",
-          "description": "Per-instance overrides for header padding, item gap, variant, and panel animation."
+          "type": "AccordionSlicePatch",
+          "description": "Per-instance overrides for header padding, item gap, frame (variant and edge), and panel animation."
         }
       },
       "constraints": "For a long list of many items, wrap each item's `content` value in `<DeferredContent estimatedHeight={...}>` to defer off-screen ones (each item is content-sized, not flex-fill, so this is safe)",
@@ -1119,7 +2221,7 @@
           "description": "Accessible name announced by screen readers when the dialog opens.\nAlways visually hidden, matching `Modal`'s `aria-label` — set this\nexplicitly (typically matching your `AlertDialog.Header` text) for a\nmeaningful announcement."
         },
         "overrides": {
-          "type": "Partial<AlertDialogSliceState> & { subtheme?: SubthemeName }",
+          "type": "AlertDialogSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for backdrop blur and overlay darkness."
         }
       },
@@ -1166,7 +2268,7 @@
           "description": "`'default'` stacks children vertically (the original behavior).\n`'sidebar-left'`/`'sidebar-right'` separate out `AppShell.Header` (if\npresent, stays full-width on top) and lay out everything else —\n`AppShell.Sidebar` and `AppShell.Main`, written in either order — as a\nrow, with the sidebar on the named side."
         },
         "overrides": {
-          "type": "Partial<AppShellSliceState>",
+          "type": "AppShellSlicePatch",
           "description": "Per-instance override for Header/Main/Sidebar padding density. Since AppShell is meant to render once, this mostly exists for consistency with other components — the global Theme Editor control is the more typical way to change this."
         }
       },
@@ -1217,8 +2319,8 @@
           "description": "Delay in milliseconds before the fallback renders while the image is\nstill loading, avoiding a flash of fallback content for a fast-loading\nimage. Omitted by default — the fallback renders immediately with no\nartificial delay unless one is passed, so defaulting this to a\nnonzero value here would force every avatar\nwith no `src` — the common initials-only case — to sit blank for that\nlong before showing its fallback, for no benefit."
         },
         "overrides": {
-          "type": "Partial<AvatarSliceState>",
-          "description": "Per-instance override for the avatar's corner radius (`radius`, `round`)."
+          "type": "AvatarSlicePatch",
+          "description": "Per-instance override for the avatar's corner (`corner`: round, or rounded with a radius step)."
         }
       },
       "category": "Data Display",
@@ -1288,7 +2390,7 @@
           "description": "`'bottom'` (default) wraps the legend below the chart; `'side'` places it beside the chart, stacked vertically."
         },
         "overrides": {
-          "type": "Partial<ChartSliceState>",
+          "type": "ChartSlicePatch",
           "description": "Per-instance override for the chart's gridline visibility."
         }
       },
@@ -1375,7 +2477,7 @@
           "description": "Separator rendered between items."
         },
         "overrides": {
-          "type": "Partial<BreadcrumbSliceState>",
+          "type": "BreadcrumbSlicePatch",
           "description": "Per-instance override for item gap."
         }
       },
@@ -1428,7 +2530,7 @@
           "description": "Explicit corner-squaring override, e.g. for a trigger button whose\ncorner needs to flatten against an open `<Popup>`/`<DropdownMenu>`.\nApplied after the button's own computed radius, so it wins."
         },
         "overrides": {
-          "type": "Partial<ButtonSliceState>",
+          "type": "ButtonSlicePatch",
           "description": "Per-instance overrides for label weight and icon spacing. Separate from\n`subtheme` above (Button already resolves that itself via\n`useResolvedSubtheme`, unrelated to this slice's own two fields)."
         }
       },
@@ -1482,13 +2584,13 @@
           "description": "BCP 47 locale tag controlling month/day names, week start day, and\ndate-grid layout. Fixed, not browser-auto-detected -- see\n`<TimeField>`'s own doc for why an explicit default (not just a\nprovider's presence) is what actually prevents an SSR hydration\nmismatch."
         },
         "overrides": {
-          "type": "Partial<DatePickerSliceState>",
-          "description": "Per-instance override for grid cell size. `overrides.cellSize` wins over `size` below if both are set."
+          "type": "DatePickerSlicePatch",
+          "description": "Per-instance override for grid cell size. `overrides.cell` wins over `size` below if both are set."
         },
         "size": {
           "type": "'sm' | 'md' | 'lg'",
           "default": "'md'",
-          "description": "Control size, standardized with `<Button>` and every other sized control — maps onto the same scale as `overrides.cellSize` and scales the month heading's font size."
+          "description": "Control size, standardized with `<Button>` and every other sized control — maps onto the same scale as `overrides.cell` and scales the month heading's font size."
         },
         "aria-label": {
           "type": "string",
@@ -1628,7 +2730,7 @@
           "description": "Change callback fired whenever the active slide changes, from drag, arrow click, dot click, or autoplay."
         },
         "overrides": {
-          "type": "Partial<CarouselSliceState> & { subtheme?: SubthemeName }",
+          "type": "CarouselSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for arrow size, dot size/colour, and slide gap."
         }
       },
@@ -1664,7 +2766,7 @@
           "description": "Change handler. Receives the new boolean value directly, like `<Switch>`'s."
         },
         "overrides": {
-          "type": "Partial<ToggleControlSliceState>",
+          "type": "ToggleControlSlicePatch",
           "description": "Per-instance size override. Shared with `<Switch>`."
         },
         "squareCorners": {
@@ -1757,7 +2859,7 @@
           "description": "Control size, standardized with `<Button>` and every other sized control: the option label's font size."
         },
         "overrides": {
-          "type": "Partial<ToggleControlSliceState>",
+          "type": "ToggleControlSlicePatch",
           "description": "Per-instance checkbox size override. Shared with `<Checkbox>`/`<Switch>`."
         }
       },
@@ -1807,7 +2909,7 @@
           "description": "If true, the trigger is non-interactive and the panel can't be toggled."
         },
         "overrides": {
-          "type": "Partial<CollapsibleSliceState>",
+          "type": "CollapsibleSlicePatch",
           "description": "Per-instance override for header/content padding."
         }
       },
@@ -1892,7 +2994,7 @@
           "description": "Message shown when no options match."
         },
         "overrides": {
-          "type": "Partial<ComboboxSliceState>",
+          "type": "ComboboxSlicePatch",
           "description": "Per-instance overrides for input padding and item density. Only applies at the default `size=\"md\"` — see `<Input>`'s own `size` doc for why."
         },
         "size": {
@@ -1957,7 +3059,7 @@
           "description": "Callback fired when the palette opens or closes."
         },
         "overrides": {
-          "type": "Partial<CommandPaletteSliceState> & { subtheme?: SubthemeName }",
+          "type": "CommandPaletteSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for item density and max list height."
         }
       },
@@ -2005,7 +3107,7 @@
           "description": "Array of menu items to render."
         },
         "overrides": {
-          "type": "Partial<ContextMenuSliceState> & { subtheme?: SubthemeName }",
+          "type": "ContextMenuSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for shadow depth and item density."
         }
       },
@@ -2224,8 +3326,8 @@
           "description": "Called once a resize completes (mouse/touch release, or an\narrow-key/Home/End press), whether controlled or uncontrolled -- never\non every intermediate drag tick, so this is safe to wire straight to a\n`localStorage` write without flooding it mid-drag."
         },
         "overrides": {
-          "type": "Partial<TableSliceState>",
-          "description": "Per-instance overrides for density, border style, and striping."
+          "type": "TableSlicePatch",
+          "description": "Per-instance overrides for density, row and column lines, and striping: a patch per group (`{ density: shift(+1) }` is one step roomier than the theme)."
         },
         "densitySelector": {
           "type": "boolean",
@@ -2362,7 +3464,7 @@
           "description": "BCP 47 locale tag. Fixed, not browser-auto-detected -- see\n`<TimeField>`'s own doc for why an explicit default (not just a\nprovider's presence) is what actually prevents an SSR hydration\nmismatch."
         },
         "overrides": {
-          "type": "Partial<DatePickerSliceState>",
+          "type": "DatePickerSlicePatch",
           "description": "Per-instance override for the calendar popover's grid cell size."
         },
         "size": {
@@ -2448,7 +3550,7 @@
           "description": "BCP 47 locale tag. Fixed, not browser-auto-detected -- see\n`<TimeField>`'s own doc for why an explicit default prevents an SSR\nhydration mismatch."
         },
         "overrides": {
-          "type": "Partial<DatePickerSliceState>",
+          "type": "DatePickerSlicePatch",
           "description": "Per-instance override for the calendar popover's grid cell size."
         },
         "size": {
@@ -2582,7 +3684,7 @@
           "description": "Alignment along the menu's side axis."
         },
         "overrides": {
-          "type": "Partial<DropdownMenuSliceState> & { subtheme?: SubthemeName }",
+          "type": "DropdownMenuSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for shadow depth and item density."
         }
       },
@@ -2675,7 +3777,7 @@
           "description": "Fired whenever the accepted file list changes (add, remove, or status change)."
         },
         "overrides": {
-          "type": "Partial<FileUploadSliceState>",
+          "type": "FileUploadSlicePatch",
           "description": "Per-instance override for dropzone padding density. `overrides.density` wins over `size` below if both are set."
         },
         "size": {
@@ -2757,8 +3859,8 @@
           "description": "Id of an element that names the thumbnail listbox; wins over `aria-label`."
         },
         "overrides": {
-          "type": "Partial<TabSliceState>",
-          "description": "Per-instance overrides for the active-item indicator. Reuses\n`<TabStrip>`'s own registered `ThemeSlice` (its active-indicator\ntokens — `variant`/`size` are ignored here) rather than a second,\nparallel slice, so a filmstrip's active-thumbnail ring always matches\nthe app's tab styling."
+          "type": "Omit<TabSlicePatch, 'panel'>",
+          "description": "Per-instance overrides for the active-item indicator. Reuses\n`<TabStrip>`'s own registered `ThemeSlice` (its active-indicator\ntokens; only the `active` group's colour and radius show here) rather\nthan a second, parallel slice, so a filmstrip's active-thumbnail ring\nalways matches the app's tab styling."
         }
       },
       "category": "Data Display",
@@ -2866,7 +3968,7 @@
           "description": "Custom click handler, called instead of the default \"open in\n`<Viewer>`\" behaviour. Use this to host `<ViewerContent>` in a\n`<Drawer>`/`<Popup>`/anywhere else of your own choosing — `<Gallery>`\nitself doesn't need to know or care which shell you pick."
         },
         "overrides": {
-          "type": "Partial<GallerySliceState> & { subtheme?: SubthemeName }",
+          "type": "GallerySlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for thumbnail aspect ratio."
         }
       },
@@ -2902,6 +4004,11 @@
         "paddingMode": {
           "type": "PaddingMode",
           "description": "Override padding using the theme padding token scale."
+        },
+        "absorb": {
+          "type": "boolean",
+          "default": "false",
+          "description": "A row of containers directly inside a `Card.Content` or `AppShell.Sidebar` (surface mode): its direct child containers\n(Cards, DataTables) span the part's full width like a container that is the part's own child. Sets the gap to 0.\nA wrapper element between the row and a container loses the effect."
         }
       },
       "category": "Layout Primitives",
@@ -2984,7 +4091,7 @@
           "description": "Delay in milliseconds before the card closes after the pointer leaves."
         },
         "overrides": {
-          "type": "Partial<HoverCardSliceState>",
+          "type": "HoverCardSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for shadow depth and border."
         }
       },
@@ -3002,7 +4109,7 @@
         },
         "align": {
           "type": "'start' | 'center' | 'end' | 'stretch'",
-          "default": "'stretch' (VStack) or 'center' (HStack)",
+          "default": "'center'",
           "description": "Cross-axis alignment."
         },
         "justify": {
@@ -3026,6 +4133,11 @@
           "type": "boolean",
           "default": "false",
           "description": "Allow children to wrap onto multiple lines instead of overflowing/shrinking."
+        },
+        "absorb": {
+          "type": "boolean",
+          "default": "false",
+          "description": "A row of containers directly inside a `Card.Content` or `AppShell.Sidebar` (surface mode): its direct child containers\n(Cards, DataTables) span the part's full width like a container that is the part's own child. Sets the gap to 0; give\nthe Cards `layout=\"auto\"` so they fill the row. A wrapper element between the row and a container loses the effect."
         }
       },
       "category": "Layout Primitives",
@@ -3044,7 +4156,7 @@
           "description": "Override corner radius using the theme radius token scale."
         },
         "overrides": {
-          "type": "Partial<InputSliceState> & { subtheme?: SubthemeName }",
+          "type": "InputSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for padding and border width. Shared with `<Textarea>`. Only applies at the default `size=\"md\"` — `sm`/`lg` resolve through the shared control padding scale instead, so they line up with a `sm`/`lg` `<Button>` in the same `<UIGroup>`."
         },
         "squareCorners": {
@@ -3111,7 +4223,7 @@
           "default": "'md'"
         },
         "overrides": {
-          "type": "Partial<KbdSliceState>",
+          "type": "KbdSlicePatch",
           "description": "Per-instance override for the key-cap appearance (`raised`/`flat`)."
         },
         "id": {
@@ -3132,7 +4244,7 @@
       "import": "import { Label } from '#toolcrib'",
       "props": {
         "overrides": {
-          "type": "Partial<LabelSliceState>",
+          "type": "LabelSlicePatch",
           "description": "Per-instance override for the label's font weight and gap (when wrapping a control plus its own text)."
         }
       },
@@ -3177,7 +4289,7 @@
           "description": "`'bottom'` (default) wraps the legend below the chart; `'side'` places it beside the chart, stacked vertically."
         },
         "overrides": {
-          "type": "Partial<ChartSliceState>",
+          "type": "ChartSlicePatch",
           "description": "Per-instance override for the chart's gridline visibility."
         }
       },
@@ -3419,7 +4531,7 @@
           "description": "`'center'` (default) vertically centers the dialog, the standard\nconfirm/form-dialog placement. `'top'` anchors it near the top of the\nviewport instead — a command palette or quick-switcher reads as a\nlighter, keyboard-driven overlay there (VS Code's Ctrl/Cmd+K palette is\nthe reference point) rather than a dialog the user is expected to read\ntop-to-bottom and dismiss. Same focus trap, backdrop, and Escape-to-\nclose either way — only the position changes."
         },
         "overrides": {
-          "type": "Partial<ModalSliceState> & { subtheme?: SubthemeName }",
+          "type": "ModalSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for backdrop blur and overlay darkness."
         }
       },
@@ -3715,7 +4827,7 @@
           "description": "Z-index layer. Uses the toolkit's Z_INDEX.DROPDOWN tier by default."
         },
         "overrides": {
-          "type": "Partial<PopupSliceState> & { subtheme?: SubthemeName }",
+          "type": "PopupSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for shadow depth and border style."
         }
       },
@@ -3755,7 +4867,7 @@
           "description": "Apply a subtheme colour. Falls back to the nearest `<StyleDomainProvider>`'s if omitted."
         },
         "overrides": {
-          "type": "Partial<ProgressSliceState>",
+          "type": "ProgressSlicePatch",
           "description": "Per-instance override for the track's corner shape."
         }
       },
@@ -3817,7 +4929,7 @@
           "description": "If true, all options are disabled."
         },
         "overrides": {
-          "type": "Partial<RadioGroupSliceState>",
+          "type": "RadioGroupSlicePatch",
           "description": "Per-instance overrides for option spacing and radio dot size. `overrides.dotSize` wins over `size` below if both are set."
         },
         "size": {
@@ -3896,8 +5008,8 @@
           "description": "BCP 47 locale tag controlling month/day names, week start day, and\ndate-grid layout. Fixed, not browser-auto-detected -- see `<TimeField>`'s\nown doc for why an explicit default prevents an SSR hydration mismatch."
         },
         "overrides": {
-          "type": "Partial<DatePickerSliceState>",
-          "description": "Per-instance override for grid cell size. `overrides.cellSize` wins over `size` below if both are set."
+          "type": "DatePickerSlicePatch",
+          "description": "Per-instance override for grid cell size. `overrides.cell` wins over `size` below if both are set."
         },
         "size": {
           "type": "'sm' | 'md' | 'lg'",
@@ -4013,7 +5125,7 @@
           "description": "Sets each thumb's spoken value (`aria-valuetext`) from its numeric value and\nindex (0 = lower, 1 = upper), e.g. to add a unit: `(v) => `$${v}``.\nWithout it each thumb announces the plain number."
         },
         "overrides": {
-          "type": "Partial<SliderSliceState>",
+          "type": "SliderSlicePatch",
           "description": "Per-instance overrides for track height, thumb size and shape, and detent ticks. Shared with `<Slider>`."
         }
       },
@@ -4084,7 +5196,7 @@
           "description": "If true, the stars can't be changed. Also set by an enclosing `<Fieldset disabled>`."
         },
         "overrides": {
-          "type": "Partial<RatingSliceState>",
+          "type": "RatingSlicePatch",
           "description": "Per-instance overrides for icon size and gap."
         }
       },
@@ -4151,7 +5263,7 @@
           "description": "Fixed height (e.g. `'20rem'`) for standalone use outside a flex domain.\nOmit to fill 100% of the parent instead, the same fill-by-default\nconvention as `<Content>`."
         },
         "overrides": {
-          "type": "Partial<ScrollAreaSliceState>",
+          "type": "ScrollAreaSlicePatch",
           "description": "Per-instance override for the scrollbar thumb's thickness."
         }
       },
@@ -4209,7 +5321,7 @@
           "description": "If true, the select is non-interactive."
         },
         "overrides": {
-          "type": "Partial<SelectSliceState> & { subtheme?: SubthemeName }",
+          "type": "SelectSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for trigger padding and item density. Only applies at the default `size=\"md\"` — see `<Input>`'s own `size` doc for why."
         },
         "size": {
@@ -4249,7 +5361,7 @@
           "description": "Purely presentational (true) vs. a semantic content boundary announced\nto assistive tech (false)."
         },
         "overrides": {
-          "type": "Partial<SeparatorSliceState>",
+          "type": "SeparatorSlicePatch",
           "description": "Per-instance override for line thickness."
         }
       },
@@ -4287,7 +5399,7 @@
           "description": "Called whenever collapsed state changes, whether controlled or uncontrolled."
         },
         "overrides": {
-          "type": "Partial<SidebarSliceState>",
+          "type": "SidebarSlicePatch",
           "description": "Per-instance override for nav item spacing."
         },
         "aria-label": {
@@ -4407,7 +5519,7 @@
           "description": "Sets the thumb's spoken value (`aria-valuetext`) from its numeric value, for\nwhen the number alone isn't what a screen reader should say, e.g. a unit:\n`(v) => `${v}ms``. Without it the thumb announces the plain number."
         },
         "overrides": {
-          "type": "Partial<SliderSliceState>",
+          "type": "SliderSlicePatch",
           "description": "Per-instance overrides for track height, thumb size and shape, and detent ticks."
         }
       },
@@ -4600,7 +5712,7 @@
           "description": "Called whenever the active step changes, whether controlled or uncontrolled."
         },
         "overrides": {
-          "type": "Partial<StepperSliceState>",
+          "type": "StepperSlicePatch",
           "description": "Per-instance override for indicator/label size."
         }
       },
@@ -4654,7 +5766,7 @@
           "description": "Explicit corner-squaring override, e.g. for a trigger button whose\ncorner needs to flatten against an open `<Popup>`/`<DropdownMenu>`.\nApplied after the button's own computed radius, so it wins."
         },
         "overrides": {
-          "type": "Partial<ButtonSliceState>",
+          "type": "ButtonSlicePatch",
           "description": "Per-instance overrides for label weight and icon spacing. Separate from\n`subtheme` above (Button already resolves that itself via\n`useResolvedSubtheme`, unrelated to this slice's own two fields)."
         }
       },
@@ -4687,7 +5799,7 @@
           "description": "Change handler. Receives the new boolean value directly, like `<Checkbox>`'s."
         },
         "overrides": {
-          "type": "Partial<ToggleControlSliceState>",
+          "type": "ToggleControlSlicePatch",
           "description": "Per-instance size override. Shared with `<Checkbox>`."
         },
         "squareCorners": {
@@ -4758,6 +5870,10 @@
             "type": "boolean",
             "default": "false",
             "description": "Fill the parent's remaining height instead of sizing to the content. Turn\nit on when the panel is the growing region of a full-height layout (e.g.\ninside `<Content.Grow>`), so a `height: 100%` child such as a virtualized\n`<DataTable>` gets a definite height to resolve against. Off by default: in\na content-sized flex column (`<VStack>`, a `<Card>` body) a filling panel\nhas no free space and collapses to 0px."
+          },
+          "overrides": {
+            "type": "Pick<TabSlicePatch, 'panel'>",
+            "description": "Per-instance override for this panel's switch animation; without it the panel reads the theme's."
           }
         }
       },
@@ -4789,8 +5905,8 @@
           "description": "Change callback for controlled usage (e.g. syncing with a router).\nCross-tree panels should not rely on this — they subscribe to\n`tab:changed` via `useAIEvent` instead, which fires regardless of\nwhether this component is controlled or self-managed."
         },
         "overrides": {
-          "type": "Partial<TabSliceState>",
-          "description": "Per-instance overrides for variant, size, active-tab colour, and panel transition."
+          "type": "Omit<TabSlicePatch, 'panel'>",
+          "description": "Per-instance overrides for size and the active tab (variant, colour, edge). The panel transition is `<TabStrip.Panel>`'s own."
         }
       },
       "constraints": "TabStrip.Panel binds to its strip by groupId, so it can be placed anywhere, not only inside the strip",
@@ -4839,7 +5955,7 @@
           "description": "Identity color (`primary`/`secondary`) for the text. Ignored if a subtheme resolves; wins over `tone`."
         },
         "overrides": {
-          "type": "Partial<TextSliceState>",
+          "type": "TextSlicePatch",
           "description": "Per-instance override for the size ramp (`scale`)."
         },
         "id": {
@@ -4875,7 +5991,7 @@
           "description": "Override corner radius using the theme radius token scale."
         },
         "overrides": {
-          "type": "Partial<InputSliceState> & { subtheme?: SubthemeName }",
+          "type": "InputSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for padding and border width. Shared with `<Input>`. Only applies at the default `size=\"md\"` — see `<Input>`'s own `size` doc."
         },
         "size": {
@@ -4941,7 +6057,7 @@
         },
         "sliceControls": {
           "type": "Record<string, (state: any, onChange: (next: any) => void) => ReactNode>",
-          "description": "Editor controls for app-specific slices, keyed by the slice's own `id`:\n`(state, onChange) => ReactNode`, where `onChange` takes a partial state\npatch. A slice registered with `globalThemeSliceRegistry` appears in its\n`category` section when it has a control here or in the built-in set; this\nprop wins over a built-in control with the same id. Nothing global is\nmutated, so the control UI stays out of bundles that never render the editor."
+          "description": "Editor controls for app-specific slices, keyed by the slice's own `id`:\n`(state, onChange) => ReactNode`, where `onChange` takes a patch of group\npatches (`{ hue: setTo(...) }`). A slice registered with `globalThemeSliceRegistry` appears in its\n`category` section when it has a control here or in the built-in set; this\nprop wins over a built-in control with the same id. Nothing global is\nmutated, so the control UI stays out of bundles that never render the editor."
         }
       },
       "category": "Form Controls",
@@ -5056,7 +6172,7 @@
           "description": "If true, the toggle is non-interactive."
         },
         "overrides": {
-          "type": "Partial<ToggleSliceState>",
+          "type": "ToggleSlicePatch",
           "description": "Per-instance override for padding density. Shared with `<ToggleGroup>`. Only applies at the default `size=\"md\"` — see `<Input>`'s own `size` doc for why."
         },
         "size": {
@@ -5116,7 +6232,7 @@
           "description": "If true, every option is disabled."
         },
         "overrides": {
-          "type": "Partial<ToggleSliceState>",
+          "type": "ToggleSlicePatch",
           "description": "Per-instance override for padding density. Shared with `<Toggle>`. Only applies at the default `size=\"md\"` — see `<Input>`'s own `size` doc for why."
         },
         "size": {
@@ -5196,7 +6312,7 @@
             "description": "Explicit corner-squaring override, e.g. for a trigger button whose\ncorner needs to flatten against an open `<Popup>`/`<DropdownMenu>`.\nApplied after the button's own computed radius, so it wins."
           },
           "overrides": {
-            "type": "Partial<ButtonSliceState>",
+            "type": "ButtonSlicePatch",
             "description": "Per-instance overrides for label weight and icon spacing. Separate from\n`subtheme` above (Button already resolves that itself via\n`useResolvedSubtheme`, unrelated to this slice's own two fields)."
           }
         }
@@ -5223,7 +6339,7 @@
           "description": "Arrow-key axis for the roving-tabindex group the toolbar root\nestablishes. Only affects children rendered via `<Toolbar.Button>` —\narbitrary children (a plain `<Button>`, a `<Select>`, a `<Tooltip>`\ntrigger) never joined the group in the first place, so they keep normal\ntab order regardless of this setting."
         },
         "overrides": {
-          "type": "Partial<ToolbarSliceState>",
+          "type": "ToolbarSlicePatch",
           "description": "Per-instance override for the gap within each slot (`Toolbar.Left`/`.Center`/`.Right`)."
         }
       },
@@ -5266,7 +6382,7 @@
           "description": "Delay in milliseconds before the tooltip appears on hover."
         },
         "overrides": {
-          "type": "Partial<TooltipSliceState>",
+          "type": "TooltipSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for theme (dark/light/accent) and size."
         }
       },
@@ -5327,7 +6443,7 @@
           "description": "Called whenever selection changes, whether controlled or uncontrolled."
         },
         "overrides": {
-          "type": "Partial<TreeSliceState>",
+          "type": "TreeSlicePatch",
           "description": "Per-instance overrides for indent and row spacing."
         },
         "aria-label": {
@@ -5415,7 +6531,7 @@
           "description": "When provided, renders a close affordance (an in-content close button)\nthat calls this on click. Omit entirely for a standalone/inline embed\nwith nothing to close. `<Viewer>` wires this to `<Modal>`'s own\n`onOpenChange`; `ViewerContent` itself never listens for Escape — that's\nthe host's job, not content's."
         },
         "overrides": {
-          "type": "Partial<ViewerSliceState> & { subtheme?: SubthemeName }",
+          "type": "ViewerSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for nav button size and caption placement."
         }
       },
@@ -5556,7 +6672,7 @@
           "description": "Spoken value for assistive technology. Falls back to `title`, then to the `value` readout. While the alarm `led`\nis lit, the alarm is announced with it (the LED itself is decorative)."
         },
         "overrides": {
-          "type": "Partial<VuMeterSliceState>",
+          "type": "VuMeterSlicePatch",
           "description": "Per-instance override of the meter's theme values (scale thickness)."
         }
       },

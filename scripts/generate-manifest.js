@@ -25,6 +25,10 @@
  *  - themeSystem.slices:   every `globalThemeSliceRegistry.register(X)`
  *                          call in src/theme/themeContext.tsx, resolved to
  *                          each `X`'s own `id`/`name` fields
+ *  - themeSystem.tokens:   one entry per slice-owned variable, from the
+ *                          registry and the grouped slices at run time (see
+ *                          scripts/lib/themeTokens.js, the one section that
+ *                          executes source instead of parsing it)
  *  - zIndexScale:          the `Z_INDEX` object in src/theme/zIndex.ts
  *  - eventBus.singleton/hookName: verified (not just assumed) to exist as
  *                          `aiBus`/`useAIEvent` exports
@@ -73,6 +77,7 @@ import {
   generateComponents,
   getCollectedTypeDefs,
 } from './lib/extract.js';
+import { generateThemeTokens } from './lib/themeTokens.js';
 import { splitByCategory } from './lib/manifestSplit.js';
 import { GUARANTEES } from './lib/manifestContracts.js';
 
@@ -104,7 +109,7 @@ function buildManifestSplitPointer() {
   };
 }
 
-function generateManifest() {
+async function generateManifest() {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf-8'));
   const eventBusMeta = generateEventBusMeta();
   const components = generateComponents();
@@ -122,6 +127,7 @@ function generateManifest() {
       supportedHarmonies: generateSupportedHarmonies(),
       cssVariables: generateCssVariables(),
       slices: generateThemeSlices(),
+      tokens: await generateThemeTokens(),
     },
     zIndexScale: generateZIndexScale(),
     eventBus: {
@@ -138,9 +144,9 @@ function generateManifest() {
   };
 }
 
-function main() {
+async function main() {
   const mode = process.argv.includes('--write') ? 'write' : 'check';
-  const generated = generateManifest();
+  const generated = await generateManifest();
   const categoryManifests = splitByCategory(generated, VALID_CATEGORIES, CATEGORY_SLUGS, categorySplitDescription, SCHEMA_URL);
 
   const targets = [
@@ -187,4 +193,4 @@ function main() {
   process.exitCode = 1;
 }
 
-main();
+await main();

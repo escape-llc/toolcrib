@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { ThemeProvider, useTheme } from '../theme/themeContext';
+import { setTo } from '../theme/patchAlgebra';
 import { captureThemeSnapshot, applyThemeSnapshot, isThemeSnapshotLike } from '../theme/themePersistence';
 
 function renderTheme() {
@@ -17,7 +18,7 @@ describe('isThemeSnapshotLike', () => {
       isThemeSnapshotLike({
         schemaVersion: 1,
         parameters: { baseColor: { h: 1, s: 2, v: 3 } },
-        sliceStates: { table: { density: 'sm' } },
+        sliceStates: { table: { density: setTo({ step: 'sm' }) } },
       })
     ).toBe(true);
   });
@@ -48,18 +49,19 @@ describe('captureThemeSnapshot / applyThemeSnapshot round trip', () => {
 
     act(() => {
       result.current.setBaseColor({ h: 42, s: 60, v: 70 });
-      result.current.setSliceState('table', { density: 'sm' });
+      result.current.setSliceState('table', { density: setTo({ step: 'sm' }) });
     });
 
     const snapshot = captureThemeSnapshot(result.current, 'My Theme');
     expect(snapshot.schemaVersion).toBe(1);
     expect(snapshot.name).toBe('My Theme');
     expect(snapshot.parameters?.baseColor).toEqual({ h: 42, s: 60, v: 70 });
-    expect(snapshot.sliceStates?.table?.density).toBe('sm');
+    // A grouped slice persists as a patch: every group set to its live value.
+    expect(snapshot.sliceStates?.table?.density).toEqual(setTo({ step: 'sm' }));
 
     act(() => {
       result.current.setBaseColor({ h: 0, s: 0, v: 0 });
-      result.current.setSliceState('table', { density: 'lg' });
+      result.current.setSliceState('table', { density: setTo({ step: 'lg' }) });
     });
     expect(result.current.parameters.baseColor).toEqual({ h: 0, s: 0, v: 0 });
 
@@ -68,14 +70,14 @@ describe('captureThemeSnapshot / applyThemeSnapshot round trip', () => {
     });
 
     expect(result.current.parameters.baseColor).toEqual({ h: 42, s: 60, v: 70 });
-    expect(result.current.sliceStates.table.density).toBe('sm');
+    expect(result.current.sliceStates.table.density).toEqual({ step: 'sm' });
   });
 
   it('a partial snapshot (e.g. a preset with only parameters) leaves other slice states untouched', () => {
     const { result } = renderTheme();
 
     act(() => {
-      result.current.setSliceState('table', { density: 'sm' });
+      result.current.setSliceState('table', { density: setTo({ step: 'sm' }) });
     });
 
     act(() => {
@@ -86,25 +88,25 @@ describe('captureThemeSnapshot / applyThemeSnapshot round trip', () => {
     });
 
     expect(result.current.parameters.baseColor).toEqual({ h: 200, s: 50, v: 50 });
-    expect(result.current.sliceStates.table.density).toBe('sm'); // untouched by the partial snapshot
+    expect(result.current.sliceStates.table.density).toEqual({ step: 'sm' }); // untouched by the partial snapshot
   });
 
   it('a snapshot naming only one slice leaves every other slice untouched', () => {
     const { result } = renderTheme();
 
     act(() => {
-      result.current.setSliceState('accordion', { variant: 'ghost' });
+      result.current.setSliceState('accordion', { frame: setTo({ variant: 'ghost' }) } as never);
     });
 
     act(() => {
       applyThemeSnapshot(result.current, {
         schemaVersion: 1,
-        sliceStates: { table: { density: 'sm' } },
+        sliceStates: { table: { density: setTo({ step: 'sm' }) } },
       });
     });
 
-    expect(result.current.sliceStates.table.density).toBe('sm');
-    expect(result.current.sliceStates.accordion.variant).toBe('ghost'); // untouched, not named in the snapshot
+    expect(result.current.sliceStates.table.density).toEqual({ step: 'sm' });
+    expect((result.current.sliceStates.accordion as unknown as { frame: { variant: string } }).frame.variant).toBe('ghost'); // untouched, not named in the snapshot
   });
 
   it('applying an empty snapshot changes nothing', () => {

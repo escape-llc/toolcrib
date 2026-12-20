@@ -13,6 +13,11 @@
  *    carries it, and a nonce-only style-src blocks none of them.
  *  - T77: an auto Card squares only the corners its NEAREST layout domain calls
  *    for, at any depth of nested Splitters; with no domain, none.
+ *  - L-no-replay (#1308 step 3, ruling R1): an Accordion or Collapsible panel
+ *    open on its first render (`defaultOpen`, `isOpen`, `defaultValue`), server
+ *    rendered, starts no `ai-accordion-slide-down` or
+ *    `ai-collapsible-slide-down` animation at any time before a user action,
+ *    server HTML included; opening it by user action afterwards animates.
  *
  * Sources outside the code: CSS Cascade 4 (order only breaks ties); CSS
  * Selectors 4 (`:where()` has zero specificity); CSP Level 3 (`style-src`
@@ -59,7 +64,7 @@ function serve(req: http.IncomingMessage, res: http.ServerResponse) {
   }
   const q = url.searchParams;
   const asked = q.get('scenario');
-  const scenario = asked === 'layout' || asked === 'surface' ? asked : 'all';
+  const scenario = asked === 'layout' || asked === 'surface' || asked === 'replay' ? asked : 'all';
   const nonce = q.has('nonce') ? NONCE : undefined;
   const mode = q.get('mode') === 'client' ? 'client' : 'ssr';
   const nonceAttr = nonce ? ` nonce="${nonce}"` : '';
@@ -521,4 +526,92 @@ test.describe('T77: auto corners come from the nearest layout domain only', () =
     expect(checked).toBe(20);
     expect(wrong, wrong.join('\n')).toEqual([]);
   });
+});
+
+test.describe('L-no-replay: a panel open on its first render does not animate open', () => {
+  /** Harness.tsx's replay panels, with the open animation each may only play after a user action. */
+  const PANELS = [
+    { name: 'accordion-default', animation: 'ai-accordion-slide-down' },
+    { name: 'accordion-multiple-expand', animation: 'ai-accordion-slide-down' },
+    { name: 'collapsible-default', animation: 'ai-collapsible-slide-down' },
+    { name: 'collapsible-controlled', animation: 'ai-collapsible-slide-down' },
+  ];
+
+  interface Replays {
+    /** `<panel> <animation> <how it was seen>`, one per distinct observation. */
+    seen: string[];
+    frames: number;
+  }
+
+  /** Runs before every script of the page: `animationstart` in capture, and `getAnimations()` once a frame. */
+  function watchOpenAnimations(names: string[]) {
+    const replays = { seen: [] as string[], frames: 0 };
+    (window as unknown as { __replays: typeof replays }).__replays = replays;
+    const note = (target: Element | null, name: string, how: string) => {
+      if (!names.includes(name)) return;
+      const entry = `${target?.closest('[data-replay]')?.getAttribute('data-replay') ?? '(elsewhere)'} ${name} ${how}`;
+      if (!replays.seen.includes(entry)) replays.seen.push(entry);
+    };
+    document.addEventListener('animationstart', e => note(e.target as Element, e.animationName, 'animationstart'), true);
+    const frame = () => {
+      replays.frames++;
+      for (const a of document.getAnimations()) {
+        if (a instanceof CSSAnimation) note((a.effect as KeyframeEffect).target, a.animationName, 'getAnimations');
+      }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+
+  const replays = (page: Page) => page.evaluate(() => (window as unknown as { __replays: Replays }).__replays);
+
+  async function framesPass(page: Page, count: number) {
+    const from = (await replays(page)).frames;
+    await page.waitForFunction(to => (window as unknown as { __replays: Replays }).__replays.frames >= to, from + count);
+  }
+
+  for (const variant of VARIANTS) {
+    test(`${variant.name}: none in the server HTML, none at hydration, one after a user opens it`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'no-preference' });
+      const page = await context.newPage();
+      const errors: string[] = [];
+      page.on('pageerror', e => errors.push(e.message));
+      await page.addInitScript(watchOpenAnimations, PANELS.map(p => p.animation));
+      // The client bundle is held back, so the server HTML is on screen by itself first.
+      let release: () => void = () => {};
+      const held = new Promise<void>(resolve => (release = resolve));
+      await page.route('**/client.js', async route => {
+        await held;
+        await route.continue();
+      });
+
+      await page.goto(`${origin}/fouc?${variant.query.replace('scenario=all', 'scenario=replay')}`, { waitUntil: 'commit' });
+      for (const panel of PANELS) {
+        await expect(page.locator(`[data-replay="${panel.name}"]`).getByText('Body', { exact: true }), `${panel.name} is open`).toBeVisible();
+      }
+      await framesPass(page, 20);
+      expect(await page.evaluate(() => window.__foucReady), 'the client has not run yet').toBeUndefined();
+      expect((await replays(page)).seen, 'open animations in the server HTML').toEqual([]);
+
+      release();
+      await page.waitForFunction(() => window.__foucReady === true);
+      await framesPass(page, 30);
+      expect(errors, 'uncaught page errors (hydration included)').toEqual([]);
+      expect((await replays(page)).seen, 'open animations at or after hydration').toEqual([]);
+
+      // Opening by user action animates as before (and shows the two observers do see it).
+      for (const panel of PANELS) {
+        const root = page.locator(`[data-replay="${panel.name}"]`);
+        const button = root.getByRole('button');
+        await button.click();
+        await expect(button).toHaveAttribute('aria-expanded', 'false');
+        await expect(root.getByText('Body', { exact: true }), `${panel.name} is closed`).toBeHidden();
+        await button.click();
+        await expect
+          .poll(async () => (await replays(page)).seen, { message: `${panel.name} animates when the user opens it` })
+          .toContain(`${panel.name} ${panel.animation} animationstart`);
+      }
+      await context.close();
+    });
+  }
 });

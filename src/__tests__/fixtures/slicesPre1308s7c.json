@@ -1,0 +1,1051 @@
+{
+ "source": "feat/1308-theme-rewrite b371099",
+ "scales": [
+  1,
+  1.5
+ ],
+ "densityShiftNames": [],
+ "slices": {
+  "label": {
+   "fields": {
+    "weight": {
+     "field": "weight",
+     "states": {
+      "normal": {
+       "vars": {
+        "--ai-label-weight": "var(--ai-font-weight-normal, 400)",
+        "--ai-label-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-label-weight": null,
+         "--ai-label-gap": [
+          0.5
+         ]
+        },
+        "1.5": {
+         "--ai-label-weight": null,
+         "--ai-label-gap": [
+          0.75
+         ]
+        }
+       }
+      },
+      "medium": {
+       "vars": {
+        "--ai-label-weight": "var(--ai-font-weight-medium, 500)",
+        "--ai-label-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-label-weight": null,
+         "--ai-label-gap": [
+          0.5
+         ]
+        },
+        "1.5": {
+         "--ai-label-weight": null,
+         "--ai-label-gap": [
+          0.75
+         ]
+        }
+       }
+      },
+      "semibold": {
+       "vars": {
+        "--ai-label-weight": "var(--ai-font-weight-semibold, 600)",
+        "--ai-label-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-label-weight": null,
+         "--ai-label-gap": [
+          0.5
+         ]
+        },
+        "1.5": {
+         "--ai-label-weight": null,
+         "--ai-label-gap": [
+          0.75
+         ]
+        }
+       }
+      },
+      "bold": {
+       "vars": {
+        "--ai-label-weight": "var(--ai-font-weight-bold, 700)",
+        "--ai-label-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-label-weight": null,
+         "--ai-label-gap": [
+          0.5
+         ]
+        },
+        "1.5": {
+         "--ai-label-weight": null,
+         "--ai-label-gap": [
+          0.75
+         ]
+        }
+       }
+      }
+     }
+    },
+    "gap": {
+     "field": "gap",
+     "states": {
+      "xs": {
+       "vars": {
+        "--ai-label-weight": "var(--ai-font-weight-normal, 400)",
+        "--ai-label-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-label-weight": null,
+         "--ai-label-gap": [
+          0.25
+         ]
+        },
+        "1.5": {
+         "--ai-label-weight": null,
+         "--ai-label-gap": [
+          0.375
+         ]
+        }
+       }
+      },
+      "sm": {
+       "vars": {
+        "--ai-label-weight": "var(--ai-font-weight-normal, 400)",
+        "--ai-label-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-label-weight": null,
+         "--ai-label-gap": [
+          0.375
+         ]
+        },
+        "1.5": {
+         "--ai-label-weight": null,
+         "--ai-label-gap": [
+          0.5625
+         ]
+        }
+       }
+      },
+      "md": {
+       "vars": {
+        "--ai-label-weight": "var(--ai-font-weight-normal, 400)",
+        "--ai-label-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-label-weight": null,
+         "--ai-label-gap": [
+          0.5
+         ]
+        },
+        "1.5": {
+         "--ai-label-weight": null,
+         "--ai-label-gap": [
+          0.75
+         ]
+        }
+       }
+      },
+      "lg": {
+       "vars": {
+        "--ai-label-weight": "var(--ai-font-weight-normal, 400)",
+        "--ai-label-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-label-weight": null,
+         "--ai-label-gap": [
+          0.75
+         ]
+        },
+        "1.5": {
+         "--ai-label-weight": null,
+         "--ai-label-gap": [
+          1.125
+         ]
+        }
+       }
+      },
+      "xl": {
+       "vars": {
+        "--ai-label-weight": "var(--ai-font-weight-normal, 400)",
+        "--ai-label-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-label-weight": null,
+         "--ai-label-gap": [
+          1
+         ]
+        },
+        "1.5": {
+         "--ai-label-weight": null,
+         "--ai-label-gap": [
+          1.5
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "button": {
+   "fields": {
+    "weight": {
+     "field": "fontWeight",
+     "states": {
+      "normal": {
+       "vars": {
+        "--ai-button-font-weight": "500",
+        "--ai-button-icon-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-button-font-weight": [
+          500
+         ],
+         "--ai-button-icon-gap": [
+          0.5
+         ]
+        },
+        "1.5": {
+         "--ai-button-font-weight": [
+          500
+         ],
+         "--ai-button-icon-gap": [
+          0.75
+         ]
+        }
+       }
+      },
+      "semibold": {
+       "vars": {
+        "--ai-button-font-weight": "600",
+        "--ai-button-icon-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-button-font-weight": [
+          600
+         ],
+         "--ai-button-icon-gap": [
+          0.5
+         ]
+        },
+        "1.5": {
+         "--ai-button-font-weight": [
+          600
+         ],
+         "--ai-button-icon-gap": [
+          0.75
+         ]
+        }
+       }
+      },
+      "bold": {
+       "vars": {
+        "--ai-button-font-weight": "700",
+        "--ai-button-icon-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-button-font-weight": [
+          700
+         ],
+         "--ai-button-icon-gap": [
+          0.5
+         ]
+        },
+        "1.5": {
+         "--ai-button-font-weight": [
+          700
+         ],
+         "--ai-button-icon-gap": [
+          0.75
+         ]
+        }
+       }
+      }
+     }
+    },
+    "iconGap": {
+     "field": "iconGap",
+     "states": {
+      "none": {
+       "vars": {
+        "--ai-button-font-weight": "600",
+        "--ai-button-icon-gap": "0"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-button-font-weight": [
+          600
+         ],
+         "--ai-button-icon-gap": [
+          0
+         ]
+        },
+        "1.5": {
+         "--ai-button-font-weight": [
+          600
+         ],
+         "--ai-button-icon-gap": [
+          0
+         ]
+        }
+       }
+      },
+      "xs": {
+       "vars": {
+        "--ai-button-font-weight": "600",
+        "--ai-button-icon-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-button-font-weight": [
+          600
+         ],
+         "--ai-button-icon-gap": [
+          0.25
+         ]
+        },
+        "1.5": {
+         "--ai-button-font-weight": [
+          600
+         ],
+         "--ai-button-icon-gap": [
+          0.375
+         ]
+        }
+       }
+      },
+      "sm": {
+       "vars": {
+        "--ai-button-font-weight": "600",
+        "--ai-button-icon-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-button-font-weight": [
+          600
+         ],
+         "--ai-button-icon-gap": [
+          0.375
+         ]
+        },
+        "1.5": {
+         "--ai-button-font-weight": [
+          600
+         ],
+         "--ai-button-icon-gap": [
+          0.5625
+         ]
+        }
+       }
+      },
+      "md": {
+       "vars": {
+        "--ai-button-font-weight": "600",
+        "--ai-button-icon-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-button-font-weight": [
+          600
+         ],
+         "--ai-button-icon-gap": [
+          0.5
+         ]
+        },
+        "1.5": {
+         "--ai-button-font-weight": [
+          600
+         ],
+         "--ai-button-icon-gap": [
+          0.75
+         ]
+        }
+       }
+      },
+      "lg": {
+       "vars": {
+        "--ai-button-font-weight": "600",
+        "--ai-button-icon-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-button-font-weight": [
+          600
+         ],
+         "--ai-button-icon-gap": [
+          0.75
+         ]
+        },
+        "1.5": {
+         "--ai-button-font-weight": [
+          600
+         ],
+         "--ai-button-icon-gap": [
+          1.125
+         ]
+        }
+       }
+      },
+      "xl": {
+       "vars": {
+        "--ai-button-font-weight": "600",
+        "--ai-button-icon-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-button-font-weight": [
+          600
+         ],
+         "--ai-button-icon-gap": [
+          1
+         ]
+        },
+        "1.5": {
+         "--ai-button-font-weight": [
+          600
+         ],
+         "--ai-button-icon-gap": [
+          1.5
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "input": {
+   "fields": {
+    "padding": {
+     "field": "padding",
+     "states": {
+      "xs": {
+       "vars": {
+        "--ai-input-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1.5)",
+        "--ai-input-border-width": "calc(var(--ai-unit-thickness) * var(--ai-scale) * var(--ai-scale-xs) * 1)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-input-padding": [
+          0.25,
+          0.375
+         ],
+         "--ai-input-border-width": [
+          0.0625
+         ]
+        },
+        "1.5": {
+         "--ai-input-padding": [
+          0.375,
+          0.5625
+         ],
+         "--ai-input-border-width": [
+          0.09375
+         ]
+        }
+       }
+      },
+      "sm": {
+       "vars": {
+        "--ai-input-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1.5)",
+        "--ai-input-border-width": "calc(var(--ai-unit-thickness) * var(--ai-scale) * var(--ai-scale-xs) * 1)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-input-padding": [
+          0.375,
+          0.5625
+         ],
+         "--ai-input-border-width": [
+          0.0625
+         ]
+        },
+        "1.5": {
+         "--ai-input-padding": [
+          0.5625,
+          0.84375
+         ],
+         "--ai-input-border-width": [
+          0.09375
+         ]
+        }
+       }
+      },
+      "md": {
+       "vars": {
+        "--ai-input-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5)",
+        "--ai-input-border-width": "calc(var(--ai-unit-thickness) * var(--ai-scale) * var(--ai-scale-xs) * 1)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-input-padding": [
+          0.5,
+          0.75
+         ],
+         "--ai-input-border-width": [
+          0.0625
+         ]
+        },
+        "1.5": {
+         "--ai-input-padding": [
+          0.75,
+          1.125
+         ],
+         "--ai-input-border-width": [
+          0.09375
+         ]
+        }
+       }
+      },
+      "lg": {
+       "vars": {
+        "--ai-input-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1.5)",
+        "--ai-input-border-width": "calc(var(--ai-unit-thickness) * var(--ai-scale) * var(--ai-scale-xs) * 1)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-input-padding": [
+          0.75,
+          1.125
+         ],
+         "--ai-input-border-width": [
+          0.0625
+         ]
+        },
+        "1.5": {
+         "--ai-input-padding": [
+          1.125,
+          1.6875
+         ],
+         "--ai-input-border-width": [
+          0.09375
+         ]
+        }
+       }
+      },
+      "xl": {
+       "vars": {
+        "--ai-input-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1.5)",
+        "--ai-input-border-width": "calc(var(--ai-unit-thickness) * var(--ai-scale) * var(--ai-scale-xs) * 1)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-input-padding": [
+          1,
+          1.5
+         ],
+         "--ai-input-border-width": [
+          0.0625
+         ]
+        },
+        "1.5": {
+         "--ai-input-padding": [
+          1.5,
+          2.25
+         ],
+         "--ai-input-border-width": [
+          0.09375
+         ]
+        }
+       }
+      }
+     }
+    },
+    "borderWidth": {
+     "field": "borderWidth",
+     "states": {
+      "none": {
+       "vars": {
+        "--ai-input-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5)",
+        "--ai-input-border-width": "0"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-input-padding": [
+          0.5,
+          0.75
+         ],
+         "--ai-input-border-width": [
+          0
+         ]
+        },
+        "1.5": {
+         "--ai-input-padding": [
+          0.75,
+          1.125
+         ],
+         "--ai-input-border-width": [
+          0
+         ]
+        }
+       }
+      },
+      "xs": {
+       "vars": {
+        "--ai-input-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5)",
+        "--ai-input-border-width": "calc(var(--ai-unit-thickness) * var(--ai-scale) * var(--ai-scale-xs) * 1)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-input-padding": [
+          0.5,
+          0.75
+         ],
+         "--ai-input-border-width": [
+          0.0625
+         ]
+        },
+        "1.5": {
+         "--ai-input-padding": [
+          0.75,
+          1.125
+         ],
+         "--ai-input-border-width": [
+          0.09375
+         ]
+        }
+       }
+      },
+      "sm": {
+       "vars": {
+        "--ai-input-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5)",
+        "--ai-input-border-width": "calc(var(--ai-unit-thickness) * var(--ai-scale) * var(--ai-scale-sm) * 1)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-input-padding": [
+          0.5,
+          0.75
+         ],
+         "--ai-input-border-width": [
+          0.09375
+         ]
+        },
+        "1.5": {
+         "--ai-input-padding": [
+          0.75,
+          1.125
+         ],
+         "--ai-input-border-width": [
+          0.140625
+         ]
+        }
+       }
+      },
+      "md": {
+       "vars": {
+        "--ai-input-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5)",
+        "--ai-input-border-width": "calc(var(--ai-unit-thickness) * var(--ai-scale) * var(--ai-scale-md) * 1)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-input-padding": [
+          0.5,
+          0.75
+         ],
+         "--ai-input-border-width": [
+          0.125
+         ]
+        },
+        "1.5": {
+         "--ai-input-padding": [
+          0.75,
+          1.125
+         ],
+         "--ai-input-border-width": [
+          0.1875
+         ]
+        }
+       }
+      },
+      "lg": {
+       "vars": {
+        "--ai-input-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5)",
+        "--ai-input-border-width": "calc(var(--ai-unit-thickness) * var(--ai-scale) * var(--ai-scale-lg) * 1)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-input-padding": [
+          0.5,
+          0.75
+         ],
+         "--ai-input-border-width": [
+          0.1875
+         ]
+        },
+        "1.5": {
+         "--ai-input-padding": [
+          0.75,
+          1.125
+         ],
+         "--ai-input-border-width": [
+          0.28125
+         ]
+        }
+       }
+      },
+      "xl": {
+       "vars": {
+        "--ai-input-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5)",
+        "--ai-input-border-width": "calc(var(--ai-unit-thickness) * var(--ai-scale) * var(--ai-scale-xl) * 1)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-input-padding": [
+          0.5,
+          0.75
+         ],
+         "--ai-input-border-width": [
+          0.25
+         ]
+        },
+        "1.5": {
+         "--ai-input-padding": [
+          0.75,
+          1.125
+         ],
+         "--ai-input-border-width": [
+          0.375
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "fileUpload": {
+   "fields": {
+    "density": {
+     "field": "density",
+     "states": {
+      "xs": {
+       "vars": {
+        "--ai-fileupload-dropzone-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 3)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-fileupload-dropzone-padding": [
+          0.75
+         ]
+        },
+        "1.5": {
+         "--ai-fileupload-dropzone-padding": [
+          1.125
+         ]
+        }
+       }
+      },
+      "sm": {
+       "vars": {
+        "--ai-fileupload-dropzone-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 3)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-fileupload-dropzone-padding": [
+          1.125
+         ]
+        },
+        "1.5": {
+         "--ai-fileupload-dropzone-padding": [
+          1.6875
+         ]
+        }
+       }
+      },
+      "md": {
+       "vars": {
+        "--ai-fileupload-dropzone-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 3)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-fileupload-dropzone-padding": [
+          1.5
+         ]
+        },
+        "1.5": {
+         "--ai-fileupload-dropzone-padding": [
+          2.25
+         ]
+        }
+       }
+      },
+      "lg": {
+       "vars": {
+        "--ai-fileupload-dropzone-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 3)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-fileupload-dropzone-padding": [
+          2.25
+         ]
+        },
+        "1.5": {
+         "--ai-fileupload-dropzone-padding": [
+          3.375
+         ]
+        }
+       }
+      },
+      "xl": {
+       "vars": {
+        "--ai-fileupload-dropzone-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 3)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-fileupload-dropzone-padding": [
+          3
+         ]
+        },
+        "1.5": {
+         "--ai-fileupload-dropzone-padding": [
+          4.5
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "toggle": {
+   "fields": {
+    "padding": {
+     "field": "padding",
+     "states": {
+      "xs": {
+       "vars": {
+        "--ai-toggle-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 0.875) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1.5)",
+        "--ai-toggle-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 0.75)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-toggle-padding": [
+          0.21875,
+          0.375
+         ],
+         "--ai-toggle-gap": [
+          0.1875
+         ]
+        },
+        "1.5": {
+         "--ai-toggle-padding": [
+          0.328125,
+          0.5625
+         ],
+         "--ai-toggle-gap": [
+          0.28125
+         ]
+        }
+       }
+      },
+      "sm": {
+       "vars": {
+        "--ai-toggle-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 0.875) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1.5)",
+        "--ai-toggle-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 0.75)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-toggle-padding": [
+          0.328125,
+          0.5625
+         ],
+         "--ai-toggle-gap": [
+          0.28125
+         ]
+        },
+        "1.5": {
+         "--ai-toggle-padding": [
+          0.4921875,
+          0.84375
+         ],
+         "--ai-toggle-gap": [
+          0.421875
+         ]
+        }
+       }
+      },
+      "md": {
+       "vars": {
+        "--ai-toggle-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.875) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5)",
+        "--ai-toggle-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.75)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-toggle-padding": [
+          0.4375,
+          0.75
+         ],
+         "--ai-toggle-gap": [
+          0.375
+         ]
+        },
+        "1.5": {
+         "--ai-toggle-padding": [
+          0.65625,
+          1.125
+         ],
+         "--ai-toggle-gap": [
+          0.5625
+         ]
+        }
+       }
+      },
+      "lg": {
+       "vars": {
+        "--ai-toggle-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 0.875) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1.5)",
+        "--ai-toggle-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 0.75)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-toggle-padding": [
+          0.65625,
+          1.125
+         ],
+         "--ai-toggle-gap": [
+          0.5625
+         ]
+        },
+        "1.5": {
+         "--ai-toggle-padding": [
+          0.984375,
+          1.6875
+         ],
+         "--ai-toggle-gap": [
+          0.84375
+         ]
+        }
+       }
+      },
+      "xl": {
+       "vars": {
+        "--ai-toggle-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 0.875) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1.5)",
+        "--ai-toggle-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 0.75)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-toggle-padding": [
+          0.875,
+          1.5
+         ],
+         "--ai-toggle-gap": [
+          0.75
+         ]
+        },
+        "1.5": {
+         "--ai-toggle-padding": [
+          1.3125,
+          2.25
+         ],
+         "--ai-toggle-gap": [
+          1.125
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "text": {
+   "fields": {
+    "scale": {
+     "field": "scale",
+     "states": {
+      "sm": {
+       "vars": {
+        "--ai-text-size-xs": "calc(var(--ai-font-size-xs) * 0.9)",
+        "--ai-text-size-sm": "calc(var(--ai-font-size-sm) * 0.9)",
+        "--ai-text-size-md": "calc(var(--ai-font-size-md) * 0.9)",
+        "--ai-text-size-lg": "calc(var(--ai-font-size-lg) * 0.9)",
+        "--ai-text-size-xl": "calc(var(--ai-font-size-xl) * 0.9)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-text-size-xs": null,
+         "--ai-text-size-sm": null,
+         "--ai-text-size-md": null,
+         "--ai-text-size-lg": null,
+         "--ai-text-size-xl": null
+        },
+        "1.5": {
+         "--ai-text-size-xs": null,
+         "--ai-text-size-sm": null,
+         "--ai-text-size-md": null,
+         "--ai-text-size-lg": null,
+         "--ai-text-size-xl": null
+        }
+       }
+      },
+      "md": {
+       "vars": {
+        "--ai-text-size-xs": "var(--ai-font-size-xs)",
+        "--ai-text-size-sm": "var(--ai-font-size-sm)",
+        "--ai-text-size-md": "var(--ai-font-size-md)",
+        "--ai-text-size-lg": "var(--ai-font-size-lg)",
+        "--ai-text-size-xl": "var(--ai-font-size-xl)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-text-size-xs": null,
+         "--ai-text-size-sm": null,
+         "--ai-text-size-md": null,
+         "--ai-text-size-lg": null,
+         "--ai-text-size-xl": null
+        },
+        "1.5": {
+         "--ai-text-size-xs": null,
+         "--ai-text-size-sm": null,
+         "--ai-text-size-md": null,
+         "--ai-text-size-lg": null,
+         "--ai-text-size-xl": null
+        }
+       }
+      },
+      "lg": {
+       "vars": {
+        "--ai-text-size-xs": "calc(var(--ai-font-size-xs) * 1.125)",
+        "--ai-text-size-sm": "calc(var(--ai-font-size-sm) * 1.125)",
+        "--ai-text-size-md": "calc(var(--ai-font-size-md) * 1.125)",
+        "--ai-text-size-lg": "calc(var(--ai-font-size-lg) * 1.125)",
+        "--ai-text-size-xl": "calc(var(--ai-font-size-xl) * 1.125)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-text-size-xs": null,
+         "--ai-text-size-sm": null,
+         "--ai-text-size-md": null,
+         "--ai-text-size-lg": null,
+         "--ai-text-size-xl": null
+        },
+        "1.5": {
+         "--ai-text-size-xs": null,
+         "--ai-text-size-sm": null,
+         "--ai-text-size-md": null,
+         "--ai-text-size-lg": null,
+         "--ai-text-size-xl": null
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

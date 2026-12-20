@@ -2,6 +2,7 @@
 
 import React, { type ReactNode } from 'react';
 import { type StyleFreeAttributes } from '../../theme/safeProps';
+import { cornerRadius } from '../../theme/ruleReads';
 import { useResolvedSubtheme } from '../../theme/useSliceOverrides';
 import { type SubthemeName } from '../../theme/subtheme';
 import { resolveColorVariant, type ColorVariant, type Appearance } from '../../theme/colorVariant';
@@ -46,13 +47,13 @@ export const Badge: React.FC<BadgeProps> = ({ subtheme: instanceSubtheme, varian
         display: 'inline-flex',
         alignItems: 'center',
         ...SIZE_STYLES[size],
-        borderRadius: 'var(--ai-radius-full)',
+        ...cornerRadius('var(--ai-radius-full)'),
         fontWeight: 'var(--ai-font-weight-semibold, 600)',
         lineHeight: 1.4,
         whiteSpace: 'nowrap',
-        background: colors?.background ?? 'var(--ai-color-surface-container, #f3f4f6)',
-        border: `thin solid ${colors?.border ?? 'var(--ai-color-border, #e5e7eb)'}`,
-        color: colors?.color ?? 'var(--ai-color-text-muted, #4b5563)',
+        background: colors?.background ?? 'var(--ai-color-surface-container)',
+        border: `thin solid ${colors?.border ?? 'var(--ai-color-border)'}`,
+        color: colors?.color ?? 'var(--ai-color-text-muted)',
       }}
     >
       {icon && <span style={ICON_WRAPPER_STYLE}>{icon}</span>}

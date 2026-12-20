@@ -19,6 +19,7 @@ import { getShadowVariables, type ShadowMode } from '../theme/shadow';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
 import { SIZE5_STEPS, SIZE3_STEPS, STEP_MULTIPLIERS, scaleVariables, type Size5 } from '../theme/scale';
 import { evalValue } from './testUtils/cssCalc';
+import { rootSheetDeclarationLines } from './testUtils/rootSheet';
 
 const PARAMS = { seed: 20261208, numRuns: 200 };
 
@@ -130,23 +131,12 @@ describe('#1206 generated laws', () => {
         } catch {
           return; // refusing to produce output cannot violate the law
         }
-        // rootVariablesCSS: flat `:where(:root) { decl; ... }`, no declaration carries < > { } ;
+        // rootVariablesCSS: `:where(:root) { decl; ... }`, then `@media` blocks of the same rule (the
+        // responsive tiers included, #1308 A10); no declaration carries < > { } ;
         const css = out.rootVariablesCSS;
-        const lines = css.split('\n');
-        expect(lines[0]).toBe(':where(:root) {');
-        expect(lines[lines.length - 1]).toBe('}');
-        for (const line of lines.slice(1, -1)) expect(line).toMatch(/^ {2}--[\w-]+: [^;{}<>]*;$/);
-        for (const css2 of [css, out.responsiveCSS ?? '']) {
-          expect(css2).not.toMatch(/<\/style/i);
-          expect(css2).not.toContain('<');
-          let depth = 0;
-          for (const ch of css2) {
-            if (ch === '{') depth++;
-            if (ch === '}') depth--;
-            expect(depth).toBeGreaterThanOrEqual(0);
-          }
-          expect(depth).toBe(0);
-        }
+        for (const line of rootSheetDeclarationLines(css)) expect(line).toMatch(/^ {2}--[\w-]+: [^;{}<>]*;$/);
+        expect(css).not.toMatch(/<\/style/i);
+        expect(css).not.toContain('<');
       }),
       { ...PARAMS, numRuns: 60 },
     );

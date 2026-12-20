@@ -36,6 +36,7 @@ import { DataTable, type Column } from '../components/DataTable/DataTable';
 import { Button } from '../components/Form/FormComponents';
 import { getAi } from './testUtils/aiTestId';
 import { actAndSettle } from './testUtils/overlay';
+import { readThroughVariables } from './testUtils/ruleReads';
 
 afterEach(cleanup);
 
@@ -231,7 +232,7 @@ describe('ToggleGroup: the group border is thin, the option inner radius is a ca
   });
   it('an option inner radius is calc(... - 0.0625rem): not `thin` (invalid in calc) and not 1px', () => {
     group();
-    const html = pageOutput();
+    const html = readThroughVariables(pageOutput());
     expect(html).toMatch(/border-(?:[a-z-]*-)?radius:\s*calc\([^;"]*- 0\.0625rem\)/);
     expect(html).not.toMatch(/calc\([^;"]*thin/);
     expect(html).not.toMatch(/calc\([^;"]*- 1px\)/);

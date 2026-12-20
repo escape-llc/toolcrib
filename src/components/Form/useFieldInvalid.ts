@@ -19,4 +19,4 @@ export function useFieldInvalid(name: string | undefined, ariaInvalid?: boolean 
 }
 
 /** The `--ai-color-error` color every invalid control paints its border/indicator with. */
-export const INVALID_COLOR = 'var(--ai-color-error, #ef4444)';
+export const INVALID_COLOR = 'var(--ai-color-error)';

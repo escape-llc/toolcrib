@@ -19,6 +19,7 @@ import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { CONTROL_FONT_SIZE_VAR, resolveControlPadding, type ControlSize } from '../../theme/controlSize';
 import { type SquareCornerOption, resolveSquareCorners } from '../Card/Card';
+import { readCorners } from '../../theme/ruleReads';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
 import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
 
@@ -164,14 +165,14 @@ export const TimeField: React.FC<TimeFieldProps> = ({
         aria-labelledby={!label ? ariaLabelledBy ?? (!ariaLabel ? fieldCtx.labelId : undefined) : undefined}
       >
         {label && (
-          <Label style={{ display: 'block', fontSize: CONTROL_FONT_SIZE_VAR[size], fontWeight: 'var(--ai-font-weight-semibold, 600)', marginBottom: '0.375rem', color: 'var(--ai-color-text, #111827)' }}>
+          <Label style={{ display: 'block', fontSize: CONTROL_FONT_SIZE_VAR[size], fontWeight: 'var(--ai-font-weight-semibold, 600)', marginBottom: '0.375rem', color: 'var(--ai-color-text)' }}>
             {label}
           </Label>
         )}
         {/* The ring goes on the bordered field, not the picker's full-width root. */}
         <DateInput
           className={focusRingClassName}
-          style={{
+          style={readCorners({
             display: 'flex',
             padding: resolveControlPadding(size, 'var(--ai-input-padding)'),
             border: `thin solid ${isError ? INVALID_COLOR : controlBorderColor(separation, '#d1d5db')}`,
@@ -179,14 +180,14 @@ export const TimeField: React.FC<TimeFieldProps> = ({
             borderTopRightRadius: 'var(--ai-radius-md)',
             borderBottomLeftRadius: 'var(--ai-radius-md)',
             borderBottomRightRadius: 'var(--ai-radius-md)',
-            background: isDisabled ? 'var(--ai-color-surface-container, #f3f4f6)' : 'var(--ai-color-surface, #ffffff)',
+            background: isDisabled ? 'var(--ai-color-surface-container)' : 'var(--ai-color-surface)',
             fontSize: CONTROL_FONT_SIZE_VAR[size],
-            color: 'var(--ai-color-text, #111827)',
+            color: 'var(--ai-color-text)',
             width: 'fit-content',
             cursor: isDisabled ? 'not-allowed' : undefined,
             opacity: isDisabled ? 0.6 : undefined,
             ...cornerOverrides,
-          }}
+          })}
         >
           {segment => (
             <DateSegment

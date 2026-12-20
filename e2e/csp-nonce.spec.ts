@@ -82,7 +82,7 @@ test('every <style> tag present on initial load carries the configured nonce', a
   const alwaysPresentIds = [
     'toolcrib-typography-base',
     'toolcrib-interaction-styles',
-    'toolcrib-responsive-theme', // present because demo/main.tsx's marginMode is responsive
+    'toolcrib-root-variables', // the responsive @media tiers live here (one root sheet, contract amendment A10)
     'toolcrib-first-paint-styles', // Splitter's corner-squaring and UIGroup's rules, among others (#1303)
     'toolcrib-tooltip-animations-baseui',
     'toolcrib-overlay-arrow-baseui', // Tooltip's arrow (#700)

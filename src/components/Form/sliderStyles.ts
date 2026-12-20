@@ -1,6 +1,7 @@
 import type React from 'react';
 import { INVALID_COLOR } from './useFieldInvalid';
 import { controlBorderColor } from '../../theme/SurfaceContext';
+import { cornerRadius } from '../../theme/ruleReads';
 import type { Separation } from '../../theme/defaultParameters';
 
 // Shared by Slider and RangeSlider so the two render identically -- a
@@ -44,7 +45,7 @@ export function sliderControlStyle(disabled: boolean, orientation: SliderOrienta
  */
 export function sliderTrackStyle(invalid: boolean, orientation: SliderOrientation = 'horizontal', detents?: number, separation: Separation = 'border'): React.CSSProperties {
   const vertical = orientation === 'vertical';
-  const tick = 'var(--ai-slider-detents, transparent)';
+  const tick = 'var(--ai-slider-detents)';
   // `detents` is the raw (max - min) / step. Only a whole number of steps gets
   // ticks: a repeating gradient spaces them evenly, so a range that isn't a
   // multiple of the step (0–10 by 3) would put ticks where the thumb can't
@@ -63,8 +64,8 @@ export function sliderTrackStyle(invalid: boolean, orientation: SliderOrientatio
     backgroundImage: ticks ?? 'none',
     position: 'relative',
     flexGrow: 1,
-    borderRadius: 'var(--ai-radius-lg)',
-    ...(vertical ? { width: 'var(--ai-slider-track-height)' } : { height: 'var(--ai-slider-track-height)' }),
+    ...cornerRadius('var(--ai-radius-lg)'),
+    ...(vertical ? { width:'var(--ai-slider-track-height)' } : { height: 'var(--ai-slider-track-height)' }),
     ...(invalid ? { boxShadow: `0 0 0 0.125rem ${INVALID_COLOR}` } : {}),
   };
 }
@@ -72,8 +73,8 @@ export function sliderTrackStyle(invalid: boolean, orientation: SliderOrientatio
 export function sliderRangeStyle(orientation: SliderOrientation = 'horizontal'): React.CSSProperties {
   return {
     position: 'absolute',
-    background: 'var(--ai-color-primary, #3b82f6)',
-    borderRadius: 'var(--ai-radius-lg)',
+    background: 'var(--ai-color-primary)',
+    ...cornerRadius('var(--ai-radius-lg)'),
     ...(orientation === 'vertical' ? { width: '100%' } : { height: '100%' }),
   };
 }
@@ -90,11 +91,10 @@ export function sliderThumbStyle(disabled: boolean, orientation: SliderOrientati
     boxSizing: 'border-box',
     width: vertical ? 'var(--ai-slider-thumb-height)' : 'var(--ai-slider-thumb-width)',
     height: vertical ? 'var(--ai-slider-thumb-width)' : 'var(--ai-slider-thumb-height)',
-    background: vertical ? 'var(--ai-slider-thumb-face-vertical, var(--ai-color-surface, #ffffff))' : 'var(--ai-slider-thumb-face, var(--ai-color-surface, #ffffff))',
-    border: '0.125rem solid var(--ai-color-primary, #3b82f6)',
-    borderRadius: 'var(--ai-slider-thumb-radius, 50%)',
+    background: vertical ? 'var(--ai-slider-thumb-face-vertical)' : 'var(--ai-slider-thumb-face)',
+    border: '0.125rem solid var(--ai-color-primary)',
+    ...cornerRadius('var(--ai-slider-thumb-radius)'),
     boxShadow: 'var(--ai-shadow-sm)',
-    outline: 'none',
     cursor: disabled ? 'not-allowed' : 'pointer',
   };
 }

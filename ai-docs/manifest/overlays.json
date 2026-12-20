@@ -56,7 +56,7 @@
           "description": "Accessible name announced by screen readers when the dialog opens.\nAlways visually hidden, matching `Modal`'s `aria-label` — set this\nexplicitly (typically matching your `AlertDialog.Header` text) for a\nmeaningful announcement."
         },
         "overrides": {
-          "type": "Partial<AlertDialogSliceState> & { subtheme?: SubthemeName }",
+          "type": "AlertDialogSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for backdrop blur and overlay darkness."
         }
       },
@@ -99,7 +99,7 @@
           "description": "Callback fired when the palette opens or closes."
         },
         "overrides": {
-          "type": "Partial<CommandPaletteSliceState> & { subtheme?: SubthemeName }",
+          "type": "CommandPaletteSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for item density and max list height."
         }
       },
@@ -123,7 +123,7 @@
           "description": "Array of menu items to render."
         },
         "overrides": {
-          "type": "Partial<ContextMenuSliceState> & { subtheme?: SubthemeName }",
+          "type": "ContextMenuSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for shadow depth and item density."
         }
       },
@@ -203,7 +203,7 @@
           "description": "Alignment along the menu's side axis."
         },
         "overrides": {
-          "type": "Partial<DropdownMenuSliceState> & { subtheme?: SubthemeName }",
+          "type": "DropdownMenuSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for shadow depth and item density."
         }
       },
@@ -244,7 +244,7 @@
           "description": "Delay in milliseconds before the card closes after the pointer leaves."
         },
         "overrides": {
-          "type": "Partial<HoverCardSliceState>",
+          "type": "HoverCardSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for shadow depth and border."
         }
       },
@@ -303,7 +303,7 @@
           "description": "`'center'` (default) vertically centers the dialog, the standard\nconfirm/form-dialog placement. `'top'` anchors it near the top of the\nviewport instead — a command palette or quick-switcher reads as a\nlighter, keyboard-driven overlay there (VS Code's Ctrl/Cmd+K palette is\nthe reference point) rather than a dialog the user is expected to read\ntop-to-bottom and dismiss. Same focus trap, backdrop, and Escape-to-\nclose either way — only the position changes."
         },
         "overrides": {
-          "type": "Partial<ModalSliceState> & { subtheme?: SubthemeName }",
+          "type": "ModalSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for backdrop blur and overlay darkness."
         }
       },
@@ -348,7 +348,7 @@
           "description": "Z-index layer. Uses the toolkit's Z_INDEX.DROPDOWN tier by default."
         },
         "overrides": {
-          "type": "Partial<PopupSliceState> & { subtheme?: SubthemeName }",
+          "type": "PopupSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for shadow depth and border style."
         }
       },
@@ -384,7 +384,7 @@
           "description": "Delay in milliseconds before the tooltip appears on hover."
         },
         "overrides": {
-          "type": "Partial<TooltipSliceState>",
+          "type": "TooltipSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for theme (dark/light/accent) and size."
         }
       },
@@ -457,7 +457,7 @@
           "description": "When provided, renders a close affordance (an in-content close button)\nthat calls this on click. Omit entirely for a standalone/inline embed\nwith nothing to close. `<Viewer>` wires this to `<Modal>`'s own\n`onOpenChange`; `ViewerContent` itself never listens for Escape — that's\nthe host's job, not content's."
         },
         "overrides": {
-          "type": "Partial<ViewerSliceState> & { subtheme?: SubthemeName }",
+          "type": "ViewerSlicePatch & { subtheme?: SubthemeName }",
           "description": "Per-instance overrides for nav button size and caption placement."
         }
       },

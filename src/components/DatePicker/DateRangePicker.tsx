@@ -16,7 +16,7 @@ import { Z_INDEX } from '../../theme/zIndex';
 import { RangeCalendar, type CalendarDateRange } from './RangeCalendar';
 import { type SquareCornerOption, resolveSquareCorners } from '../Card/Card';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
-import { type DatePickerSliceState } from './DatePickerSlice';
+import { type DatePickerSlicePatch } from './DatePickerSlice';
 import { CONTROL_FONT_SIZE_VAR, type ControlSize } from '../../theme/controlSize';
 import { fieldGroupStyle, DateSegments, CalendarPopupTrigger } from './calendarParts';
 import { focusRingClassName } from './focusRing';
@@ -51,7 +51,7 @@ export interface DateRangePickerProps extends DataAttributes {
    */
   locale?: string;
   /** Per-instance override for the calendar popover's grid cell size. */
-  overrides?: Partial<DatePickerSliceState>;
+  overrides?: DatePickerSlicePatch;
   /** Control size, standardized with `<Button>` and every other sized control so instances line up in a `<UIGroup>` row. @default 'md' */
   size?: ControlSize;
   /**
@@ -78,7 +78,7 @@ export interface DateRangePickerProps extends DataAttributes {
  * React Aria's own Popover, hosts the calendar, and why it's anchored to
  * the whole field).
  */
-const DateRangeFieldAndCalendar: React.FC<{ overrides?: Partial<DatePickerSliceState>; size: ControlSize; squareCorners?: SquareCornerOption }> = ({ overrides, size, squareCorners }) => {
+const DateRangeFieldAndCalendar: React.FC<{ overrides?: DatePickerSlicePatch; size: ControlSize; squareCorners?: SquareCornerOption }> = ({ overrides, size, squareCorners }) => {
   const state = useContext(DateRangePickerStateContext)!;
   const uiGroupSquareCorners = useUIGroupSquareCorners();
   const separation = useSeparation();
@@ -91,7 +91,7 @@ const DateRangeFieldAndCalendar: React.FC<{ overrides?: Partial<DatePickerSliceS
         // The ring goes on the bordered field, not the picker's full-width root.
         <Group className={focusRingClassName} style={fieldGroupStyle(size, cornerOverrides, state.isInvalid, separation)}>
           <DateSegments size={size} slot="start" />
-          <span aria-hidden="true" style={{ color: 'var(--ai-color-text-muted, #6b7280)', fontSize: CONTROL_FONT_SIZE_VAR[size] }}>
+          <span aria-hidden="true" style={{ color: 'var(--ai-color-text-muted)', fontSize: CONTROL_FONT_SIZE_VAR[size] }}>
             –
           </span>
           <DateSegments size={size} slot="end" />
@@ -206,7 +206,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
         style={isDisabled ? { opacity: 0.6, cursor: 'not-allowed' } : undefined}
       >
         {label && (
-          <Label style={{ display: 'block', fontSize: CONTROL_FONT_SIZE_VAR[size], fontWeight: 'var(--ai-font-weight-semibold, 600)', marginBottom: '0.375rem', color: 'var(--ai-color-text, #111827)' }}>
+          <Label style={{ display: 'block', fontSize: CONTROL_FONT_SIZE_VAR[size], fontWeight: 'var(--ai-font-weight-semibold, 600)', marginBottom: '0.375rem', color: 'var(--ai-color-text)' }}>
             {label}
           </Label>
         )}

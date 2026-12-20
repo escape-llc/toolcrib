@@ -6,7 +6,7 @@ import { ThemeProvider } from '../theme/themeContext';
 import { ThemeEditor } from '../components/ThemeEditor/ThemeEditor';
 import { globalThemeSliceRegistry } from '../theme/slice';
 import { ensureThemeSlicesRegistered } from '../theme/registerThemeSlices';
-import { SLICE_EDITOR_CONTROLS } from '../components/ThemeEditor/sliceEditorControls';
+import { SLICE_EDITOR_CONTROLS } from './testUtils/slicesBatch8c';
 import { axe } from './testUtils/axe';
 import { actAndSettle, settleOverlay } from './testUtils/overlay';
 
@@ -74,7 +74,9 @@ describe('ThemeEditor', () => {
     // "renders Select component with its options").
     // Card padding is a ladder step now (#1208); its default is the old normal, md.
     expect(screen.getByText('md')).toBeInTheDocument();
-    expect(screen.getByText('Bordered (Bottom Border)')).toBeInTheDocument();
+    // The header is a fill group and a line group (#1307): default is no tint, a solid line.
+    expect(screen.getByText('None (Card Surface)')).toBeInTheDocument();
+    expect(screen.getByText('Solid')).toBeInTheDocument();
     // Different structural branch from the default-open scan above: a
     // second, non-default top-level category plus a nested section
     // actually expanded, not just the initial default render.
@@ -146,12 +148,15 @@ describe('ThemeEditor', () => {
       expect(screen.getByText('Primary')).toBeInTheDocument(); // dotActiveSubtheme default
     });
 
-    it('surfaces a slice with a free-form (non-enum) field as a preset FieldRow (CommandPalette maxListHeight)', () => {
+    // #1308 step 7 batch 4 (D4): CommandPalette's free `maxListHeight` string is the size ladder `list` (sm, md, lg, xl), so
+    // the editor offers it as a ladder control like the item density, and the free-form preset row is gone.
+    it('offers the CommandPalette list height as a ladder control (the item density and the list height both at md), not a free-form preset', () => {
       renderEditor();
       fireEvent.click(screen.getByText(/Overlays/));
       fireEvent.click(screen.getByText(/Command Palette/));
 
-      expect(screen.getByText('Normal (21.875rem)')).toBeInTheDocument();
+      expect(screen.queryByText('Normal (21.875rem)')).not.toBeInTheDocument();
+      expect(screen.getAllByText('md').length).toBeGreaterThanOrEqual(2);
     });
   });
 
@@ -287,8 +292,8 @@ describe('ThemeEditor', () => {
   // Every test above only ever checks a section's *displayed default*
   // value — none of them change anything. That left each registered
   // slice's own onChange closure (the `val => onChange({ ...state, field:
-  // val })` line inside ~40 separate entries in sliceEditorControls.tsx,
-  // extracted out of each *Slice.tsx file per issue #577) never actually
+  // val })` line inside ~40 separate editor controls, now derived from each
+  // slice's groups and the editor's spec table) never actually
   // invoked by any test, since nothing ever opened a FieldRow's Select and
   // picked a different option. Rather than hand-writing ~40 near-identical
   // "open category, open section, pick an option" tests (and having to
@@ -320,7 +325,9 @@ describe('ThemeEditor', () => {
         const comboCount = within(section).queryAllByRole('combobox').length;
         expect(comboCount).toBeGreaterThan(0); // every slice section has at least one FieldRow
 
-        for (let i = 0; i < comboCount; i++) {
+        // Last control first: a grouped slice's variant select (e.g. header style: flush) removes the controls that
+        // follow it, never the ones before it, so walking backwards keeps every remaining index valid (#1307).
+        for (let i = comboCount - 1; i >= 0; i--) {
           const combo = within(section).getAllByRole('combobox')[i];
           fireEvent.click(combo);
 
@@ -433,7 +440,8 @@ describe('ThemeEditor', () => {
       // still match below.
       await settleOverlay();
 
-      const combo = screen.getByRole('combobox');
+      // Named: the section also has the cross-fade select (#1308 A8).
+      const combo = screen.getByRole('combobox', { name: /Transition Physics Preset/ });
       fireEvent.click(combo);
       const listbox = screen.getByRole('listbox');
       const options = within(listbox).getAllByRole('option');

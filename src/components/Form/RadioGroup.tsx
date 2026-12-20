@@ -2,6 +2,7 @@
 
 import React, { type ReactNode, createContext, useContext, useState } from 'react';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { CONTROL_RESET, cornerRadius } from '../../theme/ruleReads';
 import { useFieldsetDisabled } from '../Fieldset/FieldsetContext';
 import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
 import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
@@ -10,8 +11,9 @@ import { useOptionalFormContext } from './FormContext';
 import { FieldContext } from './FieldContext';
 import { useFieldInvalid, INVALID_COLOR } from './useFieldInvalid';
 import { useFieldDescribedBy } from './useFieldDescribedBy';
-import { getSparseVariables } from '../../theme/slice';
-import { RadioGroupThemeSlice, type RadioGroupSliceState } from './RadioGroupSlice';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
+import { setTo } from '../../theme/patchAlgebra';
+import { radioGroupGrouped, type RadioGroupSlicePatch } from './RadioGroupSlice';
 import { CONTROL_FONT_SIZE_VAR, type ControlSize } from '../../theme/controlSize';
 
 /** Data shape for each option in a `<RadioGroup>`. */
@@ -50,7 +52,7 @@ export interface RadioGroupProps extends DataAttributes {
   /** If true, all options are disabled. */
   disabled?: boolean;
   /** Per-instance overrides for option spacing and radio dot size. `overrides.dotSize` wins over `size` below if both are set. */
-  overrides?: Partial<RadioGroupSliceState>;
+  overrides?: RadioGroupSlicePatch;
   /** Control size — standardized with `<Button>` and every other sized control. Drives both the radio dot diameter (via the same scale as `overrides.dotSize`) and the option label's font size. @default 'md' */
   size?: ControlSize;
   /** Accessible name for the group. Only needed outside a `<FormField label>`, whose label names it already. */
@@ -106,7 +108,7 @@ const RadioGroupRoot: React.FC<RadioGroupProps> = ({
   const registerField = formContext?.registerField;
   const isError = useFieldInvalid(fieldName, ariaInvalid);
   const describedBy = useFieldDescribedBy(ariaDescribedBy, isError, fieldName ? `${fieldName}-error` : undefined);
-  const radioGroupVars = getSparseVariables(RadioGroupThemeSlice, { dotSize: size, ...overrides });
+  const { vars: radioGroupVars, groups: overriddenGroups } = useInstanceScopedOverrides(radioGroupGrouped, { dotSize: setTo({ step: size }), ...radioGroupGrouped.normalizePatch(overrides) });
 
   // See Select.tsx for why this matters: without it, a RadioGroup left at
   // its default (nothing selected) on first submit never gets marked
@@ -196,21 +198,22 @@ const RadioGroupRoot: React.FC<RadioGroupProps> = ({
           gap: direction === 'horizontal'
             ? 'var(--ai-radiogroup-gap-horizontal)'
             : 'var(--ai-radiogroup-gap-vertical)',
-          outline: 'none',
           ...radioGroupVars,
         }}
       >
-        {options
-          ? options.map(opt => (
-              <RadioGroup.Option
-                key={opt.value}
-                value={opt.value}
-                label={opt.label}
-                disabled={opt.disabled || disabled}
-                helperText={opt.helperText}
-              />
-            ))
-          : children}
+        <InstanceOverrideScope sliceId={radioGroupGrouped.id} groups={overriddenGroups}>
+          {options
+            ? options.map(opt => (
+                <RadioGroup.Option
+                  key={opt.value}
+                  value={opt.value}
+                  label={opt.label}
+                  disabled={opt.disabled || disabled}
+                  helperText={opt.helperText}
+                />
+              ))
+            : children}
+        </InstanceOverrideScope>
       </BaseRadioGroup>
     </RadioGroupContext.Provider>
   );
@@ -242,21 +245,18 @@ const RadioGroupOption: React.FC<RadioGroupOptionProps> = ({ value, label, disab
         disabled={isDisabled}
         className="ai-focus-ring"
         style={{
-          all: 'unset',
+          ...CONTROL_RESET,
           width: 'var(--ai-radiogroup-dot-size)',
           height: 'var(--ai-radiogroup-dot-size)',
-          borderRadius: '50%',
-          border: `0.125rem solid ${ctx.invalid ? INVALID_COLOR : isChecked ? 'var(--ai-color-primary, #3b82f6)' : controlBorderColor(separation, '#d1d5db')}`,
-          background: 'var(--ai-color-surface, #ffffff)',
+          ...cornerRadius('50%'),
+          border: `0.125rem solid ${ctx.invalid ? INVALID_COLOR : isChecked ? 'var(--ai-color-primary)' : controlBorderColor(separation, '#d1d5db')}`,
+          background: 'var(--ai-color-surface)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          // No inline transition -- .ai-focus-ring's own shared rule
-          // (interactionStyles.ts) already covers border-color and
-          // box-shadow and is !important, so this (like the `all: 'unset'`
-          // above) would be silently discarded outright, not just
-          // redundant (issue #411).
-          boxShadow: isChecked ? '0 0 0 0.125rem var(--ai-color-focus-ring, rgba(59, 130, 246, 0.2))' : 'none',
+          // No inline outline or transition -- .ai-focus-ring's own shared
+          // rule (interactionStyles.ts) declares both (issue #411).
+          boxShadow: isChecked ? '0 0 0 0.125rem var(--ai-color-focus-ring)' : 'none',
           marginTop: '0.125rem',
           flexShrink: 0,
           boxSizing: 'border-box',
@@ -279,8 +279,8 @@ const RadioGroupOption: React.FC<RadioGroupOptionProps> = ({ value, label, disab
             style={{
               width: 'var(--ai-radiogroup-dot-inner-size)',
               height: 'var(--ai-radiogroup-dot-inner-size)',
-              borderRadius: '50%',
-              background: 'var(--ai-color-primary, #3b82f6)',
+              ...cornerRadius('50%'),
+              background: 'var(--ai-color-primary)',
             }}
           />
         </Radio.Indicator>
@@ -291,7 +291,7 @@ const RadioGroupOption: React.FC<RadioGroupOptionProps> = ({ value, label, disab
           style={{
             fontSize: CONTROL_FONT_SIZE_VAR[ctx.size],
             fontWeight: isChecked ? 'var(--ai-font-weight-semibold, 600)' : 'var(--ai-font-weight-normal, 400)',
-            color: 'var(--ai-color-text, #111827)',
+            color: 'var(--ai-color-text)',
             opacity: isDisabled ? 0.6 : 1,
           }}
         >
@@ -301,7 +301,7 @@ const RadioGroupOption: React.FC<RadioGroupOptionProps> = ({ value, label, disab
           <span
             style={{
               fontSize: '0.75rem',
-              color: 'var(--ai-color-text-muted, #6b7280)',
+              color: 'var(--ai-color-text-muted)',
               marginTop: '0.125rem',
             }}
           >

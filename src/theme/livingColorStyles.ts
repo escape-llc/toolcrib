@@ -5,33 +5,25 @@
  *
  * Deliberately opt-in per element (a component/consumer adds the class
  * itself), unlike TOOLCRIB_THEME_TRANSITIONS_CSS's ambient `:where(*)` rule
- * (themeContext.tsx) — every element on the page breathing color at once
+ * (serverThemeCSS.ts) — every element on the page breathing color at once
  * would be visual chaos, not a hallmark. A running `animation` on
  * background-color/box-shadow takes CSS-cascade precedence over that
  * transition rule on the same property on the same element, so the two
  * don't fight (verified directly in e2e/living-color.spec.ts, not just
  * assumed from the spec).
  *
- * Includes its own `prefers-reduced-motion: reduce` guard — deliberately
- * doing better than the one existing continuous-loop precedent in this
- * codebase (Skeleton's shimmer, Spinner's spin), which is explicitly
- * exempted from `prefers-reduced-motion`/the `reducedMotion` slice
- * entirely (see animationKeyframes.ts's own doc comment on why). This is
- * the first continuous loop in this codebase to respect the real OS-level
- * signal directly.
+ * It has no reduced-motion guard of its own. Its duration is a multiple of
+ * `--ai-duration-slow`, which the motion group emits as `0s` whenever
+ * reduced motion is in force, and its easing is the
+ * theme's own `--ai-easing`: the loop follows the one motion section, the
+ * same way every other duration does, instead of a second media query.
  */
 export const TOOLCRIB_LIVING_COLOR_CSS = `
 .ai-living-accent {
-  animation: ai-color-breathe var(--ai-living-color-duration, 6s) var(--ai-living-color-easing, ease-in-out) infinite;
+  animation: ai-color-breathe var(--ai-living-color-duration) var(--ai-living-color-easing) infinite;
 }
 .ai-living-glow {
-  animation: ai-glow-pulse var(--ai-living-color-duration, 6s) var(--ai-living-color-easing, ease-in-out) infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .ai-living-accent,
-  .ai-living-glow {
-    animation: none !important;
-  }
+  animation: ai-glow-pulse var(--ai-living-color-duration) var(--ai-living-color-easing) infinite;
 }
 `;
 

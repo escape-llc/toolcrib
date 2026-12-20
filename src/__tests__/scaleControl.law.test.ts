@@ -22,12 +22,14 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { getSparseVariables } from '../theme/slice';
+import { setTo } from '../theme/patchAlgebra';
 import { STEP_MULTIPLIERS, SIZE5_STEPS, SIZE3_STEPS, scaleVariables, resolveSize, type Size5, type Size3, type SizeNone } from '../theme/scale';
 import { stripComments } from './testUtils/cssCalc';
 import {
   FIELDS, SLICE_IDS, TEXT_OLD_FACTOR, TEXT_RAMP_PX, UNIT_VAR, OTHER_DOMAINS, doubleUnits, stepsOf, validValues, unknownValues,
   sliceOf, varsFor, evalVar, REM_LITERAL, type ControlField,
 } from './testUtils/controlFields';
+import { defaultOf, patchWith, undefinedPatch } from './testUtils/spacingFields';
 import type { CarouselArrowSize, CarouselDotSize, CarouselSliceState } from '../components/Carousel/CarouselSlice';
 import type { DatePickerCellSize } from '../components/DatePicker/DatePickerSlice';
 import type { RadioGroupDotSize } from '../components/Form/RadioGroupSlice';
@@ -61,7 +63,7 @@ describe('ruling 1: each exported type is the ladder (type-level, checked by tsc
       // control domain, Size3
       true as Eq<CarouselArrowSize, Size3>,
       true as Eq<CarouselDotSize, Size3>,
-      true as Eq<CarouselSliceState['slideGap'], Size3>,
+      true as Eq<CarouselSliceState['gap']['step'], Size3>, // #1308 step 7 batch 5: Carousel is grouped
       true as Eq<DatePickerCellSize, Size3>,
       true as Eq<RadioGroupDotSize, Size3>,
       true as Eq<SliderThumbSize, Size3>,
@@ -80,7 +82,8 @@ describe('ruling 1: each exported type is the ladder (type-level, checked by tsc
       true as Eq<UIGroupOverlap, Size3 | SizeNone>,
     ];
     expect(checks).toHaveLength(18);
-    expect(new Set(FIELDS.map((f) => `${f.slice}.${f.key}`)).size).toBe(18);
+    // #1308 step 7 batch 5: grouped rows share the leaf `step`, so a row is its group too
+    expect(new Set(FIELDS.map((f) => `${f.slice}.${f.group ?? ""}.${f.key}`)).size).toBe(18);
   });
 
   it('the old words no longer type-check in these fields', () => {
@@ -124,7 +127,7 @@ describe('ruling 1: each exported type is the ladder (type-level, checked by tsc
 describe('arbiter ruling 3: default rendering does not change (default step = old default value, exact where representable)', () => {
   for (const f of PLAIN) {
     it(`${f.slice}.${f.key} defaults to '${f.def}'`, () => {
-      expect((sliceOf(f.slice).defaultState as Record<string, unknown>)[f.key]).toBe(f.def);
+      expect(defaultOf(f)).toBe(f.def);
     });
   }
 
@@ -365,8 +368,9 @@ describe('ruling 2: overrides and getSparseVariables emit only touched variables
         expect.arrayContaining(Object.keys(f.old).sort()),
       );
       const step = f.ladder === 'S5' ? 'xl' : 'lg';
-      const sparse = getSparseVariables(slice, { [f.key]: step });
-      expect(Object.keys(sparse).sort()).toEqual([...touched].sort());
+      const sparse = getSparseVariables(slice, patchWith(f, step));
+      // a sum group (the slider thumb) emits every variable it owns, including those this field never changes (`groupVars`)
+      expect(Object.keys(sparse).sort()).toEqual([...touched, ...(f.groupVars ?? [])].sort());
       const full = varsFor(f, step);
       for (const [k, v] of Object.entries(sparse)) expect(v, k).toBe(full[k]);
     });
@@ -376,23 +380,25 @@ describe('ruling 2: overrides and getSparseVariables emit only touched variables
     for (const f of PLAIN) {
       const slice = sliceOf(f.slice);
       expect(getSparseVariables(slice, {}), f.slice).toEqual({});
-      expect(getSparseVariables(slice, { [f.key]: undefined }), f.slice).toEqual({});
+      expect(getSparseVariables(slice, undefinedPatch(f)), f.slice).toEqual({});
     }
   });
 
   it('a legacy value in an override falls back to the field default, without throwing', () => {
     for (const f of PLAIN) {
       const slice = sliceOf(f.slice);
-      expect(() => getSparseVariables(slice, { [f.key]: 'compact' }), f.slice).not.toThrow();
-      expect(getSparseVariables(slice, { [f.key]: 'compact' }), f.slice).toEqual(getSparseVariables(slice, { [f.key]: f.def }));
+      expect(() => getSparseVariables(slice, patchWith(f, 'compact')), f.slice).not.toThrow();
+      expect(getSparseVariables(slice, patchWith(f, 'compact')), f.slice).toEqual(getSparseVariables(slice, patchWith(f, f.def)));
     }
   });
 
   it('changing one field leaves the other fields of the same slice out (carousel, slider)', () => {
-    const car = sparseKeys('carousel', { arrowSize: 'xl' });
+    // #1308 step 7 batch 5: Carousel is grouped; an override is a group patch
+    const car = sparseKeys('carousel', { arrow: setTo({ step: 'xl' }) });
     expect(car).toEqual(['--ai-carousel-arrow-size']);
-    expect(sparseKeys('carousel', { slideGap: 'lg' })).toEqual(['--ai-carousel-slide-gap']);
-    expect(sparseKeys('slider', { trackHeight: 'lg' })).toEqual(['--ai-slider-track-height']);
+    expect(sparseKeys('carousel', { gap: setTo({ step: 'lg' }) })).toEqual(['--ai-carousel-slide-gap']);
+    // #1308 step 7 batch 7: Slider is grouped (`trackHeight` is a `{ step }`)
+    expect(sparseKeys('slider', { trackHeight: setTo({ step: 'lg' }) })).toEqual(['--ai-slider-track-height']);
   });
 
   function sparseKeys(id: string, o: Record<string, unknown>): string[] {

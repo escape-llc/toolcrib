@@ -1,7 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, act, within, renderHook } from '@testing-library/react';
+import { stripColorFallbacks } from './testUtils/slicesBatch9c';
 import { z } from 'zod';
 import { DataTable, type Column } from '../components/DataTable/DataTable';
+import { setTo } from '../theme/patchAlgebra';
 import { compareValues } from '../components/DataTable/useTableSort';
 import { useTableQuickFilter } from '../components/DataTable/useTableQuickFilter';
 import { columnsToCsv } from '../components/DataTable/csvExport';
@@ -514,7 +516,7 @@ describe('DataTable Virtualized Component', () => {
         data={testData}
         columns={testColumns}
         defaultPageSize={10}
-        overrides={{ borderStyle: 'none' }}
+        overrides={{ rowLines: setTo({ line: 'none' }), columnLines: setTo({ line: 'none' }) }}
         rowSubtheme={(record: TestItem) => (record.id === 1 ? 'error' : undefined)}
       />
     );
@@ -542,10 +544,10 @@ describe('DataTable Virtualized Component', () => {
     expect(flaggedRow.style.backgroundColor).toBe('rebeccapurple');
     // border/color weren't set in the slice, so they fall back to the
     // row's normal unflagged appearance rather than to any preset.
-    expect(flaggedRow.style.borderBottom).toBe('thin solid var(--ai-color-border, #f3f4f6)');
+    expect(stripColorFallbacks(flaggedRow.style.borderBottom)).toBe('var(--ai-table-row-border, thin solid var(--ai-color-border))');
 
     const flaggedCell = screen.getByText('Item 1');
-    expect(flaggedCell.style.color).toBe('var(--ai-color-text, #111827)');
+    expect(stripColorFallbacks(flaggedCell.style.color)).toBe('var(--ai-color-text)');
   });
 
   it('does not let a stale in-flight scroll frame stomp the reset when sorting mid-scroll', async () => {
@@ -1428,8 +1430,7 @@ describe('DataTable Virtualized Component', () => {
       // `!important` regardless of that rule's own specificity (a cascade
       // origin/importance rule, not a specificity contest) -- silently
       // resetting `transform` to `none` and killing `.ai-btn:active`'s own
-      // press-down scale effect (deliberately not `!important`, unlike
-      // `.ai-btn:hover`'s background). Confirmed directly in a real
+      // press-down scale effect. Confirmed directly in a real
       // browser before fixing. The fix: explicit per-property resets
       // (border/background/padding/font), matching Carousel's/Select's own
       // established `ai-btn` pattern, never `all: 'unset'`.
@@ -1721,7 +1722,7 @@ describe('DataTable Virtualized Component', () => {
           pagination={false}
           containerHeight={200}
           rowKey={r => r.id}
-          overrides={{ density: 'sm' }}
+          overrides={{ density: setTo({ step: 'sm' }) }}
         />
       );
       const row = screen.getByText('Item 1').closest('tr')!;
@@ -1736,7 +1737,7 @@ describe('DataTable Virtualized Component', () => {
           pagination={false}
           containerHeight={200}
           rowKey={r => r.id}
-          overrides={{ density: 'sm' }}
+          overrides={{ density: setTo({ step: 'sm' }) }}
           itemHeight={100}
         />
       );
@@ -1871,7 +1872,7 @@ describe('DataTable Virtualized Component', () => {
           pagination={false}
           containerHeight={200}
           rowKey={r => r.id}
-          overrides={{ density: 'lg' }}
+          overrides={{ density: setTo({ step: 'lg' }) }}
           densitySelector
         />
       );
@@ -1925,7 +1926,7 @@ describe('DataTable Virtualized Component', () => {
 
     it('inserts an inert, aria-hidden snapshot clone of the outgoing table when density changes with a real transition duration in effect', () => {
       const { container } = render(
-        <DataTable data={testData} columns={testColumns} defaultPageSize={10} densitySelector overrides={{ density: 'md' }} />
+        <DataTable data={testData} columns={testColumns} defaultPageSize={10} densitySelector overrides={{ density: setTo({ step: 'md' }) }} />
       );
       setRealTransitionDuration(container);
 
@@ -1942,7 +1943,7 @@ describe('DataTable Virtualized Component', () => {
 
     it('strips every id from the snapshot clone so it can never collide with the live table\'s own ids', () => {
       const { container } = render(
-        <DataTable id="density-id-table" data={testData} columns={testColumns} defaultPageSize={10} densitySelector overrides={{ density: 'md' }} />
+        <DataTable id="density-id-table" data={testData} columns={testColumns} defaultPageSize={10} densitySelector overrides={{ density: setTo({ step: 'md' }) }} />
       );
       setRealTransitionDuration(container);
       fireEvent.click(screen.getByRole('radio', { name: 'Compact' }));
@@ -1955,7 +1956,7 @@ describe('DataTable Virtualized Component', () => {
 
     it('removes the snapshot once a real transitionend fires for its own opacity', () => {
       const { container } = render(
-        <DataTable data={testData} columns={testColumns} defaultPageSize={10} densitySelector overrides={{ density: 'md' }} />
+        <DataTable data={testData} columns={testColumns} defaultPageSize={10} densitySelector overrides={{ density: setTo({ step: 'md' }) }} />
       );
       setRealTransitionDuration(container);
       fireEvent.click(screen.getByRole('radio', { name: 'Compact' }));
@@ -1968,7 +1969,7 @@ describe('DataTable Virtualized Component', () => {
 
     it('does not clone anything when --ai-duration-normal resolves to 0s (reduced motion)', () => {
       const { container } = render(
-        <DataTable data={testData} columns={testColumns} defaultPageSize={10} densitySelector overrides={{ density: 'md' }} />
+        <DataTable data={testData} columns={testColumns} defaultPageSize={10} densitySelector overrides={{ density: setTo({ step: 'md' }) }} />
       );
       setRealTransitionDuration(container, '0s');
       fireEvent.click(screen.getByRole('radio', { name: 'Compact' }));
@@ -1978,7 +1979,7 @@ describe('DataTable Virtualized Component', () => {
 
     it('does not clone anything when no real transition duration is in effect (no ThemeProvider mounted) -- the established default for every other density test in this file', () => {
       const { container } = render(
-        <DataTable data={testData} columns={testColumns} defaultPageSize={10} densitySelector overrides={{ density: 'md' }} />
+        <DataTable data={testData} columns={testColumns} defaultPageSize={10} densitySelector overrides={{ density: setTo({ step: 'md' }) }} />
       );
       fireEvent.click(screen.getByRole('radio', { name: 'Compact' }));
 
@@ -2536,15 +2537,16 @@ describe('DataTable Virtualized Component', () => {
     // A plain CSS `animation` (not Presence -- see this wrapper's own
     // comment on why a true two-sided overlap isn't achievable inside a
     // valid <tbody>), reusing the already-shared `ai-scale-in` keyframe and
-    // the same --ai-transition-* tokens the focus-ring fade/Toast's own
+    // the same --ai-duration-* tokens the focus-ring fade/Toast's own
     // animations already use (which collapse to 0s under reducedMotion
     // automatically, with no separate branch needed here).
     it('crossfades the emptyState placeholder in via the shared ai-scale-in keyframe', () => {
       render(<DataTable data={[]} columns={testColumns} emptyState={<span>Nothing here yet</span>} />);
       const wrapper = screen.getByText('Nothing here yet').parentElement as HTMLElement;
       expect(wrapper.style.animation).toContain('ai-scale-in');
-      expect(wrapper.style.animation).toContain('var(--ai-duration-normal, 200ms)');
-      expect(wrapper.style.animation).toContain('var(--ai-easing, ease)');
+      // #1308 A6: closed timing terms, no literal fallback.
+      expect(wrapper.style.animation).toContain('var(--ai-duration-normal)');
+      expect(wrapper.style.animation).toContain('var(--ai-easing)');
     });
 
     // Regression: reported directly -- clicking "Load Data" from the
@@ -2567,8 +2569,8 @@ describe('DataTable Virtualized Component', () => {
 
       const row = screen.getByText('Item 1').closest('tr') as HTMLElement;
       expect(row.style.animation).toContain('ai-fade-in');
-      expect(row.style.animation).toContain('var(--ai-duration-normal, 200ms)');
-      expect(row.style.animation).toContain('var(--ai-easing, ease)');
+      expect(row.style.animation).toContain('var(--ai-duration-normal)');
+      expect(row.style.animation).toContain('var(--ai-easing)');
     });
 
     // The animation only ever applies on an actual empty->populated

@@ -23,7 +23,7 @@ export const ALLOWLIST = ['components', 'theme', 'eventBus', 'observer'];
 export const SHARED_FILES = [
   'eventBus/eventBus.ts',
   'theme/registerThemeSlices.ts',
-  'components/ThemeEditor/sliceEditorControls.tsx',
+  'components/ThemeEditor/sliceSpecs.ts',
 ];
 
 export const VALID_CATEGORIES = ['Layout Primitives', 'Containers', 'Overlays', 'Data Display', 'Form Controls'];
@@ -122,7 +122,7 @@ function exportedNames(content) {
 
 function sliceIds(content) {
   const code = stripComments(content);
-  if (!/:\s*ThemeSlice</.test(code)) return [];
+  if (!/\bdefineGroupedSlice\s*\(/.test(code)) return [];
   return [...code.matchAll(/\bid:\s*(['"])([^'"]+)\1/g)].map((m) => m[2]);
 }
 
@@ -607,8 +607,8 @@ function buildChecklist(c, loc, changedTestFiles) {
     } else {
       const missing = [];
       if (!c.hunksByFile.has('theme/registerThemeSlices.ts')) missing.push('no hunk in theme/registerThemeSlices.ts');
-      if (!c.hunksByFile.has('components/ThemeEditor/sliceEditorControls.tsx')) {
-        missing.push('no hunk in components/ThemeEditor/sliceEditorControls.tsx');
+      if (!c.hunksByFile.has('components/ThemeEditor/sliceSpecs.ts')) {
+        missing.push('no hunk in components/ThemeEditor/sliceSpecs.ts');
       }
       checks.theme_slice = result(missing.length ? 'fail' : 'pass', missing);
     }

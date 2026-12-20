@@ -13,7 +13,7 @@
  * Values are evaluated numerically with the independent evaluator, then compared.
  */
 import { describe, it, expect } from 'vitest';
-import { getDrawerVariables, defaultDrawerState, type DrawerHeaderMargin } from '../components/Overlay/DrawerSlice';
+import { getDrawerVariables, defaultDrawerState, drawerGrouped, type DrawerHeaderMargin } from '../components/Overlay/DrawerSlice';
 import { STEP_MULTIPLIERS, SIZE5_STEPS } from '../theme/scale';
 import { evalTokens } from './testUtils/spacingFields';
 
@@ -23,8 +23,10 @@ const PLAIN_FACTORS = [0, 0, 2, 0];
 const STEPS: DrawerHeaderMargin[] = ['none', ...SIZE5_STEPS];
 const SCALES = [1, 2, 0.5];
 
+// The header is one sum (#1307): a detached header with no margin is not a state, so `none` + detached is
+// normalized into the group, which is where "none resolves to md" now lives.
 const vars = (headerMargin: DrawerHeaderMargin, detached: boolean) =>
-  getDrawerVariables({ ...defaultDrawerState, headerMargin, detached });
+  getDrawerVariables({ ...defaultDrawerState, header: drawerGrouped.groups.header.normalize({ detached, margin: headerMargin }) });
 
 /** The four margin tokens, evaluated to rem at a scale. Throws on an empty parse. */
 function margin(headerMargin: DrawerHeaderMargin, detached: boolean, scale: number): number[] {

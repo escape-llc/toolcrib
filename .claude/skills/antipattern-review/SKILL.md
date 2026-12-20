@@ -117,7 +117,7 @@ Each rule gives the grep or read to run. Only a hit that passes the
    `grep -rln "FieldRow\|from '.*Slider'" src/components/*/*Slice.tsx
    src/theme/animation.tsx src/theme/livingColor.tsx src/theme/typography.tsx`
    must print nothing. Any hit is a regression: the control belongs in
-   `ThemeEditor/sliceEditorControls.tsx`. (Verified empty on 2026-12-05.)
+   `ThemeEditor/sliceSpecs.ts`. (Verified empty on 2026-12-05.)
 7. **Explicit `undefined` for a role or ARIA prop on a Base UI part.**
    `grep -rnE "(role|aria-[a-z]+)=\{undefined\}" src --include=*.tsx`. The
    defect is erasing a value the part must keep (`role={undefined}` erased

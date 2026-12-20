@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode, type TransitionEvent } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type RefObject, type TransitionEvent } from 'react';
 
 /**
  * Keeps rendering the last non-empty `content` through a CSS collapse
@@ -73,7 +73,10 @@ import { useState, type ReactNode, type TransitionEvent } from 'react';
 export function useDeferredCollapseContent(kind: string | undefined, rawValue: unknown, content: ReactNode | undefined | false): {
   display: ReactNode | undefined | false;
   onTransitionEnd: (e: TransitionEvent<HTMLElement>) => void;
+  /** Goes on the collapsing wrapper, so the hook can tell whether its transition can run at all. */
+  ref: RefObject<HTMLDivElement | null>;
 } {
+  const ref = useRef<HTMLDivElement | null>(null);
   const [heldKind, setHeldKind] = useState<string | undefined>(kind);
   const [heldRawValue, setHeldRawValue] = useState<unknown>(rawValue);
   const [heldContent, setHeldContent] = useState<ReactNode | undefined | false>(content);
@@ -88,8 +91,7 @@ export function useDeferredCollapseContent(kind: string | undefined, rawValue: u
   // Computed locally (not just read back from useState) so THIS render
   // already reflects the setHeldContent call just above, rather than
   // waiting an extra render -- the same "adjust state during render"
-  // idiom `Popup.tsx`'s `useActualPopoverSide`/`closedResyncKey` already
-  // establishes in this codebase.
+  // idiom `useActualPopoverSide` already establishes in this codebase.
   const display = !isEmpty ? content : heldContent;
 
   const onTransitionEnd = (e: TransitionEvent<HTMLElement>) => {
@@ -121,5 +123,28 @@ export function useDeferredCollapseContent(kind: string | undefined, rawValue: u
     }
   };
 
-  return { display, onTransitionEnd };
+  // A transition whose duration is 0 never starts, so no `transitionend` ever fires (reduced motion zeroes
+  // `--ai-duration-*`; jsdom does not resolve `var()` at all). When the collapsing wrapper's computed
+  // transition duration is zero, or cannot be parsed, there is nothing to wait for: complete at once.
+  const holding = isEmpty && heldKind !== undefined;
+  useEffect(() => {
+    if (!holding || !ref.current || transitionCanRun(ref.current)) return;
+    setHeldKind(undefined);
+    setHeldRawValue(undefined);
+    setHeldContent(undefined);
+  }, [holding]);
+
+  return { display, onTransitionEnd, ref };
+}
+
+/** Does the element have a transition with a positive duration? An unparseable duration counts as none. */
+function transitionCanRun(el: HTMLElement): boolean {
+  const durations = window.getComputedStyle(el).transitionDuration.split(',').map((d) => d.trim());
+  let longest = 0;
+  for (const d of durations) {
+    const m = /^(\d*\.?\d+)(ms|s)$/.exec(d);
+    if (!m) return false;
+    longest = Math.max(longest, Number(m[1]) * (m[2] === 's' ? 1000 : 1));
+  }
+  return longest > 0;
 }

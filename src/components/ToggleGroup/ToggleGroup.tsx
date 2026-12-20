@@ -9,14 +9,15 @@ import { useFieldsetDisabled } from '../Fieldset/FieldsetContext';
 import { Toggle as BaseToggle } from '@base-ui/react/toggle';
 import { ToggleGroup as BaseToggleGroup } from '@base-ui/react/toggle-group';
 import { aiBus } from '../../eventBus/eventBus';
-import { getSparseVariables } from '../../theme/slice';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
-import { ToggleThemeSlice, type ToggleSliceState } from './ToggleSlice';
+import { toggleGrouped, type ToggleSlicePatch } from './ToggleSlice';
 import { CONTROL_FONT_SIZE_VAR, resolveControlPadding, type ControlSize } from '../../theme/controlSize';
 import { type SquareCornerOption, resolveSquareCorners } from '../Card/Card';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
 import { ChoiceSeparator } from '../shared/ChoiceSeparator';
 import { type StyleFree, type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { cornerRadius, paintBg, readCorners } from '../../theme/ruleReads';
 
 /** Props for the standalone `<Toggle>` pressed/unpressed button. */
 export interface ToggleProps extends DataAttributes {
@@ -32,7 +33,7 @@ export interface ToggleProps extends DataAttributes {
   disabled?: boolean;
   children: ReactNode;
   /** Per-instance override for padding density. Shared with `<ToggleGroup>`. Only applies at the default `size="md"` — see `<Input>`'s own `size` doc for why. */
-  overrides?: Partial<ToggleSliceState>;
+  overrides?: ToggleSlicePatch;
   /** Control size, standardized with `<Button>` and every other sized control so instances line up in a `<UIGroup>` row. @default 'md' */
   size?: ControlSize;
   /** Ids of elements that describe the control; merged with the field's helper text and error message. */
@@ -103,7 +104,7 @@ export const Toggle: React.FC<ToggleProps> = ({
   const binding = useFormBinding<boolean>(name, defaultPressed, ariaDescribedBy);
   const [internalPressed, setInternalPressed] = useState(defaultPressed);
   const isPressed = externalPressed !== undefined ? externalPressed : binding.formValue ?? internalPressed;
-  const toggleVars = getSparseVariables(ToggleThemeSlice, overrides ?? {});
+  const { vars: toggleVars, groups: overriddenGroups } = useInstanceScopedOverrides(toggleGrouped, overrides);
   const separation = useSeparation();
 
   const handlePressedChange = (next: boolean) => {
@@ -129,26 +130,24 @@ export const Toggle: React.FC<ToggleProps> = ({
         justifyContent: 'center',
         gap: 'var(--ai-toggle-gap)',
         padding: resolveControlPadding(size, 'var(--ai-toggle-padding)'),
-        borderRadius: 'var(--ai-radius-md)',
-        border: `thin solid ${isPressed ? 'var(--ai-color-primary, #3b82f6)' : binding.isError ? INVALID_COLOR : controlBorderColor(separation, '#d1d5db')}`,
-        background: isPressed ? 'var(--ai-color-primary, #3b82f6)' : 'transparent',
-        color: isPressed ? 'var(--ai-color-on-primary, #ffffff)' : 'var(--ai-color-text, #111827)',
+        ...cornerRadius('var(--ai-radius-md)'),
+        border: `thin solid ${isPressed ? 'var(--ai-color-primary)' : binding.isError ? INVALID_COLOR : controlBorderColor(separation, '#d1d5db')}`,
+        background: paintBg(isPressed ? 'var(--ai-color-primary)' : 'transparent'),
+        color: isPressed ? 'var(--ai-color-on-primary)' : 'var(--ai-color-text)',
         fontSize: CONTROL_FONT_SIZE_VAR[size],
         fontWeight: 'var(--ai-font-weight-semibold, 600)',
         cursor: disabled ? 'not-allowed' : 'pointer',
         opacity: disabled ? 0.5 : 1,
-        // No inline transition -- .ai-btn's own shared rule
-        // (interactionStyles.ts) already covers background-color and
-        // border-color and is !important, so this would be silently
-        // discarded outright, not just redundant (issue #411 -- this
-        // was the originally-reported component: a segmented control
-        // whose hover/selection color changes snapped instantly).
-        outline: 'none',
-        ['--ai-btn-bg' as string]: isPressed ? 'var(--ai-color-primary, #3b82f6)' : 'transparent',
+        // No inline transition or outline -- .ai-btn's own shared rules
+        // (interactionStyles.ts) set both, and an inline declaration would
+        // override them (issue #411 -- this was the originally-reported
+        // component: a segmented control whose hover/selection color
+        // changes snapped instantly).
+        ['--ai-btn-bg' as string]: isPressed ? 'var(--ai-color-primary)' : 'transparent',
         ...toggleVars,
       }}
     >
-      {children}
+      <InstanceOverrideScope sliceId={toggleGrouped.id} groups={overriddenGroups}>{children}</InstanceOverrideScope>
     </BaseToggle>
   );
 };
@@ -194,7 +193,7 @@ export interface ToggleGroupProps
   /** If true, every option is disabled. */
   disabled?: boolean;
   /** Per-instance override for padding density. Shared with `<Toggle>`. Only applies at the default `size="md"` — see `<Input>`'s own `size` doc for why. */
-  overrides?: Partial<ToggleSliceState>;
+  overrides?: ToggleSlicePatch;
   /** Control size, standardized with `<Button>` and every other sized control so instances line up in a `<UIGroup>` row. @default 'md' */
   size?: ControlSize;
   /**
@@ -248,7 +247,7 @@ export const ToggleGroup: React.FC<ToggleGroupProps> = ({
   const binding = useFormBinding<string | string[]>(name, seed, rest['aria-describedby']);
   const [internalValue, setInternalValue] = useState<string | string[]>(seed);
   const currentValue = externalValue !== undefined ? externalValue : binding.formValue ?? internalValue;
-  const toggleGroupVars = getSparseVariables(ToggleThemeSlice, overrides ?? {});
+  const { vars: toggleGroupVars, groups: overriddenGroups } = useInstanceScopedOverrides(toggleGrouped, overrides);
   const separation = useSeparation();
   // The root draws the frame, so an ancestor <UIGroup> squares the root's
   // corners; the first and last options follow whatever the root resolved to.
@@ -317,15 +316,15 @@ export const ToggleGroup: React.FC<ToggleGroupProps> = ({
       aria-label={ariaLabel}
       aria-labelledby={ariaLabel ? undefined : binding.labelId}
       {...binding.invalidProps}
-      style={{
+      style={readCorners({
         display: 'inline-flex',
         alignItems: 'stretch',
         borderWidth: GROUP_BORDER_WIDTH,
         borderStyle: 'solid',
         borderColor: binding.isError ? INVALID_COLOR : controlBorderColor(separation, '#d1d5db'),
-        background: 'var(--ai-color-surface, #ffffff)',
+        background: 'var(--ai-color-surface)',
         ...rootCorners,
-      }}
+      })}
     >
       {options.map((opt, index) => {
         const selected = isSelected(opt.value);
@@ -343,7 +342,7 @@ export const ToggleGroup: React.FC<ToggleGroupProps> = ({
               aria-checked={isSingle ? selected : undefined}
               aria-pressed={isSingle ? undefined : selected}
               className="ai-btn"
-              style={{
+              style={readCorners({
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -359,24 +358,22 @@ export const ToggleGroup: React.FC<ToggleGroupProps> = ({
                 borderBottomLeftRadius: isFirst ? innerRadius('borderBottomLeftRadius') : 0,
                 borderTopRightRadius: isLast ? innerRadius('borderTopRightRadius') : 0,
                 borderBottomRightRadius: isLast ? innerRadius('borderBottomRightRadius') : 0,
-                background: selected ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-color-surface, #ffffff)',
-                color: selected ? 'var(--ai-color-on-primary, #ffffff)' : 'var(--ai-color-text, #111827)',
+                background: paintBg(selected ? 'var(--ai-color-primary)' : 'var(--ai-color-surface)'),
+                color: selected ? 'var(--ai-color-on-primary)' : 'var(--ai-color-text)',
                 fontSize: CONTROL_FONT_SIZE_VAR[size],
                 fontWeight: 'var(--ai-font-weight-semibold, 600)',
                 cursor: itemDisabled ? 'not-allowed' : 'pointer',
                 opacity: itemDisabled ? 0.5 : 1,
-                // No inline transition -- .ai-btn's own shared rule
-                // (interactionStyles.ts) already covers background-color,
-                // color, and border-radius, and is !important, so this
-                // would be silently discarded outright, not just redundant
-                // (issue #411).
-                outline: 'none',
-                ['--ai-btn-bg' as string]: selected ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-color-surface, #ffffff)',
+                // No inline transition or outline -- .ai-btn's own shared
+                // rules (interactionStyles.ts) set both (issue #411).
+                ['--ai-btn-bg' as string]: selected ? 'var(--ai-color-primary)' : 'var(--ai-color-surface)',
                 ...toggleGroupVars,
-              }}
+              })}
             >
-              {opt.icon}
-              {opt.label}
+              <InstanceOverrideScope sliceId={toggleGrouped.id} groups={overriddenGroups}>
+                {opt.icon}
+                {opt.label}
+              </InstanceOverrideScope>
             </BaseToggle>
           </React.Fragment>
         );

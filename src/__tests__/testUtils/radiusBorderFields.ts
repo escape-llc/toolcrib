@@ -20,12 +20,21 @@
  *  - evaluation uses the independent CSS evaluator in cssCalc.ts.
  */
 import { SIZE3_STEPS, SIZE5_STEPS, scaleVariables, type ScaleDomain } from '../../theme/scale';
-import { sliceOf, REM_LITERAL, tokenize } from './spacingFields';
+import { sliceOf, REM_LITERAL, tokenize, stateWith, patchWith, undefinedPatch, defaultOf } from './spacingFields';
 import { evalCss, topLevelExprs } from './cssCalc';
+import { cornerRaw } from './slicesBatch6';
 
-export { sliceOf, REM_LITERAL, tokenize, topLevelExprs };
+export { sliceOf, REM_LITERAL, tokenize, topLevelExprs, patchWith, undefinedPatch, defaultOf };
 
-export const PROGRESS = { slice: 'progress', radiusKey: 'trackRadius', roundKey: 'round', variable: '--ai-progress-radius' } as const;
+/**
+ * `var(--x, fallback)` -> `var(--x)`. #1308 step 7: the literal colour fallbacks go (a grouped border is
+ * `<width> solid var(--ai-color-border)`), and the contract is that names and values are unchanged with the fallbacks
+ * ignored. Every border value read through this file is compared fallback-free, so the tests hold before and after.
+ */
+export const stripFallbacks = (v: string): string => v.replace(/var\((--[\w-]+),[^()]*\)/g, 'var($1)');
+
+/** #1308 step 7 batch 6: one group `corner`; the ladder leaf is the dotted path `corner.radius`, the tag is `corner.kind`. */
+export const PROGRESS = { slice: 'progress', group: 'corner', radiusKey: 'corner.radius', roundKey: 'corner.kind', variable: '--ai-progress-radius' } as const;
 /** Old `pill`, in rem. */
 export const OLD_ROUND_REM = 0.625;
 /** The factor the round formula must use so that scale 1 gives exactly OLD_ROUND_REM (radius unit is 0.375rem). */
@@ -38,19 +47,21 @@ export const PROGRESS_LEGACY = ['sharp', 'rounded', 'pill'];
 export interface BorderField {
   typeName: string;
   slice: string;
-  key: 'borderStyle';
+  /** #1308 step 7 batch 2: the border is the `{ step }` of the group `border`. */
+  key: 'step';
+  group: 'border';
   variable: string;
 }
 export const BORDERS: BorderField[] = [
-  { typeName: 'HoverCardBorderStyle', slice: 'hoverCard', key: 'borderStyle', variable: '--ai-hovercard-border' },
-  { typeName: 'PopupBorderStyle', slice: 'popup', key: 'borderStyle', variable: '--ai-popup-border' },
+  { typeName: 'HoverCardBorderStyle', slice: 'hoverCard', key: 'step', group: 'border', variable: '--ai-hovercard-border' },
+  { typeName: 'PopupBorderStyle', slice: 'popup', key: 'step', group: 'border', variable: '--ai-popup-border' },
 ];
 export const BORDER_STEPS: readonly string[] = [...SIZE3_STEPS];
 export const BORDER_VALUES: string[] = ['none', ...SIZE3_STEPS];
 export const BORDER_LEGACY = ['bordered', 'borderless'];
 /** Old `bordered` value, exactly. */
 export const OLD_BORDER = '0.0625rem solid var(--ai-color-border, #e5e7eb)';
-export const BORDER_TAIL = 'solid var(--ai-color-border, #e5e7eb)';
+export const BORDER_TAIL = 'solid var(--ai-color-border)';
 /** Thickness unit 0.125rem x 0.5 = the old 0.0625rem at scale 1, md. */
 export const BORDER_FACTOR = 0.5;
 export const OLD_BORDER_REM = 0.0625;
@@ -68,10 +79,20 @@ export function unknownBorder(): unknown[] {
 
 type Rec = Record<string, unknown>;
 
+/**
+ * #1308 step 7 batch 6: the Progress track is the group `corner` (a sum, see slicesBatch6.ts). `over` is still the OLD flat
+ * description `{ round, trackRadius }`; this builds the state it means. An absent `round` is the default (round); a `round`
+ * that is not a boolean is an unknown tag, so the whole default.
+ */
+function cornerState(over: Rec): Rec {
+  if (!('round' in over) && !('trackRadius' in over)) return {};
+  return { corner: cornerRaw('round' in over ? over.round : true, over.trackRadius) };
+}
+
 /** The Progress slice's variables for `over` merged onto the default state. */
 export function progressVars(over: Rec): Record<string, string> {
   const s = sliceOf(PROGRESS.slice);
-  return s.getCSSVariables({ ...s.defaultState, ...over }) as Record<string, string>;
+  return s.getCSSVariables({ ...s.defaultState, ...cornerState(over) }) as Record<string, string>;
 }
 /** The Progress radius value for `over` merged onto the default state; throws when absent. */
 export function radiusOf(over: Rec): string {
@@ -81,25 +102,25 @@ export function radiusOf(over: Rec): string {
 }
 /** The value for a state given WITHOUT the default merged in (a persisted legacy state). */
 export function radiusOfRaw(state: Rec): string {
-  const v = (sliceOf(PROGRESS.slice).getCSSVariables(state as never) as Record<string, string>)[PROGRESS.variable];
+  const v = (sliceOf(PROGRESS.slice).getCSSVariables(cornerState(state) as never) as Record<string, string>)[PROGRESS.variable];
   if (typeof v !== 'string' || v === '') throw new Error(`${PROGRESS.variable} missing from the progress slice output`);
   return v;
 }
 
-/** The border slice's variables with exactly the one field replaced. */
+/** The border slice's variables with exactly the one field replaced (inside its group). */
 export function borderVars(b: BorderField, value: unknown): Record<string, string> {
-  const s = sliceOf(b.slice);
-  return s.getCSSVariables({ ...s.defaultState, [b.key]: value }) as Record<string, string>;
+  return sliceOf(b.slice).getCSSVariables(stateWith(b, value) as never) as Record<string, string>;
 }
+/** The border value of one step, the colour fallback stripped (see `stripFallbacks`). */
 export function borderOf(b: BorderField, value: unknown): string {
   const v = borderVars(b, value)[b.variable];
   if (typeof v !== 'string' || v === '') throw new Error(`${b.variable} missing from the ${b.slice} slice output`);
-  return v;
+  return stripFallbacks(v);
 }
 export function borderOfRaw(b: BorderField, state: Rec): string {
   const v = (sliceOf(b.slice).getCSSVariables(state as never) as Record<string, string>)[b.variable];
   if (typeof v !== 'string' || v === '') throw new Error(`${b.variable} missing from the ${b.slice} slice output`);
-  return v;
+  return stripFallbacks(v);
 }
 
 /** The exact expression the contract gives for a border width at `step`. */
@@ -123,10 +144,9 @@ export function evalLength(expr: string, scale = 1, extra: Record<string, string
  * cannot pass a law by having nothing to evaluate).
  */
 export function borderWidth(value: string, scale = 1, extra: Record<string, string> = {}): number {
-  const toks = tokenize(value);
-  // `var(--ai-color-border, #e5e7eb)` contains a space; tokenize keeps it whole because it is inside parens
-  if (toks.length !== 3 || toks[1] !== 'solid' || toks[2] !== 'var(--ai-color-border, #e5e7eb)') {
-    throw new Error(`expected '<width> solid var(--ai-color-border, #e5e7eb)', got: ${value}`);
+  const toks = tokenize(stripFallbacks(value));
+  if (toks.length !== 3 || toks[1] !== 'solid' || toks[2] !== 'var(--ai-color-border)') {
+    throw new Error(`expected '<width> solid var(--ai-color-border)' (a colour fallback is ignored), got: ${value}`);
   }
   const exprs = topLevelExprs(toks[0]);
   if (exprs.length !== 1 || exprs[0] !== toks[0]) throw new Error(`width must be a single calc() expression, got: ${toks[0]}`);

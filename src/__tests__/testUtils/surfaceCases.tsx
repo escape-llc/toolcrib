@@ -141,7 +141,7 @@ export const appShellMain = (inner: ReactNode): ReactElement => (
 
 export interface OverlayCase {
   name: string;
-  /** 'portal': found by its painted token outside the render container. 'tooltip': the lone `role="tooltip"` (ChartTooltip's background does not show in jsdom's inline style). */
+  /** 'portal': found by its painted token outside the render container. 'tooltip': the lone `role="tooltip"` (ChartTooltip is not portaled, so it stays inside the render container). */
   scope: 'portal' | 'tooltip';
   /** True when arbitrary content (a nested Card) can be placed in it. */
   takesContent: boolean;

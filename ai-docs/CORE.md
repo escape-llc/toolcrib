@@ -180,8 +180,8 @@ Full prop detail: `ai-docs/manifest/layout-primitives.json`
 | `<AspectRatio>` | — | `ratio` | Constrains content to a fixed width-to-height ratio |
 | `<Block>` | — | `background`, `padding`, `paddingMode`, `radius`, `cornerRadiusMode`, `border`, `edge`, `subtheme`, `appearance` | Themed surface `<div>`: background, padding, radius, border and subtheme colouring, all from theme tokens — no style/className, like every toolcrib component |
 | `<Content>` | `.Grow` | `gap`, `marginMode`, `squareCorners` | Fills its container and establishes a flex-column layout domain for its children |
-| `<Grid>` | — | `columns`, `minColWidth`, `gap`, `marginMode`, `paddingMode` | CSS Grid responsive multi-column layout |
-| `<HStack>` | — | `gap`, `align`, `justify`, `paddingMode`, `marginMode`, `cornerRadiusMode`, `wrap` | Horizontal flex row layout primitive |
+| `<Grid>` | — | `columns`, `minColWidth`, `gap`, `marginMode`, `paddingMode`, `absorb` | CSS Grid responsive multi-column layout |
+| `<HStack>` | — | `gap`, `align`, `justify`, `paddingMode`, `marginMode`, `cornerRadiusMode`, `wrap`, `absorb` | Horizontal flex row layout primitive |
 | `<Separator>` | — | `orientation`, `decorative`, `overrides` | Themed visual divider between content sections |
 | `<Text>` | — | `as`, `size`, `tone`, `weight`, `mono`, `subtheme`, `variant`, `overrides`, `id`, `title`, `lang`, `dir` | Themed paragraph or inline text: size, tone, weight and status color from theme tokens, never literal styles |
 | `<Toolbar>` | `.Left`, `.Center`, `.Right`, `.Button`, `.Separator` | `paddingMode`, `marginMode`, `cornerRadiusMode`, `orientation`, `overrides` | Horizontal action bar with left/center/right slot areas |
@@ -427,55 +427,78 @@ The full list lives in `component-manifest.json`'s `themeSystem.cssVariables` �
 
 ## 9. Theme Slices
 
-The theme system is extensible via **slices**. Each slice provides:
-- A state interface
-- CSS variable generation from that state
-- Its Theme Editor control, if it has one. Controls live in `components/ThemeEditor/sliceEditorControls.tsx`, keyed by the slice's `id`, not on the slice object
+The theme system is extensible via **slices**. Each slice is a product of **groups**, authored with `defineGroupedSlice`. Each slice provides:
+- One group per independent choice: its value, the CSS variables it owns, how it emits them, how it repairs bad input, and its schema
+- A patch per group to override it: `setTo(value)` sets it, `shift(n)` moves it along a ladder (only for a group that has one)
+- Its Theme Editor control, if it has one. It is drawn from the groups; `components/ThemeEditor/sliceSpecs.ts` holds the slice's groups (`SLICE_GROUPS`) and its labels and order (`SLICE_SPECS`), both keyed by the slice's `id`, not on the slice object
 
 Built-in slices: `padding`, `margin`, `radius`, `shadow`, `table`, `animation`, `tab`, `drawer`, `accordion`, `card`, `tooltip`, `button`, `input`, `togglecontrol`, `select`, `radiogroup`, `slider`, `modal`, `alertdialog`, `popup`, `toast`, `dropdownmenu`, `contextmenu`, `progress`, `separator`, `avatar`, `toggle`, `collapsible`, `uigroup`, `toolbar`, `appshell`, `typography`, `viewport`, `tree`, `rating`, `sidebar`, `stepper`, `datepicker`, `breadcrumb`, `carousel`, `combobox`, `commandpalette`, `fileUpload`, `gallery`, `hoverCard`, `label`, `scrollArea`, `viewer`, `chart`, `livingColor`, `text`, `kbd`, `vumeter`.
 
 Register custom slices:
 ```tsx
-import { globalThemeSliceRegistry, ThemeSlice } from '#toolcrib';
+import { globalThemeSliceRegistry, defineGroupedSlice, defineKindedGroup, css } from '#toolcrib';
 
-const MySlice: ThemeSlice<{ size: number }> = {
+const mySlice = defineGroupedSlice({
   id: 'my-slice',
   name: 'My Custom Slice',
   category: 'Data Display',
-  defaultState: { size: 16 },
-  getCSSVariables: (state) => ({ '--my-size': `${state.size}rem` }),
-};
-globalThemeSliceRegistry.register(MySlice);
+  groups: {
+    size: defineKindedGroup({
+      vars: { '--my-size': 'length' },
+      defaultValue: { rem: 16 },
+      emit: (v: { rem: number }) => ({ '--my-size': css.length(`${v.rem}rem`) }),
+      // Total: never throws, returns the default for anything invalid.
+      normalize: (x) => {
+        const rem = (x as { rem?: unknown } | null | undefined)?.rem;
+        return typeof rem === 'number' && Number.isFinite(rem) ? { rem } : { rem: 16 };
+      },
+      schema: (z) => z.strictObject({ rem: z.number() }),
+    }),
+  },
+});
+globalThemeSliceRegistry.register(mySlice.theme);
 ```
+
+`register` throws for anything that is not built by `defineGroupedSlice`. A group declares each variable's kind (`length`, `color`, ...) and builds its value with `css.<kind>()`.
 
 ### App-specific slices
 
-A slice that belongs to your app, not to a component you plan to send upstream, lives entirely in your own code. Do not edit `toolcrib/theme/registerThemeSlices.ts` or `toolcrib/components/ThemeEditor/sliceEditorControls.tsx` for it; those two files are for components meant to go upstream (see "Extending toolcrib" below).
+A slice that belongs to your app, not to a component you plan to send upstream, lives entirely in your own code. Do not edit `toolcrib/theme/registerThemeSlices.ts` or `toolcrib/components/ThemeEditor/sliceSpecs.ts` for it; those two files are for components meant to go upstream (see "Extending toolcrib" below).
 
 Register it at module scope of your slice file, and import that file from your app entry before anything renders. `<ThemeProvider>` and `computeServerThemeCSS` read the registry when they compute, so a slice registered later misses the first `:root` pass.
 
-`getCSSVariables` receives a `ThemeSliceContext` (`{ palette, isDarkMode }`) as its second argument, the same live palette that produces `:root`, so a slice can derive contrast-safe colors in JS. `generateMonochromaticSubTheme` returns a `{ main, bg, border, textSeed }` group from one hue (`main` at least 3:1 against `bgSurface` and kept where black or white reaches 4.5:1 on it; `textSeed` is the starting tone for text on `bg`, not itself contrast-safe). Use `pickReadableTextColor(group.main)` for text painted on `main`, and `ensureRenderedWCAGContrast(group.textSeed, group.bg)` for text on `bg`. `ensureWCAGContrast` and the other helpers in `theme/hsv.ts` cover single-color cases. `ctx` is `undefined` only when a slice is evaluated with no theme at all (an override read outside `<ThemeProvider>`).
+A group's `emit(value, ctx)` receives a `ThemeSliceContext` (`{ palette, isDarkMode }`) as its second argument, the same live palette that produces `:root`, so a group can derive contrast-safe colors in JS. `generateMonochromaticSubTheme` returns a `{ main, bg, border, textSeed }` group from one hue (`main` at least 3:1 against `bgSurface` and kept where black or white reaches 4.5:1 on it; `textSeed` is the starting tone for text on `bg`, not itself contrast-safe). Use `pickReadableTextColor(group.main)` for text painted on `main`, and `ensureRenderedWCAGContrast(group.textSeed, group.bg)` for text on `bg`. `ensureWCAGContrast` and the other helpers in `theme/hsv.ts` cover single-color cases. `ctx` is `undefined` only when a group is evaluated with no theme at all (an override read outside `<ThemeProvider>`).
 
 ```tsx
 // app/theme/PrioritySlice.ts
-import { globalThemeSliceRegistry, generateMonochromaticSubTheme, pickReadableTextColor, hsvToCSS, type ThemeSlice } from '#toolcrib';
+import { globalThemeSliceRegistry, defineGroupedSlice, defineKindedGroup, css, generateMonochromaticSubTheme, pickReadableTextColor, hsvToCSS } from '#toolcrib';
 
-export const PrioritySlice: ThemeSlice<{ hue: number }> = {
+const priority = defineGroupedSlice({
   id: 'priority',
   name: 'Priority Badge',
   category: 'Data Display',
-  defaultState: { hue: 20 },
-  fieldVars: { hue: ['--app-priority-bg', '--app-priority-text'] },
-  getCSSVariables: (state, ctx) => {
-    // No theme to derive from (outside <ThemeProvider>): fall back to the kit's own colors.
-    if (!ctx) return { '--app-priority-bg': 'var(--ai-color-primary)', '--app-priority-text': 'var(--ai-color-on-primary)' };
-    const group = generateMonochromaticSubTheme(state.hue, ctx.palette.base, ctx.palette.bgSurface, ctx.isDarkMode);
-    return {
-      '--app-priority-bg': hsvToCSS(group.main),
-      '--app-priority-text': hsvToCSS(pickReadableTextColor(group.main)),
-    };
+  groups: {
+    hue: defineKindedGroup({
+      vars: { '--app-priority-bg': 'color', '--app-priority-text': 'color' },
+      defaultValue: { hue: 20 },
+      emit: (v: { hue: number }, ctx) => {
+        // No theme to derive from (outside <ThemeProvider>): fall back to the kit's own colors.
+        if (!ctx) return { '--app-priority-bg': css.color('var(--ai-color-primary)'), '--app-priority-text': css.color('var(--ai-color-on-primary)') };
+        const group = generateMonochromaticSubTheme(v.hue, ctx.palette.base, ctx.palette.bgSurface, ctx.isDarkMode);
+        return {
+          '--app-priority-bg': css.color(hsvToCSS(group.main)),
+          '--app-priority-text': css.color(hsvToCSS(pickReadableTextColor(group.main))),
+        };
+      },
+      normalize: (x) => {
+        const hue = (x as { hue?: unknown } | null | undefined)?.hue;
+        return typeof hue === 'number' && Number.isFinite(hue) ? { hue } : { hue: 20 };
+      },
+      schema: (z) => z.strictObject({ hue: z.number() }),
+    }),
   },
-};
+});
+export const PrioritySlice = priority.theme;
 globalThemeSliceRegistry.register(PrioritySlice);
 ```
 
@@ -484,9 +507,10 @@ Read the variables, and a per-instance override, in your app component with `use
 ```tsx
 import { useSliceOverrides } from '#toolcrib';
 
-function PriorityBadge({ overrides, children }: { overrides?: { hue?: number }; children: React.ReactNode }) {
+// An override is a patch per group: `<PriorityBadge overrides={{ hue: setTo({ hue: 200 }) }}>`.
+function PriorityBadge({ overrides, children }: { overrides?: Parameters<typeof PrioritySlice.sparseVariables>[0]; children: React.ReactNode }) {
   const { vars } = useSliceOverrides(PrioritySlice, overrides);
-  // `vars` is empty without an override, so :root's values apply.
+  // `vars` is empty without an override, so :root's values apply. A nested PriorityBadge inherits them through CSS.
   return (
     <span style={{ ...vars, background: 'var(--app-priority-bg)', color: 'var(--app-priority-text)' }}>
       {children}
@@ -501,7 +525,7 @@ Give the slice a Theme Editor control by passing it to `<ThemeEditor sliceContro
 <ThemeEditor
   sliceControls={{
     priority: (state, onChange) => (
-      <Slider aria-label="Hue" min={0} max={360} value={state.hue} onChange={(hue) => onChange({ hue })} />
+      <Slider aria-label="Hue" min={0} max={360} value={state.hue.hue} onChange={(hue) => onChange({ hue: setTo({ hue }) })} />
     ),
   }}
 />
@@ -526,7 +550,7 @@ Every size a slice exposes (padding, gap, control height, border width, radius, 
 Override a size field with a ladder step, never with a `rem` value or any other literal length:
 
 ```tsx
-<Card overrides={{ padding: 'lg' }}>...</Card>
+<Card overrides={{ spacing: setTo({ step: 'lg' }) }}>...</Card>
 ```
 
 A step stays in proportion to every other size in the theme and follows `--ai-scale`; a raw `rem` does neither. When you write your own slice, type its size fields as `Size5` or `Size3` and resolve them with the helpers in `toolcrib/theme/scale.ts`, so a new field joins the same scale instead of hard-coding a length.
@@ -535,17 +559,26 @@ A step stays in proportion to every other size in the theme and follows `--ai-sc
 
 ## 10. Per-Instance Overrides & Style Domains
 
-A component with theme-controlled visual axes exposes them through an `overrides` prop instead of `style` — a typed, sparse patch applied only to that one instance, layered on top of (never replacing) the global Theme Editor state:
+A component with theme-controlled visual axes exposes them through an `overrides` prop instead of `style` — a typed, sparse patch applied only to that one instance, layered on top of (never replacing) the global Theme Editor state.
+
+**Syntax.** An override names groups of the component's slice; each named group takes a patch, and every other group keeps the theme's value. A group's value is replaced whole, so write all of its fields.
+- `setTo(value)` replaces the group, whatever the theme has.
+- `shift(n)` moves the theme's value `n` steps along the group's ladder (negative is smaller), clamped at the ends. Only a group with a ladder accepts it; on any other group it throws. An app-wide `shift` stays relative when the theme changes.
+- A group with variants (the Slider `thumb`, one case per `shape`) shifts one field per case: `{ kind: 'fiber', fibers: { round: { size: shift(1) }, cap: { size: shift(1) } } }`.
+
+`setTo` and `shift` are imported from `#toolcrib`. The same patches go to `setSliceState(id, patch)` (from `useTheme()`) and `initialSliceStates`; `applyDensityShift(setSliceState, 1)` shifts every spacing ladder of every slice one step. A saved theme stores patches, and a flat slice state (`{ padding: 'lg' }`) is rejected.
+
+**Instance scope.** An override reaches its own instance only: a `Card` nested inside `<Card overrides={...}>` reads the theme's values, not the outer Card's.
 
 ```tsx
-<Card overrides={{ padding: 'sm', headerStyle: 'subtle-bg' }}>
+<Card overrides={{ spacing: setTo({ step: 'sm' }) }}>
   <Card.Header>Compact Card</Card.Header>
   <Card.Content>Only this Card gets these values — every other Card, and the
   global Theme Editor's Card slice, is untouched.</Card.Content>
 </Card>
 ```
 
-Not every component has an `overrides` prop — only ones with a registered theme slice (Card, TabStrip, Accordion, Tooltip, DataTable) or explicit theme-controlled fields (Button's `subtheme`). A component with nothing theme-controlled beyond structural props (children, callbacks, `id`) simply has none to expose.
+Not every component has an `overrides` prop — only ones with a registered theme slice (the manifest lists each component's props) or explicit theme-controlled fields (Button's `subtheme`). A component with nothing theme-controlled beyond structural props (children, callbacks, `id`) simply has none to expose.
 
 **Subtheme** (`'error' | 'success' | 'warning' | 'info'`) resolves the same way wherever a component supports it: `overrides.subtheme` (or `subtheme` directly on components like `Button` that don't have a full `overrides` object) wins if set; otherwise it falls back to the nearest ancestor `<StyleDomainProvider>`:
 
@@ -563,11 +596,13 @@ import { StyleDomainProvider } from '#toolcrib';
 </StyleDomainProvider>
 ```
 
-This is Context-based on purpose, not CSS-variable inheritance — `<Modal>`, `<Popup>`, and `<Drawer>` all render their content through a portal elsewhere in the DOM, and `<StyleDomainProvider>` still reaches them correctly because it follows the component tree, not DOM position. Nested providers compose: one whose `subtheme` is omitted or `undefined` keeps the outer subtheme, and there is no way to clear it.
+Nested providers compose: one whose `subtheme` is omitted or `undefined` keeps the outer subtheme, and there is no way to clear it.
+
+**Overlays start neutral.** The content of `<Modal>`, `<Popup>`, `<Drawer>`, menus, popups, tooltips and toasts takes no subtheme, override or Splitter/UIGroup position from around the component that opened it. To tint an overlay, set `overrides={{ subtheme: 'error' }}` on it where it has that prop, or put a `<StyleDomainProvider>` inside its content.
 
 If neither `overrides` nor a style domain covers what you need on a specific component, that's a real, intentional boundary on that component — the toolkit trades some flexibility for keeping visual decisions theme-driven and AI-legible. Work down principle 7's ladder (§3) before leaving the theme: a themed primitive (`<Block>`, `<Text>`, `<VStack>`/`<HStack>`/`<Grid>`) or a theme-level change usually covers it. A raw `<div>`/`<span>` with `style` is the last resort, not a shortcut — and its `style` still reads the theme's CSS variables (§8) rather than hardcoding values, so it keeps following the Theme Editor, dark mode and subthemes like everything around it.
 
-**Hosted under a custom title bar or with safe areas.** An app that draws its own title bar (Electron or a PWA with Window Controls Overlay) or runs under a notch/home bar (`viewport-fit=cover`) must keep every portaled element out of that strip. Don't position around it by hand: set the **Viewport** theme setting (`viewport` slice: `mode` plus `top`/`right`/`bottom`/`left` in rem). `auto` (the default) follows `env(titlebar-area-height)` and `env(safe-area-inset-*)` and treats the rem values as a minimum, so `auto` with `top: 2.5` also covers a macOS window with inset traffic lights, where no `env()` value exists; `manual` uses only the rem values (a fully custom frame); `none` disables it. Modal, AlertDialog, Drawer and the Toast viewport (and their backdrops) stay inside the insets, and anchored popups (Select, Combobox, menus, Tooltip, HoverCard, Popup, DatePicker) flip or shift inside them. App code that needs to know where its shell starts calls `useViewportInsets()` (`{ top, right, bottom, left }` in px, live).
+**Hosted under a custom title bar or with safe areas.** An app that draws its own title bar (Electron or a PWA with Window Controls Overlay) or runs under a notch/home bar (`viewport-fit=cover`) must keep every portaled element out of that strip. Don't position around it by hand: set the **Viewport** theme setting (`viewport` slice: one `inset` group, `{ mode: 'auto' | 'manual', top, right, bottom, left }` in rem, or `{ mode: 'none' }`). `auto` (the default) follows `env(titlebar-area-height)` and `env(safe-area-inset-*)` and treats the rem values as a minimum, so `auto` with `top: 2.5` also covers a macOS window with inset traffic lights, where no `env()` value exists; `manual` uses only the rem values (a fully custom frame); `none` disables it. Modal, AlertDialog, Drawer and the Toast viewport (and their backdrops) stay inside the insets, and anchored popups (Select, Combobox, menus, Tooltip, HoverCard, Popup, DatePicker) flip or shift inside them. App code that needs to know where its shell starts calls `useViewportInsets()` (`{ top, right, bottom, left }` in px, live).
 
 ### Extending toolcrib (new components and infrastructure)
 
@@ -577,7 +612,7 @@ Your `./toolcrib/` copy is part of your app, and you can add to it. Follow these
 - New infrastructure (a hook, observer, or theme utility) goes in `./toolcrib/observer/`, `./toolcrib/theme/`, or `./toolcrib/eventBus/` the same way. Tag one exported declaration in the file with `/** @barrelExport */`.
 - Inside `./toolcrib/`, import sibling toolkit files by relative path. Never import `#toolcrib` from toolkit code. That is a self-import through the barrel.
 - A new component's event channels go in the `AIEventMap` interface in `toolcrib/eventBus/eventBus.ts`, named `<name>:<event>`, where `<name>` is the component name in lowercase (for example `splitter:split_changed`). App-only events use a different prefix from any component.
-- A themable component meant to go upstream gets a `ThemeSlice` file next to it, registered in `toolcrib/theme/registerThemeSlices.ts`. Its Theme Editor control goes in `toolcrib/components/ThemeEditor/sliceEditorControls.tsx`, keyed by the slice's `id`, not inline in the slice file. A slice that only your app uses stays in your app code (see "App-specific slices" in the Theme Slices section).
+- A themable component meant to go upstream gets a slice file (`defineGroupedSlice`) next to it, registered in `toolcrib/theme/registerThemeSlices.ts`. Its Theme Editor control is two entries in `toolcrib/components/ThemeEditor/sliceSpecs.ts` (`SLICE_GROUPS` and `SLICE_SPECS`), keyed by the slice's `id`, not inline in the slice file. A slice that only your app uses stays in your app code (see "App-specific slices" in the Theme Slices section).
 - Follow the same rules as the shipped components:
   - Put `@manifest` and `@manifestCategory` JSDoc on the component declaration.
   - Build props on `StyleFree<...>` or `StyleFreeAttributes<T>`. No `style` or `className`.

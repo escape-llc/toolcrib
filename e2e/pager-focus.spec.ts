@@ -152,7 +152,9 @@ test.describe('Filmstrip (#1159)', () => {
     await expectStillFocused(page, right);
     await expectFurtherEnterIsNoop(page, right, scrollLeft);
 
-    await root.getByRole('option').first().focus();
+    // The last thumbnail is already in view at the end, so moving focus there
+    // does not scroll the strip and re-enable the arrow.
+    await root.getByRole('option').last().focus();
     await expect(right).toHaveCount(0);
   });
 

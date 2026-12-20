@@ -8,6 +8,7 @@ import { FormField, SubmitButton } from '../components/Form/FormComponents';
 import { UIGroup } from '../components/UIGroup/UIGroup';
 import { aiBus } from '../eventBus/eventBus';
 import { axe } from './testUtils/axe';
+import { readStyle } from './testUtils/ruleReads';
 
 if (typeof window !== 'undefined' && !window.ResizeObserver) {
   class ResizeObserverMock {
@@ -138,15 +139,15 @@ describe('FileUpload Component — drag-over highlight (issue #402)', () => {
     render(<FileUpload />);
     const dropzone = screen.getByRole('button');
 
-    expect(dropzone.style.border).not.toContain('--ai-color-accent');
+    expect(readStyle(dropzone).border).not.toContain('--ai-color-accent');
     expect(dropzone.style.background).not.toContain('--ai-color-accent');
 
     fireEvent.dragOver(dropzone);
-    expect(dropzone.style.border).toContain('--ai-color-accent');
+    expect(readStyle(dropzone).border).toContain('--ai-color-accent');
     expect(dropzone.style.background).toContain('--ai-color-accent');
 
     fireEvent.dragLeave(dropzone);
-    expect(dropzone.style.border).not.toContain('--ai-color-accent');
+    expect(readStyle(dropzone).border).not.toContain('--ai-color-accent');
     expect(dropzone.style.background).not.toContain('--ai-color-accent');
   });
 });
@@ -312,16 +313,16 @@ describe('FileUpload Component — Form binding', () => {
       );
       const dropzone = screen.getByRole('button', { name: /drag and drop/i });
       // First/leading member -- squares its own trailing (right) side only.
-      expect(dropzone.style.borderTopRightRadius).toBe('0px');
-      expect(dropzone.style.borderBottomRightRadius).toBe('0px');
-      expect(dropzone.style.borderTopLeftRadius).not.toBe('0px');
+      expect(readStyle(dropzone).borderTopRightRadius).toBe('0px');
+      expect(readStyle(dropzone).borderBottomRightRadius).toBe('0px');
+      expect(readStyle(dropzone).borderTopLeftRadius).not.toBe('0px');
     });
 
     it('lets an explicit squareCorners prop win over the automatic UIGroup value', () => {
       render(<FileUpload name="attachment" squareCorners="all" />);
       const dropzone = screen.getByRole('button', { name: /drag and drop/i });
-      expect(dropzone.style.borderTopLeftRadius).toBe('0px');
-      expect(dropzone.style.borderTopRightRadius).toBe('0px');
+      expect(readStyle(dropzone).borderTopLeftRadius).toBe('0px');
+      expect(readStyle(dropzone).borderTopRightRadius).toBe('0px');
     });
   });
 

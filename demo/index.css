@@ -25,7 +25,9 @@ html, body, #root {
 body {
   background-color: var(--ai-color-bg, #f3f4f6);
   color: var(--ai-color-text, #111827);
-  transition: var(--ai-transition-normal, background-color 0.2s ease, color 0.2s ease);
+  transition-property: background-color, color;
+  transition-duration: var(--ai-duration-normal);
+  transition-timing-function: var(--ai-easing);
 }
 
 * {
@@ -53,9 +55,9 @@ body {
    browser's native UA-stylesheet focus outline regardless of specificity,
    which is all this rule's own stated purpose ever needed -- dropping
    !important costs it nothing for a truly-plain consumer button while
-   correctly deferring to any more specific or !important toolkit-internal
-   rule when one exists, present or future, without this file needing an
-   ever-growing :not() exclusion list naming each one by hand. */
+   correctly deferring to any more specific toolkit-internal rule when one
+   exists, present or future, without this file needing an ever-growing
+   :not() exclusion list naming each one by hand. */
 button:focus-visible,
 [role="button"]:focus-visible,
 a:focus-visible {

@@ -14,8 +14,9 @@ import {
 } from '../../theme/harmonies';
 import { computeServerThemeCSS, defaultParameters } from '../../theme/serverThemeCSS';
 import { scaleInitialValuesCSS, type Size3 } from '../../theme/scale';
-import { getAnimationVariables, type AnimationSliceState } from '../../theme/animation';
-import { getTypographyVariables, type TypographySliceState } from '../../theme/typography';
+import { getAnimationVariables, defaultAnimationState, type AnimationSliceState } from '../../theme/animation';
+import { setTo } from '../../theme/patchAlgebra';
+import { getTypographyVariables, type TypographySliceState, type FontFamilyPreset, type MonoFamilyPreset } from '../../theme/typography';
 import { resolveBaseMode } from '../../theme/responsive';
 
 // The Record keyed by the exported HarmonyMode union makes tsc fail if a mode is
@@ -66,28 +67,47 @@ export function emissionInputs(): EmissionInput[] {
   return out;
 }
 
+const motionState = (over: Partial<AnimationSliceState['motion']>): AnimationSliceState => ({
+  ...defaultAnimationState,
+  motion: { ...defaultAnimationState.motion, ...over },
+});
+
 export const ANIMATION_STATES: Record<string, AnimationSliceState> = {
-  default: { preset: 'smooth', speed: 1.0, enableHoverEffects: true, reducedMotion: 'auto' },
-  spring: { preset: 'spring', speed: 0.5, enableHoverEffects: false, reducedMotion: 'never' },
-  none: { preset: 'none', speed: 2.0, enableHoverEffects: true, reducedMotion: 'always' },
+  default: motionState({ preset: 'smooth', speed: 1.0, enableHoverEffects: true, reducedMotion: 'auto' }),
+  spring: motionState({ preset: 'spring', speed: 0.5, enableHoverEffects: false, reducedMotion: 'never' }),
+  none: motionState({ preset: 'none', speed: 2.0, enableHoverEffects: true, reducedMotion: 'always' }),
 };
+
+// #1308 step 7, batch 9a: typography is grouped; the families are choices (`{ family }`), the master font size and the line height
+// numbers (`{ value }`). The values are the ones the flat states held.
+const typo = (fontFamily: FontFamilyPreset, monoFamily: MonoFamilyPreset, masterFontSize: number, baseLineHeight: number): TypographySliceState => ({
+  fontFamily: { family: fontFamily },
+  monoFamily: { family: monoFamily },
+  masterFontSize: { value: masterFontSize },
+  baseLineHeight: { value: baseLineHeight },
+});
 
 export const TYPOGRAPHY_STATES: Record<string, TypographySliceState> = {
-  default: { fontFamily: 'system', monoFamily: 'system', masterFontSize: 16, baseLineHeight: 1.5 },
-  custom: { fontFamily: 'serif', monoFamily: 'courier', masterFontSize: 20, baseLineHeight: 1.8 },
-  mono: { fontFamily: 'monospace', monoFamily: 'fira', masterFontSize: 12, baseLineHeight: 1.2 },
+  default: typo('system', 'system', 16, 1.5),
+  custom: typo('serif', 'courier', 20, 1.8),
+  mono: typo('monospace', 'fira', 12, 1.2),
 };
 
-/** Slice-state overrides passed to computeServerThemeCSS for the one non-default server input. */
+/** Slice-state overrides passed to computeServerThemeCSS for the one non-default server input (a grouped slice takes patches). */
 const SERVER_SLICE_OVERRIDE = {
-  typography: TYPOGRAPHY_STATES.custom,
-  animation: ANIMATION_STATES.spring,
+  typography: {
+    fontFamily: setTo(TYPOGRAPHY_STATES.custom.fontFamily),
+    monoFamily: setTo(TYPOGRAPHY_STATES.custom.monoFamily),
+    masterFontSize: setTo(TYPOGRAPHY_STATES.custom.masterFontSize),
+    baseLineHeight: setTo(TYPOGRAPHY_STATES.custom.baseLineHeight),
+  },
+  animation: { motion: setTo(ANIMATION_STATES.spring.motion) },
 } as never;
 
 export interface ServerEmission {
   rootVariables: Record<string, string>;
-  responsiveCSS: string | null;
-  extentCSS: string;
+  /** The whole root sheet, `@media` blocks included (#1308 A10: the responsive and extent tiers live here). */
+  rootVariablesCSS: string;
   typographyCSS: string;
   linkCSS: string;
   keyframesCSS: string;
@@ -108,10 +128,15 @@ export interface EmissionDump {
   typography: Record<string, Record<string, string>>;
 }
 
-/** Parses `:root {\n  --a: b;\n ... }` into a name->value map. Throws when it finds nothing. */
+/**
+ * Parses the base rule of a root sheet (`:root {\n  --a: b;\n ... }`) into a name->value map: the values at the
+ * default point of the environment. The sheet's `@media` blocks (#1308 A10) follow the base rule and are not
+ * read. Throws when it finds nothing.
+ */
 export function parseRootDeclarations(css: string): Record<string, string> {
   const out: Record<string, string> = {};
   for (const line of css.split('\n')) {
+    if (line.startsWith('@media')) break;
     const m = /^\s*(--[\w-]+):\s*(.*);\s*$/.exec(line);
     if (m) out[m[1]] = m[2];
   }
@@ -122,8 +147,7 @@ export function parseRootDeclarations(css: string): Record<string, string> {
 function toServerEmission(css: ReturnType<typeof computeServerThemeCSS>): ServerEmission {
   return {
     rootVariables: parseRootDeclarations(css.rootVariablesCSS),
-    responsiveCSS: css.responsiveCSS,
-    extentCSS: css.extentCSS,
+    rootVariablesCSS: css.rootVariablesCSS,
     typographyCSS: css.typographyCSS,
     linkCSS: css.linkCSS,
     keyframesCSS: css.keyframesCSS,
@@ -183,7 +207,7 @@ export function assertNonEmpty(dump: EmissionDump): void {
   for (const v of Object.values(dump.palette)) need(Object.keys(v).length > 0, 'palette entry');
   for (const v of Object.values(dump.server)) {
     need(Object.keys(v.rootVariables).length > 0, 'server rootVariables');
-    for (const k of ['typographyCSS', 'linkCSS', 'keyframesCSS', 'transitionsCSS', 'livingColorCSS', 'scrollbarCSS', 'extentCSS'] as const) {
+    for (const k of ['rootVariablesCSS', 'typographyCSS', 'linkCSS', 'keyframesCSS', 'transitionsCSS', 'livingColorCSS', 'scrollbarCSS'] as const) {
       need(v[k].length > 0, `server.${k}`);
     }
   }

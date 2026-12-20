@@ -6,6 +6,7 @@ import { UIGroup } from '../components/UIGroup/UIGroup';
 import { LocaleProvider } from '../components/Locale/LocaleContext';
 import { aiBus } from '../eventBus/eventBus';
 import { axe } from './testUtils/axe';
+import { readStyle } from './testUtils/ruleReads';
 
 describe('Pagination', () => {
   it('renders page number buttons and marks the current one with aria-current="page"', async () => {
@@ -114,18 +115,18 @@ describe('Pagination', () => {
       // against the page-number buttons) AND the ambient one (square its
       // left side against "Page size") -- all four corners squared.
       const prev = screen.getByLabelText('Previous page');
-      expect(prev.style.borderTopLeftRadius).toBe('0px');
-      expect(prev.style.borderBottomLeftRadius).toBe('0px');
-      expect(prev.style.borderTopRightRadius).toBe('0px');
-      expect(prev.style.borderBottomRightRadius).toBe('0px');
+      expect(readStyle(prev).borderTopLeftRadius).toBe('0px');
+      expect(readStyle(prev).borderBottomLeftRadius).toBe('0px');
+      expect(readStyle(prev).borderTopRightRadius).toBe('0px');
+      expect(readStyle(prev).borderBottomRightRadius).toBe('0px');
 
       // Next is Pagination's own trailing element and sits at the outer
       // group's real trailing edge -- unaffected by the ambient value,
       // its right side stays rounded exactly as it would standalone.
       const next = screen.getByLabelText('Next page');
-      expect(next.style.borderTopLeftRadius).toBe('0px');
-      expect(next.style.borderTopRightRadius).not.toBe('0px');
-      expect(next.style.borderBottomRightRadius).not.toBe('0px');
+      expect(readStyle(next).borderTopLeftRadius).toBe('0px');
+      expect(readStyle(next).borderTopRightRadius).not.toBe('0px');
+      expect(readStyle(next).borderBottomRightRadius).not.toBe('0px');
     });
 
     it('squares Next fully (both sides) when Pagination is the FIRST member of an outer group', () => {
@@ -140,18 +141,18 @@ describe('Pagination', () => {
       // ambient value is 'right'. Prev sits at the outer group's real
       // leading edge -- unaffected, its left side stays rounded.
       const prev = screen.getByLabelText('Previous page');
-      expect(prev.style.borderTopRightRadius).toBe('0px');
-      expect(prev.style.borderTopLeftRadius).not.toBe('0px');
-      expect(prev.style.borderBottomLeftRadius).not.toBe('0px');
+      expect(readStyle(prev).borderTopRightRadius).toBe('0px');
+      expect(readStyle(prev).borderTopLeftRadius).not.toBe('0px');
+      expect(readStyle(prev).borderBottomLeftRadius).not.toBe('0px');
 
       // Next picks up both its permanent local need (square its left side
       // against the page-number buttons) and the ambient one (square its
       // right side against "Go") -- all four corners squared.
       const next = screen.getByLabelText('Next page');
-      expect(next.style.borderTopLeftRadius).toBe('0px');
-      expect(next.style.borderBottomLeftRadius).toBe('0px');
-      expect(next.style.borderTopRightRadius).toBe('0px');
-      expect(next.style.borderBottomRightRadius).toBe('0px');
+      expect(readStyle(next).borderTopLeftRadius).toBe('0px');
+      expect(readStyle(next).borderBottomLeftRadius).toBe('0px');
+      expect(readStyle(next).borderTopRightRadius).toBe('0px');
+      expect(readStyle(next).borderBottomRightRadius).toBe('0px');
     });
   });
 });

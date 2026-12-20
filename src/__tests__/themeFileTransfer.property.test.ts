@@ -8,7 +8,9 @@ import { readThemeSnapshotFromFile } from '../theme/themeFileTransfer';
 // other property test in this repo targets pure internal math; this one
 // targets that actual trust boundary.
 
-describe('readThemeSnapshotFromFile (property)', () => {
+// Each property makes 1000 real FileReader round trips, which is about 5s in
+// jsdom (the default timeout) before any load from parallel test files.
+describe('readThemeSnapshotFromFile (property)', { timeout: 30_000 }, () => {
   it('never hangs and never throws synchronously for arbitrary file content -- always settles the promise cleanly', async () => {
     await fc.assert(
       fc.asyncProperty(fc.string(), fc.string({ minLength: 1 }), async (content, filename) => {

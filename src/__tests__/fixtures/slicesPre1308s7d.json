@@ -1,0 +1,1064 @@
+{
+ "source": "feat/1308-theme-rewrite 3bc527b",
+ "scales": [
+  1,
+  1.5
+ ],
+ "densityShiftNames": [],
+ "slices": {
+  "select": {
+   "fields": {
+    "padding": {
+     "field": "padding",
+     "states": {
+      "xs": {
+       "vars": {
+        "--ai-select-trigger-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1.5)",
+        "--ai-select-item-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.875) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-select-trigger-padding": [
+          0.25,
+          0.375
+         ],
+         "--ai-select-item-padding": [
+          0.4375,
+          0.75
+         ]
+        },
+        "1.5": {
+         "--ai-select-trigger-padding": [
+          0.375,
+          0.5625
+         ],
+         "--ai-select-item-padding": [
+          0.65625,
+          1.125
+         ]
+        }
+       }
+      },
+      "sm": {
+       "vars": {
+        "--ai-select-trigger-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1.5)",
+        "--ai-select-item-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.875) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-select-trigger-padding": [
+          0.375,
+          0.5625
+         ],
+         "--ai-select-item-padding": [
+          0.4375,
+          0.75
+         ]
+        },
+        "1.5": {
+         "--ai-select-trigger-padding": [
+          0.5625,
+          0.84375
+         ],
+         "--ai-select-item-padding": [
+          0.65625,
+          1.125
+         ]
+        }
+       }
+      },
+      "md": {
+       "vars": {
+        "--ai-select-trigger-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5)",
+        "--ai-select-item-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.875) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-select-trigger-padding": [
+          0.5,
+          0.75
+         ],
+         "--ai-select-item-padding": [
+          0.4375,
+          0.75
+         ]
+        },
+        "1.5": {
+         "--ai-select-trigger-padding": [
+          0.75,
+          1.125
+         ],
+         "--ai-select-item-padding": [
+          0.65625,
+          1.125
+         ]
+        }
+       }
+      },
+      "lg": {
+       "vars": {
+        "--ai-select-trigger-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1.5)",
+        "--ai-select-item-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.875) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-select-trigger-padding": [
+          0.75,
+          1.125
+         ],
+         "--ai-select-item-padding": [
+          0.4375,
+          0.75
+         ]
+        },
+        "1.5": {
+         "--ai-select-trigger-padding": [
+          1.125,
+          1.6875
+         ],
+         "--ai-select-item-padding": [
+          0.65625,
+          1.125
+         ]
+        }
+       }
+      },
+      "xl": {
+       "vars": {
+        "--ai-select-trigger-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1.5)",
+        "--ai-select-item-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.875) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-select-trigger-padding": [
+          1,
+          1.5
+         ],
+         "--ai-select-item-padding": [
+          0.4375,
+          0.75
+         ]
+        },
+        "1.5": {
+         "--ai-select-trigger-padding": [
+          1.5,
+          2.25
+         ],
+         "--ai-select-item-padding": [
+          0.65625,
+          1.125
+         ]
+        }
+       }
+      }
+     }
+    },
+    "item": {
+     "field": "itemDensity",
+     "states": {
+      "sm": {
+       "vars": {
+        "--ai-select-trigger-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5)",
+        "--ai-select-item-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 0.875) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1.5)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-select-trigger-padding": [
+          0.5,
+          0.75
+         ],
+         "--ai-select-item-padding": [
+          0.328125,
+          0.5625
+         ]
+        },
+        "1.5": {
+         "--ai-select-trigger-padding": [
+          0.75,
+          1.125
+         ],
+         "--ai-select-item-padding": [
+          0.4921875,
+          0.84375
+         ]
+        }
+       }
+      },
+      "md": {
+       "vars": {
+        "--ai-select-trigger-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5)",
+        "--ai-select-item-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.875) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-select-trigger-padding": [
+          0.5,
+          0.75
+         ],
+         "--ai-select-item-padding": [
+          0.4375,
+          0.75
+         ]
+        },
+        "1.5": {
+         "--ai-select-trigger-padding": [
+          0.75,
+          1.125
+         ],
+         "--ai-select-item-padding": [
+          0.65625,
+          1.125
+         ]
+        }
+       }
+      },
+      "lg": {
+       "vars": {
+        "--ai-select-trigger-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5)",
+        "--ai-select-item-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 0.875) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1.5)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-select-trigger-padding": [
+          0.5,
+          0.75
+         ],
+         "--ai-select-item-padding": [
+          0.65625,
+          1.125
+         ]
+        },
+        "1.5": {
+         "--ai-select-trigger-padding": [
+          0.75,
+          1.125
+         ],
+         "--ai-select-item-padding": [
+          0.984375,
+          1.6875
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "combobox": {
+   "fields": {
+    "padding": {
+     "field": "padding",
+     "states": {
+      "xs": {
+       "vars": {
+        "--ai-combobox-input-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 1.5)",
+        "--ai-combobox-item-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.875) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-combobox-input-padding": [
+          0.25,
+          0.375
+         ],
+         "--ai-combobox-item-padding": [
+          0.4375,
+          0.75
+         ]
+        },
+        "1.5": {
+         "--ai-combobox-input-padding": [
+          0.375,
+          0.5625
+         ],
+         "--ai-combobox-item-padding": [
+          0.65625,
+          1.125
+         ]
+        }
+       }
+      },
+      "sm": {
+       "vars": {
+        "--ai-combobox-input-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1.5)",
+        "--ai-combobox-item-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.875) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-combobox-input-padding": [
+          0.375,
+          0.5625
+         ],
+         "--ai-combobox-item-padding": [
+          0.4375,
+          0.75
+         ]
+        },
+        "1.5": {
+         "--ai-combobox-input-padding": [
+          0.5625,
+          0.84375
+         ],
+         "--ai-combobox-item-padding": [
+          0.65625,
+          1.125
+         ]
+        }
+       }
+      },
+      "md": {
+       "vars": {
+        "--ai-combobox-input-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5)",
+        "--ai-combobox-item-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.875) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-combobox-input-padding": [
+          0.5,
+          0.75
+         ],
+         "--ai-combobox-item-padding": [
+          0.4375,
+          0.75
+         ]
+        },
+        "1.5": {
+         "--ai-combobox-input-padding": [
+          0.75,
+          1.125
+         ],
+         "--ai-combobox-item-padding": [
+          0.65625,
+          1.125
+         ]
+        }
+       }
+      },
+      "lg": {
+       "vars": {
+        "--ai-combobox-input-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1.5)",
+        "--ai-combobox-item-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.875) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-combobox-input-padding": [
+          0.75,
+          1.125
+         ],
+         "--ai-combobox-item-padding": [
+          0.4375,
+          0.75
+         ]
+        },
+        "1.5": {
+         "--ai-combobox-input-padding": [
+          1.125,
+          1.6875
+         ],
+         "--ai-combobox-item-padding": [
+          0.65625,
+          1.125
+         ]
+        }
+       }
+      },
+      "xl": {
+       "vars": {
+        "--ai-combobox-input-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 1.5)",
+        "--ai-combobox-item-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.875) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-combobox-input-padding": [
+          1,
+          1.5
+         ],
+         "--ai-combobox-item-padding": [
+          0.4375,
+          0.75
+         ]
+        },
+        "1.5": {
+         "--ai-combobox-input-padding": [
+          1.5,
+          2.25
+         ],
+         "--ai-combobox-item-padding": [
+          0.65625,
+          1.125
+         ]
+        }
+       }
+      }
+     }
+    },
+    "item": {
+     "field": "itemDensity",
+     "states": {
+      "sm": {
+       "vars": {
+        "--ai-combobox-input-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5)",
+        "--ai-combobox-item-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 0.875) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1.5)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-combobox-input-padding": [
+          0.5,
+          0.75
+         ],
+         "--ai-combobox-item-padding": [
+          0.328125,
+          0.5625
+         ]
+        },
+        "1.5": {
+         "--ai-combobox-input-padding": [
+          0.75,
+          1.125
+         ],
+         "--ai-combobox-item-padding": [
+          0.4921875,
+          0.84375
+         ]
+        }
+       }
+      },
+      "md": {
+       "vars": {
+        "--ai-combobox-input-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5)",
+        "--ai-combobox-item-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.875) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-combobox-input-padding": [
+          0.5,
+          0.75
+         ],
+         "--ai-combobox-item-padding": [
+          0.4375,
+          0.75
+         ]
+        },
+        "1.5": {
+         "--ai-combobox-input-padding": [
+          0.75,
+          1.125
+         ],
+         "--ai-combobox-item-padding": [
+          0.65625,
+          1.125
+         ]
+        }
+       }
+      },
+      "lg": {
+       "vars": {
+        "--ai-combobox-input-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5)",
+        "--ai-combobox-item-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 0.875) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1.5)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-combobox-input-padding": [
+          0.5,
+          0.75
+         ],
+         "--ai-combobox-item-padding": [
+          0.65625,
+          1.125
+         ]
+        },
+        "1.5": {
+         "--ai-combobox-input-padding": [
+          0.75,
+          1.125
+         ],
+         "--ai-combobox-item-padding": [
+          0.984375,
+          1.6875
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "tree": {
+   "fields": {
+    "indent": {
+     "field": "indent",
+     "states": {
+      "none": {
+       "vars": {
+        "--ai-tree-indent": "0",
+        "--ai-tree-item-gap": "0"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-tree-indent": [
+          0
+         ],
+         "--ai-tree-item-gap": [
+          0
+         ]
+        },
+        "1.5": {
+         "--ai-tree-indent": [
+          0
+         ],
+         "--ai-tree-item-gap": [
+          0
+         ]
+        }
+       }
+      },
+      "xs": {
+       "vars": {
+        "--ai-tree-indent": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 2.5)",
+        "--ai-tree-item-gap": "0"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-tree-indent": [
+          0.625
+         ],
+         "--ai-tree-item-gap": [
+          0
+         ]
+        },
+        "1.5": {
+         "--ai-tree-indent": [
+          0.9375
+         ],
+         "--ai-tree-item-gap": [
+          0
+         ]
+        }
+       }
+      },
+      "sm": {
+       "vars": {
+        "--ai-tree-indent": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 2.5)",
+        "--ai-tree-item-gap": "0"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-tree-indent": [
+          0.9375
+         ],
+         "--ai-tree-item-gap": [
+          0
+         ]
+        },
+        "1.5": {
+         "--ai-tree-indent": [
+          1.40625
+         ],
+         "--ai-tree-item-gap": [
+          0
+         ]
+        }
+       }
+      },
+      "md": {
+       "vars": {
+        "--ai-tree-indent": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+        "--ai-tree-item-gap": "0"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-tree-indent": [
+          1.25
+         ],
+         "--ai-tree-item-gap": [
+          0
+         ]
+        },
+        "1.5": {
+         "--ai-tree-indent": [
+          1.875
+         ],
+         "--ai-tree-item-gap": [
+          0
+         ]
+        }
+       }
+      },
+      "lg": {
+       "vars": {
+        "--ai-tree-indent": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 2.5)",
+        "--ai-tree-item-gap": "0"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-tree-indent": [
+          1.875
+         ],
+         "--ai-tree-item-gap": [
+          0
+         ]
+        },
+        "1.5": {
+         "--ai-tree-indent": [
+          2.8125
+         ],
+         "--ai-tree-item-gap": [
+          0
+         ]
+        }
+       }
+      },
+      "xl": {
+       "vars": {
+        "--ai-tree-indent": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 2.5)",
+        "--ai-tree-item-gap": "0"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-tree-indent": [
+          2.5
+         ],
+         "--ai-tree-item-gap": [
+          0
+         ]
+        },
+        "1.5": {
+         "--ai-tree-indent": [
+          3.75
+         ],
+         "--ai-tree-item-gap": [
+          0
+         ]
+        }
+       }
+      }
+     }
+    },
+    "itemGap": {
+     "field": "itemGap",
+     "states": {
+      "none": {
+       "vars": {
+        "--ai-tree-indent": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+        "--ai-tree-item-gap": "0"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-tree-indent": [
+          1.25
+         ],
+         "--ai-tree-item-gap": [
+          0
+         ]
+        },
+        "1.5": {
+         "--ai-tree-indent": [
+          1.875
+         ],
+         "--ai-tree-item-gap": [
+          0
+         ]
+        }
+       }
+      },
+      "sm": {
+       "vars": {
+        "--ai-tree-indent": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+        "--ai-tree-item-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 0.5)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-tree-indent": [
+          1.25
+         ],
+         "--ai-tree-item-gap": [
+          0.1875
+         ]
+        },
+        "1.5": {
+         "--ai-tree-indent": [
+          1.875
+         ],
+         "--ai-tree-item-gap": [
+          0.28125
+         ]
+        }
+       }
+      },
+      "md": {
+       "vars": {
+        "--ai-tree-indent": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+        "--ai-tree-item-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-tree-indent": [
+          1.25
+         ],
+         "--ai-tree-item-gap": [
+          0.25
+         ]
+        },
+        "1.5": {
+         "--ai-tree-indent": [
+          1.875
+         ],
+         "--ai-tree-item-gap": [
+          0.375
+         ]
+        }
+       }
+      },
+      "lg": {
+       "vars": {
+        "--ai-tree-indent": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 2.5)",
+        "--ai-tree-item-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 0.5)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-tree-indent": [
+          1.25
+         ],
+         "--ai-tree-item-gap": [
+          0.375
+         ]
+        },
+        "1.5": {
+         "--ai-tree-indent": [
+          1.875
+         ],
+         "--ai-tree-item-gap": [
+          0.5625
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "rating": {
+   "fields": {
+    "iconSize": {
+     "field": "iconSize",
+     "states": {
+      "sm": {
+       "vars": {
+        "--ai-rating-icon-size": "calc(var(--ai-unit-control) * var(--ai-scale) * var(--ai-scale-sm) * 0.6875)",
+        "--ai-rating-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 0.5)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-rating-icon-size": [
+          1.03125
+         ],
+         "--ai-rating-gap": [
+          0.1875
+         ]
+        },
+        "1.5": {
+         "--ai-rating-icon-size": [
+          1.546875
+         ],
+         "--ai-rating-gap": [
+          0.28125
+         ]
+        }
+       }
+      },
+      "md": {
+       "vars": {
+        "--ai-rating-icon-size": "calc(var(--ai-unit-control) * var(--ai-scale) * var(--ai-scale-md) * 0.6875)",
+        "--ai-rating-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 0.5)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-rating-icon-size": [
+          1.375
+         ],
+         "--ai-rating-gap": [
+          0.1875
+         ]
+        },
+        "1.5": {
+         "--ai-rating-icon-size": [
+          2.0625
+         ],
+         "--ai-rating-gap": [
+          0.28125
+         ]
+        }
+       }
+      },
+      "lg": {
+       "vars": {
+        "--ai-rating-icon-size": "calc(var(--ai-unit-control) * var(--ai-scale) * var(--ai-scale-lg) * 0.6875)",
+        "--ai-rating-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 0.5)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-rating-icon-size": [
+          2.0625
+         ],
+         "--ai-rating-gap": [
+          0.1875
+         ]
+        },
+        "1.5": {
+         "--ai-rating-icon-size": [
+          3.09375
+         ],
+         "--ai-rating-gap": [
+          0.28125
+         ]
+        }
+       }
+      }
+     }
+    },
+    "gap": {
+     "field": "gap",
+     "states": {
+      "xs": {
+       "vars": {
+        "--ai-rating-icon-size": "calc(var(--ai-unit-control) * var(--ai-scale) * var(--ai-scale-md) * 0.6875)",
+        "--ai-rating-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xs) * 0.5)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-rating-icon-size": [
+          1.375
+         ],
+         "--ai-rating-gap": [
+          0.125
+         ]
+        },
+        "1.5": {
+         "--ai-rating-icon-size": [
+          2.0625
+         ],
+         "--ai-rating-gap": [
+          0.1875
+         ]
+        }
+       }
+      },
+      "sm": {
+       "vars": {
+        "--ai-rating-icon-size": "calc(var(--ai-unit-control) * var(--ai-scale) * var(--ai-scale-md) * 0.6875)",
+        "--ai-rating-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 0.5)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-rating-icon-size": [
+          1.375
+         ],
+         "--ai-rating-gap": [
+          0.1875
+         ]
+        },
+        "1.5": {
+         "--ai-rating-icon-size": [
+          2.0625
+         ],
+         "--ai-rating-gap": [
+          0.28125
+         ]
+        }
+       }
+      },
+      "md": {
+       "vars": {
+        "--ai-rating-icon-size": "calc(var(--ai-unit-control) * var(--ai-scale) * var(--ai-scale-md) * 0.6875)",
+        "--ai-rating-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.5)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-rating-icon-size": [
+          1.375
+         ],
+         "--ai-rating-gap": [
+          0.25
+         ]
+        },
+        "1.5": {
+         "--ai-rating-icon-size": [
+          2.0625
+         ],
+         "--ai-rating-gap": [
+          0.375
+         ]
+        }
+       }
+      },
+      "lg": {
+       "vars": {
+        "--ai-rating-icon-size": "calc(var(--ai-unit-control) * var(--ai-scale) * var(--ai-scale-md) * 0.6875)",
+        "--ai-rating-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 0.5)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-rating-icon-size": [
+          1.375
+         ],
+         "--ai-rating-gap": [
+          0.375
+         ]
+        },
+        "1.5": {
+         "--ai-rating-icon-size": [
+          2.0625
+         ],
+         "--ai-rating-gap": [
+          0.5625
+         ]
+        }
+       }
+      },
+      "xl": {
+       "vars": {
+        "--ai-rating-icon-size": "calc(var(--ai-unit-control) * var(--ai-scale) * var(--ai-scale-md) * 0.6875)",
+        "--ai-rating-gap": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-xl) * 0.5)"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-rating-icon-size": [
+          1.375
+         ],
+         "--ai-rating-gap": [
+          0.5
+         ]
+        },
+        "1.5": {
+         "--ai-rating-icon-size": [
+          2.0625
+         ],
+         "--ai-rating-gap": [
+          0.75
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "commandpalette": {
+   "fields": {
+    "item": {
+     "field": "itemDensity",
+     "states": {
+      "sm": {
+       "vars": {
+        "--ai-commandpalette-item-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 0.875) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-sm) * 1.5)",
+        "--ai-commandpalette-max-list-height": "21.875rem"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-commandpalette-item-padding": [
+          0.328125,
+          0.5625
+         ],
+         "--ai-commandpalette-max-list-height": [
+          21.875
+         ]
+        },
+        "1.5": {
+         "--ai-commandpalette-item-padding": [
+          0.4921875,
+          0.84375
+         ],
+         "--ai-commandpalette-max-list-height": [
+          21.875
+         ]
+        }
+       }
+      },
+      "md": {
+       "vars": {
+        "--ai-commandpalette-item-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.875) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5)",
+        "--ai-commandpalette-max-list-height": "21.875rem"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-commandpalette-item-padding": [
+          0.4375,
+          0.75
+         ],
+         "--ai-commandpalette-max-list-height": [
+          21.875
+         ]
+        },
+        "1.5": {
+         "--ai-commandpalette-item-padding": [
+          0.65625,
+          1.125
+         ],
+         "--ai-commandpalette-max-list-height": [
+          21.875
+         ]
+        }
+       }
+      },
+      "lg": {
+       "vars": {
+        "--ai-commandpalette-item-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 0.875) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-lg) * 1.5)",
+        "--ai-commandpalette-max-list-height": "21.875rem"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-commandpalette-item-padding": [
+          0.65625,
+          1.125
+         ],
+         "--ai-commandpalette-max-list-height": [
+          21.875
+         ]
+        },
+        "1.5": {
+         "--ai-commandpalette-item-padding": [
+          0.984375,
+          1.6875
+         ],
+         "--ai-commandpalette-max-list-height": [
+          21.875
+         ]
+        }
+       }
+      }
+     }
+    },
+    "list": {
+     "field": "maxListHeight",
+     "states": {
+      "md": {
+       "vars": {
+        "--ai-commandpalette-item-padding": "calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 0.875) calc(var(--ai-unit-space) * var(--ai-scale) * var(--ai-scale-md) * 1.5)",
+        "--ai-commandpalette-max-list-height": "21.875rem"
+       },
+       "evaluated": {
+        "1": {
+         "--ai-commandpalette-item-padding": [
+          0.4375,
+          0.75
+         ],
+         "--ai-commandpalette-max-list-height": [
+          21.875
+         ]
+        },
+        "1.5": {
+         "--ai-commandpalette-item-padding": [
+          0.65625,
+          1.125
+         ],
+         "--ai-commandpalette-max-list-height": [
+          21.875
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

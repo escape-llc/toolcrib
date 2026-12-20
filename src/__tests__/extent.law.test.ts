@@ -11,13 +11,18 @@
  * BREAKPOINT_ORDER), and those helpers are proven with seeded counter-examples.
  *
  * Interfaces assumed (exported from src/theme/scale.ts): EXTENT_UNITS, EXTENT_UNITS_BLOCK
- * (Record<'base' | Breakpoint, number>), resolveExtent(step, axis), extentCSS().
+ * (Record<'base' | Breakpoint, number>), resolveExtent(step, axis).
+ *
+ * #1308 amendment A10: there is no separate extent stylesheet. The extent units are a section over
+ * the viewport factor, emitted into the root sheet (base row in the root rule, one `@media
+ * (min-width)` block per tier). The structure laws are checked on the root sheet's extent part.
  */
 import { describe, it, expect } from 'vitest';
 import {
-  EXTENT_UNITS, EXTENT_UNITS_BLOCK, resolveExtent, extentCSS, scaleVariables, scaleInitialValuesCSS,
+  EXTENT_UNITS, EXTENT_UNITS_BLOCK, resolveExtent, scaleVariables, scaleInitialValuesCSS,
   SCALE_DOMAINS, SCALE_UNITS, SIZE5_STEPS, STEP_MULTIPLIERS, type Size5,
 } from '../theme/scale';
+import { computeServerThemeCSS } from '../theme/serverThemeCSS';
 import { BREAKPOINTS, BREAKPOINT_ORDER } from '../theme/responsive';
 import { evalCss } from './testUtils/cssCalc';
 
@@ -186,17 +191,33 @@ describe('resolveExtent: min(100vw|100vh, calc(unit * scale * step))', () => {
   });
 });
 
-// ------------------------------------------------------------------ extentCSS
+// ------------------------------------------------------------------ the root sheet's extent part
 
-describe('extentCSS: the always-on stylesheet that owns the tiers (the browser, not JS, picks a tier)', () => {
-  const css = extentCSS();
+/**
+ * The extent part of a root sheet: the extent declarations of the base rule, then every `@media` block that
+ * declares an extent variable, whole (so a block that mixes in another group's variable is still seen).
+ */
+function extentPart(sheet: string): string {
+  const at = sheet.indexOf('@media');
+  const base = decls(sheet.slice(0, at < 0 ? sheet.length : at));
+  const tiers = [...sheet.matchAll(/@media\s*\([^)]*\)\s*\{\s*:where\(:root\)\s*\{[^}]*\}\s*\}/g)]
+    .map((m) => m[0])
+    .filter((block) => block.includes(INLINE_VAR));
+  const rootBody = Object.entries(base).filter(([k]) => k.startsWith(INLINE_VAR)).map(([k, v]) => `  ${k}: ${v};`).join('\n');
+  return [`:where(:root) {\n${rootBody}\n}`, ...tiers].join('\n');
+}
+
+describe('the root sheet owns the extent tiers, with or without a responsive mode (the browser, not JS, picks a tier)', () => {
+  const sheet = computeServerThemeCSS().rootVariablesCSS;
+  const css = extentPart(sheet);
 
   it('holds the ruled structure: a :root base block, then one min-width block per tier in BREAKPOINT_ORDER, each tier from its own row', () => {
     expect(checkExtentCSS(css)).toEqual([]);
   });
 
   it('the base row is unconditional (before any @media) and the tiers are mobile-first', () => {
-    expect(css.trimStart().startsWith(':where(:root)')).toBe(true);
+    expect(sheet.startsWith(':where(:root)')).toBe(true);
+    expect(sheet.indexOf(`${INLINE_VAR}:`)).toBeLessThan(sheet.indexOf('@media'));
     const widths = parseExtentCSS(css).tiers.map((t) => t.width);
     expect(widths).toEqual(BREAKPOINT_ORDER.map((bp) => BREAKPOINTS[bp]));
     expect(widths).toEqual([...widths].sort((a, b) => a - b));
@@ -210,7 +231,7 @@ describe('extentCSS: the always-on stylesheet that owns the tiers (the browser, 
     }
   });
 
-  it('declares nothing else and sets no custom property from JS-only state (no scale, no step, no drawer variable)', () => {
+  it('its tier blocks declare nothing else: no custom property from JS-only state (no scale, no step, no drawer variable)', () => {
     const all = css.match(/--[\w-]+(?=\s*:)/g) ?? [];
     expect([...new Set(all)].sort()).toEqual([INLINE_VAR, BLOCK_VAR]);
   });

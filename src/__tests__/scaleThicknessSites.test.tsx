@@ -6,6 +6,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { render } from '@testing-library/react';
 import { ThemeProvider } from '../theme/themeContext';
+import { setTo } from '../theme/patchAlgebra';
 import { resolveSize } from '../theme/scale';
 import { rootVar as declared, requireSheet } from './testUtils/documentStyles';
 
@@ -21,7 +22,7 @@ describe('the interaction stylesheet writes the focus ring from thickness md', (
 
   it('the base outline width and the offset are the md calc, not a var() with a literal fallback', () => {
     const c = css();
-    expect(c).toContain(`outline: ${T_MD} solid transparent !important;`);
+    expect(c).toContain(`outline: ${T_MD} solid transparent;`);
     expect(c).toContain(`outline-offset: ${T_MD};`);
   });
   it('the visible ring rule uses the same width expression', () => {
@@ -52,7 +53,7 @@ describe('through the ThemeProvider: the variables reach :root and no ring width
     expect(rootVar('--ai-toast-accent-width')).toBe(resolveSize('thickness', 'md', 2.5));
   });
   it('a flat Kbd reaches :root as `thin`; a border-only Toast as 0', () => {
-    render(<ThemeProvider initialSliceStates={{ kbd: { appearance: 'flat' }, toast: { accentStyle: 'border-only' } } as never}><div>x</div></ThemeProvider>);
+    render(<ThemeProvider initialSliceStates={{ kbd: { bottomEdge: setTo({ appearance: 'flat' }) }, toast: { accent: setTo({ style: 'border-only' }) } } as never}><div>x</div></ThemeProvider>);
     expect(rootVar('--ai-kbd-border-bottom-width')).toBe('thin');
     expect(rootVar('--ai-toast-accent-width')).toBe('0');
   });
@@ -63,7 +64,7 @@ describe('through the ThemeProvider: the variables reach :root and no ring width
     expect(rootVar('--ai-color-focus-ring')).not.toBe('');
   });
   it('the underline Tab theme emits the md calc independent of activeBorderWidth', () => {
-    render(<ThemeProvider initialSliceStates={{ tab: { variant: 'underline', activeBorderWidth: 'lg' } } as never}><div>x</div></ThemeProvider>);
+    render(<ThemeProvider initialSliceStates={{ tab: { active: setTo({ variant: 'underline', subtheme: 'primary' }) } } as never}><div>x</div></ThemeProvider>);
     expect(rootVar('--ai-tab-active-border').startsWith(`${T_MD} solid `)).toBe(true);
   });
 });

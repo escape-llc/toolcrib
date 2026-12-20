@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, type 
 import { Z_INDEX } from '../../theme/zIndex';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { cornerRadius, readCorners, splitCorners } from '../../theme/ruleReads';
 import { useAIEvent } from '../../eventBus/useAIEvent';
 import { LayoutDomainProvider, useCornerSquaring } from './LayoutDomainContext';
 import { useStableId } from '../shared/useStableId';
@@ -390,7 +391,7 @@ const SplitterRoot: React.FC<SplitterProps> = ({
           data-ai-layout-domain={domainId}
           data-ai-layout-slot="first"
           data-ai-layout-orientation={orientation}
-          style={{
+          style={readCorners({
             flex: `0 0 calc(${split}% - ${HALF_HANDLE_SIZE_REM}rem)`,
             width: '100%',
             height: isVertical ? undefined : '100%',
@@ -408,7 +409,7 @@ const SplitterRoot: React.FC<SplitterProps> = ({
               '--ai-layout-border-bottom-right-radius': '0rem',
             }) as any,
             ...getFirstPanelCornerStyle(),
-          }}
+          })}
         >
           {firstPanel}
         </div>
@@ -456,15 +457,14 @@ const SplitterRoot: React.FC<SplitterProps> = ({
           // feedback than a persistent selected/checked identity state
           // (which stays primary everywhere else), so a distinct hue here
           // is a deliberate, legible signal rather than arbitrary variety.
-          background: isDragging ? 'var(--ai-color-accent, #8b5cf6)' : 'var(--ai-color-border, #e5e7eb)',
+          background: isDragging ? 'var(--ai-color-accent)' : 'var(--ai-color-border)',
           cursor: isVertical ? 'row-resize' : 'col-resize',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           // No inline transition -- .ai-focus-ring's own shared rule
-          // (interactionStyles.ts) already covers background-color and is
-          // !important, so this would be silently discarded outright, not
-          // just redundant (issue #411).
+          // (interactionStyles.ts) already covers background-color, and an
+          // inline declaration would override it (issue #411).
           zIndex: Z_INDEX.SPLITTER,
           touchAction: 'none',
           userSelect: 'none',
@@ -475,8 +475,8 @@ const SplitterRoot: React.FC<SplitterProps> = ({
           style={{
             width: isVertical ? '2.5rem' : '0.125rem',
             height: isVertical ? '0.125rem' : '2.5rem',
-            background: 'var(--ai-color-text-muted, #9ca3af)',
-            borderRadius: 'var(--ai-radius-sm)',
+            background: 'var(--ai-color-text-muted)',
+            ...cornerRadius('var(--ai-radius-sm)'),
             pointerEvents: 'none',
           }}
         />
@@ -488,7 +488,7 @@ const SplitterRoot: React.FC<SplitterProps> = ({
           data-ai-layout-domain={domainId}
           data-ai-layout-slot="second"
           data-ai-layout-orientation={orientation}
-          style={{
+          style={readCorners({
             flex: `1 1 calc(${100 - split}% - ${HALF_HANDLE_SIZE_REM}rem)`,
             width: '100%',
             height: isVertical ? undefined : '100%',
@@ -506,7 +506,7 @@ const SplitterRoot: React.FC<SplitterProps> = ({
               '--ai-layout-border-bottom-left-radius': '0rem',
             }) as any,
             ...getSecondPanelCornerStyle(),
-          }}
+          })}
         >
           {secondPanel}
         </div>
@@ -554,12 +554,14 @@ const SplitterPanel: React.FC<SplitterPanelProps> = ({ children, squareCorners, 
 
     const childStyle = typedChild.props.style || {};
     return cloneElement(typedChild, {
-      style: {
+      // The child's own shorthand is split first, so the squared corners
+      // replace exactly theirs.
+      style: readCorners({
         width: '100%',
         boxSizing: 'border-box',
-        ...childStyle,
+        ...splitCorners(childStyle),
         ...radiusOverride,
-      },
+      }),
     });
   };
 
@@ -570,7 +572,7 @@ const SplitterPanel: React.FC<SplitterPanelProps> = ({ children, squareCorners, 
   return (
     <div
       {...pickDataAttributes(rest)}
-      style={{
+      style={readCorners({
         width: '100%',
         height: '100%',
         boxSizing: 'border-box',
@@ -578,7 +580,7 @@ const SplitterPanel: React.FC<SplitterPanelProps> = ({ children, squareCorners, 
         flexDirection: 'column',
         overflow: 'hidden',
         ...radiusOverride,
-      }}
+      })}
     >
       {renderedContent}
     </div>

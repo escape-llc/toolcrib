@@ -4,6 +4,7 @@ import { renderToString } from 'react-dom/server';
 import { Splitter } from '../components/Splitter/Splitter';
 import { aiBus } from '../eventBus/eventBus';
 import { axe } from './testUtils/axe';
+import { readStyle } from './testUtils/ruleReads';
 import { LocaleProvider } from '../components/Locale/LocaleContext';
 
 describe('Splitter separator semantics (#1035)', () => {
@@ -78,11 +79,11 @@ describe('Splitter Component & Corner Squaring', () => {
     const topCard = screen.getByTestId('top-card');
     const bottomCard = screen.getByTestId('bottom-card');
 
-    expect(topCard.style.borderBottomLeftRadius).toBe('0rem');
-    expect(topCard.style.borderBottomRightRadius).toBe('0rem');
+    expect(readStyle(topCard).borderBottomLeftRadius).toBe('0px');
+    expect(readStyle(topCard).borderBottomRightRadius).toBe('0px');
 
-    expect(bottomCard.style.borderTopLeftRadius).toBe('0rem');
-    expect(bottomCard.style.borderTopRightRadius).toBe('0rem');
+    expect(readStyle(bottomCard).borderTopLeftRadius).toBe('0px');
+    expect(readStyle(bottomCard).borderTopRightRadius).toBe('0px');
   });
 
   it('squares off joining right corners for left pane and left corners for right pane in horizontal orientation', () => {
@@ -100,11 +101,11 @@ describe('Splitter Component & Corner Squaring', () => {
     const leftCard = screen.getByTestId('left-card');
     const rightCard = screen.getByTestId('right-card');
 
-    expect(leftCard.style.borderTopRightRadius).toBe('0rem');
-    expect(leftCard.style.borderBottomRightRadius).toBe('0rem');
+    expect(readStyle(leftCard).borderTopRightRadius).toBe('0px');
+    expect(readStyle(leftCard).borderBottomRightRadius).toBe('0px');
 
-    expect(rightCard.style.borderTopLeftRadius).toBe('0rem');
-    expect(rightCard.style.borderBottomLeftRadius).toBe('0rem');
+    expect(readStyle(rightCard).borderTopLeftRadius).toBe('0px');
+    expect(readStyle(rightCard).borderBottomLeftRadius).toBe('0px');
   });
 
   it('regression: layout domain id is deterministic across independent server renders (SSR/hydration safety)', () => {
@@ -443,7 +444,7 @@ describe('Splitter Component & Corner Squaring', () => {
       );
       const panel = container.firstElementChild as HTMLElement;
       for (const [prop, value] of Object.entries(expectedStyle)) {
-        expect(panel.style[prop as any]).toBe(value);
+        expect(readStyle(panel)[prop as any]).toBe(value);
       }
     });
 
@@ -470,7 +471,7 @@ describe('Splitter Component & Corner Squaring', () => {
       );
 
       const plainChild = screen.getByTestId('plain-child');
-      expect(plainChild.style.borderTopLeftRadius).toBe('0px');
+      expect(readStyle(plainChild).borderTopLeftRadius).toBe('0px');
       expect(plainChild.style.width).toBe('100%');
       expect(plainChild.style.color).toBe('red'); // original style preserved
 

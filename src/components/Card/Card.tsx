@@ -1,15 +1,19 @@
 'use client';
 
 import React, { createContext, useContext, type ReactNode } from 'react';
-import { useSurfaceContainer, nextLevel, levelBackground } from '../../theme/SurfaceContext';
-import { type PaddingMode, resolvePadding } from '../../theme/padding';
+import { OfferInset, useSurfaceContainer } from '../../theme/SurfaceContext';
+import { type Painted, cardFooterPaint, paintedAttrs, paintedBackground, paintedDropsEdge } from '../../theme/surfaceDomain';
+import { insetPartAttrs, insetPartPadding } from '../../theme/insetPart';
+import { type PaddingMode, resolveLgPaddingSides, resolvePadding } from '../../theme/padding';
+import type { Level } from '../../theme/contrastDomainName';
 import { useCornerSquaring, useLayoutDomain } from '../Splitter/LayoutDomainContext';
 import { useUIGroupSquareCorners } from '../UIGroup/UIGroupContext';
 import { ResetPositionDomains } from '../shared/ResetPositionDomains';
 import { type StyleFreeAttributes } from '../../theme/safeProps';
-import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { readCorners } from '../../theme/ruleReads';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { resolveSubtheme, type SubthemeName } from '../../theme/subtheme';
-import { CardThemeSlice, type CardSliceState } from './CardSlice';
+import { cardGrouped, type CardSlicePatch } from './CardSlice';
 
 /**
  * Controls which corners of a Card are squared off (border-radius: 0).
@@ -64,13 +68,17 @@ export function resolveSquareCorners(squareCorners?: SquareCornerOption): React.
 
 /**
  * Per-instance override for a `<Card>`'s theme-driven values — a sparse
- * patch applied as CSS variables on this Card's own root node only (see
- * `theme/useSliceOverrides.ts`), so it never affects any other Card and
- * never shadows the global Theme Editor state for fields it doesn't
- * mention. `subtheme` is resolved instance-first, falling back to the
+ * patch applied as CSS variables on this Card's own root node (see
+ * `theme/instanceScope.tsx`), so it never affects any other Card, not even a
+ * Card nested inside this one (a nested Card re-emits the theme's value for
+ * the groups this one overrides), and never shadows the global Theme Editor
+ * state for fields it doesn't mention. Each group is a patch:
+ * `{ spacing: shift(+1) }` is one step roomier than the theme (it stays
+ * relative when the theme changes), and a constant replaces the group whole.
+ * `subtheme` is resolved instance-first, falling back to the
  * nearest `<StyleDomainProvider>` if this Card doesn't set one itself.
  */
-export interface CardOverrides extends Partial<CardSliceState> {
+export interface CardOverrides extends CardSlicePatch {
   subtheme?: SubthemeName;
 }
 
@@ -132,14 +140,14 @@ export interface CardActionsProps extends StyleFreeAttributes<HTMLDivElement> {
 }
 
 /** The surface level the enclosing Card paints, or `null` when it paints none (border mode, a subtheme): lets the footer pick its own tone. */
-const CardLevelContext = /* @__PURE__ */ createContext<number | null>(null);
+const CardLevelContext = /* @__PURE__ */ createContext<Level | null>(null);
 
 const CardRoot: React.FC<CardProps> = ({ children, layout = 'default', squareCorners, overrides, ...props }) => {
   const isAuto = layout === 'auto' || squareCorners === 'auto';
   const domainInfo = useLayoutDomain();
   const { style: domainCornerStyle } = useCornerSquaring(isAuto);
   const uiGroupSquareCorners = useUIGroupSquareCorners();
-  const { vars, subtheme } = useSliceOverrides(CardThemeSlice, overrides);
+  const { vars, subtheme, groups: overriddenGroups } = useInstanceScopedOverrides(cardGrouped, overrides);
   // A subtheme-colored edge is kept (an explicit choice), so such a Card takes no level.
   const surface = useSurfaceContainer({ explicitBorder: subtheme !== undefined });
   // All four corner longhands on every render, never the borderRadius
@@ -168,13 +176,13 @@ const CardRoot: React.FC<CardProps> = ({ children, layout = 'default', squareCor
       {...props}
       data-ai-layout-auto={isAuto && domainInfo ? 'true' : 'false'}
       {...surface.attrs}
-      style={{
-        background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
+      style={readCorners({
+        background: surface.background ?? 'var(--ai-color-surface)',
         borderTopLeftRadius: cornerOverrides.borderTopLeftRadius ?? radius,
         borderTopRightRadius: cornerOverrides.borderTopRightRadius ?? radius,
         borderBottomLeftRadius: cornerOverrides.borderBottomLeftRadius ?? radius,
         borderBottomRightRadius: cornerOverrides.borderBottomRightRadius ?? radius,
-        border: `${surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid ${subthemeColors ? subthemeColors.border : 'var(--ai-color-border, #e5e7eb)'}`,
+        border: `${surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid ${subthemeColors ? subthemeColors.border : 'var(--ai-color-border)'}`,
         boxShadow: 'var(--ai-shadow-sm)',
         overflow: 'hidden',
         display: 'flex',
@@ -187,11 +195,13 @@ const CardRoot: React.FC<CardProps> = ({ children, layout = 'default', squareCor
           boxSizing: 'border-box',
         } : {}),
         ...vars,
-      }}
+      })}
     >
       {/* The Card has taken its position's corners; what it holds is not in that position. */}
       <ResetPositionDomains>
-        <CardLevelContext.Provider value={surface.level}>{surface.wrap(children)}</CardLevelContext.Provider>
+        <InstanceOverrideScope sliceId={cardGrouped.id} groups={overriddenGroups}>
+          <CardLevelContext.Provider value={surface.level}>{surface.wrap(children)}</CardLevelContext.Provider>
+        </InstanceOverrideScope>
       </ResetPositionDomains>
     </div>
   );
@@ -204,10 +214,10 @@ const CardHeader: React.FC<CardHeaderProps> = ({ children, paddingMode, ...props
       style={{
         padding: paddingMode ? resolvePadding(paddingMode, 'lg') : 'var(--ai-card-header-padding)',
         background: 'var(--ai-card-header-bg, transparent)',
-        borderBottom: 'var(--ai-card-header-border, thin solid var(--ai-color-border, #e5e7eb))',
+        borderBottom: 'var(--ai-card-header-border, thin solid var(--ai-color-border))',
         fontWeight: 'var(--ai-font-weight-bold, 700)',
         fontSize: '1.125rem',
-        color: 'var(--ai-color-text, #111827)',
+        color: 'var(--ai-color-text)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -220,12 +230,16 @@ const CardHeader: React.FC<CardHeaderProps> = ({ children, paddingMode, ...props
 
 const CardContent: React.FC<CardContentProps> = ({ children, paddingMode, layout = 'default', ...props }) => {
   const isAuto = layout === 'auto';
+  // A part (surface mode, theme padding): a container directly inside takes the part's inset, see insetFirstPaint.ts.
+  const part = useContext(CardLevelContext) !== null && !paddingMode;
+  const own = paddingMode ? resolveLgPaddingSides(paddingMode) : { block: 'var(--ai-card-padding-block)', inline: 'var(--ai-card-inset)' };
   return (
     <div
       {...props}
+      {...insetPartAttrs(part)}
       style={{
-        padding: paddingMode ? resolvePadding(paddingMode, 'lg') : 'var(--ai-card-padding)',
-        color: 'var(--ai-color-text, #111827)',
+        ...insetPartPadding(part, own),
+        color: 'var(--ai-color-text)',
         fontSize: '0.875rem',
         lineHeight: 'var(--ai-line-height, 1.6)',
         flex: 1,
@@ -237,7 +251,7 @@ const CardContent: React.FC<CardContentProps> = ({ children, paddingMode, layout
         } : {}),
       }}
     >
-      {children}
+      {part ? <OfferInset>{children}</OfferInset> : children}
     </div>
   );
 };
@@ -245,18 +259,15 @@ const CardContent: React.FC<CardContentProps> = ({ children, paddingMode, layout
 const CardFooter: React.FC<CardFooterProps> = ({ children, paddingMode, ...props }) => {
   // In surface mode the footer paints the level below its Card's (capped at 3). Where that tone differs from the
   // body's its rule is dropped; at the cap the tones match, so the rule stays, at hairline.
-  const cardLevel = useContext(CardLevelContext);
-  const level = cardLevel === null ? null : nextLevel(cardLevel);
-  const dropRule = level !== null && cardLevel !== null && level !== cardLevel;
+  const painted: Painted = cardFooterPaint(useContext(CardLevelContext));
   return (
     <div
       {...props}
-      {...(level !== null ? { 'data-ai-domain': `surface-${level}` } : {})}
-      {...(dropRule ? { 'data-ai-edge': 'drop' } : {})}
+      {...paintedAttrs(painted)}
       style={{
         padding: resolvePadding(paddingMode, 'md'),
-        borderTop: `${dropRule ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border, #e5e7eb)`,
-        background: level !== null ? levelBackground(level) : 'var(--ai-color-surface-container, #f9fafb)',
+        borderTop: `${paintedDropsEdge(painted) ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border)`,
+        background: paintedBackground(painted) ?? 'var(--ai-color-surface-container)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',

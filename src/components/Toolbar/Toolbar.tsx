@@ -6,8 +6,9 @@ import { type PaddingMode, resolvePadding } from '../../theme/padding';
 import { type MarginMode } from '../../theme/margin';
 import { type CornerRadiusMode, resolveRadius } from '../../theme/radius';
 import { type StyleFreeAttributes, type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
-import { getSparseVariables } from '../../theme/slice';
-import { ToolbarThemeSlice, type ToolbarSliceState } from './ToolbarSlice';
+import { cornerRadius } from '../../theme/ruleReads';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
+import { toolbarGrouped, type ToolbarSlicePatch } from './ToolbarSlice';
 import { Button, type ButtonProps } from '../Form/FormComponents';
 import { TooltipGroup } from '../Tooltip/Tooltip';
 
@@ -48,7 +49,7 @@ export interface ToolbarProps extends Omit<StyleFreeAttributes<HTMLDivElement>, 
    */
   orientation?: 'horizontal' | 'vertical';
   /** Per-instance override for the gap within each slot (`Toolbar.Left`/`.Center`/`.Right`). */
-  overrides?: Partial<ToolbarSliceState>;
+  overrides?: ToolbarSlicePatch;
 }
 
 /** Props for Toolbar slot sub-components (`Toolbar.Left`, `Toolbar.Center`, `Toolbar.Right`). */
@@ -60,7 +61,7 @@ export interface ToolbarSlotProps extends StyleFreeAttributes<HTMLDivElement> {
 export interface ToolbarSeparatorProps extends DataAttributes {}
 
 const ToolbarRoot: React.FC<ToolbarProps> = ({ children, paddingMode, marginMode, cornerRadiusMode, orientation = 'horizontal', overrides, ...props }) => {
-  const toolbarVars = getSparseVariables(ToolbarThemeSlice, overrides ?? {});
+  const { vars: toolbarVars, groups: overriddenGroups } = useInstanceScopedOverrides(toolbarGrouped, overrides);
   return (
     // Base UI's Toolbar.Root: a div with role="toolbar" plus the roving-focus
     // context that `Toolbar.Button` below participates in.
@@ -80,14 +81,16 @@ const ToolbarRoot: React.FC<ToolbarProps> = ({ children, paddingMode, marginMode
         boxSizing: 'border-box',
         gap: 'var(--ai-margin-gap)',
         padding: paddingMode ? resolvePadding(paddingMode, 'sm') : undefined,
-        borderRadius: cornerRadiusMode ? resolveRadius(cornerRadiusMode) : undefined,
+        ...(cornerRadiusMode ? cornerRadius(resolveRadius(cornerRadiusMode)) : {}),
         ...toolbarVars,
       }}
     >
       {/* Tooltips anywhere in the toolbar form one group (#739): sweeping
           across icon buttons opens each tooltip instantly after the first. */}
       <ToolbarOrientationContext.Provider value={orientation}>
-        <TooltipGroup>{children}</TooltipGroup>
+        <InstanceOverrideScope sliceId={toolbarGrouped.id} groups={overriddenGroups}>
+          <TooltipGroup>{children}</TooltipGroup>
+        </InstanceOverrideScope>
       </ToolbarOrientationContext.Provider>
     </BaseToolbar.Root>
   );
@@ -193,8 +196,8 @@ const ToolbarSeparator: React.FC<ToolbarSeparatorProps> = props => {
       {...pickDataAttributes(props)}
       style={
         orientation === 'vertical'
-          ? { height: thickness, width: '100%', background: 'var(--ai-color-border, #e5e7eb)', margin: '0.125rem 0', flexShrink: 0 }
-          : { width: thickness, alignSelf: 'stretch', background: 'var(--ai-color-border, #e5e7eb)', margin: '0 0.125rem', flexShrink: 0 }
+          ? { height: thickness, width: '100%', background: 'var(--ai-color-border)', margin: '0.125rem 0', flexShrink: 0 }
+          : { width: thickness, alignSelf: 'stretch', background: 'var(--ai-color-border)', margin: '0 0.125rem', flexShrink: 0 }
       }
     />
   );

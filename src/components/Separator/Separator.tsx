@@ -1,7 +1,9 @@
+'use client';
+
 import React from 'react';
-import { getSparseVariables } from '../../theme/slice';
+import { useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
-import { SeparatorThemeSlice, type SeparatorSliceState } from './SeparatorSlice';
+import { separatorGrouped, type SeparatorSlicePatch } from './SeparatorSlice';
 
 /** Props for the `<Separator>` visual divider. */
 export interface SeparatorProps extends DataAttributes {
@@ -18,7 +20,7 @@ export interface SeparatorProps extends DataAttributes {
    */
   decorative?: boolean;
   /** Per-instance override for line thickness. */
-  overrides?: Partial<SeparatorSliceState>;
+  overrides?: SeparatorSlicePatch;
 }
 
 /**
@@ -31,7 +33,7 @@ export const Separator: React.FC<SeparatorProps> = ({
   overrides,
   ...rest
 }) => {
-  const separatorVars = getSparseVariables(SeparatorThemeSlice, overrides ?? {});
+  const { vars: separatorVars } = useInstanceScopedOverrides(separatorGrouped, overrides);
   const thickness = 'var(--ai-separator-thickness)';
 
   // A plain element, not a library primitive (#702): Base UI's Separator is
@@ -46,8 +48,8 @@ export const Separator: React.FC<SeparatorProps> = ({
       aria-orientation={!decorative && orientation === 'vertical' ? 'vertical' : undefined}
       style={
         orientation === 'horizontal'
-          ? { width: '100%', height: thickness, background: 'var(--ai-color-border, #e5e7eb)', border: 'none', flexShrink: 0, ...separatorVars }
-          : { width: thickness, height: '100%', background: 'var(--ai-color-border, #e5e7eb)', border: 'none', flexShrink: 0, ...separatorVars }
+          ? { width: '100%', height: thickness, background: 'var(--ai-color-border)', border: 'none', flexShrink: 0, ...separatorVars }
+          : { width: thickness, height: '100%', background: 'var(--ai-color-border)', border: 'none', flexShrink: 0, ...separatorVars }
       }
     />
   );

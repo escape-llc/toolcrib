@@ -10,6 +10,6 @@ export const COLLAPSIBLE_FIRST_PAINT_CSS = `
       overflow: hidden;
     }
     .ai-collapsible-content[data-open] {
-      animation: ai-collapsible-slide-down 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      animation: ai-collapsible-slide-down var(--ai-duration-normal) var(--ai-easing-emphasized);
     }
 `;

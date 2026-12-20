@@ -13,6 +13,7 @@ import { useFieldDescribedBy } from '../Form/useFieldDescribedBy';
 import { FieldContext } from '../Form/FieldContext';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { cornerRadius } from '../../theme/ruleReads';
 import { CONTROL_FONT_SIZE_VAR, type ControlSize } from '../../theme/controlSize';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 import { useSeparation, controlBorderColor } from '../../theme/SurfaceContext';
@@ -131,7 +132,7 @@ export const OTPField: React.FC<OTPFieldProps> = ({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
       {label && (
-        <span id={ownLabelId} style={{ fontSize: CONTROL_FONT_SIZE_VAR[size], fontWeight: 'var(--ai-font-weight-semibold, 600)', color: 'var(--ai-color-text, #111827)' }}>
+        <span id={ownLabelId} style={{ fontSize: CONTROL_FONT_SIZE_VAR[size], fontWeight: 'var(--ai-font-weight-semibold, 600)', color: 'var(--ai-color-text)' }}>
           {label}
         </span>
       )}
@@ -170,10 +171,10 @@ export const OTPField: React.FC<OTPFieldProps> = ({
               fontSize: CONTROL_FONT_SIZE_VAR[size],
               fontFamily: 'inherit',
               fontVariantNumeric: 'tabular-nums',
-              color: 'var(--ai-color-text, #111827)',
-              background: disabled ? 'var(--ai-color-surface-container, #f3f4f6)' : 'var(--ai-color-surface, #ffffff)',
+              color: 'var(--ai-color-text)',
+              background: disabled ? 'var(--ai-color-surface-container)' : 'var(--ai-color-surface)',
               border: `var(--ai-input-border-width) solid ${isError ? INVALID_COLOR : controlBorderColor(separation, '#d1d5db')}`,
-              borderRadius: 'var(--ai-radius-md)',
+              ...cornerRadius('var(--ai-radius-md)'),
             }}
           />
         ))}

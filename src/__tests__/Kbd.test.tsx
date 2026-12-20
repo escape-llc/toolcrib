@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { Kbd } from '../components/Kbd/Kbd';
 import { getKbdVariables } from '../components/Kbd/KbdSlice';
+import { setTo } from '../theme/patchAlgebra';
 import { axe } from './testUtils/axe';
 
 describe('Kbd', () => {
@@ -35,8 +36,11 @@ describe('Kbd', () => {
   });
 
   it('applies a per-instance appearance override as a sparse variable', () => {
-    render(<Kbd overrides={{ appearance: 'flat' }}>K</Kbd>);
-    expect(screen.getByText('K').style.getPropertyValue('--ai-kbd-border-bottom-width')).toBe(getKbdVariables({ appearance: 'flat' })['--ai-kbd-border-bottom-width']);
+    // #1308 step 7: the override is a group patch (`bottomEdge`), a constant here
+    render(<Kbd overrides={{ bottomEdge: setTo({ appearance: 'flat' }) }}>K</Kbd>);
+    expect(screen.getByText('K').style.getPropertyValue('--ai-kbd-border-bottom-width')).toBe(getKbdVariables({ bottomEdge: { appearance: 'flat' } })['--ai-kbd-border-bottom-width']);
+    // the thing under test is that it differs from the default's, and is the keyword `thin`
+    expect(screen.getByText('K').style.getPropertyValue('--ai-kbd-border-bottom-width')).toBe('thin');
   });
 
   it('passes ARIA attributes through', () => {

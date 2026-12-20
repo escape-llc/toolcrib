@@ -1,10 +1,17 @@
 import { type ThemeSlice } from './slice';
-import { fontSizeVariables, SIZE5_STEPS } from './scale';
+import { defineGroupedSlice, type SliceState, type SlicePatch } from './groupedSlice';
+import { css } from './cssKinds';
+import { fontSizeVariables } from './scale';
 import { defaultParameters } from './defaultParameters';
+import { choiceGroup } from './groups/choiceGroup';
+import { numberGroup } from './groups/numberGroup';
 
 declare module './sliceStateMap' {
   interface ToolcribSliceStateMap {
     typography: Partial<TypographySliceState>;
+  }
+  interface ToolcribSlicePatchMap {
+    typography: TypographySlicePatch;
   }
 }
 
@@ -14,57 +21,8 @@ export type FontFamilyPreset = 'system' | 'serif' | 'monospace';
 /** @barrelExport */
 export type MonoFamilyPreset = 'system' | 'cascadia' | 'fira' | 'courier';
 
-export interface TypographySliceState {
-  fontFamily: FontFamilyPreset;
-  /** Monospace stack behind `--ai-font-mono`, read by `<Text mono>`, `<Kbd>`, `<VuMeter>` and `font="mono"` on `<Input>`/`<Textarea>`. */
-  monoFamily: MonoFamilyPreset;
-  /** Base font size in px — controls all rem-based scaling throughout the toolkit. */
-  masterFontSize: number;
-  /**
-   * Unitless line-height multiplier for body/prose text (e.g. `Card.Content`).
-   * Controls reading density — NOT a general-purpose line-height. Icon
-   * glyphs wrapped via `ICON_WRAPPER_STYLE` (`src/theme/iconWrapperStyle.ts`)
-   * deliberately stay hardcoded at `1` regardless of this value — that's a
-   * structural fix (clipping a fallback font's taller line box) not a
-   * density preference, and must not vary with it.
-   */
-  baseLineHeight: number;
-}
-
-export interface TypographyCSSVariables extends Record<string, string> {
-  '--ai-font-sans': string;
-  '--ai-font-mono': string;
-  '--ai-font-size-base': string;
-  '--ai-line-height': string;
-  '--ai-font-size-control-sm': string;
-  '--ai-font-size-control-md': string;
-  '--ai-font-size-control-lg': string;
-  '--ai-font-size-xs': string;
-  '--ai-font-size-sm': string;
-  '--ai-font-size-md': string;
-  '--ai-font-size-lg': string;
-  '--ai-font-size-xl': string;
-}
-
-// The standardized sm/md/lg font-size scale every sized interactive control
-// (Button, Input, Select, Combobox, ToggleGroup, ...) reads from — see
-// `src/theme/controlSize.ts`. Ratios of masterFontSize rather than an
-// independent field: `lg` is 100% of the master size, `md` 87.5%, `sm` 75%
-// (the exact numbers this scale already used before it moved here, just now
-// expressed as ratios so the whole scale tracks one slider instead of
-// three). They are the font ladder's `xs`/`md`/`lg` (`FONT_RATIOS` in
-// `scale.ts`, the only ratio table); `@property` rules supply the default
-// outside a mounted provider.
-
-export const defaultTypographyState: TypographySliceState = {
-  fontFamily: 'system',
-  monoFamily: 'system',
-  masterFontSize: defaultParameters.masterFontSize,
-  baseLineHeight: 1.5,
-};
-
 // 'system' matches the stack the demo previously hardcoded directly in its
-// own index.css, unconditionally — preserved here as the default so moving
+// own index.css, unconditionally, preserved here as the default so moving
 // font-family into the theme system doesn't change anyone's default look.
 const SYSTEM_MONO_STACK = 'ui-monospace, "SF Mono", "Cascadia Code", "Fira Code", Consolas, "Courier New", monospace';
 
@@ -89,41 +47,104 @@ const monoFamilyMap: Record<MonoFamilyPreset, string> = {
   courier: '"Courier New", Courier, monospace',
 };
 
-export function getTypographyVariables(state: TypographySliceState = defaultTypographyState): TypographyCSSVariables {
-  const ladder = fontSizeVariables(state.masterFontSize);
-  return {
-    '--ai-font-sans': fontFamilyMap[state.fontFamily] || fontFamilyMap.system,
-    // A persisted/imported state saved before `monoFamily` existed falls back to the default.
-    '--ai-font-mono': monoFamilyMap[state.monoFamily] || monoFamilyMap.system,
-    '--ai-font-size-base': `${state.masterFontSize}px`,
-    '--ai-line-height': `${state.baseLineHeight}`,
-    '--ai-font-size-control-sm': ladder['--ai-font-size-xs'],
-    '--ai-font-size-control-md': ladder['--ai-font-size-md'],
-    '--ai-font-size-control-lg': ladder['--ai-font-size-lg'],
-    '--ai-font-size-xs': ladder['--ai-font-size-xs'],
-    '--ai-font-size-sm': ladder['--ai-font-size-sm'],
-    '--ai-font-size-md': ladder['--ai-font-size-md'],
-    '--ai-font-size-lg': ladder['--ai-font-size-lg'],
-    '--ai-font-size-xl': ladder['--ai-font-size-xl'],
-  };
-}
+/** The sans stack behind `--ai-font-sans`. */
+const fontFamily = /* @__PURE__ */ choiceGroup({
+  field: 'family',
+  vars: { '--ai-font-sans': 'other' },
+  options: ['system', 'serif', 'monospace'],
+  defaultOption: 'system',
+  emit: (option) => ({ '--ai-font-sans': css.other(fontFamilyMap[option]) }),
+});
 
-export const TypographyThemeSlice: ThemeSlice<TypographySliceState, TypographyCSSVariables> = {
+/** The monospace stack behind `--ai-font-mono`, read by `<Text mono>`, `<Kbd>`, `<VuMeter>` and `font="mono"` on `<Input>`/`<Textarea>`. */
+const monoFamily = /* @__PURE__ */ choiceGroup({
+  field: 'family',
+  vars: { '--ai-font-mono': 'other' },
+  options: ['system', 'cascadia', 'fira', 'courier'],
+  defaultOption: 'system',
+  emit: (option) => ({ '--ai-font-mono': css.other(monoFamilyMap[option]) }),
+});
+
+// The standardized sm/md/lg font-size scale every sized interactive control
+// (Button, Input, Select, Combobox, ToggleGroup, ...) reads from (see
+// `src/theme/controlSize.ts`) is the font ladder's `xs`/`md`/`lg` (`FONT_RATIOS`
+// in `scale.ts`, the only ratio table), so the whole scale tracks one slider.
+// `@property` rules supply the default outside a mounted provider.
+
+/**
+ * Base font size in px, controlling all rem-based scaling throughout the toolkit: one number driving the base size,
+ * the three control sizes and the five ladder sizes.
+ */
+const masterFontSize = /* @__PURE__ */ numberGroup({
+  vars: {
+    '--ai-font-size-base': 'length',
+    '--ai-font-size-control-sm': 'length',
+    '--ai-font-size-control-md': 'length',
+    '--ai-font-size-control-lg': 'length',
+    '--ai-font-size-xs': 'length',
+    '--ai-font-size-sm': 'length',
+    '--ai-font-size-md': 'length',
+    '--ai-font-size-lg': 'length',
+    '--ai-font-size-xl': 'length',
+  },
+  min: 6,
+  max: 72,
+  default: defaultParameters.masterFontSize,
+  render: (n) => {
+    const ladder = fontSizeVariables(n);
+    return {
+      '--ai-font-size-base': css.length(`${n}px`),
+      '--ai-font-size-control-sm': css.length(ladder['--ai-font-size-xs']),
+      '--ai-font-size-control-md': css.length(ladder['--ai-font-size-md']),
+      '--ai-font-size-control-lg': css.length(ladder['--ai-font-size-lg']),
+      '--ai-font-size-xs': css.length(ladder['--ai-font-size-xs']),
+      '--ai-font-size-sm': css.length(ladder['--ai-font-size-sm']),
+      '--ai-font-size-md': css.length(ladder['--ai-font-size-md']),
+      '--ai-font-size-lg': css.length(ladder['--ai-font-size-lg']),
+      '--ai-font-size-xl': css.length(ladder['--ai-font-size-xl']),
+    };
+  },
+});
+
+/**
+ * Unitless line-height multiplier for body/prose text (e.g. `Card.Content`).
+ * Controls reading density, NOT a general-purpose line-height. Icon
+ * glyphs wrapped via `ICON_WRAPPER_STYLE` (`src/theme/iconWrapperStyle.ts`)
+ * deliberately stay hardcoded at `1` regardless of this value: that's a
+ * structural fix (clipping a fallback font's taller line box) not a
+ * density preference, and must not vary with it.
+ */
+const baseLineHeight = /* @__PURE__ */ numberGroup({
+  var: '--ai-line-height',
+  kind: 'ratio',
+  min: 1,
+  max: 3,
+  default: 1.5,
+  render: (n) => css.ratio(`${n}`),
+});
+
+export const typographyGrouped = /* @__PURE__ */ defineGroupedSlice({
   id: 'typography',
   name: '🔤 Typography (Font Family, Size & Line Height)',
   category: 'Layout Primitives',
-  defaultState: defaultTypographyState,
-  getCSSVariables: getTypographyVariables,
-  fieldVars: {
-    fontFamily: ['--ai-font-sans'],
-    monoFamily: ['--ai-font-mono'],
-    masterFontSize: [
-      '--ai-font-size-base',
-      '--ai-font-size-control-sm',
-      '--ai-font-size-control-md',
-      '--ai-font-size-control-lg',
-      ...SIZE5_STEPS.map((s) => `--ai-font-size-${s}`),
-    ],
-    baseLineHeight: ['--ai-line-height'],
-  },
-};
+  groups: { fontFamily, monoFamily, masterFontSize, baseLineHeight },
+});
+
+export type TypographySliceGroups = typeof typographyGrouped.groups;
+/** The typography slice state: `{ fontFamily: { family }, monoFamily: { family }, masterFontSize: { value }, baseLineHeight: { value } }`. */
+export type TypographySliceState = SliceState<TypographySliceGroups>;
+/** A typography override: any subset of the groups; a group replaces the theme's whole. */
+export type TypographySlicePatch = SlicePatch<TypographySliceGroups>;
+
+export const defaultTypographyState: TypographySliceState = /* @__PURE__ */ (() => typographyGrouped.defaultState)();
+
+export function getTypographyVariables(state: TypographySliceState = defaultTypographyState): Record<string, string> {
+  return typographyGrouped.theme.getCSSVariables(state);
+}
+
+// An object literal (with literal id and name) because the docs generator reads slice id/name statically.
+export const TypographyThemeSlice: ThemeSlice<TypographySliceState, Record<string, string>, TypographySlicePatch> = /* @__PURE__ */ (() => ({
+  ...typographyGrouped.theme,
+  id: 'typography',
+  name: '🔤 Typography (Font Family, Size & Line Height)',
+}))();

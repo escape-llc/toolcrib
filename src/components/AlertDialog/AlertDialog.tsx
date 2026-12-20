@@ -9,18 +9,19 @@ import React, { useState, type ReactNode, type ReactElement } from 'react';
 import { AlertDialog as BaseAlertDialog } from '@base-ui/react/alert-dialog';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
+import { cornerRadius } from '../../theme/ruleReads';
 import { useAIEvent } from '../../eventBus/useAIEvent';
 import { useOwnEmit } from '../../eventBus/useOwnEmit';
 import { AIErrorBoundary } from '../ErrorBoundary/AIErrorBoundary';
 import { useStableId } from '../shared/useStableId';
-import { ResetPositionDomains } from '../shared/ResetPositionDomains';
-import { useSliceOverrides } from '../../theme/useSliceOverrides';
+import { PortalBoundary } from '../../theme/portalBoundary';
+import { InstanceOverrideScope, useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { useSurfaceOverlay, useOverlayFooterSurface } from '../../theme/SurfaceContext';
 import { type SubthemeName } from '../../theme/subtheme';
 import { Button } from '../Form/FormComponents';
 import { VIEWPORT_EDGES, VIEWPORT_INSET } from '../../theme/viewport';
 import { OverlayAnimationSheet, OverlayCSP, triggerRenderProps, useOverlayLayer } from '../Overlay/baseui/overlayLayer';
-import { AlertDialogThemeSlice, type AlertDialogSliceState } from './AlertDialogSlice';
+import { alertDialogGrouped, type AlertDialogSlicePatch } from './AlertDialogSlice';
 
 /**
  * Props for the `<AlertDialog>` blocking confirmation dialog.
@@ -74,7 +75,7 @@ export interface AlertDialogProps extends DataAttributes {
    */
   'aria-label'?: string;
   /** Per-instance overrides for backdrop blur and overlay darkness. */
-  overrides?: Partial<AlertDialogSliceState> & { subtheme?: SubthemeName };
+  overrides?: AlertDialogSlicePatch & { subtheme?: SubthemeName };
 }
 
 /** Props for the `<AlertDialog.Header>`, `.Body`, `.Footer` and `.Actions` slots. */
@@ -107,8 +108,8 @@ const AlertDialogRoot: React.FC<AlertDialogProps> = ({
 }) => {
   const id = useStableId(propId, 'alertdialog');
   const { container, zIndex } = useOverlayLayer('MODAL', zIndexProp);
-  const { vars: alertDialogVars } = useSliceOverrides(AlertDialogThemeSlice, overrides);
-  // Surface mode (from React context, so the portal follows): level 2, no border, content one level deeper.
+  const { vars: alertDialogVars, groups: overriddenGroups } = useInstanceScopedOverrides(alertDialogGrouped, overrides);
+  // Surface mode (from React context, so the portal follows): level 2, no border.
   const surface = useSurfaceOverlay();
   const [internalIsOpen, setInternalIsOpen] = useState(false);
   const isOpen = externalIsOpen !== undefined ? externalIsOpen : internalIsOpen;
@@ -146,8 +147,8 @@ const AlertDialogRoot: React.FC<AlertDialogProps> = ({
         {/* render, not a wrapper div: trigger semantics and focus return
             land on the consumer's own element (see Modal). */}
         {trigger && <BaseAlertDialog.Trigger {...triggerRenderProps(trigger)} />}
-        <ResetPositionDomains>
         <BaseAlertDialog.Portal container={container}>
+        <PortalBoundary instance={{ subtheme: overrides?.subtheme }}>
           <BaseAlertDialog.Backdrop
             className="ai-alertdialog-overlay"
             style={{
@@ -178,9 +179,9 @@ const AlertDialogRoot: React.FC<AlertDialogProps> = ({
               {...surface.attrs}
               className="ai-focus-ring ai-alertdialog-content"
               style={{
-                background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
-                borderRadius: 'var(--ai-radius-lg)',
-                border: `${surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border, #e5e7eb)`,
+                background: surface.background ?? 'var(--ai-color-surface)',
+                ...cornerRadius('var(--ai-radius-lg)'),
+                border: `${surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border)`,
                 boxShadow: 'var(--ai-shadow-lg)',
                 width,
                 maxWidth: `calc(90 * (100vw - ${VIEWPORT_INSET.left} - ${VIEWPORT_INSET.right}) / 100)`,
@@ -190,17 +191,22 @@ const AlertDialogRoot: React.FC<AlertDialogProps> = ({
                 overflow: 'hidden',
                 position: 'relative',
                 zIndex: zIndex + 1,
-                outline: 'none',
                 // See Modal.tsx: the same self-contained dialog-panel shape.
                 contain: 'content',
+                // The popup reads the overridden variables too, not just the backdrop.
+                ...alertDialogVars,
               }}
             >
               <BaseAlertDialog.Title style={{ display: 'none' }}>{ariaLabel}</BaseAlertDialog.Title>
-              <AIErrorBoundary componentName="AlertDialog">{surface.wrap(children)}</AIErrorBoundary>
+              <AIErrorBoundary componentName="AlertDialog">
+                <InstanceOverrideScope sliceId={alertDialogGrouped.id} groups={overriddenGroups}>
+                  {children}
+                </InstanceOverrideScope>
+              </AIErrorBoundary>
             </BaseAlertDialog.Popup>
           </BaseAlertDialog.Viewport>
+        </PortalBoundary>
         </BaseAlertDialog.Portal>
-        </ResetPositionDomains>
       </BaseAlertDialog.Root>
     </OverlayCSP>
   );
@@ -211,10 +217,10 @@ const AlertDialogHeader: React.FC<AlertDialogSectionProps> = ({ children, ...res
     {...pickDataAttributes(rest)}
     style={{
       padding: 'var(--ai-padding-xl)',
-      borderBottom: 'thin solid var(--ai-color-border, #e5e7eb)',
+      borderBottom: 'thin solid var(--ai-color-border)',
       fontWeight: 'var(--ai-font-weight-bold, 700)',
       fontSize: '1.125rem',
-      color: 'var(--ai-color-text, #111827)',
+      color: 'var(--ai-color-text)',
     }}
   >
     {children}
@@ -227,7 +233,7 @@ const AlertDialogBody: React.FC<AlertDialogSectionProps> = ({ children, ...rest 
     style={{
       padding: 'var(--ai-padding-xl)',
       overflowY: 'auto',
-      color: 'var(--ai-color-text, #111827)',
+      color: 'var(--ai-color-text)',
       fontSize: '0.875rem',
       flex: 1,
       minHeight: 0,
@@ -246,8 +252,8 @@ const AlertDialogFooter: React.FC<AlertDialogSectionProps> = ({ children, ...res
       {...surface?.attrs}
       style={{
         padding: 'var(--ai-padding-xl)',
-        borderTop: `${surface ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border, #e5e7eb)`,
-        background: surface?.background ?? 'var(--ai-color-surface-container, #f9fafb)',
+        borderTop: `${surface ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border)`,
+        background: surface?.background ?? 'var(--ai-color-surface-container)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',

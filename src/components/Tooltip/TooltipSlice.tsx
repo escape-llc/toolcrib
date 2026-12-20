@@ -1,9 +1,17 @@
 import { type ThemeSlice } from '../../theme/slice';
-import { fieldStep, sizeTokens, SIZE3_STEPS, type Size3 } from '../../theme/scale';
+import { defineGroupedSlice, type SliceState, type SlicePatch } from '../../theme/groupedSlice';
+import { css } from '../../theme/cssKinds';
+import { type Size3 } from '../../theme/scale';
+import { choiceGroup } from '../../theme/groups/choiceGroup';
+import { constGroup } from '../../theme/groups/constGroup';
+import { scaleGroup } from '../../theme/groups/scaleGroup';
 
 declare module '../../theme/sliceStateMap' {
   interface ToolcribSliceStateMap {
     tooltip: Partial<TooltipSliceState>;
+  }
+  interface ToolcribSlicePatchMap {
+    tooltip: TooltipSlicePatch;
   }
 }
 
@@ -11,66 +19,60 @@ declare module '../../theme/sliceStateMap' {
 export type TooltipTheme = 'dark' | 'light' | 'accent';
 export type TooltipSize = Size3;
 
-export interface TooltipSliceState {
-  theme: TooltipTheme;
-  size: TooltipSize;
-}
+/** The surface and text colours: one of three themes (a choice, so no shift). `dark` keeps its fixed literals. */
+const theme = /* @__PURE__ */ choiceGroup({
+  field: 'theme',
+  vars: { '--ai-tooltip-bg': 'color', '--ai-tooltip-color': 'color' },
+  options: ['dark', 'light', 'accent'],
+  defaultOption: 'dark',
+  // Issue #402: `accent` resolves to the harmony palette's accent role, not the primary one.
+  emit: (option) =>
+    option === 'light'
+      ? { '--ai-tooltip-bg': css.color('var(--ai-color-surface)'), '--ai-tooltip-color': css.color('var(--ai-color-text)') }
+      : option === 'accent'
+        ? { '--ai-tooltip-bg': css.color('var(--ai-color-accent)'), '--ai-tooltip-color': css.color('var(--ai-color-on-accent)') }
+        : { '--ai-tooltip-bg': css.color('#111827'), '--ai-tooltip-color': css.color('#ffffff') },
+});
 
-export interface TooltipCSSVariables extends Record<string, string> {
-  '--ai-tooltip-bg': string;
-  '--ai-tooltip-color': string;
-  '--ai-tooltip-padding': string;
-  '--ai-tooltip-font-size': string;
-  '--ai-tooltip-border-radius': string;
-}
+/**
+ * The size: a control-domain step, so `densityShift` never moves it. Padding is a box size on the control unit; the
+ * font size is typography-owned (lg keeps the md face so only the box grows).
+ */
+const size = /* @__PURE__ */ scaleGroup({
+  sites: {
+    '--ai-tooltip-padding': { domain: 'control', factors: [0.1875, 0.3125] },
+    '--ai-tooltip-font-size': (step) => css.length(step === 'sm' ? 'var(--ai-font-size-xs)' : 'var(--ai-font-size-sm)'),
+  },
+  none: false,
+  ladder: 'size3',
+  defaultStep: 'md',
+});
 
-export const defaultTooltipState: TooltipSliceState = {
-  theme: 'dark',
-  size: 'md',
-};
+/** The corner radius: constant. */
+const corner = /* @__PURE__ */ constGroup({ '--ai-tooltip-border-radius': /* @__PURE__ */ css.length('var(--ai-radius-sm)') }, 'length');
 
-export function getTooltipVariables(state: TooltipSliceState = defaultTooltipState): TooltipCSSVariables {
-  const { theme } = state;
-  const step = fieldStep(state.size, SIZE3_STEPS, 'md');
-
-  let bg = '#111827';
-  let color = '#ffffff';
-
-  if (theme === 'light') {
-    bg = 'var(--ai-color-surface, #ffffff)';
-    color = 'var(--ai-color-text, #111827)';
-  } else if (theme === 'accent') {
-    // Issue #402: this was wired to --ai-color-primary despite being named
-    // (and labeled in the editor below) "accent" -- a self-documented
-    // mismatch the field-row label's own old "(Primary Colour)"
-    // parenthetical admitted. Now genuinely resolves to the harmony
-    // palette's accent role.
-    bg = 'var(--ai-color-accent, #8b5cf6)';
-    color = 'var(--ai-color-on-accent, #ffffff)';
-  }
-
-  // Padding is a box size on the control unit; the font size is typography-owned
-  // (lg keeps the md face so only the box grows).
-  const padding = sizeTokens('control', step, [0.1875, 0.3125]);
-  const fontSize = step === 'sm' ? 'var(--ai-font-size-xs)' : 'var(--ai-font-size-sm)';
-
-  return {
-    '--ai-tooltip-bg': bg,
-    '--ai-tooltip-color': color,
-    '--ai-tooltip-padding': padding,
-    '--ai-tooltip-font-size': fontSize,
-    '--ai-tooltip-border-radius': 'var(--ai-radius-sm)',
-  };
-}
-
-export const TooltipThemeSlice: ThemeSlice<TooltipSliceState, TooltipCSSVariables> = {
+export const tooltipGrouped = /* @__PURE__ */ defineGroupedSlice({
   id: 'tooltip',
   name: '💬 Tooltip Styling & Theme',
   category: 'Overlays',
-  defaultState: defaultTooltipState,
-  getCSSVariables: getTooltipVariables,
-  fieldVars: {
-    theme: ['--ai-tooltip-bg', '--ai-tooltip-color'],
-    size: ['--ai-tooltip-padding', '--ai-tooltip-font-size'],
-  },
-};
+  groups: { theme, size, corner },
+});
+
+export type TooltipSliceGroups = typeof tooltipGrouped.groups;
+/** The tooltip slice state: `{ theme; size; corner }`. */
+export type TooltipSliceState = SliceState<TooltipSliceGroups>;
+/** A tooltip override: any subset of the groups; a group replaces the theme's whole. */
+export type TooltipSlicePatch = SlicePatch<TooltipSliceGroups>;
+
+export const defaultTooltipState: TooltipSliceState = /* @__PURE__ */ (() => tooltipGrouped.defaultState)();
+
+export function getTooltipVariables(state: TooltipSliceState = defaultTooltipState): Record<string, string> {
+  return tooltipGrouped.theme.getCSSVariables(state);
+}
+
+// An object literal (with literal id and name) because the docs generator reads slice id/name statically.
+export const TooltipThemeSlice: ThemeSlice<TooltipSliceState, Record<string, string>, TooltipSlicePatch> = /* @__PURE__ */ (() => ({
+  ...tooltipGrouped.theme,
+  id: 'tooltip',
+  name: '💬 Tooltip Styling & Theme',
+}))();
