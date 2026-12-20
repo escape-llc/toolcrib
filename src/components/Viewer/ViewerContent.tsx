@@ -164,7 +164,7 @@ export const ViewerContent: React.FC<ViewerContentProps> = ({
         flex: '1 1 0px',
         minHeight: 0,
         position: 'relative',
-        background: 'var(--ai-color-surface, #ffffff)',
+        background: 'var(--ai-color-surface)',
         ...frameStyle(surface),
         ...vars,
       }}
@@ -192,11 +192,11 @@ export const ViewerContent: React.FC<ViewerContentProps> = ({
             width: '2rem',
             height: '2rem',
             ...cornerRadius('var(--ai-radius-md)'),
-            background: paintBg('var(--ai-color-surface-container, #f9fafb)'),
-            border: 'thin solid var(--ai-color-border, #e5e7eb)',
-            color: 'var(--ai-color-text, #111827)',
+            background: paintBg('var(--ai-color-surface-container)'),
+            border: 'thin solid var(--ai-color-border)',
+            color: 'var(--ai-color-text)',
             cursor: 'pointer',
-            ['--ai-btn-bg' as string]: 'var(--ai-color-surface-container, #f9fafb)',
+            ['--ai-btn-bg' as string]: 'var(--ai-color-surface-container)',
           }}
         >
           ✕
@@ -238,11 +238,11 @@ export const ViewerContent: React.FC<ViewerContentProps> = ({
               width: 'var(--ai-viewer-nav-button-size)',
               height: 'var(--ai-viewer-nav-button-size)',
               ...cornerRadius('50%'),
-              background: paintBg('var(--ai-color-surface, #ffffff)'),
-              border: 'thin solid var(--ai-color-border, #d1d5db)',
-              color: 'var(--ai-color-text, #111827)',
+              background: paintBg('var(--ai-color-surface)'),
+              border: 'thin solid var(--ai-color-border)',
+              color: 'var(--ai-color-text)',
               boxShadow: 'var(--ai-shadow-sm)',
-              ['--ai-btn-bg' as string]: 'var(--ai-color-surface, #ffffff)',
+              ['--ai-btn-bg' as string]: 'var(--ai-color-surface)',
             }}
           >
             ◀
@@ -314,11 +314,11 @@ export const ViewerContent: React.FC<ViewerContentProps> = ({
               width: 'var(--ai-viewer-nav-button-size)',
               height: 'var(--ai-viewer-nav-button-size)',
               ...cornerRadius('50%'),
-              background: paintBg('var(--ai-color-surface, #ffffff)'),
-              border: 'thin solid var(--ai-color-border, #d1d5db)',
-              color: 'var(--ai-color-text, #111827)',
+              background: paintBg('var(--ai-color-surface)'),
+              border: 'thin solid var(--ai-color-border)',
+              color: 'var(--ai-color-text)',
               boxShadow: 'var(--ai-shadow-sm)',
-              ['--ai-btn-bg' as string]: 'var(--ai-color-surface, #ffffff)',
+              ['--ai-btn-bg' as string]: 'var(--ai-color-surface)',
             }}
           >
             ▶

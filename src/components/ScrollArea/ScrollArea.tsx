@@ -123,7 +123,7 @@ export const ScrollArea: React.FC<ScrollAreaProps> = ({
           <BaseScrollArea.Thumb
             style={{
               flex: 1,
-              background: 'var(--ai-color-border, #d1d5db)',
+              background: 'var(--ai-color-border)',
               ...cornerRadius('var(--ai-radius-xl)'),
               position: 'relative',
             }}
@@ -149,7 +149,7 @@ export const ScrollArea: React.FC<ScrollAreaProps> = ({
               default stretch already fills the track's height. */}
           <BaseScrollArea.Thumb
             style={{
-              background: 'var(--ai-color-border, #d1d5db)',
+              background: 'var(--ai-color-border)',
               ...cornerRadius('var(--ai-radius-xl)'),
               position: 'relative',
             }}
@@ -157,7 +157,7 @@ export const ScrollArea: React.FC<ScrollAreaProps> = ({
         </BaseScrollArea.Scrollbar>
       )}
       {orientation === 'both' && (
-        <BaseScrollArea.Corner style={{ background: 'var(--ai-color-surface-container, #f3f4f6)' }} />
+        <BaseScrollArea.Corner style={{ background: 'var(--ai-color-surface-container)' }} />
       )}
     </BaseScrollArea.Root>
     </OverlayCSP>

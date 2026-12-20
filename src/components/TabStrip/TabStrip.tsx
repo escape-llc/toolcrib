@@ -140,9 +140,9 @@ const TabStripRoot: React.FC<TabStripProps> = ({ id: groupId, items, activeId: c
       style={{
         display: 'flex',
         alignItems: 'center',
-        background: surface.background ?? 'var(--ai-color-surface-container, #f9fafb)',
+        background: surface.background ?? 'var(--ai-color-surface-container)',
         ...cornerRadius('var(--ai-radius-lg)'),
-        border:`${surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border, #e5e7eb)`,
+        border:`${surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border)`,
         // Vertical padding only -- horizontal breathing room now lives on
         // the scrollable <BaseTabs.List> below instead, so the scroll
         // buttons can sit flush against the frame's own left/right edges
@@ -174,13 +174,13 @@ const TabStripRoot: React.FC<TabStripProps> = ({ id: groupId, items, activeId: c
             ...cornerRadius('var(--ai-radius-lg) 0 0 var(--ai-radius-lg)'),
             background: paintBg('transparent'),
             borderWidth: 0,
-            borderRight: 'thin solid var(--ai-color-border, #d1d5db)',
-            color: 'var(--ai-color-text, #111827)',
+            borderRight: 'thin solid var(--ai-color-border)',
+            color: 'var(--ai-color-text)',
             cursor: 'pointer',
             fontSize: '0.75rem',
             flexShrink: 0,
             zIndex: 2,
-            ['--ai-btn-bg' as string]: 'var(--ai-color-surface-container, #f9fafb)',
+            ['--ai-btn-bg' as string]: 'var(--ai-color-surface-container)',
           }}
         >
           ◀
@@ -249,7 +249,7 @@ const TabStripRoot: React.FC<TabStripProps> = ({ id: groupId, items, activeId: c
                   // width change (see checkScroll/useAdaptiveSize above), a
                   // real overflow trigger too, not just a cosmetic wobble.
                   fontWeight: 'var(--ai-font-weight-semibold, 600)',
-                  color: isActive ? 'var(--ai-tab-active-color, #ffffff)' : 'var(--ai-tab-inactive-color, var(--ai-color-text, #111827))',
+                  color: isActive ? 'var(--ai-tab-active-color, #ffffff)' : 'var(--ai-tab-inactive-color, var(--ai-color-text))',
                   // The active background and border are the sliding
                   // indicator's (#734), drawn behind every tab.
                   background: paintBg('transparent'),
@@ -290,7 +290,7 @@ const TabStripRoot: React.FC<TabStripProps> = ({ id: groupId, items, activeId: c
             width: 'var(--active-tab-width)',
             height: 'var(--active-tab-height)',
             boxSizing: 'border-box',
-            background: 'var(--ai-tab-active-bg, var(--ai-color-primary, #3b82f6))',
+            background: 'var(--ai-tab-active-bg, var(--ai-color-primary))',
             border: 'var(--ai-tab-active-border, none)',
             borderRadius: 'var(--ai-tab-border-radius, var(--ai-radius-md))',
             pointerEvents: 'none',
@@ -319,13 +319,13 @@ const TabStripRoot: React.FC<TabStripProps> = ({ id: groupId, items, activeId: c
             ...cornerRadius('0 var(--ai-radius-lg) var(--ai-radius-lg) 0'),
             background: paintBg('transparent'),
             borderWidth: 0,
-            borderLeft: 'thin solid var(--ai-color-border, #d1d5db)',
-            color: 'var(--ai-color-text, #111827)',
+            borderLeft: 'thin solid var(--ai-color-border)',
+            color: 'var(--ai-color-text)',
             cursor: 'pointer',
             fontSize: '0.75rem',
             flexShrink: 0,
             zIndex: 2,
-            ['--ai-btn-bg' as string]: 'var(--ai-color-surface-container, #f9fafb)',
+            ['--ai-btn-bg' as string]: 'var(--ai-color-surface-container)',
           }}
         >
           ▶
@@ -347,12 +347,12 @@ const TabStripTab: React.FC<TabStripTabProps> = ({ active, onClick, children, di
       padding: 'var(--ai-padding-md)',
       ...cornerRadius('var(--ai-radius-md)'),
       border: 'none',
-      background: paintBg(active ? 'var(--ai-color-primary, #3b82f6)' : 'transparent'),
-      color: active ? 'var(--ai-color-on-primary, #ffffff)' : 'var(--ai-color-text, #111827)',
+      background: paintBg(active ? 'var(--ai-color-primary)' : 'transparent'),
+      color: active ? 'var(--ai-color-on-primary)' : 'var(--ai-color-text)',
       fontWeight: active ? 'var(--ai-font-weight-bold, 700)' : 'var(--ai-font-weight-medium, 500)',
       cursor: disabled ? 'not-allowed' : 'pointer',
       opacity: disabled ? 0.5 : 1,
-      ['--ai-btn-bg' as string]: active ? 'var(--ai-color-primary, #3b82f6)' : 'transparent',
+      ['--ai-btn-bg' as string]: active ? 'var(--ai-color-primary)' : 'transparent',
     }}
   >
     {children}

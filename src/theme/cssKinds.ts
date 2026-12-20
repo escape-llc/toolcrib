@@ -12,7 +12,10 @@
 export type VarKind = 'length' | 'color' | 'border' | 'shadow' | 'alpha' | 'ratio' | 'time' | 'easing' | 'other';
 /** A CSS value tagged with its kind (a phantom: it costs nothing at runtime, `__kind` never exists). */
 export type Css<K extends VarKind> = string & { readonly __kind: K };
-/** The only places a plain string becomes a kinded value: one call at the point the value is built. */
+/**
+ * The only places a plain string becomes a kinded value: one call at the point the value is built.
+ * @barrelExport
+ */
 export const css = {
   length: (s: string) => s as Css<'length'>,
   color: (s: string) => s as Css<'color'>,

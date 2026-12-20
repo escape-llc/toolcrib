@@ -39,7 +39,7 @@ First compiled 2026-12-04 from four read-only scans, one per area. Coverage was 
 | T24 | `zIndexStack.tsx` | Concurrent registrations in a tier get distinct depths; the lowest free depth is reused | Allocator invariant (model-based) | example (6 scenarios) | |
 | T25 | `animation.tsx` | fast ≤ normal ≤ slow for every preset and speed; each ≥ its floor | Monotonicity | example | |
 | T26 | `animation.tsx` | `reducedMotion: 'always'` or preset `none` gives every duration 0s and transform `none` | WCAG 2.3.3; Media Queries 5 `prefers-reduced-motion` | example | |
-| T27 | `slice.ts` `getSparseVariables` | Result is a subset of the full output with equal values; empty partial gives {}; every `fieldVars` entry names a variable the slice emits | Subset consistency; CSS Variables 1 shadowing | example | |
+| T27 | `slice.ts` `getSparseVariables` | Result is a subset of the full output with equal values; empty partial gives {}; `ownedVars` names every variable the slice emits | Subset consistency; CSS Variables 1 shadowing | example | |
 | T28 | registered slices `getCSSVariables` | No throw and no undefined value on corrupted state | Total function | law (`sliceCorruptedState.test`, every slice) | |
 | T29 | `viewport.ts` | Insets are finite rem ≥0 for any input; unknown mode falls back to `auto` | Range bound | none | |
 | T30 | `themePersistence.ts` `isThemeSnapshotLike` | True only when the snapshot passes the full zod schema (every named leaf typed, enums checked, nested objects complete, arrays exact length, no `-0`/non-finite numbers); `applyThemeSnapshot` validates first, throws naming the path, and changes nothing | Type-guard soundness | law (`themeSnapshot.schema.law.property.test.tsx`); holds (fix #1125) | #1125 |

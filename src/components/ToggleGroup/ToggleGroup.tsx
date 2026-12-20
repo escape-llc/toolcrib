@@ -131,9 +131,9 @@ export const Toggle: React.FC<ToggleProps> = ({
         gap: 'var(--ai-toggle-gap)',
         padding: resolveControlPadding(size, 'var(--ai-toggle-padding)'),
         ...cornerRadius('var(--ai-radius-md)'),
-        border: `thin solid ${isPressed ? 'var(--ai-color-primary, #3b82f6)' : binding.isError ? INVALID_COLOR : controlBorderColor(separation, '#d1d5db')}`,
-        background: paintBg(isPressed ? 'var(--ai-color-primary, #3b82f6)' : 'transparent'),
-        color: isPressed ? 'var(--ai-color-on-primary, #ffffff)' : 'var(--ai-color-text, #111827)',
+        border: `thin solid ${isPressed ? 'var(--ai-color-primary)' : binding.isError ? INVALID_COLOR : controlBorderColor(separation, '#d1d5db')}`,
+        background: paintBg(isPressed ? 'var(--ai-color-primary)' : 'transparent'),
+        color: isPressed ? 'var(--ai-color-on-primary)' : 'var(--ai-color-text)',
         fontSize: CONTROL_FONT_SIZE_VAR[size],
         fontWeight: 'var(--ai-font-weight-semibold, 600)',
         cursor: disabled ? 'not-allowed' : 'pointer',
@@ -143,7 +143,7 @@ export const Toggle: React.FC<ToggleProps> = ({
         // override them (issue #411 -- this was the originally-reported
         // component: a segmented control whose hover/selection color
         // changes snapped instantly).
-        ['--ai-btn-bg' as string]: isPressed ? 'var(--ai-color-primary, #3b82f6)' : 'transparent',
+        ['--ai-btn-bg' as string]: isPressed ? 'var(--ai-color-primary)' : 'transparent',
         ...toggleVars,
       }}
     >
@@ -322,7 +322,7 @@ export const ToggleGroup: React.FC<ToggleGroupProps> = ({
         borderWidth: GROUP_BORDER_WIDTH,
         borderStyle: 'solid',
         borderColor: binding.isError ? INVALID_COLOR : controlBorderColor(separation, '#d1d5db'),
-        background: 'var(--ai-color-surface, #ffffff)',
+        background: 'var(--ai-color-surface)',
         ...rootCorners,
       })}
     >
@@ -358,15 +358,15 @@ export const ToggleGroup: React.FC<ToggleGroupProps> = ({
                 borderBottomLeftRadius: isFirst ? innerRadius('borderBottomLeftRadius') : 0,
                 borderTopRightRadius: isLast ? innerRadius('borderTopRightRadius') : 0,
                 borderBottomRightRadius: isLast ? innerRadius('borderBottomRightRadius') : 0,
-                background: paintBg(selected ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-color-surface, #ffffff)'),
-                color: selected ? 'var(--ai-color-on-primary, #ffffff)' : 'var(--ai-color-text, #111827)',
+                background: paintBg(selected ? 'var(--ai-color-primary)' : 'var(--ai-color-surface)'),
+                color: selected ? 'var(--ai-color-on-primary)' : 'var(--ai-color-text)',
                 fontSize: CONTROL_FONT_SIZE_VAR[size],
                 fontWeight: 'var(--ai-font-weight-semibold, 600)',
                 cursor: itemDisabled ? 'not-allowed' : 'pointer',
                 opacity: itemDisabled ? 0.5 : 1,
                 // No inline transition or outline -- .ai-btn's own shared
                 // rules (interactionStyles.ts) set both (issue #411).
-                ['--ai-btn-bg' as string]: selected ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-color-surface, #ffffff)',
+                ['--ai-btn-bg' as string]: selected ? 'var(--ai-color-primary)' : 'var(--ai-color-surface)',
                 ...toggleGroupVars,
               })}
             >

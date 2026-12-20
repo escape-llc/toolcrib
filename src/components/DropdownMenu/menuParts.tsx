@@ -22,8 +22,8 @@ export function menuPopupStyle(shadowVar: string, surface?: { background: string
   return {
     minWidth: '11.25rem',
     padding: 'var(--ai-padding-sm)',
-    background: surface?.background ?? 'var(--ai-color-surface, #ffffff)',
-    border: `${surface?.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border, #e5e7eb)`,
+    background: surface?.background ?? 'var(--ai-color-surface)',
+    border: `${surface?.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border)`,
     boxShadow: `var(${shadowVar})`,
     display: 'flex',
     flexDirection: 'column',
@@ -50,7 +50,7 @@ export function menuItemStyle(disabled: boolean | undefined, paddingVar: string)
     fontSize: '0.875rem',
     fontWeight: 'var(--ai-font-weight-medium, 500)',
     ...cornerRadius('var(--ai-radius-sm)'),
-    color: 'var(--ai-color-text, #111827)',
+    color: 'var(--ai-color-text)',
     cursor: disabled ? 'not-allowed' : 'pointer',
     opacity: disabled ? 0.5 : 1,
     outline: 'none',
@@ -60,7 +60,7 @@ export function menuItemStyle(disabled: boolean | undefined, paddingVar: string)
 
 const SEPARATOR_STYLE: CSSProperties = {
   height: '0.0625rem',
-  background: 'var(--ai-color-border, #e5e7eb)',
+  background: 'var(--ai-color-border)',
   margin: '0.25rem 0',
 };
 

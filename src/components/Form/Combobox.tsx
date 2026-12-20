@@ -542,7 +542,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
             borderBottomRightRadius: 'var(--ai-radius-md)',
             // The error color when invalid, like Input; it only said so before.
             border: `thin solid ${isError ? INVALID_COLOR : controlBorderColor(separation, '#d1d5db')}`,
-            background: 'var(--ai-color-surface, #ffffff)',
+            background: 'var(--ai-color-surface)',
             boxSizing: 'border-box',
             cursor: disabled ? 'not-allowed' : 'text',
             opacity: disabled ? 0.6 : 1,
@@ -563,9 +563,9 @@ export const Combobox: React.FC<ComboboxProps> = ({
                 variant: chipSpec?.variant,
                 appearance: chipSpec?.appearance ?? 'solid',
               }) ?? {
-                background: 'var(--ai-color-primary, #3b82f6)',
-                border: 'var(--ai-color-primary, #3b82f6)',
-                color: 'var(--ai-color-on-primary, #ffffff)',
+                background: 'var(--ai-color-primary)',
+                border: 'var(--ai-color-primary)',
+                color: 'var(--ai-color-on-primary)',
               };
               return (
               <span
@@ -691,7 +691,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
               border: 'none',
               outline: 'none',
               background: 'transparent',
-              color: 'var(--ai-color-text, #111827)',
+              color: 'var(--ai-color-text)',
               fontSize: CONTROL_FONT_SIZE_VAR[size],
               padding: 0,
               cursor: disabled ? 'not-allowed' : 'text',
@@ -727,11 +727,11 @@ export const Combobox: React.FC<ComboboxProps> = ({
                 // stray, disconnected glyph rather than a real "clear all"
                 // control, easy to mistake for a rendering glitch
                 // (reported directly, from a real screenshot).
-                background: 'var(--ai-color-surface-container, #f3f4f6)',
+                background: 'var(--ai-color-surface-container)',
                 border: 'none',
                 ...cornerRadius('var(--ai-radius-xl)'),
                 cursor: 'pointer',
-                color: 'var(--ai-color-text-muted, #6b7280)',
+                color: 'var(--ai-color-text-muted)',
                 fontSize: '0.6875rem',
                 lineHeight: 1,
                 padding: 0,
@@ -781,8 +781,8 @@ export const Combobox: React.FC<ComboboxProps> = ({
             display: 'flex',
             flexDirection: 'column',
             width: 'var(--anchor-width)',
-            background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
-            border: `${surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border, #e5e7eb)`,
+            background: surface.background ?? 'var(--ai-color-surface)',
+            border: `${surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border)`,
             boxShadow: 'var(--ai-shadow-md)',
             overflow: 'hidden',
             ...readCorners(squaring.popupCornerStyle),

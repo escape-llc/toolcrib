@@ -3,7 +3,7 @@
 A component with theme-controlled visual axes exposes them through an `overrides` prop instead of `style` — a typed, sparse patch applied only to that one instance, layered on top of (never replacing) the global Theme Editor state:
 
 ```tsx
-<Card overrides={{ padding: 'sm', headerStyle: 'subtle-bg' }}>
+<Card overrides={{ spacing: setTo({ step: 'sm' }) }}>
   <Card.Header>Compact Card</Card.Header>
   <Card.Content>Only this Card gets these values — every other Card, and the
   global Theme Editor's Card slice, is untouched.</Card.Content>
@@ -42,7 +42,7 @@ Your `./toolcrib/` copy is part of your app, and you can add to it. Follow these
 - New infrastructure (a hook, observer, or theme utility) goes in `./toolcrib/observer/`, `./toolcrib/theme/`, or `./toolcrib/eventBus/` the same way. Tag one exported declaration in the file with `/** @barrelExport */`.
 - Inside `./toolcrib/`, import sibling toolkit files by relative path. Never import `#toolcrib` from toolkit code. That is a self-import through the barrel.
 - A new component's event channels go in the `AIEventMap` interface in `toolcrib/eventBus/eventBus.ts`, named `<name>:<event>`, where `<name>` is the component name in lowercase (for example `splitter:split_changed`). App-only events use a different prefix from any component.
-- A themable component meant to go upstream gets a `ThemeSlice` file next to it, registered in `toolcrib/theme/registerThemeSlices.ts`. Its Theme Editor control goes in `toolcrib/components/ThemeEditor/sliceEditorControls.tsx`, keyed by the slice's `id`, not inline in the slice file. A slice that only your app uses stays in your app code (see "App-specific slices" in the Theme Slices section).
+- A themable component meant to go upstream gets a slice file (`defineGroupedSlice`) next to it, registered in `toolcrib/theme/registerThemeSlices.ts`. Its Theme Editor control goes in `toolcrib/components/ThemeEditor/sliceEditorControls.tsx`, keyed by the slice's `id`, not inline in the slice file. A slice that only your app uses stays in your app code (see "App-specific slices" in the Theme Slices section).
 - Follow the same rules as the shipped components:
   - Put `@manifest` and `@manifestCategory` JSDoc on the component declaration.
   - Build props on `StyleFree<...>` or `StyleFreeAttributes<T>`. No `style` or `className`.

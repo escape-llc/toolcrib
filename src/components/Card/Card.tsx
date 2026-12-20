@@ -177,12 +177,12 @@ const CardRoot: React.FC<CardProps> = ({ children, layout = 'default', squareCor
       data-ai-layout-auto={isAuto && domainInfo ? 'true' : 'false'}
       {...surface.attrs}
       style={readCorners({
-        background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
+        background: surface.background ?? 'var(--ai-color-surface)',
         borderTopLeftRadius: cornerOverrides.borderTopLeftRadius ?? radius,
         borderTopRightRadius: cornerOverrides.borderTopRightRadius ?? radius,
         borderBottomLeftRadius: cornerOverrides.borderBottomLeftRadius ?? radius,
         borderBottomRightRadius: cornerOverrides.borderBottomRightRadius ?? radius,
-        border: `${surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid ${subthemeColors ? subthemeColors.border : 'var(--ai-color-border, #e5e7eb)'}`,
+        border: `${surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid ${subthemeColors ? subthemeColors.border : 'var(--ai-color-border)'}`,
         boxShadow: 'var(--ai-shadow-sm)',
         overflow: 'hidden',
         display: 'flex',
@@ -214,10 +214,10 @@ const CardHeader: React.FC<CardHeaderProps> = ({ children, paddingMode, ...props
       style={{
         padding: paddingMode ? resolvePadding(paddingMode, 'lg') : 'var(--ai-card-header-padding)',
         background: 'var(--ai-card-header-bg, transparent)',
-        borderBottom: 'var(--ai-card-header-border, thin solid var(--ai-color-border, #e5e7eb))',
+        borderBottom: 'var(--ai-card-header-border, thin solid var(--ai-color-border))',
         fontWeight: 'var(--ai-font-weight-bold, 700)',
         fontSize: '1.125rem',
-        color: 'var(--ai-color-text, #111827)',
+        color: 'var(--ai-color-text)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -239,7 +239,7 @@ const CardContent: React.FC<CardContentProps> = ({ children, paddingMode, layout
       {...insetPartAttrs(part)}
       style={{
         ...insetPartPadding(part, own),
-        color: 'var(--ai-color-text, #111827)',
+        color: 'var(--ai-color-text)',
         fontSize: '0.875rem',
         lineHeight: 'var(--ai-line-height, 1.6)',
         flex: 1,
@@ -266,8 +266,8 @@ const CardFooter: React.FC<CardFooterProps> = ({ children, paddingMode, ...props
       {...paintedAttrs(painted)}
       style={{
         padding: resolvePadding(paddingMode, 'md'),
-        borderTop: `${paintedDropsEdge(painted) ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border, #e5e7eb)`,
-        background: paintedBackground(painted) ?? 'var(--ai-color-surface-container, #f9fafb)',
+        borderTop: `${paintedDropsEdge(painted) ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border)`,
+        background: paintedBackground(painted) ?? 'var(--ai-color-surface-container)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',

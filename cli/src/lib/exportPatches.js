@@ -122,7 +122,7 @@ function exportedNames(content) {
 
 function sliceIds(content) {
   const code = stripComments(content);
-  if (!/:\s*ThemeSlice</.test(code)) return [];
+  if (!/\bdefineGroupedSlice\s*\(/.test(code)) return [];
   return [...code.matchAll(/\bid:\s*(['"])([^'"]+)\1/g)].map((m) => m[2]);
 }
 

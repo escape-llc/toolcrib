@@ -103,8 +103,8 @@ export interface ThemeEditorProps extends DataAttributes {
   themeManagementSlot?: ReactNode;
   /**
    * Editor controls for app-specific slices, keyed by the slice's own `id`:
-   * `(state, onChange) => ReactNode`, where `onChange` takes a partial state
-   * patch. A slice registered with `globalThemeSliceRegistry` appears in its
+   * `(state, onChange) => ReactNode`, where `onChange` takes a patch of group
+   * patches (`{ hue: setTo(...) }`). A slice registered with `globalThemeSliceRegistry` appears in its
    * `category` section when it has a control here or in the built-in set; this
    * prop wins over a built-in control with the same id. Nothing global is
    * mutated, so the control UI stays out of bundles that never render the editor.
@@ -305,7 +305,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
   const appearanceContent = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
       {/* Light / Dark Mode Toggle */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 'var(--ai-padding-lg)', background: 'var(--ai-color-surface-container, #f9fafb)', ...cornerRadius('var(--ai-radius-sm)') }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 'var(--ai-padding-lg)', background: 'var(--ai-color-surface-container)', ...cornerRadius('var(--ai-radius-sm)') }}>
         <span style={{ fontWeight: 'var(--ai-font-weight-semibold, 600)', fontSize: '0.875rem' }}>Mode Appearance</span>
         <Button size="sm" variant="outline" onClick={toggleDarkMode}>
           {parameters.isDarkMode ? '🌙 Dark Mode' : '☀️ Light Mode'}
@@ -579,7 +579,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
           be visually confirmed as producing 4 genuinely DISTINCT colors,
           not just an abstract expectation. */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-        <div style={{ fontSize: '0.75rem', color: 'var(--ai-color-text-muted, #6b7280)' }}>
+        <div style={{ fontSize: '0.75rem', color: 'var(--ai-color-text-muted)' }}>
           Harmony palette preview — the 4 hue-derived color roles the controls above compute.
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
@@ -627,7 +627,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
 
   const subthemeContent = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-      <div style={{ fontSize: '0.75rem', color: 'var(--ai-color-text-muted, #6b7280)' }}>
+      <div style={{ fontSize: '0.75rem', color: 'var(--ai-color-text-muted)' }}>
         Monochromatic sub-schemes anchored off Red (0°), Green (140°), Amber (38°), and Blue (210°) carrying base SV axes with WCAG contrast ratios.
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', marginTop: '0.25rem' }}>
@@ -804,7 +804,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
 
       {showLibrary && savedThemes.length > 0 && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.375rem', alignItems: 'center' }}>
-          <span style={{ fontSize: '0.75rem', color: 'var(--ai-color-text-muted, #6b7280)' }}>Saved:</span>
+          <span style={{ fontSize: '0.75rem', color: 'var(--ai-color-text-muted)' }}>Saved:</span>
           {savedThemes.map(entry => (
             <UIGroup key={entry.id}>
               <Button size="sm" variant="ghost" onClick={() => handleLoadSavedTheme(entry.id)}>
@@ -824,7 +824,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
       )}
 
       {importError && (
-        <span style={{ fontSize: '0.75rem', color: 'var(--ai-color-error, #ef4444)' }}>{importError}</span>
+        <span style={{ fontSize: '0.75rem', color: 'var(--ai-color-error)' }}>{importError}</span>
       )}
     </>
   );
@@ -846,7 +846,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
             flexDirection: 'column',
             gap: '0.625rem',
             paddingBottom: '0.875rem',
-            borderBottom: 'thin solid var(--ai-color-border, #e5e7eb)',
+            borderBottom: 'thin solid var(--ai-color-border)',
           }}
         >
           {themeManagementSlot ?? defaultThemeManagementContent}

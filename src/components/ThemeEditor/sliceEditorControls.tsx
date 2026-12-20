@@ -15,7 +15,7 @@
  * is only ever imported by ThemeEditor.tsx itself, an opt-in component a
  * consumer explicitly imports when they want live theme editing. Nothing
  * about *slice registration* changes: every slice's pure data (id,
- * defaultState, getCSSVariables, fieldVars) is still eagerly registered
+ * defaultState and variables) is still eagerly registered
  * exactly as before, in each *Slice.tsx file, which is what SSR
  * (computeServerThemeCSS) and ThemeProvider's own :root variable
  * computation both correctly still depend on unconditionally.

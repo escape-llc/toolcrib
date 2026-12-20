@@ -51,9 +51,9 @@ export const Badge: React.FC<BadgeProps> = ({ subtheme: instanceSubtheme, varian
         fontWeight: 'var(--ai-font-weight-semibold, 600)',
         lineHeight: 1.4,
         whiteSpace: 'nowrap',
-        background: colors?.background ?? 'var(--ai-color-surface-container, #f3f4f6)',
-        border: `thin solid ${colors?.border ?? 'var(--ai-color-border, #e5e7eb)'}`,
-        color: colors?.color ?? 'var(--ai-color-text-muted, #4b5563)',
+        background: colors?.background ?? 'var(--ai-color-surface-container)',
+        border: `thin solid ${colors?.border ?? 'var(--ai-color-border)'}`,
+        color: colors?.color ?? 'var(--ai-color-text-muted)',
       }}
     >
       {icon && <span style={ICON_WRAPPER_STYLE}>{icon}</span>}

@@ -79,7 +79,7 @@ export const Progress: React.FC<ProgressProps> = ({
         width: '100%',
         height: SIZE_HEIGHT[size],
         ...cornerRadius('var(--ai-progress-radius)'),
-        background: 'var(--ai-color-surface-container, #f3f4f6)',
+        background: 'var(--ai-color-surface-container)',
         ...progressVars,
       }}
     >
@@ -89,7 +89,7 @@ export const Progress: React.FC<ProgressProps> = ({
           position: 'absolute',
           top: 0,
           bottom: 0,
-          background: subthemeColors ? subthemeColors.main : 'var(--ai-color-primary, #3b82f6)',
+          background: subthemeColors ? subthemeColors.main : 'var(--ai-color-primary)',
           ...cornerRadius('inherit'),
           // Base UI sizes the fill by `width`; the subtheme can change its color.
           transitionProperty: 'width, background-color',

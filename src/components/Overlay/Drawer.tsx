@@ -165,7 +165,7 @@ export const Drawer: React.FC<DrawerProps> = ({
             data-ai-domain={surface.attrs['data-ai-domain'] ?? 'surface'}
             style={readCorners({
               position: 'fixed',
-              background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
+              background: surface.background ?? 'var(--ai-color-surface)',
               boxShadow: 'var(--ai-shadow-lg)',
               display: 'flex',
               flexDirection: 'column',
@@ -187,12 +187,12 @@ export const Drawer: React.FC<DrawerProps> = ({
                 padding: 'var(--ai-padding-lg)',
                 margin: 'var(--ai-drawer-header-margin, 0)',
                 ...cornerRadius('var(--ai-drawer-header-border-radius, 0)'),
-                borderBottom: 'thin solid var(--ai-color-border, #e5e7eb)',
-                background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
+                borderBottom: 'thin solid var(--ai-color-border)',
+                background: surface.background ?? 'var(--ai-color-surface)',
               }}
             >
               <BaseDialog.Title
-                style={{ margin: 0, fontWeight: 'var(--ai-font-weight-bold, 700)', fontSize: '1.125rem', color: 'var(--ai-color-text, #111827)' }}
+                style={{ margin: 0, fontWeight: 'var(--ai-font-weight-bold, 700)', fontSize: '1.125rem', color: 'var(--ai-color-text)' }}
               >
                 {title || strings.defaultTitle}
               </BaseDialog.Title>
@@ -204,7 +204,7 @@ export const Drawer: React.FC<DrawerProps> = ({
                   border: 'none',
                   fontSize: '1.25rem',
                   cursor: 'pointer',
-                  color: 'var(--ai-color-text-muted, #6b7280)',
+                  color: 'var(--ai-color-text-muted)',
                   ['--ai-btn-bg' as string]: 'transparent',
                 }}
               >
@@ -212,7 +212,7 @@ export const Drawer: React.FC<DrawerProps> = ({
               </BaseDialog.Close>
             </div>
 
-            <div style={{ padding: 'var(--ai-padding-lg)', flex: 1, color: 'var(--ai-color-text, #111827)' }}>
+            <div style={{ padding: 'var(--ai-padding-lg)', flex: 1, color: 'var(--ai-color-text)' }}>
               <AIErrorBoundary componentName="Drawer">{children}</AIErrorBoundary>
             </div>
           </BaseDialog.Popup>

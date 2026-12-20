@@ -18,6 +18,6 @@ export const ACCORDION_FIRST_PAINT_CSS = `
     }
     .ai-accordion-trigger[data-panel-open] .ai-accordion-chevron {
       transform: rotate(180deg);
-      color: var(--ai-color-primary, #3b82f6);
+      color: var(--ai-color-primary);
     }
 `;

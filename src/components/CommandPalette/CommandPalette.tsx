@@ -190,7 +190,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         fontSize: '0.875rem',
         fontWeight: 'var(--ai-font-weight-medium, 500)',
         ...cornerRadius('var(--ai-radius-sm)'),
-        color: 'var(--ai-color-text, #111827)',
+        color: 'var(--ai-color-text)',
         cursor: 'pointer',
         outline: 'none',
         // The highlighted row (arrow keys move a virtual focus while typing
@@ -219,7 +219,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           item. The first result is highlighted after every change. */}
       <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, ...paletteVars }}>
         <Autocomplete inputValue={query} onInputChange={setQuery}>
-          <TextField aria-label={strings.label} style={{ padding: 'var(--ai-padding-lg)', borderBottom: 'thin solid var(--ai-color-border, #e5e7eb)' }}>
+          <TextField aria-label={strings.label} style={{ padding: 'var(--ai-padding-lg)', borderBottom: 'thin solid var(--ai-color-border)' }}>
             <Input
               autoFocus
               placeholder={placeholder}
@@ -229,7 +229,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                 outline: 'none',
                 background: 'transparent',
                 fontSize: '0.9375rem',
-                color: 'var(--ai-color-text, #111827)',
+                color: 'var(--ai-color-text)',
               }}
             />
           </TextField>
@@ -252,7 +252,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           <Menu
             aria-label={strings.commands}
             renderEmptyState={() => (
-              <div style={{ padding: 'var(--ai-padding-lg)', textAlign: 'center', color: 'var(--ai-color-text-muted, #6b7280)', fontSize: '0.875rem' }}>
+              <div style={{ padding: 'var(--ai-padding-lg)', textAlign: 'center', color: 'var(--ai-color-text-muted)', fontSize: '0.875rem' }}>
                 {emptyMessage}
               </div>
             )}
@@ -274,7 +274,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                       padding: '0.5rem 0.75rem 0.25rem',
                       fontSize: '0.75rem',
                       fontWeight: 'var(--ai-font-weight-semibold, 600)',
-                      color: 'var(--ai-color-text-muted, #6b7280)',
+                      color: 'var(--ai-color-text-muted)',
                     }}
                   >
                     {group}

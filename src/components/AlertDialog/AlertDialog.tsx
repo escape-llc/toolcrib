@@ -179,9 +179,9 @@ const AlertDialogRoot: React.FC<AlertDialogProps> = ({
               {...surface.attrs}
               className="ai-focus-ring ai-alertdialog-content"
               style={{
-                background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
+                background: surface.background ?? 'var(--ai-color-surface)',
                 ...cornerRadius('var(--ai-radius-lg)'),
-                border: `${surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border, #e5e7eb)`,
+                border: `${surface.dropEdge ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border)`,
                 boxShadow: 'var(--ai-shadow-lg)',
                 width,
                 maxWidth: `calc(90 * (100vw - ${VIEWPORT_INSET.left} - ${VIEWPORT_INSET.right}) / 100)`,
@@ -217,10 +217,10 @@ const AlertDialogHeader: React.FC<AlertDialogSectionProps> = ({ children, ...res
     {...pickDataAttributes(rest)}
     style={{
       padding: 'var(--ai-padding-xl)',
-      borderBottom: 'thin solid var(--ai-color-border, #e5e7eb)',
+      borderBottom: 'thin solid var(--ai-color-border)',
       fontWeight: 'var(--ai-font-weight-bold, 700)',
       fontSize: '1.125rem',
-      color: 'var(--ai-color-text, #111827)',
+      color: 'var(--ai-color-text)',
     }}
   >
     {children}
@@ -233,7 +233,7 @@ const AlertDialogBody: React.FC<AlertDialogSectionProps> = ({ children, ...rest 
     style={{
       padding: 'var(--ai-padding-xl)',
       overflowY: 'auto',
-      color: 'var(--ai-color-text, #111827)',
+      color: 'var(--ai-color-text)',
       fontSize: '0.875rem',
       flex: 1,
       minHeight: 0,
@@ -252,8 +252,8 @@ const AlertDialogFooter: React.FC<AlertDialogSectionProps> = ({ children, ...res
       {...surface?.attrs}
       style={{
         padding: 'var(--ai-padding-xl)',
-        borderTop: `${surface ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border, #e5e7eb)`,
-        background: surface?.background ?? 'var(--ai-color-surface-container, #f9fafb)',
+        borderTop: `${surface ? 'var(--ai-edge-width, thin)' : 'thin'} solid var(--ai-color-border)`,
+        background: surface?.background ?? 'var(--ai-color-surface-container)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',

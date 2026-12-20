@@ -187,11 +187,11 @@ export const Stepper: React.FC<StepperProps> = ({
                     fontSize: 'var(--ai-stepper-font-size, 0.875rem)',
                     fontWeight: 'var(--ai-font-weight-semibold, 600)',
                     flexShrink: 0,
-                    background: isActive || isCompleted ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-color-surface-container, #f3f4f6)',
+                    background: isActive || isCompleted ? 'var(--ai-color-primary)' : 'var(--ai-color-surface-container)',
                     // --ai-color-on-primary is the theme's WCAG-computed text
                     // color on the primary fill; the #ffffff is only the
                     // fallback outside a mounted provider.
-                    color: isActive || isCompleted ? 'var(--ai-color-on-primary, #ffffff)' : 'var(--ai-color-text-muted, #6b7280)',
+                    color: isActive || isCompleted ? 'var(--ai-color-on-primary)' : 'var(--ai-color-text-muted)',
                   }}
                 >
                   {isCompleted ? '✓' : index + 1}
@@ -200,7 +200,7 @@ export const Stepper: React.FC<StepperProps> = ({
                   style={{
                     fontSize: 'var(--ai-stepper-font-size, 0.875rem)',
                     fontWeight: isActive ? 'var(--ai-font-weight-semibold, 600)' : 'var(--ai-font-weight-normal, 400)',
-                    color: isActive ? 'var(--ai-color-text, #111827)' : 'var(--ai-color-text-muted, #6b7280)',
+                    color: isActive ? 'var(--ai-color-text)' : 'var(--ai-color-text-muted)',
                   }}
                 >
                   {step.label}
@@ -212,7 +212,7 @@ export const Stepper: React.FC<StepperProps> = ({
                     flex: 1,
                     height: '0.125rem',
                     margin: '0 0.75rem',
-                    background: index < maxReachableIndex ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-color-border, #e5e7eb)',
+                    background: index < maxReachableIndex ? 'var(--ai-color-primary)' : 'var(--ai-color-border)',
                   }}
                 />
               )}
@@ -238,7 +238,7 @@ export const Stepper: React.FC<StepperProps> = ({
           style={{
             padding: 'var(--ai-padding-md)',
             border: `thin solid ${controlBorderColor(separation, '#d1d5db')}`,
-            background: paintBg('var(--ai-color-surface, #ffffff)'),
+            background: paintBg('var(--ai-color-surface)'),
             ...cornerRadius('var(--ai-radius-md)'),
             cursor: activeIndex === 0 ? 'not-allowed' : 'pointer',
             opacity: activeIndex === 0 ? 0.5 : 1,
@@ -250,7 +250,7 @@ export const Stepper: React.FC<StepperProps> = ({
             // Without it, hover replaced this button's real background with
             // a tint mixed into the transparent fallback instead of this
             // button's own actual color.
-            ['--ai-btn-bg' as string]: 'var(--ai-color-surface, #ffffff)',
+            ['--ai-btn-bg' as string]: 'var(--ai-color-surface)',
           }}
         >
           {strings.back}
@@ -263,8 +263,8 @@ export const Stepper: React.FC<StepperProps> = ({
           style={{
             padding: 'var(--ai-padding-md)',
             border: 'none',
-            background: paintBg('var(--ai-color-primary, #3b82f6)'),
-            color: 'var(--ai-color-on-primary, #ffffff)',
+            background: paintBg('var(--ai-color-primary)'),
+            color: 'var(--ai-color-on-primary)',
             ...cornerRadius('var(--ai-radius-md)'),
             cursor: canAdvance ? 'pointer' : 'not-allowed',
             opacity: canAdvance ? 1 : 0.5,
@@ -273,7 +273,7 @@ export const Stepper: React.FC<StepperProps> = ({
             // text on primary blue losing its real background on hover
             // read as the same lost-contrast bug reported on the
             // DataTable co-grid's Cancel button.
-            ['--ai-btn-bg' as string]: 'var(--ai-color-primary, #3b82f6)',
+            ['--ai-btn-bg' as string]: 'var(--ai-color-primary)',
           }}
         >
           {strings.next}

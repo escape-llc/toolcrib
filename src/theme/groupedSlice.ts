@@ -223,6 +223,10 @@ const dropNull = (vars: Record<string, string | null>): Record<string, string> =
 type AnyPatch = ChainPatch<unknown> | FiberPatch;
 type Untyped = Record<string, AnyPatch | undefined>;
 
+/**
+ * The way a theme slice is authored: a product of groups. Register its `.theme` in `globalThemeSliceRegistry`.
+ * @barrelExport
+ */
 export function defineGroupedSlice<D extends GroupDefs>(def: {
   id: string;
   name: string;
@@ -325,7 +329,7 @@ export function defineGroupedSlice<D extends GroupDefs>(def: {
     defaultState,
     // Normalized first: a stale or corrupted persisted state must never throw (the registry contract). The identity on a valid state.
     getCSSVariables: (state, ctx) => dropNull(emit(normalizeState(state), ctx)),
-    fieldVars: Object.fromEntries(keys.map((k) => [k, [...groups[k].vars]])) as ThemeSlice<SliceState<D>>['fieldVars'],
+    ownedVars: Object.fromEntries(keys.map((k) => [k, [...groups[k].vars]])),
     // The rules of the groups that vary over a factor (their non-default points); empty for a slice of constant groups.
     mediaBlocks: (state, ctx): MediaBlock[] => {
       const s = normalizeState(state);

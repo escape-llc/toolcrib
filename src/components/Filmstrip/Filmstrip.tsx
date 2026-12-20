@@ -181,16 +181,16 @@ export const Filmstrip: React.FC<FilmstripProps> = ({
             width: '1.75rem',
             height: '1.75rem',
             ...cornerRadius('var(--ai-radius-md)'),
-            background: paintBg('var(--ai-color-surface, #ffffff)'),
-            border: 'thin solid var(--ai-color-border, #d1d5db)',
-            color: 'var(--ai-color-text, #111827)',
+            background: paintBg('var(--ai-color-surface)'),
+            border: 'thin solid var(--ai-color-border)',
+            color: 'var(--ai-color-text)',
             cursor: canScrollLeft ? 'pointer' : 'not-allowed',
             opacity: canScrollLeft ? 1 : 0.4,
             fontSize: '0.75rem',
             boxShadow: 'var(--ai-shadow-sm)',
             flexShrink: 0,
             zIndex: 2,
-            ['--ai-btn-bg' as string]: 'var(--ai-color-surface, #ffffff)',
+            ['--ai-btn-bg' as string]: 'var(--ai-color-surface)',
           }}
         >
           ◀
@@ -248,14 +248,14 @@ export const Filmstrip: React.FC<FilmstripProps> = ({
                 flexShrink: 0,
                 borderRadius: 'var(--ai-tab-border-radius, var(--ai-radius-md))',
                 border: isActive
-                  ? `0.125rem solid var(--ai-tab-active-color, var(--ai-color-primary, #3b82f6))`
-                  : 'thin solid var(--ai-color-border, #d1d5db)',
+                  ? `0.125rem solid var(--ai-tab-active-color, var(--ai-color-primary))`
+                  : 'thin solid var(--ai-color-border)',
                 cursor: item.disabled ? 'not-allowed' : 'pointer',
                 opacity: item.disabled ? 0.5 : 1,
                 // No inline transition -- .ai-btn's own shared rule
                 // (interactionStyles.ts) already covers border-color, and an
                 // inline declaration would override it (issue #411).
-                ['--ai-btn-bg' as string]: !isActive && surface.background ? surface.background : 'var(--ai-color-surface, #ffffff)',
+                ['--ai-btn-bg' as string]: !isActive && surface.background ? surface.background : 'var(--ai-color-surface)',
                 ...(isActive ? {} : frameStyle(surface)),
                 // Declared so the hover rule can repaint the thumbnail;
                 // unframed, `revert` leaves it on the browser's button fill.
@@ -285,16 +285,16 @@ export const Filmstrip: React.FC<FilmstripProps> = ({
             width: '1.75rem',
             height: '1.75rem',
             ...cornerRadius('var(--ai-radius-md)'),
-            background: paintBg('var(--ai-color-surface, #ffffff)'),
-            border: 'thin solid var(--ai-color-border, #d1d5db)',
-            color: 'var(--ai-color-text, #111827)',
+            background: paintBg('var(--ai-color-surface)'),
+            border: 'thin solid var(--ai-color-border)',
+            color: 'var(--ai-color-text)',
             cursor: canScrollRight ? 'pointer' : 'not-allowed',
             opacity: canScrollRight ? 1 : 0.4,
             fontSize: '0.75rem',
             boxShadow: 'var(--ai-shadow-sm)',
             flexShrink: 0,
             zIndex: 2,
-            ['--ai-btn-bg' as string]: 'var(--ai-color-surface, #ffffff)',
+            ['--ai-btn-bg' as string]: 'var(--ai-color-surface)',
           }}
         >
           ▶

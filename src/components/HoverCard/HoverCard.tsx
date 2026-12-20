@@ -79,7 +79,7 @@ export const HoverCard: React.FC<HoverCardProps> = ({
   // Surface mode (from React context, so the portal follows): level 2, no border.
   // An instance `border` override is an explicit border choice: the card keeps its line.
   const surface = useSurfaceOverlay(overrides?.border !== undefined);
-  const border = surface.dropEdge ? `var(--ai-edge-width, ${edgeWidth()}) solid var(--ai-color-border, #e5e7eb)` : BORDER;
+  const border = surface.dropEdge ? `var(--ai-edge-width, ${edgeWidth()}) solid var(--ai-color-border)` : BORDER;
   const { container, zIndex } = useOverlayLayer('TOOLTIP');
   const boundary = useAnchoredBoundary();
   return (
@@ -97,7 +97,7 @@ export const HoverCard: React.FC<HoverCardProps> = ({
               data-ai-domain="surface"
               {...surface.attrs}
               style={{
-                background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
+                background: surface.background ?? 'var(--ai-color-surface)',
                 border,
                 boxShadow: 'var(--ai-hovercard-shadow)',
                 ...cornerRadius('var(--ai-radius-md)'),
@@ -116,7 +116,7 @@ export const HoverCard: React.FC<HoverCardProps> = ({
               </AIErrorBoundary>
               <PreviewCard.Arrow
                 className={OVERLAY_ARROW_CLASS}
-                style={{ ['--ai-arrow-bg' as string]: surface.background ?? 'var(--ai-color-surface, #ffffff)', ['--ai-arrow-border' as string]: border }}
+                style={{ ['--ai-arrow-bg' as string]: surface.background ?? 'var(--ai-color-surface)', ['--ai-arrow-border' as string]: border }}
               />
             </PreviewCard.Popup>
           </PreviewCard.Positioner>

@@ -348,8 +348,8 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     swap(() =>
       setSliceStatesInternal(prev => ({
         ...prev,
-        // A grouped slice acts a patch on its state (a `shift` is relative to the state it lands on); another slice merges a partial state.
-        [id]: slice?.applyPatch ? slice.applyPatch(prev[id], patch) : { ...prev[id], ...(patch as object) },
+        // A slice acts a patch on its state (a `shift` is relative to the state it lands on); an unregistered id merges.
+        [id]: slice ? slice.applyPatch(prev[id], patch) : { ...prev[id], ...(patch as object) },
       }))
     );
   };

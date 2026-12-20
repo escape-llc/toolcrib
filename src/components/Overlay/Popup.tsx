@@ -177,8 +177,8 @@ const PopupRoot: React.FC<PopupProps> = ({
               data-ai-domain="surface"
               {...surface.attrs}
               style={readCorners({
-                background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
-                border: surface.dropEdge ? `var(--ai-edge-width, ${popupEdgeWidth()}) solid var(--ai-color-border, #e5e7eb)` : 'var(--ai-popup-border)',
+                background: surface.background ?? 'var(--ai-color-surface)',
+                border: surface.dropEdge ? `var(--ai-edge-width, ${popupEdgeWidth()}) solid var(--ai-color-border)` : 'var(--ai-popup-border)',
                 boxShadow: 'var(--ai-popup-shadow)',
                 padding: 'var(--ai-padding-lg)',
                 minWidth: '11.25rem',

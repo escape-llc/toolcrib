@@ -247,14 +247,14 @@ const RadioGroupOption: React.FC<RadioGroupOptionProps> = ({ value, label, disab
           width: 'var(--ai-radiogroup-dot-size)',
           height: 'var(--ai-radiogroup-dot-size)',
           ...cornerRadius('50%'),
-          border: `0.125rem solid ${ctx.invalid ? INVALID_COLOR : isChecked ? 'var(--ai-color-primary, #3b82f6)' : controlBorderColor(separation, '#d1d5db')}`,
-          background: 'var(--ai-color-surface, #ffffff)',
+          border: `0.125rem solid ${ctx.invalid ? INVALID_COLOR : isChecked ? 'var(--ai-color-primary)' : controlBorderColor(separation, '#d1d5db')}`,
+          background: 'var(--ai-color-surface)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           // No inline outline or transition -- .ai-focus-ring's own shared
           // rule (interactionStyles.ts) declares both (issue #411).
-          boxShadow: isChecked ? '0 0 0 0.125rem var(--ai-color-focus-ring, rgba(59, 130, 246, 0.2))' : 'none',
+          boxShadow: isChecked ? '0 0 0 0.125rem var(--ai-color-focus-ring)' : 'none',
           marginTop: '0.125rem',
           flexShrink: 0,
           boxSizing: 'border-box',
@@ -278,7 +278,7 @@ const RadioGroupOption: React.FC<RadioGroupOptionProps> = ({ value, label, disab
               width: 'var(--ai-radiogroup-dot-inner-size)',
               height: 'var(--ai-radiogroup-dot-inner-size)',
               ...cornerRadius('50%'),
-              background: 'var(--ai-color-primary, #3b82f6)',
+              background: 'var(--ai-color-primary)',
             }}
           />
         </Radio.Indicator>
@@ -289,7 +289,7 @@ const RadioGroupOption: React.FC<RadioGroupOptionProps> = ({ value, label, disab
           style={{
             fontSize: CONTROL_FONT_SIZE_VAR[ctx.size],
             fontWeight: isChecked ? 'var(--ai-font-weight-semibold, 600)' : 'var(--ai-font-weight-normal, 400)',
-            color: 'var(--ai-color-text, #111827)',
+            color: 'var(--ai-color-text)',
             opacity: isDisabled ? 0.6 : 1,
           }}
         >
@@ -299,7 +299,7 @@ const RadioGroupOption: React.FC<RadioGroupOptionProps> = ({ value, label, disab
           <span
             style={{
               fontSize: '0.75rem',
-              color: 'var(--ai-color-text-muted, #6b7280)',
+              color: 'var(--ai-color-text-muted)',
               marginTop: '0.125rem',
             }}
           >

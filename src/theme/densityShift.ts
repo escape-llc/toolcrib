@@ -4,7 +4,7 @@ import type { ToolcribSliceStateMap } from './sliceStateMap';
 
 /**
  * One cross-slice operation as a product of per-slice moves: "one step roomier (or tighter) everywhere".
- * For every grouped slice, `densityShift(by)` is the patch compiled from a `shift` move on each of the slice's
+ * For every slice, `densityShift(by)` is the patch compiled from a `shift` move on each of the slice's
  * spacing-chain groups (and each spacing-chain field of a sum group, shifted within each fiber), so it is one entry per
  * slice that has any, keyed by slice id. A slice with no spacing group is
  * absent (the identity). Because each entry is a patch, applying it composes with every other patch and stays
@@ -15,7 +15,6 @@ export function densityShift(by: number): Record<string, unknown> {
   ensureThemeSlicesRegistered();
   const out: Record<string, unknown> = {};
   for (const slice of globalThemeSliceRegistry.getAll()) {
-    if (!slice.compileMoves) continue;
     const shifts = [
       ...(slice.spacingGroups ?? []).map((group) => ({ kind: 'shift', group, by })),
       // a spacing field inside a sum group: shifted within each fiber's own chain, the tag untouched

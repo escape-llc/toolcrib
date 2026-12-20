@@ -51,9 +51,9 @@ export function initialSliceStatesFor(initialSliceStates?: ToolcribSlicePatches)
   for (const slice of globalThemeSliceRegistry.getAll()) {
     if (PARAMETER_DRIVEN_SLICE_IDS.has(slice.id)) continue;
     const override = (initialSliceStates as Record<string, unknown> | undefined)?.[slice.id];
-    // A grouped slice's initial value is a patch on its default (parse, don't validate), so a stale or bad group never reaches `emit`
+    // A slice's initial value is a patch on its default (parse, don't validate), so a stale or bad group never reaches `emit`
     // and a relative patch (`shift`) is relative to the default.
-    states[slice.id] = slice.applyPatch && override !== undefined ? slice.applyPatch(slice.defaultState, override as never) : { ...slice.defaultState, ...(override as object | undefined) };
+    states[slice.id] = override !== undefined ? slice.applyPatch(slice.defaultState, override as never) : { ...slice.defaultState };
   }
   return states as ToolcribSliceStates;
 }

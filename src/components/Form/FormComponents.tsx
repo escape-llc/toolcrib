@@ -75,11 +75,11 @@ export const FormField: React.FC<FormFieldProps> = ({ name, label, helperText, c
   // one through the collapse transition below, instead of unmounting
   // the instant both go empty -- see that hook's own comment for why.
   const currentRegionContent: ReactNode = error ? (
-    <span id={errorId} style={{ fontSize: '0.75rem', color: 'var(--ai-color-error, #ef4444)', marginTop: '0.125rem', display: 'block' }}>
+    <span id={errorId} style={{ fontSize: '0.75rem', color: 'var(--ai-color-error)', marginTop: '0.125rem', display: 'block' }}>
       {error}
     </span>
   ) : helperText ? (
-    <span id={`${name}-helper`} style={{ fontSize: '0.75rem', color: 'var(--ai-color-text-muted, #6b7280)', marginTop: '0.125rem', display: 'block' }}>
+    <span id={`${name}-helper`} style={{ fontSize: '0.75rem', color: 'var(--ai-color-text-muted)', marginTop: '0.125rem', display: 'block' }}>
       {helperText}
     </span>
   ) : undefined;
@@ -226,7 +226,7 @@ export const FormError: React.FC<FormErrorProps> = ({ name, ...rest }) => {
   // hook's own comment for why.
   const namedError = formContext && name && formContext.touched[name] ? formContext.errors[name] : undefined;
   const namedErrorContent: ReactNode = namedError ? (
-    <div style={{ color: 'var(--ai-color-error, #ef4444)', fontSize: '0.75rem', marginTop: '0.25rem' }}>{namedError}</div>
+    <div style={{ color: 'var(--ai-color-error)', fontSize: '0.75rem', marginTop: '0.25rem' }}>{namedError}</div>
   ) : undefined;
   const { display: namedErrorDisplay, onTransitionEnd: handleNamedErrorTransitionEnd, ref: namedErrorRef } = useDeferredCollapseContent(namedError ? 'error' : undefined, namedError, namedErrorContent);
 
@@ -307,7 +307,7 @@ export const FormError: React.FC<FormErrorProps> = ({ name, ...rest }) => {
       }}
     >
       <div style={{ overflow: 'hidden', minHeight: 0 }}>
-        <div style={{ color: 'var(--ai-color-error, #ef4444)', fontSize: '0.875rem', padding: 'var(--ai-padding-md)', background: 'rgba(239, 68, 68, 0.1)', ...cornerRadius('var(--ai-radius-md)') }}>
+        <div style={{ color: 'var(--ai-color-error)', fontSize: '0.875rem', padding: 'var(--ai-padding-md)', background: 'rgba(239, 68, 68, 0.1)', ...cornerRadius('var(--ai-radius-md)') }}>
           {formLevelError || 'Please correct the errors in the form before submitting.'}
         </div>
       </div>
@@ -412,12 +412,12 @@ export const Button = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwar
     // unreadable otherwise. Mirrors baseBg's own subthemeColors-vs-variant
     // branching exactly, so text always matches whichever fill actually
     // rendered.
-    let baseBg = subthemeColors ? subthemeColors.main : 'var(--ai-color-primary, #3b82f6)';
-    let textColor = subthemeColors ? subthemeColors.onMain : 'var(--ai-color-on-primary, #ffffff)';
+    let baseBg = subthemeColors ? subthemeColors.main : 'var(--ai-color-primary)';
+    let textColor = subthemeColors ? subthemeColors.onMain : 'var(--ai-color-on-primary)';
 
     if (variant === 'secondary') {
-      baseBg = 'var(--ai-color-secondary, #64748b)';
-      textColor = 'var(--ai-color-on-secondary, #ffffff)';
+      baseBg = 'var(--ai-color-secondary)';
+      textColor = 'var(--ai-color-on-secondary)';
     } else if (variant === 'outline') {
       // Text uses the subtheme's text-on-neutral role (`-text`, guaranteed
       // 4.5:1 as rendered), not `main`, which is tuned as a fill (3:1) and
@@ -427,17 +427,17 @@ export const Button = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwar
       return {
         background: 'transparent',
         border: `thin solid ${subthemeColors ? subthemeColors.main : controlBorderColor(separation, '#d1d5db')}`,
-        color: subthemeColors ? subthemeColors.color : 'var(--ai-color-text, #111827)',
+        color: subthemeColors ? subthemeColors.color : 'var(--ai-color-text)',
       };
     } else if (variant === 'ghost') {
       return {
         background: 'transparent',
         border: 'none',
-        color: subthemeColors ? subthemeColors.color : 'var(--ai-color-text, #111827)',
+        color: subthemeColors ? subthemeColors.color : 'var(--ai-color-text)',
       };
     } else if (variant === 'danger') {
-      baseBg = 'var(--ai-color-error, #ef4444)';
-      textColor = 'var(--ai-color-on-error, #ffffff)';
+      baseBg = 'var(--ai-color-error)';
+      textColor = 'var(--ai-color-on-error)';
     }
 
     return {
@@ -587,7 +587,7 @@ export interface InputProps extends StyleFree<Omit<InputHTMLAttributes<HTMLInput
 /** Wraps a string/number section in muted affix text; passes any other node through. */
 function renderInputSection(section: ReactNode): ReactNode {
   if (typeof section === 'string' || typeof section === 'number') {
-    return <span style={{ color: 'var(--ai-color-text-muted, #6b7280)', whiteSpace: 'nowrap' }}>{section}</span>;
+    return <span style={{ color: 'var(--ai-color-text-muted)', whiteSpace: 'nowrap' }}>{section}</span>;
   }
   return section;
 }
@@ -751,7 +751,7 @@ export const Input = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forward
         border: 'none',
         ...cornerRadius(0),
         background: 'transparent',
-        color: 'var(--ai-color-text, #111827)',
+        color: 'var(--ai-color-text)',
         fontSize: CONTROL_FONT_SIZE_VAR[size],
         outline: 'none',
         boxSizing: 'border-box',
@@ -765,8 +765,8 @@ export const Input = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forward
         paddingRight: clearable ? '1.75rem' : undefined,
         ...cornerStyle,
         border: borderStyle,
-        background: 'var(--ai-color-surface, #ffffff)',
-        color: 'var(--ai-color-text, #111827)',
+        background: 'var(--ai-color-surface)',
+        color: 'var(--ai-color-text)',
         fontSize: CONTROL_FONT_SIZE_VAR[size],
         boxSizing: 'border-box',
         // Same dimmed + not-allowed look as the grouped layout's wrapper,
@@ -799,11 +799,11 @@ export const Input = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forward
         justifyContent: 'center',
         width: '1.125rem',
         height: '1.125rem',
-        background: 'var(--ai-color-surface-container, #f3f4f6)',
+        background: 'var(--ai-color-surface-container)',
         border: 'none',
         ...cornerRadius('var(--ai-radius-xl)'),
         cursor: 'pointer',
-        color: 'var(--ai-color-text-muted, #6b7280)',
+        color: 'var(--ai-color-text-muted)',
         fontSize: '0.6875rem',
         padding: 0,
       }}
@@ -839,7 +839,7 @@ export const Input = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forward
     alignItems: 'center',
     flexShrink: 0,
     alignSelf: 'stretch',
-    color: 'var(--ai-color-text-muted, #6b7280)',
+    color: 'var(--ai-color-text-muted)',
     fontSize: CONTROL_FONT_SIZE_VAR[size],
     lineHeight: 1,
   };
@@ -854,7 +854,7 @@ export const Input = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forward
         width: '100%',
         ...cornerStyle,
         border: borderStyle,
-        background: 'var(--ai-color-surface, #ffffff)',
+        background: 'var(--ai-color-surface)',
         boxSizing: 'border-box',
         cursor: disabled ? 'not-allowed' : 'text',
         opacity: disabled ? 0.6 : undefined,
@@ -899,7 +899,7 @@ export const Input = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forward
             background: 'transparent',
             border: 'none',
             ...cornerRadius('var(--ai-radius-sm)'),
-            color: 'var(--ai-color-text-muted, #6b7280)',
+            color: 'var(--ai-color-text-muted)',
             cursor: disabled ? 'not-allowed' : 'pointer',
             fontSize: CONTROL_FONT_SIZE_VAR[size],
           }}
@@ -1006,8 +1006,8 @@ export const Checkbox = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forw
           // this can't be a plain `borderRadius` shorthand mixed with a
           // sometimes-present longhand override.
           ...cornerRadius('var(--ai-radius-sm)'),
-          border: `thin solid ${isError ? INVALID_COLOR : checked ? 'var(--ai-color-primary, #3b82f6)' : controlBorderColor(separation, '#d1d5db')}`,
-          background: checked ? 'var(--ai-color-primary, #3b82f6)' : 'var(--ai-color-surface, #ffffff)',
+          border: `thin solid ${isError ? INVALID_COLOR : checked ? 'var(--ai-color-primary)' : controlBorderColor(separation, '#d1d5db')}`,
+          background: checked ? 'var(--ai-color-primary)' : 'var(--ai-color-surface)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -1020,7 +1020,7 @@ export const Checkbox = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forw
           ...readCorners(cornerOverrides),
         }}
       >
-        <BaseCheckbox.Indicator aria-hidden="true" style={{ color: 'var(--ai-color-on-primary, #ffffff)', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-black, 900)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <BaseCheckbox.Indicator aria-hidden="true" style={{ color: 'var(--ai-color-on-primary)', fontSize: '0.75rem', fontWeight: 'var(--ai-font-weight-black, 900)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           ✓
         </BaseCheckbox.Indicator>
       </BaseCheckbox.Root>
@@ -1124,7 +1124,7 @@ export const Switch = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forwar
           // just the corners it names, never mixed with a plain
           // `borderRadius` shorthand).
           ...cornerRadius('var(--ai-radius-lg)'),
-          background: checked ? 'var(--ai-color-primary, #3b82f6)' : controlBorderColor(separation, '#d1d5db'),
+          background: checked ? 'var(--ai-color-primary)' : controlBorderColor(separation, '#d1d5db'),
           position: 'relative',
           // An error ring, not a border: the track has none, and the focus
           // indicator owns `outline`.
@@ -1341,8 +1341,8 @@ export const Textarea = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forw
         padding: resolveControlPadding(size, 'var(--ai-input-padding)'),
         ...cornerRadius(resolveRadius(cornerRadiusMode, 'md')),
         border: `var(--ai-input-border-width) solid ${isError ? INVALID_COLOR : controlBorderColor(separation, '#d1d5db')}`,
-        background: 'var(--ai-color-surface, #ffffff)',
-        color: 'var(--ai-color-text, #111827)',
+        background: 'var(--ai-color-surface)',
+        color: 'var(--ai-color-text)',
         fontSize: CONTROL_FONT_SIZE_VAR[size],
         boxSizing: 'border-box',
         fontFamily: font === 'mono' ? MONO_FONT_FAMILY : 'inherit',
@@ -1362,7 +1362,7 @@ export const Textarea = /* @__PURE__ */ Object.assign(/* @__PURE__ */ React.forw
           fontSize: '0.75rem',
           alignSelf: 'flex-end',
           fontVariantNumeric: 'tabular-nums',
-          color: countState === 'limit' ? INVALID_COLOR : 'var(--ai-color-text-muted, #6b7280)',
+          color: countState === 'limit' ? INVALID_COLOR : 'var(--ai-color-text-muted)',
         }}
       >
         {strings.count(length, maxLength!)}

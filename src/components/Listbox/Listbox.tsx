@@ -230,12 +230,12 @@ export const Listbox: React.FC<ListboxProps> = ({
             the required-children contract -- a click never reaches
             onSelect for it since it's not part of options.map below. */}
         {loading && (
-          <div role="option" aria-disabled="true" style={{ padding: itemPadding, fontSize: '0.8125rem', color: 'var(--ai-color-text-muted, #6b7280)' }}>
+          <div role="option" aria-disabled="true" style={{ padding: itemPadding, fontSize: '0.8125rem', color: 'var(--ai-color-text-muted)' }}>
             {loadingMessage}
           </div>
         )}
         {!loading && options.length === 0 && (
-          <div role="option" aria-disabled="true" style={{ padding: itemPadding, fontSize: '0.8125rem', color: 'var(--ai-color-text-muted, #6b7280)' }}>
+          <div role="option" aria-disabled="true" style={{ padding: itemPadding, fontSize: '0.8125rem', color: 'var(--ai-color-text-muted)' }}>
             {emptyMessage}
           </div>
         )}
@@ -266,7 +266,7 @@ export const Listbox: React.FC<ListboxProps> = ({
                   padding: itemPadding,
                   fontSize: CONTROL_FONT_SIZE_VAR[size],
                   ...cornerRadius('var(--ai-radius-sm)'),
-                  color: 'var(--ai-color-text, #111827)',
+                  color: 'var(--ai-color-text)',
                   // A selected row's own tint, independent of multiSelectable
                   // -- single-select needs a persistent "this one is picked"
                   // signal too, same as any native <select>'s own OS-rendered
@@ -275,7 +275,7 @@ export const Listbox: React.FC<ListboxProps> = ({
                   // picking (the natural thing to do, so the full list
                   // reappears instead of staying narrowed to the one label
                   // that now matches) has no visual trace of the pick at all.
-                  background: isSelected ? 'var(--ai-color-info-bg, rgba(59, 130, 246, 0.1))' : undefined,
+                  background: isSelected ? 'var(--ai-color-info-bg)' : undefined,
                   cursor: opt.disabled || disabled ? 'not-allowed' : 'pointer',
                   opacity: opt.disabled || disabled ? 0.5 : 1,
                   userSelect: 'none',
@@ -283,7 +283,7 @@ export const Listbox: React.FC<ListboxProps> = ({
               >
                 {opt.render ? opt.render(opt) : opt.label}
                 {isSelected && (
-                  <span style={{ color: 'var(--ai-color-primary, #3b82f6)', fontWeight: 'var(--ai-font-weight-black, 900)' }}>✓</span>
+                  <span style={{ color: 'var(--ai-color-primary)', fontWeight: 'var(--ai-font-weight-black, 900)' }}>✓</span>
                 )}
               </div>
             );

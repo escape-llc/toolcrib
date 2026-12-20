@@ -113,36 +113,13 @@ const buildParametersSchema = () => z.looseObject({
   separation: modeEnum(SEPARATIONS).optional(),
 });
 
-/** Schema for one value, derived leaf by leaf from a slice's `defaultState`. String leaves are type-checked only. */
-function schemaLike(d: unknown): z.ZodType {
-  if (typeof d === 'boolean') return z.boolean();
-  if (typeof d === 'number') return snapshotNumber();
-  if (typeof d === 'string') return z.string();
-  if (d === null) return z.null();
-  if (Array.isArray(d)) return z.tuple(d.map(schemaLike) as [z.ZodType, ...z.ZodType[]]);
-  if (typeof d === 'object') {
-    return z.looseObject(Object.fromEntries(Object.entries(d).map(([k, v]) => [k, schemaLike(v)])));
-  }
-  return z.any();
-}
-
-/** A slice patch may omit whole top-level fields; any nested value it does name must be complete. */
-function slicePatchSchema(defaultState: unknown): z.ZodType {
-  if (defaultState !== null && typeof defaultState === 'object' && !Array.isArray(defaultState)) {
-    return z.looseObject(
-      Object.fromEntries(Object.entries(defaultState).map(([k, v]) => [k, schemaLike(v).optional()])),
-    );
-  }
-  return schemaLike(defaultState);
-}
-
 function buildSnapshotSchema() {
   ensureThemeSlicesRegistered();
   const slices = Object.fromEntries(
     globalThemeSliceRegistry.getAll().map((s) => [
       s.id,
-      // A grouped slice is checked group by group against each group's own strict schema; an unknown key (an old flat field) is rejected.
-      (s.patchSchema ? s.patchSchema(z) : slicePatchSchema(s.defaultState)).optional(),
+      // A slice is checked group by group against each group's own strict schema; an unknown key (an old flat field) is rejected.
+      s.patchSchema(z).optional(),
     ]),
   );
   return z.looseObject({
@@ -169,9 +146,9 @@ export function describeThemeSnapshotError(data: unknown): string | undefined {
 /**
  * Full-schema validation of what the snapshot names: schemaVersion, every
  * parameter leaf (enums against their unions, nested objects complete), and
- * each known slice's fields typed from that slice's `defaultState`. Numbers
- * must be finite and not `-0`. A missing top-level field is fine (partial
- * snapshots are valid), and unknown slice ids / unknown fields are accepted.
+ * each known slice's patch against its `patchSchema`. Numbers must be finite
+ * and not `-0`. A missing top-level field is fine (partial snapshots are
+ * valid), and unknown slice ids / unknown top-level fields are accepted.
  */
 export function isThemeSnapshotLike(data: unknown): data is ThemeSnapshot {
   return describeThemeSnapshotError(data) === undefined;
@@ -198,13 +175,13 @@ export function captureThemeSnapshot(theme: ThemeContextType, name?: string): Th
   };
 }
 
-/** A grouped slice persists as a patch (every group set to its live value); another slice persists its state as is. */
+/** A slice persists as a patch (every group set to its live value); the state of an unregistered id persists as is. */
 function statesAsPatches(states: ThemeContextType['sliceStates']): ThemeSnapshot['sliceStates'] {
   ensureThemeSlicesRegistered();
   return Object.fromEntries(
     Object.entries(states).map(([id, state]) => {
       const slice = globalThemeSliceRegistry.get(id);
-      return [id, slice?.statePatch ? slice.statePatch(state) : state];
+      return [id, slice ? slice.statePatch(state) : state];
     }),
   ) as ThemeSnapshot['sliceStates'];
 }

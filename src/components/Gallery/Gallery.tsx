@@ -104,7 +104,7 @@ export const Gallery: React.FC<GalleryProps> = ({
                 display: 'block',
                 width: '100%',
                 padding: 0,
-                border: 'thin solid var(--ai-color-border, #e5e7eb)',
+                border: 'thin solid var(--ai-color-border)',
                 ...cornerRadius('var(--ai-radius-md)'),
                 overflow: 'hidden',
                 cursor: 'pointer',

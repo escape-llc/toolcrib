@@ -73,7 +73,7 @@ export function sliderTrackStyle(invalid: boolean, orientation: SliderOrientatio
 export function sliderRangeStyle(orientation: SliderOrientation = 'horizontal'): React.CSSProperties {
   return {
     position: 'absolute',
-    background: 'var(--ai-color-primary, #3b82f6)',
+    background: 'var(--ai-color-primary)',
     ...cornerRadius('var(--ai-radius-lg)'),
     ...(orientation === 'vertical' ? { width: '100%' } : { height: '100%' }),
   };
@@ -92,7 +92,7 @@ export function sliderThumbStyle(disabled: boolean, orientation: SliderOrientati
     width: vertical ? 'var(--ai-slider-thumb-height)' : 'var(--ai-slider-thumb-width)',
     height: vertical ? 'var(--ai-slider-thumb-width)' : 'var(--ai-slider-thumb-height)',
     background: vertical ? 'var(--ai-slider-thumb-face-vertical)' : 'var(--ai-slider-thumb-face)',
-    border: '0.125rem solid var(--ai-color-primary, #3b82f6)',
+    border: '0.125rem solid var(--ai-color-primary)',
     ...cornerRadius('var(--ai-slider-thumb-radius)'),
     boxShadow: 'var(--ai-shadow-sm)',
     cursor: disabled ? 'not-allowed' : 'pointer',

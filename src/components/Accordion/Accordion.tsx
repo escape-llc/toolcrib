@@ -36,8 +36,8 @@ const ACCORDION_CSS = `
       animation: var(--ai-accordion-close-animation, ai-accordion-slide-up var(--ai-duration-normal) var(--ai-easing-emphasized));
     }
     .ai-accordion-trigger:hover {
-      --ai-paint-bg: var(--ai-accordion-hover-bg, var(--ai-color-surface, #ffffff));
-      --ai-paint-color: var(--ai-color-primary-readable, #1e3a8a);
+      --ai-paint-bg: var(--ai-accordion-hover-bg, var(--ai-color-surface));
+      --ai-paint-color: var(--ai-color-primary-readable);
     }
     .ai-accordion-chevron {
       transition: transform var(--ai-duration-normal) var(--ai-easing-emphasized);
@@ -158,9 +158,9 @@ export const Accordion: React.FC<AccordionProps> = ({
           style={{
             ...cornerRadius('var(--ai-accordion-border-radius, var(--ai-radius-md))'),
             border: surface.dropEdge
-              ? 'var(--ai-edge-width, thin) solid var(--ai-color-border, #e5e7eb)'
-              : 'var(--ai-accordion-border, thin solid var(--ai-color-border, #e5e7eb))',
-            background: surface.background ?? 'var(--ai-color-surface, #ffffff)',
+              ? 'var(--ai-edge-width, thin) solid var(--ai-color-border)'
+              : 'var(--ai-accordion-border, thin solid var(--ai-color-border))',
+            background: surface.background ?? 'var(--ai-color-surface)',
             // The stylesheet's trigger hover reads this, so a level's hover tone replaces the page's.
             ...(surface.level !== null ? { '--ai-accordion-hover-bg': 'var(--ai-color-hover-bg)' } : {}),
             overflow: 'hidden',
@@ -179,13 +179,13 @@ export const Accordion: React.FC<AccordionProps> = ({
                 justifyContent: 'space-between',
                 fontWeight: 'var(--ai-font-weight-semibold, 600)',
                 fontSize: '0.9rem',
-                color: paintColor('var(--ai-color-text, #111827)'),
+                color: paintColor('var(--ai-color-text)'),
                 cursor: item.disabled ? 'not-allowed' : 'pointer',
-                background: paintBg(surface.level !== null ? 'transparent' : 'var(--ai-color-surface-container, #f9fafb)'),
+                background: paintBg(surface.level !== null ? 'transparent' : 'var(--ai-color-surface-container)'),
               }}
             >
               <span>{item.title}</span>
-              <span className="ai-accordion-chevron" style={{ fontSize: '0.75rem', color: 'var(--ai-color-text-muted, #6b7280)' }}>▼</span>
+              <span className="ai-accordion-chevron" style={{ fontSize: '0.75rem', color: 'var(--ai-color-text-muted)' }}>▼</span>
             </BaseAccordion.Trigger>
           </BaseAccordion.Header>
 
@@ -219,8 +219,8 @@ export const Accordion: React.FC<AccordionProps> = ({
               style={{
                 padding: 'var(--ai-padding-xl)',
                 fontSize: '0.875rem',
-                color: 'var(--ai-color-text, #111827)',
-                borderTop: 'thin solid var(--ai-color-border, #e5e7eb)',
+                color: 'var(--ai-color-text)',
+                borderTop: 'thin solid var(--ai-color-border)',
               }}
             >
               {item.content}

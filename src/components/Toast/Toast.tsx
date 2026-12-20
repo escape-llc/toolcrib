@@ -282,8 +282,8 @@ const ToastView: React.FC<{ toast: BaseToastObject; anchor: ToastAnchor; stackOf
         ['--stack-offset' as string]: `${anchor.startsWith('bottom') ? -stackOffset : stackOffset}px`,
         ...(anchor.endsWith('center') ? { ['--toast-transform-base' as string]: 'translateX(-50%)' } : {}),
         ...cornerRadius('var(--ai-radius-lg)'),
-        background: `linear-gradient(135deg, ${soft.background} 0%, ${paintedBackground(painted) ?? 'var(--ai-color-surface, #ffffff)'} 100%)`,
-        color: 'var(--ai-color-text, #111827)',
+        background: `linear-gradient(135deg, ${soft.background} 0%, ${paintedBackground(painted) ?? 'var(--ai-color-surface)'} 100%)`,
+        color: 'var(--ai-color-text)',
         border: `thin solid ${soft.border}`,
         borderLeft: `var(--ai-toast-accent-width, 0.3125rem) solid ${outline.color}`,
         boxShadow: 'var(--ai-toast-shadow)',
@@ -322,7 +322,7 @@ const ToastView: React.FC<{ toast: BaseToastObject; anchor: ToastAnchor; stackOf
             aria-label={strings.dismissToast}
             onClick={() => actions.dismissToast(item.id, 'user')}
             className="ai-btn"
-            style={{ background: paintBg('transparent'), border: 'none', color: 'var(--ai-color-text-muted, #6b7280)', cursor: 'pointer', fontSize: '1rem', padding: 'var(--ai-padding-xs)', ['--ai-btn-bg' as string]: 'transparent' }}
+            style={{ background: paintBg('transparent'), border: 'none', color: 'var(--ai-color-text-muted)', cursor: 'pointer', fontSize: '1rem', padding: 'var(--ai-padding-xs)', ['--ai-btn-bg' as string]: 'transparent' }}
           >
             ×
           </BaseToast.Close>

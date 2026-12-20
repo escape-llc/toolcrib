@@ -125,7 +125,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           padding: '0.375rem',
           marginBottom: '0.5rem',
           background: paintBg('transparent'),
-          color: 'var(--ai-color-text-muted, #6b7280)',
+          color: 'var(--ai-color-text-muted)',
           ...cornerRadius('var(--ai-radius-sm)'),
         }}
       >
@@ -181,8 +181,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   // WCAG-contrast-checked counterpart harmonies.ts already
                   // generates specifically to sit on `-info-bg`, the same
                   // pairing ThemeEditor.tsx already uses.
-                  color: isActive ? 'var(--ai-color-info-text)' : 'var(--ai-color-text, #111827)',
-                  background: isActive ? 'var(--ai-color-info-bg, rgba(59, 130, 246, 0.1))' : 'transparent',
+                  color: isActive ? 'var(--ai-color-info-text)' : 'var(--ai-color-text)',
+                  background: isActive ? 'var(--ai-color-info-bg)' : 'transparent',
                   cursor: item.disabled ? 'not-allowed' : 'pointer',
                   opacity: item.disabled ? 0.5 : 1,
                 }}

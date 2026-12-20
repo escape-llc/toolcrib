@@ -59,8 +59,8 @@ const WEIGHT_VAR: Record<TextWeight, string> = {
 };
 
 const TONE_VAR: Record<TextTone, string> = {
-  default: 'var(--ai-color-text, #111827)',
-  secondary: 'var(--ai-color-text-muted, #6b7280)',
+  default: 'var(--ai-color-text)',
+  secondary: 'var(--ai-color-text-muted)',
 };
 
 /**

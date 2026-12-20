@@ -89,7 +89,7 @@ const STEPPER_STYLE: React.CSSProperties = {
   padding: 0,
   border: 'none',
   background: /* @__PURE__ */ paintBg('transparent'),
-  color: 'var(--ai-color-text-muted, #6b7280)',
+  color: 'var(--ai-color-text-muted)',
   cursor: 'pointer',
 };
 
@@ -183,7 +183,7 @@ export const NumberField: React.FC<NumberFieldProps> = ({
         style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem', width: '100%' }}
       >
         {label && (
-          <Label style={{ display: 'block', fontSize: CONTROL_FONT_SIZE_VAR[size], fontWeight: 'var(--ai-font-weight-semibold, 600)', color: 'var(--ai-color-text, #111827)' }}>
+          <Label style={{ display: 'block', fontSize: CONTROL_FONT_SIZE_VAR[size], fontWeight: 'var(--ai-font-weight-semibold, 600)', color: 'var(--ai-color-text)' }}>
             {label}
           </Label>
         )}
@@ -199,7 +199,7 @@ export const NumberField: React.FC<NumberFieldProps> = ({
             borderTopRightRadius: 'var(--ai-radius-md)',
             borderBottomLeftRadius: 'var(--ai-radius-md)',
             borderBottomRightRadius: 'var(--ai-radius-md)',
-            background: isDisabled ? 'var(--ai-color-surface-container, #f3f4f6)' : 'var(--ai-color-surface, #ffffff)',
+            background: isDisabled ? 'var(--ai-color-surface-container)' : 'var(--ai-color-surface)',
             overflow: 'hidden',
             cursor: isDisabled ? 'not-allowed' : undefined,
             opacity: isDisabled ? 0.6 : undefined,
@@ -223,7 +223,7 @@ export const NumberField: React.FC<NumberFieldProps> = ({
               background: 'transparent',
               fontSize: CONTROL_FONT_SIZE_VAR[size],
               fontFamily: 'inherit',
-              color: 'var(--ai-color-text, #111827)',
+              color: 'var(--ai-color-text)',
               textAlign: 'center',
               fontVariantNumeric: 'tabular-nums',
             }}

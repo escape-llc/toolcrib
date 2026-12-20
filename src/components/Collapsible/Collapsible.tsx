@@ -123,22 +123,22 @@ export const Collapsible: React.FC<CollapsibleProps> = ({
           boxSizing: 'border-box',
           padding: 'var(--ai-collapsible-header-padding)',
           ...cornerRadius('var(--ai-radius-md)'),
-          background: paintBg('var(--ai-color-surface-container, #f9fafb)'),
+          background: paintBg('var(--ai-color-surface-container)'),
           fontWeight: 'var(--ai-font-weight-semibold, 600)',
           fontSize: '0.9rem',
-          color: 'var(--ai-color-text, #111827)',
+          color: 'var(--ai-color-text)',
           cursor: disabled ? 'not-allowed' : 'pointer',
           opacity: disabled ? 0.6 : 1,
           // No inline outline or transition -- .ai-btn's own shared rule
           // (interactionStyles.ts) declares both (issue #411).
-          ['--ai-btn-bg' as string]: 'var(--ai-color-surface-container, #f9fafb)',
+          ['--ai-btn-bg' as string]: 'var(--ai-color-surface-container)',
         }}
       >
         <span>{trigger}</span>
         <span
           style={{
             fontSize: '0.75rem',
-            color: 'var(--ai-color-text-muted, #6b7280)',
+            color: 'var(--ai-color-text-muted)',
             transform: isOpen ? 'rotate(180deg)' : 'none',
             transition: 'transform var(--ai-duration-fast) var(--ai-easing)',
           }}
@@ -165,7 +165,7 @@ export const Collapsible: React.FC<CollapsibleProps> = ({
           style={{
             padding: 'var(--ai-collapsible-content-padding)',
             fontSize: '0.875rem',
-            color: 'var(--ai-color-text, #111827)',
+            color: 'var(--ai-color-text)',
           }}
         >
           {children}
