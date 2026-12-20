@@ -151,6 +151,16 @@ describe('metadata-report.js errors and line handling (R2)', () => {
     }
   });
 
+  it('R2 a line that is not valid JSON exits 1 and names its physical 1-based line', () => {
+    // lines 2, 4, 5 and 6 are blank, so line 7 is only the third non-blank line
+    const input = `${JSON.stringify(record(1, 1))}\n\n${JSON.stringify(record(2, 1))}\n\n\n\n{"kind": \n`;
+    const result = run([], { input });
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(/\b7\b/);
+    expect(result.stderr).not.toMatch(/Cannot find module/);
+    expect(result.stdout).toBe('');
+  });
+
   it('R2 skips blank lines, ignores a leading BOM and accepts CRLF', () => {
     const input = `\uFEFF${JSON.stringify(record(1, 10))}\r\n\r\n   \r\n${JSON.stringify(record(2, 30))}\r\n\r\n`;
     const fromStdin = output(run([], { input }));
