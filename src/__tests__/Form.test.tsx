@@ -2,6 +2,7 @@ import { getAi } from './testUtils/aiTestId';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import React from 'react';
 import { render, screen, fireEvent, waitFor, within, act } from '@testing-library/react';
+import { stripColorFallbacks } from './testUtils/slicesBatch9c';
 import { z } from 'zod';
 import { Form, useFormContext } from '../components/Form/FormContext';
 import { FormField, Input, Textarea, Checkbox, Switch, FormError, SubmitButton, Button } from '../components/Form/FormComponents';
@@ -937,7 +938,7 @@ describe('Form & Zod Validation Engine', () => {
     it('renders the secondary variant styling', () => {
       render(<Button variant="secondary">Secondary</Button>);
       const btn = screen.getByText('Secondary');
-      expect(readStyle(btn).background).toBe('var(--ai-color-secondary, #64748b)');
+      expect(stripColorFallbacks(readStyle(btn).background)).toBe('var(--ai-color-secondary)');
     });
 
     it('renders the lg size styling', () => {

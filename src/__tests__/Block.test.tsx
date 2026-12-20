@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import { stripColorFallbacks } from './testUtils/slicesBatch9c';
 import { Block } from '../components/Layout/Block';
 import { StyleDomainProvider } from '../theme/StyleDomainContext';
 import { axe } from './testUtils/axe';
@@ -22,15 +23,16 @@ describe('Block', () => {
     expect(block.style.borderInlineStartWidth).toBe('');
   });
 
+  // #1308 step 7, batch 9c: the literal colour fallbacks go, so only the variable is named (the fallback is stripped)
   const BACKGROUND_TOKENS = {
-    surface: 'var(--ai-color-surface, #ffffff)',
-    container: 'var(--ai-color-surface-container, #f3f4f6)',
-    primary: 'var(--ai-color-bg, #ffffff)',
+    surface: 'var(--ai-color-surface)',
+    container: 'var(--ai-color-surface-container)',
+    primary: 'var(--ai-color-bg)',
   } as const;
 
   it.each(Object.keys(BACKGROUND_TOKENS) as (keyof typeof BACKGROUND_TOKENS)[])('resolves the %s background token', bg => {
     render(<Block data-testid="block" background={bg}>x</Block>);
-    expect(screen.getByTestId('block').style.background).toBe(BACKGROUND_TOKENS[bg]);
+    expect(stripColorFallbacks(screen.getByTestId('block').style.background)).toBe(BACKGROUND_TOKENS[bg]);
   });
 
   it('applies padding/radius from the shared token scales when set', () => {
@@ -46,7 +48,7 @@ describe('Block', () => {
     expect(block.style.borderTopWidth).toBe('thin');
     expect(block.style.borderInlineStartWidth).toBe('thin');
     expect(block.style.borderTopStyle).toBe('solid');
-    expect(block.style.borderTopColor).toBe('var(--ai-color-border, #e5e7eb)');
+    expect(stripColorFallbacks(block.style.borderTopColor)).toBe('var(--ai-color-border)');
   });
 
   // Issue #647: Block used to be the one exception to "no toolcrib component

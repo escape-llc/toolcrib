@@ -25,13 +25,13 @@ export const Card: React.FC<CardProps> = (props) => {
   return padUnit(1) as never;
 };
 `,
-    'components/Card/CardSlice.ts': `import type { ThemeSlice } from '../../theme/slice';
+    'components/Card/CardSlice.ts': `import { defineGroupedSlice } from '../../theme/slice';
 
 export interface CardSliceState {
   radius: number;
 }
 
-export const CardThemeSlice: ThemeSlice<CardSliceState> = { id: 'card' };
+export const CardThemeSlice = { ...defineGroupedSlice({ groups: {} }).theme, id: 'card', name: 'Card' };
 `,
     'components/Overlay/Modal.tsx': `'use client';
 import React from 'react';
@@ -68,6 +68,9 @@ export const aiBus = { emit(_name: string, _payload: unknown) {} };
   defaultState?: T;
 }
 export const globalThemeSliceRegistry = { register(_slice: unknown) {} };
+export function defineGroupedSlice(def: unknown) {
+  return { theme: def };
+}
 export function useSliceOverrides() {
   return null;
 }
@@ -120,13 +123,13 @@ export const Gauge: React.FC<GaugeProps> = (props) => {
   return null;
 };
 `;
-  files['components/Gauge/GaugeSlice.ts'] = `import type { ThemeSlice } from '../../theme/slice';
+  files['components/Gauge/GaugeSlice.ts'] = `import { defineGroupedSlice } from '../../theme/slice';
 
 export interface GaugeSliceState {
   size: number;
 }
 
-export const GaugeThemeSlice: ThemeSlice<GaugeSliceState> = { id: 'gauge' };
+export const GaugeThemeSlice = defineGroupedSlice({ id: 'gauge', name: 'Gauge', groups: {} }).theme;
 `;
   files['theme/gaugeMath.ts'] = `export const clampGauge = (n: number) => Math.min(100, Math.max(0, n));
 `;

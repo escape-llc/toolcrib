@@ -67,7 +67,7 @@ describe('Kbd: raised is thickness md, flat is `thin`', () => {
   it('appearance is still a kind (raised | flat) driving the one variable, with no new state field', () => {
     expect(Object.keys(KbdThemeSlice.defaultState)).toEqual(['bottomEdge']);
     expect(KbdThemeSlice.defaultState).toEqual({ bottomEdge: { appearance: 'raised' } });
-    expect(KbdThemeSlice.fieldVars).toEqual({ bottomEdge: ['--ai-kbd-border-bottom-width'] });
+    expect(KbdThemeSlice.ownedVars).toEqual({ bottomEdge: ['--ai-kbd-border-bottom-width'] });
   });
 });
 
@@ -87,7 +87,7 @@ describe('Toast: stripe is thickness md at factor 2.5; border-only is none', () 
   it('the accent stays a kind driving the one variable, with no new state field', () => {
     expect(Object.keys(ToastThemeSlice.defaultState).sort()).toEqual(Object.keys(defaultToastState).sort());
     expect(Object.keys(defaultToastState).sort()).toEqual(['accent', 'shadow']);
-    expect(ToastThemeSlice.fieldVars?.accent).toEqual(['--ai-toast-accent-width']);
+    expect(ToastThemeSlice.ownedVars?.accent).toEqual(['--ai-toast-accent-width']);
     expect(Object.keys(defaultToastState)).not.toContain('accentWidth');
   });
 });
@@ -119,7 +119,7 @@ describe('Slider cap face: thickness md calc in background-size, both orientatio
     }
   });
   it('the shape stays a kind: the thumb group owns the size, width, height, radius and both faces, in both shapes', () => {
-    expect([...(SliderThemeSlice.fieldVars?.thumb ?? [])].sort()).toEqual([
+    expect([...(SliderThemeSlice.ownedVars?.thumb ?? [])].sort()).toEqual([
       '--ai-slider-thumb-face', '--ai-slider-thumb-face-vertical', '--ai-slider-thumb-height', '--ai-slider-thumb-radius', '--ai-slider-thumb-size', '--ai-slider-thumb-width',
     ]);
   });

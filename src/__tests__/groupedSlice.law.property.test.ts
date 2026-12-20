@@ -269,7 +269,7 @@ describe('registry partition: no CSS variable is owned by two groups', () => {
   it('every variable has exactly one owning group across all grouped slices', () => {
     const owner = new Map<string, string>();
     for (const s of grouped()) {
-      for (const [group, vars] of Object.entries(s.fieldVars ?? {})) {
+      for (const [group, vars] of Object.entries(s.ownedVars ?? {})) {
         for (const name of vars as string[]) {
           expect(owner.get(name), `${name} owned by ${owner.get(name)} and ${s.id}.${group}`).toBeUndefined();
           owner.set(name, `${s.id}.${group}`);
@@ -280,7 +280,7 @@ describe('registry partition: no CSS variable is owned by two groups', () => {
 
   it('every variable a grouped slice emits has an owner', () => {
     for (const s of grouped()) {
-      const owned = new Set(Object.values(s.fieldVars ?? {}).flat() as string[]);
+      const owned = new Set(Object.values(s.ownedVars ?? {}).flat() as string[]);
       for (const name of Object.keys(s.getCSSVariables(s.defaultState))) expect(owned.has(name), `${s.id}: ${name}`).toBe(true);
     }
   });

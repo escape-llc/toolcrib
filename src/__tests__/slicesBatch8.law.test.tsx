@@ -182,9 +182,9 @@ describe.each(SLICES8)('$id: the slice is built by defineGroupedSlice', (s) => {
     expect(typeof slice.compileMoves).toBe('function');
     expect(typeof slice.normalizePatch).toBe('function');
     expect(typeof slice.patchSchema).toBe('function');
-    expect(Object.keys(slice.fieldVars ?? {})).toEqual(s.groups);
+    expect(Object.keys(slice.ownedVars ?? {})).toEqual(s.groups);
     const g = groupedOf(s);
-    for (const name of s.groups) expect(sorted(slice.fieldVars?.[name] ?? []), `${s.id}.${name}`).toEqual(sorted([...g.groups[name].vars]));
+    for (const name of s.groups) expect(sorted(slice.ownedVars?.[name] ?? []), `${s.id}.${name}`).toEqual(sorted([...g.groups[name].vars]));
   });
 
   it('the slice file holds no hand-written getCSSVariables, no fieldVars, no XCSSVariables interface, and exports the ThemeSlice object literal (M14)', () => {

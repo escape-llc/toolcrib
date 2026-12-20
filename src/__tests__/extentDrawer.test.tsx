@@ -152,12 +152,12 @@ describe('fill: the whole viewport, on the right axis, ignoring extent and scale
   });
 });
 
-describe('fieldVars and sparse overrides', () => {
+describe('ownedVars and sparse overrides', () => {
   it('the size group (extent and fill together) owns both extent variables', () => {
-    expect([...(DrawerThemeSlice.fieldVars!.size as string[])].sort()).toEqual([HEIGHT, WIDTH]);
-    expect(DrawerThemeSlice.fieldVars).not.toHaveProperty('width');
-    expect(DrawerThemeSlice.fieldVars).not.toHaveProperty('extent');
-    expect(DrawerThemeSlice.fieldVars).not.toHaveProperty('fill');
+    expect([...(DrawerThemeSlice.ownedVars!.size as string[])].sort()).toEqual([HEIGHT, WIDTH]);
+    expect(DrawerThemeSlice.ownedVars).not.toHaveProperty('width');
+    expect(DrawerThemeSlice.ownedVars).not.toHaveProperty('extent');
+    expect(DrawerThemeSlice.ownedVars).not.toHaveProperty('fill');
   });
 
   it('getSparseVariables with only { size: extent lg } emits exactly the two extent variables, with the lg values', () => {

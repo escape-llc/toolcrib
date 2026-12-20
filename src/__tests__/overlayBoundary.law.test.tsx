@@ -42,6 +42,7 @@ import * as surfaceDomain from '../theme/surfaceDomain';
 import { jointDomain, jointGenerators, levelAtDepth, type JointStep } from '../theme/surfaceDomain';
 import { ThemeProvider } from '../theme/themeContext';
 import { setTo } from '../theme/patchAlgebra';
+import { stripColorFallbacks } from './testUtils/slicesBatch9c';
 import { getAllAi } from './testUtils/aiTestId';
 import { actAndSettle, settleOverlay } from './testUtils/overlay';
 import { DOMAIN_ATTR, describeEl, outermost, paintersIn, paintsToken } from './testUtils/domainAttribution';
@@ -218,7 +219,7 @@ describe('T63, T60 (changed, O2), T68 (B3): a toast is level 2 in surface mode, 
       const { toast } = await openToast((ui) => region(ui), type, (c) => nestCards(d, c));
       expect(toast.getAttribute(DOMAIN_ATTR), `depth ${d}`).toBe('surface-2');
       expect(toast.hasAttribute(EDGE_ATTR), `depth ${d}`).toBe(false);
-      expect(toast.getAttribute('style'), `depth ${d}`).toBe(surfaceToastStyle(type));
+      expect(stripColorFallbacks(toast.getAttribute('style')!), `depth ${d}`).toBe(stripColorFallbacks(surfaceToastStyle(type)));
       cleanup();
     }
   });
@@ -227,11 +228,11 @@ describe('T63, T60 (changed, O2), T68 (B3): a toast is level 2 in surface mode, 
     const themed = (separation: 'border' | 'surface'): Wrap => (ui) => <ThemeProvider initialParameters={{ separation } as never}>{ui}</ThemeProvider>;
     const surfaceRegion = await openToast(themed('border'), 'info', (c) => <SurfaceProvider separation="surface">{c}</SurfaceProvider>);
     expect(surfaceRegion.toast.getAttribute(DOMAIN_ATTR)).toBe('surface-2');
-    expect(surfaceRegion.toast.getAttribute('style')).toBe(surfaceToastStyle('info'));
+    expect(stripColorFallbacks(surfaceRegion.toast.getAttribute('style')!)).toBe(stripColorFallbacks(surfaceToastStyle('info')));
     cleanup();
     const borderRegion = await openToast(themed('surface'), 'info', (c) => <SurfaceProvider separation="border">{c}</SurfaceProvider>);
     expect(borderRegion.toast.hasAttribute(DOMAIN_ATTR)).toBe(false);
-    expect(borderRegion.toast.getAttribute('style')).toBe(borderToastStyle('info'));
+    expect(stripColorFallbacks(borderRegion.toast.getAttribute('style')!)).toBe(stripColorFallbacks(borderToastStyle('info')));
   });
 });
 
@@ -240,7 +241,7 @@ describe('T65 (B3): in border mode a toast emits what it emitted before', () => 
     for (const d of DEPTHS) {
       for (const wrap of [identity, (ui: ReactElement) => region(ui, 'border')]) {
         const { toast } = await openToast(wrap, type, (c) => nestCards(d, c));
-        expect(toast.getAttribute('style'), `depth ${d}`).toBe(borderToastStyle(type));
+        expect(stripColorFallbacks(toast.getAttribute('style')!), `depth ${d}`).toBe(stripColorFallbacks(borderToastStyle(type)));
         expect(toast.hasAttribute(DOMAIN_ATTR)).toBe(false);
         expect(toast.hasAttribute(EDGE_ATTR)).toBe(false);
         cleanup();

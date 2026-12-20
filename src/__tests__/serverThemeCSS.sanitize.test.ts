@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
 import { globalThemeSliceRegistry } from '../theme/slice';
+import { emittingSlice } from './testUtils/slicesBatch9c';
 
 describe('computeServerThemeCSS -- rootVariablesCSS is safe to render into a <style> tag (#831)', () => {
   afterEach(() => {
@@ -8,13 +9,7 @@ describe('computeServerThemeCSS -- rootVariablesCSS is safe to render into a <st
   });
 
   const registerHostile = (vars: Record<string, string>) =>
-    globalThemeSliceRegistry.register({
-      id: 'hostile-test',
-      name: 'Hostile',
-      category: 'Global' as never,
-      defaultState: {},
-      getCSSVariables: () => vars,
-    });
+    globalThemeSliceRegistry.register(emittingSlice('hostile-test', vars, 'Hostile', 'Global' as never));
 
   it('drops a declaration whose value could close the style tag or the rule', () => {
     registerHostile({

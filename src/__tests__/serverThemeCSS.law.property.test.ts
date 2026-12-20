@@ -22,6 +22,7 @@
  */
 import { describe, it, expect, afterEach } from 'vitest';
 import fc from 'fast-check';
+import { emittingSlice } from './testUtils/slicesBatch9c';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
 import { globalThemeSliceRegistry } from '../theme/slice';
 import { ensureThemeSlicesRegistered } from '../theme/registerThemeSlices';
@@ -193,13 +194,7 @@ describe('LAWS.md T33 -- computeServerThemeCSS output is inert inside a <style> 
   it('holds when a registered slice returns hostile variable names and values', () => {
     fc.assert(
       fc.property(fc.array(fc.tuple(hostileString, hostileString), { minLength: 1, maxLength: 6 }), (pairs) => {
-        globalThemeSliceRegistry.register({
-          id: 'hostile-law-t33',
-          name: 'Hostile',
-          category: 'Layout Primitives',
-          defaultState: {},
-          getCSSVariables: () => Object.fromEntries(pairs),
-        });
+        globalThemeSliceRegistry.register(emittingSlice('hostile-law-t33', Object.fromEntries(pairs), 'Hostile'));
         const { rootVariablesCSS } = computeServerThemeCSS();
         expect(violations(rootVariablesCSS, { declarations: true }), JSON.stringify(pairs)).toEqual([]);
         return true;

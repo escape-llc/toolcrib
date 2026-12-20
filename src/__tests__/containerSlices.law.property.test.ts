@@ -101,7 +101,7 @@ const pick = (vars: Record<string, string>, names: string[]) => Object.fromEntri
 
 describe.each(IDS)('B1, %s: the shape of the grouped slice', (id) => {
   it('owns exactly the groups and variables of the contract table', () => {
-    const got = Object.fromEntries(Object.entries(SLICES[id].fieldVars ?? {}).map(([g, names]) => [g, [...(names as string[])].sort()]));
+    const got = Object.fromEntries(Object.entries(SLICES[id].ownedVars ?? {}).map(([g, names]) => [g, [...(names as string[])].sort()]));
     expect(got).toEqual(Object.fromEntries(Object.entries(TABLE[id]).map(([g, names]) => [g, [...names].sort()])));
   });
 

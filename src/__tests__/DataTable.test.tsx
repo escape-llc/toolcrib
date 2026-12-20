@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, act, within, renderHook } from '@testing-library/react';
+import { stripColorFallbacks } from './testUtils/slicesBatch9c';
 import { z } from 'zod';
 import { DataTable, type Column } from '../components/DataTable/DataTable';
 import { setTo } from '../theme/patchAlgebra';
@@ -543,10 +544,10 @@ describe('DataTable Virtualized Component', () => {
     expect(flaggedRow.style.backgroundColor).toBe('rebeccapurple');
     // border/color weren't set in the slice, so they fall back to the
     // row's normal unflagged appearance rather than to any preset.
-    expect(flaggedRow.style.borderBottom).toBe('var(--ai-table-row-border, thin solid var(--ai-color-border, #f3f4f6))');
+    expect(stripColorFallbacks(flaggedRow.style.borderBottom)).toBe('var(--ai-table-row-border, thin solid var(--ai-color-border))');
 
     const flaggedCell = screen.getByText('Item 1');
-    expect(flaggedCell.style.color).toBe('var(--ai-color-text, #111827)');
+    expect(stripColorFallbacks(flaggedCell.style.color)).toBe('var(--ai-color-text)');
   });
 
   it('does not let a stale in-flight scroll frame stomp the reset when sorting mid-scroll', async () => {

@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { ThemeSliceRegistry, type ThemeSlice, getSparseVariables } from '../theme/slice';
+import { ThemeSliceRegistry, getSparseVariables } from '../theme/slice';
+import { defineGroupedSlice, defineKindedGroup } from '../theme/groupedSlice';
+import { css } from '../theme/cssKinds';
+import { setTo } from '../theme/patchAlgebra';
 import { ShadowThemeSlice, getShadowVariables, resolveShadow } from '../theme/shadow';
 import { MarginThemeSlice } from '../theme/margin';
 import { PaddingThemeSlice } from '../theme/padding';
@@ -55,43 +58,35 @@ describe('Modular Theme Slice Engine', () => {
   });
 });
 
-interface FixtureState {
-  padding: 'compact' | 'normal';
-  headerStyle: 'flush' | 'bordered';
-}
+// #1308 step 7, batch 9c: the fixture is grouped (the legacy `fieldVars` form is gone, and with it the fallback to the
+// full result of a slice that declared none).
+const choice = <const K extends string, const T extends string>(names: readonly K[], values: readonly T[], fallback: T, emit: (v: T) => Record<K, string>) =>
+  defineKindedGroup({
+    vars: Object.fromEntries(names.map((n) => [n, 'other'])) as Record<K, 'other'>,
+    defaultValue: fallback,
+    emit: (v: T) => Object.fromEntries(Object.entries<string>(emit(v)).map(([k, x]) => [k, css.other(x)])) as Record<K, ReturnType<typeof css.other>>,
+    normalize: (x) => (values.includes(x as T) ? (x as T) : fallback),
+    schema: (z) => z.enum(values as [T, ...T[]]) as never,
+  });
 
-interface FixtureVars extends Record<string, string> {
-  '--fixture-padding': string;
-  '--fixture-header-padding': string;
-  '--fixture-header-border': string;
-}
-
-const fixtureDefaultState: FixtureState = { padding: 'normal', headerStyle: 'bordered' };
-
-const fixtureSliceWithFieldVars: ThemeSlice<FixtureState, FixtureVars> = {
+const fixtureSlice = defineGroupedSlice({
   id: 'fixture',
   name: 'Fixture',
   category: 'Containers',
-  defaultState: fixtureDefaultState,
-  getCSSVariables: (state) => ({
-    '--fixture-padding': state.padding === 'compact' ? '0.5rem' : '1rem',
-    '--fixture-header-padding': state.padding === 'compact' ? '0.5rem' : '1rem',
-    '--fixture-header-border': state.headerStyle === 'flush' ? 'none' : '1px solid gray',
-  }),
-  fieldVars: {
-    padding: ['--fixture-padding', '--fixture-header-padding'],
-    headerStyle: ['--fixture-header-border'],
+  groups: {
+    padding: choice(['--fixture-padding', '--fixture-header-padding'], ['compact', 'normal'], 'normal', (v) => {
+      const size = v === 'compact' ? '0.5rem' : '1rem';
+      return { '--fixture-padding': size, '--fixture-header-padding': size };
+    }),
+    headerStyle: choice(['--fixture-header-border'], ['flush', 'bordered'], 'bordered', (v) => ({
+      '--fixture-header-border': v === 'flush' ? 'none' : '1px solid gray',
+    })),
   },
-};
-
-const fixtureSliceWithoutFieldVars: ThemeSlice<FixtureState, FixtureVars> = {
-  ...fixtureSliceWithFieldVars,
-  fieldVars: undefined,
-};
+}).theme;
 
 describe('getSparseVariables', () => {
-  it('emits only the variables reachable from the provided partial keys', () => {
-    const sparse = getSparseVariables(fixtureSliceWithFieldVars, { padding: 'compact' });
+  it('emits only the variables of the groups the patch names', () => {
+    const sparse = getSparseVariables(fixtureSlice, { padding: setTo('compact') });
 
     expect(sparse).toEqual({
       '--fixture-padding': '0.5rem',
@@ -100,10 +95,10 @@ describe('getSparseVariables', () => {
     expect(sparse['--fixture-header-border']).toBeUndefined();
   });
 
-  it('combines variables from multiple provided fields', () => {
-    const sparse = getSparseVariables(fixtureSliceWithFieldVars, {
-      padding: 'compact',
-      headerStyle: 'flush',
+  it('combines variables from multiple provided groups', () => {
+    const sparse = getSparseVariables(fixtureSlice, {
+      padding: setTo('compact'),
+      headerStyle: setTo('flush'),
     });
 
     expect(Object.keys(sparse).sort()).toEqual([
@@ -113,22 +108,12 @@ describe('getSparseVariables', () => {
     ]);
   });
 
-  it('ignores explicitly-undefined partial fields', () => {
-    const sparse = getSparseVariables(fixtureSliceWithFieldVars, { padding: undefined });
+  it('ignores explicitly-undefined groups', () => {
+    const sparse = getSparseVariables(fixtureSlice, { padding: undefined });
     expect(sparse).toEqual({});
   });
 
-  it('returns an empty patch for an empty partial', () => {
-    expect(getSparseVariables(fixtureSliceWithFieldVars, {})).toEqual({});
-  });
-
-  it('falls back to the full computed result when the slice has no fieldVars', () => {
-    const sparse = getSparseVariables(fixtureSliceWithoutFieldVars, { padding: 'compact' });
-
-    expect(sparse).toEqual({
-      '--fixture-padding': '0.5rem',
-      '--fixture-header-padding': '0.5rem',
-      '--fixture-header-border': '1px solid gray',
-    });
+  it('returns an empty patch for an empty patch', () => {
+    expect(getSparseVariables(fixtureSlice, {})).toEqual({});
   });
 });

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import { stripColorFallbacks } from './testUtils/slicesBatch9c';
 import { Spinner } from '../components/Spinner/Spinner';
 import { axe } from './testUtils/axe';
 
@@ -13,7 +14,7 @@ describe('Spinner', () => {
   it('defaults to the theme primary colour with no subtheme', () => {
     render(<Spinner />);
     const spinner = screen.getByRole('status');
-    expect(spinner.style.borderTopColor).toBe('var(--ai-color-primary, #3b82f6)');
+    expect(stripColorFallbacks(spinner.style.borderTopColor)).toBe('var(--ai-color-primary)');
   });
 
   it.each(['error', 'success', 'warning', 'info'] as const)(

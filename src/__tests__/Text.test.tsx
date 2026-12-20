@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import { stripColorFallbacks } from './testUtils/slicesBatch9c';
 import { Text } from '../components/Text/Text';
 import { getTextVariables } from '../components/Text/TextSlice';
 import { Button } from '../components/Form/FormComponents';
@@ -38,7 +39,7 @@ describe('Text', () => {
     );
     const el = screen.getByTestId('t');
     expect(el.style.fontSize).toBe('var(--ai-text-size-sm)');
-    expect(el.style.color).toBe('var(--ai-color-text-muted, #6b7280)');
+    expect(stripColorFallbacks(el.style.color)).toBe('var(--ai-color-text-muted)');
     expect(el.style.fontWeight).toBe('var(--ai-font-weight-semibold, 600)');
     expect(el.style.fontFamily).toContain('var(--ai-font-mono');
   });

@@ -4,7 +4,7 @@
  * groups, the ones it only READS must be written by the theme (the root sheet: palette, scale, radius, motion, surface
  * tokens) or by another group. A reference to anything else is a free variable: it would resolve to nothing, silently.
  *
- * Owners are found, not listed: the group-owned set is every registered slice's `fieldVars`, the theme-owned set is
+ * Owners are found, not listed: the group-owned set is every registered slice's `ownedVars`, the theme-owned set is
  * every custom property the theme's root sheet declares (`computeServerThemeCSS`, light and dark). The scan runs at each
  * grouped slice's default state and at random valid states, under every separation.
  */
@@ -40,7 +40,7 @@ function themeOwned(): Set<string> {
 /** The variables every registered slice's groups own. */
 function groupOwned(): Set<string> {
   ensureThemeSlicesRegistered();
-  return new Set(globalThemeSliceRegistry.getAll().flatMap((s) => Object.values(s.fieldVars ?? {}).flat() as string[]));
+  return new Set(globalThemeSliceRegistry.getAll().flatMap((s) => Object.values(s.ownedVars ?? {}).flat() as string[]));
 }
 
 /** The references of `emitted` (name -> value) that no owner declares: the free variables. */

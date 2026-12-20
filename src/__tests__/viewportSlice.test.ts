@@ -56,10 +56,10 @@ describe('ViewportThemeSlice', () => {
 
   it('declares its derived field map so a partial override emits only the variables it touches', () => {
     // the flat slice listed per field (mode, top, right, bottom, left); the inset is one sum, so its group owns all four variables
-    expect([...(ViewportThemeSlice.fieldVars?.inset ?? [])].sort()).toEqual([
+    expect([...(ViewportThemeSlice.ownedVars?.inset ?? [])].sort()).toEqual([
       '--ai-viewport-inset-bottom', '--ai-viewport-inset-left', '--ai-viewport-inset-right', '--ai-viewport-inset-top',
     ]);
-    expect(Object.keys(ViewportThemeSlice.fieldVars ?? {})).toEqual(['inset']);
+    expect(Object.keys(ViewportThemeSlice.ownedVars ?? {})).toEqual(['inset']);
   });
 
   it('readers use the vars with a 0px fallback', () => {

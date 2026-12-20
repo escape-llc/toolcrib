@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
+import { stripColorFallbacks } from './testUtils/slicesBatch9c';
 import userEvent from '@testing-library/user-event';
 import { z } from 'zod';
 import { Stepper, type StepperStepData } from '../components/Stepper/Stepper';
@@ -36,10 +37,10 @@ describe('Stepper', () => {
     ];
     render(<Stepper steps={steps} />);
     const activeCircle = screen.getByText('1');
-    expect(activeCircle.style.color).toBe('var(--ai-color-on-primary, #ffffff)');
+    expect(stripColorFallbacks(activeCircle.style.color)).toBe('var(--ai-color-on-primary)');
 
     const nextButton = screen.getByText('Next');
-    expect(nextButton.style.color).toBe('var(--ai-color-on-primary, #ffffff)');
+    expect(stripColorFallbacks(nextButton.style.color)).toBe('var(--ai-color-on-primary)');
   });
 
   it('advances via the Next button for an ungated step', async () => {

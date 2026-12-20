@@ -164,8 +164,8 @@ describe('sparse overrides (getSparseVariables)', () => {
   /** A patch of the radius alone: it acts on the rounded fiber, so under a round theme it shows nothing. */
   const radiusOnly = (r: unknown) => ({ corner: { kind: 'fiber', fibers: { rounded: { radius: setTo(r) } } } });
 
-  it('fieldVars maps the corner to --ai-avatar-radius', () => {
-    expect(slice().fieldVars).toEqual({ corner: [AVATAR.variable] });
+  it('ownedVars maps the corner to --ai-avatar-radius', () => {
+    expect(slice().ownedVars).toEqual({ corner: [AVATAR.variable] });
   });
 
   it('flipping to rounded emits exactly the one variable, with the default radius md; round is 50%', () => {

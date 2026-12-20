@@ -27,6 +27,7 @@ import fc from 'fast-check';
 import { ThemeProvider } from '../theme/themeContext';
 import * as themeContext from '../theme/themeContext';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
+import { emittingSlice } from './testUtils/slicesBatch9c';
 import { defaultParameters } from '../theme/defaultParameters';
 import { globalThemeSliceRegistry } from '../theme/slice';
 import { Stepper } from '../components/Stepper/Stepper';
@@ -222,13 +223,7 @@ describe('T33 extended: an unbalanced value never swallows the text after it', (
   });
 
   function emit(value: string) {
-    registry.register({
-      id: SLICE,
-      name: 'T33',
-      category: 'Layout Primitives',
-      defaultState: {},
-      getCSSVariables: () => ({ '--ai-zz-value': value, '--ai-zz-canary': 'kept' }),
-    });
+    registry.register(emittingSlice(SLICE, { '--ai-zz-value': value, '--ai-zz-canary': 'kept' }, 'T33'));
     return {
       server: computeServerThemeCSS().rootVariablesCSS,
       rendered: () =>
@@ -322,13 +317,7 @@ describe('T33 extended: an unbalanced value never swallows the text after it', (
   });
 
   it('a variable name that is not one custom property is not emitted', () => {
-    registry.register({
-      id: SLICE,
-      name: 'T33',
-      category: 'Layout Primitives',
-      defaultState: {},
-      getCSSVariables: () => ({ '--ai-zz-name: 0; zz-smuggled': '1', '--ai-zz-canary': 'kept' }),
-    });
+    registry.register(emittingSlice(SLICE, { '--ai-zz-name: 0; zz-smuggled': '1', '--ai-zz-canary': 'kept' }, 'T33'));
     const css = computeServerThemeCSS().rootVariablesCSS;
     expect(css).not.toContain('zz-smuggled');
     expect(css).toContain('\n  --ai-zz-canary: kept;');

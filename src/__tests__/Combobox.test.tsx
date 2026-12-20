@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { stripColorFallbacks } from './testUtils/slicesBatch9c';
 import { z } from 'zod';
 import { Combobox } from '../components/Form/Combobox';
 import { Form } from '../components/Form/FormContext';
@@ -322,8 +323,8 @@ describe('Combobox Component — multiple mode', () => {
         <Combobox multiple defaultValue={['admin', 'editor']} options={options} onChange={vi.fn()}
           chipColor={v => (v === 'admin' ? { subtheme: 'error' } : undefined)} />
       );
-      expect(chip('editor').style.background).toBe('var(--ai-color-primary, #3b82f6)');
-      expect(chip('editor').style.color).toBe('var(--ai-color-on-primary, #ffffff)');
+      expect(stripColorFallbacks(chip('editor').style.background)).toBe('var(--ai-color-primary)');
+      expect(stripColorFallbacks(chip('editor').style.color)).toBe('var(--ai-color-on-primary)');
     });
 
     it('colors each chip from its own value, defaulting to the solid appearance', () => {

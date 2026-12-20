@@ -62,12 +62,12 @@
  *  - `src/index.ts` and the manifest are generated.
  *  - `theme/viewport.ts` keeps exactly FOUR `0rem` literals (the `scaleLadderScan` allowlist entry 'theme/viewport.ts 0rem x4' is
  *    unchanged: the `none` fiber writes one `0rem` per inset); `theme/typography.tsx` holds none of 0.75, 0.8125, 0.875 (Law D).
- *  - Tests moved in this commit: `typography.test`, `scaleFontSize.law` (the `fieldVars` assertions), `viewportSlice.test`,
+ *  - Tests moved in this commit: `typography.test`, `scaleFontSize.law` (the derived-map assertions, `ownedVars` since 9c), `viewportSlice.test`,
  *    `livingColor.test`, `controlSize.test`, `scaleFontSizeSites` and `scaleTextFollowsMaster.law` (initial and runtime
  *    typography patches), `testUtils/themeEmission` (the typography states and the server override), `scaleLadderScan.law`
  *    (three register entries), the pinning lists (`groupedSlice.law`, `fold.slices.law`, `moves.law`, `themeSnapshot.schema.law`,
- *    `closedTerm.law`, `groupedSliceArbs`). `unionMirrors.law:107-115` asserts a property of every slice's `fieldVars` keys against
- *    its default state; the grouped slices keep a derived `fieldVars` map keyed by the group names, so it holds and is untouched
+ *    `closedTerm.law`, `groupedSliceArbs`). `unionMirrors.law:107-115` asserts a property of every slice's `ownedVars` keys against
+ *    its default state; the grouped slices keep a derived `ownedVars` map (9c) keyed by the group names, so it holds
  *    (the derived map is asserted below). `themeSliceRegistration` holds (the three `*ThemeSlice` names stay registered).
  *    `ThemeEditor.test` drives the real editor by label and holds unchanged.
  *
@@ -219,9 +219,9 @@ describe.each(SLICES9A)('$id: the slice is built by defineGroupedSlice', (s) => 
     expect(typeof slice.compileMoves).toBe('function');
     expect(typeof slice.normalizePatch).toBe('function');
     expect(typeof slice.patchSchema).toBe('function');
-    expect(Object.keys(slice.fieldVars ?? {})).toEqual(s.groups);
+    expect(Object.keys(slice.ownedVars ?? {})).toEqual(s.groups);
     const g = groupedOf(s);
-    for (const name of s.groups) expect(sorted(slice.fieldVars?.[name] ?? []), `${s.id}.${name}`).toEqual(sorted([...g.groups[name].vars]));
+    for (const name of s.groups) expect(sorted(slice.ownedVars?.[name] ?? []), `${s.id}.${name}`).toEqual(sorted([...g.groups[name].vars]));
   });
 
   it('the slice file holds no hand-written getCSSVariables, no fieldVars, no XCSSVariables interface, and exports the ThemeSlice object literal (M17)', () => {

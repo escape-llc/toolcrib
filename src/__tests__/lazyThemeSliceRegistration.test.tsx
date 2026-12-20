@@ -52,14 +52,9 @@ describe('theme slice registration is lazy and idempotent (#1033)', () => {
   it('an app slice registered at module scope (before the built-ins) still comes last and wins on a shared id or variable', async () => {
     const { globalThemeSliceRegistry } = await import('../theme/slice');
     const { ensureThemeSlicesRegistered } = await import('../theme/registerThemeSlices');
-    const appSlice = {
-      id: 'app-priority', name: 'Priority', category: 'Data Display' as const,
-      defaultState: {}, getCSSVariables: () => ({ '--ai-padding-md': 'APP' }),
-    };
-    const replacement = {
-      id: 'card', name: 'Card (app)', category: 'Containers' as const,
-      defaultState: {}, getCSSVariables: () => ({}),
-    };
+    const { emittingSlice } = await import('./testUtils/slicesBatch9c');
+    const appSlice = emittingSlice('app-priority', { '--ai-padding-md': 'APP' }, 'Priority', 'Data Display');
+    const replacement = emittingSlice('card', {}, 'Card (app)', 'Containers');
     globalThemeSliceRegistry.register(appSlice);
     globalThemeSliceRegistry.register(replacement);
     ensureThemeSlicesRegistered();

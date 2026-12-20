@@ -149,18 +149,18 @@ describe('typography slice (ruling 2)', () => {
     for (const m of [16, 20, 14.6]) expect(getTypographyVariables(typo(m))).toMatchObject(fontSizeVariables(m));
   });
 
-  // #1308 step 7, batch 9a: `fieldVars` is the slice's derived map from each group (named as the old field) to the variables it owns
-  it('masterFontSize fieldVars include every ladder variable and keep the existing four', () => {
-    const fv = TypographyThemeSlice.fieldVars?.masterFontSize ?? [];
+  // #1308 step 7, batch 9c: `ownedVars` is the slice's derived map from each group (named as the old field) to the variables it owns
+  it('masterFontSize ownedVars include every ladder variable and keep the existing four', () => {
+    const fv = TypographyThemeSlice.ownedVars?.masterFontSize ?? [];
     for (const s of SIZE5_STEPS) expect(fv, NAME(s)).toContain(NAME(s));
     for (const n of ['--ai-font-size-base', '--ai-font-size-control-sm', '--ai-font-size-control-md', '--ai-font-size-control-lg']) {
       expect(fv, n).toContain(n);
     }
   });
 
-  it('every variable a fieldVars entry names is one the slice emits', () => {
+  it('every variable an ownedVars entry names is one the slice emits', () => {
     const emitted = Object.keys(getTypographyVariables(typo(16)));
-    for (const names of Object.values(TypographyThemeSlice.fieldVars ?? {})) {
+    for (const names of Object.values(TypographyThemeSlice.ownedVars ?? {})) {
       for (const n of names as string[]) expect(emitted, n).toContain(n);
     }
   });

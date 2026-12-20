@@ -49,7 +49,7 @@ describe('Typography Theme Slice Engine', () => {
   });
 
   it('lists --ai-line-height under baseLineHeight in the derived field map so a sparse baseLineHeight-only override emits just that variable', () => {
-    expect(TypographyThemeSlice.fieldVars?.baseLineHeight).toEqual(['--ai-line-height']);
+    expect(TypographyThemeSlice.ownedVars?.baseLineHeight).toEqual(['--ai-line-height']);
   });
 
   it('derives --ai-font-size-control-sm/md/lg as ratios of masterFontSize (75%/87.5%/100%), so every sized control rescales with the one slider', () => {
@@ -87,12 +87,12 @@ describe('Typography Theme Slice Engine', () => {
 
   it('lists --ai-font-mono under monoFamily in the derived field map', () => {
     expect(TypographyThemeSlice.defaultState.monoFamily).toEqual({ family: 'system' });
-    expect(TypographyThemeSlice.fieldVars?.monoFamily).toEqual(['--ai-font-mono']);
+    expect(TypographyThemeSlice.ownedVars?.monoFamily).toEqual(['--ai-font-mono']);
   });
 
   it('lists all three control-font-size variables under masterFontSize in the derived field map, alongside --ai-font-size-base itself and the five ladder sizes', () => {
     // the flat assertion was an exact ordered list; the order of a derived map is not part of the contract, the set is
-    expect(sorted(TypographyThemeSlice.fieldVars?.masterFontSize)).toEqual(sorted([
+    expect(sorted(TypographyThemeSlice.ownedVars?.masterFontSize)).toEqual(sorted([
       '--ai-font-size-base',
       '--ai-font-size-control-sm',
       '--ai-font-size-control-md',

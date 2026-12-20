@@ -330,10 +330,30 @@ describe('analyzeExport — checklist rules', () => {
   });
 
   it('theme_slice fails when the registry hunks are missing', () => {
-    const slice = `import type { ThemeSlice } from '../../theme/slice';\nexport const FooThemeSlice: ThemeSlice<{}> = { id: 'foo' };\n`;
+    const slice = `import { defineGroupedSlice } from '../../theme/groupedSlice';\nexport const FooThemeSlice = defineGroupedSlice({ id: 'foo', name: 'Foo', groups: {} }).theme;\n`;
     const c = newComponent(`${header}export const Foo = () => null;\n`, { 'components/Foo/FooSlice.ts': slice });
     expect(c.theme_slice.status).toBe('fail');
     expect(c.theme_slice.details).toHaveLength(2);
+  });
+
+  // #1308 step 7 batch 9c (ruling D3): a consumer slice is one built by defineGroupedSlice, also when the object is spread
+  // into a literal. A hand-written `: ThemeSlice<` object is no longer a slice.
+  it('theme_slice detects the spread literal form of a grouped slice', () => {
+    const slice = `import { defineGroupedSlice } from '../../theme/groupedSlice';\nconst foo = defineGroupedSlice({ id: 'foo', name: 'Foo', groups: {} });\nexport const FooThemeSlice = { ...foo.theme, id: 'foo', name: 'Foo' };\n`;
+    const c = newComponent(`${header}export const Foo = () => null;\n`, { 'components/Foo/FooSlice.ts': slice });
+    expect(c.theme_slice.status).toBe('fail');
+  });
+
+  it('theme_slice does not apply to a hand-written `: ThemeSlice<` object', () => {
+    const slice = `import type { ThemeSlice } from '../../theme/slice';\nexport const FooThemeSlice: ThemeSlice<{}> = { id: 'foo' };\n`;
+    const c = newComponent(`${header}export const Foo = () => null;\n`, { 'components/Foo/FooSlice.ts': slice });
+    expect(c.theme_slice.status).toBe('n/a');
+  });
+
+  it('theme_slice does not apply to a file that only mentions defineGroupedSlice in a comment', () => {
+    const slice = `// see defineGroupedSlice(\nexport const foo = { id: 'foo' };\n`;
+    const c = newComponent(`${header}export const Foo = () => null;\n`, { 'components/Foo/FooSlice.ts': slice });
+    expect(c.theme_slice.status).toBe('n/a');
   });
 
   it('event_prefix fails when an attributed channel is not one of the contribution prefixes', () => {
@@ -382,7 +402,7 @@ describe('analyzeExport — attribution of quoted and hyphenated keys', () => {
       'eventBus/eventBus.ts': `export interface AIEventMap {\n  'card:opened': {};\n  "widget:changed": { v: number };\n}\n`,
       'components/ThemeEditor/sliceEditorControls.tsx': `export const SLICE_EDITOR_CONTROLS = {\n  card: (state: any) => null,\n  'my-widget': (state: any) => null,\n};\n`,
       'components/Widget/Widget.tsx': `/**\n * @manifest A widget\n * @manifestCategory Containers\n */\nexport const Widget = () => null;\n`,
-      'components/Widget/WidgetSlice.ts': `import type { ThemeSlice } from '../../theme/slice';\nexport const WidgetThemeSlice: ThemeSlice<{}> = { id: "my-widget" };\n`,
+      'components/Widget/WidgetSlice.ts': `import { defineGroupedSlice } from '../../theme/groupedSlice';\nexport const WidgetThemeSlice = defineGroupedSlice({ id: "my-widget", name: 'Widget', groups: {} }).theme;\n`,
     };
     const r = run(release, local);
     const widget = byName(r, 'Widget');

@@ -48,6 +48,7 @@ import {
 } from './testUtils/tableFills';
 import './testUtils/surfaceCases';
 import { rootVar } from './testUtils/documentStyles';
+import { stripColorFallbacks } from './testUtils/slicesBatch9c';
 
 afterEach(() => {
   cleanup();
@@ -367,24 +368,26 @@ describe('T65 border mode (M4): byte-identical to main 6d31642 in every way of b
       const root = subjectRoot(container);
       if (root.querySelector('[data-ai-domain], [data-ai-edge]')) failures.push(`${cfg.name}: a domain or edge attribute appeared in border mode`);
       const thead = root.querySelector('thead')!;
-      if (thead.getAttribute('style')?.includes('background: var(--ai-color-surface-container, #f9fafb)') !== true) failures.push(`${cfg.name}: thead background changed: ${thead.getAttribute('style')}`);
+      // #1308 step 7, batch 9c: literal colour fallbacks are stripped from what is read
+      const read = (el: Element) => stripColorFallbacks(el.getAttribute('style') ?? '');
+      if (!read(thead).includes('background: var(--ai-color-surface-container)')) failures.push(`${cfg.name}: thead background changed: ${thead.getAttribute('style')}`);
       for (const th of Array.from(thead.querySelectorAll<HTMLElement>('th')).filter(isSticky)) {
-        if (!th.getAttribute('style')?.includes('background: var(--ai-color-surface-container, #f9fafb)')) failures.push(`${cfg.name}: a pinned th background changed: ${th.getAttribute('style')}`);
+        if (!read(th).includes('background: var(--ai-color-surface-container)')) failures.push(`${cfg.name}: a pinned th background changed: ${th.getAttribute('style')}`);
       }
       for (const { tr, index, stripe } of bodyRows(root)) {
-        const style = tr.getAttribute('style') ?? '';
-        const want = stripe ? 'background-color: var(--ai-table-stripe-bg, var(--ai-color-surface-container, #f9fafb))' : 'background-color: transparent';
+        const style = read(tr);
+        const want = stripe ? 'background-color: var(--ai-table-stripe-bg, var(--ai-color-surface-container))' : 'background-color: transparent';
         if (!style.includes(want)) failures.push(`${cfg.name}: row ${index} style lost "${want}": ${style}`);
         for (const td of Array.from(tr.querySelectorAll<HTMLElement>('td')).filter(isSticky)) {
-          const ts = td.getAttribute('style') ?? '';
-          const over = stripe ? 'var(--ai-table-stripe-bg, var(--ai-color-surface-container, #f9fafb))' : 'transparent';
-          const wantCell = `background: linear-gradient(${over}, ${over}), var(--ai-color-surface, #ffffff)`;
+          const ts = read(td);
+          const over = stripe ? 'var(--ai-table-stripe-bg, var(--ai-color-surface-container))' : 'transparent';
+          const wantCell = `background: linear-gradient(${over}, ${over}), var(--ai-color-surface)`;
           if (!ts.includes(wantCell)) failures.push(`${cfg.name}: row ${index} pinned cell lost "${wantCell}": ${ts}`);
         }
       }
       if (cfg.footer) {
-        const fs = footerOf(root).getAttribute('style') ?? '';
-        if (!fs.includes('background: var(--ai-color-surface-container, #f9fafb)')) failures.push(`${cfg.name}: footer background changed: ${fs}`);
+        const fs = read(footerOf(root));
+        if (!fs.includes('background: var(--ai-color-surface-container)')) failures.push(`${cfg.name}: footer background changed: ${fs}`);
       }
       cleanup();
       document.documentElement.removeAttribute('style');

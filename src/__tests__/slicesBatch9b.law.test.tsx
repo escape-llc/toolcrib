@@ -71,7 +71,7 @@
  *    `margin.test`, `radius.test`, `scaleModes.law(.property)`, `scaleModesWiring`, `scaleFallback.*`, `scaleSpread.emission.law`,
  *    `responsive.test`, `responsive.law.property`, `media.law.property`, `media.sheets.law`, `fold.sizing.law.property`,
  *    `testUtils/spacingFields`, `sliceCorruptedState` (a grouped state with a corrupted `mode` degrades to the default),
- *    `unionMirrors.law:107-115` (the derived `fieldVars` key `mode` is a key of the default state), `serverThemeCSS.law`,
+ *    `unionMirrors.law:107-115` (the derived `ownedVars` key `mode` is a key of the default state), `serverThemeCSS.law`,
  *    `themeSnapshot.schema.law` (built from the provider's `sliceStates`, which has none of the four), `rootTokensPre1262`.
  *  - `scaleLadderScan.law` (Law A scans the exported `*SliceState` types): an exported `PaddingSliceState` would resolve `mode.base`
  *    to the exact Size5 + none ladder and `ShadowSliceState.mode` to Size3 + none, so it needs no register entry; a new rem literal in
@@ -282,8 +282,8 @@ describe.each(FAMILIES)('$id: the slice is built by defineGroupedSlice, one grou
     expect(typeof slice.compileMoves).toBe('function');
     expect(typeof slice.normalizePatch).toBe('function');
     expect(typeof slice.patchSchema).toBe('function');
-    expect(Object.keys(slice.fieldVars ?? {})).toEqual([GROUP_NAME]);
-    expect(sorted(slice.fieldVars?.[GROUP_NAME] ?? [])).toEqual(sorted(s.variables));
+    expect(Object.keys(slice.ownedVars ?? {})).toEqual([GROUP_NAME]);
+    expect(sorted(slice.ownedVars?.[GROUP_NAME] ?? [])).toEqual(sorted(s.variables));
   });
 
   it('keeps the exported helpers: the derived getter and the resolver are functions', () => {

@@ -21,6 +21,7 @@
  * surface mode, not the region; (e) fixing the fill but not the domain attribute, or the reverse.
  */
 import type { CSSProperties, ReactElement } from 'react';
+import { stripColorFallbacks } from './testUtils/slicesBatch9c';
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, cleanup } from '@testing-library/react';
 import { DataTable, type Column, type DataTableProps } from '../components/DataTable/DataTable';
@@ -181,7 +182,8 @@ describe('T70 (#1295): border mode with no level is unchanged (M b)', () => {
     ['SurfaceProvider border', (ui) => region(ui, 'border')],
     ['ThemeProvider border + SurfaceProvider border', (ui) => <ThemeProvider initialParameters={{ separation: 'border' } as never}>{region(ui, 'border')}</ThemeProvider>],
   ];
-  const READS = 'background-color: var(--ai-table-stripe-bg, var(--ai-color-surface-container, #f9fafb))';
+  // #1308 step 7, batch 9c: literal colour fallbacks are stripped from what is read
+  const READS = 'background-color: var(--ai-table-stripe-bg, var(--ai-color-surface-container))';
 
   it.each(cases)('%s: stripe rows still read the variable with the container-tone fallback and carry no domain', (_n, cfg) => {
     const failures: string[] = [];
@@ -192,7 +194,7 @@ describe('T70 (#1295): border mode with no level is unchanged (M b)', () => {
         const rows = bodyRows(root).filter((r) => r.stripe);
         if (rows.length < 2) failures.push(`${name}: vacuous, ${rows.length} stripe rows`);
         for (const { tr, index } of rows) {
-          if (!(tr.getAttribute('style') ?? '').includes(READS)) failures.push(`${name}${overrides ? ' + overrides striped' : ''}: row ${index} style lost "${READS}": ${tr.getAttribute('style')}`);
+          if (!stripColorFallbacks(tr.getAttribute('style') ?? '').includes(READS)) failures.push(`${name}${overrides ? ' + overrides striped' : ''}: row ${index} style lost "${READS}": ${tr.getAttribute('style')}`);
           if (tr.hasAttribute('data-ai-domain')) failures.push(`${name}: row ${index} carries a domain`);
         }
         cleanup();

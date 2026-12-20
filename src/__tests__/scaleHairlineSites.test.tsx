@@ -37,7 +37,7 @@ const calcFor = (step: string) => `calc(var(--ai-unit-thickness) * var(--ai-scal
 
 interface Site {
   name: string;
-  slice: { id: string; defaultState: any; getCSSVariables: (s: any) => Record<string, string>; fieldVars?: Record<string, string[]> };
+  slice: { id: string; defaultState: any; getCSSVariables: (s: any) => Record<string, string>; ownedVars?: Readonly<Record<string, readonly string[]>> };
   /** The group that holds the width field. */
   group: string;
   /** Set when the group is a sum whose variant holds the edge: the key of the edge within the group's value. */
