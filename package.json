@@ -36,7 +36,7 @@
     "usage-report": "node scripts/usage-report.js"
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0",
+    "@base-ui/react": "^1.10.0",
     "@internationalized/date": "^3.12.4",
     "@visx/axis": "^4.0.0",
     "@visx/curve": "^4.0.0",
@@ -55,7 +55,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@guidepup/guidepup": "^0.41.0",
-    "@guidepup/playwright": "^0.21.0",
+    "@guidepup/playwright": "^0.22.0",
     "@guidepup/setup": "^0.30.0",
     "@playwright/test": "^1.66.1",
     "@testing-library/dom": "^10.4.2",
@@ -63,15 +63,15 @@
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.15",
     "@types/node": "^26.6.12",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "^5.1.0",
     "axe-core": "^4.14.1",
     "fast-check": "^4.11.0",
     "handlebars": "^4.7.10",
-    "jsdom": "31.0.1",
-    "typescript": "^7.0.2",
+    "jsdom": "31.3.0",
+    "typescript": "^7.1.2",
     "vite": "^8.4.4",
     "vitest": "^5.1.2",
     "vitest-axe": "^0.1.0"
