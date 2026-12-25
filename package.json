@@ -55,7 +55,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@guidepup/guidepup": "^0.41.0",
-    "@guidepup/playwright": "^0.21.0",
+    "@guidepup/playwright": "^0.22.0",
     "@guidepup/setup": "^0.30.0",
     "@playwright/test": "^1.66.1",
     "@testing-library/dom": "^10.4.2",
@@ -63,7 +63,7 @@
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.15",
     "@types/node": "^26.6.12",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "^5.1.0",
