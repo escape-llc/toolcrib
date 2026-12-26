@@ -247,7 +247,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({ themeManagement = true
   const [savedThemes, setSavedThemes] = useState<SavedTheme[]>([]);
   useEffect(() => {
     // Reads an external system (localStorage) once it exists.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // eslint-disable-next-line react-hooks-js/set-state-in-effect
     setSavedThemes(listSavedThemes());
   }, []);
   const [importError, setImportError] = useState<string | null>(null);

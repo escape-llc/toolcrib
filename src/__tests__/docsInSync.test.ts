@@ -27,8 +27,8 @@ const DRIFT_HINT =
   `  - Real drift: source changed but the generated file wasn't regenerated. Fix: rerun the same command ` +
   `with --write instead of --check, then commit the result.`;
 const MISSING_SCRIPTS_DEPS_HINT =
-  `  - scripts/node_modules isn't installed: scripts/lib/extract.js needs the typescript@6.x pinned in ` +
-  `scripts/package.json, isolated from root's own typescript version — see AGENTS.md's TypeScript section. ` +
+  `  - scripts/node_modules isn't installed: the generators need the dependencies in scripts/package.json ` +
+  `(see contributing/typescript-lint.md, "TypeScript"). ` +
   `Run \`npm install\` inside scripts/ before this test suite, not after.`;
 
 function runDriftCheck(command: string): void {
@@ -43,7 +43,7 @@ function runDriftCheck(command: string): void {
     // distinct, reliable textual signatures (generate-manifest.js/
     // generate-docs.js's own "... drift detected in N file(s)" message;
     // ScriptTarget/createSourceFile/"Cannot read properties of undefined"
-    // for the missing-scripts-deps TypeScript break -- see AGENTS.md's
+    // for the missing-scripts-deps break -- see contributing/typescript-lint.md's
     // TypeScript section), so there's no need to make a human read past an
     // irrelevant explanation to find the one that applies. Previously
     // always printed both regardless of which one the output actually
@@ -60,7 +60,9 @@ function runDriftCheck(command: string): void {
   }
 }
 
-describe('generated docs stay in sync with source', () => {
+// Each test spawns a generator, which parses the whole toolkit through TypeScript 7's native parser process;
+// under the full suite's parallel load that can pass the default 5 s.
+describe('generated docs stay in sync with source', { timeout: 30_000 }, () => {
   it('component-manifest.json (and its ai-docs/manifest/ category split) has no drift', () => {
     runDriftCheck('node scripts/generate-manifest.js --check');
   });

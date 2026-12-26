@@ -39,7 +39,7 @@ describe('scripts/build-engine.js', () => {
   });
 
   it('affected with an unrelated file reports no affected node', () => {
-    const output = run('node scripts/build-engine.js affected scripts/eslint.config.js');
+    const output = run('node scripts/build-engine.js affected .oxlintrc.json');
     expect(output).toContain('No graph node is affected');
   });
 

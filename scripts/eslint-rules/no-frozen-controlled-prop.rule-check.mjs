@@ -15,13 +15,12 @@
 // same confirmation, not a first attempt at guessing what the bug looked
 // like.
 
-import { RuleTester } from 'eslint';
-import tseslint from 'typescript-eslint';
+import { RuleTester, typescriptParser } from './oxlintRuleTester.mjs';
 import { noFrozenControlledProp } from '../../eslint-rules/no-frozen-controlled-prop.js';
 
 const ruleTester = new RuleTester({
   languageOptions: {
-    parser: tseslint.parser,
+    parser: typescriptParser,
     ecmaVersion: 2022,
     sourceType: 'module',
     parserOptions: { ecmaFeatures: { jsx: true } },
@@ -36,7 +35,7 @@ function expectFrozen(attrName, expectedDefaultName) {
   };
 }
 
-ruleTester.run('no-frozen-controlled-prop', noFrozenControlledProp, {
+await ruleTester.run('no-frozen-controlled-prop', noFrozenControlledProp, {
   valid: [
     // Genuinely controlled: `value` traces back to the component's own
     // `value` prop (renamed via destructuring), never `defaultValue` --

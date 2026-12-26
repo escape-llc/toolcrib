@@ -93,16 +93,13 @@ jobs:
       - name: Install toolkit dependencies
         run: npm ci
 
-      # scripts/lib/extract.js has its own isolated devDependency (a pinned
-      # typescript@6.x — see contributing/typescript-lint.md, "TypeScript") that
-      # root's own npm ci above doesn't install. This has to run BEFORE
-      # "Run toolkit test suite" below, not after: src/__tests__/
-      # docsInSync.test.ts (part of that suite) shells out to
-      # scripts/generate-*.js --check itself, and without scripts/
-      # node_modules already present, Node resolves `typescript` from
-      # root's own node_modules instead (7.x, whose reduced API surface is
-      # missing ts.ScriptTarget/createSourceFile) — a real ordering bug
-      # that broke every run of this exact job, not a hypothetical.
+      # scripts/ has its own package.json (the oxlint binary and the React
+      # compiler-rules plugin `npm run lint` loads, yaml, eslint for the
+      # shipped flat-config check) that root's own npm ci above doesn't
+      # install. This has to run BEFORE "Run toolkit test suite" below and
+      # before Lint: both shell out to scripts/node_modules binaries. It
+      # declares the same typescript as root (one TypeScript version; see
+      # contributing/typescript-lint.md, "TypeScript").
       - name: Install scripts/ dependencies
         run: npm ci
         working-directory: scripts
@@ -110,16 +107,14 @@ jobs:
       - name: Run toolkit test suite
         run: npm test
 
-      # eslint/typescript-eslint live in scripts/'s isolated node_modules
-      # (already installed by "Install scripts/ dependencies" above), not
-      # root's — see contributing/typescript-lint.md, "Linting" for why (typescript-eslint
-      # hard-fails against root's TS 7.x, the same class of break as
-      # extract.js's). Scoped to eslint-plugin-react-hooks's rules, plus a
-      # local toolcrib-internal plugin (scripts/eslint-rules/theme-tokens.js)
-      # catching the three self-inflicted anti-pattern shapes a real audit
-      # of Toolcrib's own components against ai-docs/CORE.md's Anti-Patterns
-      # section found live.
-      # RuleTester unit tests for the vendored rules that carry real,
+      # Lint is oxlint (scripts/node_modules, installed above) driven by the
+      # root .oxlintrc.json: the React hooks and compiler rules, plus the
+      # repo's own toolcrib-internal plugin
+      # (scripts/eslint-rules/theme-tokens.js) catching the self-inflicted
+      # anti-pattern shapes a real audit of Toolcrib's own components against
+      # ai-docs/CORE.md's Anti-Patterns section found live.
+      # Rule tests (run through oxlint by scripts/eslint-rules/oxlintRuleTester.mjs)
+      # for the vendored rules that carry real,
       # non-trivial detection logic (no-missing-use-client: 4 independent
       # detection categories plus scope-resolution logic, a false negative
       # silently ships a real build-breaking bug rather than a lint nit;
@@ -128,11 +123,8 @@ jobs:
       # -- see eslint-rules/no-frozen-controlled-prop.js's own header for
       # the four real, live component bugs it was built from). Run before
       # Lint below, not after -- verify the rules themselves work before
-      # trusting them to police the real corpus. Plain `node`, not Vitest:
-      # root's own package.json has no `eslint` dependency at all
-      # (deliberately isolated to scripts/), and ESLint's RuleTester needs
-      # no test framework to function.
-      - name: Test custom ESLint rules
+      # trusting them to police the real corpus. Plain `node`, not Vitest.
+      - name: Test custom lint rules
         run: npm run test-eslint-rules
 
       - name: Lint (React hooks correctness + theme token usage)
@@ -311,9 +303,9 @@ jobs:
         run: npm ci
 
       # See "Install scripts/ dependencies" above in the test job -- same
-      # ordering requirement (scripts/lib/extract.js's isolated
-      # typescript@6.x has to be installed before anything that shells out
-      # to scripts/generate-*.js, which build-release.js does internally).
+      # ordering requirement (scripts/ dependencies have to be installed
+      # before anything that shells out to scripts/generate-*.js, which
+      # build-release.js does internally).
       - name: Install scripts/ dependencies
         run: npm ci
         working-directory: scripts

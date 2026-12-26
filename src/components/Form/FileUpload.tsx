@@ -1,6 +1,6 @@
 'use client';
 
-/* eslint-disable react-hooks/refs -- previewUrlsRef is read during render
+/* eslint-disable react-hooks-js/refs -- previewUrlsRef is read during render
    (line ~308, looking up an already-created object URL to display) but is
    only ever WRITTEN inside real event handlers (addFiles/removeItem
    above) or an unmount-cleanup effect -- never during render itself. A

@@ -1,11 +1,10 @@
 // Table-driven tests for ../../eslint-rules/no-literal-style-values.js,
-// using ESLint's own RuleTester -- same rationale as the sibling
-// *.rule-check.mjs files. Parsed with espree only (no typescript-eslint):
-// the rule needs no TypeScript tooling.
+// run through oxlint by ./oxlintRuleTester.mjs, like the sibling
+// *.rule-check.mjs files. Parsed as plain JS + JSX unless a tester says
+// otherwise: the rule needs no TypeScript tooling.
 
 import assert from 'node:assert/strict';
-import { RuleTester } from 'eslint';
-import tseslint from 'typescript-eslint';
+import { RuleTester, typescriptParser } from './oxlintRuleTester.mjs';
 import { noLiteralStyleValues, stripVars, findLiteralColor, findPixelLength } from '../../eslint-rules/no-literal-style-values.js';
 
 // The pure helpers first: var() stripping has to handle nested parens in a fallback.
@@ -37,7 +36,7 @@ const ruleTester = new RuleTester({
 const color = /uses the literal color/;
 const length = /literal length|renders as/;
 
-ruleTester.run('no-literal-style-values', noLiteralStyleValues, {
+await ruleTester.run('no-literal-style-values', noLiteralStyleValues, {
   valid: [
     "<div style={{ color: 'var(--ai-color-text-muted)', padding: 'var(--ai-padding-md)' }} />",
     // A literal only as a var() fallback is fine.
@@ -85,7 +84,7 @@ const duration = /--ai-duration-/;
 const easing = /--ai-easing/;
 const reducedMotion = /reduced.motion/i;
 
-ruleTester.run('no-literal-style-values (font + motion)', noLiteralStyleValues, {
+await ruleTester.run('no-literal-style-values (font + motion)', noLiteralStyleValues, {
   valid: [
     // fontFamily from the theme, with or without a literal fallback.
     "<div style={{ fontFamily: 'var(--ai-font-sans)' }} />",
@@ -154,7 +153,7 @@ ruleTester.run('no-literal-style-values (font + motion)', noLiteralStyleValues, 
   ],
 });
 
-ruleTester.run('no-literal-style-values (calc / color-mix)', noLiteralStyleValues, {
+await ruleTester.run('no-literal-style-values (calc / color-mix)', noLiteralStyleValues, {
   valid: [
     "<div style={{ padding: 'calc(var(--ai-padding-md) * 2)' }} />",
     "<div style={{ padding: 'calc(var(--ai-padding-md) + 4px)' }} />",
@@ -170,7 +169,7 @@ ruleTester.run('no-literal-style-values (calc / color-mix)', noLiteralStyleValue
   ],
 });
 
-ruleTester.run('no-literal-style-values (custom components)', noLiteralStyleValues, {
+await ruleTester.run('no-literal-style-values (custom components)', noLiteralStyleValues, {
   valid: [
     // Names imported from '#toolcrib' are toolkit and are not checked.
     "import { Card } from '#toolcrib';\n<Card style={{ color: '#fff' }} />",
@@ -215,19 +214,19 @@ ruleTester.run('no-literal-style-values (custom components)', noLiteralStyleValu
 // Object literals declared with a CSSProperties type: needs a TypeScript parser.
 const tsTester = new RuleTester({
   languageOptions: {
-    parser: tseslint.parser,
+    parser: typescriptParser,
     ecmaVersion: 2022,
     sourceType: 'module',
     parserOptions: { ecmaFeatures: { jsx: true } },
   },
 });
 
-ruleTester.run('no-literal-style-values (espree: types are not parsed, plain objects ignored)', noLiteralStyleValues, {
+await ruleTester.run('no-literal-style-values (espree: types are not parsed, plain objects ignored)', noLiteralStyleValues, {
   valid: ["const card = { color: '#fff', padding: '12px' };"],
   invalid: [],
 });
 
-tsTester.run('no-literal-style-values (CSSProperties-typed objects)', noLiteralStyleValues, {
+await tsTester.run('no-literal-style-values (CSSProperties-typed objects)', noLiteralStyleValues, {
   valid: [
     // Theme values are fine in a typed object.
     "const card: React.CSSProperties = { color: 'var(--ai-color-text)', padding: 'var(--ai-padding-md)' };",
@@ -266,7 +265,7 @@ tsTester.run('no-literal-style-values (CSSProperties-typed objects)', noLiteralS
 // A bare number on a length property inside a ternary/logical arm (Gemini, PR #1191).
 const px = /renders as .*px/;
 
-ruleTester.run('no-literal-style-values (bare numbers in conditional arms)', noLiteralStyleValues, {
+await ruleTester.run('no-literal-style-values (bare numbers in conditional arms)', noLiteralStyleValues, {
   valid: [
     "<div style={{ padding: c ? 0 : 'var(--ai-padding-md)' }} />",
     '<div style={{ lineHeight: c ? 1.5 : 2 }} />',
@@ -284,7 +283,7 @@ ruleTester.run('no-literal-style-values (bare numbers in conditional arms)', noL
   ],
 });
 
-tsTester.run('no-literal-style-values (bare numbers in conditional arms, CSSProperties)', noLiteralStyleValues, {
+await tsTester.run('no-literal-style-values (bare numbers in conditional arms, CSSProperties)', noLiteralStyleValues, {
   valid: [
     "const s: React.CSSProperties = { padding: c ? 0 : 'var(--ai-padding-md)' };",
     'const s: React.CSSProperties = { lineHeight: c ? 1.5 : 2, flex: c ? 1 : 2 };',

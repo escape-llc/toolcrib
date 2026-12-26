@@ -73,7 +73,7 @@ export function useStackedZIndex(tier: ZIndexScale): number {
     // useSyncExternalStore doesn't fit this shape: it hands every
     // subscriber the same shared snapshot, not a unique per-caller value,
     // and there's no snapshot to read until this exact registration happens.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // eslint-disable-next-line react-hooks-js/set-state-in-effect
     setZIndex(Z_INDEX[tier] + depth * SLOT_WIDTH);
     return () => {
       zIndexStackManager.unregister(tier, depth);

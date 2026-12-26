@@ -68,7 +68,7 @@ describe('ToolcribProvider', () => {
       // Test-only capture pattern (render, then assert on the captured
       // value) -- safe here since RTL's render() is single-pass, not
       // concurrent-replayed.
-      // eslint-disable-next-line react-hooks/globals
+      // eslint-disable-next-line react-hooks-js/globals
       seen = useLocaleStrings().tree.treeLabel;
       return null;
     };

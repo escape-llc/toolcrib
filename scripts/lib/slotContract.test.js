@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import ts from 'typescript';
+import ts from './ts.js';
 import { annotationSlotNames, attachedSlots, checkSlotContract } from './slotContract.js';
 
 // Same shape findComponentDeclarations() hands the contract: the exported

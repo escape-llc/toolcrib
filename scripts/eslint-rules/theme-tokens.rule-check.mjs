@@ -8,13 +8,12 @@
 // #435), not a synthetic worry -- see theme-tokens.js's own comments at
 // each fix site for the full account.
 
-import { RuleTester } from 'eslint';
-import tseslint from 'typescript-eslint';
+import { RuleTester, typescriptParser } from './oxlintRuleTester.mjs';
 import { themeTokensPlugin, CSS_VARIABLE_KEY_PATTERN } from './theme-tokens.js';
 
 const ruleTester = new RuleTester({
   languageOptions: {
-    parser: tseslint.parser,
+    parser: typescriptParser,
     ecmaVersion: 2022,
     sourceType: 'module',
     parserOptions: { ecmaFeatures: { jsx: true } },
@@ -31,7 +30,7 @@ const noUnscaledBoxshadow = themeTokensPlugin.rules['no-unscaled-boxshadow'];
 // without a bigger refactor than either fix here warrants).
 const REAL_DEFINED_VAR = '--ai-table-row-height';
 
-ruleTester.run('no-unscaled-boxshadow', noUnscaledBoxshadow, {
+await ruleTester.run('no-unscaled-boxshadow', noUnscaledBoxshadow, {
   valid: [
     // Baseline: the global elevation scale alone is always valid.
     `const style = { boxShadow: 'var(--ai-shadow-md)' };`,
@@ -66,7 +65,7 @@ ruleTester.run('no-unscaled-boxshadow', noUnscaledBoxshadow, {
   ],
 });
 
-ruleTester.run('no-unscaled-pill-radius', themeTokensPlugin.rules['no-unscaled-pill-radius'], {
+await ruleTester.run('no-unscaled-pill-radius', themeTokensPlugin.rules['no-unscaled-pill-radius'], {
   valid: [`const style = { borderRadius: 'var(--ai-radius-xl)' };`],
   invalid: [
     {

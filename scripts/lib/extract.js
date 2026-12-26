@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import { validateStates, validateGuarantees, parseManifestConstraints } from './manifestContracts.js';
 import { annotationSlotNames, attachedSlots, isObjectAssignCall, checkSlotContract } from './slotContract.js';
 import path from 'node:path';
-import ts from 'typescript';
+import ts from './ts.js';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = path.resolve(fileURLToPath(new URL('../..', import.meta.url)));
@@ -48,33 +48,6 @@ export const CATEGORY_SLUGS = {
 // -------------------------------------------------------------------------
 // Generic TS AST helpers
 // -------------------------------------------------------------------------
-
-// Preflight: scripts/lib/extract.js depends on the classic TS Compiler API
-// (ts.createSourceFile, ts.ScriptTarget, ...), which TypeScript 7's package
-// export dropped entirely (reduced to { version, versionMajorMinor }) — see
-// root AGENTS.md's "TypeScript" section for the full story. scripts/ pins
-// its own typescript@6.0.3 in scripts/package.json specifically so this
-// works, but Node only resolves it from scripts/node_modules if that's
-// actually been installed — a fresh clone or a root-only `npm install`
-// leaves scripts/node_modules empty, and Node then falls back to whatever
-// `typescript` root has (currently 7.x), silently handing this module the
-// wrong version. Checked once at import time, right where the dependency is
-// actually used, so the failure points here instead of surfacing many
-// frames deep as a bare "Cannot read properties of undefined (reading
-// 'Latest')" the first time parse() runs.
-if (typeof ts.createSourceFile !== 'function' || !ts.ScriptTarget) {
-  throw new Error(
-    'scripts/lib/extract.js needs the classic TypeScript Compiler API ' +
-      '(ts.createSourceFile, ts.ScriptTarget), which is missing from the ' +
-      '"typescript" module Node just resolved. This almost always means ' +
-      'scripts/node_modules was never installed (or is stale) and Node ' +
-      'fell back to root\'s typescript@7.x, whose package export dropped ' +
-      'the classic API entirely.\n\n' +
-      'Fix: run `npm install` inside scripts/ (separately from root\'s own ' +
-      '`npm install`) — see root AGENTS.md\'s "TypeScript" section for why ' +
-      'these are two independent installs.'
-  );
-}
 
 export function parse(filePath) {
   // Normalize line endings up front so every downstream .getText()/.text
@@ -198,7 +171,7 @@ export function generateThemeParametersFields() {
   if (!iface) throw new Error('ThemeParameters interface not found in theme/harmonies.ts');
   return iface.members.filter(ts.isPropertySignature).map((m) => ({
     name: m.name.getText(sourceFile),
-    optional: !!m.questionToken,
+    optional: !!m.postfixToken,
     type: m.type ? m.type.getText(sourceFile) : 'unknown',
   }));
 }
@@ -582,7 +555,7 @@ function stripPropsForLead(text) {
 
 /** `FormProps<T>` -> `FormProps` (strip generic type arguments for the interface lookup). */
 function unwrapGeneric(typeNode) {
-  if (ts.isTypeReferenceNode(typeNode)) return ts.factory.createTypeReferenceNode(typeNode.typeName, undefined);
+  // baseTypeName() reads only `.typeName`, which ignores type arguments, so the node itself suffices.
   return typeNode;
 }
 
@@ -776,7 +749,7 @@ function extractProps(interfaceDecl, sourceFile, defs = {}) {
         defs[resolved.name] = extractProps(refDecl, refFile, defs);
       }
     }
-    if (!member.questionToken) entry.required = true;
+    if (!member.postfixToken) entry.required = true;
     const defaultTag = jsDocTag(doc, 'default');
     if (defaultTag) entry.default = defaultTag;
     const description = doc ? jsDocCommentText(doc.comment).trim() : '';

@@ -1,5 +1,5 @@
 // Table-driven tests for ./local/no-raw-style-writes.js (issue #1303, law T73),
-// using ESLint's RuleTester. Parsed with espree only. The rule is this
+// run through oxlint by ./oxlintRuleTester.mjs. Parsed as plain JS + JSX. The rule is this
 // repository's own and does not ship, so it lives outside eslint-rules/.
 //
 // T73: document CSS has one writer. The rule reports the forms contract
@@ -8,7 +8,7 @@
 // writer module, src/theme/styleWriter.tsx. Messages are asserted by the module
 // they name, never by exact wording.
 
-import { RuleTester } from 'eslint';
+import { RuleTester } from './oxlintRuleTester.mjs';
 import { noRawStyleWrites } from './local/no-raw-style-writes.js';
 
 const ruleTester = new RuleTester({
@@ -65,6 +65,6 @@ const invalid = [
   { code: "document.createElement('style');", filename: '/repo/src/theme/themeContext.tsx', errors },
 ];
 
-ruleTester.run('no-raw-style-writes', noRawStyleWrites, { valid, invalid });
+await ruleTester.run('no-raw-style-writes', noRawStyleWrites, { valid, invalid });
 
 console.log('no-raw-style-writes.rule-check: all assertions passed');

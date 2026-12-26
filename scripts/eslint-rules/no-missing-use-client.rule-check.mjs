@@ -1,14 +1,12 @@
 // Table-driven tests for ../../eslint-rules/no-missing-use-client.js, using
-// ESLint's own built-in RuleTester (no new dependency -- `eslint` already
-// lives here, per scripts/package.json's own isolated-from-root reasoning;
-// see AGENTS.md's TypeScript section). Run as a plain `node` script, not
-// through Vitest: root's own package.json has no `eslint` dependency at all
-// (deliberately isolated to this directory), so a src/__tests__/ test file
-// couldn't import RuleTester without adding a new root devDependency purely
-// for this one file. RuleTester needs no test framework to function --
-// with no describe/it globals present, it calls each case directly and lets
-// a real assertion failure throw, which is exactly what a plain `node`
-// invocation (and this repo's own CI) needs: a non-zero exit on failure.
+// the RuleTester-shaped oxlint harness (./oxlintRuleTester.mjs; oxlint lives
+// in scripts/package.json, isolated from root's). Run as a plain `node`
+// script, not through Vitest: root's own package.json has no oxlint
+// dependency, so a src/__tests__/ test file couldn't reach the binary
+// without adding a new root devDependency purely for this one file. The
+// harness needs no test framework to function -- a real assertion failure
+// throws, which is exactly what a plain `node` invocation (and this repo's
+// own CI) needs: a non-zero exit on failure.
 //
 // Named `.rule-check.mjs`, not `.test.mjs`, on purpose: Vitest's default
 // include glob (`**/*.{test,spec}.?(c|m)[jt]s?(x)`) picks up any `.test.mjs`
@@ -24,10 +22,9 @@
 // running it a second, accidental way isn't something to rely on -- this
 // name avoids the glob match so there's exactly one clear invocation path.
 //
-// Uses typescript-eslint's parser (already a scripts/ dependency) for every
-// case, not just the ones that need real TS syntax -- it parses plain JS
-// fine too, and keeping one parser for the whole file is simpler than
-// switching per case.
+// Parses every case as TypeScript (oxlint's own parser), not just the ones
+// that need real TS syntax -- it parses plain JS fine too, and keeping one
+// parser for the whole file is simpler than switching per case.
 //
 // Skipping this rule's tests wouldn't match the precedent the other two
 // vendored rules set (neither has a test file) -- this rule carries real,
@@ -39,13 +36,12 @@
 // zero false positives on already-correct code -- it says nothing about
 // whether the detection logic actually fires on a true positive.
 
-import { RuleTester } from 'eslint';
-import tseslint from 'typescript-eslint';
+import { RuleTester, typescriptParser } from './oxlintRuleTester.mjs';
 import { noMissingUseClient } from '../../eslint-rules/no-missing-use-client.js';
 
 const ruleTester = new RuleTester({
   languageOptions: {
-    parser: tseslint.parser,
+    parser: typescriptParser,
     ecmaVersion: 2022,
     sourceType: 'module',
     parserOptions: { ecmaFeatures: { jsx: true } },
@@ -54,7 +50,7 @@ const ruleTester = new RuleTester({
 
 const HINT = "Add 'use client'; as the literal first line of the file (before any imports -- a leading comment block before it is fine).";
 
-ruleTester.run('no-missing-use-client', noMissingUseClient, {
+await ruleTester.run('no-missing-use-client', noMissingUseClient, {
   valid: [
     // Category 1: hook call, directive present.
     `'use client';\nfunction useFoo() { return useState(0); }`,

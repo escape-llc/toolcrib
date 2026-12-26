@@ -1,10 +1,9 @@
 // Table-driven tests for ../../eslint-rules/no-style-props-on-components.js
-// (issue #1189, ruling 6), using ESLint's RuleTester. The rule works on
-// TypeScript ESTree nodes only, so most cases use typescript-eslint's parser;
-// under espree the rule must be a no-op.
+// (issue #1189, ruling 6), run through oxlint by ./oxlintRuleTester.mjs. The
+// rule works on TypeScript ESTree nodes only, so most cases parse as TypeScript;
+// as plain JS the rule must be a no-op.
 
-import { RuleTester } from 'eslint';
-import tseslint from 'typescript-eslint';
+import { RuleTester, typescriptParser } from './oxlintRuleTester.mjs';
 import { noStylePropsOnComponents } from '../../eslint-rules/no-style-props-on-components.js';
 
 // The message points at overrides and the theme variables.
@@ -12,14 +11,14 @@ const msg = /overrides[\s\S]*--ai-|--ai-[\s\S]*overrides/;
 
 const ts = new RuleTester({
   languageOptions: {
-    parser: tseslint.parser,
+    parser: typescriptParser,
     ecmaVersion: 2022,
     sourceType: 'module',
     parserOptions: { ecmaFeatures: { jsx: true } },
   },
 });
 
-ts.run('no-style-props-on-components', noStylePropsOnComponents, {
+await ts.run('no-style-props-on-components', noStylePropsOnComponents, {
   valid: [
     'interface CardProps { title: string; onClose?: () => void; }',
     'type CardProps = { title: string; overrides?: Record<string, string> };',
@@ -58,7 +57,7 @@ ts.run('no-style-props-on-components', noStylePropsOnComponents, {
   ],
 });
 
-// Under espree there are no type nodes: nothing to report and nothing may throw.
+// As plain JS there are no type nodes: nothing to report and nothing may throw.
 const js = new RuleTester({
   languageOptions: {
     ecmaVersion: 2022,
@@ -67,7 +66,7 @@ const js = new RuleTester({
   },
 });
 
-js.run('no-style-props-on-components (espree: no-op)', noStylePropsOnComponents, {
+await js.run('no-style-props-on-components (espree: no-op)', noStylePropsOnComponents, {
   valid: [
     'const CardProps = { style: 1, className: "a" };',
     'function Card({ style, className }) { return null; }',

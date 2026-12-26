@@ -11,13 +11,17 @@
  * JSX-text tokens are searched, so comments can never count and `${}` holes in
  * template literals cannot break the match.
  *
- * TypeScript: root is TS 7 and has no Compiler API, so TS 6 is loaded from
- * `scripts/node_modules` the way `scripts/lib/extract.js` does.
+ * TypeScript: TS 7's main export has no classic Compiler API, so the AST walks go through
+ * the `scripts/lib/ts.js` facade (the one the generators use) over `typescript/sync`.
  */
-import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import process from 'node:process';
+// @ts-expect-error scripts/lib/ts.js is plain JavaScript with no declaration file.
+import facade, { API, JsxEmit, ModuleKind, ModuleResolutionKind, ScriptTarget, SymbolFlags, TypeFlags } from '../../../scripts/lib/ts.js';
+
+export { SymbolFlags, TypeFlags };
 
 export const REPO_ROOT = path.resolve(__dirname, '..', '..', '..');
 const SRC = path.join(REPO_ROOT, 'src');
@@ -25,12 +29,7 @@ const SRC = path.join(REPO_ROOT, 'src');
 export type TsApi = any;
 
 export function loadTs(): TsApi {
-  const req = createRequire(path.join(REPO_ROOT, 'scripts', 'package.json'));
-  try {
-    return req('typescript');
-  } catch {
-    throw new Error("scripts/node_modules isn't installed: run `npm --prefix scripts ci` (needs typescript@6.x).");
-  }
+  return facade;
 }
 
 // ---------------------------------------------------------------- file listing
@@ -84,20 +83,47 @@ export function lawCFiles(): string[] {
 
 // ------------------------------------------------------------------- Law A
 
-export function createProgram(ts: TsApi, rootFiles: string[]) {
-  return ts.createProgram(rootFiles, {
-    target: ts.ScriptTarget.ES2020,
-    module: ts.ModuleKind.ESNext,
-    moduleResolution: ts.ModuleResolutionKind.Bundler,
-    jsx: ts.JsxEmit.ReactJSX,
-    strict: true,
-    skipLibCheck: true,
-    noEmit: true,
-    allowImportingTsExtensions: true,
-    resolveJsonModule: true,
-    types: [],
-  });
+let checkerApi: API | undefined;
+
+/**
+ * A program with a type checker, from TypeScript 7's `typescript/sync` API (the checker runs in a
+ * native child process; nodes, types and symbols are remote handles). The API is closed at exit.
+ */
+export function createProgram(_ts: TsApi, rootFiles: string[]) {
+  if (!checkerApi) {
+    checkerApi = new API({ cwd: REPO_ROOT });
+    process.on('exit', () => {
+      try {
+        checkerApi?.close();
+      } catch {
+        /* child already gone */
+      }
+    });
+  }
+  const program = checkerApi.createProgram(
+    rootFiles.map((f) => f.split(path.sep).join('/')),
+    {
+      target: ScriptTarget.ES2020,
+      module: ModuleKind.ESNext,
+      moduleResolution: ModuleResolutionKind.Bundler,
+      jsx: JsxEmit.ReactJSX,
+      strict: true,
+      skipLibCheck: true,
+      noEmit: true,
+      allowImportingTsExtensions: true,
+      resolveJsonModule: true,
+      types: [],
+    }
+  );
+  return {
+    getTypeChecker: (): any => program.getProject().checker,
+    getSourceFile: (file: string): any => program.getSourceFile(file.split(path.sep).join('/')),
+    getSourceFileNames: (): string[] => [...program.getSourceFileNames()],
+  };
 }
+
+/** The (remote) node a symbol declaration handle points at. */
+export const declarationOf = (handle: any): any => handle?.resolve();
 
 export interface CensusField {
   /** The resolved literal members, sorted, when the field is an enum; null otherwise. */
@@ -111,8 +137,10 @@ export interface Census {
 export function censusSliceStates(ts: TsApi, program: any, inScope: (file: string) => boolean): Census {
   const checker = program.getTypeChecker();
   const interfaces: Census['interfaces'] = new Map();
-  for (const sf of program.getSourceFiles()) {
-    if (sf.isDeclarationFile || !inScope(sf.fileName)) continue;
+  for (const fileName of program.getSourceFileNames() as string[]) {
+    if (/\.d\.[cm]?ts$/.test(fileName) || !inScope(fileName)) continue;
+    const sf = program.getSourceFile(fileName);
+    if (!sf) continue;
     ts.forEachChild(sf, (node: any) => {
       const isInterface = ts.isInterfaceDeclaration(node);
       // A grouped slice's state is an exported type alias (`SliceState<groups>`, #1307); the generic `SliceState<D>` itself is not a slice.
@@ -123,7 +151,7 @@ export function censusSliceStates(ts: TsApi, program: any, inScope: (file: strin
       const declared = checker.getTypeAtLocation(node.name);
       const fields = new Map<string, CensusField>();
       for (const prop of checker.getPropertiesOfType(declared)) {
-        const decl = prop.valueDeclaration ?? prop.declarations?.[0] ?? node;
+        const decl = declarationOf(prop.valueDeclaration ?? prop.declarations?.[0]) ?? node;
         const t = checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(prop, decl));
         if (isGroupedAlias) {
           // Each group is a record or a sum of records: its leaves are fields keyed `group.leaf`, merged across the variants.
@@ -133,17 +161,17 @@ export function censusSliceStates(ts: TsApi, program: any, inScope: (file: strin
             const leaves = new Map<string, { members: Set<string>; other: boolean; records: any[] }>();
             for (const v of variants) {
               for (const leaf of checker.getPropertiesOfType(v)) {
-                const lt = checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(leaf, leaf.valueDeclaration ?? leaf.declarations?.[0] ?? node));
-                const acc = leaves.get(leaf.getName()) ?? { members: new Set<string>(), other: false, records: [] };
-                const parts: any[] = lt.isUnion() ? lt.types : [lt];
+                const lt = checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(leaf, declarationOf(leaf.valueDeclaration ?? leaf.declarations?.[0]) ?? node));
+                const acc = leaves.get(leaf.name) ?? { members: new Set<string>(), other: false, records: [] };
+                const parts: any[] = lt.isUnionType() ? lt.getTypes() : [lt];
                 for (const p of parts) {
-                  if ((p.flags & ts.TypeFlags.StringLiteral) !== 0) acc.members.add(String(p.value));
+                  if ((p.flags & TypeFlags.StringLiteral) !== 0) acc.members.add(String(p.value));
                   else {
                     acc.other = true;
-                    if ((p.flags & ts.TypeFlags.Object) !== 0) acc.records.push(p);
+                    if ((p.flags & TypeFlags.Object) !== 0) acc.records.push(p);
                   }
                 }
-                leaves.set(leaf.getName(), acc);
+                leaves.set(leaf.name, acc);
               }
             }
             for (const [leaf, acc] of leaves) {
@@ -151,9 +179,9 @@ export function censusSliceStates(ts: TsApi, program: any, inScope: (file: strin
               else fields.set(`${path}.${leaf}`, { members: !acc.other && acc.members.size >= 2 ? [...acc.members].sort() : null });
             }
           };
-          walk(prop.getName(), t.isUnion() ? t.types : [t]);
+          walk(prop.name, t.isUnionType() ? t.getTypes() : [t]);
         } else {
-          fields.set(prop.getName(), { members: enumMembers(ts, t) });
+          fields.set(prop.name, { members: enumMembers(ts, t) });
         }
       }
       interfaces.set(node.name.text, { file: sf.fileName, fields });
@@ -163,10 +191,10 @@ export function censusSliceStates(ts: TsApi, program: any, inScope: (file: strin
   return { interfaces };
 }
 
-function enumMembers(ts: TsApi, t: any): string[] | null {
-  if (!t.isUnion()) return null;
-  const parts: any[] = t.types;
-  if (parts.length < 2 || !parts.every((p) => (p.flags & ts.TypeFlags.StringLiteral) !== 0)) return null;
+function enumMembers(_ts: TsApi, t: any): string[] | null {
+  if (!t.isUnionType()) return null;
+  const parts: any[] = t.getTypes();
+  if (parts.length < 2 || !parts.every((p) => (p.flags & TypeFlags.StringLiteral) !== 0)) return null;
   return parts.map((p) => String(p.value)).sort();
 }
 
