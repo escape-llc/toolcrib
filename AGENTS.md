@@ -27,7 +27,7 @@ Component, theme and event-bus rules for apps live in `ai-docs/CORE.md`; do not 
 
 | When you are... | Read |
 |---|---|
-| Writing or changing any test | `contributing/testing.md`, `contributing/TEST_FIRST.md`, `contributing/LAWS.md` |
+| Writing or changing any test | `contributing/testing.md`, `contributing/TEST_FIRST.md`, `contributing/LAWS.md`, `contributing/KITS.md` |
 | Running commands or writing files on Windows | `contributing/windows.md` |
 | Reviewing, resolving or merging a PR; touching the Gemini workflows | `contributing/gemini-review.md` |
 | Adding or documenting a component, changing a generator, `src/index.ts` or `ai-docs/` | `contributing/generated-files.md` |
