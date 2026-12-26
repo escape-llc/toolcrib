@@ -2,7 +2,7 @@
 
 A kit is a lower-level internal pattern that new work reuses instead of re-implementing: a test oracle, a collector, a formula, a shared helper. Consumer-facing usage guidance stays in `ai-docs/`; kits sit below that level. `LAWS.md` is the register of laws; this file is its counterpart for reusable patterns.
 
-- Test-first work reads this register at step 0 (the `Kits:` line) and proposes new rows at step 8 (`TEST_FIRST.md`). A piece is a kit when a second piece of work would otherwise write it again; a helper used once stays local until a second user appears.
+- Every code change reads this register and lists what applies on its issue (the `Kits:` line, `WORKFLOW.md` step 1); test-first work does so at step 0 and proposes new rows at step 8 (`TEST_FIRST.md`). A piece is a kit when a second piece of work would otherwise write it again; a helper used once stays local until a second user appears.
 - One row per kit. The slug is stable: it never changes and is never reused.
 - A retired kit keeps its row, marked retired, with a pointer to its replacement.
 - Implementation cells are file references with a symbol, so a moved or renamed symbol fails the design-reference check.
