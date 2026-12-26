@@ -333,5 +333,6 @@ describe('T33 extended: an unbalanced value never swallows the text after it', (
       }),
       { seed: 1303, numRuns: 300 }
     );
-  });
+    // 300 server emits: 2.4 s locally under coverage, about 3x that on the CI coverage runner (#1332).
+  }, 25_000);
 });

@@ -189,7 +189,9 @@ describe('LAWS.md T33 -- computeServerThemeCSS output is inert inside a <style> 
       }),
       { seed: 33, numRuns: 150 }
     );
-  }, 60_000);
+    // Measured (#1332): 17 s plain, 52 s with coverage on a 16-core dev box; a 4 vCPU runner is about
+    // 2.5x slower again, so about 130 s there. 180 s is that with headroom.
+  }, 180_000);
 
   it('holds when a registered slice returns hostile variable names and values', () => {
     fc.assert(

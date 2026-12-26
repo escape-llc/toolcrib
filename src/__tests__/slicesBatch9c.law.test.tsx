@@ -245,7 +245,8 @@ describe('a saved theme holding a flat state is rejected for every slice (M12)',
       expect(saved({ law9cFlatKey: 'md' }), `${s.id} flat key`).toBe(false);
       expect(saved(s.defaultState), `${s.id} state`).toBe(false);
     }
-  });
+    // Three schema parses per built-in slice: 5.3 s locally under coverage, about 3x that on CI (#1332).
+  }, 45_000);
 });
 
 // ------------------------------------------------------------------------------------------------ consumer docs
