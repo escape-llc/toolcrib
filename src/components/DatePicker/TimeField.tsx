@@ -193,7 +193,11 @@ export const TimeField: React.FC<TimeFieldProps> = ({
             <DateSegment
               segment={segment}
               className={dateSegmentClassName}
-            />
+            >
+              {/* ICU disagrees on the space before AM/PM (U+202F vs U+0020), so a literal renders one fixed
+                  non-collapsing space on server and client alike (#1305). */}
+              {segment.type === 'literal' ? segment.text.replace(/[\u0020\u00A0\u202F]/g, '\u00A0') : segment.text}
+            </DateSegment>
           )}
         </DateInput>
       </AriaTimeField>
