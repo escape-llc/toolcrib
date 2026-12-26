@@ -147,9 +147,7 @@ const All = () => (
     </ScrollArea>
 
     <DatePicker aria-label="Day" defaultValue={new CalendarDate(2026, 3, 15)} />
-    {/* 24-hour: the space before AM/PM differs between Node's and a browser's
-        ICU data, which fails hydration for a reason unrelated to styling. */}
-    <TimeField aria-label="Time" hourCycle={24} defaultValue={new Time(9, 30)} />
+    <TimeField aria-label="Time" defaultValue={new Time(9, 30)} />
 
     <Stepper
       id="fouc-stepper"
