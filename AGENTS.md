@@ -9,6 +9,7 @@ This file is for whoever (human or AI) works **on** this repo: adding components
 ## Non-negotiables
 
 - **Test-first:** read `contributing/TEST_FIRST.md` in full before any change that adds or changes tests.
+- **Laws and kits:** every code change, tested or not, surveys `contributing/LAWS.md` and `contributing/KITS.md` and lists what applies on its issue (`contributing/WORKFLOW.md` step 1). A change that touches no tests is still bound by the laws, and still reuses kits rather than writing them again.
 - **Workflow:** every change goes issue -> branch -> PR -> CI green -> merge (`contributing/WORKFLOW.md`), never a direct commit to `main`.
 - **Windows:** run commands with PowerShell, not Bash; change files with the Edit/Write tools, never scripts or `Set-Content`.
 - **No compat shims:** consumers get reviewed diffs, so breaking a vendored API is ordinary evolution.
@@ -27,7 +28,7 @@ Component, theme and event-bus rules for apps live in `ai-docs/CORE.md`; do not 
 
 | When you are... | Read |
 |---|---|
-| Writing or changing any test | `contributing/testing.md`, `contributing/TEST_FIRST.md`, `contributing/LAWS.md` |
+| Writing or changing any test | `contributing/testing.md`, `contributing/TEST_FIRST.md`, `contributing/LAWS.md`, `contributing/KITS.md` |
 | Running commands or writing files on Windows | `contributing/windows.md` |
 | Reviewing, resolving or merging a PR; touching the Gemini workflows | `contributing/gemini-review.md` |
 | Adding or documenting a component, changing a generator, `src/index.ts` or `ai-docs/` | `contributing/generated-files.md` |
