@@ -5,11 +5,11 @@ import { useFieldsetDisabled } from '../Fieldset/FieldsetContext';
 import {
   TimeField as AriaTimeField,
   DateInput,
-  DateSegment,
   Label,
 } from 'react-aria-components/TimeField';
 import { I18nProvider } from 'react-aria-components/I18nProvider';
-import { dateSegmentClassName, focusRingClassName } from './focusRing';
+import { focusRingClassName } from './focusRing';
+import { DateTimeSegment } from './DateTimeSegment';
 import { Time } from '@internationalized/date';
 import { useOptionalFormContext } from '../Form/FormContext';
 import { FieldContext } from '../Form/FieldContext';
@@ -189,16 +189,7 @@ export const TimeField: React.FC<TimeFieldProps> = ({
             ...cornerOverrides,
           })}
         >
-          {segment => (
-            <DateSegment
-              segment={segment}
-              className={dateSegmentClassName}
-            >
-              {/* ICU disagrees on the space before AM/PM (U+202F vs U+0020), so a literal renders one fixed
-                  non-collapsing space on server and client alike (#1305). */}
-              {segment.type === 'literal' ? segment.text.replace(/[\u0020\u00A0\u202F]/g, '\u00A0') : segment.text}
-            </DateSegment>
-          )}
+          {segment => <DateTimeSegment segment={segment} />}
         </DateInput>
       </AriaTimeField>
     </I18nProvider>

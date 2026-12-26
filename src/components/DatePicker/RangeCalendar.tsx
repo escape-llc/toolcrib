@@ -108,6 +108,8 @@ export const RangeCalendar: React.FC<RangeCalendarProps> = ({
       <AriaRangeCalendar
         {...pickDataAttributes(rest)}
         key={binding.gridKey}
+        // The root's formatted aria-label differs in whitespace only between Node and browser ICU (#1351).
+        suppressHydrationWarning
         {...(isControlled ? { value: controlledValue ?? null } : { defaultValue: defaultValue ?? undefined })}
         // Opens on the default's month even while bound: the Form's value
         // arrives a render later, after React Aria has picked today's month.

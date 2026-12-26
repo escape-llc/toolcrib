@@ -11,13 +11,14 @@ import {
   CalendarHeading,
   Button,
 } from 'react-aria-components/Calendar';
-import { DateInput, DateSegment } from 'react-aria-components/DatePicker';
+import { DateInput } from 'react-aria-components/DatePicker';
+import { DateTimeSegment } from './DateTimeSegment';
 import { CONTROL_FONT_SIZE_VAR, resolveControlPadding, type ControlSize } from '../../theme/controlSize';
 import { useLocaleStrings } from '../Locale/LocaleContext';
 import { Popup } from '../Overlay/Popup';
 import { controlBorderColor } from '../../theme/SurfaceContext';
 import { type Separation } from '../../theme/defaultParameters';
-import { dateSegmentClassName, focusRingClassName } from './focusRing';
+import { focusRingClassName } from './focusRing';
 import { CONTROL_RESET, cornerRadius, paintBg, readCorners } from '../../theme/ruleReads';
 
 // The field pieces shared by <DatePicker> and <DateRangePicker>: the
@@ -45,12 +46,7 @@ export function fieldGroupStyle(size: ControlSize, cornerOverrides: React.CSSPro
 /** One date's editable month/day/year segments. `slot` picks the start or end date inside a `<DateRangePicker>`. */
 export const DateSegments: React.FC<{ size: ControlSize; slot?: 'start' | 'end' }> = ({ size, slot }) => (
   <DateInput slot={slot} style={{ display: 'flex', fontSize: CONTROL_FONT_SIZE_VAR[size] }}>
-    {segment => (
-      <DateSegment
-        segment={segment}
-        className={dateSegmentClassName}
-      />
-    )}
+    {segment => <DateTimeSegment segment={segment} />}
   </DateInput>
 );
 
