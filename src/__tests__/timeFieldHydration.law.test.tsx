@@ -38,7 +38,7 @@ function simulate(next: Mode) {
     return parts.map((p) =>
       p.type !== 'literal'
         ? p
-        : { ...p, value: mode === 'nnbsp' ? p.value.replaceAll(' ', NNBSP) : p.value.replaceAll(NNBSP, ' ') },
+        : { ...p, value: mode === 'nnbsp' ? p.value.split(' ').join(NNBSP) : p.value.split(NNBSP).join(' ') },
     );
   };
 }
