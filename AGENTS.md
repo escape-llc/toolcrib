@@ -9,6 +9,7 @@ This file is for whoever (human or AI) works **on** this repo: adding components
 ## Non-negotiables
 
 - **Test-first:** read `contributing/TEST_FIRST.md` in full before any change that adds or changes tests.
+- **Laws and kits:** every code change, tested or not, surveys `contributing/LAWS.md` and `contributing/KITS.md` and lists what applies on its issue (`contributing/WORKFLOW.md` step 1). A change that touches no tests is still bound by the laws, and still reuses kits rather than writing them again.
 - **Workflow:** every change goes issue -> branch -> PR -> CI green -> merge (`contributing/WORKFLOW.md`), never a direct commit to `main`.
 - **Windows:** run commands with PowerShell, not Bash; change files with the Edit/Write tools, never scripts or `Set-Content`.
 - **No compat shims:** consumers get reviewed diffs, so breaking a vendored API is ordinary evolution.
