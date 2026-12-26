@@ -657,7 +657,7 @@ describe('contributing/KITS.md', () => {
   it('reports the duplicate on its second occurrence line', () => {
     const lines = KITS.split('\n');
     const dupLine = lines.length; // appended after the trailing blank: becomes line lines.length
-    const kits = KITS.replace(/\n$/, '\n') + '| old-kit | again | x | `dd:1` | `dd:1` |\n';
+    const kits = KITS + '| old-kit | again | x | `dd:1` | `dd:1` |\n';
     const errs = run({ 'contributing/KITS.md': kits });
     expect(rules(errs)).toEqual(['kit-duplicate']);
     expect(errs[0].line).toBe(dupLine);
