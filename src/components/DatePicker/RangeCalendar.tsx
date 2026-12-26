@@ -1,16 +1,20 @@
 'use client';
 
-import React from 'react';
-import { RangeCalendar as AriaRangeCalendar } from 'react-aria-components/RangeCalendar';
-import { I18nProvider } from 'react-aria-components/I18nProvider';
-import { CalendarDate } from '@internationalized/date';
+import React, { useRef } from 'react';
+import { RangeCalendarContext, type RangeCalendarProps as AriaRangeCalendarProps } from 'react-aria-components/RangeCalendar';
+import { useContextProps } from 'react-aria-components/slots';
+import { I18nProvider, useLocale } from 'react-aria/I18nProvider';
+import { useRangeCalendar } from 'react-aria/useRangeCalendar';
+import { useRangeCalendarState } from 'react-stately/useRangeCalendarState';
+import { CalendarDate, createCalendar } from '@internationalized/date';
 import { aiBus } from '../../eventBus/eventBus';
 import { type DataAttributes, pickDataAttributes } from '../../theme/safeProps';
 import { useInstanceScopedOverrides } from '../../theme/instanceScope';
 import { setTo } from '../../theme/patchAlgebra';
 import { datePickerGrouped, type DatePickerSlicePatch } from './DatePickerSlice';
 import { type ControlSize } from '../../theme/controlSize';
-import { CalendarNav, CalendarMonthGrid } from './calendarParts';
+import { CalendarBody } from './calendarParts';
+import { normalizeIcuProps } from './icuWhitespace';
 import { useCalendarFormBinding } from './calendarFormBinding';
 
 /**
@@ -105,26 +109,56 @@ export const RangeCalendar: React.FC<RangeCalendarProps> = ({
 
   return (
     <I18nProvider locale={locale}>
-      <AriaRangeCalendar
-        {...pickDataAttributes(rest)}
+      <RangeCalendarRoot
         key={binding.gridKey}
-        {...(isControlled ? { value: controlledValue ?? null } : { defaultValue: defaultValue ?? undefined })}
-        // Opens on the default's month even while bound: the Form's value
-        // arrives a render later, after React Aria has picked today's month.
-        defaultFocusedValue={defaultValue?.start}
-        onChange={value => handleChange(value as { start: CalendarDate; end: CalendarDate })}
-        minValue={minValue}
-        maxValue={maxValue}
-        isDisabled={binding.isDisabled}
-        isInvalid={binding.isError || undefined}
-        aria-label={ariaLabel}
-        aria-labelledby={ariaLabelledBy ?? (ariaLabel ? undefined : binding.labelId)}
-        aria-describedby={binding.describedBy}
+        dataProps={pickDataAttributes(rest)}
+        size={size}
         style={{ width: 'fit-content', ...binding.invalidStyle, ...vars } as React.CSSProperties}
-      >
-        <CalendarNav size={size} />
-        <CalendarMonthGrid range />
-      </AriaRangeCalendar>
+        ariaProps={{
+          ...(isControlled ? { value: controlledValue ?? null } : { defaultValue: defaultValue ?? undefined }),
+          // Opens on the default's month even while bound: the Form's value
+          // arrives a render later, after React Aria has picked today's month.
+          defaultFocusedValue: defaultValue?.start,
+          onChange: value => handleChange(value as { start: CalendarDate; end: CalendarDate }),
+          minValue,
+          maxValue,
+          isDisabled: binding.isDisabled,
+          isInvalid: binding.isError || undefined,
+          'aria-label': ariaLabel,
+          'aria-labelledby': ariaLabelledBy ?? (ariaLabel ? undefined : binding.labelId),
+          'aria-describedby': binding.describedBy,
+        }}
+      />
     </I18nProvider>
+  );
+};
+
+/**
+ * The range calendar's root element and hooks, inside the `<I18nProvider>` so `useLocale` is the `locale` prop. A
+ * `<DateRangePicker>` hands its own props (value, commit) through `RangeCalendarContext`, merged under ours.
+ */
+const RangeCalendarRoot: React.FC<{ ariaProps: AriaRangeCalendarProps<CalendarDate>; dataProps: object; size: ControlSize; style: React.CSSProperties }> = ({
+  ariaProps,
+  dataProps,
+  size,
+  style,
+}) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [props, mergedRef] = useContextProps(ariaProps, ref, RangeCalendarContext);
+  const { locale } = useLocale();
+  const state = useRangeCalendarState({ ...props, locale, createCalendar });
+  const aria = useRangeCalendar(props, state, mergedRef);
+  return (
+    <div
+      {...dataProps}
+      {...normalizeIcuProps(aria.calendarProps, ['aria-label'])}
+      ref={mergedRef}
+      className="react-aria-RangeCalendar"
+      data-disabled={props.isDisabled || undefined}
+      data-invalid={state.isValueInvalid || undefined}
+      style={style}
+    >
+      <CalendarBody size={size} state={state} aria={aria} range />
+    </div>
   );
 };
