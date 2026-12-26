@@ -107,7 +107,7 @@ export function useTableColumnPinning<T>(
     // becoming the unbounded cascading-render loop this lint rule exists
     // to catch -- once every pinned column's width stabilizes, `changed`
     // stays false and no further render is triggered.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // eslint-disable-next-line react-hooks-js/set-state-in-effect
     if (changed) setWidths(next);
   });
 

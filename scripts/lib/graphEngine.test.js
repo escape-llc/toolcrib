@@ -69,7 +69,7 @@ describe('affectedNodes (real graph)', () => {
   });
 
   it('an unrelated real file affects nothing -- proves "unrelated" is reported correctly, not a catch-all match', () => {
-    const result = affectedNodes(graph, ['scripts/eslint.config.js']);
+    const result = affectedNodes(graph, ['.oxlintrc.json']);
     expect(result).toEqual([]);
   });
 

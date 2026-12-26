@@ -18,7 +18,7 @@ This file is for whoever (human or AI) works **on** this repo: adding components
 - **Generated files are never hand-edited:** change the source or template and regenerate (manifest, CORE.md, `llms*.txt`, `src/index.ts`, `security-advisories.json`).
 - **Never cite the private plans folder** in a tracked file; cite an issue, PR, Discussion or contributor-doc heading.
 - **Gemini review:** read every finding and post a tagged resolution reply on the PR before merging.
-- **TypeScript:** root is on 7.x; `scripts/` is pinned to 6.0.3 because TS 7 removed the classic Compiler API.
+- **TypeScript:** one version (7.x) in root and `scripts/`; generators reach it through `scripts/lib/ts.js`; lint is oxlint (`.oxlintrc.json`).
 
 ## Core rules
 

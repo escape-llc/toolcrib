@@ -1,5 +1,5 @@
 // Table-driven tests for ../../eslint-rules/no-raw-observer.js (issue #1273,
-// law X34), using ESLint's RuleTester. Parsed with espree only.
+// law X34), run through oxlint by ./oxlintRuleTester.mjs. Parsed as plain JS + JSX.
 //
 // X34: the rule reports iff the node matches contract A1; every form A2 lists
 // as a non-report stays silent. Oracle: the ESTree spec shapes and the owner
@@ -11,7 +11,7 @@
 // ChainExpression callee in ESTree. Neither is tested here; the optional-chain
 // case that is testable is A1(b) `win?.addEventListener('resize', f)`.
 
-import { RuleTester } from 'eslint';
+import { RuleTester } from './oxlintRuleTester.mjs';
 import { noRawObserver } from '../../eslint-rules/no-raw-observer.js';
 
 const ruleTester = new RuleTester({
@@ -159,7 +159,7 @@ const exceptionRun = [
   'window.onresize = f;',
 ].map((code) => ({ code, errors: [{ message: disableMsg }] }));
 
-ruleTester.run('no-raw-observer', noRawObserver, { valid, invalid });
-ruleTester.run('no-raw-observer (A3: exception hint)', noRawObserver, { valid: [], invalid: exceptionRun });
+await ruleTester.run('no-raw-observer', noRawObserver, { valid, invalid });
+await ruleTester.run('no-raw-observer (A3: exception hint)', noRawObserver, { valid: [], invalid: exceptionRun });
 
 console.log('no-raw-observer.rule-check: all assertions passed');

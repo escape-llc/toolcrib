@@ -1,0 +1,91 @@
+{
+  "$schema": "./scripts/node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react"],
+  "categories": { "correctness": "off" },
+  "jsPlugins": [
+    "./scripts/lint-plugins/internal-plugin.js",
+    "./scripts/lint-plugins/local-plugin.js",
+    { "name": "react-hooks-js", "specifier": "./scripts/node_modules/eslint-plugin-react-hooks/index.js" }
+  ],
+  "ignorePatterns": ["dist/**", "node_modules/**", "cli/**", "scripts/**"],
+  "rules": {
+    "no-restricted-globals": [
+      "error",
+      { "name": "process", "message": "Use isDevBuild() from theme/safeProps.ts instead of accessing process.env directly." }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["src/**/*.{ts,tsx}", "demo/**/*.{ts,tsx}"],
+      "rules": {
+        "react-hooks/rules-of-hooks": "error",
+        "react-hooks/exhaustive-deps": "error",
+        "react-hooks-js/static-components": "error",
+        "react-hooks-js/use-memo": "error",
+        "react-hooks-js/preserve-manual-memoization": "error",
+        "react-hooks-js/incompatible-library": "error",
+        "react-hooks-js/immutability": "error",
+        "react-hooks-js/globals": "error",
+        "react-hooks-js/refs": "error",
+        "react-hooks-js/set-state-in-effect": "error",
+        "react-hooks-js/error-boundaries": "error",
+        "react-hooks-js/purity": "error",
+        "react-hooks-js/set-state-in-render": "error",
+        "react-hooks-js/unsupported-syntax": "error",
+        "react-hooks-js/config": "error",
+        "react-hooks-js/gating": "error"
+      }
+    },
+    {
+      "files": ["src/components/**/*.tsx"],
+      "rules": {
+        "toolcrib-internal/no-unscaled-boxshadow": "error",
+        "toolcrib-internal/no-unexplained-zindex": "error",
+        "toolcrib-internal/no-unscaled-pill-radius": "error",
+        "toolcrib-internal/no-computed-prop-before-spread": "error",
+        "toolcrib-internal/no-frozen-controlled-prop": "error"
+      }
+    },
+    {
+      "files": ["src/theme/**/*.{ts,tsx}", "src/eventBus/**/*.{ts,tsx}", "src/observer/**/*.{ts,tsx}", "src/components/**/*.{ts,tsx}"],
+      "rules": { "toolcrib-internal/no-missing-use-client": "error" }
+    },
+    {
+      "files": ["src/**/*.{ts,tsx}"],
+      "rules": { "toolcrib-local/no-raw-style-writes": "error" }
+    },
+    {
+      "files": ["demo/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/src", "**/src/**"],
+                "message": "demo/ must import the toolkit via '#toolcrib', never a relative path into src/ (AGENTS.md, \"What this is\")."
+              }
+            ]
+          }
+        ],
+        "toolcrib-internal/prefer-toolcrib-component": "error",
+        "toolcrib-internal/no-literal-style-values": "error",
+        "toolcrib-internal/no-manual-theme-vars": "error",
+        "toolcrib-internal/no-color-scheme-sniffing": "error",
+        "toolcrib-internal/no-style-props-on-components": "error"
+      }
+    },
+    {
+      "files": ["src/**/__tests__/**", "src/**/*.test.{ts,tsx}"],
+      "rules": {
+        "toolcrib-internal/no-unscaled-boxshadow": "off",
+        "toolcrib-internal/no-unexplained-zindex": "off",
+        "toolcrib-internal/no-unscaled-pill-radius": "off",
+        "toolcrib-internal/no-computed-prop-before-spread": "off",
+        "toolcrib-internal/no-frozen-controlled-prop": "off",
+        "toolcrib-internal/no-missing-use-client": "off",
+        "toolcrib-local/no-raw-style-writes": "off"
+      }
+    }
+  ]
+}

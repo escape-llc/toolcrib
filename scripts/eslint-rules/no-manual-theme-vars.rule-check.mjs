@@ -1,9 +1,8 @@
 // Table-driven tests for ../../eslint-rules/no-manual-theme-vars.js (issue
-// #1189), using ESLint's RuleTester. Parsed with espree only: the rule is
+// #1189), run through oxlint by ./oxlintRuleTester.mjs. Parsed as plain JS + JSX: the rule is
 // consumer-facing and needs no TypeScript tooling.
 
-import { RuleTester } from 'eslint';
-import tseslint from 'typescript-eslint';
+import { RuleTester, typescriptParser } from './oxlintRuleTester.mjs';
 import { noManualThemeVars } from '../../eslint-rules/no-manual-theme-vars.js';
 
 const ruleTester = new RuleTester({
@@ -17,7 +16,7 @@ const ruleTester = new RuleTester({
 // The message should point at the supported routes.
 const msg = /theme|overrides/i;
 
-ruleTester.run('no-manual-theme-vars', noManualThemeVars, {
+await ruleTester.run('no-manual-theme-vars', noManualThemeVars, {
   valid: [
     // Reading the theme is fine.
     "<div style={{ color: 'var(--ai-color-text)' }} />",
@@ -61,14 +60,14 @@ ruleTester.run('no-manual-theme-vars', noManualThemeVars, {
 // Object literals typed CSSProperties, wherever declared (Gemini, PR #1191).
 const tsTester = new RuleTester({
   languageOptions: {
-    parser: tseslint.parser,
+    parser: typescriptParser,
     ecmaVersion: 2022,
     sourceType: 'module',
     parserOptions: { ecmaFeatures: { jsx: true } },
   },
 });
 
-tsTester.run('no-manual-theme-vars (CSSProperties-typed objects)', noManualThemeVars, {
+await tsTester.run('no-manual-theme-vars (CSSProperties-typed objects)', noManualThemeVars, {
   valid: [
     "const s: React.CSSProperties = { '--my-x': 1 };",
     "const s: CSSProperties = { '--my-x': 1 };",

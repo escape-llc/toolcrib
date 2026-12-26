@@ -1,6 +1,6 @@
 'use client';
 
-/* eslint-disable react-hooks/refs -- selectedLabelsRef below is a persistent,
+/* eslint-disable react-hooks-js/refs -- selectedLabelsRef below is a persistent,
    incrementally-populated label cache read/written synchronously during
    render (see its own comment for why: labels must survive staticOptions/
    asyncOptions no longer containing a matching entry, e.g. after an async

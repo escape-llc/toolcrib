@@ -71,12 +71,10 @@ jobs:
           node-version: '24'
 
       # scripts/audit-segment.js imports scripts/lib/extract.js, which
-      # needs the classic TypeScript Compiler API pinned in scripts/'s own
-      # isolated node_modules -- see contributing/typescript-lint.md, "TypeScript"
-      # and extract.js's own preflight check for why root's node_modules
-      # alone isn't enough (root runs TS 7.x, whose package export dropped
-      # that API entirely). Nothing in this workflow needs root's own
-      # node_modules at all, so it's never installed here.
+      # needs the TypeScript package in scripts/'s own node_modules -- see
+      # contributing/typescript-lint.md, "TypeScript". Nothing in this
+      # workflow needs root's own node_modules at all, so it's never
+      # installed here.
       - name: Install scripts/ dependencies
         run: npm ci
         working-directory: scripts

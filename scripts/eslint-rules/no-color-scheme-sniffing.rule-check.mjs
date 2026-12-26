@@ -1,7 +1,7 @@
 // Table-driven tests for ../../eslint-rules/no-color-scheme-sniffing.js (issue
-// #1189), using ESLint's RuleTester. Parsed with espree only.
+// #1189), run through oxlint by ./oxlintRuleTester.mjs. Parsed as plain JS + JSX.
 
-import { RuleTester } from 'eslint';
+import { RuleTester } from './oxlintRuleTester.mjs';
 import { noColorSchemeSniffing } from '../../eslint-rules/no-color-scheme-sniffing.js';
 
 const ruleTester = new RuleTester({
@@ -15,7 +15,7 @@ const ruleTester = new RuleTester({
 // The message points at the theme's own dark-mode value.
 const msg = /isDarkMode|dark.?mode|theme/i;
 
-ruleTester.run('no-color-scheme-sniffing', noColorSchemeSniffing, {
+await ruleTester.run('no-color-scheme-sniffing', noColorSchemeSniffing, {
   valid: [
     "window.matchMedia('(prefers-reduced-motion: reduce)');",
     "window.matchMedia('(prefers-contrast: more)');",

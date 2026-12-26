@@ -49,13 +49,9 @@ updates:
       minor-and-patch:
         update-types: ["minor", "patch"]
 
-  # scripts/ also has its own independent package.json, pinned to
-  # typescript@6.x for the Compiler API surface extract.js depends on
-  # (see contributing/typescript-lint.md, "TypeScript" — bumping past 6.x removes
-  # createSourceFile/ScriptTarget/etc. outright). Ignore major-version
-  # bumps on that one dependency so Dependabot can't propose exactly the
-  # upgrade contributing/typescript-lint.md says not to make without first confirming the
-  # classic Compiler API surface still exists.
+  # scripts/ also has its own independent package.json. It declares the same
+  # typescript as the root (one TypeScript version; a bump lands in both, see
+  # contributing/typescript-lint.md, "TypeScript").
   - package-ecosystem: "npm"
     directory: "/scripts"
     schedule:
@@ -63,9 +59,6 @@ updates:
     groups:
       minor-and-patch:
         update-types: ["minor", "patch"]
-    ignore:
-      - dependency-name: "typescript"
-        update-types: ["version-update:semver-major"]
 
   # mcp/ (published separately as toolcrib-mcp) also has its own
   # independent package.json and lockfile — same isolation rationale as

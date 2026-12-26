@@ -110,7 +110,7 @@ export const Carousel: React.FC<CarouselProps> = ({
     // sanction this shape) -- emblaApi is Embla's own instance, not
     // something React renders, so its initial snap-list/selection can only
     // be read once this effect actually runs, not during render.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // eslint-disable-next-line react-hooks-js/set-state-in-effect
     setScrollSnaps(emblaApi.scrollSnapList());
     onSelect();
     emblaApi.on('select', onSelect);
@@ -150,7 +150,7 @@ export const Carousel: React.FC<CarouselProps> = ({
   useAIEvent('theme:changed', readMotion);
   useEffect(() => {
     // Reads an external system's current value (the computed style).
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // eslint-disable-next-line react-hooks-js/set-state-in-effect
     readMotion();
     // The OS reduced-motion setting changes the root sheet's `--ai-motion-on`
     // without any theme commit, so re-read when it flips.

@@ -51,7 +51,7 @@ describe('SizeHairline is exported from scale.ts beside SizeNone and reachable t
 
   it('the barrel src/index.ts exports SizeHairline and SizeNone (checked with the type checker, not by text)', () => {
     const sf = program.getSourceFile(path.join(REPO_ROOT, 'src', 'index.ts'))!;
-    const exportsOfBarrel = checker.getExportsOfModule(checker.getSymbolAtLocation(sf)!).map((s: any) => s.getName());
+    const exportsOfBarrel = checker.getExportsOfModule(checker.getSymbolAtLocation(sf)!).map((s: any) => s.name);
     expect(exportsOfBarrel).toContain('SizeNone');
     expect(exportsOfBarrel).toContain('SizeHairline');
   });

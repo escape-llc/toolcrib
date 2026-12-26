@@ -35,17 +35,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # scripts/lib/extract.js has its own isolated devDependency (a pinned
-      # typescript@6.x, kept separate from root's own typescript version —
-      # see contributing/typescript-lint.md, "TypeScript", for why) that root's own
-      # `npm ci` above doesn't install. Has to run BEFORE "Run toolkit test
-      # suite" below, not after: src/__tests__/docsInSync.test.ts (part of
-      # that suite) shells out to scripts/generate-*.js --check itself, and
-      # without scripts/node_modules already present, Node resolves
-      # `typescript` from root's own node_modules instead (7.x, whose
-      # reduced API surface is missing ts.ScriptTarget/createSourceFile) —
-      # a real ordering bug that broke every run of this exact job, not a
-      # hypothetical.
+      # scripts/ has its own package.json (oxlint, the generators' tooling)
+      # that root's own `npm ci` above doesn't install. Has to run BEFORE
+      # "Run toolkit test suite" below, not after: the suite shells out to
+      # scripts/ binaries and generators (see contributing/typescript-lint.md).
       - name: Install scripts/ dependencies
         run: npm ci
         working-directory: scripts

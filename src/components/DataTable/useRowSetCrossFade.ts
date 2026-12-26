@@ -171,7 +171,7 @@ export function useRowSetCrossFade(tableRef: RefObject<HTMLTableElement | null>,
   // pattern finding can't be fixed cleanly without real behavioral
   // risk... a targeted eslint-disable-next-line with a comment
   // justifying why is correct" precedent, scoped to just this one block.
-  /* eslint-disable react-hooks/refs */
+  /* eslint-disable react-hooks-js/refs */
   if (triggerKey !== trackedKey) {
     setTrackedKey(triggerKey);
     const table = tableRef.current;
@@ -180,7 +180,7 @@ export function useRowSetCrossFade(tableRef: RefObject<HTMLTableElement | null>,
       pendingSnapshotRef.current = table.cloneNode(true) as HTMLElement;
     }
   }
-  /* eslint-enable react-hooks/refs */
+  /* eslint-enable react-hooks-js/refs */
 
   useLayoutEffect(() => {
     const table = tableRef.current;

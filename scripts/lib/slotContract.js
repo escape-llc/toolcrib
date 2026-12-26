@@ -23,7 +23,7 @@
  * Vitest, unlike extract.js, whose `import.meta.url` ROOT resolution throws
  * there.
  */
-import ts from 'typescript';
+import ts from './ts.js';
 
 const DISPLAY_NAME = 'displayName';
 

@@ -210,8 +210,8 @@ export const noMissingUseClient = {
         // Deliberately not "is this name declared in languageOptions.globals" --
         // that would silently stop working the moment a consumer's own
         // ESLint config doesn't happen to configure these 9 names as
-        // globals (this repo's own eslint.config.js does, via
-        // globals.browser, but that shouldn't be load-bearing for a rule
+        // globals (a config that spreads globals.browser does, but that
+        // shouldn't be load-bearing for a rule
         // meant to work in any consumer's config). Walking every scope's
         // own references and checking each candidate's resolution instead:
         // a reference genuinely correctly resolves to `resolved === null`

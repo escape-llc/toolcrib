@@ -13,7 +13,6 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ESLint } from 'eslint';
-import tseslint from 'typescript-eslint';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const rulesDir = path.resolve(here, '..', '..', 'eslint-rules');
@@ -92,23 +91,11 @@ try {
     return new Set(result.messages.map((m) => m.ruleId).filter(Boolean));
   };
   const eslintApp = await ids('src/App.jsx');
-  // no-style-props-on-components is TS-only (a no-op under espree); it is checked below.
+  // no-style-props-on-components is TS-only (a no-op under ESLint's default parser); it is checked below.
   for (const name of RULES.filter((n) => n !== 'no-style-props-on-components'))
     assert.ok(eslintApp.has(`toolcrib/${name}`), `ESLint: ${name} should fire in app code (got ${[...eslintApp]})`);
   assert.ok(!eslintApp.has('toolcrib/no-style-props-on-components'), 'ESLint+espree: no-style-props-on-components is a no-op');
-  const tsEslint = new ESLint({
-    cwd: tmp,
-    overrideConfigFile: true,
-    overrideConfig: [
-      { languageOptions: { parser: tseslint.parser, parserOptions: { ecmaFeatures: { jsx: true } } } },
-      ...plugin.configs.recommended,
-    ],
-  });
-  const [tsResult] = await tsEslint.lintText(TSX, { filePath: path.join(tmp, 'src/App.tsx') });
-  assert.ok(
-    tsResult.messages.some((m) => m.ruleId === 'toolcrib/no-style-props-on-components'),
-    'ESLint+typescript-eslint: no-style-props-on-components should fire on a CardProps type'
-  );
+  // The TypeScript-only rule (no-style-props-on-components) is proved on TSX under oxlint in (b).
   const eslintVendored = await ids('toolcrib/x/Comp.jsx');
   assert.deepEqual([...eslintVendored].filter((id) => id.startsWith('toolcrib/')), [], 'ESLint: nothing fires under toolcrib/**');
 

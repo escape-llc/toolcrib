@@ -1,6 +1,6 @@
 // Hand-written type declarations for securityAdvisories.js -- scripts/ is
-// excluded from root tsconfig's own `include` (it's a separate, isolated
-// TS 6.x project, see AGENTS.md's TypeScript section), so a .ts test file
+// excluded from root tsconfig's own `include` (it is plain JavaScript with its
+// own package.json), so a .ts test file
 // under src/__tests__/ importing this plain .js module needs a declaration
 // file to type-check at all, since `allowJs` isn't enabled at root.
 

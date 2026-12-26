@@ -1,6 +1,6 @@
 // Table-driven tests for ../../eslint-rules/manifest-constraints.js
 // (issue #1014, rulings 2 and 3 in the "Proposal and rulings" comment),
-// using ESLint's RuleTester under espree + JSX.
+// run through oxlint by ./oxlintRuleTester.mjs, as plain JS + JSX.
 //
 // Most cases inject a small manifest through the `{ manifest }` option so the
 // expected answers do not depend on the generated one. A few cases use the
@@ -10,8 +10,7 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ESLint, RuleTester } from 'eslint';
-import tseslint from 'typescript-eslint';
+import { RuleTester, typescriptParser, lintTree } from './oxlintRuleTester.mjs';
 import { manifestConstraints } from '../../eslint-rules/manifest-constraints.js';
 
 const tester = new RuleTester({
@@ -49,7 +48,7 @@ const wrongCount = (name, count) => ({
   message: new RegExp(`^(?=[\\s\\S]*${name})(?=[\\s\\S]*\\b${count}\\b)`),
 });
 
-tester.run('manifest-constraints', manifestConstraints, {
+await tester.run('manifest-constraints', manifestConstraints, {
   valid: [
     // --- slot placement (ruling 2) ---------------------------------------
     { options: opt, code: '<Card><Card.Header /></Card>' },
@@ -222,41 +221,29 @@ tester.run('manifest-constraints', manifestConstraints, {
   ],
 });
 
-// A JSX spread child needs the TypeScript parser (espree cannot parse it).
+// A JSX spread child needs the TypeScript parser (plain JS + JSX cannot parse it).
 const tsTester = new RuleTester({
   languageOptions: {
-    parser: tseslint.parser,
+    parser: typescriptParser,
     ecmaVersion: 2022,
     sourceType: 'module',
     parserOptions: { ecmaFeatures: { jsx: true } },
   },
 });
-tsTester.run('manifest-constraints (typescript-eslint)', manifestConstraints, {
+await tsTester.run('manifest-constraints (typescript)', manifestConstraints, {
   valid: [{ options: opt, code: '<Splitter><A />{...rest}</Splitter>' }],
   invalid: [],
 });
 
 // Ruling C: zero findings over the real demo tree with the real manifest.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const eslint = new ESLint({
-  cwd: root,
-  overrideConfigFile: true,
-  overrideConfig: [
-    {
-      files: ['**/*.tsx'],
-      languageOptions: { parser: tseslint.parser, parserOptions: { ecmaFeatures: { jsx: true } } },
-      plugins: { toolcrib: { rules: { 'manifest-constraints': manifestConstraints } } },
-      rules: { 'toolcrib/manifest-constraints': 'error' },
-    },
-  ],
-});
-const results = await eslint.lintFiles(['demo/**/*.tsx']);
-assert.ok(results.length > 0, 'demo/**/*.tsx matched no files');
-const offenders = results.flatMap((r) =>
-  r.messages
-    .filter((m) => m.ruleId === 'toolcrib/manifest-constraints' || m.fatal)
-    .map((m) => ({ file: path.relative(root, r.filePath), line: m.line, message: m.message }))
-);
+const demoRun = await lintTree(manifestConstraints, root, ['demo']);
+assert.ok(demoRun.numberOfFiles > 0, 'demo/ matched no files');
+const offenders = [...demoRun.ruleDiagnostics, ...demoRun.otherDiagnostics].map((d) => ({
+  file: d.filename,
+  line: d.labels?.[0]?.span?.line,
+  message: d.message,
+}));
 assert.equal(
   offenders.length,
   0,

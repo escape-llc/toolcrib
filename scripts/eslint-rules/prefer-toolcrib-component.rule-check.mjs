@@ -1,10 +1,9 @@
 // Table-driven tests for ../../eslint-rules/prefer-toolcrib-component.js,
-// using ESLint's own RuleTester -- same rationale as the sibling
-// *.rule-check.mjs files (plain `node`, not Vitest; root has no `eslint`
-// dependency). Parsed with espree only (no typescript-eslint) to prove the
-// rule needs no TypeScript tooling, the bar every vendored rule meets.
+// run through oxlint by ./oxlintRuleTester.mjs, like the sibling
+// *.rule-check.mjs files (plain `node`, not Vitest). Parsed as plain JS + JSX
+// to prove the rule needs no TypeScript tooling, the bar every vendored rule meets.
 
-import { RuleTester } from 'eslint';
+import { RuleTester } from './oxlintRuleTester.mjs';
 import { preferToolcribComponent } from '../../eslint-rules/prefer-toolcrib-component.js';
 
 const ruleTester = new RuleTester({
@@ -18,7 +17,7 @@ const ruleTester = new RuleTester({
 const escapeRegExp = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const suggests = replacement => ({ message: new RegExp(`use Toolcrib's ${escapeRegExp(replacement)} instead`) });
 
-ruleTester.run('prefer-toolcrib-component', preferToolcribComponent, {
+await ruleTester.run('prefer-toolcrib-component', preferToolcribComponent, {
   valid: [
     // Toolcrib components themselves.
     '<Button onClick={go}>Save</Button>',
