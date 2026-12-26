@@ -141,7 +141,8 @@ describe.each(Object.keys(FIELDS))('B6, %s: the Theme Editor section', (id) => {
     }
     expect(changes).toBeGreaterThan(0);
   });
-});
+  // The accordion section renders about 100 times: 2.1 s locally under coverage, about 2.3x that on CI (#1332).
+}, 15_000);
 
 /** The two sums with an edge: where the section keeps it, and which variants have one. */
 const EDGED: ReadonlyArray<{ id: string; group: string; withEdge: object[]; without: object[] }> = [

@@ -228,7 +228,8 @@ describe('T32 theme snapshot laws (property, seed 20261204)', () => {
       }),
       { numRuns: 25 },
     );
-  });
+    // 50 provider mounts: 4 s locally under coverage, about 2.6x that on the CI coverage runner (#1332).
+  }, 30_000);
 
   it('(3) applying the empty snapshot changes nothing', () => {
     fc.assert(

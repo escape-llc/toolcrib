@@ -140,7 +140,8 @@ describe('LAWS T40: ensureRenderedWCAGContrast is a fixed point of its own gate'
       }),
       { numRuns: 4000 }
     );
-  });
+    // 2.9 s locally under coverage, about 3.1x that on the CI coverage runner (#1332).
+  }, 30_000);
 
   it('is idempotent and meets the ratio on every background when several are given', () => {
     fc.assert(
@@ -157,5 +158,6 @@ describe('LAWS T40: ensureRenderedWCAGContrast is a fixed point of its own gate'
       }),
       { numRuns: 3000 }
     );
-  });
+    // Up to four backgrounds a run, so no cheaper than the one-background case above (#1332).
+  }, 30_000);
 });
