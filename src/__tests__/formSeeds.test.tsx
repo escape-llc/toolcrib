@@ -9,11 +9,6 @@ import { Combobox } from '../components/Form/Combobox';
 import { FileUpload } from '../components/Form/FileUpload';
 import { RadioGroup } from '../components/Form/RadioGroup';
 
-// Checkbox/Switch render a hidden native input inside a real <form>.
-if (typeof window !== 'undefined' && !window.HTMLElement.prototype.scrollIntoView) {
-  window.HTMLElement.prototype.scrollIntoView = () => {};
-}
-
 // Issue #667: registerField seeded every field with '' regardless of type
 // and ignored the control's own default. Each case submits an untouched,
 // Form-bound control and checks the value the schema actually received.
