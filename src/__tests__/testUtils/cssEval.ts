@@ -154,7 +154,10 @@ export function evalColor(src: string, vars: Record<string, string> = {}): RGB {
   return out;
 }
 
-/** Paint step: clip to the sRGB gamut, then round to 8 bits. */
+/**
+ * Paint step: clip to the sRGB gamut, then round to 8 bits. A channel exactly on .5 lands on either
+ * side by float error after the encode of the decoded value, as browsers' do (#1396).
+ */
 export function paint8(lin: RGB): RGB8 {
   return lin.map((c) => Math.round(Math.min(1, Math.max(0, toGamma(Math.min(1, Math.max(0, c))))) * 255)) as RGB8;
 }

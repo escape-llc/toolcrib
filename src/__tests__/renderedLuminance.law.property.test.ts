@@ -14,8 +14,12 @@ import { mixedDouble } from './testUtils/hsvArb';
 fc.configureGlobal({ seed: 20261204 });
 
 // Finding (1272 of 1,224,120 grid colors, all of them): when an hsl() channel lands exactly on x.5 of
-// 255 (e.g. hsl(0 25% 76%): 178.5), the kit rounds half up (CSS Color 4) and getRenderedLuminance
-// lands one 8-bit step away. Those colors are checked to within one step, not to 1e-12.
+// 255 (e.g. hsl(0 25% 76%): 178.5), the rounding direction depends on the float path. The kit and
+// getRenderedLuminance take different paths and can land on either side, one 8-bit step apart.
+// Real browsers do the same and disagree with each other (#1396, measurement
+// https://github.com/escape-llc/toolcrib/issues/1396#issuecomment-8130406102). Every browser stays
+// within half a step of the exact value, so one 8-bit step is the bound. Those colors are checked to
+// within one step, not to 1e-12.
 function hasHalfTie(css: string): boolean {
   const m = /hsl\(\s*(-?[\d.]+)\s*,?\s*([\d.]+)%\s*,?\s*([\d.]+)%/.exec(css);
   if (!m) return false;
@@ -28,7 +32,11 @@ function hasHalfTie(css: string): boolean {
   });
 }
 
-/** Asserts `got` equals the painted reference to 1e-12 (one 8-bit step, 0.0075, for an exact half-tie color). */
+/**
+ * Asserts the rendered luminance equals the painted reference to 1e-12, or to one 8-bit step (0.0075)
+ * for an exact x.5 tie. A tie channel rounds by float path, and browsers disagree on it too (#1396,
+ * https://github.com/escape-llc/toolcrib/issues/1396#issuecomment-8130406102); each stays within half a step.
+ */
 function expectRendered(c: { h: number; s: number; v: number }, label: string): void {
   const css = hsvToCSS(c);
   const diff = Math.abs(getRenderedLuminance(c) - wcagLuminance8(paintCss(css)));
