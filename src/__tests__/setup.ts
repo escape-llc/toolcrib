@@ -30,7 +30,10 @@ if (typeof window !== 'undefined' && !window.HTMLElement.prototype.scrollIntoVie
   window.HTMLElement.prototype.scrollIntoView = () => {};
 }
 
-// jsdom also ships no ResizeObserver, IntersectionObserver or matchMedia. Same environment-gap treatment as scrollIntoView
+// jsdom 31.3 still ships no ResizeObserver or IntersectionObserver. It now provides matchMedia
+// (evaluating queries against the viewport), ToggleEvent, XPath and DOMMatrix/DOMPoint/DOMQuad/
+// DOMRectList itself, so none of those are stubbed here: tests conform to jsdom, or stub
+// matchMedia explicitly for the case they are about. Same environment-gap treatment as scrollIntoView
 // above: install inert defaults once here, guarded so a real implementation
 // (or a test's own vi.stubGlobal / assignment, which replaces the global
 // outright) always wins. A test that needs the API ABSENT (fallback path)
@@ -60,20 +63,6 @@ if (typeof window !== 'undefined') {
     }
     window.IntersectionObserver = IntersectionObserverDefault as unknown as typeof IntersectionObserver;
     g.IntersectionObserver = IntersectionObserverDefault;
-  }
-  if (!window.matchMedia) {
-    window.matchMedia = ((media: string) => ({
-      matches: false,
-      media,
-      onchange: null,
-      addListener() {},
-      removeListener() {},
-      addEventListener() {},
-      removeEventListener() {},
-      dispatchEvent() {
-        return false;
-      },
-    })) as unknown as typeof window.matchMedia;
   }
   // Element.getAnimations is deliberately NOT defaulted here: with it present, Base UI
   // overlays wait on animation promises that never settle in jsdom (full suite fails),

@@ -67,10 +67,13 @@ const settle = () =>
   });
 
 const bodyOf = () => screen.getByRole('grid').parentElement as HTMLElement;
+// A fake-clock frame lands on the next 16 ms boundary since useFakeTimers, so it moves the
+// clock 1..16 ms, never more. Sequences whose margin depends on it use this upper bound.
+const FRAME_MS_MAX = 16;
 const scrollTo = async (top: number) => {
   fireEvent.scroll(bodyOf(), { target: { scrollTop: top } });
   await act(async () => {
-    await new Promise(resolve => requestAnimationFrame(resolve));
+    vi.advanceTimersToNextFrame();
   });
 };
 const rowIndices = () => Array.from(screen.getByRole('grid').querySelectorAll('tbody tr[aria-rowindex]')).map(r => Number(r.getAttribute('aria-rowindex')));
@@ -92,7 +95,9 @@ function table(source: DataTableDataSource<Item>, extra: Record<string, any> = {
 }
 
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  // jsdom (31.1+) drives requestAnimationFrame from the global setTimeout, so faking setTimeout
+  // freezes frames; fake rAF too and let scrollTo advance them explicitly.
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame'] });
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -151,11 +156,15 @@ describe('DataTable data virtualization (issue #905, phase 2)', () => {
     await answer(calls[0]);
     expect(calls).toHaveLength(1);
 
-    // A fling: the window keeps changing, each step inside the settle delay.
+    // A fling: the window keeps changing, each step inside the settle delay. The settle timer is
+    // armed after a step's frame, then runs for FLING_STEP_MS plus the next frame (at most
+    // FRAME_MS_MAX), so the gap between window changes stays under BLOCK_SETTLE_MS wherever the
+    // frame boundary falls: 100 + 16 = 116 < 120.
+    const FLING_STEP_MS = BLOCK_SETTLE_MS - FRAME_MS_MAX - 4;
     for (const top of [4000, 9000, 15000, 22000, 25000]) {
       await scrollTo(top);
       await act(async () => {
-        vi.advanceTimersByTime(BLOCK_SETTLE_MS - 20);
+        vi.advanceTimersByTime(FLING_STEP_MS);
       });
     }
     expect(calls).toHaveLength(1);
