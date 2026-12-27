@@ -1,4 +1,5 @@
 /**
+ * LAWS.md T102 (at each environment point the cascade of the emitted blocks equals `emitAt` of that point).
  * Step 2b of #1308, amendment A10 and rulings R1/R1b: L-media, the one law of the media factor.
  *
  *   L-media: for every point e of E = W x R x F (20 points, enumerated exhaustively), the emitted root-sheet cascade

@@ -1,4 +1,6 @@
 /**
+ * LAWS.md T114 (`@property` registration: the syntax is a function of the declaration; no typed registration has an
+ * `em`, `rem` or `var()` initial value).
  * #1308 step 8, batch 8e: the two `@property` sheets are driven from declared kinds.
  *
  * Contract: ruling D1 (no new registrations; `scaleInitialValuesCSS` and `RULE_VARIABLES_CSS` are driven from declared

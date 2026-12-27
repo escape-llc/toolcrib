@@ -66,7 +66,7 @@ describe('Fieldset', () => {
     expect(await axe(document.body)).toHaveNoViolations();
   });
 
-  describe('disabled', () => {
+  describe('disabled (LAWS.md E18)', () => {
     // The native fieldset attribute already stops native inputs and buttons.
     // These are the ones it can't: span-based Checkbox/Switch/Radio and the
     // React Aria date fields. Found by rendering every control in a disabled

@@ -25,6 +25,11 @@ import { mixedDouble } from './testUtils/hsvArb';
 // underlying WCAG luminance function sums multiple gamma-corrected
 // terms with no general algebraic inverse). These tests are the
 // permanent regression coverage for that fix, not just a one-time check.
+//
+// LAWS.md T07 (normalizeHSV ranges, never NaN), T12 (ensureWCAGContrast reaches
+// the true extreme when the target cannot be met) and T06 (contrast ratio in
+// [1,21]; the row's Coverage keeps symmetry and identity as examples) are
+// checked here.
 
 // Uniform-plus-edges, not bare fc.double: see testUtils/hsvArb.ts (issue #1106).
 const finiteDouble = mixedDouble;
@@ -42,7 +47,7 @@ const normalizedHsvArb: fc.Arbitrary<HSVColor> = fc.record({
   v: finiteDouble(0, 100),
 });
 
-describe('normalizeHSV (property)', () => {
+describe('normalizeHSV (property) -- LAWS.md T07', () => {
   it('always returns h in [0, 360) and s/v in [0, 100], for any finite input', () => {
     fc.assert(
       fc.property(hsvArb, (color) => {
@@ -159,7 +164,7 @@ describe('ensureWCAGContrast (property) -- the regression coverage for the real 
     );
   });
 
-  it('adversarial: whenever the result falls short of minRatio, it is provably the true theoretical ceiling in the requested direction, never a convergence failure', () => {
+  it('LAWS.md T12 adversarial: whenever the result falls short of minRatio, it is provably the true theoretical ceiling in the requested direction, never a convergence failure', () => {
     fc.assert(
       fc.property(fgArb, normalizedHsvArb, fc.boolean(), finiteDouble(1, 21), (fg, bg, isDarkBg, minRatio) => {
         const result = ensureWCAGContrast(fg, bg, minRatio, isDarkBg);
@@ -176,7 +181,7 @@ describe('ensureWCAGContrast (property) -- the regression coverage for the real 
 });
 
 describe('getHSVLuminance / getHSVContrastRatio (property)', () => {
-  it('luminance is always in [0, 1] and contrast ratio is always in [1, 21]', () => {
+  it('LAWS.md T06: luminance is always in [0, 1] and contrast ratio is always in [1, 21]', () => {
     fc.assert(
       fc.property(normalizedHsvArb, normalizedHsvArb, (a, b) => {
         const lumA = getHSVLuminance(a);

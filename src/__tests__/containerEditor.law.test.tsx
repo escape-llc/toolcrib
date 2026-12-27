@@ -1,4 +1,5 @@
 /**
+ * LAWS.md T113 (derived editor controls emit the slice's own move) for the container slices.
  * #1308 step 5, law B6: the Theme Editor sections of the six container slices.
  *
  * Sources outside the code:

@@ -1,5 +1,6 @@
 /**
  * #1289 (2c, surface mode), law N5: control outlines are 3:1 on their surface, plus Q1 (border mode unchanged).
+ * N5 and Q1 are LAWS.md T66.
  *
  * Contract: issue #1289, A7 and the owner ruling Q1 ("3:1 control outlines apply in surface mode only; border
  * mode is byte-identical (law N4)"), then amendment 1: "controls call the separation hook and read

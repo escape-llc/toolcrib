@@ -1,4 +1,6 @@
 /**
+ * LAWS.md Z01 (Law A: every enum field is on a ladder or declared off it) and Z02 (Law B: no new literal `rem`; an exact
+ * count allowlist). Z05 also scans the font ladder here.
  * Issue #1221 (campaign #1202, phase 3): the two scan laws.
  *
  * Law A, "every enum field is on a ladder or declared off it". A compiler walk with the

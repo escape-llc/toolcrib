@@ -1,4 +1,6 @@
 /**
+ * LAWS.md T103 (root sheet normal form: one declaring sheet per root variable; each `@media` block in one group whose
+ * support covers the query; an unchanged point writes no block).
  * Step 2b of #1308, amendment A10: the structural laws of the media factor's emission.
  *
  *  - L-one-sheet: each custom property of the root element is declared in exactly one sheet. `responsiveCSS` is no

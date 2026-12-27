@@ -1,4 +1,5 @@
 /**
+ * LAWS.md Z08 (`round: true` gives `50%` for every radius; otherwise the radius ladder).
  * Issue #1244, property laws over generated inputs, fixed seed 20261244.
  * Oracles: the contract (round true => exactly `50%`; otherwise the radius ladder
  * via resolveSize, none = `0`; unknown radius => default step md; non-boolean

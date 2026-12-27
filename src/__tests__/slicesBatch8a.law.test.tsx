@@ -1,4 +1,5 @@
 /**
+ * LAWS.md T113 (each group's descriptor agrees with its `normalize`, schema and variables).
  * #1308 step 8, batch 8a: group descriptors. Every group builder exposes readonly metadata, enough to derive an editor
  * control with no knowledge of the slice.
  *

@@ -1,4 +1,6 @@
 /**
+ * LAWS.md T106 (theme swap: a theme change starts no transition; the cross-fade is instant without View Transitions or
+ * under reduced motion).
  * Step 2 of #1308, motion domain: the theme swap (contract M4, M5, A5), unit level in jsdom.
  *
  * Oracles (contract text, A5): a change of the root sheet text sets `data-ai-theme-swap` on <html> in a layout effect

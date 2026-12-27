@@ -1,4 +1,5 @@
 /**
+ * LAWS.md T98 (the fold laws for the inset domain).
  * #1308 step 6, the fold laws for the inset offer (contract item 5) and the portal rule (item 4, T86).
  *
  * Contract: `JointState` gains `inset: 'none' | 'offered'`; the generators are `insetPart` (sets `offered`) and

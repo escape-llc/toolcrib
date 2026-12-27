@@ -1,4 +1,5 @@
 /**
+ * LAWS.md T112 (autoplay is not armed before the motion preference is known).
  * Step 3 of #1308, law L-armed (contract, ruling R5).
  *
  * In a `Carousel` with `autoplay`, until the motion preference has been read, autoplay is not running: no autoplay

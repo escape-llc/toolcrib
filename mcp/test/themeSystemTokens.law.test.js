@@ -1,4 +1,5 @@
 /**
+ * LAWS.md X40 (`get_theme_system` omits the manifest's `themeSystem.tokens` entries).
  * #1308 step 8: `get_theme_system` omits `themeSystem.tokens` by default.
  *
  * Contract: owner ruling on issue #1308 (the response omits the per-variable token entries; the manifest file keeps

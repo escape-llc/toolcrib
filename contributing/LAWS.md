@@ -18,19 +18,19 @@ First compiled 2026-12-04 from four read-only scans, one per area. Coverage was 
 | T03 | `hsvToCSS` | The emitted `hsl()` is the same color as the HSV, within rounding (L=V(1−S/2)) | CSS Color 4 `hsl()`; HSV/HSL identity | law (`hsvConversions.law.property.test.ts`) | #1076 |
 | T04 | `getHSVLuminance` | WCAG relative-luminance formula and weights; Y(black)=0, Y(white)=1 | WCAG 2.1 "relative luminance" | law (`luminance.law.property.test.ts`: range [0,1] and agreement with a WCAG reference to 1e-9, over generated colors) | |
 | T05 | `getHSVLuminance` | Y never falls as V rises (fixed h,s), and at V=100 never rises as S rises. `ensureWCAGContrast`'s bisection depends on this | Follows from the WCAG formula (each channel linear in V, gamma monotone) | law (`luminance.law.property.test.ts`; exact monotonicity held, dense sweep plus fixed-seed properties, no tolerance needed) | #1077 |
-| T06 | `getHSVContrastRatio` | In [1,21]; symmetric; ratio(c,c)=1 | WCAG 2.1 "contrast ratio" | law for range; example for symmetry and identity | |
+| T06 | `getHSVContrastRatio` | In [1,21]; symmetric; ratio(c,c)=1 | WCAG 2.1 "contrast ratio" | law for range (`hsv.property.test.ts`); example for symmetry and identity | |
 | T07 | `normalizeHSV` | h∈[0,360), s,v∈[0,100], never NaN for finite input | CSS Color 4 hue is an angle | law (`hsv.property.test.ts`) | |
 | T08 | `normalizeHSV` | Idempotent; h and h+360k normalize alike | Idempotence; angle periodicity | law (`hsvAlgebra.law.property.test.ts`) | |
 | T09 | `shiftHue` | shift(a)∘shift(b)=shift(a+b) mod 360; shift(0)=id; s,v unchanged | Circle group action | law (`hsvAlgebra.law.property.test.ts`) | |
 | T10 | `adjustSaturation`/`adjustValue`/`applyDarkenLighten` | Clamped to [0,100]; factor 1 is identity; monotone in factor; h unchanged | Range bound; monotonicity | law (`hsvAlgebra.law.property.test.ts`), non-negative factors only | |
 | T11 | `ensureWCAGContrast` | Result reaches `minRatio` (realistic background, matching direction) | WCAG 2.1 SC 1.4.3, 1.4.11 | law | |
-| T12 | `ensureWCAGContrast` | When the target can't be met, the result is the true extreme in the requested direction | Monotonicity (T05); bisection correctness | law | |
+| T12 | `ensureWCAGContrast` | When the target can't be met, the result is the true extreme in the requested direction | Monotonicity (T05); bisection correctness | law (`hsv.property.test.ts`) | |
 | T13 | `ensureWCAGContrast` | An already-compliant color comes back unchanged; hue is always preserved | Fixed point | law for fixed point; none for hue | |
 | T14 | `pickReadableTextColor` | For every background, ≥4.5:1 (worst case ≈4.58 at Y≈0.179), and the better of black/white | WCAG 1.4.3 | law (exhaustive over all 2^24 sRGB colors, `readableTextColor.law.test.ts`) | #1078 |
 | T15 | `quantizeToCSS` | Idempotent; stays in range | Idempotence of rounding; CSS Color 4 | law (`renderedContrast.property.test.ts`) | |
 | T16 | `ensureRenderedWCAGContrast` | Rendered ratio (after CSS + 8-bit rounding) ≥ min; the array-of-backgrounds overload holds for every background | WCAG 1.4.3 on rendered pixels | law (one background: `renderedContrast.property.test.ts`; the array overload, idempotent and met on every background: `contrastFixedPoint.law.property.test.ts`) | |
-| T17 | `mixHSVInSRGB` | 100% = a, 0% = b; linear in gamma-encoded channels | CSS Color 5 `color-mix()` in srgb | law for endpoints only | |
-| T18 | `generateHarmonyPalette` | Text roles ≥4.5:1 on `bgContainer` and on a 12% tint over `bgSurface`, both modes, every harmony | WCAG 1.4.3 | law (base s≥20, v≥30 only) | |
+| T17 | `mixHSVInSRGB` | 100% = a, 0% = b; linear in gamma-encoded channels | CSS Color 5 `color-mix()` in srgb | law for endpoints only (`renderedContrast.property.test.ts`) | |
+| T18 | `generateHarmonyPalette` | Text roles ≥4.5:1 on `bgContainer` and on a 12% tint over `bgSurface`, both modes, every harmony | WCAG 1.4.3 | law (`derivedContrast.property.test.ts`; base s≥20, v≥30 only) | |
 | T19 | `generateMonochromaticSubTheme` | Subtheme text ≥4.5:1 on surface, bg, container and hover tint | WCAG 1.4.3 | law | |
 | T20 | `generateMonochromaticSubTheme` | `main` ≥3:1 against `bgSurface`; `onMain` ≥4.5:1 on `main` (promised in JSDoc) | WCAG 1.4.11, 1.4.3 | law (`subthemeContrast.property.test.ts`, rendered colors, both modes, every harmony, arbitrary anchors and the palette's semantic subthemes). Its first run found light-mode `success`/`warning` `onMain` at 4.47–4.499:1; fixed in #1079 | #1079 |
 | T21 | `generateHarmonyPalette` | Hue geometry per harmony (triadic ±120, tetradic 90/180/270, split-complementary 180±spread) | Classical color-wheel convention (weak source) | example (analogous, triadic) | |
@@ -156,12 +156,12 @@ First compiled 2026-12-04 from four read-only scans, one per area. Coverage was 
 | E10 | `parseValues` | `onSubmit` fires iff `safeParse` succeeds; a path-less refine blocks submit; first issue per path wins | Zod `ZodError.issues`; ruling #897 | example; none for first-issue-wins | |
 | E11 | `resetForm` | Values, display and errors return to initial; touched {} and `isSubmitting` false | HTML `form.reset()`; owner ruling (Form contract) | law per control for value/display/error; example otherwise; model-based over type/blur/reset/submit sequences (`formModel.law.property.test.tsx`) | |
 | E12 | `registerField` | Never overwrites a defined value; untouched fields submit their typed empty value; `initialValues` win | Owner ruling (Form contract) | law per control | |
-| E13 | `handleSubmit` | A submit in the mount tick sees every registered field | Owner ruling (Form contract) | law per control | |
+| E13 | `handleSubmit` | A submit in the mount tick sees every registered field | Owner ruling (Form contract) | law per control (`formControlContract.test.tsx`, "submit on mount") | |
 | E14 | `setFieldValue` + controls | An `initialValue` renders and submits like the same value entered by hand | Owner ruling (Form contract) | law per control | |
 | E15 | touched | Submit touches every field; an error shows only once touched | HTML forms | law (`formModel.law.property.test.tsx`, model-based over generated type/blur/reset/submit sequences, one form) | |
-| E16 | `useFieldInvalid`/`useFieldDescribedBy` | Invalid control is `aria-invalid` and described by its error; consumer `describedby` kept first | WAI-ARIA 1.2 | law per control | |
-| E17 | `FormField` | Every control is named by its label | HTML label; accname | law per control | |
-| E18 | `Fieldset` | Everything under a disabled fieldset is disabled | HTML `fieldset[disabled]` | law per control | |
+| E16 | `useFieldInvalid`/`useFieldDescribedBy` | Invalid control is `aria-invalid` and described by its error; consumer `describedby` kept first | WAI-ARIA 1.2 | law per control (`formControlContract.test.tsx`; `invalidState.test.tsx`) | |
+| E17 | `FormField` | Every control is named by its label | HTML label; accname | law per control (`formControlContract.test.tsx`) | |
+| E18 | `Fieldset` | Everything under a disabled fieldset is disabled | HTML `fieldset[disabled]` | law per control (`formControlContract.test.tsx`, `Fieldset.test.tsx`) | |
 | E19 | `validateField` | Returns true iff the named field has no error | Zod issue paths | example (invalid case only) | |
 | E20 | `setFieldValue` | Exactly one `form:validated` per edit, also under StrictMode | React docs (pure updaters) | example (exactly-once unverified) | |
 | E21 | `ToastContext` | Toasts stack first-in, first-out regardless of priority | Queue law; documented contract | example | |

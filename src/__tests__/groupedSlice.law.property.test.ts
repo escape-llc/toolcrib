@@ -1,4 +1,6 @@
 /**
+ * LAWS.md T88 (variables are a partition; `emit` is total), T89 (normalization is an idempotent retraction) and T94
+ * (emission commutes with a patch: `emit(apply(s, p))` equals `emit(s)` overwritten by `sparse(s, p)`).
  * Spike #1307: the algebra of grouped slices, over the real Card and DataTable slices, fixed seed.
  *  - State is a product of sums; variables are a partition (type-level `AllDisjoint`, runtime registry test).
  *  - Overrides are a monoid acting on state (identity, associativity, action).

@@ -18,7 +18,9 @@ ensureThemeSlicesRegistered();
 // near-identical individual test files -- every slice gets the same real
 // check: does it survive every field being corrupted to a value outside
 // its own declared enum, without throwing and without emitting undefined.
-describe('every registered ThemeSlice survives a corrupted/stale persisted state', () => {
+// LAWS.md T28: the law (no throw, no undefined value on corrupted state) is
+// checked for every registered slice, listed from the registry.
+describe('LAWS.md T28: every registered ThemeSlice survives a corrupted/stale persisted state', () => {
   const slices = globalThemeSliceRegistry.getAll();
 
   it('the registry actually has real slices registered (the side-effect import worked)', () => {

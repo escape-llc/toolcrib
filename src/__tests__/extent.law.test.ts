@@ -1,4 +1,6 @@
 /**
+ * LAWS.md Z06 (an extent is `min(100vw or 100vh, unit x scale x step)` on its own axis; the stylesheet picks the
+ * breakpoint tier).
  * Issue #1240 (campaign #1202): the extent domain, a viewport-relative sibling of the
  * rem scale domains. Laws of `scale.ts`'s extent API.
  *

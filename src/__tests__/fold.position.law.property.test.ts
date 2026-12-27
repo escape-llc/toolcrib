@@ -1,4 +1,5 @@
 /**
+ * LAWS.md T98 (the fold laws for position; `reset` is a right zero).
  * Spike #1307: a position domain (Splitter layout, UIGroup) is `Option<Option<P>>` on the fold core:
  * `keep` is the identity, `set` replaces, `reset` clears. The spec called `reset` a "left zero"; coded, it is a
  * RIGHT zero of `concat` (a later `set` still wins), pinned below.

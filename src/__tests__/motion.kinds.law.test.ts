@@ -1,4 +1,5 @@
 /**
+ * LAWS.md T95 (a variable accepts only values of its kind, checked by `tsc`) for the `time` and `easing` kinds.
  * Step 2 of #1308 (contract A1, Kinds): two new phantom kinds, `time` (`<n>ms`, `<n>s`, or a var()/calc() of these) and
  * `easing` (`linear` or a cubic-bezier), type-level only, as in step 1b (see groupKinds.law.test.ts).
  *

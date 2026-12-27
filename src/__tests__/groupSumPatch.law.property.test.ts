@@ -1,4 +1,5 @@
 /**
+ * LAWS.md T92 (a patch on a sum is fiberwise: the tag is invariant) and T91 (a shift on a sum's chain field only).
  * Spike #1307: the patch algebra of a sum group. A sum is not a chain (its fibers have chains of different lengths, so
  * `Chain.at(i)` cannot see the tag), so a patch acts PER FIBER: `id | const v | fiberwise(p)`, where `p` maps each tag to
  * a patch of that fiber's product, and a shift of a field is clamped by that fiber's own chain. Laws, over a synthetic

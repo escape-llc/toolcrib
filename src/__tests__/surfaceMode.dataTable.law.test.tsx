@@ -16,6 +16,8 @@
  *  - controls (page-size select, pagination buttons, checkboxes) are out of scope and keep `--ai-color-surface`;
  *  - border mode is byte-identical to main 6d31642 (T65).
  *
+ * This file is LAWS.md T69 (base and toned fills, the cap, border mode unchanged).
+ *
  * Laws: T62 (the level function: min(depth + 1, 3)), T65 (border mode identical), T60 (a domain sits on the element
  * that paints), T64 (backgrounds still paint when domains are off: the fills are inline, not domain rules), T67
  * (two adjacent painted tones differ unless at the cap). T50/T51 (contrast on the painted levels) is proved for the

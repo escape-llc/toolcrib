@@ -1,4 +1,5 @@
 /**
+ * LAWS.md T96 (component code carries no literal colour or default fallback), for the group emissions.
  * Step 1b of #1308 (issue body, "Laws ... closed terms"; step 1 ruling on hard-coded color fallbacks: "Each `var()`
  * reference loses its literal fallback, because the root sheet always defines the token").
  *

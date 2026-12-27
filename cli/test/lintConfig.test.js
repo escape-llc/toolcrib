@@ -20,7 +20,8 @@ import {
 
 const REPO_ESLINT_RULES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'eslint-rules');
 
-describe('RULE_NAMES', () => {
+// LAWS.md X24: `RULE_NAMES` equals the rule files (the law half of the row; idempotence below is an example).
+describe('RULE_NAMES (LAWS.md X24)', () => {
   it('matches the rule files in the repo-root eslint-rules/ directory and the plugin entry point', async () => {
     const files = fs
       .readdirSync(REPO_ESLINT_RULES)

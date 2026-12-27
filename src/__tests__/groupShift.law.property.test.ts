@@ -6,8 +6,8 @@
  *  (b) rejected by the strict patch schema, and never silently the identity by the patch algebra or the slice;
  *  (c) on a chain, accepted, and it obeys the clamped closed form from the issue body:
  *        clamp(clamp(x + a1, l1, u1) + a2, l2, u2) = clamp(x + a1 + a2, c(l1 + a2), c(u1 + a2)),  c = clamp to [l2, u2].
- * Laws: LAWS.md has no ID for the grouped-slice patch monoid yet (no row mentions patches or shifts of groups); the law
- * is the issue body's "Patches" list. Existing coverage of the chain algebra: `patchAlgebra.law.property.test.ts`.
+ * Laws: LAWS.md T91 (a shift exists only on chains, on `1 + C` and on a sum's chain field; any other group refuses it);
+ * the law is also the issue body's "Patches" list. Existing coverage of the chain algebra: `patchAlgebra.law.property.test.ts`.
  *
  * Where each expected value comes from: (a) the issue body's list of where a shift is defined; (b) the same list,
  * plus the rule "the strict schema accepts x iff normalize(x) = x" (Values, Normal form); (c) the closed form above,

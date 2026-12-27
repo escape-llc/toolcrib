@@ -1,4 +1,5 @@
 /**
+ * LAWS.md T92 (every case of a sum owns the same variables).
  * Spike #1307, trouble spot 2: coupled fields are a coproduct of products, `Sigma(tag) prod(fields of the case)`.
  * `sumGroup` builds one from cases that are records of shared groups. Laws, over a synthetic sum (a spacing, an
  * edge and a constant per case, strings as tags) and over the real Drawer header (a boolean tag):

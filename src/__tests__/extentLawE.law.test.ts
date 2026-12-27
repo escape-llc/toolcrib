@@ -1,4 +1,5 @@
 /**
+ * LAWS.md Z06 (viewport-unit literals are an exact-count allowlist).
  * Issue #1240, Law E: "vw/vh literals are an exact-count allowlist".
  *
  * Oracle: the arbiter's ruling 6 on #1240: viewport-unit literals in `*Slice.tsx` and

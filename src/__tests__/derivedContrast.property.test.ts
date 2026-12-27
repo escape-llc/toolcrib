@@ -18,6 +18,10 @@ import { paintCss, wcagLuminance8, wcagRatio8, type RGB8 } from './testUtils/css
 // the palette used before this change. Those recipes were read from
 // `git show main:src/theme/harmonies.ts` (expected values only, no logic copied);
 // they are the pre-change output the proposal says must paint identically.
+//
+// LAWS.md T18: the "derived contrast guarantees as rendered" block checks the
+// text roles' 4.5:1 for every harmony and both modes, over base colors with
+// s>=20, v>=30 (the row's Coverage names that restriction).
 
 fc.configureGlobal({ seed: 20261206 });
 
@@ -105,7 +109,7 @@ describe('emitted derived variables: shape', () => {
   });
 });
 
-describe.each(MODES)('derived contrast guarantees as rendered: %s', (mode) => {
+describe.each(MODES)('LAWS.md T18: derived contrast guarantees as rendered: %s', (mode) => {
   it.each([false, true])('isDarkMode=%s', (dark) => {
     fc.assert(
       fc.property(base, (b) => {

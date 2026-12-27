@@ -81,7 +81,8 @@ describe.each(['git', 'js'])('mergeThreeWay (%s engine)', (engine) => {
   });
 });
 
-describe('JS fallback parity with git merge-file', () => {
+// LAWS.md X22: the differential law (JS engine equals `git merge-file`) over the fixture table.
+describe('JS fallback parity with git merge-file (LAWS.md X22)', () => {
   it.each(Object.entries(FIXTURES))('%s: identical output', async (_name, f) => {
     const git = await mergeThreeWay(f, { engine: 'git', newLabel: 'v2.0.0' });
     const js = mergeThreeWayJs(f.base, f.ours, f.theirs, { ours: 'local', theirs: 'v2.0.0' });

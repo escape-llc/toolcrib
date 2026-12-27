@@ -1,4 +1,5 @@
 /**
+ * LAWS.md T98 (the contrast names are a closed union).
  * Spike #1307: contrast domain names are a closed template-literal union. The union and the rule table in
  * `src/theme/contrastDomains.ts` are pinned equal by a type-level assertion (this file does not compile if
  * either gains or loses a name), and the emitted stylesheet carries one rule per name of the union.

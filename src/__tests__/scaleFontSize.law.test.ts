@@ -1,4 +1,6 @@
 /**
+ * LAWS.md Z05 (the font ladder: `--ai-font-size-<step>` is master x ratio in px; the ratios are authored once;
+ * `--ai-scale` does not scale fonts).
  * Issue #1238 (campaign #1202): the font-size step. Pure laws over the contract's rulings 1-4.
  *
  * Oracles outside the code, per law:

@@ -1,6 +1,9 @@
 /**
  * #1262 (part 2a of #1252): "No existing root value changes."
  *
+ * LAWS.md T57 (first sentence: every pre-#1262 root key keeps its exact value). The nine added tokens are
+ * `contrastDomains.root.law.test.ts`.
+ *
  * For every theme of the contract grid (testUtils/themeGrid.ts: 37 base colors x 8 harmony modes x light/dark x
  * sm/md/lg = 1776), the value of every key the root map had before #1262 is identical afterwards, in the palette root
  * map (`paletteToCSSVariables`) and in the server's root CSS (`computeServerThemeCSS().rootVariablesCSS`).

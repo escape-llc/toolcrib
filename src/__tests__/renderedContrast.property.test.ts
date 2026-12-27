@@ -18,13 +18,17 @@ import { paintCss, wcagRatio8, type RGB8 } from './testUtils/cssEval';
 // whole percents and the browser rounds each channel to 8 bits, so a color
 // placed exactly on the boundary can land under it. These pin the
 // guarantee on the colors as rendered.
+//
+// LAWS.md T15 (quantizeToCSS), T16 (ensureRenderedWCAGContrast, one
+// background; the array overload is in contrastFixedPoint.law.property.test.ts)
+// and T17 (mixHSVInSRGB endpoints; the row's Coverage is endpoints only).
 
 // Uniform-plus-edges, not bare fc.double: see testUtils/hsvArb.ts (issue #1106).
 const finiteDouble = mixedDouble;
 fc.configureGlobal({ seed: 20261204 });
 const hsv = fc.record({ h: finiteDouble(0, 360), s: finiteDouble(0, 100), v: finiteDouble(0, 100) });
 
-describe('quantizeToCSS', () => {
+describe('quantizeToCSS (LAWS.md T15)', () => {
   it('is idempotent and stays in range', () => {
     fc.assert(
       fc.property(hsv, (c) => {
@@ -39,7 +43,7 @@ describe('quantizeToCSS', () => {
   });
 });
 
-describe('ensureRenderedWCAGContrast', () => {
+describe('ensureRenderedWCAGContrast (LAWS.md T16)', () => {
   it('meets the ratio on the rendered colors for realistic surfaces, light and dark', () => {
     const lightBg = fc.record({ h: finiteDouble(0, 360), s: finiteDouble(0, 30), v: finiteDouble(88, 100) });
     const darkBg = fc.record({ h: finiteDouble(0, 360), s: finiteDouble(0, 40), v: finiteDouble(4, 22) });
@@ -60,7 +64,7 @@ describe('ensureRenderedWCAGContrast', () => {
   });
 });
 
-describe('mixHSVInSRGB', () => {
+describe('mixHSVInSRGB (LAWS.md T17)', () => {
   it('is the first color at 100%, the second at 0%, and stays in range', () => {
     fc.assert(
       fc.property(hsv, hsv, (a, b) => {
