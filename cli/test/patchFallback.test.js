@@ -1,19 +1,16 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
+import { useTmpDir } from './helpers/tree.js';
 import { createTwoFilesPatch } from 'diff';
 import { applyPatchFallback } from '../src/lib/patchFallback.js';
 
 describe('applyPatchFallback', () => {
+  const tmp = useTmpDir('toolcrib-patchfallback-test-');
   let tmpDir;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-patchfallback-test-'));
-  });
-
-  afterEach(() => {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    tmpDir = tmp.dir;
   });
 
   it('applies a new-file patch inside the project root', () => {

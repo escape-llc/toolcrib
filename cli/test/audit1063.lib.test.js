@@ -1,7 +1,7 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
+import { useTmpDir } from './helpers/tree.js';
 import { createTwoFilesPatch } from 'diff';
 import { FENCE_STYLES, extractFence, upsertFence, buildFence } from '../src/lib/fences.js';
 import { applyPatchFallback } from '../src/lib/patchFallback.js';
@@ -29,12 +29,10 @@ describe.each([
 
 // Law 4
 describe('applyPatchFallback — missing target (audit #1063)', () => {
+  const tmp = useTmpDir('toolcrib-audit-fallback-');
   let tmpDir;
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-audit-fallback-'));
-  });
-  afterEach(() => {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    tmpDir = tmp.dir;
   });
 
   it('returns {success:false, error naming the file} instead of throwing when a modification patch targets a missing file', () => {

@@ -1,7 +1,7 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
+import { useTmpDir } from './helpers/tree.js';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   RULE_NAMES,
@@ -36,16 +36,13 @@ describe('RULE_NAMES (LAWS.md X24)', () => {
 });
 
 describe('lintConfig', () => {
+  const tmp = useTmpDir('toolcrib-lint-test-');
   let tmpDir;
 
   const write = (name, content = '{}') => fs.writeFileSync(path.join(tmpDir, name), content);
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-lint-test-'));
-  });
-
-  afterEach(() => {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    tmpDir = tmp.dir;
   });
 
   describe('detectLintSetup', () => {

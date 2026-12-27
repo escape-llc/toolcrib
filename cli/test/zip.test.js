@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
+import { useTmpDir, makeTmpDir, removeTree } from './helpers/tree.js';
 
 // extractZip shells out to a real platform binary (powershell.exe on
 // win32, unzip elsewhere) -- genuinely running either isn't practical to
@@ -81,11 +81,14 @@ describe('zip entry safety (#831: zip-slip)', () => {
   });
 
   it('extractZip rejects a symlink entry before invoking any extraction tool (#1031)', async () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-zipsym-test-'));
-    execFileMock.mockClear();
-    await expect(extractZip(makeZip(['link'], ['link']), path.join(dir, 'out'))).rejects.toThrow(/symlink entry/);
-    expect(execFileMock).not.toHaveBeenCalled();
-    fs.rmSync(dir, { recursive: true, force: true });
+    const dir = makeTmpDir('toolcrib-zipsym-test-');
+    try {
+      execFileMock.mockClear();
+      await expect(extractZip(makeZip(['link'], ['link']), path.join(dir, 'out'))).rejects.toThrow(/symlink entry/);
+      expect(execFileMock).not.toHaveBeenCalled();
+    } finally {
+      removeTree(dir);
+    }
   });
 
   it('refuses something that is not a zip', () => {
@@ -93,11 +96,14 @@ describe('zip entry safety (#831: zip-slip)', () => {
   });
 
   it('extractZip rejects before invoking any extraction tool', async () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-zipslip-test-'));
-    execFileMock.mockClear();
-    await expect(extractZip(makeZip(['../evil.txt']), path.join(dir, 'out'))).rejects.toThrow(/unsafe entry path/);
-    expect(execFileMock).not.toHaveBeenCalled();
-    fs.rmSync(dir, { recursive: true, force: true });
+    const dir = makeTmpDir('toolcrib-zipslip-test-');
+    try {
+      execFileMock.mockClear();
+      await expect(extractZip(makeZip(['../evil.txt']), path.join(dir, 'out'))).rejects.toThrow(/unsafe entry path/);
+      expect(execFileMock).not.toHaveBeenCalled();
+    } finally {
+      removeTree(dir);
+    }
   });
 });
 
@@ -146,14 +152,11 @@ describe('extractZip script construction (regression: PowerShell string-interpol
 });
 
 describe('listFilesRecursive', () => {
+  const tmp = useTmpDir('toolcrib-ziptest-');
   let tmpDir;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-ziptest-'));
-  });
-
-  afterEach(() => {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    tmpDir = tmp.dir;
   });
 
   it('returns forward-slash relative paths regardless of nesting', () => {
@@ -180,11 +183,12 @@ describe('listFilesRecursive', () => {
 });
 
 describe('extractZip', () => {
+  const tmp = useTmpDir('toolcrib-extractzip-test-');
   let tmpDir;
   let originalPlatform;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-extractzip-test-'));
+    tmpDir = tmp.dir;
     originalPlatform = process.platform;
     execFileMock.mockClear();
     execFileMock.mockImplementation((file, args, callback) => callback(null, { stdout: '', stderr: '' }));
@@ -192,7 +196,6 @@ describe('extractZip', () => {
 
   afterEach(() => {
     Object.defineProperty(process, 'platform', { value: originalPlatform, configurable: true });
-    fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
   function setPlatform(value) {

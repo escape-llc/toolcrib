@@ -1,8 +1,6 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
-import { execFileSync } from 'node:child_process';
 
 vi.mock('../src/lib/release.js', () => ({
   fetchRelease: vi.fn(),
@@ -12,16 +10,7 @@ vi.mock('../src/lib/release.js', () => ({
 import { fetchRelease } from '../src/lib/release.js';
 import { exportPatchesCommand } from '../src/commands/exportPatches.js';
 import { releaseFixture, localFixture } from './helpers/exportFixture.js';
-
-const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-
-function writeTree(root, files, prefix = '') {
-  for (const [relPath, content] of Object.entries(files)) {
-    const target = path.join(root, prefix, ...relPath.split('/'));
-    fs.mkdirSync(path.dirname(target), { recursive: true });
-    fs.writeFileSync(target, content);
-  }
-}
+import { useTmpDir, writeTree, git, initRepo } from './helpers/tree.js';
 
 function fakeRelease(version, files) {
   return {
@@ -34,40 +23,31 @@ function fakeRelease(version, files) {
 }
 
 describe('exportPatchesCommand — real git apply', () => {
+  const tmpHandle = useTmpDir('toolcrib-export-test-');
   let tmp;
   let project;
   let upstream;
   let out;
-  let originalCwd;
 
   beforeEach(() => {
     vi.resetAllMocks();
-    originalCwd = process.cwd();
-    tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-export-test-'));
+    tmp = tmpHandle.dir;
     project = path.join(tmp, 'project');
     upstream = path.join(tmp, 'upstream');
     out = path.join(tmp, 'out');
     fs.mkdirSync(project);
     fs.mkdirSync(upstream);
 
-    writeTree(project, localFixture(), 'toolcrib');
+    writeTree(path.join(project, 'toolcrib'), localFixture());
     fs.writeFileSync(path.join(project, 'toolcrib', '.toolcrib-lock.json'), JSON.stringify({ version: '1.0.0' }));
     process.chdir(project);
 
-    git(upstream, 'init', '-q');
-    git(upstream, 'config', 'user.email', 't@example.com');
-    git(upstream, 'config', 'user.name', 't');
-    git(upstream, 'config', 'core.autocrlf', 'false');
-    writeTree(upstream, releaseFixture(), 'src');
-    git(upstream, 'add', '-A');
-    git(upstream, 'commit', '-q', '-m', 'base');
+    initRepo(upstream);
+    writeTree(path.join(upstream, 'src'), releaseFixture());
+    git(upstream, ['add', '-A']);
+    git(upstream, ['commit', '-q', '-m', 'base']);
 
     fetchRelease.mockResolvedValue(fakeRelease('1.0.0', releaseFixture()));
-  });
-
-  afterEach(() => {
-    process.chdir(originalCwd);
-    fs.rmSync(tmp, { recursive: true, force: true });
   });
 
   it('writes contributions whose patches each apply to the base tag on their own', async () => {
@@ -79,13 +59,13 @@ describe('exportPatchesCommand — real git apply', () => {
     expect(fs.existsSync(path.join(out, '.toolcrib-export'))).toBe(true);
 
     for (const folder of folders) {
-      git(upstream, 'checkout', '-q', '--', '.');
-      git(upstream, 'clean', '-fdq');
+      git(upstream, ['checkout', '-q', '--', '.']);
+      git(upstream, ['clean', '-fdq']);
       const patches = fs.readdirSync(path.join(out, folder)).filter((f) => f.endsWith('.patch')).sort();
       expect(patches.length).toBeGreaterThan(0);
       expect(fs.existsSync(path.join(out, folder, 'SUMMARY.md'))).toBe(true);
-      for (const patch of patches) git(upstream, 'apply', '--check', path.join(out, folder, patch));
-      for (const patch of patches) git(upstream, 'apply', path.join(out, folder, patch));
+      for (const patch of patches) git(upstream, ['apply', '--check', path.join(out, folder, patch)]);
+      for (const patch of patches) git(upstream, ['apply', path.join(out, folder, patch)]);
 
       if (folder === '02-Gauge') {
         const bus = fs.readFileSync(path.join(upstream, 'src', 'eventBus', 'eventBus.ts'), 'utf8');
@@ -98,7 +78,7 @@ describe('exportPatchesCommand — real git apply', () => {
   });
 
   it('writes nothing when the tree matches the release', async () => {
-    writeTree(project, releaseFixture(), 'toolcrib');
+    writeTree(path.join(project, 'toolcrib'), releaseFixture());
     fs.rmSync(path.join(project, 'toolcrib', 'components', 'Gauge'), { recursive: true });
     fs.rmSync(path.join(project, 'toolcrib', 'theme', 'gaugeMath.ts'));
     fs.rmSync(path.join(project, 'toolcrib', 'observer', 'useRetry.ts'));

@@ -1,8 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
-import { execFileSync } from 'node:child_process';
+import { useTmpDir, initRepo } from './helpers/tree.js';
 
 // Same module-level mock as merge.test.js: releases are fakes, git is real.
 vi.mock('../src/lib/release.js', () => ({
@@ -41,8 +40,8 @@ const lines = (n, edit = {}) => Array.from({ length: n }, (_, i) => `${edit[i + 
 const crlf = (s) => s.replace(/\n/g, '\r\n');
 
 describe.each(['git', 'js'])('mergeCommand — line-level three-way merge (%s engine)', (mergeEngine) => {
+  const tmp = useTmpDir('toolcrib-merge-line-test-', { chdir: true });
   let tmpDir;
-  let originalCwd;
   let out;
   let writeSpy;
 
@@ -74,11 +73,8 @@ describe.each(['git', 'js'])('mergeCommand — line-level three-way merge (%s en
   };
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-merge-line-test-'));
-    originalCwd = process.cwd();
-    process.chdir(tmpDir);
-    execFileSync('git', ['init', '-q'], { cwd: tmpDir });
-    execFileSync('git', ['config', 'core.autocrlf', 'false'], { cwd: tmpDir });
+    tmpDir = tmp.dir;
+    initRepo(tmpDir, { identity: false });
     fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify({ name: 'x', dependencies: {}, imports: { '#toolcrib': './toolcrib/index.ts' } }, null, 2) + '\n');
     writeKit('.toolcrib-lock.json', JSON.stringify({ version: '1.0.0' }, null, 2) + '\n');
     vi.resetAllMocks();
@@ -91,8 +87,6 @@ describe.each(['git', 'js'])('mergeCommand — line-level three-way merge (%s en
 
   afterEach(() => {
     writeSpy.mockRestore();
-    process.chdir(originalCwd);
-    fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
   it('merges far-apart edits cleanly into one ordinary patch, counted as merged', async () => {
@@ -308,16 +302,13 @@ describe.each(['git', 'js'])('mergeCommand — line-level three-way merge (%s en
 });
 
 describe('apply + merge staging round trip', () => {
+  const tmp = useTmpDir('toolcrib-merge-roundtrip-test-', { chdir: true });
   let tmpDir;
-  let originalCwd;
   let writeSpy;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-merge-roundtrip-test-'));
-    originalCwd = process.cwd();
-    process.chdir(tmpDir);
-    execFileSync('git', ['init', '-q'], { cwd: tmpDir });
-    execFileSync('git', ['config', 'core.autocrlf', 'false'], { cwd: tmpDir });
+    tmpDir = tmp.dir;
+    initRepo(tmpDir, { identity: false });
     fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify({ name: 'x', dependencies: {}, imports: { '#toolcrib': './toolcrib/index.ts' } }, null, 2) + '\n');
     fs.mkdirSync(path.join(tmpDir, 'toolcrib'));
     fs.writeFileSync(path.join(tmpDir, 'toolcrib', '.toolcrib-lock.json'), JSON.stringify({ version: '1.0.0' }, null, 2) + '\n');
@@ -327,9 +318,7 @@ describe('apply + merge staging round trip', () => {
 
   afterEach(() => {
     writeSpy.mockRestore();
-    process.chdir(originalCwd);
     process.exitCode = undefined;
-    fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
   it('apply writes the merged tree but leaves conflict notes (never into ./toolcrib/), and merge then refuses until the folder is deleted', async () => {

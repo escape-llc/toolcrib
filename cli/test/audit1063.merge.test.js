@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
+import { useTmpDir } from './helpers/tree.js';
 
 // Audit #1063 (issue #1156): merge summary and managed-block version laws.
 vi.mock('../src/lib/release.js', () => ({
@@ -37,8 +37,8 @@ function withBlocks(files, coreBlock) {
 }
 
 describe('mergeCommand — audit #1063 laws', () => {
+  const tmp = useTmpDir('toolcrib-audit-merge-', { chdir: true });
   let tmpDir;
-  let originalCwd;
   let out;
   let writeSpy;
   const patchDir = () => path.join(tmpDir, 'toolcrib-patches');
@@ -50,9 +50,7 @@ describe('mergeCommand — audit #1063 laws', () => {
   };
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-audit-merge-'));
-    originalCwd = process.cwd();
-    process.chdir(tmpDir);
+    tmpDir = tmp.dir;
     fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify({ name: 'x', dependencies: {}, imports: { '#toolcrib': './toolcrib/index.ts' } }, null, 2) + '\n');
     kitWrite('.toolcrib-lock.json', JSON.stringify({ version: '1.0.0' }, null, 2) + '\n');
     vi.resetAllMocks();
@@ -65,8 +63,6 @@ describe('mergeCommand — audit #1063 laws', () => {
 
   afterEach(() => {
     writeSpy.mockRestore();
-    process.chdir(originalCwd);
-    fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
   async function run(oldFiles, newFiles) {

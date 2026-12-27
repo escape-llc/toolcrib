@@ -1,7 +1,7 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
+import { useTmpDir } from './helpers/tree.js';
 
 vi.mock('../src/lib/release.js', () => ({
   fetchRelease: vi.fn(),
@@ -16,12 +16,10 @@ import { checkImportsCompatibility } from '../src/commands/doctor.js';
 
 // Law 6: tsconfig.json is JSONC (comments, trailing commas).
 describe('checkImportsCompatibility with a JSONC tsconfig (audit #1063)', () => {
+  const tmp = useTmpDir('toolcrib-audit-doctor-');
   let tmpDir;
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-audit-doctor-'));
-  });
-  afterEach(() => {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    tmpDir = tmp.dir;
   });
 
   const jsonc = (moduleResolution) =>

@@ -1,7 +1,7 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
+import { useTmpDir } from './helpers/tree.js';
 
 // Issue #1001: MANAGED_DOCS points at the small generated blocks under
 // ai-docs/blocks/, not the full CORE.md/NEW_APP.md/REFACTOR_APP.md. Fixtures
@@ -71,22 +71,15 @@ describe('MANAGED_DOCS (#1001)', () => {
 });
 
 describe('initCommand writes the small block (#1001)', () => {
+  const tmp = useTmpDir('toolcrib-coreblock-init-', { chdir: true });
   let tmpDir;
-  let originalCwd;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-coreblock-init-'));
-    originalCwd = process.cwd();
-    process.chdir(tmpDir);
+    tmpDir = tmp.dir;
     fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify({ name: 'x', dependencies: { react: '^19.0.0' } }, null, 2) + '\n');
     vi.resetAllMocks();
     resolveVersion.mockImplementation((v) => Promise.resolve(v === 'latest' ? '1.0.0' : v));
     fetchRelease.mockImplementation((v) => Promise.resolve(fakeRelease(v === 'latest' ? '1.0.0' : v, files())));
-  });
-
-  afterEach(() => {
-    process.chdir(originalCwd);
-    fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
   function agentsPatch() {
@@ -125,22 +118,15 @@ describe('initCommand writes the small block (#1001)', () => {
 });
 
 describe('mergeCommand replaces an old full-CORE block with the new block (#1001)', () => {
+  const tmp = useTmpDir('toolcrib-coreblock-merge-', { chdir: true });
   let tmpDir;
-  let originalCwd;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-coreblock-merge-'));
-    originalCwd = process.cwd();
-    process.chdir(tmpDir);
+    tmpDir = tmp.dir;
     fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify({ name: 'x', dependencies: {} }, null, 2) + '\n');
     fs.mkdirSync(path.join(tmpDir, 'toolcrib'), { recursive: true });
     fs.writeFileSync(path.join(tmpDir, 'toolcrib', '.toolcrib-lock.json'), JSON.stringify({ version: '1.0.0' }, null, 2) + '\n');
     vi.resetAllMocks();
-  });
-
-  afterEach(() => {
-    process.chdir(originalCwd);
-    fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
   it('proposes swapping the same-id block (older version, full CORE.md) for blocks/core.md, with no shim', async () => {
@@ -221,21 +207,14 @@ function filesWithoutBlocks() {
 }
 
 describe('a release lacking ai-docs/blocks/ fails clearly (#1001)', () => {
+  const tmp = useTmpDir('toolcrib-coreblock-missing-', { chdir: true });
   let tmpDir;
-  let originalCwd;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-coreblock-missing-'));
-    originalCwd = process.cwd();
-    process.chdir(tmpDir);
+    tmpDir = tmp.dir;
     fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify({ name: 'x', dependencies: { react: '^19.0.0' } }, null, 2) + '\n');
     vi.resetAllMocks();
     resolveVersion.mockImplementation((v) => Promise.resolve(v === 'latest' ? '1.0.0' : v));
-  });
-
-  afterEach(() => {
-    process.chdir(originalCwd);
-    fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
   it('init names ai-docs/blocks/core.md and says the release predates managed blocks', async () => {
@@ -264,14 +243,11 @@ describe('a release lacking ai-docs/blocks/ fails clearly (#1001)', () => {
 });
 
 describe('doctor compares against blocks/core.md (#1001)', () => {
+  const tmp = useTmpDir('toolcrib-coreblock-doctor-');
   let tmpDir;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-coreblock-doctor-'));
-  });
-
-  afterEach(() => {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    tmpDir = tmp.dir;
   });
 
   it('reports no drift for a block written from the release\'s blocks/core.md', async () => {
