@@ -305,6 +305,8 @@ describe('commands on an existing install, nested roots (#1344)', () => {
 
   describe('apply (R6, R8)', () => {
     const NEW_FILE_PATCH = '--- /dev/null\n+++ b/app/new.txt\n@@ -0,0 +1 @@\n+hello\n';
+    // git apply honours core.autocrlf, so a Windows runner writes CRLF; compare line content only.
+    const readLf = (...p) => fs.readFileSync(path.join(sandbox, ...p), 'utf-8').replace(/\r\n/g, '\n');
     const patchTree = () => ({ 'package.json': { name: 'root' }, 'app/src/main.ts': 'export {};\n', 'toolcrib-patches/0001-app-new.txt.patch': NEW_FILE_PATCH });
 
     it.each(['', 'app', 'app/src'])('finds toolcrib-patches/ upward from cwd "%s" and applies relative to it (R6)', async (cwd) => {
@@ -312,7 +314,7 @@ describe('commands on an existing install, nested roots (#1344)', () => {
       cd(cwd);
       const result = await runCapturing(() => applyCommand());
       expect(result.failed, result.output).toBe(false);
-      expect(fs.readFileSync(path.join(sandbox, 'app', 'new.txt'), 'utf-8')).toBe('hello\n');
+      expect(readLf('app', 'new.txt')).toBe('hello\n');
       expect(fs.existsSync(path.join(sandbox, 'toolcrib-patches'))).toBe(false);
       expect(fs.existsSync(path.join(sandbox, 'app', 'src', 'app'))).toBe(false);
     });
@@ -322,7 +324,7 @@ describe('commands on an existing install, nested roots (#1344)', () => {
       cd('src');
       const result = await runCapturing(() => applyCommand());
       expect(result.failed, result.output).toBe(false);
-      expect(fs.readFileSync(path.join(sandbox, 'app', 'new.txt'), 'utf-8')).toBe('hello\n');
+      expect(readLf('app', 'new.txt')).toBe('hello\n');
     });
 
     it('does not look above the git root for toolcrib-patches/ (R6)', async () => {
