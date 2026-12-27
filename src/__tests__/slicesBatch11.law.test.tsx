@@ -121,7 +121,6 @@ class InViewMock extends ResizeMock {
     this.cb([{ isIntersecting: true, intersectionRatio: 1, target } as IntersectionObserverEntry], this as never);
   }
 }
-vi.stubGlobal('ResizeObserver', ResizeMock);
 vi.stubGlobal('IntersectionObserver', InViewMock);
 (window.Element.prototype as unknown as { getAnimations?: () => unknown[] }).getAnimations ??= () => [];
 (window.Element.prototype as unknown as { scrollIntoView?: () => void }).scrollIntoView ??= () => {};
