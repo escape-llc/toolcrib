@@ -10,19 +10,6 @@ import { axe } from './testUtils/axe';
 import { actAndSettle } from './testUtils/overlay';
 import { readStyle } from './testUtils/ruleReads';
 
-// The Toggle/ToggleGroup primitives can use ResizeObserver internally —
-// not implemented in jsdom. Same polyfill pattern already used in
-// PrimitivesSubsystem.test.tsx / RadioGroup.test.tsx for the same reason.
-if (typeof window !== 'undefined' && !window.ResizeObserver) {
-  class ResizeObserverMock {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  }
-  window.ResizeObserver = ResizeObserverMock as any;
-  (globalThis as any).ResizeObserver = ResizeObserverMock as any;
-}
-
 describe('Toggle Component', () => {
   it('toggles pressed state and emits toggle:changed', async () => {
     const changedFn = vi.fn();

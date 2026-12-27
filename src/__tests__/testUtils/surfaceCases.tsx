@@ -41,16 +41,6 @@ import { FileUpload } from '../../components/Form/FileUpload';
 import { Stepper } from '../../components/Stepper/Stepper';
 import { actAndSettle, settleOverlay } from './overlay';
 
-if (typeof window !== 'undefined' && !window.ResizeObserver) {
-  class ResizeObserverMock {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  }
-  window.ResizeObserver = ResizeObserverMock as unknown as typeof ResizeObserver;
-  (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = ResizeObserverMock;
-}
-
 /** Wraps a rendered tree (a provider stack, nested Cards, ...). */
 export type Wrap = (ui: ReactElement) => ReactElement;
 export const identity: Wrap = (ui) => ui;

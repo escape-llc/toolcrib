@@ -58,16 +58,6 @@ import {
   portaledPainters,
 } from './testUtils/domainAttribution';
 
-if (typeof window !== 'undefined' && !window.ResizeObserver) {
-  class ResizeObserverMock {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  }
-  window.ResizeObserver = ResizeObserverMock as unknown as typeof ResizeObserver;
-  (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = ResizeObserverMock;
-}
-
 const SUBTHEMES: Array<SubthemeName | undefined> = [undefined, 'error', 'success', 'warning', 'info'];
 const VARIANTS: Array<ColorVariant | undefined> = [undefined, 'primary', 'secondary'];
 const APPEARANCES: Array<Appearance | undefined> = [undefined, 'soft', 'solid', 'outline'];

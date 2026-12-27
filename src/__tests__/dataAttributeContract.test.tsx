@@ -1,5 +1,9 @@
 import { type ReactElement } from 'react';
 import { describe, it, expect, vi } from 'vitest';
+
+// Relies on ResizeObserver being absent (as in jsdom): with setup.ts's inert default present, Base UI's
+// ScrollArea calls Element.getAnimations, which jsdom lacks.
+vi.stubGlobal('ResizeObserver', undefined);
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import manifest from '../../ai-docs/component-manifest.json';
 import { settleOverlay } from './testUtils/overlay';

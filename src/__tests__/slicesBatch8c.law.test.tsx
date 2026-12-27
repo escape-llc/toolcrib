@@ -86,16 +86,6 @@ import { casesOf, labelOf, shoot, type Harness } from './testUtils/slicesBatch8a
 import { choose, COMPOUND, deriveControls, mountControl, optionsOf, selects, SIMPLE, sliceSpecs } from './testUtils/slicesBatch8b';
 import { editorControl, groupedOf } from './testUtils/slicesBatch8c';
 
-if (typeof window !== 'undefined' && !window.ResizeObserver) {
-  class ResizeObserverMock {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  }
-  window.ResizeObserver = ResizeObserverMock as never;
-  (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = ResizeObserverMock;
-}
-
 afterEach(cleanup);
 
 const LONG = 120_000;

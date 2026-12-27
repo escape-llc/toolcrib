@@ -23,16 +23,6 @@ import { landEditorChange } from './testUtils/landEditorChange';
 import { Card } from '../components/Card/Card';
 import { FIELDS, validValues, sliceOf, varsFor, evalTokens, REM_LITERAL, patchWith, patchAll, fieldPath } from './testUtils/spacingFields';
 
-if (typeof window !== 'undefined' && !window.ResizeObserver) {
-  class ResizeObserverMock {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  }
-  window.ResizeObserver = ResizeObserverMock as never;
-  (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = ResizeObserverMock;
-}
-
 // words only the removed vocabularies used; none of them may label a ladder option
 const LEGACY_WORDS = /compact|spacious|detached|\bnormal\b/i;
 const SLICE_IDS = [...new Set(FIELDS.map((f) => f.slice))];

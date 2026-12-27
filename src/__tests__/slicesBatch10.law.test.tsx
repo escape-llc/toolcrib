@@ -48,7 +48,7 @@
  *  M6 a new override call in a component file -> 1: the enumeration.
  *  M7 `Slider` passes no `aria-describedby` to the thumb -> 5 slider description cases.
  */
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import { useId, type ReactElement, type ReactNode } from 'react';
 import { render, cleanup, screen, fireEvent, act, waitFor } from '@testing-library/react';
 import { CalendarDate } from '@internationalized/date';
@@ -155,18 +155,7 @@ import { actAndSettle, settleOverlay } from './testUtils/overlay';
 import { setTo } from '../theme/patchAlgebra';
 import { overrideSites,overrideOf, themeValues, pathOf, at, inlineNames, declaresAny, type AnySlice } from './testUtils/slicesBatch10';
 
-class ObserverMock {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-  takeRecords() {
-    return [];
-  }
-}
-vi.stubGlobal('ResizeObserver', ObserverMock);
-vi.stubGlobal('IntersectionObserver', ObserverMock);
 (window.Element.prototype as unknown as { getAnimations?: () => unknown[] }).getAnimations ??= () => [];
-window.matchMedia ??= ((query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} })) as never;
 
 afterEach(cleanup);
 

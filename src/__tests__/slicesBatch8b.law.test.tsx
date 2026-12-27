@@ -85,16 +85,6 @@ import {
   type SliceSpec,
 } from './testUtils/slicesBatch8b';
 
-if (typeof window !== 'undefined' && !window.ResizeObserver) {
-  class ResizeObserverMock {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  }
-  window.ResizeObserver = ResizeObserverMock as never;
-  (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = ResizeObserverMock;
-}
-
 const sliceOf = (groups: Record<string, unknown>): any => defineGroupedSlice({ id: 'synthetic-8b', name: 'Synthetic', category: 'Containers', groups: groups as never });
 
 /** The one patch the control emitted is the slice's move to `value`, and the strict schema takes it. */

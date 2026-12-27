@@ -25,16 +25,6 @@ import { FIELDS, SLICE_IDS, validValues, sliceOf, varsFor, evalVar, REM_LITERAL 
 import { patchWith, patchAll, fieldPath } from './testUtils/spacingFields';
 import { landEditorChange } from './testUtils/landEditorChange';
 
-if (typeof window !== 'undefined' && !window.ResizeObserver) {
-  class ResizeObserverMock {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  }
-  window.ResizeObserver = ResizeObserverMock as never;
-  (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = ResizeObserverMock;
-}
-
 /** Words only the removed vocabularies used; none of them may label a ladder option. */
 const LEGACY_WORDS = /compact|spacious|detached|\bnormal\b|\bthin\b|\bthick\b|\blarge\b|\bsmall\b|\bmedium\b|rem\b/i;
 const PLAIN = FIELDS.filter((f) => !f.base);

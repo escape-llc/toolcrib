@@ -5,13 +5,6 @@ import { aiBus } from '../eventBus/eventBus';
 import { axe } from './testUtils/axe';
 import { actAndSettle } from './testUtils/overlay';
 
-// Mock ResizeObserver for the Slider in JSDOM
-(globalThis as any).ResizeObserver = class {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-};
-
 // Components
 import { Modal } from '../components/Overlay/Modal';
 import { Drawer } from '../components/Overlay/Drawer';

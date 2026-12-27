@@ -6,16 +6,6 @@ import { aiBus } from '../eventBus/eventBus';
 import { LocaleProvider } from '../components/Locale/LocaleContext';
 import { axe } from './testUtils/axe';
 
-if (typeof window !== 'undefined' && !window.ResizeObserver) {
-  class ResizeObserverMock {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  }
-  window.ResizeObserver = ResizeObserverMock as any;
-  (globalThis as any).ResizeObserver = ResizeObserverMock as any;
-}
-
 describe('Filmstrip', () => {
   const items = [
     { id: 'p1', content: <span>Photo 1</span>, label: 'Photo 1' },

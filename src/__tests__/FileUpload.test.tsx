@@ -10,16 +10,6 @@ import { aiBus } from '../eventBus/eventBus';
 import { axe } from './testUtils/axe';
 import { readStyle } from './testUtils/ruleReads';
 
-if (typeof window !== 'undefined' && !window.ResizeObserver) {
-  class ResizeObserverMock {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  }
-  window.ResizeObserver = ResizeObserverMock as any;
-  (globalThis as any).ResizeObserver = ResizeObserverMock as any;
-}
-
 // jsdom doesn't implement createObjectURL/revokeObjectURL — FileUpload
 // calls these for any image file's thumbnail preview.
 beforeEach(() => {

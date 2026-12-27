@@ -9,16 +9,6 @@ import { axe } from './testUtils/axe';
 import { scaleVariables } from '../theme/scale';
 import { evalCss } from './testUtils/cssCalc';
 
-if (typeof window !== 'undefined' && !window.ResizeObserver) {
-  class ResizeObserverMock {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  }
-  window.ResizeObserver = ResizeObserverMock as any;
-  (globalThis as any).ResizeObserver = ResizeObserverMock as any;
-}
-
 describe('HoverCard Component', () => {
   it('opens on hover and closes when the pointer leaves, emitting hovercard:shown/hidden', async () => {
     const shownFn = vi.fn();
