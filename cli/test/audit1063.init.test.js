@@ -42,7 +42,7 @@ describe('initCommand — empty instruction files count as existing (audit #1063
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-audit-init-'));
     originalCwd = process.cwd();
     process.chdir(tmpDir);
-    fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify({ name: 'x', dependencies: {} }, null, 2) + '\n');
+    fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify({ name: 'x', dependencies: { react: '^19.0.0' } }, null, 2) + '\n');
     vi.resetAllMocks();
     resolveVersion.mockImplementation((v) => Promise.resolve(v === 'latest' ? '1.0.0' : v));
     fetchRelease.mockImplementation((v) =>
