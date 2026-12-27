@@ -18,7 +18,7 @@ import path from 'node:path';
 import { getSparseVariables } from '../theme/slice';
 import { STEP_MULTIPLIERS, SCALE_UNITS, resolveSize, type Size3, type Size5, type SizeNone } from '../theme/scale';
 import { stripComments } from './testUtils/cssCalc';
-import { REPO_ROOT, listFiles } from './testUtils/ladderScan';
+import { REPO_ROOT, listFiles } from './testUtils/repoFiles';
 import { setTo } from '../theme/patchAlgebra';
 import { cornerRaw } from './testUtils/slicesBatch6';
 import {

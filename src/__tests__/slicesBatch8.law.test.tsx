@@ -109,7 +109,7 @@ import type { GroupedSlice, GroupDefs } from '../theme/groupedSlice';
 import type { ThemeSliceContext } from '../theme/slice';
 import { editableGroupNames, isUnitGroup } from '../theme/groups/constGroup';
 import { rootVar } from './testUtils/documentStyles';
-import { REPO_ROOT } from './testUtils/ladderScan';
+import { REPO_ROOT } from './testUtils/repoFiles';
 import { stripComments } from './testUtils/cssCalc';
 import { SLICE_EDITOR_CONTROLS } from './testUtils/slicesBatch8c';
 import { landEditorChange } from './testUtils/landEditorChange';

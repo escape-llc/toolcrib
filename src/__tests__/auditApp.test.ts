@@ -3,7 +3,7 @@ import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { REPO_ROOT } from './testUtils/ladderScan';
+import { REPO_ROOT } from './testUtils/repoFiles';
 
 // Issue #1178: ai-docs/AUDIT_APP.md is a generated audit procedure + table.
 // Expectations come from the arbiter's rulings on the issue, not from the

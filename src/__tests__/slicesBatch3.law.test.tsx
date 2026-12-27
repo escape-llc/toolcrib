@@ -91,7 +91,7 @@ import type { GroupedSlice, GroupDefs } from '../theme/groupedSlice';
 import type { ThemeSliceContext } from '../theme/slice';
 import { sliceOf } from './testUtils/spacingFields';
 import { rootVar } from './testUtils/documentStyles';
-import { REPO_ROOT } from './testUtils/ladderScan';
+import { REPO_ROOT } from './testUtils/repoFiles';
 import { stripComments } from './testUtils/cssCalc';
 import { ROWS, SLICES3, SPACING_IDS, NON_SPACING_IDS, chainOf, groupValue, groupedState, type FieldRow, type SliceSpec } from './testUtils/slicesBatch3';
 import * as LabelMod from '../components/Form/LabelSlice';

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { REPO_ROOT } from './testUtils/ladderScan';
+import { REPO_ROOT } from './testUtils/repoFiles';
 
 // Issue #1015, arbiter ruling (latest comment): the generated ai-docs/AUDIT_APP.md procedure gains
 // (1) a first step running `toolcrib doctor`, (2) a mechanism rule, (3) a ranked-report requirement.

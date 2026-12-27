@@ -42,7 +42,7 @@ import type { GroupedSlice, GroupDefs } from '../theme/groupedSlice';
 import type { ThemeSliceContext } from '../theme/slice';
 import { sliceOf } from './testUtils/spacingFields';
 import { rootVar } from './testUtils/documentStyles';
-import { REPO_ROOT } from './testUtils/ladderScan';
+import { REPO_ROOT } from './testUtils/repoFiles';
 import { stripComments } from './testUtils/cssCalc';
 import { BATCH, SPACING_IDS, groupValue, groupedState, type BatchSlice } from './testUtils/slicesBatch1';
 import * as SeparatorMod from '../components/Separator/SeparatorSlice';

@@ -15,7 +15,7 @@ import { getPaddingVariables } from '../theme/padding';
 import { getMarginVariables } from '../theme/margin';
 import { getShadowVariables } from '../theme/shadow';
 import { stripComments } from './testUtils/cssCalc';
-import { REPO_ROOT, listFiles, SOURCE_FILES } from './testUtils/ladderScan';
+import { REPO_ROOT, listFiles, SOURCE_FILES } from './testUtils/repoFiles';
 
 const SRC = path.join(REPO_ROOT, 'src');
 

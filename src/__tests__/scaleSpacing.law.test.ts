@@ -20,7 +20,7 @@ import { getSparseVariables } from '../theme/slice';
 import { setTo } from '../theme/patchAlgebra';
 import { STEP_MULTIPLIERS, SIZE5_STEPS, SIZE3_STEPS, scaleVariables, resolveSize, type Size5, type Size3, type SizeNone } from '../theme/scale';
 import { stripComments } from './testUtils/cssCalc';
-import { REPO_ROOT, listFiles } from './testUtils/ladderScan';
+import { REPO_ROOT, listFiles } from './testUtils/repoFiles';
 import {
   FIELDS, stepsOf, validValues, unknownValues, sliceOf, varsFor, evalTokens, REM_LITERAL, patchWith, undefinedPatch, defaultOf, type SpacingField,
 } from './testUtils/spacingFields';

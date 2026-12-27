@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { REPO_ROOT, listFiles } from './testUtils/ladderScan';
+import { REPO_ROOT, listFiles } from './testUtils/repoFiles';
 
 /**
  * `--ai-transition-normal`/`--ai-transition-fast` resolve to a COMPLETE CSS

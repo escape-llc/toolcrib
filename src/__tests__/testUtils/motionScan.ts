@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { stripComments } from './cssCalc';
-import { REPO_ROOT, listFiles, SOURCE_FILES } from './ladderScan';
+import { REPO_ROOT, listFiles, SOURCE_FILES } from './repoFiles';
 
 export const SRC = path.join(REPO_ROOT, 'src');
 

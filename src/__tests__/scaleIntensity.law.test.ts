@@ -23,7 +23,7 @@ import { getSparseVariables } from '../theme/slice';
 import { setTo } from '../theme/patchAlgebra';
 import { STEP_MULTIPLIERS, resolveSize, type Size3, type Size5, type SizeNone } from '../theme/scale';
 import { stripComments } from './testUtils/cssCalc';
-import { REPO_ROOT, listFiles } from './testUtils/ladderScan';
+import { REPO_ROOT, listFiles } from './testUtils/repoFiles';
 import {
   FIELDS, ALL_VARS, SLICE_IDS, STEPS, OTHER_UNITS, validValues, unknownValues, sliceOf, varsFor, parseVar, parseChecked, evalFree, scaledUnits,
   topLevelExprs, REM_LITERAL, patchWith, undefinedPatch, defaultOf, fieldPath, type IntensityField,

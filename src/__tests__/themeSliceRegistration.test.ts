@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { REPO_ROOT, listFiles } from './testUtils/ladderScan';
+import { REPO_ROOT, listFiles } from './testUtils/repoFiles';
 
 /**
  * A real `ThemeSlice` object existing in a component's own `*Slice.tsx` file

@@ -25,7 +25,7 @@ import { getSparseVariables } from '../theme/slice';
 import { setTo } from '../theme/patchAlgebra';
 import { STEP_MULTIPLIERS, SIZE5_STEPS, SIZE3_STEPS, scaleVariables, resolveSize, type Size5, type Size3, type SizeNone } from '../theme/scale';
 import { stripComments } from './testUtils/cssCalc';
-import { REPO_ROOT, listFiles } from './testUtils/ladderScan';
+import { REPO_ROOT, listFiles } from './testUtils/repoFiles';
 import {
   FIELDS, SLICE_IDS, TEXT_OLD_FACTOR, TEXT_RAMP_PX, UNIT_VAR, OTHER_DOMAINS, doubleUnits, stepsOf, validValues, unknownValues,
   sliceOf, varsFor, evalVar, REM_LITERAL, type ControlField,

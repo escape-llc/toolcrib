@@ -18,7 +18,7 @@ import { render, screen, fireEvent, within } from '@testing-library/react';
 import { useState, type ReactNode } from 'react';
 import fs from 'node:fs';
 import path from 'node:path';
-import { REPO_ROOT } from './testUtils/ladderScan';
+import { REPO_ROOT } from './testUtils/repoFiles';
 import {
   getDrawerVariables, DrawerThemeSlice, defaultDrawerState, drawerGrouped,
   type DrawerSliceState,

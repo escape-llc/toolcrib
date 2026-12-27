@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { defineGroup, defineGroupedSlice } from '../../theme/groupedSlice';
 import type { ThemeSliceCategory } from '../../theme/slice';
-import { REPO_ROOT, listFiles } from './ladderScan';
+import { REPO_ROOT, listFiles } from './repoFiles';
 
 /** `var(--ai-color-x, <fallback>)` -> `var(--ai-color-x)`: an assertion on a painted colour names the variable, not the literal. */
 export const stripColorFallbacks = (v: string): string =>

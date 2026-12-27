@@ -63,7 +63,7 @@ import type { GroupedSlice, GroupDefs } from '../theme/groupedSlice';
 import type { ThemeSliceContext } from '../theme/slice';
 import { sliceOf } from './testUtils/spacingFields';
 import { rootVar } from './testUtils/documentStyles';
-import { REPO_ROOT } from './testUtils/ladderScan';
+import { REPO_ROOT } from './testUtils/repoFiles';
 import { stripComments } from './testUtils/cssCalc';
 import { actAndSettle, settleOverlay } from './testUtils/overlay';
 import { ROWS, SLICES2, SPACING_IDS, groupValue, groupedState, type FieldRow, type SliceSpec } from './testUtils/slicesBatch2';

@@ -85,7 +85,7 @@ import { tierGroup } from '../theme/groups/tierGroup';
 import { casesOf, labelOf, shoot, type Harness } from './testUtils/slicesBatch8a';
 import { choose, COMPOUND, deriveControls, mountControl, optionsOf, selects, SIMPLE, sliceSpecs } from './testUtils/slicesBatch8b';
 import { editorControl, groupedOf } from './testUtils/slicesBatch8c';
-import { REPO_ROOT } from './testUtils/ladderScan';
+import { REPO_ROOT } from './testUtils/repoFiles';
 
 afterEach(cleanup);
 

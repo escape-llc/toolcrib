@@ -18,7 +18,7 @@ import { defaultAvatarState, type AvatarSliceState, type AvatarRadius } from '..
 import { setTo } from '../theme/patchAlgebra';
 import { cornerRaw } from './testUtils/slicesBatch6';
 import { stripComments } from './testUtils/cssCalc';
-import { REPO_ROOT, listFiles } from './testUtils/ladderScan';
+import { REPO_ROOT, listFiles } from './testUtils/repoFiles';
 import { evalLength } from './testUtils/radiusBorderFields';
 import {
   AVATAR, AVATAR_VALUES, AVATAR_STEPS, ROUND_VALUE, REM_LITERAL, sliceOf, avatarVars, avatarRadius, avatarRadiusRaw, unknownRadius, nonBooleanRound,

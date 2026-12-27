@@ -83,7 +83,7 @@ import type { GroupedSlice, GroupDefs } from '../theme/groupedSlice';
 import type { ThemeSliceContext } from '../theme/slice';
 import { sliceOf } from './testUtils/spacingFields';
 import { rootVar } from './testUtils/documentStyles';
-import { REPO_ROOT } from './testUtils/ladderScan';
+import { REPO_ROOT } from './testUtils/repoFiles';
 import { stripComments } from './testUtils/cssCalc';
 import {
   CORNERS, CORNER_STATES, RADII, SLICES6, VU_INPUTS, VU_VALID, VUMETER_SPEC, TAG, cornerValue, radiusOfKey, vuExpected,

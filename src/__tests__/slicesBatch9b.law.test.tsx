@@ -164,7 +164,7 @@ import { resolveLgPaddingSides } from '../theme/padding';
 import type { GroupedSlice, GroupDefs } from '../theme/groupedSlice';
 import { checkGroup } from './testUtils/groupLaws';
 import { rootVar } from './testUtils/documentStyles';
-import { REPO_ROOT } from './testUtils/ladderScan';
+import { REPO_ROOT } from './testUtils/repoFiles';
 import { stripComments } from './testUtils/cssCalc';
 import {
   BAD_MODES, FAMILIES, GROUP_NAME, MARGIN_SPEC, PADDING_SPEC, RADIUS_SPEC, SHADOW_SPEC, TIER_CASES, badKey, defaultEmitted, exportOf, getterOf, sliceEmit,

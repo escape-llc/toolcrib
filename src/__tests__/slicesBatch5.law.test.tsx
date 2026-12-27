@@ -101,7 +101,7 @@ import type { GroupedSlice, GroupDefs } from '../theme/groupedSlice';
 import type { ThemeSliceContext } from '../theme/slice';
 import { sliceOf, evalTokens } from './testUtils/spacingFields';
 import { rootVar } from './testUtils/documentStyles';
-import { REPO_ROOT } from './testUtils/ladderScan';
+import { REPO_ROOT } from './testUtils/repoFiles';
 import { stripComments } from './testUtils/cssCalc';
 import { settleOverlay } from './testUtils/overlay';
 import { ROWS, SIZE_ROWS, CHOICE_ROWS, SLICES5, chainOf, groupValue, groupedState, type FieldRow, type SliceSpec } from './testUtils/slicesBatch5';

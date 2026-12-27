@@ -7,7 +7,7 @@ import type { GroupDefs, GroupedSlice } from '../../theme/groupedSlice';
 import { setTo } from '../../theme/patchAlgebra';
 import { stripComments } from './cssCalc';
 import { GROUP_ARBS } from './groupedSliceArbs';
-import { REPO_ROOT, listFiles } from './ladderScan';
+import { REPO_ROOT, listFiles } from './repoFiles';
 
 export type AnySlice = GroupedSlice<GroupDefs>;
 

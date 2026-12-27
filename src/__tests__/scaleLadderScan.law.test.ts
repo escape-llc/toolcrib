@@ -37,8 +37,9 @@ import path from 'node:path';
 import { SIZE3_STEPS, SIZE5_STEPS } from '../theme/scale';
 import {
   loadTs, lawAFiles, lawBFiles, lawCFiles, createProgram, censusSliceStates, censusOfSources, checkLadderLaw, ladderOf, scanRemLiterals, scanFiles,
-  checkRemLaw, rel, REPO_ROOT, listFiles, SOURCE_FILES, parseSource, walkAst, TEXT_KINDS, SIZE3, SIZE5, CATEGORIES_A, CATEGORIES_B, type RegisterEntry, type AllowEntry, type Census,
+  checkRemLaw, rel, REPO_ROOT, parseSource, walkAst, TEXT_KINDS, SIZE3, SIZE5, CATEGORIES_A, CATEGORIES_B, type RegisterEntry, type AllowEntry, type Census,
 } from './testUtils/ladderScan';
+import { listFiles, SOURCE_FILES } from './testUtils/repoFiles';
 
 const ts = loadTs();
 

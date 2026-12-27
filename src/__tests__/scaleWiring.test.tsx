@@ -15,7 +15,7 @@ import { captureThemeSnapshot, applyThemeSnapshot } from '../theme/themePersiste
 import { readThemeSnapshotFromFile } from '../theme/themeFileTransfer';
 import { scaleVariables, scaleInitialValuesCSS } from '../theme/scale';
 import { rootVar } from './testUtils/documentStyles';
-import { REPO_ROOT } from './testUtils/ladderScan';
+import { REPO_ROOT } from './testUtils/repoFiles';
 
 const SCALE_VAR_NAMES = Object.keys(scaleVariables(1));
 

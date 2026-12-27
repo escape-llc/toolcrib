@@ -21,7 +21,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { REPO_ROOT } from './testUtils/ladderScan';
+import { REPO_ROOT } from './testUtils/repoFiles';
 import { resolveSize, sizeTokens, scaleInitialValuesCSS, SCALE_UNITS, STEP_MULTIPLIERS } from '../theme/scale';
 import { getKbdVariables, defaultKbdState, KbdThemeSlice } from '../components/Kbd/KbdSlice';
 import { getToastVariables, defaultToastState, ToastThemeSlice } from '../components/Toast/ToastSlice';
