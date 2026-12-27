@@ -18,6 +18,7 @@ import { render, screen, fireEvent, within } from '@testing-library/react';
 import { useState, type ReactNode } from 'react';
 import fs from 'node:fs';
 import path from 'node:path';
+import { REPO_ROOT } from './testUtils/repoFiles';
 import {
   getDrawerVariables, DrawerThemeSlice, defaultDrawerState, drawerGrouped,
   type DrawerSliceState,
@@ -35,7 +36,7 @@ import { computeServerThemeCSS } from '../theme/serverThemeCSS';
 import { stripComments } from './testUtils/cssCalc';
 import { rootVar } from './testUtils/documentStyles';
 
-const SRC = path.resolve(__dirname, '..');
+const SRC = path.join(REPO_ROOT, 'src');
 const readSrc = (p: string) => fs.readFileSync(path.join(SRC, p), 'utf8');
 const WIDTH = '--ai-drawer-width';
 const HEIGHT = '--ai-drawer-height';

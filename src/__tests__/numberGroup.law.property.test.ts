@@ -53,6 +53,7 @@ import { css } from '../theme/cssKinds';
 import { setTo, shift } from '../theme/patchAlgebra';
 import { checkGroup, groupCfg } from './testUtils/groupLaws';
 import { loadTs, scanRemLiterals } from './testUtils/ladderScan';
+import { stripComments } from './testUtils/cssCalc';
 
 /** Fixtures: a unitless ratio over [1, 3] (the VuMeter shape), a px length over [0.5, 8], and a range that spans zero. */
 const ratio = numberGroup({ var: '--x-ratio', kind: 'ratio', min: 1, max: 3, default: 1.75, render: (n) => css.ratio(String(n)) });
@@ -278,7 +279,7 @@ describe('numberGroup: registration in the scans (Law B, zod injection)', () => 
   });
 
   it('the group file holds no unit of its own: no `px`, `rem`, `em`, `%` or `calc(` literal in an executable string', () => {
-    const text = fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"`])\/\/.*$/gm, '$1');
+    const text = stripComments(fs.readFileSync(file, 'utf8'));
     expect(text).not.toMatch(/['"`][^'"`]*\d\s*(px|rem|em|ms|vh|vw|%)['"`]/);
     expect(text).not.toMatch(/calc\(/);
   });

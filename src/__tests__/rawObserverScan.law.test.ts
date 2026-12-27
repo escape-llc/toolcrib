@@ -20,7 +20,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
-import { loadTs, srcFiles, rel, type TsApi } from './testUtils/ladderScan';
+import { loadTs, srcFiles, rel, parseSource, walkAst, calleeName, type TsApi } from './testUtils/ladderScan';
 
 const ts = loadTs();
 
@@ -30,19 +30,16 @@ interface Hit { kind: Kind; line: number }
 const OBSERVERS = new Set(['ResizeObserver', 'MutationObserver', 'IntersectionObserver']);
 
 function scanRawObservers(api: TsApi, text: string, fileName = 'x.ts'): Hit[] {
-  const kind = /\.tsx$/.test(fileName) ? api.ScriptKind.TSX : api.ScriptKind.TS;
-  const sf = api.createSourceFile(fileName, text, api.ScriptTarget.Latest, true, kind);
+  const sf = parseSource(fileName, text);
   const K = api.SyntaxKind;
   const hits: Hit[] = [];
   const at = (n: any) => sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1;
-  const visit = (n: any) => {
+  walkAst(sf, (n) => {
     if (n.kind === K.NewExpression) {
-      const c = n.expression;
-      const name = c.kind === K.Identifier ? c.text : c.kind === K.PropertyAccessExpression ? c.name.text : null;
+      const name = calleeName(n);
       if (name && OBSERVERS.has(name)) hits.push({ kind: 'new', line: at(n) });
     } else if (n.kind === K.CallExpression) {
-      const c = n.expression;
-      const name = c.kind === K.Identifier ? c.text : c.kind === K.PropertyAccessExpression ? c.name.text : null;
+      const name = calleeName(n);
       const first = n.arguments[0];
       if (
         name === 'addEventListener' &&
@@ -54,9 +51,7 @@ function scanRawObservers(api: TsApi, text: string, fileName = 'x.ts'): Hit[] {
       const l = n.left;
       if (l.kind === K.PropertyAccessExpression && l.name.text === 'onresize') hits.push({ kind: 'onresize', line: at(n) });
     }
-    api.forEachChild(n, visit);
-  };
-  visit(sf);
+  });
   return hits;
 }
 

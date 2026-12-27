@@ -21,9 +21,10 @@ import process from 'node:process';
 // @ts-expect-error scripts/lib/ts.js is plain JavaScript with no declaration file.
 import facade, { API, JsxEmit, ModuleKind, ModuleResolutionKind, ScriptTarget, SymbolFlags, TypeFlags } from '../../../scripts/lib/ts.js';
 
-export { SymbolFlags, TypeFlags };
+import { REPO_ROOT, listFiles, SOURCE_FILES } from './repoFiles';
 
-export const REPO_ROOT = path.resolve(__dirname, '..', '..', '..');
+export { SymbolFlags, TypeFlags, REPO_ROOT };
+
 const SRC = path.join(REPO_ROOT, 'src');
 
 export type TsApi = any;
@@ -32,20 +33,39 @@ export function loadTs(): TsApi {
   return facade;
 }
 
-// ---------------------------------------------------------------- file listing
+// ------------------------------------------------------------------ AST scaffold
 
-function walk(dir: string, out: string[] = []): string[] {
-  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    const p = path.join(dir, e.name);
-    if (e.isDirectory()) {
-      if (e.name === '__tests__' || e.name === 'node_modules') continue;
-      walk(p, out);
-    } else out.push(p);
-  }
-  return out;
+/** A parsed source file, with parents set. The file name picks the parse mode: TSX when it ends in `.tsx`, else TS. */
+export function parseSource(fileName: string, text: string): any {
+  const kind = /\.tsx$/.test(fileName) ? facade.ScriptKind.TSX : facade.ScriptKind.TS;
+  return facade.createSourceFile(fileName, text, facade.ScriptTarget.Latest, true, kind);
 }
 
-const isSourceFile = (p: string) => /\.(ts|tsx)$/.test(p) && !/\.d\.ts$/.test(p) && !/\.test\.(ts|tsx)$/.test(p);
+/** Calls `visit` on `node` and then on every descendant, depth first. */
+export function walkAst(node: any, visit: (n: any) => void): void {
+  visit(node);
+  facade.forEachChild(node, (child: any) => walkAst(child, visit));
+}
+
+/** The node kinds that carry text a scan reads: string, template and JSX text tokens. Comments are never among them. */
+export const TEXT_KINDS: ReadonlySet<number> = new Set([
+  facade.SyntaxKind.StringLiteral,
+  facade.SyntaxKind.NoSubstitutionTemplateLiteral,
+  facade.SyntaxKind.TemplateHead,
+  facade.SyntaxKind.TemplateMiddle,
+  facade.SyntaxKind.TemplateTail,
+  facade.SyntaxKind.JsxText,
+]);
+
+/** The name a call or `new` expression invokes: an identifier's text, a property access's member name, else null. */
+export function calleeName(call: any): string | null {
+  const c = call.expression;
+  const K = facade.SyntaxKind;
+  return c.kind === K.Identifier ? c.text : c.kind === K.PropertyAccessExpression ? c.name.text : null;
+}
+
+// ---------------------------------------------------------------- file listing (see repoFiles.ts)
+
 export const rel = (p: string) => path.relative(SRC, p).split(path.sep).join('/');
 
 /**
@@ -53,22 +73,22 @@ export const rel = (p: string) => path.relative(SRC, p).split(path.sep).join('/'
  * `.d.ts` and `node_modules`. Throws on an empty list so a broken walk can't pass vacuously.
  */
 export function srcFiles(): string[] {
-  const files = walk(SRC).filter(isSourceFile);
+  const files = listFiles(SRC, SOURCE_FILES);
   if (files.length === 0) throw new Error('srcFiles found zero source files: vacuous scan refused.');
   return files;
 }
 
 /** Files Law A walks: every non-test source file under src/components and src/theme. */
 export function lawAFiles(): string[] {
-  const files = [...walk(path.join(SRC, 'components')), ...walk(path.join(SRC, 'theme'))].filter(isSourceFile);
+  const files = [...listFiles(path.join(SRC, 'components'), SOURCE_FILES), ...listFiles(path.join(SRC, 'theme'), SOURCE_FILES)];
   if (files.length === 0) throw new Error('Law A found zero source files: vacuous scan refused.');
   return files;
 }
 
 /** Files Law B scans: components/**\/*Slice.tsx and every non-test source file in theme/ except scale.ts. */
 export function lawBFiles(): string[] {
-  const comps = walk(path.join(SRC, 'components')).filter((p) => /Slice\.tsx$/.test(p) && isSourceFile(p));
-  const theme = walk(path.join(SRC, 'theme')).filter((p) => isSourceFile(p) && path.basename(p) !== 'scale.ts');
+  const comps = listFiles(path.join(SRC, 'components'), SOURCE_FILES).filter((p) => /Slice\.tsx$/.test(p));
+  const theme = listFiles(path.join(SRC, 'theme'), SOURCE_FILES).filter((p) => path.basename(p) !== 'scale.ts');
   const files = [...comps, ...theme];
   if (files.length === 0) throw new Error('Law B found zero files: vacuous scan refused.');
   return files;
@@ -76,7 +96,7 @@ export function lawBFiles(): string[] {
 
 /** Files Law C scans (#1228): every non-test .ts/.tsx source file under src/components, slices included. */
 export function lawCFiles(): string[] {
-  const files = walk(path.join(SRC, 'components')).filter(isSourceFile);
+  const files = listFiles(path.join(SRC, 'components'), SOURCE_FILES);
   if (files.length === 0) throw new Error('Law C found zero files: vacuous scan refused.');
   return files;
 }
@@ -287,19 +307,14 @@ export function censusOfSources(ts: TsApi, sources: Record<string, string>): Cen
 const REM_RE = /(?<![\w.])-?(?:\d+\.?\d*|\.\d+)rem\b/g;
 
 /** literal text -> occurrences, counting only code string/template/JSX text (never comments). */
-export function scanRemLiterals(ts: TsApi, text: string, fileName = 'x.tsx'): Record<string, number> {
-  const kind = /\.tsx$/.test(fileName) ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
-  const sf = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true, kind);
+export function scanRemLiterals(_ts: TsApi, text: string, fileName = 'x.tsx'): Record<string, number> {
+  const sf = parseSource(fileName, text);
   const out: Record<string, number> = {};
-  const K = ts.SyntaxKind;
-  const textKinds = new Set([K.StringLiteral, K.NoSubstitutionTemplateLiteral, K.TemplateHead, K.TemplateMiddle, K.TemplateTail, K.JsxText]);
-  const visit = (n: any) => {
-    if (textKinds.has(n.kind)) {
+  walkAst(sf, (n) => {
+    if (TEXT_KINDS.has(n.kind)) {
       for (const m of n.getText(sf).matchAll(REM_RE)) out[m[0]] = (out[m[0]] ?? 0) + 1;
     }
-    ts.forEachChild(n, visit);
-  };
-  visit(sf);
+  });
   return out;
 }
 
