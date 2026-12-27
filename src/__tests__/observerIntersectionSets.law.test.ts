@@ -37,6 +37,8 @@ let current: Manager | null = null;
 async function fresh(opts: { io?: boolean } = {}) {
   vi.resetModules();
   installNoopResizeObserver();
+  // setup.ts installs an inert default IntersectionObserver; `io: false` means the API is absent.
+  if (opts.io === false) vi.stubGlobal('IntersectionObserver', undefined);
   const instances = opts.io === false ? [] : installMockIO();
   const mod = await import('../observer/observerManager');
   const { aiBus } = await import('../eventBus/eventBus');

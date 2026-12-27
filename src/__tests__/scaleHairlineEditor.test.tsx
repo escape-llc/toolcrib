@@ -22,16 +22,6 @@ import { DataTableThemeSlice } from '../components/DataTable/DataTableSlice';
 import { TabThemeSlice } from '../components/TabStrip/TabSlice';
 import { InputThemeSlice } from '../components/Form/InputSlice';
 
-if (typeof window !== 'undefined' && !window.ResizeObserver) {
-  class ResizeObserverMock {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  }
-  window.ResizeObserver = ResizeObserverMock as never;
-  (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = ResizeObserverMock;
-}
-
 type Rec = Record<string, unknown>;
 interface Call { prev: Rec; next: Rec }
 

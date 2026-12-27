@@ -120,16 +120,6 @@ import { Tree } from '../components/Tree/Tree';
 import { Rating } from '../components/Rating/Rating';
 import { CommandPalette } from '../components/CommandPalette/CommandPalette';
 
-if (typeof window !== 'undefined' && !window.ResizeObserver) {
-  class ResizeObserverMock {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  }
-  window.ResizeObserver = ResizeObserverMock as never;
-  (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = ResizeObserverMock;
-}
-
 afterEach(() => {
   cleanup();
   document.documentElement.removeAttribute('style');

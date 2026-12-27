@@ -30,6 +30,56 @@ if (typeof window !== 'undefined' && !window.HTMLElement.prototype.scrollIntoVie
   window.HTMLElement.prototype.scrollIntoView = () => {};
 }
 
+// jsdom also ships no ResizeObserver, IntersectionObserver or matchMedia. Same environment-gap treatment as scrollIntoView
+// above: install inert defaults once here, guarded so a real implementation
+// (or a test's own vi.stubGlobal / assignment, which replaces the global
+// outright) always wins. A test that needs the API ABSENT (fallback path)
+// must delete it in its own scope and restore it afterwards.
+if (typeof window !== 'undefined') {
+  const g = globalThis as unknown as Record<string, unknown>;
+  if (!window.ResizeObserver) {
+    class ResizeObserverDefault {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+    window.ResizeObserver = ResizeObserverDefault as unknown as typeof ResizeObserver;
+    g.ResizeObserver = ResizeObserverDefault;
+  }
+  if (!window.IntersectionObserver) {
+    class IntersectionObserverDefault {
+      root = null;
+      rootMargin = '';
+      thresholds: number[] = [];
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+      takeRecords() {
+        return [];
+      }
+    }
+    window.IntersectionObserver = IntersectionObserverDefault as unknown as typeof IntersectionObserver;
+    g.IntersectionObserver = IntersectionObserverDefault;
+  }
+  if (!window.matchMedia) {
+    window.matchMedia = ((media: string) => ({
+      matches: false,
+      media,
+      onchange: null,
+      addListener() {},
+      removeListener() {},
+      addEventListener() {},
+      removeEventListener() {},
+      dispatchEvent() {
+        return false;
+      },
+    })) as unknown as typeof window.matchMedia;
+  }
+  // Element.getAnimations is deliberately NOT defaulted here: with it present, Base UI
+  // overlays wait on animation promises that never settle in jsdom (full suite fails),
+  // so the few tests that need it stub it in their own scope.
+}
+
 // Fail any test that produces unexpected console.error/console.warn output
 // instead of letting it print quietly alongside a green checkmark. This is
 // the `act()`-warning class from AGENTS.md's own "act() warnings are not

@@ -104,16 +104,6 @@ import { FileUpload } from '../components/Form/FileUpload';
 import { Toggle, ToggleGroup } from '../components/ToggleGroup/ToggleGroup';
 import { Text } from '../components/Text/Text';
 
-if (typeof window !== 'undefined' && !window.ResizeObserver) {
-  class ResizeObserverMock {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  }
-  window.ResizeObserver = ResizeObserverMock as never;
-  (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = ResizeObserverMock;
-}
-
 afterEach(() => {
   cleanup();
   document.documentElement.removeAttribute('style');

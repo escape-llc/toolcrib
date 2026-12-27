@@ -36,16 +36,6 @@ import { Card } from '../components/Card/Card';
 import { settleOverlay } from './testUtils/overlay';
 import { rootDeclarations } from './testUtils/documentStyles';
 
-if (typeof window !== 'undefined' && !window.ResizeObserver) {
-  class ResizeObserverMock {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  }
-  window.ResizeObserver = ResizeObserverMock as never;
-  (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = ResizeObserverMock;
-}
-
 type Params = Record<string, unknown>;
 const mount = (initial?: Params) =>
   renderHook(() => useTheme(), {

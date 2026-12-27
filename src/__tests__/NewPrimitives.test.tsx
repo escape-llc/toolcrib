@@ -1,4 +1,8 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+
+// The ScrollArea tests here rely on ResizeObserver being absent (as in jsdom): with setup.ts's inert default
+// present, Base UI's ScrollArea calls Element.getAnimations, which jsdom lacks.
+vi.stubGlobal('ResizeObserver', undefined);
 import { render, screen } from '@testing-library/react';
 import { VisuallyHidden } from '../components/Layout/VisuallyHidden';
 import { AccessibleIcon } from '../components/Layout/AccessibleIcon';

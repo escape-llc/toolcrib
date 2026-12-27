@@ -78,16 +78,6 @@ import { HoverCard } from '../components/HoverCard/HoverCard';
 import { DropdownMenu } from '../components/DropdownMenu/DropdownMenu';
 import { ContextMenu } from '../components/ContextMenu/ContextMenu';
 
-if (typeof window !== 'undefined' && !window.ResizeObserver) {
-  class ResizeObserverMock {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  }
-  window.ResizeObserver = ResizeObserverMock as never;
-  (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = ResizeObserverMock;
-}
-
 afterEach(() => {
   cleanup();
   document.documentElement.removeAttribute('style');

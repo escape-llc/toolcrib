@@ -55,16 +55,6 @@ import { Toolbar } from '../components/Toolbar/Toolbar';
 import { Gallery } from '../components/Gallery/Gallery';
 import { Kbd } from '../components/Kbd/Kbd';
 
-if (typeof window !== 'undefined' && !window.ResizeObserver) {
-  class ResizeObserverMock {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  }
-  window.ResizeObserver = ResizeObserverMock as never;
-  (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = ResizeObserverMock;
-}
-
 afterEach(() => {
   cleanup();
   document.documentElement.removeAttribute('style');

@@ -9,16 +9,6 @@ import { aiBus } from '../eventBus/eventBus';
 import { axe } from './testUtils/axe';
 import { requireSheet } from './testUtils/documentStyles';
 
-if (typeof window !== 'undefined' && !window.ResizeObserver) {
-  class ResizeObserverMock {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  }
-  window.ResizeObserver = ResizeObserverMock as any;
-  (globalThis as any).ResizeObserver = ResizeObserverMock as any;
-}
-
 describe('Primitives Subsystem', () => {
   it('renders Accordion and handles item expansion', async () => {
     const openedFn = vi.fn();

@@ -94,16 +94,6 @@ import { Avatar } from '../components/Avatar/Avatar';
 import { Progress } from '../components/Progress/Progress';
 import { VuMeter } from '../components/VuMeter/VuMeter';
 
-if (typeof window !== 'undefined' && !window.ResizeObserver) {
-  class ResizeObserverMock {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  }
-  window.ResizeObserver = ResizeObserverMock as never;
-  (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = ResizeObserverMock;
-}
-
 const proto = HTMLElement.prototype as { getAnimations?: () => Animation[] };
 const originalGetAnimations = proto.getAnimations;
 beforeEach(() => { proto.getAnimations = () => []; });
