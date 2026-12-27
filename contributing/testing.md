@@ -38,7 +38,15 @@ Never wrap a whole test or file in a blanket `console.error`/`console.warn` mock
 
 ### jsdom's environment gaps fail silently, not loudly — diagnose "won't open" as a missing API first
 
-A missing browser API in jsdom fails where the component calls it, with the symptom elsewhere: a suspiciously untested branch in coverage, or a test that only asserts a displayed default. When an interaction test will not do the thing it tests, check for a missing jsdom API before blaming the component or test. Example: jsdom has no `scrollIntoView` and the old `<Select>` called it on mount, so no test had ever opened one (`88032bb`). Polyfill centrally in `setup.ts` (as with `ResizeObserver`, `IntersectionObserver` and `matchMedia`), not per file; a test that needs the API absent stubs it to `undefined` in its own scope. The exception is `Element.getAnimations`, which `setup.ts` deliberately leaves out: a global default made Base UI overlays wait on animation promises that never settle in jsdom (112 failures), so the tests that need it stub it in their own scope (#1368). jsdom also has no layout engine, so layout bugs (crushed flex children, visibility) need a real browser.
+A missing browser API in jsdom fails where the component calls it, with the symptom elsewhere: a suspiciously untested branch in coverage, or a test that only asserts a displayed default. When an interaction test will not do the thing it tests, check for a missing jsdom API before blaming the component or test. Example: jsdom has no `scrollIntoView` and the old `<Select>` called it on mount, so no test had ever opened one (`88032bb`). Polyfill centrally in `setup.ts` (as with `ResizeObserver` and `IntersectionObserver`), not per file; a test that needs the API absent stubs it to `undefined` in its own scope. The exception is `Element.getAnimations`, which `setup.ts` deliberately leaves out: a global default made Base UI overlays wait on animation promises that never settle in jsdom (112 failures), so the tests that need it stub it in their own scope (#1368). jsdom also has no layout engine, so layout bugs (crushed flex children, visibility) need a real browser.
+
+### When jsdom implements an API, drop the guarded stub; conform to jsdom
+
+A stub installed behind `if (!window.X)` goes quiet without warning once jsdom ships `X`, and its answers stop applying. Remove the stub and have tests assert jsdom's real answer (citing the spec), or stub the API explicitly in the test it is about. jsdom 31.x provides `matchMedia` (it evaluates queries: `hover: hover` and `pointer: fine` are true, `prefers-reduced-motion` is `no-preference`), `ToggleEvent`, XPath and the DOM geometry types; the list of what `setup.ts` still stubs lives in its comment (#1331).
+
+### Faking `setTimeout` freezes jsdom's animation frames (jsdom 31.1+)
+
+From jsdom 31.1, `requestAnimationFrame` is scheduled on the global `setTimeout`, so a test that fakes `setTimeout` without `requestAnimationFrame` never sees a frame and hangs. Fake `requestAnimationFrame` and `cancelAnimationFrame` too, and drive frames with `vi.advanceTimersToNextFrame()`. That frame moves the clock 1 to 16 ms (to the next 16 ms boundary), not a fixed 16, so size any timing margin for the 16 ms upper bound (#1331).
 
 ### Base UI interaction tests: gestures, a frame of deferral, and span-based controls
 
