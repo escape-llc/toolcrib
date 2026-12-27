@@ -23,16 +23,6 @@ import { ScrollArea } from '../components/ScrollArea/ScrollArea';
 import { settleOverlay } from './testUtils/overlay';
 import { FIELDS, SLICE_IDS, validValues, sliceOf, varsFor, parseVar, REM_LITERAL, patchWith, fieldPath } from './testUtils/intensityFields';
 
-if (typeof window !== 'undefined' && !window.ResizeObserver) {
-  class ResizeObserverMock {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  }
-  window.ResizeObserver = ResizeObserverMock as never;
-  (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = ResizeObserverMock;
-}
-
 /** Words only the removed vocabularies used; none of them may label a ladder option. */
 const LEGACY_WORDS = /subtle|elevated|heavy|strong|bold|\blight\b|\bnormal\b|\bdark\b|compact|spacious|\bthin\b|\bthick\b|\blarge\b|\bsmall\b|\bmedium\b|rem\b/i;
 

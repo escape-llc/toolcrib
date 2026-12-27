@@ -92,35 +92,9 @@ import { VisuallyHidden } from '../../components/Layout/VisuallyHidden';
 import { VuMeter } from '../../components/VuMeter/VuMeter';
 
 if (typeof window !== 'undefined') {
-  class ResizeObserverMock {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  }
-  class IntersectionObserverMock extends ResizeObserverMock {
-    takeRecords() {
-      return [];
-    }
-  }
-  const g = globalThis as unknown as Record<string, unknown>;
-  const w = window as unknown as Record<string, unknown>;
   // jsdom has no Web Animations API; Base UI's ScrollArea asks for it on a timer.
   const proto = window.Element.prototype as unknown as Record<string, unknown>;
   if (!proto.getAnimations) proto.getAnimations = () => [];
-  if (!w.ResizeObserver) w.ResizeObserver = g.ResizeObserver = ResizeObserverMock;
-  if (!w.IntersectionObserver) w.IntersectionObserver = g.IntersectionObserver = IntersectionObserverMock;
-  if (!window.matchMedia) {
-    window.matchMedia = ((query: string) => ({
-      matches: false,
-      media: query,
-      onchange: null,
-      addEventListener() {},
-      removeEventListener() {},
-      addListener() {},
-      removeListener() {},
-      dispatchEvent: () => false,
-    })) as unknown as typeof window.matchMedia;
-  }
 }
 
 export interface Case {

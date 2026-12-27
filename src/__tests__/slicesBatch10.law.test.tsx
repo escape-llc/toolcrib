@@ -166,7 +166,6 @@ class ObserverMock {
 vi.stubGlobal('ResizeObserver', ObserverMock);
 vi.stubGlobal('IntersectionObserver', ObserverMock);
 (window.Element.prototype as unknown as { getAnimations?: () => unknown[] }).getAnimations ??= () => [];
-window.matchMedia ??= ((query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} })) as never;
 
 afterEach(cleanup);
 

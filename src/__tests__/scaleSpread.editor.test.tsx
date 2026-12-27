@@ -25,16 +25,6 @@ import { ThemeEditor } from '../components/ThemeEditor/ThemeEditor';
 import { STEP_BANDS, STEP_KITS, normalizeStepFactors } from '../theme/scale';
 import { rootVar } from './testUtils/documentStyles';
 
-if (typeof window !== 'undefined' && !window.ResizeObserver) {
-  class ResizeObserverMock {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  }
-  window.ResizeObserver = ResizeObserverMock as never;
-  (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = ResizeObserverMock;
-}
-
 const FOUR = ['xs', 'sm', 'lg', 'xl'] as const;
 const KIT_ORDER = ['default', 'tight', 'wide', 'linear', 'min', 'max'];
 const four = (n: Record<string, number>) => ({ xs: n.xs, sm: n.sm, lg: n.lg, xl: n.xl });

@@ -131,16 +131,6 @@ import { RadioGroup } from '../components/Form/RadioGroup';
 import { Slider } from '../components/Form/Slider';
 import { RangeSlider } from '../components/Form/RangeSlider';
 
-if (typeof window !== 'undefined' && !window.ResizeObserver) {
-  class ResizeObserverMock {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  }
-  window.ResizeObserver = ResizeObserverMock as never;
-  (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = ResizeObserverMock;
-}
-
 const proto = HTMLElement.prototype as { getAnimations?: () => Animation[] };
 const originalGetAnimations = proto.getAnimations;
 beforeEach(() => { proto.getAnimations = () => []; });

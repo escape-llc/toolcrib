@@ -23,16 +23,6 @@ import { getRadiusVariables } from '../theme/radius';
 import { getShadowVariables } from '../theme/shadow';
 import { SIZE5_STEPS, SIZE3_STEPS } from '../theme/scale';
 
-if (typeof window !== 'undefined' && !window.ResizeObserver) {
-  class ResizeObserverMock {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  }
-  window.ResizeObserver = ResizeObserverMock as never;
-  (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = ResizeObserverMock;
-}
-
 // words that only the removed vocabularies used; "normal"/"subtle"/"rounded" are left out
 // because ordinary descriptive text in a new label could contain them
 const LEGACY_WORDS = /compact|spacious|sharp|pill|glass/i;

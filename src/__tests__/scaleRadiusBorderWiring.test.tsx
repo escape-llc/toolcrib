@@ -32,16 +32,6 @@ import {
 /** The root variable, the literal colour fallback of a border ignored (#1308 step 7: the fallbacks go, names and values stay). */
 const rootVar = (name: string): string => stripFallbacks(rootVarRaw(name));
 
-if (typeof window !== 'undefined' && !window.ResizeObserver) {
-  class ResizeObserverMock {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  }
-  window.ResizeObserver = ResizeObserverMock as never;
-  (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = ResizeObserverMock;
-}
-
 function parseRootVars(css: string): Record<string, string> {
   const out: Record<string, string> = {};
   for (const m of css.matchAll(/(--[\w-]+)\s*:\s*([^;}]+)/g)) out[m[1]] = m[2].trim();

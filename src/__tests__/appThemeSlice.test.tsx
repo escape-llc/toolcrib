@@ -10,16 +10,6 @@ import { generateHarmonyPalette } from '../theme/harmonies';
 import { defaultParameters, computeServerThemeCSS } from '../theme/serverThemeCSS';
 import { rootVar } from './testUtils/documentStyles';
 
-if (typeof window !== 'undefined' && !window.ResizeObserver) {
-  class ResizeObserverMock {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  }
-  window.ResizeObserver = ResizeObserverMock as any;
-  (globalThis as any).ResizeObserver = ResizeObserverMock as any;
-}
-
 // An app-owned slice: registered from test code, not from src/theme/registerThemeSlices.ts,
 // and deriving its colors from the live ThemeSliceContext (#926).
 const APP_ID = 'app-priority-test';

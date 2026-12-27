@@ -11,19 +11,6 @@ import { aiBus } from '../eventBus/eventBus';
 import { axe } from './testUtils/axe';
 import { readStyle } from './testUtils/ruleReads';
 
-// The form controls can rely on ResizeObserver internally, which jsdom doesn't
-// implement. Same polyfill pattern already used in
-// PrimitivesSubsystem.test.tsx and elsewhere for the same reason.
-if (typeof window !== 'undefined' && !window.ResizeObserver) {
-  class ResizeObserverMock {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  }
-  window.ResizeObserver = ResizeObserverMock as any;
-  (globalThis as any).ResizeObserver = ResizeObserverMock as any;
-}
-
 const testSchema = z.object({
   username: z.string().min(3, 'Username must be at least 3 chars'),
   email: z.string().email('Invalid email address'),

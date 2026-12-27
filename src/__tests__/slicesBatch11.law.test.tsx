@@ -125,7 +125,6 @@ vi.stubGlobal('ResizeObserver', ResizeMock);
 vi.stubGlobal('IntersectionObserver', InViewMock);
 (window.Element.prototype as unknown as { getAnimations?: () => unknown[] }).getAnimations ??= () => [];
 (window.Element.prototype as unknown as { scrollIntoView?: () => void }).scrollIntoView ??= () => {};
-window.matchMedia ??= ((query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} })) as never;
 
 afterEach(cleanup);
 

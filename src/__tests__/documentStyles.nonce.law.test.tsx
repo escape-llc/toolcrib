@@ -12,6 +12,10 @@
  * page has one.
  */
 import { describe, it, expect, vi } from 'vitest';
+
+// Relies on ResizeObserver being absent (as in jsdom): with setup.ts's inert default present, Base UI's
+// ScrollArea calls Element.getAnimations, which jsdom lacks.
+vi.stubGlobal('ResizeObserver', undefined);
 import { useLayoutEffect } from 'react';
 import { render, act } from '@testing-library/react';
 import { ThemeProvider } from '../theme/themeContext';

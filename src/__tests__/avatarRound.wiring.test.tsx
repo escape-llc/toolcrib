@@ -39,16 +39,6 @@ import { AVATAR, AVATAR_VALUES, sliceOf, avatarRadius } from './testUtils/avatar
 import { cornerRaw } from './testUtils/slicesBatch6';
 import { landEditorChange } from './testUtils/landEditorChange';
 
-if (typeof window !== 'undefined' && !window.ResizeObserver) {
-  class ResizeObserverMock {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  }
-  window.ResizeObserver = ResizeObserverMock as never;
-  (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = ResizeObserverMock;
-}
-
 function parseRootVars(css: string): Record<string, string> {
   const out: Record<string, string> = {};
   for (const m of css.matchAll(/(--[\w-]+)\s*:\s*([^;}]+)/g)) out[m[1]] = m[2].trim();

@@ -10,19 +10,6 @@ import { SLICE_EDITOR_CONTROLS } from './testUtils/slicesBatch8c';
 import { axe } from './testUtils/axe';
 import { actAndSettle, settleOverlay } from './testUtils/overlay';
 
-// ThemeEditor renders <Accordion>, which uses ResizeObserver —
-// not implemented in jsdom. Same polyfill pattern already used in
-// PrimitivesSubsystem.test.tsx and eventBusTraffic.test.tsx for the same reason.
-if (typeof window !== 'undefined' && !window.ResizeObserver) {
-  class ResizeObserverMock {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  }
-  window.ResizeObserver = ResizeObserverMock as any;
-  (globalThis as any).ResizeObserver = ResizeObserverMock as any;
-}
-
 function renderEditor(props?: ComponentProps<typeof ThemeEditor>) {
   return render(
     <ThemeProvider>

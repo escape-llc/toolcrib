@@ -20,16 +20,6 @@ vi.mock('../components/ThemeEditor/ThemeEditorFieldRow', () => ({
   ),
 }));
 
-if (typeof window !== 'undefined' && !window.ResizeObserver) {
-  class ResizeObserverMock {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  }
-  window.ResizeObserver = ResizeObserverMock as never;
-  (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = ResizeObserverMock;
-}
-
 let live: ReturnType<typeof useTheme> | undefined;
 const Probe = () => {
   const theme = useTheme();

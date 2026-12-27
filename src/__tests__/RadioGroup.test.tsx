@@ -6,19 +6,6 @@ import { Form } from '../components/Form/FormContext';
 import { FormField, SubmitButton } from '../components/Form/FormComponents';
 import { axe } from './testUtils/axe';
 
-// RadioGroup can rely on ResizeObserver — not implemented in jsdom. Same
-// polyfill pattern already used in PrimitivesSubsystem.test.tsx for the same
-// reason.
-if (typeof window !== 'undefined' && !window.ResizeObserver) {
-  class ResizeObserverMock {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  }
-  window.ResizeObserver = ResizeObserverMock as any;
-  (globalThis as any).ResizeObserver = ResizeObserverMock as any;
-}
-
 describe('RadioGroup Component', () => {
   const options = [
     { label: 'Option A', value: 'a' },

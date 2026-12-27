@@ -157,16 +157,6 @@ export interface Harness {
   log: { id: string; patch: unknown }[];
 }
 
-if (typeof window !== 'undefined' && !window.ResizeObserver) {
-  class ResizeObserverMock {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  }
-  window.ResizeObserver = ResizeObserverMock as never;
-  (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = ResizeObserverMock;
-}
-
 const CATEGORIES = ['📐 Layout Primitives', '📦 Containers', '🪟 Overlays', '📊 Data Display', '🎛️ Form Controls'];
 const GLOBAL = '🌐 Global Theme & Color System';
 /** The two slices whose controls sit in the Global group, under their hand-written titles. */
