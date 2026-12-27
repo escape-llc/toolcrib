@@ -43,6 +43,7 @@ At the start of each issue's work, write a literal checklist file into the sessi
 - [ ] PR opened (Closes #N only if this PR is the whole fix), labeled, `Model: … · Harness: …` footer present
 - [ ] CI green
 - [ ] Gemini's review CONTENT actually read (not just the review check's pass/fail) -- every finding evaluated and replied to on the thread; confirmed-true ones fixed, false positives replied to with the actual verification; each refuted behavioural finding probed (TEST_FIRST step 7) and the reply's schema-2 block filled in, `findings: []` when there were none
+- [ ] Every `step-report` on the issue carries usage: each agent's block edited to add `tokens`, `tool_uses` and `duration_ms` from the harness report, and an arbiter block posted with `tokens` and `cache_read_tokens` (`contributing/TEST_FIRST.md`, "Process metadata"); a work item with no agents still gets the arbiter block
 - [ ] Squash-merged, branch deleted, issue closed
 - [ ] Local main synced
 - [ ] Session summary posted to Discussions, back-link comment left on the PR
