@@ -84,6 +84,7 @@ import { isThemeSnapshotLike } from '../theme/themePersistence';
 import { SLICE_EDITOR_CONTROLS } from './testUtils/slicesBatch8c';
 import type { ToolcribSliceStateMap, ToolcribSlicePatchMap } from '../theme/sliceStateMap';
 import { LITERAL_COLOR_FALLBACK, readRepo, stripColorFallbacks, walk } from './testUtils/slicesBatch9c';
+import { stripComments } from './testUtils/cssCalc';
 
 // ------------------------------------------------------------------------------------------------ type laws (tsc)
 type Has<K extends string> = K extends keyof ThemeSlice ? true : false;
@@ -178,8 +179,7 @@ describe('source scans: fieldVars and hand-written getCSSVariables are gone', ()
   });
 
   /** A definition (`getCSSVariables:` / `getCSSVariables(` not reached through a `.`), comments stripped. */
-  const strip = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"`])\/\/.*$/gm, '$1');
-  const definitions = (src: string) => strip(src).match(/(?<![.\w])getCSSVariables\s*[:(]/g)?.length ?? 0;
+  const definitions = (src: string) => stripComments(src).match(/(?<![.\w])getCSSVariables\s*[:(]/g)?.length ?? 0;
 
   it('only the type member (slice.ts) and the derivation (groupedSlice.ts) define getCSSVariables', () => {
     const defining = walk('src', /\.tsx?$/).filter((f) => definitions(readRepo(f)) > 0).sort();
@@ -190,7 +190,7 @@ describe('source scans: fieldVars and hand-written getCSSVariables are gone', ()
   });
 
   it('slice.ts calls getCSSVariables once (computeAllVariables): getSparseVariables has no legacy branch', () => {
-    expect(strip(readRepo('src/theme/slice.ts')).match(/\.getCSSVariables\s*\(/g)).toHaveLength(1);
+    expect(stripComments(readRepo('src/theme/slice.ts')).match(/\.getCSSVariables\s*\(/g)).toHaveLength(1);
   });
 
   it('getSparseVariables is the slice\'s sparseVariables, for a patch and for none', () => {
@@ -339,8 +339,6 @@ describe('state-shape remnants (pinned: true at d87e310)', () => {
 });
 
 describe('no literal colour fallback is left in component code', () => {
-  const strip = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"`])\/\/.*$/gm, '$1');
-
   it('the scan can fail (self-test)', () => {
     for (const bad of ["'var(--ai-color-border, #e5e7eb)'", 'var(--ai-color-${type}-bg, #fff)', 'var(--ai-x, var(--ai-color-text,#000))', 'var(--ai-color-info-bg, rgba(0,0,0,.1))']) {
       expect(bad.match(LITERAL_COLOR_FALLBACK), bad).toHaveLength(1);
@@ -352,7 +350,7 @@ describe('no literal colour fallback is left in component code', () => {
   });
 
   it('src/components holds no `var(--ai-color-x, <literal>)` (M9)', () => {
-    const left = walk('src/components', /\.tsx?$/).flatMap((f) => (strip(readRepo(f)).match(LITERAL_COLOR_FALLBACK) ?? []).map((m) => `${f}: ${m}`));
+    const left = walk('src/components', /\.tsx?$/).flatMap((f) => (stripComments(readRepo(f)).match(LITERAL_COLOR_FALLBACK) ?? []).map((m) => `${f}: ${m}`));
     expect(left.length, left.slice(0, 10).join('\n')).toBe(0);
   });
 });

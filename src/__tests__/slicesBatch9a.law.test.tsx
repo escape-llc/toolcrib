@@ -139,6 +139,8 @@ import { numberGroup } from '../theme/groups/numberGroup';
 import type { GroupedSlice, GroupDefs, Group } from '../theme/groupedSlice';
 import type { ThemeSliceContext } from '../theme/slice';
 import { rootVar } from './testUtils/documentStyles';
+import { REPO_ROOT } from './testUtils/ladderScan';
+import { stripComments } from './testUtils/cssCalc';
 import { SLICE_EDITOR_CONTROLS } from './testUtils/slicesBatch8c';
 import { landEditorChange } from './testUtils/landEditorChange';
 import { checkGroup } from './testUtils/groupLaws';
@@ -175,9 +177,8 @@ function expectFrozen(vars: Record<string, unknown>, id: string, key: string, na
 const MODS: Record<string, Record<string, unknown>> = { typography: TypographyMod, viewport: ViewportMod, livingColor: LivingMod };
 const groupedOf = (s: SliceSpec9a): GroupedSlice<GroupDefs> => MODS[s.id][s.groupedExport] as GroupedSlice<GroupDefs>;
 
-const SRC = path.join(__dirname, '..');
+const SRC = path.join(REPO_ROOT, 'src');
 /** The file with comments stripped (a scan sees only executable text). */
-const stripComments = (src: string): string => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"`])\/\/.*$/gm, '$1');
 const read = (file: string): string => stripComments(fs.readFileSync(path.join(SRC, file), 'utf8'));
 const readRaw = (file: string): string => fs.readFileSync(path.join(SRC, '..', file), 'utf8');
 

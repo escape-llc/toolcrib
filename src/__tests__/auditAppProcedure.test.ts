@@ -1,12 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { REPO_ROOT } from './testUtils/ladderScan';
 
 // Issue #1015, arbiter ruling (latest comment): the generated ai-docs/AUDIT_APP.md procedure gains
 // (1) a first step running `toolcrib doctor`, (2) a mechanism rule, (3) a ranked-report requirement.
 // Expectations come from that ruling, not from the generator or template. Assertions allow several
 // wordings per requirement so the implementer can phrase it freely.
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = REPO_ROOT;
 const md = fs.readFileSync(path.join(ROOT, 'ai-docs/AUDIT_APP.md'), 'utf-8');
 
 // The text of the "## Procedure" section (up to the next heading or the table).

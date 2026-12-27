@@ -83,6 +83,8 @@ import type { GroupedSlice, GroupDefs } from '../theme/groupedSlice';
 import type { ThemeSliceContext } from '../theme/slice';
 import { sliceOf } from './testUtils/spacingFields';
 import { rootVar } from './testUtils/documentStyles';
+import { REPO_ROOT } from './testUtils/ladderScan';
+import { stripComments } from './testUtils/cssCalc';
 import {
   CORNERS, CORNER_STATES, RADII, SLICES6, VU_INPUTS, VU_VALID, VUMETER_SPEC, TAG, cornerValue, radiusOfKey, vuExpected,
   type CornerSpec, type SliceSpec6,
@@ -113,9 +115,8 @@ const sorted = (xs: readonly string[]): string[] => [...xs].sort();
 const MODS: Record<string, Record<string, unknown>> = { avatar: AvatarMod, progress: ProgressMod, vumeter: VuMeterMod };
 const groupedOf = (s: SliceSpec6): GroupedSlice<GroupDefs> => MODS[s.id][s.groupedExport] as GroupedSlice<GroupDefs>;
 
-const SRC = path.join(__dirname, '..');
+const SRC = path.join(REPO_ROOT, 'src');
 /** The file with comments stripped (a scan sees only executable text). */
-const stripComments = (src: string): string => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"`])\/\/.*$/gm, '$1');
 const read = (file: string): string => stripComments(fs.readFileSync(path.join(SRC, 'components', file), 'utf8'));
 
 const ctxWith = (s: SliceSpec6, state: unknown): ThemeSliceContext => ({ sliceStates: { [s.id]: state } }) as unknown as ThemeSliceContext;

@@ -25,6 +25,7 @@ import { getSparseVariables } from '../theme/slice';
 import { setTo } from '../theme/patchAlgebra';
 import { STEP_MULTIPLIERS, SIZE5_STEPS, SIZE3_STEPS, scaleVariables, resolveSize, type Size5, type Size3, type SizeNone } from '../theme/scale';
 import { stripComments } from './testUtils/cssCalc';
+import { REPO_ROOT, listFiles } from './testUtils/ladderScan';
 import {
   FIELDS, SLICE_IDS, TEXT_OLD_FACTOR, TEXT_RAMP_PX, UNIT_VAR, OTHER_DOMAINS, doubleUnits, stepsOf, validValues, unknownValues,
   sliceOf, varsFor, evalVar, REM_LITERAL, type ControlField,
@@ -47,7 +48,7 @@ import type { ScrollbarWidth } from '../components/ScrollArea/ScrollAreaSlice';
 import type { UIGroupOverlap } from '../components/UIGroup/UIGroupSlice';
 
 const SCALES = [0.5, 0.75, 1, 1.5, 2, 3];
-const ROOT = path.resolve(__dirname, '..');
+const ROOT = path.join(REPO_ROOT, 'src');
 const BOX = FIELDS.filter((f) => f.domain !== null);
 const TEXT = FIELDS.find((f) => f.slice === 'text')!;
 /** Rows without a state patch: the ones whose sparse/override behaviour is the plain field. */
@@ -459,14 +460,7 @@ describe('ruling 2: zero rem literals for these fields in the touched slice file
 describe('ruling 2: the components that read these variables carry no rem fallback', () => {
   const VARS = [...new Set(BOX.flatMap((f) => Object.keys(f.old)))];
 
-  function walk(dir: string, out: string[] = []): string[] {
-    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-      const p = path.join(dir, e.name);
-      if (e.isDirectory()) walk(p, out);
-      else if (/\.(ts|tsx)$/.test(e.name) && !/Slice\.tsx?$/.test(e.name)) out.push(p);
-    }
-    return out;
-  }
+  const walk = (dir: string) => listFiles(dir, { ext: /\.tsx?$/, skipFile: (r) => /Slice\.tsx?$/.test(r) });
 
   /** Every `var(--name, fallback...)` for one of the variables, balanced to its closing paren. */
   function fallbacks(code: string): string[] {

@@ -10,6 +10,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { REPO_ROOT } from './testUtils/ladderScan';
 import { render, renderHook, screen, act } from '@testing-library/react';
 import { ThemeProvider, useTheme } from '../theme/themeContext';
 import { rootVar } from './testUtils/documentStyles';
@@ -21,7 +22,7 @@ import { getStepperVariables, defaultStepperState } from '../components/Stepper/
 import { getTabVariables, defaultTabState } from '../components/TabStrip/TabSlice';
 import { getTooltipVariables, defaultTooltipState } from '../components/Tooltip/TooltipSlice';
 
-const SRC = path.resolve(__dirname, '..');
+const SRC = path.join(REPO_ROOT, 'src');
 const read = (rel: string) => fs.readFileSync(path.join(SRC, rel), 'utf8');
 const NAME = (s: string) => `--ai-font-size-${s}`;
 

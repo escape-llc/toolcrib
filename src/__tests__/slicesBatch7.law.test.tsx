@@ -119,6 +119,8 @@ import { isThemeSnapshotLike } from '../theme/themePersistence';
 import type { GroupedSlice, GroupDefs } from '../theme/groupedSlice';
 import type { ThemeSliceContext } from '../theme/slice';
 import { rootVar } from './testUtils/documentStyles';
+import { REPO_ROOT } from './testUtils/ladderScan';
+import { stripComments } from './testUtils/cssCalc';
 import { SLICE_EDITOR_CONTROLS } from './testUtils/slicesBatch8c';
 import { landEditorChange } from './testUtils/landEditorChange';
 import {
@@ -167,9 +169,8 @@ function expectThumb(vars: Record<string, unknown>, shape: string, size: string,
 const MODS: Record<string, Record<string, unknown>> = { radiogroup: RadioGroupMod, slider: SliderMod };
 const groupedOf = (s: SliceSpec7): GroupedSlice<GroupDefs> => MODS[s.id][s.groupedExport] as GroupedSlice<GroupDefs>;
 
-const SRC = path.join(__dirname, '..');
+const SRC = path.join(REPO_ROOT, 'src');
 /** The file with comments stripped (a scan sees only executable text). */
-const stripComments = (src: string): string => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"`])\/\/.*$/gm, '$1');
 const read = (file: string): string => stripComments(fs.readFileSync(path.join(SRC, 'components', file), 'utf8'));
 
 const ctxWith = (s: SliceSpec7, state: unknown): ThemeSliceContext => ({ sliceStates: { [s.id]: state } }) as unknown as ThemeSliceContext;

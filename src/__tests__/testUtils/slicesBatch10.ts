@@ -1,12 +1,13 @@
 // Helpers for the #1308 step 10 laws (`slicesBatch10.law.test.tsx`): the source scan for components that take slice
 // `overrides`, the override patch of a slice, and reading inline custom properties out of the document.
-import { readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
-import { cwd } from 'node:process';
+import { readFileSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
 import fc from 'fast-check';
 import type { GroupDefs, GroupedSlice } from '../../theme/groupedSlice';
 import { setTo } from '../../theme/patchAlgebra';
+import { stripComments } from './cssCalc';
 import { GROUP_ARBS } from './groupedSliceArbs';
+import { REPO_ROOT, listFiles } from './ladderScan';
 
 export type AnySlice = GroupedSlice<GroupDefs>;
 
@@ -16,25 +17,15 @@ export interface OverrideSite {
   calls: number;
 }
 
-const stripComments = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
-
 /** Every file under `src/components` that takes slice overrides, by the source. Throws when it finds none. */
-export function overrideSites(root = join(cwd(), 'src', 'components')): OverrideSite[] {
+export function overrideSites(root = join(REPO_ROOT, 'src', 'components')): OverrideSite[] {
   const out: OverrideSite[] = [];
-  const walk = (dir: string, rel: string) => {
-    for (const e of readdirSync(dir, { withFileTypes: true })) {
-      const path = join(dir, e.name);
-      const name = rel ? `${rel}/${e.name}` : e.name;
-      if (e.isDirectory()) walk(path, name);
-      else if (/\.tsx?$/.test(e.name) && !/Slice\.tsx?$/.test(e.name)) {
-        const src = stripComments(readFileSync(path, 'utf8'));
-        const calls = (src.match(/\b(useInstanceScopedOverrides|useSliceOverrides)\s*\(/g) ?? []).length;
-        const declares = /\boverrides\?:\s*[^;\n]*(SlicePatch|CardOverrides)/.test(src);
-        if (calls > 0 || declares) out.push({ file: name, calls });
-      }
-    }
-  };
-  walk(root, '');
+  for (const path of listFiles(root, { ext: /\.tsx?$/, skipFile: (r) => /Slice\.tsx?$/.test(r) })) {
+    const src = stripComments(readFileSync(path, 'utf8'));
+    const calls = (src.match(/\b(useInstanceScopedOverrides|useSliceOverrides)\s*\(/g) ?? []).length;
+    const declares = /\boverrides\?:\s*[^;\n]*(SlicePatch|CardOverrides)/.test(src);
+    if (calls > 0 || declares) out.push({ file: relative(root, path).split(sep).join('/'), calls });
+  }
   if (out.length === 0) throw new Error(`no component with slice overrides found under ${root}`);
   return out;
 }

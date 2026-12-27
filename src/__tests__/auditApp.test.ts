@@ -3,11 +3,12 @@ import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { REPO_ROOT } from './testUtils/ladderScan';
 
 // Issue #1178: ai-docs/AUDIT_APP.md is a generated audit procedure + table.
 // Expectations come from the arbiter's rulings on the issue, not from the
 // generator. Run from the repo root (vitest's cwd).
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = REPO_ROOT;
 const read = (p: string) => fs.readFileSync(path.join(ROOT, p), 'utf-8');
 
 // Rows of the first 2-column "Don't | Do Instead" table (CORE.md) or the

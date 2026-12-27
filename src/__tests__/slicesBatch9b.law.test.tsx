@@ -164,6 +164,8 @@ import { resolveLgPaddingSides } from '../theme/padding';
 import type { GroupedSlice, GroupDefs } from '../theme/groupedSlice';
 import { checkGroup } from './testUtils/groupLaws';
 import { rootVar } from './testUtils/documentStyles';
+import { REPO_ROOT } from './testUtils/ladderScan';
+import { stripComments } from './testUtils/cssCalc';
 import {
   BAD_MODES, FAMILIES, GROUP_NAME, MARGIN_SPEC, PADDING_SPEC, RADIUS_SPEC, SHADOW_SPEC, TIER_CASES, badKey, defaultEmitted, exportOf, getterOf, sliceEmit,
   sliceOf, type FamilySpec,
@@ -188,9 +190,8 @@ function expectSame(now: Record<string, unknown>, want: Record<string, string>, 
   for (const [name, raw] of Object.entries(want)) expect(canon(String(now[name])), `${label} ${name}`).toBe(canon(raw));
 }
 
-const SRC = path.join(__dirname, '..');
+const SRC = path.join(REPO_ROOT, 'src');
 /** The file with comments stripped (a scan sees only executable text). */
-const stripComments = (src: string): string => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"`])\/\/.*$/gm, '$1');
 const read = (file: string): string => stripComments(fs.readFileSync(path.join(SRC, file), 'utf8'));
 
 interface GroupLike {

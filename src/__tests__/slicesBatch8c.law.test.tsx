@@ -85,6 +85,7 @@ import { tierGroup } from '../theme/groups/tierGroup';
 import { casesOf, labelOf, shoot, type Harness } from './testUtils/slicesBatch8a';
 import { choose, COMPOUND, deriveControls, mountControl, optionsOf, selects, SIMPLE, sliceSpecs } from './testUtils/slicesBatch8b';
 import { editorControl, groupedOf } from './testUtils/slicesBatch8c';
+import { REPO_ROOT } from './testUtils/ladderScan';
 
 afterEach(cleanup);
 
@@ -229,7 +230,7 @@ describe('8c-1: the compound slices come from deriveControls and the table', () 
   });
 });
 
-const ROOT = path.resolve(__dirname, '../..');
+const ROOT = REPO_ROOT;
 const sources = import.meta.glob(['../**/*.{ts,tsx}', '!../__tests__/**'], { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
 const editorDir = '../components/ThemeEditor/';
 const uncomment = (text: string) => text.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');

@@ -42,6 +42,8 @@ import type { GroupedSlice, GroupDefs } from '../theme/groupedSlice';
 import type { ThemeSliceContext } from '../theme/slice';
 import { sliceOf } from './testUtils/spacingFields';
 import { rootVar } from './testUtils/documentStyles';
+import { REPO_ROOT } from './testUtils/ladderScan';
+import { stripComments } from './testUtils/cssCalc';
 import { BATCH, SPACING_IDS, groupValue, groupedState, type BatchSlice } from './testUtils/slicesBatch1';
 import * as SeparatorMod from '../components/Separator/SeparatorSlice';
 import * as BreadcrumbMod from '../components/Breadcrumb/BreadcrumbSlice';
@@ -71,10 +73,10 @@ const MODS: Record<string, Record<string, unknown>> = {
 };
 const groupedOf = (s: BatchSlice): GroupedSlice<GroupDefs> | undefined => MODS[s.id][s.groupedExport] as GroupedSlice<GroupDefs> | undefined;
 
-const SRC = path.join(__dirname, '..');
+const SRC = path.join(REPO_ROOT, 'src');
 /** The slice file with comments stripped (a scan sees only executable text). */
 const sliceSource = (s: BatchSlice): string =>
-  fs.readFileSync(path.join(SRC, 'components', s.dir, `${s.dir}Slice.tsx`), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"`])\/\/.*$/gm, '$1');
+  stripComments(fs.readFileSync(path.join(SRC, 'components', s.dir, `${s.dir}Slice.tsx`), 'utf8'));
 
 /** The size ladder (without `none`) of a size field, in order. */
 const ladderOf = (s: BatchSlice): string[] => s.values.filter((v) => v !== 'none');

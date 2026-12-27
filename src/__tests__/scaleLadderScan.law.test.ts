@@ -37,7 +37,7 @@ import path from 'node:path';
 import { SIZE3_STEPS, SIZE5_STEPS } from '../theme/scale';
 import {
   loadTs, lawAFiles, lawBFiles, lawCFiles, createProgram, censusSliceStates, censusOfSources, checkLadderLaw, ladderOf, scanRemLiterals, scanFiles,
-  checkRemLaw, rel, REPO_ROOT, SIZE3, SIZE5, CATEGORIES_A, CATEGORIES_B, type RegisterEntry, type AllowEntry, type Census,
+  checkRemLaw, rel, REPO_ROOT, listFiles, SOURCE_FILES, parseSource, walkAst, TEXT_KINDS, SIZE3, SIZE5, CATEGORIES_A, CATEGORIES_B, type RegisterEntry, type AllowEntry, type Census,
 } from './testUtils/ladderScan';
 
 const ts = loadTs();
@@ -776,16 +776,14 @@ const LAW_D_NUMERALS = ['0.75', '0.8125', '0.875'] as const;
 
 /** Numeral tokens in code: NumericLiteral nodes, and (strings: true) bounded occurrences inside string / template / JSX text. Comments never count. */
 function scanLawD(tsApi: ReturnType<typeof loadTs>, text: string, fileName: string, strings: boolean): Record<string, number> {
-  const kind = fileName.endsWith('x') ? tsApi.ScriptKind.TSX : tsApi.ScriptKind.TS;
-  const sf = tsApi.createSourceFile(fileName, text, tsApi.ScriptTarget.Latest, true, kind);
+  const sf = parseSource(fileName, text);
   const K = tsApi.SyntaxKind;
-  const textKinds = new Set([K.StringLiteral, K.NoSubstitutionTemplateLiteral, K.TemplateHead, K.TemplateMiddle, K.TemplateTail, K.JsxText]);
   const out: Record<string, number> = {};
   const bump = (k: string) => { out[k] = (out[k] ?? 0) + 1; };
   const isDigit = (c: string | undefined) => c !== undefined && c >= '0' && c <= '9';
-  const visit = (n: any) => {
+  walkAst(sf, (n) => {
     if (n.kind === K.NumericLiteral && (LAW_D_NUMERALS as readonly string[]).includes(n.text)) bump(n.text);
-    if (strings && textKinds.has(n.kind)) {
+    if (strings && TEXT_KINDS.has(n.kind)) {
       const s: string = n.getText(sf);
       for (const num of LAW_D_NUMERALS) {
         let at = s.indexOf(num);
@@ -797,22 +795,11 @@ function scanLawD(tsApi: ReturnType<typeof loadTs>, text: string, fileName: stri
         }
       }
     }
-    tsApi.forEachChild(n, visit);
-  };
-  visit(sf);
+  });
   return out;
 }
 
-function walkSrc(dir: string, out: string[] = []): string[] {
-  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    const p = path.join(dir, e.name);
-    if (e.isDirectory()) {
-      if (e.name === '__tests__' || e.name === 'node_modules') continue;
-      walkSrc(p, out);
-    } else if (/\.(ts|tsx)$/.test(e.name) && !/\.d\.ts$|\.test\.(ts|tsx)$/.test(e.name)) out.push(p);
-  }
-  return out;
-}
+const walkSrc = (dir: string) => listFiles(dir, SOURCE_FILES);
 
 const SRC_DIR = path.join(REPO_ROOT, 'src');
 const LAW_D_ZERO_FILES = [

@@ -101,6 +101,8 @@ import type { GroupedSlice, GroupDefs } from '../theme/groupedSlice';
 import type { ThemeSliceContext } from '../theme/slice';
 import { sliceOf, evalTokens } from './testUtils/spacingFields';
 import { rootVar } from './testUtils/documentStyles';
+import { REPO_ROOT } from './testUtils/ladderScan';
+import { stripComments } from './testUtils/cssCalc';
 import { settleOverlay } from './testUtils/overlay';
 import { ROWS, SIZE_ROWS, CHOICE_ROWS, SLICES5, chainOf, groupValue, groupedState, type FieldRow, type SliceSpec } from './testUtils/slicesBatch5';
 import * as CarouselMod from '../components/Carousel/CarouselSlice';
@@ -159,9 +161,8 @@ const MODS: Record<string, Record<string, unknown>> = {
 };
 const groupedOf = (s: SliceSpec): GroupedSlice<GroupDefs> | undefined => MODS[s.id][s.groupedExport] as GroupedSlice<GroupDefs> | undefined;
 
-const SRC = path.join(__dirname, '..');
+const SRC = path.join(REPO_ROOT, 'src');
 /** The file with comments stripped (a scan sees only executable text). */
-const stripComments = (src: string): string => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"`])\/\/.*$/gm, '$1');
 const read = (file: string): string => stripComments(fs.readFileSync(path.join(SRC, 'components', file), 'utf8'));
 
 const ctxWith = (s: SliceSpec, state: unknown): ThemeSliceContext => ({ sliceStates: { [s.id]: state } }) as unknown as ThemeSliceContext;

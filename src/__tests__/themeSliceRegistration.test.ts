@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { REPO_ROOT, listFiles } from './testUtils/ladderScan';
 
 /**
  * A real `ThemeSlice` object existing in a component's own `*Slice.tsx` file
@@ -28,24 +29,12 @@ import path from 'node:path';
  * importing every component file just to inspect its exports.
  */
 
-const SRC_ROOT = path.join(__dirname, '..');
+const SRC_ROOT = path.join(REPO_ROOT, 'src');
 const COMPONENTS_ROOT = path.join(SRC_ROOT, 'components');
 const THEME_ROOT = path.join(SRC_ROOT, 'theme');
 const REGISTER_THEME_SLICES_PATH = path.join(THEME_ROOT, 'registerThemeSlices.ts');
 
-function collectSourceFiles(dir: string): string[] {
-  const entries = fs.readdirSync(dir, { withFileTypes: true });
-  const files: string[] = [];
-  for (const entry of entries) {
-    const fullPath = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      files.push(...collectSourceFiles(fullPath));
-    } else if (/\.tsx?$/.test(entry.name) && !entry.name.includes('.test.')) {
-      files.push(fullPath);
-    }
-  }
-  return files;
-}
+const collectSourceFiles = (dir: string) => listFiles(dir, { ext: /\.tsx?$/, skipFile: (r) => r.split('/').pop()!.includes('.test.') });
 
 // Matches only an exported CONST object whose name ends in `ThemeSlice`
 // (the established naming convention for every real slice in this repo) --

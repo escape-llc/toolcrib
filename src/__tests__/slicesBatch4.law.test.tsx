@@ -108,6 +108,8 @@ import type { GroupedSlice, GroupDefs } from '../theme/groupedSlice';
 import type { ThemeSliceContext } from '../theme/slice';
 import { sliceOf, evalTokens } from './testUtils/spacingFields';
 import { rootVar } from './testUtils/documentStyles';
+import { REPO_ROOT } from './testUtils/ladderScan';
+import { stripComments } from './testUtils/cssCalc';
 import { ROWS, SLICES4, SPACING_IDS, LIST_STEPS, chainOf, groupValue, groupedState, listRem, type FieldRow, type SliceSpec } from './testUtils/slicesBatch4';
 import * as SelectMod from '../components/Form/SelectSlice';
 import * as ComboboxMod from '../components/Form/ComboboxSlice';
@@ -157,9 +159,8 @@ const MODS: Record<string, Record<string, unknown>> = {
 };
 const groupedOf = (s: SliceSpec): GroupedSlice<GroupDefs> | undefined => MODS[s.id][s.groupedExport] as GroupedSlice<GroupDefs> | undefined;
 
-const SRC = path.join(__dirname, '..');
+const SRC = path.join(REPO_ROOT, 'src');
 /** The slice file with comments stripped (a scan sees only executable text). */
-const stripComments = (src: string): string => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"`])\/\/.*$/gm, '$1');
 const sliceSource = (s: SliceSpec): string => stripComments(fs.readFileSync(path.join(SRC, 'components', s.sliceFile), 'utf8'));
 
 const ctxWith = (s: SliceSpec, state: unknown): ThemeSliceContext => ({ sliceStates: { [s.id]: state } }) as unknown as ThemeSliceContext;

@@ -20,6 +20,7 @@ import { getSparseVariables } from '../theme/slice';
 import { setTo } from '../theme/patchAlgebra';
 import { STEP_MULTIPLIERS, SIZE5_STEPS, SIZE3_STEPS, scaleVariables, resolveSize, type Size5, type Size3, type SizeNone } from '../theme/scale';
 import { stripComments } from './testUtils/cssCalc';
+import { REPO_ROOT, listFiles } from './testUtils/ladderScan';
 import {
   FIELDS, stepsOf, validValues, unknownValues, sliceOf, varsFor, evalTokens, REM_LITERAL, patchWith, undefinedPatch, defaultOf, type SpacingField,
 } from './testUtils/spacingFields';
@@ -47,7 +48,7 @@ import type { DropdownMenuItemDensity } from '../components/DropdownMenu/Dropdow
 import type { SidebarItemGap } from '../components/Sidebar/SidebarSlice';
 
 const SCALES = [0.5, 0.75, 1, 1.5, 2, 3];
-const ROOT = path.resolve(__dirname, '..');
+const ROOT = path.join(REPO_ROOT, 'src');
 
 /** Mutual assignability: `true` exactly when A and B are the same set of values. */
 type Eq<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
@@ -406,14 +407,7 @@ describe('ruling 5: zero rem literals for these fields in the touched slice file
 describe('ruling 5: the components that read these variables carry no rem fallback', () => {
   const VARS = [...new Set([...FIELDS.flatMap((f) => Object.keys(f.old)), '--ai-drawer-header-border-radius'])];
 
-  function walk(dir: string, out: string[] = []): string[] {
-    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-      const p = path.join(dir, e.name);
-      if (e.isDirectory()) walk(p, out);
-      else if (/\.(ts|tsx)$/.test(e.name) && !/Slice\.tsx?$/.test(e.name)) out.push(p);
-    }
-    return out;
-  }
+  const walk = (dir: string) => listFiles(dir, { ext: /\.tsx?$/, skipFile: (r) => /Slice\.tsx?$/.test(r) });
 
   /** Every `var(--name, fallback...)` for one of the variables, balanced to its closing paren. */
   function fallbacks(code: string): string[] {

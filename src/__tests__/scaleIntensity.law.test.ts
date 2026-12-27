@@ -23,6 +23,7 @@ import { getSparseVariables } from '../theme/slice';
 import { setTo } from '../theme/patchAlgebra';
 import { STEP_MULTIPLIERS, resolveSize, type Size3, type Size5, type SizeNone } from '../theme/scale';
 import { stripComments } from './testUtils/cssCalc';
+import { REPO_ROOT, listFiles } from './testUtils/ladderScan';
 import {
   FIELDS, ALL_VARS, SLICE_IDS, STEPS, OTHER_UNITS, validValues, unknownValues, sliceOf, varsFor, parseVar, parseChecked, evalFree, scaledUnits,
   topLevelExprs, REM_LITERAL, patchWith, undefinedPatch, defaultOf, fieldPath, type IntensityField,
@@ -39,7 +40,7 @@ import type { DrawerBackdrop } from '../components/Overlay/DrawerSlice';
 import type { ScrollAreaEdgeFade } from '../components/ScrollArea/ScrollAreaSlice';
 
 const SCALES = [0.5, 0.75, 1, 1.5, 2, 3];
-const ROOT = path.resolve(__dirname, '..');
+const ROOT = path.join(REPO_ROOT, 'src');
 const MEASURED = ALL_VARS.filter((x) => x.v.kind !== 'unitless');
 
 /** Mutual assignability: `true` exactly when A and B are the same set of values. */
@@ -444,14 +445,7 @@ describe('ruling 3: zero rem literals for these fields in the touched slice file
 describe('ruling 3: the components that read these variables carry no rem fallback', () => {
   const VARS = [...new Set(ALL_VARS.map((x) => x.name))];
 
-  function walk(dir: string, out: string[] = []): string[] {
-    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-      const p = path.join(dir, e.name);
-      if (e.isDirectory()) walk(p, out);
-      else if (/\.(ts|tsx)$/.test(e.name) && !/Slice\.tsx?$/.test(e.name)) out.push(p);
-    }
-    return out;
-  }
+  const walk = (dir: string) => listFiles(dir, { ext: /\.tsx?$/, skipFile: (r) => /Slice\.tsx?$/.test(r) });
 
   /** Every `var(--name, fallback...)` for one of the variables, balanced to its closing paren. */
   function fallbacks(code: string, names = VARS): string[] {

@@ -10,8 +10,9 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { stripComments } from './testUtils/cssCalc';
+import { REPO_ROOT, listFiles, SOURCE_FILES } from './testUtils/ladderScan';
 
-const SRC = path.resolve(__dirname, '..');
+const SRC = path.join(REPO_ROOT, 'src');
 
 /** The four families. Any `var(--ai-<family>-<name>, ...)` is a fallbacked read. */
 const FALLBACKED_READ = /var\(\s*--ai-(?:radius|padding|margin|shadow)-[A-Za-z0-9-]+\s*,/g;
@@ -21,18 +22,7 @@ function scanSource(code: string): string[] {
   return stripComments(code).match(FALLBACKED_READ) ?? [];
 }
 
-function nonTestFiles(dir: string, out: string[] = []): string[] {
-  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    const p = path.join(dir, e.name);
-    if (e.isDirectory()) {
-      if (e.name === '__tests__' || e.name === 'node_modules') continue;
-      nonTestFiles(p, out);
-    } else if (/\.(ts|tsx)$/.test(e.name) && !/\.test\.tsx?$/.test(e.name) && !/\.d\.ts$/.test(e.name)) {
-      out.push(p);
-    }
-  }
-  return out;
-}
+const nonTestFiles = (dir: string) => listFiles(dir, SOURCE_FILES);
 
 /** The allowlist is the constant empty list: adding an entry needs an owner ruling. */
 const ALLOWLIST: readonly string[] = [];

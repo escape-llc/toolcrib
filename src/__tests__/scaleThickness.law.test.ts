@@ -21,6 +21,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { REPO_ROOT } from './testUtils/ladderScan';
 import { resolveSize, sizeTokens, scaleInitialValuesCSS, SCALE_UNITS, STEP_MULTIPLIERS } from '../theme/scale';
 import { getKbdVariables, defaultKbdState, KbdThemeSlice } from '../components/Kbd/KbdSlice';
 import { getToastVariables, defaultToastState, ToastThemeSlice } from '../components/Toast/ToastSlice';
@@ -29,7 +30,7 @@ import { getTabVariables, defaultTabState } from '../components/TabStrip/TabSlic
 import { generateHarmonyPalette, paletteToCSSVariables } from '../theme/harmonies';
 import { defaultParameters } from '../theme/serverThemeCSS';
 
-const SRC = path.resolve(__dirname, '..');
+const SRC = path.join(REPO_ROOT, 'src');
 const read = (rel: string) => fs.readFileSync(path.join(SRC, rel), 'utf8');
 /** Executable text only: block and line comments dropped. */
 const code = (rel: string) => read(rel).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');

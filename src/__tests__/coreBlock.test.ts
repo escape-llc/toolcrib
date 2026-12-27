@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { REPO_ROOT } from './testUtils/ladderScan';
 
 /**
  * Issue #1001: the managed block written into a consumer's AGENTS.md is a
@@ -13,7 +14,7 @@ import path from 'node:path';
  * Reads files only; never shells out and never touches the working tree.
  */
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = REPO_ROOT;
 const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), 'utf-8').replace(/\r\n/g, '\n');
 
 const BLOCK_BUDGET_BYTES = 6144;

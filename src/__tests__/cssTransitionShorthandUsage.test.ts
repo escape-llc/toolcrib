@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { REPO_ROOT, listFiles } from './testUtils/ladderScan';
 
 /**
  * `--ai-transition-normal`/`--ai-transition-fast` resolve to a COMPLETE CSS
@@ -26,21 +27,9 @@ import path from 'node:path';
  * keyframe name for `animation:`, so a prefix there is correct, not a bug.
  */
 
-const COMPONENTS_ROOT = path.join(__dirname, '..', 'components');
+const COMPONENTS_ROOT = path.join(REPO_ROOT, 'src', 'components');
 
-function collectSourceFiles(dir: string): string[] {
-  const entries = fs.readdirSync(dir, { withFileTypes: true });
-  const files: string[] = [];
-  for (const entry of entries) {
-    const fullPath = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      files.push(...collectSourceFiles(fullPath));
-    } else if (/\.tsx?$/.test(entry.name) && !entry.name.includes('.test.')) {
-      files.push(fullPath);
-    }
-  }
-  return files;
-}
+const collectSourceFiles = (dir: string) => listFiles(dir, { ext: /\.tsx?$/, skipFile: (r) => r.split('/').pop()!.includes('.test.') });
 
 // Matches a `transition:` (not `transition-delay:`/`transition-duration:`,
 // via the negative lookbehind, and not `animation:`) property's string
@@ -65,7 +54,7 @@ describe('CSS `transition:` values referencing --ai-transition-normal/-fast must
   expect(files.length).toBeGreaterThan(0);
 
   for (const file of files) {
-    const relPath = path.relative(path.join(__dirname, '..', '..'), file);
+    const relPath = path.relative(REPO_ROOT, file);
     it(`${relPath} has no prefixed --ai-transition-normal/-fast usage`, () => {
       const source = fs.readFileSync(file, 'utf8');
       const violations: string[] = [];

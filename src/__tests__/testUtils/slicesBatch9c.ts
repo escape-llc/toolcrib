@@ -6,8 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { defineGroup, defineGroupedSlice } from '../../theme/groupedSlice';
 import type { ThemeSliceCategory } from '../../theme/slice';
-
-export const REPO = path.join(__dirname, '..', '..', '..');
+import { REPO_ROOT, listFiles } from './ladderScan';
 
 /** `var(--ai-color-x, <fallback>)` -> `var(--ai-color-x)`: an assertion on a painted colour names the variable, not the literal. */
 export const stripColorFallbacks = (v: string): string =>
@@ -18,17 +17,10 @@ export const LITERAL_COLOR_FALLBACK = /var\(\s*--ai-color-(?:[\w-]|\$\{[^}]*\})+
 
 /** Every file under `dir` (relative to the repository) with one of the extensions; `__tests__` and `node_modules` are skipped. */
 export function walk(dir: string, extensions: RegExp = /\.(tsx?|jsx?|mjs|md|hbs|txt|json)$/): string[] {
-  const full = path.join(REPO, dir);
-  if (!fs.existsSync(full)) return [];
-  if (fs.statSync(full).isFile()) return [dir];
-  return fs.readdirSync(full, { withFileTypes: true }).flatMap((e) => {
-    const rel = `${dir}/${e.name}`;
-    if (e.isDirectory()) return e.name === '__tests__' || e.name === 'node_modules' ? [] : walk(rel, extensions);
-    return extensions.test(e.name) ? [rel] : [];
-  });
+  return listFiles(path.join(REPO_ROOT, dir), { ext: extensions, pruneDir: (name) => name === '__tests__' }).map((f) => path.relative(REPO_ROOT, f).split(path.sep).join('/'));
 }
 
-export const readRepo = (rel: string): string => fs.readFileSync(path.join(REPO, rel), 'utf8');
+export const readRepo = (rel: string): string => fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8');
 
 /**
  * A grouped slice over one constant group that writes exactly `vars`, whatever they are: a consumer slice for the

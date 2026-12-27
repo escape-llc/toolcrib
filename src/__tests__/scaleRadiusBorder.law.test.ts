@@ -18,6 +18,7 @@ import path from 'node:path';
 import { getSparseVariables } from '../theme/slice';
 import { STEP_MULTIPLIERS, SCALE_UNITS, resolveSize, type Size3, type Size5, type SizeNone } from '../theme/scale';
 import { stripComments } from './testUtils/cssCalc';
+import { REPO_ROOT, listFiles } from './testUtils/ladderScan';
 import { setTo } from '../theme/patchAlgebra';
 import { cornerRaw } from './testUtils/slicesBatch6';
 import {
@@ -33,7 +34,7 @@ import type { Progress } from '../components/Progress/Progress';
 import type { ComponentProps } from 'react';
 
 const SCALES = [0.5, 0.75, 1, 1.5, 2, 3];
-const ROOT = path.resolve(__dirname, '..');
+const ROOT = path.join(REPO_ROOT, 'src');
 const RADIUS_UNIT = parseFloat(SCALE_UNITS.radius);
 const THICKNESS_UNIT = parseFloat(SCALE_UNITS.thickness);
 
@@ -405,14 +406,7 @@ describe('zero rem literals for the migrated fields in the touched slice files',
 describe('the components that read these variables carry no rem fallback', () => {
   const VARS = [PROGRESS.variable, ...BORDERS.map((b) => b.variable)];
 
-  function walk(dir: string, out: string[] = []): string[] {
-    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-      const p = path.join(dir, e.name);
-      if (e.isDirectory()) walk(p, out);
-      else if (/\.(ts|tsx)$/.test(e.name) && !/Slice\.tsx?$/.test(e.name)) out.push(p);
-    }
-    return out;
-  }
+  const walk = (dir: string) => listFiles(dir, { ext: /\.tsx?$/, skipFile: (r) => /Slice\.tsx?$/.test(r) });
 
   function fallbacks(code: string, names = VARS): string[] {
     const hits: string[] = [];
