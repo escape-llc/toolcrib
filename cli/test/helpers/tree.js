@@ -34,6 +34,9 @@ export function makeTmpDir(prefix = 'toolcrib-tree-') {
 }
 
 export function removeTree(root) {
+  // Windows cannot delete a directory that is the process cwd (EPERM).
+  const rel = path.relative(root, process.cwd());
+  if (!rel.startsWith('..') && !path.isAbsolute(rel)) process.chdir(os.tmpdir());
   fs.rmSync(root, { recursive: true, force: true });
 }
 

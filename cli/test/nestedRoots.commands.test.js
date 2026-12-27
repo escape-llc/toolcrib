@@ -19,7 +19,7 @@ vi.mock('../src/lib/github.js', () => ({
 }));
 
 import { fetchRelease } from '../src/lib/release.js';
-import { fetchLatestVersion, fetchSecurityAdvisories } from '../src/lib/github.js';
+import { fetchLatestVersion, fetchSecurityAdvisories, resolveVersion } from '../src/lib/github.js';
 import { mergeCommand } from '../src/commands/merge.js';
 import { doctorCommand } from '../src/commands/doctor.js';
 import { exportPatchesCommand } from '../src/commands/exportPatches.js';
@@ -64,6 +64,7 @@ describe('commands on an existing install, nested roots (#1344)', () => {
     vi.resetAllMocks();
     originalCwd = process.cwd();
     extraDirs = [];
+    resolveVersion.mockImplementation((v) => Promise.resolve(v === 'latest' ? '2.0.0' : v));
     fetchRelease.mockImplementation((v) =>
       Promise.resolve(
         v === '2.0.0'
