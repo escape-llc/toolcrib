@@ -1,4 +1,4 @@
-// Independent color-vision-deficiency oracle for tests (LAWS.md T35). Written here
+// Independent color-vision-deficiency oracle for tests (LAWS.md T38). Written here
 // from published sources, with no import from src/theme:
 // - sRGB <-> linear: IEC 61966-2-1 transfer function.
 // - OKLab: Bjorn Ottosson, "A perceptual color space for image processing" (2020).
