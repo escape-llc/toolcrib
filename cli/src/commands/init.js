@@ -2,7 +2,8 @@ import path from 'node:path';
 import * as p from '@clack/prompts';
 import { fetchRelease, fetchTestsRelease } from '../lib/release.js';
 import { resolveVersion } from '../lib/github.js';
-import { PendingChanges, joinPatchPath, hasStagedWork, STAGED_WORK_MESSAGE } from '../lib/patches.js';
+import { PendingChanges, joinPatchPath, hasStagedWork, stagedWorkMessage, PATCH_DIR } from '../lib/patches.js';
+import { RootsError, resolveInstructionsRoot, resolvePackageRoot, installNote, displayPath, relativePosix } from '../lib/roots.js';
 import { resolveDependencyDecisions, buildProposedPackageJson, mergeImportsField } from '../lib/deps.js';
 import { planLintWiring } from '../lib/lintConfig.js';
 import { readJsonIfExists, readTextIfExists, fileExists, proposeGitignore, proposeLockUpdate } from '../lib/project.js';
@@ -28,20 +29,32 @@ const SITUATION_TO_DOC_ID = { new: 'new-app', refactor: 'refactor-app' };
  * both. First existing file wins; DEFAULT_TARGET_FILE only applies when
  * neither is present yet.
  */
-function resolveTargetFile(projectRoot) {
-  for (const file of KNOWN_TARGET_FILES) {
-    if (fileExists(path.join(projectRoot, file))) return file;
+function resolveTargetFile(instructionsRoot, docsFiles) {
+  for (const file of docsFiles) {
+    if (fileExists(path.join(instructionsRoot, file))) return file;
   }
-  return DEFAULT_TARGET_FILE;
+  // A --docs-file override is the single entry; otherwise no known file exists yet.
+  return docsFiles.length === 1 ? docsFiles[0] : DEFAULT_TARGET_FILE;
 }
 
 export async function initCommand(options) {
-  const projectRoot = process.cwd();
+  const cwd = process.cwd();
 
   p.intro('toolcrib init');
 
-  if (hasStagedWork(projectRoot)) {
-    p.log.error(STAGED_WORK_MESSAGE);
+  // R7: instructions root first, then the staged-work check against it; the
+  // package root is resolved once the release is fetched (below).
+  let instr;
+  try {
+    instr = resolveInstructionsRoot(cwd, { docsFile: options.docsFile });
+  } catch (err) {
+    if (!(err instanceof RootsError)) throw err;
+    p.log.error(err.message);
+    process.exitCode = 1;
+    return;
+  }
+  if (instr.stagingRoot && hasStagedWork(instr.stagingRoot)) {
+    p.log.error(stagedWorkMessage(displayPath(cwd, path.join(instr.stagingRoot, PATCH_DIR))));
     process.exitCode = 1;
     return;
   }
@@ -76,6 +89,52 @@ export async function initCommand(options) {
   }
   spinner.stop(`Resolved "${options.version}" → v${release.version}`);
 
+  const cleanupReleases = async () => {
+    await release.cleanup();
+    if (testsRelease) await testsRelease.cleanup();
+  };
+
+  // Package root (R2/R13). It can move the instructions root (docs at or above
+  // the package), so the staged-work check runs again against the final one.
+  let found;
+  try {
+    found = resolvePackageRoot(cwd, instr, { packageDir: options.packageDir, mode: 'react' });
+  } catch (err) {
+    await cleanupReleases();
+    if (!(err instanceof RootsError)) throw err;
+    p.log.error(err.message);
+    process.exitCode = 1;
+    return;
+  }
+  for (const warning of found.warnings) p.log.warn(warning);
+  if (!found.dir) {
+    // R13: no front end yet; the error is the signal to create one first.
+    await cleanupReleases();
+    p.log.error(
+      `No package.json declaring react was found at or above ${cwd}, or below ${found.searchedFrom}. ` +
+        `Create the front-end app first, then run init from it or pass --package-dir.`
+    );
+    process.exitCode = 1;
+    return;
+  }
+  const packageRoot = found.dir;
+  const instructionsRoot = found.instructionsRoot;
+  const docsFiles = found.docsFiles;
+  // Printed paths are relative to cwd (R8), never a bare ./toolcrib-patches from a nested folder.
+  const stagingDisplay = displayPath(cwd, path.join(instructionsRoot, PATCH_DIR));
+  const toolkitDisplay = displayPath(cwd, path.join(packageRoot, TOOLKIT_DIR));
+  if (hasStagedWork(instructionsRoot)) {
+    await cleanupReleases();
+    p.log.error(stagedWorkMessage(stagingDisplay));
+    process.exitCode = 1;
+    return;
+  }
+  // Patch paths are relative to the instructions root (R3): package-root files
+  // carry this prefix, which is empty in the flat layout.
+  const prefix = relativePosix(instructionsRoot, packageRoot);
+  const note = installNote(instructionsRoot, packageRoot);
+  p.log.info(`Package root: ${packageRoot}\nInstructions root: ${instructionsRoot}`);
+
   const changes = new PendingChanges();
 
   // 1. Every vendored file becomes a propose() call — new-file and
@@ -83,12 +142,12 @@ export async function initCommand(options) {
   //    so init and merge share this exact loop shape.
   for (const relPath of release.allFiles()) {
     const proposedContent = release.readFile(relPath);
-    const targetPath = path.join(projectRoot, TOOLKIT_DIR, relPath);
+    const targetPath = path.join(packageRoot, TOOLKIT_DIR, relPath);
     const currentContent = readTextIfExists(targetPath);
     // targetPath above is a real filesystem path (correctly OS-native);
     // this one becomes a patch header and must stay forward-slash — see
     // joinPatchPath's docstring.
-    changes.propose(joinPatchPath(TOOLKIT_DIR, relPath), currentContent, proposedContent, relPath);
+    changes.propose(joinPatchPath(prefix, TOOLKIT_DIR, relPath), currentContent, proposedContent, relPath);
   }
 
   // 1b. --with-tests: the optional test-suite artifact, staged the exact
@@ -100,17 +159,18 @@ export async function initCommand(options) {
   if (testsRelease) {
     for (const relPath of testsRelease.allFiles()) {
       const proposedContent = testsRelease.readFile(relPath);
-      const targetPath = path.join(projectRoot, TOOLKIT_DIR, relPath);
+      const targetPath = path.join(packageRoot, TOOLKIT_DIR, relPath);
       const currentContent = readTextIfExists(targetPath);
-      changes.propose(joinPatchPath(TOOLKIT_DIR, relPath), currentContent, proposedContent, relPath);
+      changes.propose(joinPatchPath(prefix, TOOLKIT_DIR, relPath), currentContent, proposedContent, relPath);
     }
   }
 
   // 2. package.json — propose only the additions, never touch existing entries.
-  const pkgPath = path.join(projectRoot, 'package.json');
+  const pkgPath = path.join(packageRoot, 'package.json');
   const userPkg = readJsonIfExists(pkgPath);
   if (!userPkg) {
-    p.log.error('No package.json found in the current directory. Run this from your project root.');
+    // Unreachable through the resolver (it only returns folders with a package.json), kept as a guard.
+    p.log.error(`No package.json found in ${packageRoot}.`);
     process.exitCode = 1;
     await release.cleanup();
     if (testsRelease) await testsRelease.cleanup();
@@ -141,16 +201,16 @@ export async function initCommand(options) {
   // Lint wiring: toolcrib's rules go into .oxlintrc.json (created when the
   // project has no lint config). Its devDependency + lint script fold into
   // this same package.json patch; an ESLint project only gets printed hints.
-  const lintPlan = planLintWiring(projectRoot, pkgWithAllDeps);
+  const lintPlan = planLintWiring(packageRoot, pkgWithAllDeps);
   if (lintPlan.configChange) {
     const { relPath, current, proposed } = lintPlan.configChange;
-    changes.propose(relPath, current, proposed, relPath);
+    changes.propose(joinPatchPath(prefix, relPath), current, proposed, relPath);
   }
 
   const importsResult = mergeImportsField(lintPlan.pkg, TOOLKIT_IMPORTS_ENTRY);
   if (depDecisions.toAdd.length > 0 || testsDepDecisions?.toAdd.length > 0 || lintPlan.pkgChanged || importsResult.changed) {
     changes.propose(
-      'package.json',
+      joinPatchPath(prefix, 'package.json'),
       readTextIfExists(pkgPath),
       JSON.stringify(importsResult.pkg, null, 2) + '\n',
       'package.json'
@@ -158,7 +218,10 @@ export async function initCommand(options) {
   }
 
   // 3. .gitignore — same propose() mechanism, no special-casing required.
-  const gitignoreChange = proposeGitignore(projectRoot, release.version);
+  //    Instructions root, not the package: the fenced entry is anchored to the
+  //    folder holding the .gitignore, and toolcrib-patches/ lives at the
+  //    instructions root (R3).
+  const gitignoreChange = proposeGitignore(instructionsRoot, release.version);
   if (gitignoreChange) {
     changes.propose(gitignoreChange.relPath, gitignoreChange.current, gitignoreChange.proposed, '.gitignore');
   }
@@ -169,11 +232,11 @@ export async function initCommand(options) {
   //    "was the test suite installed" and keep it in sync without needing
   //    its own flag on every subsequent merge.
   const lockChange = proposeLockUpdate(
-    projectRoot,
+    packageRoot,
     release.version,
     { provenance: release.provenance, ...(testsRelease ? { testsVersion: testsRelease.version } : {}) }
   );
-  changes.propose(lockChange.relPath, lockChange.current, lockChange.proposed, '.toolcrib-lock.json');
+  changes.propose(joinPatchPath(prefix, lockChange.relPath), lockChange.current, lockChange.proposed, '.toolcrib-lock.json');
 
   // 4b. --with-tests: also vendor toolcrib-tests.config.json's own content
   // (as .toolcrib-tests-config.json, alongside the lock file) -- not just
@@ -191,8 +254,8 @@ export async function initCommand(options) {
     const testsConfigPath = 'toolcrib/.toolcrib-tests-config.json';
     const proposedTestsConfig = JSON.stringify(testsRelease.config, null, 2) + '\n';
     changes.propose(
-      testsConfigPath,
-      readTextIfExists(path.join(projectRoot, testsConfigPath)),
+      joinPatchPath(prefix, testsConfigPath),
+      readTextIfExists(path.join(packageRoot, testsConfigPath)),
       proposedTestsConfig,
       '.toolcrib-tests-config.json'
     );
@@ -206,16 +269,16 @@ export async function initCommand(options) {
   const situationDocId = SITUATION_TO_DOC_ID[options.situation];
   const docIdsToWrite = situationDocId ? ['core', situationDocId] : ['core'];
 
-  const agentsFileExisted = fileExists(path.join(projectRoot, 'AGENTS.md'));
-  const claudeFileExisted = fileExists(path.join(projectRoot, 'CLAUDE.md'));
+  const agentsFileExisted = fileExists(path.join(instructionsRoot, 'AGENTS.md'));
+  const claudeFileExisted = fileExists(path.join(instructionsRoot, 'CLAUDE.md'));
 
-  const targetFile = resolveTargetFile(projectRoot);
-  const agentsPath = path.join(projectRoot, targetFile);
+  const targetFile = resolveTargetFile(instructionsRoot, docsFiles);
+  const agentsPath = path.join(instructionsRoot, targetFile);
   const originalAgentsContent = readTextIfExists(agentsPath);
   let proposedAgentsContent = originalAgentsContent;
   for (const docId of docIdsToWrite) {
     const docContent = readNewBlockSource(release, docId);
-    proposedAgentsContent = upsertManagedBlock(proposedAgentsContent, docId, release.version, docContent);
+    proposedAgentsContent = upsertManagedBlock(proposedAgentsContent, docId, release.version, docContent, note);
   }
   if (proposedAgentsContent !== originalAgentsContent) {
     changes.propose(targetFile, originalAgentsContent, proposedAgentsContent, targetFile);
@@ -245,7 +308,7 @@ export async function initCommand(options) {
     return;
   }
 
-  const written = await changes.writeAll(projectRoot);
+  await changes.writeAll(instructionsRoot);
   p.log.success(`Staged ${changes.count()} change(s):\n${changes.summarize()}`);
 
   reportConflicts([...depDecisions.conflicts, ...(testsDepDecisions?.conflicts ?? []), ...lintPlan.conflicts]);
@@ -255,13 +318,13 @@ export async function initCommand(options) {
     ? `\n\nThis staged a "core" block in ${targetFile}, but not a situational one — re-run with ` +
       `--situation new (greenfield project) or --situation refactor (adopting into an existing app) to add it, ` +
       `or add it by hand wrapped in the same <!-- toolcrib:managed:... --> fence so 'toolcrib merge' can still ` +
-      `track it. See ./toolcrib/ai-docs/NEW_APP.md / REFACTOR_APP.md.`
+      `track it. See ${toolkitDisplay}/ai-docs/NEW_APP.md / REFACTOR_APP.md.`
     : '';
 
   const claudeStubNote = claudeStubProposed
     ? `\n\nAlso staged a minimal CLAUDE.md (\`@AGENTS.md\`) since neither file existed yet — Claude Code reads ` +
       `CLAUDE.md by default, not AGENTS.md, so this is what makes the staged instructions visible to it. Not ` +
-      `using Claude Code? Delete the CLAUDE.md patch under ./toolcrib-patches/ before running 'toolcrib apply' ` +
+      `using Claude Code? Delete the CLAUDE.md patch under ${stagingDisplay}/ before running 'toolcrib apply' ` +
       `and everything else still applies cleanly.`
     : '';
 
@@ -272,14 +335,14 @@ export async function initCommand(options) {
   // test-runner glob could auto-discover these files and fail on missing
   // Vitest globals; exclude ./toolcrib/__tests__/ from that config first.
   const withTestsNote = testsRelease
-    ? `\n\nAlso staged the real component test suite under ./toolcrib/__tests__/ (Vitest + Testing Library). ` +
+    ? `\n\nAlso staged the real component test suite under ${toolkitDisplay}/__tests__/ (Vitest + Testing Library). ` +
       `If this project already uses Vitest, these run as-is. If it uses a different test runner (e.g. Jest), ` +
-      `exclude ./toolcrib/__tests__/ from that runner's own config before running your test suite, or it may ` +
+      `exclude ${toolkitDisplay}/__tests__/ from that runner's own config before running your test suite, or it may ` +
       `try to auto-discover these files and fail on missing Vitest globals — then adapt what you need by hand.`
     : '';
 
   p.outro(
-    `Review the patches in ./toolcrib-patches/, then run:\n` +
+    `Review the patches in ${stagingDisplay}/, then run:\n` +
       `  toolcrib apply${missingSituation}${claudeStubNote}${withTestsNote}`
   );
 }

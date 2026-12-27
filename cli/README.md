@@ -26,8 +26,8 @@ npm install -g toolcrib
 toolcrib <command>
 ```
 
-Run every command from your project's root — the same directory as your
-`package.json`.
+Run the commands from anywhere inside your project: they search for the
+folders they need (see [Where to run it](#where-to-run-it)).
 
 **Two version numbers, completely unrelated — never try to align them.**
 `npx toolcrib` (or `npm install -g toolcrib`) always resolves to the CLI's
@@ -117,9 +117,66 @@ telling you to re-run with `--situation` (or add the missing block by hand)
 when you're ready.
 
 One thing worth knowing up front: **`init` doesn't take a target folder
-argument.** It always vendors into `./toolcrib` relative to wherever you
-run it — there's no way to point it at, say, `./src/ui` instead. Run it
-from your project root.
+argument for `toolcrib/` itself.** It always vendors into `toolcrib/`
+directly inside the package root (the folder whose `package.json` it
+changes) — there's no way to point it at, say, `./src/ui` instead. To pick
+which package gets the install, use `--package-dir` (see [Where to run
+it](#where-to-run-it)).
+
+`init` refuses when no `package.json` declaring `react` exists at or above
+the current folder, or below the instructions root. That means the front-end
+app has not been created yet: create it first, then run `init` from it (or
+pass `--package-dir`).
+
+#### Where to run it
+
+Run any command from any folder inside the project. A project has two roots,
+which are the same folder in a flat layout and different folders when a
+scaffolder (`create-tauri-app`, `npm create vite`, ...) created the app in a
+new subfolder of an existing repo:
+
+```
+repo/          .git, AGENTS.md, CLAUDE.md   <- instructions root
+  my-app/      package.json, src/           <- package root
+```
+
+- **Package root** — where `toolcrib/`, `package.json` and `.oxlintrc.json`
+  live, and what `#toolcrib` resolves against.
+  - `init`: the nearest `package.json` at or above the current folder that
+    declares `react` (in `dependencies`, `devDependencies` or
+    `peerDependencies`). If there is none, it searches downward from the
+    instructions root (6 levels deep, skipping `node_modules`, `toolcrib`,
+    `dist`, `build`, `.next` and dot-folders, not following symlinks). One
+    candidate is used and printed; several are listed and the command stops,
+    asking for `--package-dir`. It never picks between candidates silently.
+  - `merge`, `doctor`, `export-patches`: the same search, but for the
+    install's `toolcrib/.toolcrib-lock.json` instead of a react check.
+- **Instructions root** — where the managed `AGENTS.md`/`CLAUDE.md` blocks,
+  `.gitignore` and the `toolcrib-patches/` staging folder live. It is the
+  nearest folder at or above the package root holding `AGENTS.md` or
+  `CLAUDE.md`, else the git root, else the package root. The search never
+  goes above the git root. Every staged patch path is relative to it, so a
+  nested install stages `my-app/toolcrib/index.ts` and `AGENTS.md`. In a
+  flat layout both roots are the same folder and the patches are exactly
+  what they always were.
+- **`apply`** needs only the staging folder: it searches up from the current
+  folder for `toolcrib-patches/` (never above the git root) and takes no
+  `--package-dir`.
+- When the roots differ, `init` adds one line inside each managed block:
+  `toolcrib is installed in ./my-app/; paths below are relative to it.` The
+  block content itself is unchanged, so `doctor` and `merge` see no drift.
+- Every command prints both roots, and every folder it names in a hint is
+  printed relative to the current folder.
+
+Overrides (an override always wins; a path that does not exist is an error,
+not a fallback; either may be absolute or relative to the current folder; one
+outside the git repository prints a warning and continues):
+
+- `--package-dir <path>` (`init`, `merge`, `doctor`, `export-patches`): a
+  folder containing a `package.json`. It skips the react check.
+- `--docs-file <path>` (`init`, `merge`, `doctor`): the instructions file that
+  holds the managed blocks. Its folder must exist; the file itself may not
+  yet.
 
 #### `--with-tests`
 

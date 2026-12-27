@@ -4,6 +4,7 @@ import path from 'node:path';
 import * as p from '@clack/prompts';
 import { fetchRelease } from '../lib/release.js';
 import { readLock } from '../lib/project.js';
+import { RootsError, resolveInstructionsRoot, resolvePackageRoot } from '../lib/roots.js';
 import { listFilesRecursive } from '../lib/zip.js';
 import { analyzeExport } from '../lib/exportPatches.js';
 import {
@@ -211,15 +212,29 @@ async function postExport(options) {
 
 export async function exportPatchesCommand(options = {}) {
   if (options.post) return postExport(options);
-  const projectRoot = process.cwd();
+  const projectRoot = process.cwd(); // --out stays relative to cwd, not to a root
   p.intro('toolcrib export-patches');
 
-  const lock = readLock(projectRoot);
+  // R5/R6: the package root is found by the install's lock file; export-patches
+  // reads no docs and stages nothing, so the instructions root only bounds the search.
+  let found;
+  try {
+    found = resolvePackageRoot(projectRoot, resolveInstructionsRoot(projectRoot), { packageDir: options.packageDir, mode: 'lock' });
+  } catch (err) {
+    if (!(err instanceof RootsError)) throw err;
+    p.log.error(err.message);
+    process.exitCode = 1;
+    return;
+  }
+  for (const warning of found.warnings) p.log.warn(warning);
+  const lock = found.dir ? readLock(found.dir) : null;
   if (!lock) {
     p.log.error('No toolcrib install found (missing .toolcrib-lock.json). Run `toolcrib init` first.');
     process.exitCode = 1;
     return;
   }
+  const packageRoot = found.dir;
+  p.log.info(`Package root: ${packageRoot}`);
 
   const outDir = path.resolve(projectRoot, options.out ?? DEFAULT_OUT);
   const outError = checkOutDir(outDir);
@@ -244,7 +259,7 @@ export async function exportPatchesCommand(options = {}) {
   try {
     const releaseFiles = new Map();
     for (const relPath of release.allFiles()) releaseFiles.set(relPath, release.readFile(relPath));
-    analysis = analyzeExport({ releaseFiles, localFiles: readLocalFiles(projectRoot) });
+    analysis = analyzeExport({ releaseFiles, localFiles: readLocalFiles(packageRoot) });
   } finally {
     await release.cleanup();
   }

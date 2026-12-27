@@ -102,10 +102,21 @@ export const FENCE_STYLES = {
 // dependency/imports key names (see lib/deps.js), not by an inline marker.
 export const NO_FENCE_ASSET_TYPES = ['json'];
 
-/** Build a complete fenced block (start marker, banner, content, end marker) in the given style. */
-export function buildFence(style, id, version, content) {
+// The one-line note `init`/`merge` put between the banner and the content when
+// the package is not at the instructions root (#1344 R1). Like the banner, it is
+// stripped back out by extractFence(), so it is never part of the compared
+// content and never shows up as drift.
+const INSTALL_NOTE_PATTERN = /^toolcrib is installed in \.\/[^\r\n]+\/; paths below are relative to it\.\r?\n/;
+
+/**
+ * Build a complete fenced block (start marker, banner, optional note, content,
+ * end marker) in the given style. `note` is a single line; only the markdown
+ * style (AGENTS.md/CLAUDE.md) uses one.
+ */
+export function buildFence(style, id, version, content, note) {
   const banner = style.banner ? `${style.banner()}\n` : '';
-  return `${style.start(id, version)}\n${banner}${content.trimEnd()}\n${style.end(id)}\n`;
+  const noteLine = note ? `${note}\n` : '';
+  return `${style.start(id, version)}\n${banner}${noteLine}${content.trimEnd()}\n${style.end(id)}\n`;
 }
 
 /**
@@ -123,6 +134,7 @@ export function extractFence(style, fileContent, id) {
     const bannerLine = new RegExp(`^${escapeRegExp(style.banner())}\\r?\\n`);
     content = content.replace(bannerLine, '');
   }
+  content = content.replace(INSTALL_NOTE_PATTERN, '');
   return { version: match[1], content: content.trimEnd(), raw: match[0] };
 }
 
@@ -132,8 +144,8 @@ export function extractFence(style, fileContent, id) {
  * everything else in the file is left untouched. Otherwise the block is
  * appended.
  */
-export function upsertFence(style, fileContent, id, version, content) {
-  const newBlock = buildFence(style, id, version, content);
+export function upsertFence(style, fileContent, id, version, content, note) {
+  const newBlock = buildFence(style, id, version, content, note);
   const regex = style.pattern(id);
   if (regex.test(fileContent)) {
     return fileContent.replace(regex, () => newBlock);

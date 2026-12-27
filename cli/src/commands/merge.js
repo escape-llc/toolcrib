@@ -7,7 +7,8 @@ import { resolveVersion } from '../lib/github.js';
 import { isGitInstalled } from '../lib/git.js';
 import { listFilesRecursive } from '../lib/zip.js';
 import { isBinaryBuffer, detectEol, toEol, mergeThreeWay } from '../lib/lineMerge.js';
-import { PendingChanges, normalize, joinPatchPath, hasStagedWork, STAGED_WORK_MESSAGE } from '../lib/patches.js';
+import { PendingChanges, normalize, joinPatchPath, hasStagedWork, stagedWorkMessage, PATCH_DIR } from '../lib/patches.js';
+import { RootsError, resolveInstructionsRoot, resolvePackageRoot, installNote, displayPath as cwdRelative, relativePosix } from '../lib/roots.js';
 import { resolveDependencyDecisions, buildProposedPackageJson, mergeImportsField } from '../lib/deps.js';
 import { planLintWiring } from '../lib/lintConfig.js';
 import { fileExists, readJsonIfExists, readLock, readTextIfExists, proposeLockUpdate } from '../lib/project.js';
@@ -82,7 +83,7 @@ function recordConflict(ctx, { relPath, noteName = relPath, displayPath, kind, c
   const copyLine = copyPath ? `\nThe untouched upstream copy (v${ctx.newVersion}) is staged beside this note as \`${path.posix.basename(copyPath)}\`.\n` : '';
   ctx.changes.addStagedFile(notePath, `# ${heading}\n\n${body}\n${copyLine}`);
   if (copyPath) ctx.changes.addStagedFile(copyPath, upstreamBytes);
-  ctx.results.conflicts.push({ relPath, displayPath, kind, collision, notePath: `./toolcrib-patches/${notePath}` });
+  ctx.results.conflicts.push({ relPath, displayPath, kind, collision, notePath: `${ctx.stagingDisplay}/${notePath}` });
 }
 
 function upstreamDiff(ctx, relPath, original, updated) {
@@ -100,7 +101,7 @@ function upstreamDiff(ctx, relPath, original, updated) {
  * locally) gets a note in the staging folder and the local file is untouched.
  */
 async function resolveBothChanged(ctx, { relPath, targetPath, hasOriginal, oldRelease, newRelease, original, updated, collision }) {
-  const patchPath = joinPatchPath(TOOLKIT_DIR, relPath);
+  const patchPath = joinPatchPath(ctx.prefix, TOOLKIT_DIR, relPath);
   const displayPath = patchPath;
   const base = { relPath, displayPath, collision };
 
@@ -175,7 +176,7 @@ async function resolveBothChanged(ctx, { relPath, targetPath, hasOriginal, oldRe
  * Records everything in `ctx` (`changes` for patches/notes, `results` for the
  * summary).
  */
-async function diffReleaseFiles(projectRoot, oldRelease, newRelease, ctx) {
+async function diffReleaseFiles(packageRoot, oldRelease, newRelease, ctx) {
   const { changes, results } = ctx;
 
   // Found by review: allFiles() re-walks its temp directory recursively on
@@ -190,7 +191,7 @@ async function diffReleaseFiles(projectRoot, oldRelease, newRelease, ctx) {
   const newFiles = new Set(newRelease.allFiles());
 
   for (const relPath of newFiles) {
-    const targetPath = path.join(projectRoot, TOOLKIT_DIR, relPath);
+    const targetPath = path.join(packageRoot, TOOLKIT_DIR, relPath);
     const local = readTextIfExists(targetPath);
     const updated = newRelease.readFile(relPath);
     const hasOriginal = oldFiles.has(relPath);
@@ -206,13 +207,13 @@ async function diffReleaseFiles(projectRoot, oldRelease, newRelease, ctx) {
       case 'unchanged':
         break;
       case 'safe-update':
-        changes.propose(joinPatchPath(TOOLKIT_DIR, relPath), local, updated, relPath);
+        changes.propose(joinPatchPath(ctx.prefix, TOOLKIT_DIR, relPath), local, updated, relPath);
         results.updated++;
         break;
       case 'converged':
         // Local already matches the new release, so there's nothing to
         // propose: the change was absorbed upstream.
-        results.absorbed.push(joinPatchPath(TOOLKIT_DIR, relPath));
+        results.absorbed.push(joinPatchPath(ctx.prefix, TOOLKIT_DIR, relPath));
         break;
       case 'keep-local':
         results.kept++;
@@ -238,7 +239,7 @@ async function diffReleaseFiles(projectRoot, oldRelease, newRelease, ctx) {
   for (const relPath of oldFiles) {
     if (newFiles.has(relPath)) continue;
 
-    const targetPath = path.join(projectRoot, TOOLKIT_DIR, relPath);
+    const targetPath = path.join(packageRoot, TOOLKIT_DIR, relPath);
     if (!fileExists(targetPath)) continue; // already absent locally — nothing to propose
     const local = readTextIfExists(targetPath);
 
@@ -247,13 +248,13 @@ async function diffReleaseFiles(projectRoot, oldRelease, newRelease, ctx) {
 
     switch (status) {
       case 'safe-update':
-        changes.propose(joinPatchPath(TOOLKIT_DIR, relPath), local, '', relPath);
+        changes.propose(joinPatchPath(ctx.prefix, TOOLKIT_DIR, relPath), local, '', relPath);
         results.deleted++;
         break;
       case 'conflict':
         recordConflict(ctx, {
           relPath,
-          displayPath: joinPatchPath(TOOLKIT_DIR, relPath),
+          displayPath: joinPatchPath(ctx.prefix, TOOLKIT_DIR, relPath),
           kind: 'removed-upstream',
           body:
             `This file was modified locally, but removed upstream in v${ctx.newVersion}.\n` +
@@ -278,14 +279,14 @@ async function diffReleaseFiles(projectRoot, oldRelease, newRelease, ctx) {
  * whether `__tests__/` is the kit's (and so already covered by `known`) or
  * is simply not looked at.
  */
-function findProjectAdded(projectRoot, known, testsInstalled) {
-  const toolkitRoot = path.join(projectRoot, TOOLKIT_DIR);
+function findProjectAdded(packageRoot, prefix, known, testsInstalled) {
+  const toolkitRoot = path.join(packageRoot, TOOLKIT_DIR);
   if (!fs.existsSync(toolkitRoot)) return [];
   return listFilesRecursive(toolkitRoot)
     .filter((relPath) => !KIT_META_FILES.has(relPath))
     .filter((relPath) => testsInstalled || !relPath.startsWith('__tests__/'))
     .filter((relPath) => !known.has(relPath))
-    .map((relPath) => joinPatchPath(TOOLKIT_DIR, relPath))
+    .map((relPath) => joinPatchPath(prefix, TOOLKIT_DIR, relPath))
     .sort();
 }
 
@@ -301,11 +302,11 @@ function findProjectAdded(projectRoot, known, testsInstalled) {
  * the block may be older or newer than the currently-installed toolkit
  * version if it was hand-edited or added out of band.
  */
-async function mergeManagedBlocks(projectRoot, oldRelease, newRelease, ctx) {
+async function mergeManagedBlocks(instructionsRoot, docsFiles, oldRelease, newRelease, ctx) {
   const { changes, results } = ctx;
 
-  for (const targetFile of KNOWN_TARGET_FILES) {
-    const targetPath = path.join(projectRoot, targetFile);
+  for (const targetFile of docsFiles) {
+    const targetPath = path.join(instructionsRoot, targetFile);
     const currentFileContent = readTextIfExists(targetPath);
     if (!currentFileContent) continue;
 
@@ -354,7 +355,7 @@ async function mergeManagedBlocks(projectRoot, oldRelease, newRelease, ctx) {
           // its version= attribute still names the old version. It must be
           // advanced anyway, or the next merge treats the old version's doc as
           // the "original" and misclassifies this block.
-          proposedFileContent = upsertManagedBlock(proposedFileContent, block.docId, newRelease.version, updatedDocContent);
+          proposedFileContent = upsertManagedBlock(proposedFileContent, block.docId, newRelease.version, updatedDocContent, ctx.note);
           // 'unchanged' also advances the version= header; propose() drops
           // the patch if nothing at all differs.
           fileChanged = true;
@@ -390,21 +391,44 @@ async function mergeManagedBlocks(projectRoot, oldRelease, newRelease, ctx) {
 }
 
 export async function mergeCommand(options) {
-  const projectRoot = process.cwd();
+  const cwd = process.cwd();
   p.intro('toolcrib merge');
 
-  const lock = readLock(projectRoot);
+  // R7: instructions root first, then the staged-work check against it, then
+  // the package root, found by the install's lock file (R5).
+  let found;
+  try {
+    const instr = resolveInstructionsRoot(cwd, { docsFile: options.docsFile });
+    if (instr.stagingRoot && hasStagedWork(instr.stagingRoot)) {
+      p.log.error(stagedWorkMessage(cwdRelative(cwd, path.join(instr.stagingRoot, PATCH_DIR))));
+      process.exitCode = 1;
+      return;
+    }
+    found = resolvePackageRoot(cwd, instr, { packageDir: options.packageDir, mode: 'lock' });
+  } catch (err) {
+    if (!(err instanceof RootsError)) throw err;
+    p.log.error(err.message);
+    process.exitCode = 1;
+    return;
+  }
+  for (const warning of found.warnings) p.log.warn(warning);
+  const packageRoot = found.dir;
+  const lock = packageRoot ? readLock(packageRoot) : null;
   if (!lock) {
     p.log.error('No toolcrib install found (missing .toolcrib-lock.json). Run `toolcrib init` first.');
     process.exitCode = 1;
     return;
   }
-
-  if (hasStagedWork(projectRoot)) {
-    p.log.error(STAGED_WORK_MESSAGE);
+  const instructionsRoot = found.instructionsRoot;
+  const stagingDir = path.join(instructionsRoot, PATCH_DIR);
+  const stagingDisplay = cwdRelative(cwd, stagingDir);
+  if (hasStagedWork(instructionsRoot)) {
+    p.log.error(stagedWorkMessage(stagingDisplay));
     process.exitCode = 1;
     return;
   }
+  const prefix = relativePosix(instructionsRoot, packageRoot);
+  p.log.info(`Package root: ${packageRoot}\nInstructions root: ${instructionsRoot}`);
 
   const spinner = p.spinner();
   spinner.start(`Fetching current (v${lock.version}) and target (${options.version}) releases`);
@@ -463,14 +487,15 @@ export async function mergeCommand(options) {
   const results = newResults();
   // `mergeEngine` is a test seam ('git' | 'js'), not a CLI flag.
   const engine = options.mergeEngine ?? ((await isGitInstalled()) ? 'git' : 'js');
-  const ctx = { changes, results, engine, oldVersion: oldRelease.version, newVersion: newRelease.version };
+  const note = installNote(instructionsRoot, packageRoot);
+  const ctx = { changes, results, engine, oldVersion: oldRelease.version, newVersion: newRelease.version, prefix, stagingDisplay, note };
 
-  await diffReleaseFiles(projectRoot, oldRelease, newRelease, ctx);
+  await diffReleaseFiles(packageRoot, oldRelease, newRelease, ctx);
   if (oldTestsRelease && newTestsRelease) {
-    await diffReleaseFiles(projectRoot, oldTestsRelease, newTestsRelease, ctx);
+    await diffReleaseFiles(packageRoot, oldTestsRelease, newTestsRelease, ctx);
   }
 
-  await mergeManagedBlocks(projectRoot, oldRelease, newRelease, ctx);
+  await mergeManagedBlocks(instructionsRoot, found.docsFiles, oldRelease, newRelease, ctx);
 
   const known = new Set([
     ...oldRelease.allFiles(),
@@ -478,7 +503,7 @@ export async function mergeCommand(options) {
     ...(oldTestsRelease?.allFiles() ?? []),
     ...(newTestsRelease?.allFiles() ?? []),
   ]);
-  results.projectAdded = findProjectAdded(projectRoot, known, Boolean(lock.testsVersion));
+  results.projectAdded = findProjectAdded(packageRoot, prefix, known, Boolean(lock.testsVersion));
 
   await cleanupAll();
 
@@ -487,7 +512,7 @@ export async function mergeCommand(options) {
   // added @base-ui/react), plus installs from before the "imports" subpath
   // entry existed. One combined patch, same reason as init.js: two propose()
   // calls for the same relPath would both diff against the original file.
-  const pkgPath = path.join(projectRoot, 'package.json');
+  const pkgPath = path.join(packageRoot, 'package.json');
   const userPkg = readJsonIfExists(pkgPath);
   let depConflicts = [];
   let removedPeers = [];
@@ -514,16 +539,16 @@ export async function mergeCommand(options) {
     // Lint wiring, same behaviour as init. Only reached when merge stages
     // changes (the "already on this version" exit above is untouched), so
     // an install that predates the wiring gets it on its next version bump.
-    lintPlan = planLintWiring(projectRoot, pkgWithAllDeps);
+    lintPlan = planLintWiring(packageRoot, pkgWithAllDeps);
     if (lintPlan.configChange) {
       const { relPath, current, proposed } = lintPlan.configChange;
-      changes.propose(relPath, current, proposed, relPath);
+      changes.propose(joinPatchPath(prefix, relPath), current, proposed, relPath);
     }
     depConflicts.push(...lintPlan.conflicts);
     const importsResult = mergeImportsField(lintPlan.pkg, TOOLKIT_IMPORTS_ENTRY);
     if (depDecisions.toAdd.length > 0 || testsDepDecisions?.toAdd.length > 0 || lintPlan.pkgChanged || importsResult.changed) {
       changes.propose(
-        'package.json',
+        joinPatchPath(prefix, 'package.json'),
         readTextIfExists(pkgPath),
         JSON.stringify(importsResult.pkg, null, 2) + '\n',
         'package.json'
@@ -541,11 +566,11 @@ export async function mergeCommand(options) {
   // misclassifying every file that legitimately changed in this merge as
   // a local edit — and flagging false conflicts against it next time.
   const lockChange = proposeLockUpdate(
-    projectRoot,
+    packageRoot,
     newRelease.version,
     { provenance: newRelease.provenance, ...(lock.testsVersion ? { testsVersion: newRelease.version } : {}) }
   );
-  changes.propose(lockChange.relPath, lockChange.current, lockChange.proposed, '.toolcrib-lock.json');
+  changes.propose(joinPatchPath(prefix, lockChange.relPath), lockChange.current, lockChange.proposed, '.toolcrib-lock.json');
 
   // Keeps .toolcrib-tests-config.json in sync too, same reasoning and same
   // unconditional-overwrite treatment as init.js's own step 4b — this is
@@ -555,15 +580,15 @@ export async function mergeCommand(options) {
     const testsConfigPath = 'toolcrib/.toolcrib-tests-config.json';
     const proposedTestsConfig = JSON.stringify(newTestsRelease.config, null, 2) + '\n';
     changes.propose(
-      testsConfigPath,
-      readTextIfExists(path.join(projectRoot, testsConfigPath)),
+      joinPatchPath(prefix, testsConfigPath),
+      readTextIfExists(path.join(packageRoot, testsConfigPath)),
       proposedTestsConfig,
       '.toolcrib-tests-config.json'
     );
   }
 
   if (!changes.isEmpty()) {
-    await changes.writeAll(projectRoot);
+    await changes.writeAll(instructionsRoot);
   }
 
   const conflicts = results.conflicts.filter((c) => !c.collision);
@@ -586,7 +611,7 @@ export async function mergeCommand(options) {
       `${conflicts.length} conflict(s) — both local and upstream changed:\n` +
         conflicts.map(conflictLine).join('\n') +
         `\n\nFiles marked [markers] are staged with conflict markers to resolve after apply; for the others your file is untouched. ` +
-        `Notes live in ./toolcrib-patches/${NOTES_DIR}/ and are never applied into ./toolcrib/.`
+        `Notes live in ${stagingDisplay}/${NOTES_DIR}/ and are never applied into ${cwdRelative(cwd, path.join(packageRoot, TOOLKIT_DIR))}/.`
     );
   }
   if (collisions.length > 0) {
@@ -612,5 +637,5 @@ export async function mergeCommand(options) {
     );
   }
 
-  p.outro(changes.isEmpty() ? 'No changes to apply.' : 'Review ./toolcrib-patches/, then run `toolcrib apply`.');
+  p.outro(changes.isEmpty() ? 'No changes to apply.' : `Review ${stagingDisplay}/, then run \`toolcrib apply\`.`);
 }
