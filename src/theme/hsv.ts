@@ -196,7 +196,7 @@ function hsvToRGB01(hsv: HSVColor): [number, number, number] {
  */
 export function getHSVLuminance(hsv: HSVColor): number {
   const [r, g, b] = hsvToRGB01(hsv);
-  const linearize = (c: number) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  const linearize = (c: number) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
   return 0.2126 * linearize(r) + 0.7152 * linearize(g) + 0.0722 * linearize(b);
 }
 
@@ -424,7 +424,7 @@ export function quantizeToCSS(hsv: HSVColor): HSVColor {
 /** WCAG relative luminance of the color as painted: CSS-rounded, then each channel rounded to 8 bits. */
 export function getRenderedLuminance(hsv: HSVColor): number {
   const [r, g, b] = hsvToRGB01(quantizeToCSS(hsv)).map((ch) => Math.round(ch * 255) / 255);
-  const linearize = (ch: number) => (ch <= 0.03928 ? ch / 12.92 : Math.pow((ch + 0.055) / 1.055, 2.4));
+  const linearize = (ch: number) => (ch <= 0.04045 ? ch / 12.92 : Math.pow((ch + 0.055) / 1.055, 2.4));
   return 0.2126 * linearize(r) + 0.7152 * linearize(g) + 0.0722 * linearize(b);
 }
 

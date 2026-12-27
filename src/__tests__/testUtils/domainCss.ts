@@ -9,7 +9,7 @@
 //  - Y* = sqrt(1.05 * 0.05) - 0.05, where white and black contrast equally (WCAG),
 //  - the contract text of #1262 (domain table, declared properties).
 
-import { paintCss, wcagLuminance8, wcagRatio8, type RGB8 } from './cssEval';
+import { paintCss, toLinear, wcagLuminance8, wcagRatio8, type RGB8 } from './cssEval';
 
 export { wcagLuminance8, wcagRatio8 };
 export type { RGB8 };
@@ -123,7 +123,6 @@ export function strayText(css: string): string {
 
 // ---- painting --------------------------------------------------------------------
 
-const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
 const lin = (v8: number) => toLinear(v8 / 255).toFixed(12);
 
 /**

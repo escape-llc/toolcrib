@@ -27,11 +27,7 @@ import { SIZE5_STEPS, SIZE3_STEPS } from '../theme/scale';
 // because ordinary descriptive text in a new label could contain them
 const LEGACY_WORDS = /compact|spacious|sharp|pill|glass/i;
 
-function parseRootVars(css: string): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const m of css.matchAll(/(--[\w-]+)\s*:\s*([^;}]+)/g)) out[m[1]] = m[2].trim();
-  return out;
-}
+import { parseRootDeclarations as parseRootVars } from './testUtils/themeEmission';
 
 afterEach(() => {
   document.documentElement.removeAttribute('style');

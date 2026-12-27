@@ -26,11 +26,7 @@ import { FIELDS, SLICE_IDS, validValues, sliceOf, varsFor, parseVar, REM_LITERAL
 /** Words only the removed vocabularies used; none of them may label a ladder option. */
 const LEGACY_WORDS = /subtle|elevated|heavy|strong|bold|\blight\b|\bnormal\b|\bdark\b|compact|spacious|\bthin\b|\bthick\b|\blarge\b|\bsmall\b|\bmedium\b|rem\b/i;
 
-function parseRootVars(css: string): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const m of css.matchAll(/(--[\w-]+)\s*:\s*([^;}]+)/g)) out[m[1]] = m[2].trim();
-  return out;
-}
+import { parseRootDeclarations as parseRootVars } from './testUtils/themeEmission';
 
 afterEach(() => {
   document.documentElement.removeAttribute('style');

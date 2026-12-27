@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import { getHSVLuminance } from '../theme/hsv';
 import { mixedDouble } from './testUtils/hsvArb';
+import { toLinear } from './testUtils/cssEval';
 
 // LAWS.md T05 (#1077): getHSVLuminance never decreases as V rises at fixed
 // h,s; at V=100 it never increases as S rises; always within [0,1].
@@ -11,7 +12,7 @@ import { mixedDouble } from './testUtils/hsvArb';
 // Oracle sources (outside the code under test):
 //  - Standard HSV -> RGB conversion (Smith 1978; sextant formulation).
 //  - WCAG 2.1 "relative luminance": linearize each sRGB channel
-//    (c <= 0.03928 ? c/12.92 : ((c+0.055)/1.055)^2.4), then
+//    (c <= 0.04045 ? c/12.92 : ((c+0.055)/1.055)^2.4; IEC 61966-2-1, WCAG 2.x), then
 //    L = 0.2126 R + 0.7152 G + 0.0722 B.
 // The reference below is written from those two definitions. Monotonicity is
 // asserted EXACTLY (no tolerance) on both the code and the reference.
@@ -33,8 +34,7 @@ function refLuminance(h: number, s: number, v: number): number {
   else if (hp < 5) [r, g, b] = [X, 0, C];
   else [r, g, b] = [C, 0, X];
   const m = V - C;
-  const lin = (c: number) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
-  return 0.2126 * lin(r + m) + 0.7152 * lin(g + m) + 0.0722 * lin(b + m);
+  return 0.2126 * toLinear(r + m) + 0.7152 * toLinear(g + m) + 0.0722 * toLinear(b + m);
 }
 
 const lumCode = (h: number, s: number, v: number) => getHSVLuminance({ h, s, v });
@@ -50,6 +50,17 @@ describe('T05: luminance monotonicity (WCAG relative luminance)', () => {
       }),
       { numRuns: 5000 },
     );
+  });
+
+  it('T04: agrees with the reference in the threshold gap (a channel in (0.03928, 0.04045])', () => {
+    // Gray: every channel is v/100. Continuous v in the gap; 8-bit input has no value there.
+    fc.assert(
+      fc.property(fc.double({ min: 3.928000001, max: 4.045, noNaN: true }), (v) => {
+        expect(Math.abs(lumCode(0, 0, v) - refLuminance(0, 0, v))).toBeLessThan(1e-9);
+      }),
+      { numRuns: 500 },
+    );
+    expect(Math.abs(lumCode(0, 0, 4) - refLuminance(0, 0, 4))).toBeLessThan(1e-9);
   });
 
   it('never decreases as V rises at fixed h,s (exact, no tolerance)', () => {

@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import { ensureWCAGContrast, ensureRenderedWCAGContrast, type HSVColor } from '../theme/hsv';
 import { mixedDouble } from './testUtils/hsvArb';
+import { toLinear } from './testUtils/cssEval';
 
 // LAWS.md T40 (issue #1139): the contrast searches are fixed points of their
 // own gate. Three laws, each on adversarial input (any bg, either direction,
@@ -19,7 +20,7 @@ import { mixedDouble } from './testUtils/hsvArb';
 //
 // Oracle, written here from the specs, not imported from the code under test:
 //   - WCAG 2.1 SC 1.4.3 / "relative luminance" and "contrast ratio" definitions
-//     (sRGB linearization with the 0.03928 / 12.92 / 2.4 constants; (L1+.05)/(L2+.05)).
+//     (sRGB linearization with the 0.04045 / 12.92 / 2.4 constants, IEC 61966-2-1; (L1+.05)/(L2+.05)).
 //   - HSV -> HSL: L = V(1 - S/2); S_hsl = (V-L)/min(L,1-L)   (the formula the
 //     hsvToCSS JSDoc states).
 //   - "As rendered": hsvToCSS rounds hue, HSL saturation and lightness to whole
@@ -35,11 +36,8 @@ const minRatioArb = fc.oneof(
   fc.constantFrom(1, 3, 4.5, 7, 21)
 );
 
-function linearize(ch: number): number {
-  return ch <= 0.03928 ? ch / 12.92 : Math.pow((ch + 0.055) / 1.055, 2.4);
-}
 function luminance(rgb: [number, number, number]): number {
-  return 0.2126 * linearize(rgb[0]) + 0.7152 * linearize(rgb[1]) + 0.0722 * linearize(rgb[2]);
+  return 0.2126 * toLinear(rgb[0]) + 0.7152 * toLinear(rgb[1]) + 0.0722 * toLinear(rgb[2]);
 }
 function ratio(l1: number, l2: number): number {
   return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);

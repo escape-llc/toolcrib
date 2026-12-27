@@ -39,11 +39,7 @@ import { AVATAR, AVATAR_VALUES, sliceOf, avatarRadius } from './testUtils/avatar
 import { cornerRaw } from './testUtils/slicesBatch6';
 import { landEditorChange } from './testUtils/landEditorChange';
 
-function parseRootVars(css: string): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const m of css.matchAll(/(--[\w-]+)\s*:\s*([^;}]+)/g)) out[m[1]] = m[2].trim();
-  return out;
-}
+import { parseRootDeclarations as parseRootVars } from './testUtils/themeEmission';
 
 afterEach(() => {
   document.documentElement.removeAttribute('style');

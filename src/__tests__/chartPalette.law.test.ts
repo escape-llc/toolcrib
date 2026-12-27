@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { generateHarmonyPalette, paletteToCSSVariables, type HarmonyMode } from '../theme/harmonies';
 import { defaultParameters } from '../theme/serverThemeCSS';
+import { toLinear } from './testUtils/cssEval';
 
 // LAWS.md T22 (issue #1099): the 8 chart series colors (--ai-chart-series-1..8)
 // are in fixed order, 8 distinct values per mode, every ADJACENT pair is
@@ -26,7 +27,6 @@ const mul = (m: M3, v: V3): V3 => [
   m[2][0] * v[0] + m[2][1] * v[1] + m[2][2] * v[2],
 ];
 
-const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
 
 function hexToLinear(hex: string): V3 {
   const m = /^#([0-9a-f]{6})$/i.exec(hex.trim());

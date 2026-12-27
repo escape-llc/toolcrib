@@ -29,11 +29,7 @@ import { landEditorChange } from './testUtils/landEditorChange';
 const LEGACY_WORDS = /compact|spacious|detached|\bnormal\b|\bthin\b|\bthick\b|\blarge\b|\bsmall\b|\bmedium\b|rem\b/i;
 const PLAIN = FIELDS.filter((f) => !f.base);
 
-function parseRootVars(css: string): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const m of css.matchAll(/(--[\w-]+)\s*:\s*([^;}]+)/g)) out[m[1]] = m[2].trim();
-  return out;
-}
+import { parseRootDeclarations as parseRootVars } from './testUtils/themeEmission';
 
 afterEach(() => {
   document.documentElement.removeAttribute('style');

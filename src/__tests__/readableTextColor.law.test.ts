@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { pickReadableTextColor, type HSVColor } from '../theme/hsv';
+import { toLinear } from './testUtils/cssEval';
 
 // LAWS.md T14 (issue #1078): for every background, pickReadableTextColor
 // returns black or white, the returned one has WCAG contrast >= 4.5:1 against
@@ -27,8 +28,7 @@ import { pickReadableTextColor, type HSVColor } from '../theme/hsv';
 
 const lin = new Float64Array(256);
 for (let i = 0; i < 256; i++) {
-  const c = i / 255;
-  lin[i] = c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  lin[i] = toLinear(i / 255);
 }
 
 function luminance(r: number, g: number, b: number): number {
