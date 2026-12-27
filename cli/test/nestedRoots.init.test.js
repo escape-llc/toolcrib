@@ -452,6 +452,49 @@ describe('initCommand nested roots (#1344)', () => {
     });
   });
 
+  describe('gap closures (arbiter rulings on #1344)', () => {
+    it('from a react-less sibling folder (other/), the downward search from the instructions root still finds app/ (R10 law)', async () => {
+      build(reporterTree({ 'other/keep.txt': 'x\n' }));
+      const result = await runInit('other');
+      expect(result.failed, result.output).toBe(false);
+      const targets = stagedTargets(sandbox);
+      expect(targets).toContain('app/package.json');
+      expect(targets).toContain('app/toolcrib/index.ts');
+      expect(targets).not.toContain('package.json');
+    });
+
+    it('no git, no docs, nested: the package found downward from cwd is also the instructions root (clause 1 fallback)', async () => {
+      build({ 'package.json': { name: 'root' }, 'app/package.json': { name: 'app', dependencies: REACT }, 'app/src/main.ts': 'export {};\n' }, { git: false });
+      const result = await runInit('');
+      expect(result.failed, result.output).toBe(false);
+      const appTargets = stagedTargets(path.join(sandbox, 'app'));
+      expect(appTargets).toContain('toolcrib/index.ts');
+      expect(appTargets).toContain('package.json');
+      expect(appTargets).toContain('AGENTS.md');
+      expect(fs.existsSync(path.join(sandbox, 'toolcrib-patches'))).toBe(false);
+    });
+
+    it('no git, no docs, flat, run from the root: the package root is the instructions root (clause 1 fallback)', async () => {
+      build({ 'package.json': { name: 'flat', dependencies: REACT } }, { git: false });
+      const result = await runInit('');
+      expect(result.failed, result.output).toBe(false);
+      expect(stagedTargets(sandbox)).toContain('toolcrib/index.ts');
+    });
+
+    it('an override outside the git root prints a warning containing "outside the git repository" (R9)', async () => {
+      build(reporterTree());
+      const outside = makeTmpDir('toolcrib-outside-');
+      try {
+        writeTree(outside, { 'package.json': { name: 'out', dependencies: REACT } });
+        const result = await runInit('', { packageDir: outside });
+        expect(norm(result.output)).toContain('outside the git repository');
+      } finally {
+        process.chdir(originalCwd);
+        removeTree(outside);
+      }
+    });
+  });
+
   describe('alias gate (R2, R12): #toolcrib resolves to the vendored index.ts after apply', () => {
     const cases = [
       { name: 'flat layout', tree: { 'package.json': { name: 'flat', dependencies: REACT }, 'src/main.ts': 'export {};\n' }, cwd: '', pkg: '' },
