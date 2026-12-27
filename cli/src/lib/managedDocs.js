@@ -69,8 +69,8 @@ export function extractManagedBlock(fileContent, docId) {
  * everything else in the file (the user's own instructions, other docIds'
  * blocks) is left untouched. Otherwise the block is appended.
  */
-export function upsertManagedBlock(fileContent, docId, version, content) {
-  return upsertFence(FENCE_STYLES.markdown, fileContent, docId, version, content);
+export function upsertManagedBlock(fileContent, docId, version, content, note) {
+  return upsertFence(FENCE_STYLES.markdown, fileContent, docId, version, content, note);
 }
 
 /** List every managed docId present in `fileContent`, with its recorded version and content. */

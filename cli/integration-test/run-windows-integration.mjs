@@ -90,7 +90,7 @@ console.log(`Working directory: ${tmpDir}`);
 try {
   fs.writeFileSync(
     path.join(tmpDir, 'package.json'),
-    BOM + JSON.stringify({ name: 'toolcrib-windows-integration-test', version: '1.0.0' }, null, 2) + '\n'
+    BOM + JSON.stringify({ name: 'toolcrib-windows-integration-test', version: '1.0.0', dependencies: { react: '^19.0.0' } }, null, 2) + '\n'
   );
 
   // The mock serves a locally built, unsigned zip under a pre-0.17.0 version

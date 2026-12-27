@@ -64,7 +64,7 @@ describe('initCommand — instruction file targeting', () => {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-init-test-'));
     originalCwd = process.cwd();
     process.chdir(tmpDir);
-    fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify({ name: 'x', dependencies: {} }, null, 2) + '\n');
+    fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify({ name: 'x', dependencies: { react: '^19.0.0' } }, null, 2) + '\n');
     vi.resetAllMocks();
     resolveVersion.mockImplementation((v) => Promise.resolve(v === 'latest' ? '1.0.0' : v));
     fetchRelease.mockImplementation((v) => Promise.resolve(fakeRelease(v === 'latest' ? '1.0.0' : v, baseFiles())));
@@ -205,7 +205,7 @@ describe('initCommand — other early-exit and no-op paths', () => {
   });
 
   it('stops the spinner and rethrows when resolving/downloading the release fails', async () => {
-    fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify({ name: 'x', dependencies: {} }, null, 2) + '\n');
+    fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify({ name: 'x', dependencies: { react: '^19.0.0' } }, null, 2) + '\n');
     fetchRelease.mockRejectedValue(new Error('network unreachable'));
 
     await expect(initCommand({ version: 'latest', situation: 'new' })).rejects.toThrow('network unreachable');
@@ -261,7 +261,7 @@ describe('initCommand — other early-exit and no-op paths', () => {
     fs.writeFileSync(
       path.join(tmpDir, 'package.json'),
       JSON.stringify(
-        { name: 'x', dependencies: {}, imports: { '#toolcrib': './toolcrib/index.ts' }, devDependencies: { oxlint: '^1.95.0' }, scripts: { lint: 'oxlint' } },
+        { name: 'x', dependencies: { react: '^19.0.0' }, imports: { '#toolcrib': './toolcrib/index.ts' }, devDependencies: { oxlint: '^1.95.0' }, scripts: { lint: 'oxlint' } },
         null,
         2
       ) + '\n'
@@ -314,7 +314,7 @@ describe('initCommand — --with-tests', () => {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-init-tests-flag-test-'));
     originalCwd = process.cwd();
     process.chdir(tmpDir);
-    fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify({ name: 'x', dependencies: {} }, null, 2) + '\n');
+    fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify({ name: 'x', dependencies: { react: '^19.0.0' } }, null, 2) + '\n');
     vi.resetAllMocks();
     resolveVersion.mockImplementation((v) => Promise.resolve(v === 'latest' ? '1.0.0' : v));
     fetchRelease.mockImplementation((v) => Promise.resolve(fakeRelease(v === 'latest' ? '1.0.0' : v, baseFiles())));
@@ -428,7 +428,7 @@ describe('initCommand — staging safety', () => {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-init-staged-test-'));
     originalCwd = process.cwd();
     process.chdir(tmpDir);
-    fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify({ name: 'x', dependencies: {} }, null, 2) + '\n');
+    fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify({ name: 'x', dependencies: { react: '^19.0.0' } }, null, 2) + '\n');
     vi.resetAllMocks();
     process.exitCode = undefined;
     resolveVersion.mockImplementation((v) => Promise.resolve(v === 'latest' ? '1.0.0' : v));
@@ -493,7 +493,7 @@ describe('initCommand — lint wiring', () => {
   });
 
   it('with no lint config: stages a new .oxlintrc.json and folds oxlint + the lint script into the one package.json patch', async () => {
-    setPkg({ name: 'x', dependencies: {} });
+    setPkg({ name: 'x', dependencies: { react: '^19.0.0' } });
     await initCommand({ version: 'latest', situation: 'new' });
 
     const oxlintPatch = readPatch('.oxlintrc.json');
@@ -508,7 +508,7 @@ describe('initCommand — lint wiring', () => {
   });
 
   it('with an existing .oxlintrc.json: stages an edit, keeping the consumer\'s own rules', async () => {
-    setPkg({ name: 'x', dependencies: {} });
+    setPkg({ name: 'x', dependencies: { react: '^19.0.0' } });
     fs.writeFileSync(path.join(tmpDir, '.oxlintrc.json'), '{\n  "rules": { "react/rules-of-hooks": "error" }\n}\n');
     await initCommand({ version: 'latest', situation: 'new' });
 
@@ -519,14 +519,14 @@ describe('initCommand — lint wiring', () => {
   });
 
   it('with an existing .oxlintrc.json carrying a BOM: the patch still names the file (before-side kept raw)', async () => {
-    setPkg({ name: 'x', dependencies: {} });
+    setPkg({ name: 'x', dependencies: { react: '^19.0.0' } });
     fs.writeFileSync(path.join(tmpDir, '.oxlintrc.json'), '﻿{}\n');
     await initCommand({ version: 'latest', situation: 'new' });
     expect(readPatch('.oxlintrc.json')).toBeDefined();
   });
 
   it('with an ESLint flat config: changes nothing lint-related', async () => {
-    setPkg({ name: 'x', dependencies: {} });
+    setPkg({ name: 'x', dependencies: { react: '^19.0.0' } });
     fs.writeFileSync(path.join(tmpDir, 'eslint.config.js'), 'export default [];');
     await initCommand({ version: 'latest', situation: 'new' });
 

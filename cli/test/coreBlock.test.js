@@ -78,7 +78,7 @@ describe('initCommand writes the small block (#1001)', () => {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-coreblock-init-'));
     originalCwd = process.cwd();
     process.chdir(tmpDir);
-    fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify({ name: 'x', dependencies: {} }, null, 2) + '\n');
+    fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify({ name: 'x', dependencies: { react: '^19.0.0' } }, null, 2) + '\n');
     vi.resetAllMocks();
     resolveVersion.mockImplementation((v) => Promise.resolve(v === 'latest' ? '1.0.0' : v));
     fetchRelease.mockImplementation((v) => Promise.resolve(fakeRelease(v === 'latest' ? '1.0.0' : v, files())));
@@ -228,7 +228,7 @@ describe('a release lacking ai-docs/blocks/ fails clearly (#1001)', () => {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-coreblock-missing-'));
     originalCwd = process.cwd();
     process.chdir(tmpDir);
-    fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify({ name: 'x', dependencies: {} }, null, 2) + '\n');
+    fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify({ name: 'x', dependencies: { react: '^19.0.0' } }, null, 2) + '\n');
     vi.resetAllMocks();
     resolveVersion.mockImplementation((v) => Promise.resolve(v === 'latest' ? '1.0.0' : v));
   });

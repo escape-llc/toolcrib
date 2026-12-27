@@ -179,6 +179,10 @@ export function hasStagedWork(projectRoot) {
   return fs.existsSync(dir) && listFilesRecursive(dir).length > 0;
 }
 
-export const STAGED_WORK_MESSAGE =
-  './toolcrib-patches/ already holds staged work (unapplied patches or conflict notes). ' +
-  'Run `toolcrib apply` to apply the patches, or delete the folder if you are done with it, then run this command again.';
+/** `stagingDisplay` is the staging folder as printed from the cwd (R8), e.g. `./toolcrib-patches` or `../toolcrib-patches`. */
+export function stagedWorkMessage(stagingDisplay) {
+  return (
+    `${stagingDisplay}/ already holds staged work (unapplied patches or conflict notes). ` +
+    'Run `toolcrib apply` to apply the patches, or delete the folder if you are done with it, then run this command again.'
+  );
+}

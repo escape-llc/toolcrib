@@ -10,6 +10,7 @@ import { detectBundler } from '../lib/bundler.js';
 import { checkRootProviderWired } from '../lib/rootProvider.js';
 import { SIGNED_SINCE } from '../lib/provenance.js';
 import { isLintWired, eslintSnippet, eslintLegacyNote } from '../lib/lintConfig.js';
+import { RootsError, resolveInstructionsRoot, resolvePackageRoot, docsFilesFor } from '../lib/roots.js';
 
 const TOOLKIT_DIR = './toolcrib';
 
@@ -91,10 +92,10 @@ export function describeProvenance(lock) {
  * (test relPaths are already `__tests__/`-prefixed, same as init.js/
  * merge.js's handling — see release.js's fetchTestsRelease).
  */
-function computeDrift(projectRoot, release) {
+function computeDrift(packageRoot, release) {
   const drifted = [];
   for (const relPath of release.allFiles()) {
-    const targetPath = path.join(projectRoot, TOOLKIT_DIR, relPath);
+    const targetPath = path.join(packageRoot, TOOLKIT_DIR, relPath);
     const local = readTextIfExists(targetPath);
     const shipped = release.readFile(relPath);
     if (normalize(local) !== normalize(shipped)) {
@@ -112,11 +113,11 @@ function computeDrift(projectRoot, release) {
  * check) is reused when a block's own recorded version matches the
  * installed one — the common case — rather than re-fetching.
  */
-export async function checkManagedBlocks(projectRoot, installedRelease) {
+export async function checkManagedBlocks(instructionsRoot, installedRelease, docsFiles = KNOWN_TARGET_FILES) {
   const messages = [];
 
-  for (const targetFile of KNOWN_TARGET_FILES) {
-    const content = readTextIfExists(path.join(projectRoot, targetFile));
+  for (const targetFile of docsFiles) {
+    const content = readTextIfExists(path.join(instructionsRoot, targetFile));
     if (!content) continue;
 
     for (const block of listManagedBlocks(content)) {
@@ -170,10 +171,10 @@ export async function checkManagedBlocks(projectRoot, installedRelease) {
  * an unrecognized filter here would just silently produce `[]`, the wrong
  * failure mode for a typo'd docId, so that check lives in the caller.
  */
-export function listReprintableBlocks(projectRoot, docIdFilter) {
+export function listReprintableBlocks(instructionsRoot, docIdFilter, docsFiles = KNOWN_TARGET_FILES) {
   const results = [];
-  for (const targetFile of KNOWN_TARGET_FILES) {
-    const content = readTextIfExists(path.join(projectRoot, targetFile));
+  for (const targetFile of docsFiles) {
+    const content = readTextIfExists(path.join(instructionsRoot, targetFile));
     if (!content) continue;
     for (const block of listManagedBlocks(content)) {
       if (docIdFilter && block.docId !== docIdFilter) continue;
@@ -190,7 +191,7 @@ export function listReprintableBlocks(projectRoot, docIdFilter) {
  * deliberately not conflated (see design notes).
  */
 export async function doctorCommand(options = {}) {
-  const projectRoot = process.cwd();
+  const cwd = process.cwd();
 
   // Reprint mode is a different question entirely from everything below —
   // "what's the current managed-block content" rather than "has anything
@@ -207,7 +208,19 @@ export async function doctorCommand(options = {}) {
       process.exitCode = 1;
       return;
     }
-    const blocks = listReprintableBlocks(projectRoot, docIdFilter);
+    // R7: reprint resolves only the instructions root (no package search, no lock needed).
+    let reprintRoot, reprintFiles;
+    try {
+      const instr = resolveInstructionsRoot(cwd, { docsFile: options.docsFile });
+      reprintRoot = instr.dir ?? cwd;
+      reprintFiles = docsFilesFor(instr, reprintRoot);
+    } catch (err) {
+      if (!(err instanceof RootsError)) throw err;
+      console.error(err.message);
+      process.exitCode = 1;
+      return;
+    }
+    const blocks = listReprintableBlocks(reprintRoot, docIdFilter, reprintFiles);
     if (blocks.length === 0) {
       console.warn(
         docIdFilter
@@ -226,12 +239,27 @@ export async function doctorCommand(options = {}) {
 
   p.intro('toolcrib doctor');
 
-  const lock = readLock(projectRoot);
+  let found;
+  try {
+    const instr = resolveInstructionsRoot(cwd, { docsFile: options.docsFile });
+    found = resolvePackageRoot(cwd, instr, { packageDir: options.packageDir, mode: 'lock' });
+  } catch (err) {
+    if (!(err instanceof RootsError)) throw err;
+    p.log.error(err.message);
+    process.exitCode = 1;
+    return;
+  }
+  for (const warning of found.warnings) p.log.warn(warning);
+  const lock = found.dir ? readLock(found.dir) : null;
   if (!lock) {
     p.log.error('No toolcrib install found. Run `toolcrib init` first.');
     process.exitCode = 1;
     return;
   }
+  const projectRoot = found.dir; // the package root
+  const instructionsRoot = found.instructionsRoot;
+  const docsFiles = found.docsFiles;
+  p.log.info(`Package root: ${projectRoot}\nInstructions root: ${instructionsRoot}`);
 
   const spinner = p.spinner();
   spinner.start(`Checking against installed version v${lock.version}`);
@@ -267,7 +295,7 @@ export async function doctorCommand(options = {}) {
       p.log[message.level](message.text);
     }
     const drifted = computeDrift(projectRoot, release);
-    const managedBlockMessages = await checkManagedBlocks(projectRoot, release);
+    const managedBlockMessages = await checkManagedBlocks(instructionsRoot, release, docsFiles);
     await release.cleanup();
     spinner.stop('Drift check complete');
 

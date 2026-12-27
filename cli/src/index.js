@@ -48,6 +48,11 @@ program
     "output this CLI tool's own npm package version -- unrelated to the toolkit content version (see `toolcrib init --version`/`toolcrib versions`)"
   );
 
+const PACKAGE_DIR_HELP =
+  'the folder whose package.json gets the install (default: found by searching up from the current folder, then down; see README "Where to run it")';
+const DOCS_FILE_HELP =
+  'the instructions file that holds the managed blocks (default: the nearest AGENTS.md/CLAUDE.md at or above the package, else the git root); its folder must exist';
+
 program
   .command('init')
   .description('Stage installation of the toolkit into the current project (writes patches, does not apply)')
@@ -58,8 +63,10 @@ program
   )
   .option(
     '--with-tests',
-    'also vendor the real component test suite (Vitest + Testing Library) into ./toolcrib/__tests__/ — see README for what this does and its test-runner-collision caveat'
+    'also vendor the real component test suite (Vitest + Testing Library) into <package root>/toolcrib/__tests__/ — see README for what this does and its test-runner-collision caveat'
   )
+  .option('--package-dir <path>', PACKAGE_DIR_HELP)
+  .option('--docs-file <path>', DOCS_FILE_HELP)
   .action(async (options) => {
     await initCommand(options).catch(fail);
   });
@@ -68,13 +75,15 @@ program
   .command('merge')
   .description('Stage an update from the currently installed version to another version')
   .option('--version <version>', 'target toolkit version', 'latest')
+  .option('--package-dir <path>', PACKAGE_DIR_HELP)
+  .option('--docs-file <path>', DOCS_FILE_HELP)
   .action(async (options) => {
     await mergeCommand(options).catch(fail);
   });
 
 program
   .command('apply')
-  .description('Apply all staged patches in ./toolcrib-patches/')
+  .description('Apply all staged patches in toolcrib-patches/ (found by searching up from the current folder)')
   .action(async () => {
     await applyCommand().catch(fail);
   });
@@ -86,6 +95,8 @@ program
     '--reprint-managed-block [docId]',
     're-print the current managed block(s) to stdout, for re-injecting into an agent session that lost the primer to context compaction; optionally scope to one docId (core/new-app/refactor-app)'
   )
+  .option('--package-dir <path>', PACKAGE_DIR_HELP)
+  .option('--docs-file <path>', DOCS_FILE_HELP)
   .action(async (options) => {
     await doctorCommand(options).catch(fail);
   });
@@ -96,6 +107,7 @@ program
   .option('--out <dir>', 'output directory', './toolcrib-upstream')
   .option('--post', 'post an existing export to the toolcrib Consumer Patches discussions')
   .option('--yes', 'with --post: skip the confirmation prompt')
+  .option('--package-dir <path>', PACKAGE_DIR_HELP)
   .action(async (options) => {
     await exportPatchesCommand(options).catch(fail);
   });

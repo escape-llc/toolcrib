@@ -19,7 +19,8 @@ touching toolcrib at all. `feed-farmer-pwa` started as a plain Vite + React
 
 ## 2. Run `toolcrib init`
 
-From your project root (same directory as `package.json`):
+From anywhere inside your project (it finds the app's `package.json` and your
+`AGENTS.md` itself; see the README's "Where to run it"):
 
 ```bash
 npx toolcrib init --situation new

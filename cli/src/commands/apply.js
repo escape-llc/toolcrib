@@ -5,6 +5,7 @@ import { PATCH_DIR } from '../lib/patches.js';
 import { isGitInstalled, ensureGitRepo, gitApplyStreaming } from '../lib/git.js';
 import { applyPatchFallback } from '../lib/patchFallback.js';
 import { listFilesRecursive } from '../lib/zip.js';
+import { findStagingRoot, displayPath } from '../lib/roots.js';
 
 /** Every file left under the staging folder, forward-slash, relative to it. */
 function listStaged(dir) {
@@ -12,8 +13,13 @@ function listStaged(dir) {
 }
 
 export async function applyCommand() {
-  const projectRoot = process.cwd();
+  const cwd = process.cwd();
+  // R6: only the staging folder matters, found upward from cwd and never above
+  // the git root. No package-root search: apply must work on a repo with no
+  // react package (or before the patches add one).
+  const projectRoot = findStagingRoot(cwd) ?? cwd;
   const patchDir = path.join(projectRoot, PATCH_DIR);
+  const stagingDisplay = displayPath(cwd, patchDir); // R8: printed relative to cwd
 
   p.intro('toolcrib apply');
 
@@ -34,7 +40,7 @@ export async function applyCommand() {
     if (staged.length === 0) fs.rmSync(patchDir, { recursive: true, force: true });
     p.outro(
       staged.length > 0
-        ? `No pending patches. ./toolcrib-patches/ still holds ${staged.length} note/upstream-copy file(s) from a merge; resolve them, then delete the folder.`
+        ? `No pending patches. ${stagingDisplay}/ still holds ${staged.length} note/upstream-copy file(s) from a merge; resolve them, then delete the folder.`
         : 'No pending patches.'
     );
     return;
@@ -91,7 +97,7 @@ export async function applyCommand() {
   if (failed.length > 0) {
     process.exitCode = 1;
     p.log.warn(
-      `${failed.length} patch(es) failed and were kept in ./toolcrib-patches/ (nothing was deleted):\n` +
+      `${failed.length} patch(es) failed and were kept in ${stagingDisplay}/ (nothing was deleted):\n` +
         failed.map((f) => `  ${path.basename(f.patchFile)}${f.error ? ` — ${f.error.split('\n')[0]}` : ''}`).join('\n') +
         `\nFix the cause and re-run 'toolcrib apply', or delete the folder and run 'toolcrib merge' again to regenerate them.`
     );
@@ -99,9 +105,9 @@ export async function applyCommand() {
   const notes = remaining.filter((f) => !f.endsWith('.patch'));
   if (notes.length > 0) {
     p.log.info(
-      `${notes.length} staged file(s) were not applied (they are notes and upstream copies, never written into ./toolcrib/):\n` +
-        notes.map((f) => `  ./toolcrib-patches/${f}`).join('\n') +
-        `\nResolve what they describe, then delete ./toolcrib-patches/. 'toolcrib merge' will not run until it's gone.`
+      `${notes.length} staged file(s) were not applied (they are notes and upstream copies, never written into the vendored toolcrib/ folder):\n` +
+        notes.map((f) => `  ${stagingDisplay}/${f}`).join('\n') +
+        `\nResolve what they describe, then delete ${stagingDisplay}/. 'toolcrib merge' will not run until it's gone.`
     );
   }
 

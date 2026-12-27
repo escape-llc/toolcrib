@@ -6,7 +6,7 @@ import { assertValidVersion } from './version.js';
 // No leading "./" — git apply rejects paths with one as invalid, and
 // every other relPath used in PendingChanges (component files, package.json)
 // is already written without it. Consistency here matters, not just style.
-const LOCK_PATH = 'toolcrib/.toolcrib-lock.json';
+export const LOCK_PATH = 'toolcrib/.toolcrib-lock.json';
 const GITIGNORE_ENTRIES = ['/toolcrib-patches/'];
 const GITIGNORE_FENCE_ID = 'gitignore';
 
