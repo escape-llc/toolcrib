@@ -17,8 +17,10 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { stripComments } from './testUtils/cssCalc';
+import { REPO_ROOT } from './testUtils/repoFiles';
 
-const THEME = path.join(__dirname, '..', 'theme');
+const THEME = path.join(REPO_ROOT, 'src', 'theme');
 
 /** The files of the runtime slice path. */
 const scanned = (): string[] => [
@@ -27,12 +29,9 @@ const scanned = (): string[] => [
   ...fs.readdirSync(path.join(THEME, 'groups')).filter((f) => /\.tsx?$/.test(f)).map((f) => path.join(THEME, 'groups', f)),
 ];
 
-/** The source with comments removed (a scan sees only executable text). */
-const code = (src: string): string => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"`])\/\/.*$/gm, '$1');
-
 /** The runtime (non-type-only) references to 'zod' in a source text. */
 export function runtimeZodImports(src: string): string[] {
-  const text = code(src);
+  const text = stripComments(src);
   const hits: string[] = [];
   // `import x from 'zod'`, `import { z } from 'zod'`, `import { type A, z } from 'zod'`, `import 'zod'`, `export * from 'zod'`
   for (const m of text.matchAll(/\b(import|export)\b([^;]*?)\bfrom\s*['"]zod(?:\/[^'"]*)?['"]|\bimport\s*['"]zod(?:\/[^'"]*)?['"]/g)) {

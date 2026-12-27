@@ -15,7 +15,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
-import { loadTs, srcFiles, rel, type TsApi } from './testUtils/ladderScan';
+import { loadTs, srcFiles, rel, parseSource, walkAst, calleeName, type TsApi } from './testUtils/ladderScan';
 
 const ts = loadTs();
 const WRITER = 'theme/styleWriter.tsx';
@@ -23,7 +23,7 @@ const WRITER = 'theme/styleWriter.tsx';
 type Kind = 'jsx-style' | 'create-style' | 'insert-rule' | 'adopted-sheets' | 'root-set-property' | 'legacy-writer';
 
 function scan(api: TsApi, text: string, fileName = 'x.tsx'): Kind[] {
-  const sf = api.createSourceFile(fileName, text, api.ScriptTarget.Latest, true, /\.tsx$/.test(fileName) ? api.ScriptKind.TSX : api.ScriptKind.TS);
+  const sf = parseSource(fileName, text);
   const K = api.SyntaxKind;
   const hits: Kind[] = [];
   // Names bound to some `X.documentElement` in this file.
@@ -31,21 +31,17 @@ function scan(api: TsApi, text: string, fileName = 'x.tsx'): Kind[] {
   const isDocumentElement = (n: any): boolean =>
     (n.kind === K.PropertyAccessExpression && n.name.text === 'documentElement') ||
     (n.kind === K.Identifier && rootAliases.has(n.text));
-  const calleeName = (c: any): string | null =>
-    c.kind === K.Identifier ? c.text : c.kind === K.PropertyAccessExpression ? c.name.text : null;
-  const collect = (n: any) => {
+  walkAst(sf, (n) => {
     if (n.kind === K.VariableDeclaration && n.name.kind === K.Identifier && n.initializer && isDocumentElement(n.initializer)) {
       rootAliases.add(n.name.text);
     }
-    api.forEachChild(n, collect);
-  };
-  collect(sf);
-  const visit = (n: any) => {
+  });
+  walkAst(sf, (n) => {
     if ((n.kind === K.JsxOpeningElement || n.kind === K.JsxSelfClosingElement) && n.tagName.getText(sf) === 'style') {
       hits.push('jsx-style');
     } else if (n.kind === K.CallExpression) {
       const c = n.expression;
-      const name = calleeName(c);
+      const name = calleeName(n);
       const first = n.arguments[0];
       const literal = first && (first.kind === K.StringLiteral || first.kind === K.NoSubstitutionTemplateLiteral) ? first.text : null;
       if (name === 'createElement' && literal === 'style') hits.push('create-style');
@@ -65,9 +61,7 @@ function scan(api: TsApi, text: string, fileName = 'x.tsx'): Kind[] {
     } else if (n.kind === K.BinaryExpression && n.operatorToken.kind === K.EqualsToken) {
       if (n.left.kind === K.PropertyAccessExpression && n.left.name.text === 'adoptedStyleSheets') hits.push('adopted-sheets');
     }
-    api.forEachChild(n, visit);
-  };
-  visit(sf);
+  });
   return hits;
 }
 

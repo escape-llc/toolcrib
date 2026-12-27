@@ -63,6 +63,8 @@ import type { GroupedSlice, GroupDefs } from '../theme/groupedSlice';
 import type { ThemeSliceContext } from '../theme/slice';
 import { sliceOf } from './testUtils/spacingFields';
 import { rootVar } from './testUtils/documentStyles';
+import { REPO_ROOT } from './testUtils/repoFiles';
+import { stripComments } from './testUtils/cssCalc';
 import { actAndSettle, settleOverlay } from './testUtils/overlay';
 import { ROWS, SLICES2, SPACING_IDS, groupValue, groupedState, type FieldRow, type SliceSpec } from './testUtils/slicesBatch2';
 import * as AlertDialogMod from '../components/AlertDialog/AlertDialogSlice';
@@ -102,10 +104,10 @@ const MODS: Record<string, Record<string, unknown>> = {
 };
 const groupedOf = (s: SliceSpec): GroupedSlice<GroupDefs> | undefined => MODS[s.id][s.groupedExport] as GroupedSlice<GroupDefs> | undefined;
 
-const SRC = path.join(__dirname, '..');
+const SRC = path.join(REPO_ROOT, 'src');
 /** The slice file with comments stripped (a scan sees only executable text). */
 const sliceSource = (s: SliceSpec): string =>
-  fs.readFileSync(path.join(SRC, 'components', s.sliceFile), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"`])\/\/.*$/gm, '$1');
+  stripComments(fs.readFileSync(path.join(SRC, 'components', s.sliceFile), 'utf8'));
 
 const ctxWith = (s: SliceSpec, state: unknown): ThemeSliceContext => ({ sliceStates: { [s.id]: state } }) as unknown as ThemeSliceContext;
 const defaultState = (s: SliceSpec): Record<string, unknown> => sliceOf(s.id).defaultState as Record<string, unknown>;

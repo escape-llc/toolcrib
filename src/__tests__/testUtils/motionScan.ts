@@ -6,21 +6,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { stripComments } from './cssCalc';
+import { REPO_ROOT, listFiles, SOURCE_FILES } from './repoFiles';
 
-export const SRC = path.resolve(__dirname, '..', '..');
+export const SRC = path.join(REPO_ROOT, 'src');
 
 /** Non-test .ts/.tsx files under `src/<dirs>`, as absolute paths. Throws when it finds none. */
 export function toolkitFiles(dirs: readonly string[] = ['components', 'theme']): string[] {
   const out: string[] = [];
-  const walk = (dir: string) => {
-    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-      const p = path.join(dir, e.name);
-      if (e.isDirectory()) {
-        if (e.name !== '__tests__' && e.name !== 'node_modules') walk(p);
-      } else if (/\.tsx?$/.test(e.name) && !/\.test\.tsx?$/.test(e.name) && !/\.d\.ts$/.test(e.name)) out.push(p);
-    }
-  };
-  for (const d of dirs) walk(path.join(SRC, d));
+  for (const d of dirs) out.push(...listFiles(path.join(SRC, d), SOURCE_FILES));
   if (out.length < 100) throw new Error(`toolkitFiles found only ${out.length} files`);
   return out;
 }

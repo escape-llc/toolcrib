@@ -15,8 +15,9 @@ import { getPaddingVariables } from '../theme/padding';
 import { getMarginVariables } from '../theme/margin';
 import { getShadowVariables } from '../theme/shadow';
 import { stripComments } from './testUtils/cssCalc';
+import { REPO_ROOT, listFiles, SOURCE_FILES } from './testUtils/repoFiles';
 
-const SRC = path.resolve(__dirname, '..');
+const SRC = path.join(REPO_ROOT, 'src');
 
 const EMITTED = new Set<string>([
   ...Object.keys(getRadiusVariables('md')),
@@ -29,15 +30,7 @@ const EMITTED = new Set<string>([
 /** A statically named read: the name is complete (a `${` hole ends the match before any name char). */
 const READ = /var\(\s*(--ai-(?:radius|padding|margin|shadow)-[a-z0-9]+(?:-[a-z0-9]+)*)(?![A-Za-z0-9${-])/g;
 
-function walk(dir: string, out: string[] = []): string[] {
-  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    const p = path.join(dir, e.name);
-    if (e.isDirectory()) {
-      if (e.name !== '__tests__' && e.name !== 'node_modules') walk(p, out);
-    } else if (/\.(ts|tsx)$/.test(e.name) && !/\.test\.tsx?$/.test(e.name) && !/\.d\.ts$/.test(e.name)) out.push(p);
-  }
-  return out;
-}
+const walk = (dir: string) => listFiles(dir, SOURCE_FILES);
 
 describe('the emitted token set', () => {
   it('is derived from the four functions: it has the known family members and --ai-radius-full', () => {

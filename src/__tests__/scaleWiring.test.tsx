@@ -15,6 +15,7 @@ import { captureThemeSnapshot, applyThemeSnapshot } from '../theme/themePersiste
 import { readThemeSnapshotFromFile } from '../theme/themeFileTransfer';
 import { scaleVariables, scaleInitialValuesCSS } from '../theme/scale';
 import { rootVar } from './testUtils/documentStyles';
+import { REPO_ROOT } from './testUtils/repoFiles';
 
 const SCALE_VAR_NAMES = Object.keys(scaleVariables(1));
 
@@ -166,8 +167,7 @@ describe('ruling 4: a snapshot without scale resets scale to the default', () =>
 });
 
 describe('law 8: no literal sizing rem outside scale.ts and defaultParameters.ts', () => {
-  const root = path.resolve(__dirname, '..', '..');
-  const themeDir = path.join(root, 'src', 'theme');
+  const themeDir = path.join(REPO_ROOT, 'src', 'theme');
   // src/theme source files that existed before this issue (frozen from main f70bc29).
   // Anything else added under src/theme must be free of sizing rem.
   const PRE_EXISTING = new Set([

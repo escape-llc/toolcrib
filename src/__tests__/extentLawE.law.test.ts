@@ -20,23 +20,18 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { loadTs, lawBFiles, rel, REPO_ROOT, type TsApi } from './testUtils/ladderScan';
+import { loadTs, lawBFiles, rel, REPO_ROOT, parseSource, walkAst, TEXT_KINDS, type TsApi } from './testUtils/ladderScan';
 
 const ts = loadTs();
 
 const VIEWPORT_RE = /(?<![\w.])-?(?:\d+\.?\d*|\.\d+)(?:vw|vh|dvw|dvh|svw|svh|lvw|lvh|vmin|vmax)\b/g;
 
-function scanViewportLiterals(api: TsApi, text: string, fileName = 'x.tsx'): Record<string, number> {
-  const kind = /\.tsx$/.test(fileName) ? api.ScriptKind.TSX : api.ScriptKind.TS;
-  const sf = api.createSourceFile(fileName, text, api.ScriptTarget.Latest, true, kind);
-  const K = api.SyntaxKind;
-  const textKinds = new Set([K.StringLiteral, K.NoSubstitutionTemplateLiteral, K.TemplateHead, K.TemplateMiddle, K.TemplateTail, K.JsxText]);
+function scanViewportLiterals(_api: TsApi, text: string, fileName = 'x.tsx'): Record<string, number> {
+  const sf = parseSource(fileName, text);
   const out: Record<string, number> = {};
-  const visit = (n: any) => {
-    if (textKinds.has(n.kind)) for (const m of n.getText(sf).matchAll(VIEWPORT_RE)) out[m[0]] = (out[m[0]] ?? 0) + 1;
-    api.forEachChild(n, visit);
-  };
-  visit(sf);
+  walkAst(sf, (n) => {
+    if (TEXT_KINDS.has(n.kind)) for (const m of n.getText(sf).matchAll(VIEWPORT_RE)) out[m[0]] = (out[m[0]] ?? 0) + 1;
+  });
   return out;
 }
 

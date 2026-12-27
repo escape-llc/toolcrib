@@ -18,13 +18,13 @@ import { defaultAvatarState, type AvatarSliceState, type AvatarRadius } from '..
 import { setTo } from '../theme/patchAlgebra';
 import { cornerRaw } from './testUtils/slicesBatch6';
 import { stripComments } from './testUtils/cssCalc';
+import { REPO_ROOT, listFiles } from './testUtils/repoFiles';
 import { evalLength } from './testUtils/radiusBorderFields';
 import {
   AVATAR, AVATAR_VALUES, AVATAR_STEPS, ROUND_VALUE, REM_LITERAL, sliceOf, avatarVars, avatarRadius, avatarRadiusRaw, unknownRadius, nonBooleanRound,
 } from './testUtils/avatarFields';
 
-const ROOT = path.resolve(__dirname, '..');
-const REPO = path.resolve(ROOT, '..');
+const ROOT = path.join(REPO_ROOT, 'src');
 const RADIUS_UNIT = parseFloat(SCALE_UNITS.radius);
 
 type Eq<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
@@ -226,23 +226,15 @@ describe('source scan: AvatarSlice.tsx and the removed shape vocabulary', () => 
   });
 
   const OLD_TYPE = 'Avatar' + 'Shape';
-  function walk(dir: string, out: string[] = []): string[] {
-    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-      if (e.name === 'node_modules' || e.name === '.git') continue;
-      const p = path.join(dir, e.name);
-      if (e.isDirectory()) walk(p, out);
-      else if (/\.(tsx?|jsx?|md|json|txt|hbs|css|html)$/i.test(e.name)) out.push(p);
-    }
-    return out;
-  }
+  const walk = (dir: string) => listFiles(dir, { ext: /\.(tsx?|jsx?|md|json|txt|hbs|css|html)$/i });
 
   it('the old shape type name appears nowhere under src/, demo/ or ai-docs/', () => {
     const hits: string[] = [];
     for (const top of ['src', 'demo', 'ai-docs']) {
-      const dir = path.join(REPO, top);
+      const dir = path.join(REPO_ROOT, top);
       if (!fs.existsSync(dir)) continue;
       for (const f of walk(dir)) {
-        if (fs.readFileSync(f, 'utf8').includes(OLD_TYPE)) hits.push(path.relative(REPO, f).replace(/\\/g, '/'));
+        if (fs.readFileSync(f, 'utf8').includes(OLD_TYPE)) hits.push(path.relative(REPO_ROOT, f).replace(/\\/g, '/'));
       }
     }
     expect(hits).toEqual([]);
