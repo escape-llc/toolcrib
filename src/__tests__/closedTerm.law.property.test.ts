@@ -1,4 +1,5 @@
 /**
+ * LAWS.md T96 (emitted text refers to no `--ai-*` variable that nothing declares).
  * Spike #1307, trouble spot 5 (the closed-term law): every `var(--ai-...)` a grouped slice emits refers to a
  * variable somebody owns. A slice's emission is a term over CSS variables; the variables it WRITES are owned by its
  * groups, the ones it only READS must be written by the theme (the root sheet: palette, scale, radius, motion, surface

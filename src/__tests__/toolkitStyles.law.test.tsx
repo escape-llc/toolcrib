@@ -1,4 +1,6 @@
 /**
+ * LAWS.md T107 (`!important` only in the theme-swap rule and forced-colors rules; L-important) and T108 (variables set
+ * by hover, group and pane rules do not reach descendants; L-noinherit).
  * #1308 step 2c, laws L-important and L-noinherit (contract v2, comment 7700418395; amendment A1, comment
  * 7700587908). The CSS read here is that of the rendered <style> elements, after every component in every
  * variant has been rendered and its overlays opened (`testUtils/everyComponent.tsx`).

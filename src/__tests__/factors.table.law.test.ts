@@ -1,4 +1,5 @@
 /**
+ * LAWS.md T104 (one spelling of a factor: no other source spells a factor's media query).
  * Step 2b of #1308 (A10): the factor table, and the scan that makes it the ONLY place a media query is spelled.
  *
  * API choice (test-author, step 2b): a new toolkit module `src/theme/factors.ts` is the factor table. It exports

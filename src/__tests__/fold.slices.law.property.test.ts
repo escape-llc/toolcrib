@@ -1,4 +1,6 @@
 /**
+ * LAWS.md T90 (patch monoid and action over real slices) and T94 (emission commutes with a patch), and T98 (identity,
+ * associativity and action of the slice fold).
  * Spike #1307: a grouped slice's patch monoid, built with `fold.ts` and run through the generic harness. A patch
  * is a product of endomorphism submonoids, one per group; `compose` is the monoid, `apply` the action on state.
  * The commutation law `emit(apply(s, p)) = emit(s) (+) sparse(s, p)` is stated as a second action: patches also act

@@ -5,6 +5,8 @@ import { mixedDouble } from './testUtils/hsvArb';
 
 // LAWS.md T05 (#1077): getHSVLuminance never decreases as V rises at fixed
 // h,s; at V=100 it never increases as S rises; always within [0,1].
+// LAWS.md T04: getHSVLuminance agrees with the WCAG relative-luminance
+// reference to 1e-9 over generated colors (the first test below).
 //
 // Oracle sources (outside the code under test):
 //  - Standard HSV -> RGB conversion (Smith 1978; sextant formulation).
@@ -38,7 +40,7 @@ function refLuminance(h: number, s: number, v: number): number {
 const lumCode = (h: number, s: number, v: number) => getHSVLuminance({ h, s, v });
 
 describe('T05: luminance monotonicity (WCAG relative luminance)', () => {
-  it('stays within [0,1] and agrees with the WCAG reference', () => {
+  it('T04: stays within [0,1] and agrees with the WCAG reference', () => {
     fc.assert(
       fc.property(mixedDouble(0, 360), mixedDouble(0, 100), mixedDouble(0, 100), (h, s, v) => {
         const L = lumCode(h, s, v);

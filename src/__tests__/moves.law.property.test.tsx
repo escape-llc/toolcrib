@@ -1,4 +1,6 @@
 /**
+ * LAWS.md T93 (`run(xs ++ ys)` is `run(ys)` after `run(xs)`; `reset` is a projection; `densityShift` moves spacing
+ * chains only).
  * Spike #1307: every theme operation is a list of moves (the free monoid), interpreted into patches.
  *  - `run(xs ++ ys) = run(ys) . run(xs)`: the interpretation is a homomorphism, Move* acts on Patch;
  *  - `compile(ms)` acts on a state exactly as the moves applied one by one;

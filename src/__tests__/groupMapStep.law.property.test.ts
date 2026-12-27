@@ -1,4 +1,5 @@
 /**
+ * LAWS.md T97 (a mapped step is a monotone map of its chain).
  * Spike #1307, trouble spot 4: an off-ladder value (DataTable's row height) is a monotone map from the step chain,
  * `mapStep(stepGroup, f)`. Laws: `f` is order-preserving along `xs < sm < md < lg < xl` (evaluated, at any scale);
  * `normalize` commutes with the map (the emitted value is `f` of the NORMALIZED step, for any input); the map is a

@@ -1,4 +1,6 @@
 /**
+ * LAWS.md T105 (closed timing terms: no literal duration or easing, no `transition: all`) and T107 (the swap rule
+ * outranks every toolkit transition rule).
  * Step 2 of #1308, motion domain, the source-scan laws:
  *  - A4 / M7 no `all` as a transition property, and `--ai-transition-{fast,normal,slow}` are gone (M2);
  *  - A6 / M6 closed timing terms: no literal duration except `0s`/`0ms`, no literal easing except `linear`,

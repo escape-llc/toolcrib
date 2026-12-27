@@ -1,4 +1,6 @@
 /**
+ * LAWS.md T100 (portal boundary: each domain follows its rule; React and DOM folds agree; boundaries nest; a `fresh`
+ * domain stamps nothing; the rule record is exhaustive).
  * Spike #1307, plan section 2: the portal boundary. Each structural domain declares a carrier, a root, a witness
  * (the function that stamps the DOM from a state) and a rule `beta_D` (`carry`, `fresh`, `restart f`) for crossing
  * a portal. Laws checked here:

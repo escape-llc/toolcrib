@@ -1,4 +1,6 @@
 /**
+ * LAWS.md T96 (closed terms) and T117 (a flat saved state is rejected for every slice; consumer slices use
+ * `defineGroupedSlice`).
  * #1308 step 7, batch 9c (the last of step 7): `fieldVars` and hand-written `getCSSVariables` are gone.
  *
  * Contract (#1308 comment 7757591601: "Contract for every batch", the blockers for the end state, ruling D3, and the

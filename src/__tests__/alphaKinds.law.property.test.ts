@@ -1,4 +1,5 @@
 /**
+ * LAWS.md T95 (a variable accepts only values of its kind, checked by `tsc`) for the `alpha` and `ratio` kinds.
  * Spike #1307, trouble spot 3: `alpha` (0..1) and `ratio` (any unitless factor) are phantom kinds distinct from
  * `color` and from each other. The `@ts-expect-error` lines are the type-level laws (this file fails `tsc` if one
  * stops being an error); the property tests check what `withAlpha` writes, and that the Modal sites use it.

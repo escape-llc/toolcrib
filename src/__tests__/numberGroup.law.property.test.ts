@@ -1,4 +1,5 @@
 /**
+ * LAWS.md T89 (normalize total and idempotent) for `numberGroup`.
  * #1308 step 7, batch 6: the new group kind `numberGroup` (arbiter ruling). A clamped finite number: the one value of a group
  * whose variable is a plain number (VuMeter's thickness 1..3, default 1.75; the ruling names Typography's master font size and
  * base line height, the Viewport rem insets and LivingColor's duration as the next users).

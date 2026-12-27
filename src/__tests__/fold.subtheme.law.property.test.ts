@@ -1,4 +1,5 @@
 /**
+ * LAWS.md T98 (identity, associativity and action hold for the subtheme domain's fold).
  * Spike #1307: the style domain's subtheme is `Last<Option<SubthemeName>>`, restated on the fold core.
  * T80 ("there is no way to clear an outer subtheme") is a theorem: no contribution maps `Some x` to `None`.
  */

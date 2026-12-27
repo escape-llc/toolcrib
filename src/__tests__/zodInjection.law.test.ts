@@ -1,4 +1,5 @@
 /**
+ * LAWS.md T116 (groups, patches and slices take zod as an argument and do not import it).
  * #1308 step 7, batch 3 (arbiter ruling): zod is injected, never imported, on the runtime slice path.
  *
  * A component that reads a grouped slice must not pull zod into its bundle: the schema builders take the zod namespace

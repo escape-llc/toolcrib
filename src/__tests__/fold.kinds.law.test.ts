@@ -1,4 +1,5 @@
 /**
+ * LAWS.md T95 (a variable accepts only values of its kind, checked by `tsc`) and T98 (the fold's kinds).
  * Spike #1307: phantom kinds on CSS values. A group declares `vars` as `{ [var]: kind }`, and `emit` must give
  * each variable a value of its kind. Applied to Card and DataTable. The type errors are the test: this file
  * fails `tsc` if a `@ts-expect-error` below stops being an error. At runtime a kind is only a cast, so the

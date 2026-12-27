@@ -14,6 +14,9 @@ import { mixedDouble } from './testUtils/hsvArb';
 //      result meets it; otherwise it is not required to (T11-T13 cover the
 //      "true extreme" statements, not repeated here).
 //
+// LAWS.md T16 (array-of-backgrounds overload): the last test of the
+// ensureRenderedWCAGContrast block meets the ratio on every background.
+//
 // Oracle, written here from the specs, not imported from the code under test:
 //   - WCAG 2.1 SC 1.4.3 / "relative luminance" and "contrast ratio" definitions
 //     (sRGB linearization with the 0.03928 / 12.92 / 2.4 constants; (L1+.05)/(L2+.05)).

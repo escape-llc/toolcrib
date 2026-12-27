@@ -1,4 +1,5 @@
 /**
+ * LAWS.md Z05 (a Text size is its font step times the Text scale factor, applied once).
  * Issue #1238 arbiter amendment: Text sizes follow the live master.
  *
  * Contract: `--ai-text-size-<step>` = `calc(var(--ai-font-size-<step>) * <factor>)`, factor 0.9 / 1 / 1.125

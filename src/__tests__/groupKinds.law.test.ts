@@ -2,8 +2,8 @@
  * Step 1b of #1308 (issue body, "The model", Values: "Kinds: `Css<K>` phantom kinds"; step 1 ruling 5: "Kinds flow
  * through every builder"). A variable has one kind, and no builder may erase it or let two owners of the same variable
  * disagree about it. The type errors are the test: `tsc` fails if a `@ts-expect-error` below stops being an error, or if
- * a positive line stops compiling. Laws: LAWS.md has no ID for the grouped-slice model yet (no register row mentions
- * kinds, patches or closed terms); the law is named by the issue body, "The model" / Values / Kinds.
+ * a positive line stops compiling. Laws: LAWS.md T95 (a variable accepts only values of its kind, checked by
+ * `tsc`); the law is also named by the issue body, "The model" / Values / Kinds.
  *
  * Where each expected kind comes from (never from the code under test):
  *  - `constGroup`: the kind of each value the caller passes (`css.length(..)` is `Css<'length'>`);

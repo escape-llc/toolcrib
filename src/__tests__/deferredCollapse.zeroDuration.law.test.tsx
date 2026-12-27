@@ -1,4 +1,5 @@
 /**
+ * LAWS.md T112 (a deferred collapse clears when the duration is 0).
  * Step 2 of #1308, contract A7: `useDeferredCollapseContent` waits for `transitionend`, which never fires when the
  * transition duration is 0 (reduced motion zeroes `--ai-duration-*`). Fix: when the collapsing element's computed
  * transition duration is zero, or cannot be parsed (jsdom does not resolve `var()`), the held content clears at once.

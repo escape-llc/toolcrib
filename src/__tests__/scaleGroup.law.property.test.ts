@@ -1,4 +1,5 @@
 /**
+ * LAWS.md T89 (normalize total and idempotent) for `scaleGroup`.
  * #1308 step 7, batch 5: the new group kind `scaleGroup` (arbiter ruling). It is `spacingGroup` generalised: ONE ladder step
  * drives N length variables, each site in any scale domain (`space`, `control`, `thickness`), emitted through that domain's
  * token helper. Its axis is `step`, NOT `spacing`, so `densityShift` never moves a control or thickness size.

@@ -36,7 +36,10 @@ import { FORM_CONTRACT_CHECKS as CHECK } from '../../scripts/lib/manifestContrac
 //   - be named by the FormField label
 //   - come back to its starting value on resetForm
 // Disabled (Fieldset.test.tsx) and invalid styling (invalidState.test.tsx)
-// are swept there. A new Form Control in the manifest must join CONTROLS or
+// are swept there. Laws checked per control here: LAWS.md E13 (submit on mount
+// sees every field), E16 (aria-invalid and aria-describedby, consumer id first)
+// and E17 (named by the FormField label); E18 (disabled Fieldset) is the
+// CHECK[8] test below, and also Fieldset.test.tsx. A new Form Control in the manifest must join CONTROLS or
 // EXEMPT below, or the completeness check fails.
 
 const OPTIONS = [{ label: 'One', value: '1' }, { label: 'Two', value: '2' }];
@@ -234,6 +237,7 @@ describe('Form control contract', () => {
       await waitFor(() => expect(screen.getByText('Nope')).toBeInTheDocument());
     });
 
+    // LAWS.md E17
     it(CHECK[3], async () => {
       renderInForm(c);
       const label = screen.getByText('Field');
@@ -287,6 +291,7 @@ describe('Form control contract', () => {
       same((await seeded.submitted()).field, entered);
     });
 
+    // LAWS.md E18
     it(CHECK[8], async () => {
       renderInForm(c, { disabled: true });
       await act(async () => {});
@@ -296,6 +301,7 @@ describe('Form control contract', () => {
       expect(controls.filter(el => !isDisabled(el)).map(el => el.outerHTML.slice(0, 80))).toEqual([]);
     });
 
+    // LAWS.md E16
     it(CHECK[9], async () => {
       renderInForm(c, { schema: failing });
       const host = screen.getByTestId('field-host');
@@ -316,6 +322,7 @@ describe('Form control contract', () => {
       expect(host.querySelector('[aria-describedby~="consumer-desc"]')).not.toBeNull();
     });
 
+    // LAWS.md E16 (the consumer describedby is kept first)
     it(CHECK[12], async () => {
       renderInForm(c, { schema: failing, describedBy: 'consumer-desc' });
       const host = screen.getByTestId('field-host');
@@ -343,7 +350,7 @@ describe('Form control contract', () => {
 // A submit in the same tick the controls mount (before their registration
 // has re-rendered the Form) still validates, submits and touches every one:
 // the demo's invalid examples submit exactly like this.
-describe('submit on mount', () => {
+describe('submit on mount (LAWS.md E13)', () => {
   const SubmitOnMount = () => {
     const { handleSubmit } = useFormContext();
     useEffect(() => { handleSubmit(); }, []); // eslint-disable-line react-hooks/exhaustive-deps

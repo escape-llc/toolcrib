@@ -1,4 +1,6 @@
 /**
+ * LAWS.md T100 (portal boundary) and T101 (one surface stamp: a boundary element carries no surface attribute, and every
+ * `surface-N` element paints that level).
  * #1308 step 4: overlays on the portal boundary.
  *
  * Contract: issue #1308, step 4 contract (items B1 to B6) as amended by the step 4 rulings. Owner rulings: O1

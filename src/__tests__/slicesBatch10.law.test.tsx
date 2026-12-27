@@ -1,7 +1,7 @@
 /**
  * #1308 step 10: two defects before the PR (brief: #1308 comment 7889063409).
  *
- * LAW T99, instance scope, every component (owner ruling 1: "Overrides apply to the instance only, never deeper"):
+ * LAW LAWS.md T99, instance scope, every component (owner ruling 1: "Overrides apply to the instance only, never deeper"):
  *   receive  - inside an outer instance of the same slice that overrides it, a component renders its variables (on its
  *              own elements and everything below them) as it does inside an outer instance that overrides nothing;
  *   publish  - content placed inside an overriding instance, reading the same slice, reads the theme;
@@ -19,7 +19,7 @@
  *     variables through CSS. They are not instances and resolve nothing.
  *   - `TabStrip.Panel` is its own instance (it takes only the `panel` group), not a part of `TabStrip`.
  *
- * LAW (WAI-ARIA 1.2 `aria-describedby`; Accessible Name and Description Computation 1.2): the accessible description of
+ * LAW (LAWS.md C31; WAI-ARIA 1.2 `aria-describedby`; Accessible Name and Description Computation 1.2): the accessible description of
  * the element with role `slider` includes the text referenced by the `aria-describedby` prop of `Slider` /
  * `RangeSlider`, on both thumbs. The prop's own documentation adds that it is merged with the field's error message.
  * The Theme Editor's derived sliders pass their help text the same way. No entry of `SLICE_SPECS` gives a slider a

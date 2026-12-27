@@ -1,4 +1,5 @@
 /**
+ * LAWS.md T111 (inline reads: an inline style reads what the rules set).
  * #1308 step 2c, law L-read (contract v2, comment 7700418395; amendment A1, comment 7700587908).
  *
  * For every element the toolkit renders, in every variant and state (`testUtils/everyComponent.tsx`), portalled

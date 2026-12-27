@@ -1,4 +1,6 @@
 /**
+ * LAWS.md T88 (each variable has one owner; `emit` owns exactly the declared variables) and T89 (normalize is total and
+ * idempotent, schema/normalize agree).
  * Spike #1307, round 3: one property test per shared group builder, through the generic harness in
  * `testUtils/groupLaws.ts` (identity, associativity and action of `normalize` as a `last` contribution;
  * normalize idempotent and in the schema; schema/normalize agreement; `emit` owns exactly the declared variables).

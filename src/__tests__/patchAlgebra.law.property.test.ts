@@ -1,4 +1,6 @@
 /**
+ * LAWS.md T90 (patch monoid and action: associativity, identity, `then(p, q)` is `p` then `q`) and T91 (a clamped shift
+ * composes in closed form).
  * Spike #1307: the patch algebra of one group. A patch is an endomorphism of the group's value: the identity, a
  * constant, or (a chain group only) a clamped shift `x -> min(hi, max(lo, x + by))` on the chain positions.
  * `last` is `{ id } U { const }`; the shift is the new element, and the family is closed under composition:

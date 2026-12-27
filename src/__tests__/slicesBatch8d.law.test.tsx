@@ -1,4 +1,5 @@
 /**
+ * LAWS.md T115 (one manifest `themeSystem.tokens` entry per slice-owned variable, with its kind, slice and group).
  * #1308 step 8, batch 8d: the generated manifest has one entry per slice-owned CSS variable.
  *
  * Contract: the entries are `{name, kind, slice, group}`, taken from the registered grouped slices (`ownedVars`,

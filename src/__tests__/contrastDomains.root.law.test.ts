@@ -1,5 +1,5 @@
 /**
- * #1262 (part 2a of #1252): the root map gains nine tokens. (That no existing root value changes is
+ * LAWS.md T57 (the nine added tokens). #1262 (part 2a of #1252): the root map gains nine tokens. (That no existing root value changes is
  * `rootTokensPreserved.law.test.ts`, against a frozen fixture.)
  *
  * `ThemeProvider`'s root map gains `--ai-color-link`, `-link-visited`, `-placeholder`, `-input-border`, `-hover-bg`,

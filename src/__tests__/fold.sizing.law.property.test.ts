@@ -1,4 +1,5 @@
 /**
+ * LAWS.md T98 (the fold laws for sizing).
  * Spike #1307: sizing on the fold core.
  *  - the step factors are a strictly monotone map from the chain xs < sm < md < lg < xl into the positive reals,
  *    and `normalizeStepFactors` is an idempotent retraction;
