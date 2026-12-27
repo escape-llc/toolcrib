@@ -27,11 +27,7 @@ import { FIELDS, validValues, sliceOf, varsFor, evalTokens, REM_LITERAL, patchWi
 const LEGACY_WORDS = /compact|spacious|detached|\bnormal\b/i;
 const SLICE_IDS = [...new Set(FIELDS.map((f) => f.slice))];
 
-function parseRootVars(css: string): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const m of css.matchAll(/(--[\w-]+)\s*:\s*([^;}]+)/g)) out[m[1]] = m[2].trim();
-  return out;
-}
+import { parseRootDeclarations as parseRootVars } from './testUtils/themeEmission';
 
 afterEach(() => {
   document.documentElement.removeAttribute('style');

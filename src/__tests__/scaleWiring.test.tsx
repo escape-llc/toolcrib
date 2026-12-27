@@ -19,11 +19,7 @@ import { REPO_ROOT } from './testUtils/repoFiles';
 
 const SCALE_VAR_NAMES = Object.keys(scaleVariables(1));
 
-function parseRootVars(css: string): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const m of css.matchAll(/(--[\w-]+)\s*:\s*([^;}]+)/g)) out[m[1]] = m[2].trim();
-  return out;
-}
+import { parseRootDeclarations as parseRootVars } from './testUtils/themeEmission';
 
 afterEach(() => {
   document.documentElement.removeAttribute('style');

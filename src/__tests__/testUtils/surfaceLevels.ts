@@ -1,6 +1,6 @@
 // Issue #1253: reference values for the surface level tokens, written from the contract's table and the
 // definitions (HSV to HSL, CSS Color 4 hsl() to 8-bit sRGB, OKLab), never from src/theme.
-import { paintCss, wcagRatio8, type RGB8 } from './cssEval';
+import { paintCss, toLinear, wcagRatio8, type RGB8 } from './cssEval';
 
 export const CONTRASTS = ['sm', 'md', 'lg'] as const;
 export type Contrast = (typeof CONTRASTS)[number];
@@ -34,10 +34,7 @@ export function paintHSV(h: number, [S, V]: SV): RGB8 {
 
 /** OKLab (Ottosson 2020) of an 8-bit sRGB color. */
 export function oklab(c: RGB8): [number, number, number] {
-  const [r, g, b] = c.map((x) => {
-    const u = x / 255;
-    return u <= 0.04045 ? u / 12.92 : Math.pow((u + 0.055) / 1.055, 2.4);
-  });
+  const [r, g, b] = c.map((x) => toLinear(x / 255));
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
   const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
@@ -55,18 +52,7 @@ export function deltaOK100(a: RGB8, b: RGB8): number {
 
 export const ratio = wcagRatio8;
 
-/** Declarations of a `:root { ... }` stylesheet. Throws on an empty parse. */
-export function parseRootVars(css: string): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const block of css.matchAll(/\{([^{}]*)\}/g)) {
-    for (const decl of block[1].split(';')) {
-      const i = decl.indexOf(':');
-      if (i > 0) out[decl.slice(0, i).trim()] = decl.slice(i + 1).trim();
-    }
-  }
-  if (Object.keys(out).length === 0) throw new Error('parsed no CSS variables');
-  return out;
-}
+export { parseRootDeclarations as parseRootVars } from './themeEmission';
 
 /** The named variable, or a failure naming it (never a vacuous pass). */
 export function need(vars: Record<string, string>, name: string): string {

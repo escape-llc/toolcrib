@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
+import { toLinear } from './testUtils/cssEval';
 import { getHSVLuminance, hexToHSV, hsvToCSS, type HSVColor } from '../theme/hsv';
 
 // LAWS.md T01, T02, T03 (issue #1076): the HSV <-> RGB <-> hex <-> hsl() conversions.
@@ -53,8 +54,7 @@ function refHslToRgb(hue: number, sat: number, light: number): RGB {
   return [f(0), f(8), f(4)];
 }
 
-const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
-const refLuminance = ([r, g, b]: RGB) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+const refLuminance = ([r, g, b]: RGB) => 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
 
 const finiteDouble = (min: number, max: number) => fc.double({ min, max, noNaN: true, noDefaultInfinity: true });
 // h in [0,360): the half-open range of HSVColor's own contract.

@@ -27,11 +27,7 @@ const four = (n: Record<string, number>) => ({ xs: n.xs, sm: n.sm, lg: n.lg, xl:
 const STEP_VARS = SIZE5_STEPS.map((s) => `--ai-scale-${s}`);
 const rootSteps = () => STEP_VARS.map((n) => rootVar(n));
 const kitSteps = (kit: Record<string, number>) => ['xs', 'sm', 'md', 'lg', 'xl'].map((s) => String(s === 'md' ? 1 : kit[s]));
-const parseRootVars = (css: string) => {
-  const out: Record<string, string> = {};
-  for (const m of css.matchAll(/(--[\w-]+)\s*:\s*([^;}]+)/g)) out[m[1]] = m[2].trim();
-  return out;
-};
+import { parseRootDeclarations as parseRootVars } from './testUtils/themeEmission';
 const serverSteps = (css: string) => STEP_VARS.map((n) => parseRootVars(css)[n]);
 const hook = (initial?: Record<string, unknown>) =>
   renderHook(() => useTheme(), {

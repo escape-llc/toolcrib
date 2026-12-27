@@ -58,6 +58,7 @@ function measureInPage() {
     const d = ctx.getImageData(0, 0, 1, 1).data;
     return [d[0], d[1], d[2], d[3]];
   };
+  // Runs inside the page, so it cannot import the kit's toLinear (src/__tests__/testUtils/cssEval.ts).
   const lum = ([r, g, b]: number[]) => {
     const f = (v: number) => {
       const s = v / 255;

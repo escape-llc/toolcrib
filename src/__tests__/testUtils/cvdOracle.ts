@@ -10,6 +10,8 @@
 //   way a browser paints it.
 // - Contrast: WCAG 2.1 relative luminance and contrast ratio (SC 1.4.3 / 1.4.11).
 
+import { toLinear } from './cssEval';
+
 export type V3 = [number, number, number];
 export type M3 = [V3, V3, V3];
 export type Vision = 'normal' | 'protan' | 'deutan' | 'tritan';
@@ -20,7 +22,7 @@ const mul = (m: M3, v: V3): V3 => [
   m[2][0] * v[0] + m[2][1] * v[1] + m[2][2] * v[2],
 ];
 
-export const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+export { toLinear };
 
 /** Parse `hsl(H, S%, L%)` (as the palette's CSS variables carry it) to 8-bit sRGB. */
 export function cssToRgb8(css: string): V3 {

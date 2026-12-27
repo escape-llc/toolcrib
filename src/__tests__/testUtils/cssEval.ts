@@ -33,7 +33,8 @@ function tokenize(src: string): Tok[] {
   return out;
 }
 
-const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+/** sRGB decode, IEC 61966-2-1 and WCAG 2.x (threshold 0.04045). The one definition in src/__tests__. */
+export const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
 const toGamma = (c: number) => (c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055);
 
 /** CSS Color 4 section 7.1 (HSL to sRGB). h in degrees, s and l in 0..1. */
