@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import semver from 'semver';
 import { loadTestSource } from '../src/lib/testSource.js';
 import { buildFakeProject, cleanupFakeProject } from './fixtures.js';
 
@@ -114,5 +115,116 @@ describe('loadTestSource — computeDevDependenciesPatch', () => {
     projectRoot = built.projectRoot;
     const testSource = loadTestSource(built.vendoredRoot);
     expect(() => testSource.computeDevDependenciesPatch('not json')).toThrow(/^package\.json is not valid JSON:/);
+  });
+});
+
+describe('loadTestSource — computeDevDependenciesPatch raises overlapping ranges (#1412 A1)', () => {
+  let projectRoot;
+
+  afterEach(() => cleanupFakeProject(projectRoot));
+
+  const pkgText = (pkg) => JSON.stringify(pkg, null, 2) + '\n';
+
+  it('raises a declared devDependency whose range intersects but is not a subset of the peer range', () => {
+    const built = buildFakeProject({ withTests: true });
+    projectRoot = built.projectRoot;
+    const testSource = loadTestSource(built.vendoredRoot);
+
+    const input = pkgText({ name: 'my-app', devDependencies: { vitest: '>=3.0.0', '@testing-library/react': '^16.2.0' } });
+    const patch = testSource.computeDevDependenciesPatch(input);
+
+    expect(patch).toContain('+    "vitest": "^4.0.0"');
+    expect(patch).toContain('-    "vitest": ">=3.0.0"');
+    // Already a subset: not touched.
+    expect(patch).not.toContain('"@testing-library/react": "^16.0.0"');
+    expect(JSON.parse(input).devDependencies.vitest).toBe('>=3.0.0'); // input text never applied
+  });
+
+  it('a raise alone is enough for a non-null patch (nothing missing to add)', () => {
+    const built = buildFakeProject({ withTests: true });
+    projectRoot = built.projectRoot;
+    const testSource = loadTestSource(built.vendoredRoot);
+
+    const input = pkgText({ devDependencies: { vitest: '>=3.0.0', '@testing-library/react': '^16.2.0' } });
+    expect(testSource.computeDevDependenciesPatch(input)).not.toBe(null);
+  });
+
+  it('returns null when every peer is declared as a subset of its peer range (nothing to add or raise)', () => {
+    const built = buildFakeProject({ withTests: true });
+    projectRoot = built.projectRoot;
+    const testSource = loadTestSource(built.vendoredRoot);
+
+    const input = pkgText({ devDependencies: { vitest: '^4.1.0', '@testing-library/react': '^16.2.0' } });
+    expect(testSource.computeDevDependenciesPatch(input)).toBe(null);
+  });
+
+  it('leaves a non-intersecting range untouched even while adding a missing peer', () => {
+    const built = buildFakeProject({ withTests: true });
+    projectRoot = built.projectRoot;
+    const testSource = loadTestSource(built.vendoredRoot);
+
+    const input = pkgText({ devDependencies: { vitest: '^3.0.0' } });
+    const patch = testSource.computeDevDependenciesPatch(input);
+    expect(patch).toContain('+    "@testing-library/react": "^16.0.0"');
+    expect(patch).not.toContain('"vitest": "^4.0.0"');
+  });
+
+  it('R2: the devDependencies entry is rewritten and a stricter dependencies entry is kept', () => {
+    const built = buildFakeProject({ withTests: true });
+    projectRoot = built.projectRoot;
+    const testSource = loadTestSource(built.vendoredRoot);
+
+    const input = pkgText({
+      dependencies: { vitest: '^4.1.0' },
+      devDependencies: { vitest: '>=3.0.0', '@testing-library/react': '^16.2.0' },
+    });
+    const patch = testSource.computeDevDependenciesPatch(input);
+    expect(patch).toContain('+    "vitest": "^4.0.0"');
+    expect(patch).not.toContain('+    "vitest": "^4.1.0"');
+  });
+
+  // LAWS.md X12 covers mcp too: bucket from a brute-force oracle over concrete versions.
+  describe('X12: patch is non-null exactly when the oracle says toRaise (peer already declared)', () => {
+    const RANGES = [];
+    for (let major = 0; major <= 3; major++) {
+      for (let minor = 0; minor <= 3; minor++) {
+        RANGES.push(`${major}.${minor}.0`, `^${major}.${minor}.0`, `~${major}.${minor}.0`, `${major}.${minor}.x`, `>=${major}.${minor}.0`);
+      }
+    }
+    RANGES.push('^0.1.0 || ^2.0.0', '^1.0.0 || ^3.0.0', '~0.2.0 || >=3.1.0');
+    const REQUIRED = ['^1.2.0', '~2.1.0', '>=1.1.0', '^0.1.0 || ^2.0.0', '^3.0.0', '0.0.x'];
+
+    const VERSIONS = [];
+    for (let major = 0; major <= 5; major++)
+      for (let minor = 0; minor <= 5; minor++) for (let patch = 0; patch <= 2; patch++) VERSIONS.push(`${major}.${minor}.${patch}`);
+    const bucket = (user, required) => {
+      const set = VERSIONS.filter((v) => semver.satisfies(v, user));
+      const both = set.filter((v) => semver.satisfies(v, required));
+      if (both.length === 0) return 'conflicts';
+      return both.length === set.length ? 'compatible' : 'toRaise';
+    };
+
+    it('raises exactly the toRaise cases, writes the required range, and returns null otherwise', () => {
+      const seen = { compatible: 0, toRaise: 0, conflicts: 0 };
+      const built = buildFakeProject({ withTests: true });
+      projectRoot = built.projectRoot;
+      const configPath = path.join(built.vendoredRoot, '.toolcrib-tests-config.json');
+
+      for (const required of REQUIRED) {
+        fs.writeFileSync(configPath, JSON.stringify({ version: '0.12.0', requiresToolkitVersion: '0.12.0', peerDependencies: { dep: required } }));
+        const testSource = loadTestSource(built.vendoredRoot);
+        for (const user of RANGES) {
+          const expected = bucket(user, required);
+          seen[expected]++;
+          const patch = testSource.computeDevDependenciesPatch(pkgText({ devDependencies: { dep: user } }));
+          if (expected === 'toRaise') {
+            expect(patch, `${user} vs ${required}`).toContain(`+    "dep": "${required}"`);
+          } else {
+            expect(patch, `${user} vs ${required}`).toBe(null);
+          }
+        }
+      }
+      for (const key of Object.keys(seen)) expect(seen[key], `no ${key} cases generated`).toBeGreaterThan(0);
+    }, 60_000);
   });
 });

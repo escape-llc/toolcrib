@@ -698,6 +698,85 @@ describe('mergeCommand — peerDependencies (#835)', () => {
   });
 });
 
+describe('mergeCommand — raising overlapping dependency ranges (#1412)', () => {
+  const tmp = useTmpDir('toolcrib-merge-raise-test-', { chdir: true });
+  let tmpDir;
+
+  const setup = (pkg) => {
+    fs.writeFileSync(
+      path.join(tmpDir, 'package.json'),
+      JSON.stringify({ name: 'x', imports: { '#toolcrib': './toolcrib/index.ts' }, ...pkg }, null, 2) + '\n'
+    );
+  };
+
+  const readPkgPatch = () => {
+    const patchDir = path.join(tmpDir, 'toolcrib-patches');
+    if (!fs.existsSync(patchDir)) return undefined;
+    const file = findPatchFor(patchDir, 'package.json');
+    return file ? fs.readFileSync(path.join(patchDir, file), 'utf-8') : undefined;
+  };
+
+  const run = async (peers, { testsPeers } = {}) => {
+    const withPeers = (version) => ({
+      ...fakeRelease(version, { 'index.ts': 'export {};\n' }),
+      config: { peerDependencies: peers },
+    });
+    fetchRelease.mockImplementation((v) => Promise.resolve(withPeers(v)));
+    if (testsPeers) {
+      fetchTestsRelease.mockImplementation((v) =>
+        Promise.resolve(fakeTestsRelease(v, { '__tests__/Button.test.tsx': 'export {};\n' }, testsPeers))
+      );
+    }
+    await mergeCommand({ version: '2.0.0' });
+  };
+
+  beforeEach(() => {
+    tmpDir = tmp.dir;
+    fs.mkdirSync(path.join(tmpDir, 'toolcrib', '__tests__'), { recursive: true });
+    fs.writeFileSync(path.join(tmpDir, 'toolcrib', 'index.ts'), 'export {};\n');
+    fs.writeFileSync(path.join(tmpDir, 'toolcrib', '__tests__', 'Button.test.tsx'), 'export {};\n');
+    // Lint rules already wired, so a raise is the only possible package.json change.
+    fs.writeFileSync(path.join(tmpDir, '.oxlintrc.json'), newOxlintConfig());
+    vi.resetAllMocks();
+    process.exitCode = undefined;
+  });
+
+  afterEach(() => {
+    process.exitCode = undefined;
+  });
+
+  const writeLock = (lock) =>
+    fs.writeFileSync(path.join(tmpDir, 'toolcrib', '.toolcrib-lock.json'), JSON.stringify(lock, null, 2) + '\n');
+
+  it('a raise alone is enough to stage a package.json patch holding the raised range', async () => {
+    writeLock({ version: '1.0.0' });
+    setup({ dependencies: { 'react-aria-components': '^1.20.0' } });
+    await run({ 'react-aria-components': '^1.23.0' });
+
+    const patch = readPkgPatch();
+    expect(patch).toBeDefined();
+    expect(patch).toContain('+    "react-aria-components": "^1.23.0"');
+    expect(patch).toContain('-    "react-aria-components": "^1.20.0"');
+  });
+
+  it('proposes nothing when the declared range is already a subset', async () => {
+    writeLock({ version: '1.0.0' });
+    setup({ dependencies: { 'react-aria-components': '^1.24.0' } });
+    await run({ 'react-aria-components': '^1.23.0' });
+    expect(readPkgPatch()).toBeUndefined();
+  });
+
+  it('--with-tests: raises a test-suite peer declared in devDependencies', async () => {
+    writeLock({ version: '1.0.0', testsVersion: '1.0.0' });
+    setup({ devDependencies: { vitest: '>=3.0.0' } });
+    await run({}, { testsPeers: { vitest: '^4.0.0' } });
+
+    const patch = readPkgPatch();
+    expect(patch).toBeDefined();
+    expect(patch).toContain('+    "vitest": "^4.0.0"');
+  });
+});
+
 describe('mergeCommand — lint wiring', () => {
   const tmp = useTmpDir('toolcrib-merge-lint-test-', { chdir: true });
   let tmpDir;

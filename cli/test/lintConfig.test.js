@@ -183,6 +183,35 @@ describe('lintConfig', () => {
       expect(result.pkg.devDependencies.oxlint).toBe('^0.9.0');
     });
 
+    it('raises an older overlapping oxlint to OXLINT_RANGE and reports the change (#1412)', () => {
+      const result = proposePackageJsonLint({ name: 'x', scripts: { lint: 'oxlint' }, devDependencies: { oxlint: '>=1.0.0' } });
+      expect(result.pkg.devDependencies.oxlint).toBe(OXLINT_RANGE);
+      expect(result.changed).toBe(true); // the raise alone is a change; the lint script already exists
+      expect(result.conflicts).toEqual([]);
+    });
+
+    it('leaves an oxlint range that is already a subset of OXLINT_RANGE alone (#1412)', () => {
+      const pkg = { name: 'x', scripts: { lint: 'oxlint' }, devDependencies: { oxlint: '^1.96.0' } };
+      const result = proposePackageJsonLint(pkg);
+      expect(result.pkg.devDependencies.oxlint).toBe('^1.96.0');
+      expect(result.changed).toBe(false);
+    });
+
+    it('does not mutate the input package when raising (#1412)', () => {
+      const pkg = { name: 'x', scripts: { lint: 'oxlint' }, devDependencies: { oxlint: '>=1.0.0' } };
+      const before = structuredClone(pkg);
+      proposePackageJsonLint(pkg);
+      expect(pkg).toEqual(before);
+    });
+
+    it('checkOxlintDependency reports an older overlapping oxlint as a toRaise entry with a reason (#1412)', () => {
+      const entries = checkOxlintDependency({ devDependencies: { oxlint: '>=1.0.0' } });
+      expect(entries).toHaveLength(1);
+      expect(entries[0]).toMatchObject({ name: 'oxlint', userRange: '>=1.0.0', requiredRange: OXLINT_RANGE });
+      expect(typeof entries[0].reason).toBe('string');
+      expect(entries[0].reason.length).toBeGreaterThan(0);
+    });
+
     it('checkOxlintDependency reports a conflict only for an incompatible range', () => {
       expect(checkOxlintDependency({})).toEqual([]);
       expect(checkOxlintDependency({ devDependencies: { oxlint: '^1.96.0' } })).toEqual([]);

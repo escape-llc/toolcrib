@@ -511,3 +511,76 @@ describe('initCommand — lint wiring', () => {
     expect(process.exitCode).toBe(1);
   });
 });
+
+describe('initCommand — raising overlapping dependency ranges (#1412)', () => {
+  const tmp = useTmpDir('toolcrib-init-raise-test-', { chdir: true });
+  let tmpDir;
+  let originalExitCode;
+
+  const readPatch = (relPath) => {
+    const patchDir = path.join(tmpDir, 'toolcrib-patches');
+    expect(fs.existsSync(patchDir), 'init staged nothing at all').toBe(true);
+    const safeName = relPath.replace(/[/\\]/g, '-');
+    const file = fs.readdirSync(patchDir).find((f) => f.endsWith(`${safeName}.patch`));
+    return file ? fs.readFileSync(path.join(patchDir, file), 'utf-8') : undefined;
+  };
+  // A project where the only possible package.json change is a dependency raise:
+  // the #toolcrib import is wired and an ESLint config means no lint wiring.
+  const setPkg = (pkg) => {
+    fs.writeFileSync(
+      path.join(tmpDir, 'package.json'),
+      JSON.stringify(
+        { name: 'x', imports: { '#toolcrib': './toolcrib/index.ts' }, ...pkg, dependencies: { react: '^19.0.0', ...pkg.dependencies } },
+        null,
+        2
+      ) + '\n'
+    );
+    fs.writeFileSync(path.join(tmpDir, 'eslint.config.js'), 'export default [];');
+  };
+
+  beforeEach(() => {
+    tmpDir = tmp.dir;
+    originalExitCode = process.exitCode;
+    vi.resetAllMocks();
+    resolveVersion.mockImplementation((v) => Promise.resolve(v === 'latest' ? '1.0.0' : v));
+    fetchRelease.mockImplementation((v) =>
+      Promise.resolve(fakeRelease(v === 'latest' ? '1.0.0' : v, baseFiles(), { 'react-aria-components': '^1.23.0' }))
+    );
+    fetchTestsRelease.mockImplementation((v) =>
+      Promise.resolve(fakeTestsRelease(v, { '__tests__/Button.test.tsx': 'export {};\n' }, { vitest: '^4.0.0' }))
+    );
+  });
+
+  afterEach(() => {
+    process.exitCode = originalExitCode;
+  });
+
+  it('a raise alone is enough to stage a package.json patch holding the raised range', async () => {
+    setPkg({ dependencies: { 'react-aria-components': '^1.20.0' } });
+    await initCommand({ version: 'latest', situation: 'new' });
+
+    const patch = readPatch('package.json');
+    expect(patch).toBeDefined();
+    expect(patch).toContain('+    "react-aria-components": "^1.23.0"');
+    expect(patch).toContain('-    "react-aria-components": "^1.20.0"');
+  });
+
+  it('proposes no package.json patch when the declared range is already a subset', async () => {
+    setPkg({ dependencies: { 'react-aria-components': '^1.24.0' } });
+    await initCommand({ version: 'latest', situation: 'new' });
+    expect(readPatch('package.json')).toBeUndefined();
+  });
+
+  it('--with-tests: a test-suite peer declared in devDependencies is raised there', async () => {
+    setPkg({
+      dependencies: { 'react-aria-components': '^1.24.0' },
+      devDependencies: { vitest: '>=3.0.0' },
+    });
+    await initCommand({ version: 'latest', situation: 'new', withTests: true });
+
+    const patch = readPatch('package.json');
+    expect(patch).toBeDefined();
+    expect(patch).toContain('+    "vitest": "^4.0.0"');
+    expect(patch).not.toContain('+    "react-aria-components"'); // the subset core range is left alone
+  });
+});
