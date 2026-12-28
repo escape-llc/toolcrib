@@ -60,9 +60,10 @@ export function resolveDependencyDecisions(userPkg, requiredDeps) {
  * entries only.
  *
  * Each toRaise entry is rewritten to its requiredRange in every field
- * (dependencies, devDependencies) that declares the name, except a field
- * whose own range is already a subset of requiredRange (a stricter range is
- * never loosened). Never mutates its input.
+ * (dependencies, devDependencies) that declares the name, but only when
+ * that field's own range is valid, intersects requiredRange and is not a
+ * subset of it; any other field is left untouched (a stricter range is never
+ * loosened, a non-overlapping or invalid one is never overwritten). Never mutates its input.
  */
 export function buildProposedPackageJson(userPkg, toAdd, depsField = 'dependencies', toRaise = []) {
   const proposed = structuredClone(userPkg);
@@ -74,7 +75,8 @@ export function buildProposedPackageJson(userPkg, toAdd, depsField = 'dependenci
     for (const field of ['dependencies', 'devDependencies']) {
       const own = proposed[field]?.[name];
       if (!own) continue;
-      if (semver.validRange(own) && semver.subset(own, requiredRange)) continue;
+      if (!semver.validRange(own)) continue;
+      if (!semver.intersects(own, requiredRange) || semver.subset(own, requiredRange)) continue;
       proposed[field][name] = requiredRange;
     }
   }

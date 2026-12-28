@@ -96,8 +96,9 @@ export function loadTestSource(vendoredRoot) {
      * already declared whose range is a subset of the peer range is left
      * alone (a stricter pin is never loosened), as is one that doesn't
      * intersect it or isn't a valid range; one that intersects but admits
-     * older versions is raised to the peer range in every field that
-     * declares it.
+     * older versions is raised to the peer range, in each field that
+     * declares it only when that field's own range is valid, intersects
+     * the peer range and is not a subset of it.
      *
      * Returns null if there's nothing to propose (no config loaded, or
      * nothing to add or raise).
@@ -143,7 +144,8 @@ export function loadTestSource(vendoredRoot) {
         for (const field of ['dependencies', 'devDependencies']) {
           const own = proposed[field]?.[name];
           if (!own) continue;
-          if (semver.validRange(own) && semver.subset(own, required)) continue;
+          if (!semver.validRange(own)) continue;
+          if (!semver.intersects(own, required) || semver.subset(own, required)) continue;
           proposed[field][name] = required;
         }
       }
