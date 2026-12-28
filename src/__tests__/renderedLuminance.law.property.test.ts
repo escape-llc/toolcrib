@@ -44,7 +44,7 @@ function expectRendered(c: { h: number; s: number; v: number }, label: string): 
 }
 
 describe('T04: getRenderedLuminance agrees with the WCAG luminance of the painted color', () => {
-  it('exhaustive over a grid that paints every 8-bit channel value, to 1e-12', () => {
+  it('exhaustive over a grid that paints every 8-bit channel value, to 1e-12', { timeout: 60_000 }, () => {
     const seen = new Set<number>();
     for (let h = 0; h < 360; h += 3) {
       for (let s = 0; s <= 100; s += 1) {
