@@ -182,6 +182,22 @@ describe('loadTestSource — computeDevDependenciesPatch raises overlapping rang
     expect(patch).not.toContain('devDependencies');
   });
 
+  it('R2: a stricter subset range in dependencies is never rewritten, only the devDependencies entry is', () => {
+    const built = buildFakeProject({ withTests: true });
+    projectRoot = built.projectRoot;
+    const testSource = loadTestSource(built.vendoredRoot);
+
+    const input = pkgText({
+      dependencies: { vitest: '^4.1.0' },
+      devDependencies: { vitest: '>=3.0.0', '@testing-library/react': '^16.2.0' },
+    });
+    const patch = testSource.computeDevDependenciesPatch(input);
+    const lines = patch.split('\n');
+    expect(lines.filter((l) => l.startsWith('+    "vitest": "^4.0.0"'))).toHaveLength(1); // devDependencies only
+    expect(lines.filter((l) => l.startsWith('-    "vitest": ">=3.0.0"'))).toHaveLength(1);
+    expect(lines.some((l) => l.startsWith('-') && l.includes('"^4.1.0"'))).toBe(false); // dependencies line untouched
+  });
+
   it('R2: the devDependencies entry is rewritten and a stricter dependencies entry is kept', () => {
     const built = buildFakeProject({ withTests: true });
     projectRoot = built.projectRoot;
