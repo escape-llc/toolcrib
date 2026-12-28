@@ -311,7 +311,7 @@ export async function initCommand(options) {
   await changes.writeAll(instructionsRoot);
   p.log.success(`Staged ${changes.count()} change(s):\n${changes.summarize()}`);
 
-  reportRaises([...depDecisions.toRaise, ...(testsDepDecisions?.toRaise ?? [])]);
+  reportRaises([...depDecisions.toRaise, ...(testsDepDecisions?.toRaise ?? []), ...lintPlan.raises]);
   reportConflicts([...depDecisions.conflicts, ...(testsDepDecisions?.conflicts ?? []), ...lintPlan.conflicts]);
   for (const note of lintPlan.notes) p.log.info(note);
 

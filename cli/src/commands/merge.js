@@ -547,6 +547,7 @@ export async function mergeCommand(options) {
       changes.propose(joinPatchPath(prefix, relPath), current, proposed, relPath);
     }
     depConflicts.push(...lintPlan.conflicts);
+    depRaises.push(...lintPlan.raises);
     const importsResult = mergeImportsField(lintPlan.pkg, TOOLKIT_IMPORTS_ENTRY);
     if (depDecisions.toAdd.length > 0 || depDecisions.toRaise.length > 0 || testsDepDecisions?.toAdd.length > 0 || testsDepDecisions?.toRaise.length > 0 || lintPlan.pkgChanged || importsResult.changed) {
       changes.propose(
