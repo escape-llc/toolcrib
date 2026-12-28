@@ -1,8 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import semver from 'semver';
 import { resolveDependencyDecisions, buildProposedPackageJson } from '../src/lib/deps.js';
 import { OXLINT_RANGE } from '../src/lib/lintConfig.js';
@@ -114,14 +113,19 @@ describe('deps.js buckets (LAWS.md X12)', () => {
 describe('buildProposedPackageJson idempotence (LAWS.md X12b)', () => {
   let publishedRanges = [];
 
-  beforeAll(() => {
-    execFileSync(process.execPath, [path.join(REPO_ROOT, 'scripts', 'build-release.js')], { cwd: REPO_ROOT, stdio: 'pipe' });
-    execFileSync(process.execPath, [path.join(REPO_ROOT, 'scripts', 'build-tests-release.js')], { cwd: REPO_ROOT, stdio: 'pipe' });
-    const read = (rel) => JSON.parse(fs.readFileSync(path.join(REPO_ROOT, rel), 'utf-8')).peerDependencies;
-    const core = read('dist-release/toolcrib.config.json');
-    const tests = read('dist-tests/toolcrib-tests.config.json');
-    publishedRanges = [...new Set([...Object.values(core), ...Object.values(tests), OXLINT_RANGE])];
-  }, 180_000);
+  // Tracked sources only (the built dist-release/ and dist-tests/ are git-ignored and CI's cli job
+  // never builds them). scripts/build-release.js publishes each scanned package's range from the root
+  // package.json `dependencies` (react and react-dom overridden to ^19.0.0), so every root
+  // `dependencies` range is a superset of the core peer ranges; scripts/build-tests-release.js
+  // publishes the root range of each name in its exported TEST_PEER_DEP_NAMES.
+  beforeAll(async () => {
+    const rootPkg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf-8'));
+    const { TEST_PEER_DEP_NAMES } = await import(pathToFileURL(path.join(REPO_ROOT, 'scripts', 'build-tests-release.js')).href);
+    const testRanges = TEST_PEER_DEP_NAMES.map((n) => rootPkg.dependencies?.[n] ?? rootPkg.devDependencies?.[n]);
+    publishedRanges = [
+      ...new Set([...Object.values(rootPkg.dependencies ?? {}), '^19.0.0', ...testRanges, OXLINT_RANGE].filter(Boolean)),
+    ].filter((r) => semver.validRange(r) !== null);
+  });
 
   /** The user ranges re-checked against each required range. */
   const USER_RANGES = [...GRID, '^1.0.0', '>=1.0.0', '^1.20.0', '^4.0.0', '^19.0.0', '>=18', '^0.9.0', '*'];
