@@ -9,62 +9,25 @@
  * contract comment.
  *
  * Seams (test-author):
- *  - The ICU difference is simulated by wrapping `Intl.DateTimeFormat.prototype.formatToParts` and rewriting the
- *    `literal` parts: 'nnbsp' turns every U+0020 into U+202F, 'space' turns every U+202F into U+0020, 'real'
- *    leaves the formatter's own output.
+ *  - The ICU difference is simulated by the shared harness (`testUtils/hydration.ts`): 'nnbsp' turns every U+0020
+ *    into U+202F, 'space' turns every U+202F and U+00A0 into U+0020, 'real' leaves the formatter's own output.
  *  - The server render runs with `window`, `document` and `localStorage` undefined, as on a server.
+ *  - This stays its own law test and is not folded into the every-component sweep: it also asserts that the
+ *    server text equals the hydrated text, and covers a 12-hour field at second granularity.
  */
-import { describe, it, expect, vi, afterEach } from 'vitest';
-import { renderToString } from 'react-dom/server';
-import { hydrateRoot } from 'react-dom/client';
-import { act } from '@testing-library/react';
+import { describe, it, expect, afterEach } from 'vitest';
 import { Time } from '@internationalized/date';
 import type { ReactElement } from 'react';
 import { TimeField } from '../components/DatePicker/TimeField';
-
-type Mode = 'real' | 'nnbsp' | 'space';
-
-const NNBSP = '\u202F';
-const HYDRATION = /hydrat|did not match|didn't match|server rendered|server-rendered|#418/i;
-
-const original = Intl.DateTimeFormat.prototype.formatToParts;
-let mode: Mode = 'real';
-
-function simulate(next: Mode) {
-  mode = next;
-  Intl.DateTimeFormat.prototype.formatToParts = function (this: Intl.DateTimeFormat, ...args) {
-    const parts = original.apply(this, args);
-    if (mode === 'real') return parts;
-    return parts.map((p) =>
-      p.type !== 'literal'
-        ? p
-        : { ...p, value: mode === 'nnbsp' ? p.value.split(' ').join(NNBSP) : p.value.split(NNBSP).join(' ') },
-    );
-  };
-}
+import { renderOnServer, hydrateAndCollect, withIcuWhitespace, type IcuMode as Mode } from './testUtils/hydration';
 
 afterEach(() => {
-  Intl.DateTimeFormat.prototype.formatToParts = original;
-  mode = 'real';
   document.body.innerHTML = '';
 });
 
 const make = (granularity?: 'second'): ReactElement => (
   <TimeField aria-label="t" value={new Time(14, 30)} locale="en-US" hourCycle={12} granularity={granularity} />
 );
-
-function renderOnServer(ui: ReactElement): string {
-  vi.stubGlobal('window', undefined);
-  vi.stubGlobal('document', undefined);
-  vi.stubGlobal('localStorage', undefined);
-  try {
-    const html = renderToString(ui);
-    if (!html) throw new Error('server render produced no HTML');
-    return html;
-  } finally {
-    vi.unstubAllGlobals();
-  }
-}
 
 /** Text of the field as the user would read it; throws when there is none. */
 function textOf(container: Element): string {
@@ -79,38 +42,22 @@ interface Outcome {
   hydratedText: string;
 }
 
-async function run(serverMode: Mode, clientMode: Mode, granularity?: 'second'): Promise<Outcome> {
-  simulate(serverMode);
-  const html = renderOnServer(make(granularity));
-  const container = document.createElement('div');
-  container.innerHTML = html;
-  document.body.appendChild(container);
-  const serverText = textOf(container);
-
-  simulate(clientMode);
-  const complaints: string[] = [];
-  const consoleError = console.error;
-  const spy = vi.spyOn(console, 'error').mockImplementation((...args: unknown[]) => {
-    const line = args.map(String).join(' ');
-    if (HYDRATION.test(line)) complaints.push(line.slice(0, 600));
-    else consoleError(...args);
+function run(serverMode: Mode, clientMode: Mode, granularity?: 'second'): Promise<Outcome> {
+  return withIcuWhitespace(serverMode, async (icu) => {
+    const html = renderOnServer(make(granularity));
+    icu.set(clientMode);
+    let serverText = '';
+    let hydratedText = '';
+    const complaints = await hydrateAndCollect(html, make(granularity), {
+      beforeHydrate: (container) => {
+        serverText = textOf(container);
+      },
+      inspect: (container) => {
+        hydratedText = textOf(container);
+      },
+    });
+    return { complaints, serverText, hydratedText };
   });
-  let root: ReturnType<typeof hydrateRoot> | undefined;
-  try {
-    await act(async () => {
-      root = hydrateRoot(container, make(granularity), {
-        onRecoverableError: (e) => complaints.push(`onRecoverableError: ${String(e).slice(0, 600)}`),
-      });
-    });
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 50));
-    });
-    return { complaints, serverText, hydratedText: textOf(container) };
-  } finally {
-    spy.mockRestore();
-    await act(async () => root?.unmount());
-    container.remove();
-  }
 }
 
 const CASES: Array<[string, Mode, Mode]> = [

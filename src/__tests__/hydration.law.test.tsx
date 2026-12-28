@@ -18,16 +18,13 @@
  *  - jsdom has no layout, so T71's measurement exceptions have nothing to except here.
  */
 import { useEffect, useState, type ReactElement } from 'react';
-import { describe, it, expect, vi, afterEach } from 'vitest';
-import { renderToString } from 'react-dom/server';
-import { hydrateRoot } from 'react-dom/client';
+import { describe, it, expect, afterEach } from 'vitest';
 import { act, render } from '@testing-library/react';
 import { ToolcribProvider } from '../components/ToolcribProvider/ToolcribProvider';
 import { ThemeEditor } from '../components/ThemeEditor/ThemeEditor';
 import { saveThemeToLibrary, listSavedThemes } from '../theme/themeLibrary';
 import { CASES } from './testUtils/everyComponent';
-
-const HYDRATION = /hydrat|did not match|didn't match|server rendered|server-rendered/i;
+import { HYDRATION, renderOnServer, hydrateAndCollect } from './testUtils/hydration';
 
 /** One line per element that has a `data-ai-*` attribute or an inline `--ai-*` declaration. Throws on no elements. */
 function signatures(container: Element): string[] {
@@ -60,17 +57,6 @@ function without(a: string[], b: string[]): string[] {
   });
 }
 
-function renderOnServer(ui: ReactElement): string {
-  vi.stubGlobal('window', undefined);
-  vi.stubGlobal('document', undefined);
-  vi.stubGlobal('localStorage', undefined);
-  try {
-    return renderToString(ui);
-  } finally {
-    vi.unstubAllGlobals();
-  }
-}
-
 interface Result {
   server: string[];
   hydrated: string[];
@@ -88,41 +74,18 @@ async function serverThenHydrate(
   inspect?: (container: Element) => void,
 ): Promise<Result> {
   const html = renderOnServer(make(true));
-  const container = document.createElement('div');
-  container.innerHTML = html;
-  document.body.appendChild(container);
-  const server = signatures(container);
-  onClient?.();
-
-  const complaints: string[] = [];
-  const consoleError = console.error;
-  const spy = vi.spyOn(console, 'error').mockImplementation((...args: unknown[]) => {
-    const line = args.map(String).join(' ');
-    // Anything that is not about hydration still reaches the suite's own console gate.
-    if (HYDRATION.test(line)) complaints.push(line.slice(0, 600));
-    else consoleError(...args);
+  let server: string[] = [];
+  let hydrated: string[] = [];
+  const complaints = await hydrateAndCollect(html, make(false), {
+    beforeHydrate: (container) => {
+      server = signatures(container);
+      onClient?.();
+    },
+    inspect: (container) => {
+      hydrated = signatures(container);
+      inspect?.(container);
+    },
   });
-  let root: ReturnType<typeof hydrateRoot> | undefined;
-  let hydrated: string[];
-  try {
-    await act(async () => {
-      root = hydrateRoot(container, make(false), {
-        onRecoverableError: (e) => complaints.push(`onRecoverableError: ${String(e).slice(0, 600)}`),
-      });
-    });
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 50));
-    });
-    hydrated = signatures(container);
-    inspect?.(container);
-  } finally {
-    spy.mockRestore();
-    // React records a hoisted sheet as loaded for the whole document and never inserts it again, so the server's
-    // sheets must outlive the container: without this, later cases run with component sheets missing.
-    document.head.append(...container.querySelectorAll('style[data-href]'));
-    await act(async () => root?.unmount());
-    container.remove();
-  }
   return { server, hydrated, complaints };
 }
 

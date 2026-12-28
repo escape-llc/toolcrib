@@ -14,28 +14,18 @@
  *
  * API designed here: module `src/theme/insetFirstPaint.ts`, constant `INSET_FIRST_PAINT_CSS`.
  */
-import { describe, it, expect, vi } from 'vitest';
-import type { ReactElement } from 'react';
-import { renderToString } from 'react-dom/server';
+import { describe, it, expect } from 'vitest';
 import { ThemeProvider } from '../theme/themeContext';
 import { TOOLCRIB_FIRST_PAINT_CSS, TOOLCRIB_FIRST_PAINT_STYLE_ID } from '../theme/firstPaintStyles';
 import { RULE_VARIABLES_CSS } from '../theme/ruleReads';
 import { Card } from '../components/Card/Card';
 import { SurfaceProvider } from '../theme/SurfaceContext';
-import { parseHTML, parseStyleRules, requireSheet } from './testUtils/documentStyles';
+import { parseStyleRules, requireSheet } from './testUtils/documentStyles';
+import { serverRender } from './testUtils/hydration';
 import { propertyRegistrations } from './testUtils/toolkitSheets';
 import { CORNER_VARS, GATE_VARS, PAD_END_VAR, PAD_INLINE_VAR, PART_ATTR, insetRules } from './testUtils/insetApi';
 
 const modules = import.meta.glob('../theme/insetFirstPaint.ts', { eager: true }) as Record<string, { INSET_FIRST_PAINT_CSS?: unknown }>;
-
-function serverRender(element: ReactElement): DocumentFragment {
-  const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
-  try {
-    return parseHTML(renderToString(element));
-  } finally {
-    spy.mockRestore();
-  }
-}
 
 const app = (nonce?: string) => (
   <ThemeProvider nonce={nonce}>
