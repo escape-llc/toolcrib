@@ -198,6 +198,21 @@ describe('loadTestSource — computeDevDependenciesPatch raises overlapping rang
     expect(lines.some((l) => l.startsWith('-') && l.includes('"^4.1.0"'))).toBe(false); // dependencies line untouched
   });
 
+  it('R9: a dependencies entry that does not intersect the peer range is left untouched while devDependencies is raised', () => {
+    const built = buildFakeProject({ withTests: true });
+    projectRoot = built.projectRoot;
+    const testSource = loadTestSource(built.vendoredRoot);
+
+    const input = pkgText({
+      dependencies: { vitest: '^3.0.0' },
+      devDependencies: { vitest: '>=3.0.0', '@testing-library/react': '^16.2.0' },
+    });
+    const patch = testSource.computeDevDependenciesPatch(input);
+    const lines = patch.split('\n');
+    expect(lines.filter((l) => l.startsWith('+    "vitest": "^4.0.0"'))).toHaveLength(1);
+    expect(lines.some((l) => l.startsWith('-') && l.includes('"^3.0.0"'))).toBe(false);
+  });
+
   it('R2: the devDependencies entry is rewritten and a stricter dependencies entry is kept', () => {
     const built = buildFakeProject({ withTests: true });
     projectRoot = built.projectRoot;

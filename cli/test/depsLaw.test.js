@@ -266,6 +266,15 @@ describe('buildProposedPackageJson - toRaise (#1412)', () => {
     expect('devDependencies' in proposed).toBe(false);
   });
 
+  it('R9: a field whose own range does not intersect the required range is left untouched', () => {
+    const pkg = { dependencies: { pkg: '^3.0.0' }, devDependencies: { pkg: '^1.20.0' } };
+    const decisions = resolveDependencyDecisions(pkg, { pkg: '^1.23.0' });
+    expect(decisions.toRaise.map((e) => e.name)).toEqual(['pkg']); // devDependencies wins the lookup
+    const proposed = buildProposedPackageJson(pkg, decisions.toAdd, 'dependencies', decisions.toRaise);
+    expect(proposed.devDependencies).toEqual({ pkg: '^1.23.0' });
+    expect(proposed.dependencies).toEqual({ pkg: '^3.0.0' });
+  });
+
   it('R2: with both fields declaring the name, only the field whose own range is not a subset is rewritten', () => {
     // devDependencies (^1.20.0) wins the lookup and is not a subset; dependencies (^1.24.0) already is.
     const pkg = { dependencies: { pkg: '^1.24.0' }, devDependencies: { pkg: '^1.20.0' } };
