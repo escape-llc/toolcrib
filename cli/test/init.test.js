@@ -24,7 +24,8 @@ import { resolveVersion } from '../src/lib/github.js';
 import { initCommand } from '../src/commands/init.js';
 import { proposeLockUpdate, proposeGitignore } from '../src/lib/project.js';
 import { buildManagedBlock } from '../src/lib/managedDocs.js';
-import { newOxlintConfig } from '../src/lib/lintConfig.js';
+import { newOxlintConfig, OXLINT_RANGE } from '../src/lib/lintConfig.js';
+import * as p from '@clack/prompts';
 
 /** Matches the real shape returned by lib/release.js's fetchRelease. */
 function fakeRelease(version, files, peerDependencies = {}) {
@@ -563,6 +564,26 @@ describe('initCommand — raising overlapping dependency ranges (#1412)', () => 
     expect(patch).toBeDefined();
     expect(patch).toContain('+    "react-aria-components": "^1.23.0"');
     expect(patch).toContain('-    "react-aria-components": "^1.20.0"');
+  });
+
+  it('lists an oxlint raise staged by lint wiring (no lint config, oxlint ^1.0.0 declared)', async () => {
+    fs.writeFileSync(
+      path.join(tmpDir, 'package.json'),
+      JSON.stringify(
+        { name: 'x', imports: { '#toolcrib': './toolcrib/index.ts' }, dependencies: { react: '^19.0.0' }, devDependencies: { oxlint: '^1.0.0' } },
+        null,
+        2
+      ) + '\n'
+    );
+    const info = vi.spyOn(p.log, 'info').mockImplementation(() => {});
+    try {
+      await initCommand({ version: 'latest', situation: 'new' });
+      expect(readPatch('package.json')).toContain(`+    "oxlint": "${OXLINT_RANGE}"`);
+      const listed = info.mock.calls.map((c) => String(c[0])).join('\n');
+      expect(listed).toContain(`oxlint: ^1.0.0 -> ${OXLINT_RANGE}`);
+    } finally {
+      info.mockRestore();
+    }
   });
 
   it('proposes no package.json patch when the declared range is already a subset', async () => {
