@@ -515,20 +515,22 @@ export async function mergeCommand(options) {
   const pkgPath = path.join(packageRoot, 'package.json');
   const userPkg = readJsonIfExists(pkgPath);
   let depConflicts = [];
+  let depRaises = [];
   let removedPeers = [];
   let lintPlan = null;
   if (userPkg) {
     const depDecisions = resolveDependencyDecisions(userPkg, newRelease.config?.peerDependencies ?? {});
-    const pkgWithDeps = depDecisions.toAdd.length > 0
-      ? buildProposedPackageJson(userPkg, depDecisions.toAdd)
+    const pkgWithDeps = depDecisions.toAdd.length > 0 || depDecisions.toRaise.length > 0
+      ? buildProposedPackageJson(userPkg, depDecisions.toAdd, 'dependencies', depDecisions.toRaise)
       : userPkg;
     // The vendored tests' own peers are dev tooling, so devDependencies, as in init.
     const testsDepDecisions = newTestsRelease
       ? resolveDependencyDecisions(pkgWithDeps, newTestsRelease.config?.peerDependencies ?? {})
       : null;
-    const pkgWithAllDeps = testsDepDecisions?.toAdd.length > 0
-      ? buildProposedPackageJson(pkgWithDeps, testsDepDecisions.toAdd, 'devDependencies')
+    const pkgWithAllDeps = testsDepDecisions?.toAdd.length > 0 || testsDepDecisions?.toRaise.length > 0
+      ? buildProposedPackageJson(pkgWithDeps, testsDepDecisions.toAdd, 'devDependencies', testsDepDecisions.toRaise)
       : pkgWithDeps;
+    depRaises = [...depDecisions.toRaise, ...(testsDepDecisions?.toRaise ?? [])];
     depConflicts = [...depDecisions.conflicts, ...(testsDepDecisions?.conflicts ?? [])];
     // Peers the old release needed and the new one doesn't: reported, never
     // removed -- the project may use them itself.
@@ -546,7 +548,7 @@ export async function mergeCommand(options) {
     }
     depConflicts.push(...lintPlan.conflicts);
     const importsResult = mergeImportsField(lintPlan.pkg, TOOLKIT_IMPORTS_ENTRY);
-    if (depDecisions.toAdd.length > 0 || testsDepDecisions?.toAdd.length > 0 || lintPlan.pkgChanged || importsResult.changed) {
+    if (depDecisions.toAdd.length > 0 || depDecisions.toRaise.length > 0 || testsDepDecisions?.toAdd.length > 0 || testsDepDecisions?.toRaise.length > 0 || lintPlan.pkgChanged || importsResult.changed) {
       changes.propose(
         joinPatchPath(prefix, 'package.json'),
         readTextIfExists(pkgPath),
@@ -621,6 +623,12 @@ export async function mergeCommand(options) {
     );
   }
 
+  if (depRaises.length > 0) {
+    p.log.info(
+      `${depRaises.length} dependency range(s) staged to be raised to toolcrib's range (yours admitted older versions):\n` +
+        depRaises.map((r) => `  ${r.name}: ${r.userRange} -> ${r.requiredRange}`).join('\n')
+    );
+  }
   if (depConflicts.length > 0) {
     process.exitCode = 1;
     p.log.warn(

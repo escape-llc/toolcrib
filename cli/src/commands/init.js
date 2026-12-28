@@ -178,8 +178,8 @@ export async function initCommand(options) {
   }
 
   const depDecisions = resolveDependencyDecisions(userPkg, release.config.peerDependencies);
-  const pkgWithDeps = depDecisions.toAdd.length > 0
-    ? buildProposedPackageJson(userPkg, depDecisions.toAdd)
+  const pkgWithDeps = depDecisions.toAdd.length > 0 || depDecisions.toRaise.length > 0
+    ? buildProposedPackageJson(userPkg, depDecisions.toAdd, 'dependencies', depDecisions.toRaise)
     : userPkg;
 
   // --with-tests: the test suite's own peerDependencies (vitest,
@@ -191,8 +191,8 @@ export async function initCommand(options) {
   const testsDepDecisions = testsRelease
     ? resolveDependencyDecisions(pkgWithDeps, testsRelease.config.peerDependencies)
     : null;
-  const pkgWithAllDeps = testsDepDecisions?.toAdd.length > 0
-    ? buildProposedPackageJson(pkgWithDeps, testsDepDecisions.toAdd, 'devDependencies')
+  const pkgWithAllDeps = testsDepDecisions?.toAdd.length > 0 || testsDepDecisions?.toRaise.length > 0
+    ? buildProposedPackageJson(pkgWithDeps, testsDepDecisions.toAdd, 'devDependencies', testsDepDecisions.toRaise)
     : pkgWithDeps;
 
   // Combined into one patch against package.json — a second propose() call
@@ -208,7 +208,7 @@ export async function initCommand(options) {
   }
 
   const importsResult = mergeImportsField(lintPlan.pkg, TOOLKIT_IMPORTS_ENTRY);
-  if (depDecisions.toAdd.length > 0 || testsDepDecisions?.toAdd.length > 0 || lintPlan.pkgChanged || importsResult.changed) {
+  if (depDecisions.toAdd.length > 0 || depDecisions.toRaise.length > 0 || testsDepDecisions?.toAdd.length > 0 || testsDepDecisions?.toRaise.length > 0 || lintPlan.pkgChanged || importsResult.changed) {
     changes.propose(
       joinPatchPath(prefix, 'package.json'),
       readTextIfExists(pkgPath),
@@ -311,6 +311,7 @@ export async function initCommand(options) {
   await changes.writeAll(instructionsRoot);
   p.log.success(`Staged ${changes.count()} change(s):\n${changes.summarize()}`);
 
+  reportRaises([...depDecisions.toRaise, ...(testsDepDecisions?.toRaise ?? [])]);
   reportConflicts([...depDecisions.conflicts, ...(testsDepDecisions?.conflicts ?? []), ...lintPlan.conflicts]);
   for (const note of lintPlan.notes) p.log.info(note);
 
@@ -344,6 +345,14 @@ export async function initCommand(options) {
   p.outro(
     `Review the patches in ${stagingDisplay}/, then run:\n` +
       `  toolcrib apply${missingSituation}${claudeStubNote}${withTestsNote}`
+  );
+}
+
+function reportRaises(raises) {
+  if (raises.length === 0) return;
+  p.log.info(
+    `${raises.length} dependency range(s) staged to be raised to toolcrib's range (yours admitted older versions):\n` +
+      raises.map((r) => `  ${r.name}: ${r.userRange} -> ${r.requiredRange}`).join('\n')
   );
 }
 

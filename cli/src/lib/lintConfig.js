@@ -136,14 +136,18 @@ export function newOxlintConfig() {
 
 /**
  * For a project with no lint setup: add the oxlint devDependency and a
- * `lint` script (only when absent). An existing incompatible oxlint is
- * reported as a conflict, never overwritten. Returns
- * `{ pkg, changed, conflicts }`.
+ * `lint` script (only when absent). An existing oxlint range that overlaps
+ * but admits older versions is raised to OXLINT_RANGE; an existing
+ * incompatible oxlint (no overlap) is reported as a conflict, never
+ * overwritten. Returns `{ pkg, changed, conflicts }`.
  */
 export function proposePackageJsonLint(pkg) {
   const decisions = resolveDependencyDecisions(pkg, { oxlint: OXLINT_RANGE });
-  let proposed = decisions.toAdd.length > 0 ? buildProposedPackageJson(pkg, decisions.toAdd, 'devDependencies') : pkg;
-  let changed = decisions.toAdd.length > 0;
+  const depsChanged = decisions.toAdd.length > 0 || decisions.toRaise.length > 0;
+  let proposed = depsChanged
+    ? buildProposedPackageJson(pkg, decisions.toAdd, 'devDependencies', decisions.toRaise)
+    : pkg;
+  let changed = depsChanged;
   if (!proposed.scripts?.lint) {
     proposed = structuredClone(proposed);
     proposed.scripts = { ...(proposed.scripts || {}), lint: 'oxlint' };
@@ -152,11 +156,19 @@ export function proposePackageJsonLint(pkg) {
   return { pkg: proposed, changed, conflicts: decisions.conflicts };
 }
 
-/** For kind `oxlint`: only reports an oxlint version the rules can't run on. */
+/**
+ * For kind `oxlint`: only reports an oxlint version the rules can't run on,
+ * i.e. its conflicts followed by its toRaise entries (each with a `reason`).
+ */
 export function checkOxlintDependency(pkg) {
   const userRange = pkg.dependencies?.oxlint ?? pkg.devDependencies?.oxlint;
   if (!userRange) return [];
-  return resolveDependencyDecisions(pkg, { oxlint: OXLINT_RANGE }).conflicts;
+  const decisions = resolveDependencyDecisions(pkg, { oxlint: OXLINT_RANGE });
+  const raises = decisions.toRaise.map((r) => ({
+    ...r,
+    reason: 'range admits oxlint versions the rules cannot run on — raise it',
+  }));
+  return [...decisions.conflicts, ...raises];
 }
 
 /** Text printed for an ESLint flat-config project (nothing is changed). */

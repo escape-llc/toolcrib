@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { structuredPatch } from 'diff';
+import semver from 'semver';
 
 const TESTS_DIRNAME = '__tests__';
 const TESTS_CONFIG_FILENAME = '.toolcrib-tests-config.json';
@@ -91,14 +92,15 @@ export function loadTestSource(vendoredRoot) {
      * all; every other tool here is read-only too), just returned as data
      * for the calling agent to review and apply however it chooses,
      * mirroring cli/'s own "always propose a patch, never silently write"
-     * convention (see cli/src/lib/patches.js's PendingChanges). Existing
-     * devDependencies entries are left untouched; a name already present
-     * (any range) is left alone rather than overwritten, since this
-     * server has no way to know if a consumer deliberately pinned a
-     * different compatible version.
+     * convention (see cli/src/lib/patches.js's PendingChanges). A name
+     * already declared whose range is a subset of the peer range is left
+     * alone (a stricter pin is never loosened), as is one that doesn't
+     * intersect it or isn't a valid range; one that intersects but admits
+     * older versions is raised to the peer range in every field that
+     * declares it.
      *
      * Returns null if there's nothing to propose (no config loaded, or
-     * every declared dependency is already present).
+     * nothing to add or raise).
      */
     computeDevDependenciesPatch(packageJsonContent) {
       const peerDependencies = config?.peerDependencies;
@@ -119,12 +121,31 @@ export function loadTestSource(vendoredRoot) {
 
       const existing = { ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}) };
       const toAdd = Object.entries(peerDependencies).filter(([name]) => !existing[name]);
-      if (toAdd.length === 0) return null;
+      // A declared range that intersects the peer range but is not a subset
+      // of it admits older versions (#1412): raise it, field by field.
+      const toRaise = Object.entries(peerDependencies).filter(([name, required]) => {
+        const userRange = existing[name];
+        return (
+          userRange &&
+          semver.validRange(userRange) &&
+          !semver.subset(userRange, required) &&
+          semver.intersects(userRange, required)
+        );
+      });
+      if (toAdd.length === 0 && toRaise.length === 0) return null;
 
       const proposed = structuredClone(pkg);
       proposed.devDependencies ??= {};
       for (const [name, range] of toAdd) {
         proposed.devDependencies[name] = range;
+      }
+      for (const [name, required] of toRaise) {
+        for (const field of ['dependencies', 'devDependencies']) {
+          const own = proposed[field]?.[name];
+          if (!own) continue;
+          if (semver.validRange(own) && semver.subset(own, required)) continue;
+          proposed[field][name] = required;
+        }
       }
 
       // Diff on LF-normalized text, then re-emit every context/removed line

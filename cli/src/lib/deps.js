@@ -5,16 +5,20 @@ import semver from 'semver';
  * already declared in the consumer's package.json, using real semver
  * range intersection rather than string equality.
  *
- * Three buckets:
+ * Four buckets (they partition the required names):
  *  - toAdd:      not present at all, safe to add
- *  - compatible: present and overlaps the required range, leave alone
+ *  - compatible: present and the user range is a subset of the required
+ *                range (every version it admits satisfies it), leave alone
+ *  - toRaise:    present and overlaps the required range but also admits
+ *                versions outside it (e.g. ^1.20.0 vs ^1.23.0); propose
+ *                raising it to the required range
  *  - conflicts:  present but no overlap (or an unrecognized specifier
  *                like "workspace:*" or a git URL) — needs a human decision
  */
 export function resolveDependencyDecisions(userPkg, requiredDeps) {
   const userDeps = { ...(userPkg.dependencies || {}), ...(userPkg.devDependencies || {}) };
 
-  const decisions = { toAdd: [], compatible: [], conflicts: [] };
+  const decisions = { toAdd: [], compatible: [], toRaise: [], conflicts: [] };
 
   for (const [name, requiredRange] of Object.entries(requiredDeps)) {
     const userRange = userDeps[name];
@@ -34,8 +38,10 @@ export function resolveDependencyDecisions(userPkg, requiredDeps) {
       continue;
     }
 
-    if (semver.intersects(userRange, requiredRange)) {
+    if (semver.subset(userRange, requiredRange)) {
       decisions.compatible.push({ name, userRange, requiredRange });
+    } else if (semver.intersects(userRange, requiredRange)) {
+      decisions.toRaise.push({ name, userRange, requiredRange });
     } else {
       decisions.conflicts.push({ name, userRange, requiredRange, reason: 'version range mismatch' });
     }
@@ -46,17 +52,31 @@ export function resolveDependencyDecisions(userPkg, requiredDeps) {
 
 /**
  * Produce the proposed package.json content (as an object) reflecting
- * toAdd only. `depsField` defaults to "dependencies" (core toolkit
+ * toAdd and toRaise. `depsField` defaults to "dependencies" (core toolkit
  * peerDependencies); init.js's --with-tests path passes "devDependencies"
  * instead, since the test suite's own peer deps (vitest, testing-library,
  * jsdom — see toolcrib-tests.config.json) are dev tooling, not something a
- * consumer's production bundle should carry.
+ * consumer's production bundle should carry. `depsField` places toAdd
+ * entries only.
+ *
+ * Each toRaise entry is rewritten to its requiredRange in every field
+ * (dependencies, devDependencies) that declares the name, except a field
+ * whose own range is already a subset of requiredRange (a stricter range is
+ * never loosened). Never mutates its input.
  */
-export function buildProposedPackageJson(userPkg, toAdd, depsField = 'dependencies') {
+export function buildProposedPackageJson(userPkg, toAdd, depsField = 'dependencies', toRaise = []) {
   const proposed = structuredClone(userPkg);
-  proposed[depsField] ??= {};
+  if (toAdd.length > 0) proposed[depsField] ??= {};
   for (const { name, range } of toAdd) {
     proposed[depsField][name] = range;
+  }
+  for (const { name, requiredRange } of toRaise) {
+    for (const field of ['dependencies', 'devDependencies']) {
+      const own = proposed[field]?.[name];
+      if (!own) continue;
+      if (semver.validRange(own) && semver.subset(own, requiredRange)) continue;
+      proposed[field][name] = requiredRange;
+    }
   }
   return proposed;
 }
