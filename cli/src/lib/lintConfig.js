@@ -136,27 +136,39 @@ export function newOxlintConfig() {
 
 /**
  * For a project with no lint setup: add the oxlint devDependency and a
- * `lint` script (only when absent). An existing incompatible oxlint is
- * reported as a conflict, never overwritten. Returns
- * `{ pkg, changed, conflicts }`.
+ * `lint` script (only when absent). An existing oxlint range that overlaps
+ * but admits older versions is raised to OXLINT_RANGE; an existing
+ * incompatible oxlint (no overlap) is reported as a conflict, never
+ * overwritten. Returns `{ pkg, changed, conflicts, raises }`.
  */
 export function proposePackageJsonLint(pkg) {
   const decisions = resolveDependencyDecisions(pkg, { oxlint: OXLINT_RANGE });
-  let proposed = decisions.toAdd.length > 0 ? buildProposedPackageJson(pkg, decisions.toAdd, 'devDependencies') : pkg;
-  let changed = decisions.toAdd.length > 0;
+  const depsChanged = decisions.toAdd.length > 0 || decisions.toRaise.length > 0;
+  let proposed = depsChanged
+    ? buildProposedPackageJson(pkg, decisions.toAdd, 'devDependencies', decisions.toRaise)
+    : pkg;
+  let changed = depsChanged;
   if (!proposed.scripts?.lint) {
     proposed = structuredClone(proposed);
     proposed.scripts = { ...(proposed.scripts || {}), lint: 'oxlint' };
     changed = true;
   }
-  return { pkg: proposed, changed, conflicts: decisions.conflicts };
+  return { pkg: proposed, changed, conflicts: decisions.conflicts, raises: decisions.toRaise };
 }
 
-/** For kind `oxlint`: only reports an oxlint version the rules can't run on. */
+/**
+ * For kind `oxlint`: only reports an oxlint version the rules can't run on,
+ * i.e. its conflicts followed by its toRaise entries (each with a `reason`).
+ */
 export function checkOxlintDependency(pkg) {
   const userRange = pkg.dependencies?.oxlint ?? pkg.devDependencies?.oxlint;
   if (!userRange) return [];
-  return resolveDependencyDecisions(pkg, { oxlint: OXLINT_RANGE }).conflicts;
+  const decisions = resolveDependencyDecisions(pkg, { oxlint: OXLINT_RANGE });
+  const raises = decisions.toRaise.map((r) => ({
+    ...r,
+    reason: 'range admits oxlint versions the rules cannot run on — raise it',
+  }));
+  return [...decisions.conflicts, ...raises];
 }
 
 /** Text printed for an ESLint flat-config project (nothing is changed). */
@@ -194,19 +206,21 @@ export function oxlintManualSnippet() {
  * already merged); the returned `pkg` builds on it, so the caller folds it
  * into its single package.json patch.
  *
- * Returns `{ setup, pkg, pkgChanged, configChange, conflicts, notes }`:
+ * Returns `{ setup, pkg, pkgChanged, configChange, conflicts, raises, notes }`
+ * (`raises` are the oxlint raises staged by the no-lint-setup path):
  * `configChange` is `{ relPath, current, proposed }` or null; `notes` are
  * messages to print (hand-edit instructions) when nothing can be staged.
  */
 export function planLintWiring(projectRoot, pkg) {
   const setup = detectLintSetup(projectRoot, pkg);
-  const plan = { setup, pkg, pkgChanged: false, configChange: null, conflicts: [], notes: [] };
+  const plan = { setup, pkg, pkgChanged: false, configChange: null, conflicts: [], raises: [], notes: [] };
 
   if (setup.kind === 'none') {
     const lint = proposePackageJsonLint(pkg);
     plan.pkg = lint.pkg;
     plan.pkgChanged = lint.changed;
     plan.conflicts = lint.conflicts;
+    plan.raises = lint.raises;
     plan.configChange = { relPath: OXLINT_FILE, current: '', proposed: newOxlintConfig() };
   } else if (setup.kind === 'oxlint') {
     plan.conflicts = checkOxlintDependency(pkg);

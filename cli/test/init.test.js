@@ -24,7 +24,8 @@ import { resolveVersion } from '../src/lib/github.js';
 import { initCommand } from '../src/commands/init.js';
 import { proposeLockUpdate, proposeGitignore } from '../src/lib/project.js';
 import { buildManagedBlock } from '../src/lib/managedDocs.js';
-import { newOxlintConfig } from '../src/lib/lintConfig.js';
+import { newOxlintConfig, OXLINT_RANGE } from '../src/lib/lintConfig.js';
+import * as p from '@clack/prompts';
 
 /** Matches the real shape returned by lib/release.js's fetchRelease. */
 function fakeRelease(version, files, peerDependencies = {}) {
@@ -509,5 +510,98 @@ describe('initCommand — lint wiring', () => {
     process.exitCode = 0;
     await initCommand({ version: 'latest', situation: 'new' });
     expect(process.exitCode).toBe(1);
+  });
+});
+
+describe('initCommand — raising overlapping dependency ranges (#1412)', () => {
+  const tmp = useTmpDir('toolcrib-init-raise-test-', { chdir: true });
+  let tmpDir;
+  let originalExitCode;
+
+  const readPatch = (relPath) => {
+    const patchDir = path.join(tmpDir, 'toolcrib-patches');
+    expect(fs.existsSync(patchDir), 'init staged nothing at all').toBe(true);
+    const safeName = relPath.replace(/[/\\]/g, '-');
+    const file = fs.readdirSync(patchDir).find((f) => f.endsWith(`${safeName}.patch`));
+    return file ? fs.readFileSync(path.join(patchDir, file), 'utf-8') : undefined;
+  };
+  // A project where the only possible package.json change is a dependency raise:
+  // the #toolcrib import is wired and an ESLint config means no lint wiring.
+  const setPkg = (pkg) => {
+    fs.writeFileSync(
+      path.join(tmpDir, 'package.json'),
+      JSON.stringify(
+        { name: 'x', imports: { '#toolcrib': './toolcrib/index.ts' }, ...pkg, dependencies: { react: '^19.0.0', ...pkg.dependencies } },
+        null,
+        2
+      ) + '\n'
+    );
+    fs.writeFileSync(path.join(tmpDir, 'eslint.config.js'), 'export default [];');
+  };
+
+  beforeEach(() => {
+    tmpDir = tmp.dir;
+    originalExitCode = process.exitCode;
+    vi.resetAllMocks();
+    resolveVersion.mockImplementation((v) => Promise.resolve(v === 'latest' ? '1.0.0' : v));
+    fetchRelease.mockImplementation((v) =>
+      Promise.resolve(fakeRelease(v === 'latest' ? '1.0.0' : v, baseFiles(), { 'react-aria-components': '^1.23.0' }))
+    );
+    fetchTestsRelease.mockImplementation((v) =>
+      Promise.resolve(fakeTestsRelease(v, { '__tests__/Button.test.tsx': 'export {};\n' }, { vitest: '^4.0.0' }))
+    );
+  });
+
+  afterEach(() => {
+    process.exitCode = originalExitCode;
+  });
+
+  it('a raise alone is enough to stage a package.json patch holding the raised range', async () => {
+    setPkg({ dependencies: { 'react-aria-components': '^1.20.0' } });
+    await initCommand({ version: 'latest', situation: 'new' });
+
+    const patch = readPatch('package.json');
+    expect(patch).toBeDefined();
+    expect(patch).toContain('+    "react-aria-components": "^1.23.0"');
+    expect(patch).toContain('-    "react-aria-components": "^1.20.0"');
+  });
+
+  it('lists an oxlint raise staged by lint wiring (no lint config, oxlint ^1.0.0 declared)', async () => {
+    fs.writeFileSync(
+      path.join(tmpDir, 'package.json'),
+      JSON.stringify(
+        { name: 'x', imports: { '#toolcrib': './toolcrib/index.ts' }, dependencies: { react: '^19.0.0' }, devDependencies: { oxlint: '^1.0.0' } },
+        null,
+        2
+      ) + '\n'
+    );
+    const info = vi.spyOn(p.log, 'info').mockImplementation(() => {});
+    try {
+      await initCommand({ version: 'latest', situation: 'new' });
+      expect(readPatch('package.json')).toContain(`+    "oxlint": "${OXLINT_RANGE}"`);
+      const listed = info.mock.calls.map((c) => String(c[0])).join('\n');
+      expect(listed).toContain(`oxlint: ^1.0.0 -> ${OXLINT_RANGE}`);
+    } finally {
+      info.mockRestore();
+    }
+  });
+
+  it('proposes no package.json patch when the declared range is already a subset', async () => {
+    setPkg({ dependencies: { 'react-aria-components': '^1.24.0' } });
+    await initCommand({ version: 'latest', situation: 'new' });
+    expect(readPatch('package.json')).toBeUndefined();
+  });
+
+  it('--with-tests: a test-suite peer declared in devDependencies is raised there', async () => {
+    setPkg({
+      dependencies: { 'react-aria-components': '^1.24.0' },
+      devDependencies: { vitest: '>=3.0.0' },
+    });
+    await initCommand({ version: 'latest', situation: 'new', withTests: true });
+
+    const patch = readPatch('package.json');
+    expect(patch).toBeDefined();
+    expect(patch).toContain('+    "vitest": "^4.0.0"');
+    expect(patch).not.toContain('+    "react-aria-components"'); // the subset core range is left alone
   });
 });
