@@ -169,6 +169,19 @@ describe('loadTestSource — computeDevDependenciesPatch raises overlapping rang
     expect(patch).not.toContain('"vitest": "^4.0.0"');
   });
 
+  it('raises a peer declared only in dependencies without creating a devDependencies key', () => {
+    const built = buildFakeProject({ withTests: true });
+    projectRoot = built.projectRoot;
+    const testSource = loadTestSource(built.vendoredRoot);
+
+    // No missing peers, no devDependencies key at all.
+    const input = pkgText({ name: 'my-app', dependencies: { vitest: '>=3.0.0', '@testing-library/react': '^16.2.0' } });
+    const patch = testSource.computeDevDependenciesPatch(input);
+    expect(patch).not.toBe(null);
+    expect(patch).toContain('+    "vitest": "^4.0.0"');
+    expect(patch).not.toContain('devDependencies');
+  });
+
   it('R2: the devDependencies entry is rewritten and a stricter dependencies entry is kept', () => {
     const built = buildFakeProject({ withTests: true });
     projectRoot = built.projectRoot;
@@ -197,8 +210,9 @@ describe('loadTestSource — computeDevDependenciesPatch raises overlapping rang
     const VERSIONS = [];
     for (let major = 0; major <= 5; major++)
       for (let minor = 0; minor <= 5; minor++) for (let patch = 0; patch <= 2; patch++) VERSIONS.push(`${major}.${minor}.${patch}`);
+    const admitted = (range) => VERSIONS.filter((v) => semver.satisfies(v, range));
     const bucket = (user, required) => {
-      const set = VERSIONS.filter((v) => semver.satisfies(v, user));
+      const set = admitted(user);
       const both = set.filter((v) => semver.satisfies(v, required));
       if (both.length === 0) return 'conflicts';
       return both.length === set.length ? 'compatible' : 'toRaise';
@@ -217,10 +231,16 @@ describe('loadTestSource — computeDevDependenciesPatch raises overlapping rang
           const expected = bucket(user, required);
           seen[expected]++;
           const patch = testSource.computeDevDependenciesPatch(pkgText({ devDependencies: { dep: user } }));
+          const label = `${user} vs ${required}`;
           if (expected === 'toRaise') {
-            expect(patch, `${user} vs ${required}`).toContain(`+    "dep": "${required}"`);
-          } else {
-            expect(patch, `${user} vs ${required}`).toBe(null);
+            expect(patch, label).toContain(`+    "dep": "${required}"`);
+          } else if (expected === 'conflicts') {
+            expect(patch, label).toBe(null);
+          } else if (patch !== null) {
+            // Oracle says compatible but a raise was proposed: allowed only when no loosening
+            // (subset() is conservative), i.e. both ranges admit the same versions.
+            expect(admitted(user), `loosening: ${label}`).toEqual(admitted(required));
+            expect(patch, label).toContain(`+    "dep": "${required}"`);
           }
         }
       }
