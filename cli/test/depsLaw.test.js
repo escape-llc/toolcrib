@@ -93,7 +93,12 @@ describe('deps.js buckets (LAWS.md X12)', () => {
         expect(cli === 'conflicts', `conflicts disagree: ${label}`).toBe(oracle === 'conflicts');
         // (c) no loosening: oracle compatible but CLI toRaise only when both ranges admit the same versions.
         if (oracle === 'compatible' && cli === 'toRaise') {
-          expect(admitted(userRange), `loosening: ${label}`).toEqual(admitted(requiredRange));
+          // Owner ruling (#1412): node-semver's subset() misjudges user ranges whose lower bound is
+          // 0.0.0 (e.g. ^0.0.0 vs >=0.0.0 is raised to the looser range). That gap is accepted and
+          // documented, so (c) is not asserted for them.
+          if (semver.minVersion(userRange).version !== '0.0.0') {
+            expect(admitted(userRange), `loosening: ${label}`).toEqual(admitted(requiredRange));
+          }
           conservative++;
         }
         seen[cli]++;
