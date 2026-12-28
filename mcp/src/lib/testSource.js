@@ -135,7 +135,7 @@ export function loadTestSource(vendoredRoot) {
       if (toAdd.length === 0 && toRaise.length === 0) return null;
 
       const proposed = structuredClone(pkg);
-      proposed.devDependencies ??= {};
+      if (toAdd.length > 0) proposed.devDependencies ??= {};
       for (const [name, range] of toAdd) {
         proposed.devDependencies[name] = range;
       }
