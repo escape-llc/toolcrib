@@ -305,6 +305,7 @@ Law text lives in `contributing/LAWS.md`. One line each on what the law guards h
 - `kit:step-kits`: named step spreads are the only table of step factors, normalized by one function.
 - `kit:global-style-injection`: a rule that inline styles cannot express is injected once per document and id, with the CSP nonce.
 - `kit:ladder-scan`: an AST scan with exact-count allowlists keeps sizing literals from growing.
+- `kit:hydration-harness`: every server-then-hydrate law renders on a simulated server, hydrates and collects complaints through one harness, with one ICU whitespace simulator.
 
 ## D. Decisions
 

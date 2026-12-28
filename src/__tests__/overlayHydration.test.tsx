@@ -1,8 +1,7 @@
 import React from 'react';
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { renderToString } from 'react-dom/server';
-import { hydrateRoot } from 'react-dom/client';
-import { act } from '@testing-library/react';
+import { hydrateAndCollect } from './testUtils/hydration';
 import { ToolcribProvider } from '../components/ToolcribProvider/ToolcribProvider';
 import { Button } from '../components/Form/FormComponents';
 import { Modal } from '../components/Overlay/Modal';
@@ -19,36 +18,11 @@ import { Popup } from '../components/Overlay/Popup';
  * Server-renders `make(true)`, hydrates it with `make(false)`, and returns
  * every hydration complaint React raised plus the document afterwards.
  */
-async function serverThenHydrate(make: (server: boolean) => React.ReactElement) {
+async function serverThenHydrate(make: (server: boolean) => React.ReactElement, inspect?: () => void) {
+  // This server render keeps `window` defined, so it stays its own; only hydrate-and-collect is shared.
   const html = renderToString(<ToolcribProvider>{make(true)}</ToolcribProvider>);
-  const container = document.createElement('div');
-  container.innerHTML = html;
-  document.body.appendChild(container);
-  const complaints: string[] = [];
-  const spy = vi.spyOn(console, 'error').mockImplementation((...args: unknown[]) => {
-    complaints.push(args.map(String).join(' '));
-  });
-  let root: ReturnType<typeof hydrateRoot> | undefined;
-  try {
-    await act(async () => {
-      root = hydrateRoot(container, <ToolcribProvider>{make(false)}</ToolcribProvider>, {
-        onRecoverableError: e => complaints.push(String(e)),
-      });
-    });
-    // Portals and Base UI's frame-deferred effects mount after hydration.
-    await act(async () => {
-      await new Promise(r => setTimeout(r, 50));
-    });
-  } finally {
-    spy.mockRestore();
-  }
-  return {
-    complaints,
-    cleanup: () => {
-      act(() => root!.unmount());
-      container.remove();
-    },
-  };
+  // Portals and Base UI's frame-deferred effects mount after hydration (the harness settles 50 ms).
+  return hydrateAndCollect(html, <ToolcribProvider>{make(false)}</ToolcribProvider>, { inspect });
 }
 
 const cases: Array<[string, () => React.ReactElement]> = [
@@ -72,19 +46,20 @@ const cases: Array<[string, () => React.ReactElement]> = [
 
 describe('overlay SSR hydration', () => {
   it('control: a real server/client mismatch is caught', async () => {
-    const { complaints, cleanup } = await serverThenHydrate(server => <Button>{server ? 'Server' : 'Client'}</Button>);
+    const complaints = await serverThenHydrate(server => <Button>{server ? 'Server' : 'Client'}</Button>);
     expect(complaints.join('\n')).toMatch(/hydrat/i);
-    cleanup();
   });
 
   it.each(cases)('%s hydrates without a mismatch', async (name, make) => {
-    const { complaints, cleanup } = await serverThenHydrate(() => make());
+    let mounted: { text: string; dialog: boolean } | undefined;
+    const complaints = await serverThenHydrate(() => make(), () => {
+      mounted = { text: document.body.textContent ?? '', dialog: document.querySelector('[role="dialog"]') !== null };
+    });
     expect(complaints).toEqual([]);
     if (name.includes('open')) {
       // The portal content really mounted, in the document body.
-      expect(document.body.textContent).toContain(name.startsWith('Modal') ? 'Body' : 'Popup body');
-      if (name.startsWith('Modal')) expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+      expect(mounted!.text).toContain(name.startsWith('Modal') ? 'Body' : 'Popup body');
+      if (name.startsWith('Modal')) expect(mounted!.dialog).toBe(true);
     }
-    cleanup();
   });
 });

@@ -21,11 +21,11 @@
 import { StrictMode } from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, act, cleanup } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
 import { Carousel } from '../components/Carousel/Carousel';
 import { ThemeProvider, TOOLCRIB_ROOT_STYLE_ID } from '../theme/themeContext';
 import { setTo } from '../theme/patchAlgebra';
 import { cascadeAt } from './testUtils/factors';
+import { renderOnServer } from './testUtils/hydration';
 import { motionState, type MotionState } from './testUtils/motionSlice';
 
 const embla = vi.hoisted(() => {
@@ -260,16 +260,8 @@ describe.each([
 
 describe('L-armed: the server HTML', () => {
   function serverHTML(): HTMLElement {
-    vi.stubGlobal('window', undefined);
-    vi.stubGlobal('document', undefined);
-    let html: string;
-    try {
-      html = renderToString(tree({ reducedMotion: 'auto' }));
-    } finally {
-      vi.unstubAllGlobals();
-    }
     const host = document.createElement('div');
-    host.innerHTML = html;
+    host.innerHTML = renderOnServer(tree({ reducedMotion: 'auto' }));
     return host;
   }
 

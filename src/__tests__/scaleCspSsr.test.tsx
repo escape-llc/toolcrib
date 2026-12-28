@@ -9,14 +9,14 @@
  * under `toolcrib-scale` included, so it is in server HTML).
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { render, act } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
-import { hydrateRoot } from 'react-dom/client';
 import { ThemeProvider, TOOLCRIB_SCALE_STYLE_ID } from '../theme/themeContext';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
 import { scaleVariables, scaleInitialValuesCSS } from '../theme/scale';
 import { rootVar, parseHTML, requireSheet } from './testUtils/documentStyles';
 import { rootSheetDeclarationLines } from './testUtils/rootSheet';
+import { hydrateAndCollect } from './testUtils/hydration';
 
 const STYLE_ID = 'toolcrib-scale';
 
@@ -148,27 +148,20 @@ describe('scale hydration', () => {
     } finally {
       spy.mockRestore();
     }
-    const container = document.createElement('div');
-    container.innerHTML = html;
-    document.body.appendChild(container);
-    const complaints: string[] = [];
-    const errSpy = vi.spyOn(console, 'error').mockImplementation((...a: unknown[]) => {
-      complaints.push(a.map(String).join(' '));
+    let text = '';
+    let scale = '';
+    let tags = 0;
+    const complaints = await hydrateAndCollect(html, make(), {
+      settleMs: 20,
+      inspect: (container) => {
+        text = container.textContent ?? '';
+        scale = rootVar('--ai-scale');
+        tags = document.querySelectorAll(`#${STYLE_ID}`).length;
+      },
     });
-    let root: ReturnType<typeof hydrateRoot> | undefined;
-    try {
-      await act(async () => {
-        root = hydrateRoot(container, make(), { onRecoverableError: e => complaints.push(String(e)) });
-      });
-      await act(async () => { await new Promise(r => setTimeout(r, 20)); });
-    } finally {
-      errSpy.mockRestore();
-    }
     expect(complaints).toEqual([]);
-    expect(container.textContent).toContain('child-1204');
-    expect(rootVar('--ai-scale')).toBe('1.25');
-    expect(document.querySelectorAll(`#${STYLE_ID}`)).toHaveLength(1);
-    act(() => root!.unmount());
-    container.remove();
+    expect(text).toContain('child-1204');
+    expect(scale).toBe('1.25');
+    expect(tags).toBe(1);
   });
 });

@@ -20,9 +20,7 @@
  * `toolcrib-root-variables`, exported by themeContext as `TOOLCRIB_ROOT_STYLE_ID`.
  * The first-paint sheet id is the contract's.
  */
-import { describe, it, expect, afterEach, vi } from 'vitest';
-import type { ReactElement } from 'react';
-import { renderToString } from 'react-dom/server';
+import { describe, it, expect, afterEach } from 'vitest';
 import fc from 'fast-check';
 import { ThemeProvider } from '../theme/themeContext';
 import * as themeContext from '../theme/themeContext';
@@ -37,11 +35,11 @@ import {
   SERVER_FIELD_BY_SHEET,
   cssStructureErrors,
   findSheet,
-  parseHTML,
   parseStyleRules,
   requireSheet,
   toolkitStyles,
 } from './testUtils/documentStyles';
+import { serverRender } from './testUtils/hydration';
 
 /** A configuration that gives every provider sheet content, the responsive one included. */
 const PARAMS = {
@@ -49,16 +47,6 @@ const PARAMS = {
   baseColor: { h: 150, s: 70, v: 40 },
   paddingMode: { base: 'sm', lg: 'lg' },
 } as const;
-
-function serverRender(element: ReactElement): DocumentFragment {
-  // Splitter-style useLayoutEffect notices are an SSR asymmetry, not a failure.
-  const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
-  try {
-    return parseHTML(renderToString(element));
-  } finally {
-    spy.mockRestore();
-  }
-}
 
 const app = (nonce?: string) => (
   <ThemeProvider initialParameters={PARAMS} nonce={nonce}>
