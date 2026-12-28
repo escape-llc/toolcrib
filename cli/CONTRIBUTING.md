@@ -232,7 +232,7 @@ cd cli
 npm version <patch|minor|major> --no-git-tag-version   # see below re: --no-git-tag-version
 npm test               # full suite green
 npm pack --dry-run    # confirm exactly what would ship — should be
-                       # package.json + src/ only, ~20 files
+                       # package.json, README, LICENSE + src/ only
 npm publish --dry-run  # same validation a real publish runs (bin-script
                         # checks, package.json normalization), no network write
 git add package.json package-lock.json && git commit -m "Bump toolcrib CLI to vX.Y.Z"
