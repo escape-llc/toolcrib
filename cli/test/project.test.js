@@ -1,18 +1,15 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
+import { useTmpDir } from './helpers/tree.js';
 import { proposeGitignore, proposeLockUpdate, readLock, readGitignoreFenceVersion } from '../src/lib/project.js';
 
 describe('proposeGitignore', () => {
+  const tmp = useTmpDir('toolcrib-test-');
   let tmpDir;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-test-'));
-  });
-
-  afterEach(() => {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    tmpDir = tmp.dir;
   });
 
   it('proposes creating .gitignore when none exists', () => {
@@ -63,14 +60,11 @@ describe('proposeGitignore', () => {
 });
 
 describe('readGitignoreFenceVersion', () => {
+  const tmp = useTmpDir('toolcrib-test-');
   let tmpDir;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-test-'));
-  });
-
-  afterEach(() => {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    tmpDir = tmp.dir;
   });
 
   it('returns null when .gitignore has no managed fence', () => {
@@ -86,14 +80,11 @@ describe('readGitignoreFenceVersion', () => {
 });
 
 describe('lock file helpers', () => {
+  const tmp = useTmpDir('toolcrib-test-');
   let tmpDir;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-test-'));
-  });
-
-  afterEach(() => {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    tmpDir = tmp.dir;
   });
 
   it('readLock returns null when no lock file exists', () => {

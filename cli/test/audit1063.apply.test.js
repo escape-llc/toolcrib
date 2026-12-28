@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
+import { useTmpDir } from './helpers/tree.js';
 
 vi.mock('../src/lib/git.js', () => ({
   isGitInstalled: vi.fn(),
@@ -17,16 +17,14 @@ import { applyCommand } from '../src/commands/apply.js';
 
 // Law 5: a failed patch makes the process exit non-zero.
 describe('applyCommand exit code (audit #1063)', () => {
+  const tmp = useTmpDir('toolcrib-audit-apply-', { chdir: true });
   let tmpDir;
-  let originalCwd;
   let originalExitCode;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-audit-apply-'));
-    originalCwd = process.cwd();
+    tmpDir = tmp.dir;
     originalExitCode = process.exitCode;
     process.exitCode = undefined;
-    process.chdir(tmpDir);
     vi.resetAllMocks();
     isGitInstalled.mockResolvedValue(true);
     ensureGitRepo.mockResolvedValue(true);
@@ -37,8 +35,6 @@ describe('applyCommand exit code (audit #1063)', () => {
 
   afterEach(() => {
     process.exitCode = originalExitCode;
-    process.chdir(originalCwd);
-    fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
   it('sets process.exitCode to 1 when any patch fails', async () => {

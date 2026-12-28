@@ -1,9 +1,6 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import { createTwoFilesPatch } from 'diff';
 import {
   isGitInstalled,
@@ -14,9 +11,7 @@ import {
   shellSafeArgs,
 } from '../src/lib/git.js';
 import { readTextIfExists } from '../src/lib/project.js';
-
-const execFileAsync = promisify(execFile);
-const isWindows = process.platform === 'win32';
+import { useTmpDir, git, initRepo } from './helpers/tree.js';
 
 /**
  * Real git, not mocked child_process — matching this repo's own stated
@@ -28,14 +23,11 @@ const isWindows = process.platform === 'win32';
  * handling, or exit-code interpretation is right.
  */
 describe('git.js (real git subprocess)', () => {
+  const tmp = useTmpDir('toolcrib-git-test-');
   let tmpDir;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-git-test-'));
-  });
-
-  afterEach(() => {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    tmpDir = tmp.dir;
   });
 
   it('isGitInstalled resolves true when git is on PATH (true in every environment this suite runs in)', async () => {
@@ -47,7 +39,7 @@ describe('git.js (real git subprocess)', () => {
   });
 
   it('isInsideGitRepo is true once the directory has been git-initialized', async () => {
-    await execFileAsync('git', ['init'], { cwd: tmpDir, shell: isWindows });
+    git(tmpDir, ['init']);
     expect(await isInsideGitRepo(tmpDir)).toBe(true);
   });
 
@@ -59,7 +51,6 @@ describe('git.js (real git subprocess)', () => {
 
   describe('gitApplyStreaming', () => {
     beforeEach(async () => {
-      await execFileAsync('git', ['init'], { cwd: tmpDir, shell: isWindows });
       // Real `git apply` (invoked below via the actual gitApplyStreaming
       // subprocess, not a mock) checks out the patched file through
       // whatever `core.autocrlf` this repo resolves to -- which on a
@@ -75,7 +66,7 @@ describe('git.js (real git subprocess)', () => {
       // platform this suite runs on. Found for real: this exact assertion
       // failed on windows-latest the first time cli/'s suite ever ran
       // there (see ci.yml's cli-windows job).
-      await execFileAsync('git', ['config', 'core.autocrlf', 'false'], { cwd: tmpDir, shell: isWindows });
+      initRepo(tmpDir, { identity: false });
     });
 
     it('applies a real, valid patch and reports success', async () => {
@@ -163,7 +154,7 @@ describe('git.js (real git subprocess)', () => {
 
   describe('ensureGitRepo', () => {
     it('returns true immediately, without calling confirmFn, when already inside a git repo', async () => {
-      await execFileAsync('git', ['init'], { cwd: tmpDir, shell: isWindows });
+      git(tmpDir, ['init']);
       let confirmCalled = false;
       const confirmFn = async () => {
         confirmCalled = true;

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
+import { useTmpDir } from './helpers/tree.js';
 
 // initCommand imports fetchRelease/fetchTestsRelease directly from
 // lib/release.js — mock the whole module, same approach as merge.test.js,
@@ -57,22 +57,15 @@ function baseFiles() {
 }
 
 describe('initCommand — instruction file targeting', () => {
+  const tmp = useTmpDir('toolcrib-init-test-', { chdir: true });
   let tmpDir;
-  let originalCwd;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-init-test-'));
-    originalCwd = process.cwd();
-    process.chdir(tmpDir);
+    tmpDir = tmp.dir;
     fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify({ name: 'x', dependencies: { react: '^19.0.0' } }, null, 2) + '\n');
     vi.resetAllMocks();
     resolveVersion.mockImplementation((v) => Promise.resolve(v === 'latest' ? '1.0.0' : v));
     fetchRelease.mockImplementation((v) => Promise.resolve(fakeRelease(v === 'latest' ? '1.0.0' : v, baseFiles())));
-  });
-
-  afterEach(() => {
-    process.chdir(originalCwd);
-    fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
   it('writes the managed block into an existing CLAUDE.md instead of creating a new AGENTS.md', async () => {
@@ -135,14 +128,12 @@ describe('initCommand — instruction file targeting', () => {
 });
 
 describe('initCommand — dependency conflict exit code', () => {
+  const tmp = useTmpDir('toolcrib-init-conflict-test-', { chdir: true });
   let tmpDir;
-  let originalCwd;
   let originalExitCode;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-init-conflict-test-'));
-    originalCwd = process.cwd();
-    process.chdir(tmpDir);
+    tmpDir = tmp.dir;
     vi.resetAllMocks();
     resolveVersion.mockImplementation((v) => Promise.resolve(v === 'latest' ? '1.0.0' : v));
     fetchRelease.mockImplementation((v) =>
@@ -155,8 +146,6 @@ describe('initCommand — dependency conflict exit code', () => {
   });
 
   afterEach(() => {
-    process.chdir(originalCwd);
-    fs.rmSync(tmpDir, { recursive: true, force: true });
     process.exitCode = originalExitCode;
   });
 
@@ -186,21 +175,17 @@ describe('initCommand — dependency conflict exit code', () => {
 });
 
 describe('initCommand — other early-exit and no-op paths', () => {
+  const tmp = useTmpDir('toolcrib-init-edge-test-', { chdir: true });
   let tmpDir;
-  let originalCwd;
   let originalExitCode;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-init-edge-test-'));
-    originalCwd = process.cwd();
-    process.chdir(tmpDir);
+    tmpDir = tmp.dir;
     vi.resetAllMocks();
     originalExitCode = process.exitCode;
   });
 
   afterEach(() => {
-    process.chdir(originalCwd);
-    fs.rmSync(tmpDir, { recursive: true, force: true });
     process.exitCode = originalExitCode;
   });
 
@@ -307,13 +292,11 @@ function fakeTestsRelease(version, files, peerDependencies = {}) {
 }
 
 describe('initCommand — --with-tests', () => {
+  const tmp = useTmpDir('toolcrib-init-tests-flag-test-', { chdir: true });
   let tmpDir;
-  let originalCwd;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-init-tests-flag-test-'));
-    originalCwd = process.cwd();
-    process.chdir(tmpDir);
+    tmpDir = tmp.dir;
     fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify({ name: 'x', dependencies: { react: '^19.0.0' } }, null, 2) + '\n');
     vi.resetAllMocks();
     resolveVersion.mockImplementation((v) => Promise.resolve(v === 'latest' ? '1.0.0' : v));
@@ -323,11 +306,6 @@ describe('initCommand — --with-tests', () => {
         fakeTestsRelease(v, { '__tests__/Button.test.tsx': 'export {};\n' }, { vitest: '^4.0.0' })
       )
     );
-  });
-
-  afterEach(() => {
-    process.chdir(originalCwd);
-    fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
   it('never calls fetchTestsRelease when the flag is omitted', async () => {
@@ -421,13 +399,11 @@ function findPatchFor(patchDir, relPath) {
 }
 
 describe('initCommand — staging safety', () => {
+  const tmp = useTmpDir('toolcrib-init-staged-test-', { chdir: true });
   let tmpDir;
-  let originalCwd;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-init-staged-test-'));
-    originalCwd = process.cwd();
-    process.chdir(tmpDir);
+    tmpDir = tmp.dir;
     fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify({ name: 'x', dependencies: { react: '^19.0.0' } }, null, 2) + '\n');
     vi.resetAllMocks();
     process.exitCode = undefined;
@@ -436,9 +412,7 @@ describe('initCommand — staging safety', () => {
   });
 
   afterEach(() => {
-    process.chdir(originalCwd);
     process.exitCode = undefined;
-    fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
   it('refuses to start over a non-empty ./toolcrib-patches/ and leaves it untouched', async () => {
@@ -464,8 +438,8 @@ describe('initCommand — staging safety', () => {
 });
 
 describe('initCommand — lint wiring', () => {
+  const tmp = useTmpDir('toolcrib-init-lint-test-', { chdir: true });
   let tmpDir;
-  let originalCwd;
   let originalExitCode;
 
   const readPatch = (relPath) => {
@@ -477,9 +451,7 @@ describe('initCommand — lint wiring', () => {
   const setPkg = (pkg) => fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify(pkg, null, 2) + '\n');
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-init-lint-test-'));
-    originalCwd = process.cwd();
-    process.chdir(tmpDir);
+    tmpDir = tmp.dir;
     originalExitCode = process.exitCode;
     vi.resetAllMocks();
     resolveVersion.mockImplementation((v) => Promise.resolve(v === 'latest' ? '1.0.0' : v));
@@ -487,8 +459,6 @@ describe('initCommand — lint wiring', () => {
   });
 
   afterEach(() => {
-    process.chdir(originalCwd);
-    fs.rmSync(tmpDir, { recursive: true, force: true });
     process.exitCode = originalExitCode;
   });
 

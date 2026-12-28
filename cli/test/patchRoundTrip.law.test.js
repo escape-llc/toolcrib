@@ -1,10 +1,9 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
-import { execFileSync } from 'node:child_process';
 
 import { buildPatch } from '../src/lib/patches.js';
+import { makeTmpDir, removeTree, initRepo, git, writeTree } from './helpers/tree.js';
 
 // LAWS.md X02 (issue #1088): for buildPatch(rel, a, b), the patch applied with
 // real `git apply` to a tree holding a yields exactly b (byte for byte);
@@ -85,18 +84,15 @@ function generate() {
   return out;
 }
 
-function git(cwd, args, input) {
-  return execFileSync('git', args, { cwd, input, stdio: ['pipe', 'pipe', 'pipe'] });
+/** Write one side (`key`) of each case as raw bytes; '' means absent, so it is skipped. */
+function writeCases(root, cases, key) {
+  const files = {};
+  for (const c of cases) if (c[key] !== '') files[c.rel] = Buffer.from(c[key], 'utf8');
+  writeTree(root, files);
 }
 
-function writeTree(root, cases, key) {
-  for (const c of cases) {
-    const full = path.join(root, c.rel);
-    if (c[key] === '') continue; // '' means absent
-    fs.mkdirSync(path.dirname(full), { recursive: true });
-    fs.writeFileSync(full, Buffer.from(c[key], 'utf8'));
-  }
-}
+/** Shared `git`, returning a Buffer (raw bytes) with `input` as stdin. */
+const gitRaw = (cwd, args, input) => git(cwd, args, { input, encoding: null });
 
 function readState(root, rel) {
   const full = path.join(root, rel);
@@ -104,9 +100,8 @@ function readState(root, rel) {
 }
 
 function newRepo(prefix) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
-  git(dir, ['init', '-q']);
-  git(dir, ['config', 'core.autocrlf', 'false']);
+  const dir = makeTmpDir(prefix);
+  initRepo(dir, { identity: false });
   return dir;
 }
 
@@ -114,14 +109,14 @@ function newRepo(prefix) {
 function applyAll(root, items, reverse) {
   const flags = ['apply', '--whitespace=nowarn', ...(reverse ? ['-R'] : [])];
   try {
-    git(root, flags, Buffer.from(items.map((x) => x.patch).join('\n'), 'utf8'));
+    gitRaw(root, flags, Buffer.from(items.map((x) => x.patch).join('\n'), 'utf8'));
     return;
   } catch {
     /* fall through to find the culprit */
   }
   for (const x of items) {
     try {
-      git(root, flags, Buffer.from(x.patch, 'utf8'));
+      gitRaw(root, flags, Buffer.from(x.patch, 'utf8'));
     } catch (err) {
       throw new Error(
         `git ${flags.join(' ')} rejected the patch for case ${x.c.i} (${x.c.rel})\n` +
@@ -142,7 +137,7 @@ describe('buildPatch round-trips through real git (LAWS.md X02)', () => {
     expect(cases.length).toBeGreaterThan(300);
   });
   afterAll(() => {
-    for (const d of dirs) fs.rmSync(d, { recursive: true, force: true });
+    for (const d of dirs) removeTree(d);
   });
 
   it('returns a patch string for every pair that differs after line-ending normalization', () => {
@@ -159,7 +154,7 @@ describe('buildPatch round-trips through real git (LAWS.md X02)', () => {
   it('git apply of patch(a->b) on a tree holding a yields exactly b', () => {
     const root = newRepo('toolcrib-x02-fwd-');
     dirs.push(root);
-    writeTree(root, cases, 'a');
+    writeCases(root, cases, 'a');
     applyAll(root, items, false);
     for (const c of cases) {
       expect(readState(root, c.rel), `case ${c.i} ${c.rel}\na=${JSON.stringify(c.a)}\nb=${JSON.stringify(c.b)}`).toBe(c.b);
@@ -169,7 +164,7 @@ describe('buildPatch round-trips through real git (LAWS.md X02)', () => {
   it('git apply -R of patch(a->b) on a tree holding b yields exactly a', () => {
     const root = newRepo('toolcrib-x02-rev-');
     dirs.push(root);
-    writeTree(root, cases, 'b');
+    writeCases(root, cases, 'b');
     applyAll(root, items, true);
     for (const c of cases) {
       expect(readState(root, c.rel), `case ${c.i} ${c.rel}\na=${JSON.stringify(c.a)}\nb=${JSON.stringify(c.b)}`).toBe(c.a);

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
+import { useTmpDir } from './helpers/tree.js';
 
 // doctorCommand itself imports fetchRelease/fetchLatestVersion directly --
 // mock both at the module level (before importing doctorCommand) so neither
@@ -50,14 +50,11 @@ function fakeRelease(version, docs) {
 }
 
 describe('checkManagedBlocks', () => {
+  const tmp = useTmpDir('toolcrib-test-');
   let tmpDir;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-test-'));
-  });
-
-  afterEach(() => {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    tmpDir = tmp.dir;
   });
 
   it('reports no messages when there is no AGENTS.md/CLAUDE.md at all', async () => {
@@ -129,14 +126,11 @@ describe('checkManagedBlocks', () => {
 });
 
 describe('listReprintableBlocks', () => {
+  const tmp = useTmpDir('toolcrib-test-');
   let tmpDir;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-test-'));
-  });
-
-  afterEach(() => {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    tmpDir = tmp.dir;
   });
 
   it('returns nothing when there is no AGENTS.md/CLAUDE.md at all', () => {
@@ -199,14 +193,11 @@ describe('describeProvenance', () => {
 });
 
 describe('checkImportsCompatibility', () => {
+  const tmp = useTmpDir('toolcrib-test-');
   let tmpDir;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-test-'));
-  });
-
-  afterEach(() => {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    tmpDir = tmp.dir;
   });
 
   it('returns null when there is no tsconfig.json', () => {
@@ -236,14 +227,11 @@ describe('checkImportsCompatibility', () => {
 });
 
 describe('checkTypeScriptAdopted', () => {
+  const tmp = useTmpDir('toolcrib-test-');
   let tmpDir;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-test-'));
-  });
-
-  afterEach(() => {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    tmpDir = tmp.dir;
   });
 
   it('returns false when there is no tsconfig.json', () => {
@@ -270,16 +258,14 @@ function fakeDoctorRelease(version, files) {
 }
 
 describe('doctorCommand', () => {
+  const tmp = useTmpDir('toolcrib-doctor-test-', { chdir: true });
   let tmpDir;
-  let originalCwd;
   let consoleErrorSpy;
   let consoleWarnSpy;
   let consoleLogSpy;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-doctor-test-'));
-    originalCwd = process.cwd();
-    process.chdir(tmpDir);
+    tmpDir = tmp.dir;
     process.exitCode = undefined;
     vi.resetAllMocks();
     consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -288,9 +274,7 @@ describe('doctorCommand', () => {
   });
 
   afterEach(() => {
-    process.chdir(originalCwd);
     process.exitCode = undefined;
-    fs.rmSync(tmpDir, { recursive: true, force: true });
     vi.restoreAllMocks();
   });
 

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { execFileSync } from 'node:child_process';
+import { beforeEach, afterEach } from 'vitest';
 
 /**
  * Shared fixture-tree helpers for the cli tests (#1344). Reach for these
@@ -38,6 +39,48 @@ export function removeTree(root) {
   const rel = path.relative(root, process.cwd());
   if (!rel.startsWith('..') && !path.isAbsolute(rel)) process.chdir(os.tmpdir());
   fs.rmSync(root, { recursive: true, force: true });
+}
+
+/**
+ * Per-test temp dir. Call at describe or file scope. beforeEach makes the dir
+ * (and chdirs into it with `chdir`), afterEach restores the cwd and removes it.
+ * `handle.dir` throws outside a test so a stale path never passes silently.
+ */
+export function useTmpDir(prefix, { chdir = false } = {}) {
+  let current;
+  let originalCwd;
+  beforeEach(() => {
+    originalCwd = process.cwd();
+    current = makeTmpDir(prefix);
+    if (chdir) process.chdir(current);
+  });
+  afterEach(() => {
+    const dir = current;
+    current = undefined;
+    process.chdir(originalCwd);
+    if (dir) removeTree(dir);
+  });
+  return {
+    get dir() {
+      if (current === undefined) throw new Error('useTmpDir: dir read outside a test');
+      return current;
+    },
+  };
+}
+
+/** Run git in `cwd` and return stdout (a Buffer when `encoding: null`). */
+export function git(cwd, args, { input, encoding = 'utf8' } = {}) {
+  return execFileSync('git', args, { cwd, input, encoding, stdio: ['pipe', 'pipe', 'pipe'] });
+}
+
+/** `git init` at `dir` with autocrlf off and, by default, a throwaway identity. */
+export function initRepo(dir, { identity = true } = {}) {
+  git(dir, ['init', '-q']);
+  git(dir, ['config', 'core.autocrlf', 'false']);
+  if (identity) {
+    git(dir, ['config', 'user.email', 't@example.com']);
+    git(dir, ['config', 'user.name', 't']);
+  }
 }
 
 /** `git init` a real repository at `dir` (so `.git` is a directory). */

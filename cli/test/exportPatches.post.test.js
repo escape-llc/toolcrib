@@ -11,14 +11,7 @@ vi.mock('../src/lib/release.js', () => ({
 import { fetchRelease } from '../src/lib/release.js';
 import { exportPatchesCommand } from '../src/commands/exportPatches.js';
 import { releaseFixture, localFixture } from './helpers/exportFixture.js';
-
-function writeTree(root, files, prefix = '') {
-  for (const [relPath, content] of Object.entries(files)) {
-    const target = path.join(root, prefix, ...relPath.split('/'));
-    fs.mkdirSync(path.dirname(target), { recursive: true });
-    fs.writeFileSync(target, content);
-  }
-}
+import { useTmpDir, writeTree } from './helpers/tree.js';
 
 /** A stub `gh`: records every call and the body file contents at call time. */
 function makeGh({ login = 'octo', failTitle } = {}) {
@@ -48,20 +41,19 @@ function makeGh({ login = 'octo', failTitle } = {}) {
 }
 
 describe('exportPatchesCommand --post', () => {
+  const tmpHandle = useTmpDir('toolcrib-post-test-');
   let tmp;
   let project;
   let out;
-  let originalCwd;
 
   beforeEach(async () => {
     vi.resetAllMocks();
     process.exitCode = 0;
-    originalCwd = process.cwd();
-    tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-post-test-'));
+    tmp = tmpHandle.dir;
     project = path.join(tmp, 'project');
     out = path.join(tmp, 'out');
     fs.mkdirSync(project);
-    writeTree(project, localFixture(), 'toolcrib');
+    writeTree(path.join(project, 'toolcrib'), localFixture());
     fs.writeFileSync(path.join(project, 'toolcrib', '.toolcrib-lock.json'), JSON.stringify({ version: '1.0.0' }));
     process.chdir(project);
     fetchRelease.mockResolvedValue({
@@ -76,9 +68,7 @@ describe('exportPatchesCommand --post', () => {
   });
 
   afterEach(() => {
-    process.chdir(originalCwd);
     process.exitCode = 0;
-    fs.rmSync(tmp, { recursive: true, force: true });
   });
 
   const posted = (folder) => path.join(out, folder, 'posted.json');
@@ -100,7 +90,8 @@ describe('exportPatchesCommand --post', () => {
     expect(typeof rec.postedAt).toBe('string');
     expect(fs.existsSync(posted('03-useRetry'))).toBe(true);
     expect(process.exitCode).toBe(0);
-    // no temp body files left behind
+    // no temp body files left behind. os.tmpdir() stays: this lists the system
+    // temp dir to look for leaked files, it does not create a fixture dir.
     expect(fs.readdirSync(os.tmpdir()).filter((f) => f.startsWith('toolcrib-post-') && !f.startsWith('toolcrib-post-test-'))).toEqual([]);
   });
 

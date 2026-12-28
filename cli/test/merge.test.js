@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
+import { useTmpDir } from './helpers/tree.js';
 
 // mergeCommand imports fetchRelease/fetchTestsRelease directly from
 // lib/release.js — mock it at the module level (before importing
@@ -65,12 +65,10 @@ function findPatchFor(patchDir, relPath) {
 
 describe('mergeCommand — lock file update (regression)', () => {
   let tmpDir;
-  let originalCwd;
+  const tmp = useTmpDir('toolcrib-merge-test-', { chdir: true });
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-merge-test-'));
-    originalCwd = process.cwd();
-    process.chdir(tmpDir);
+    tmpDir = tmp.dir;
 
     // A minimal, already-installed v1.0.0 project — just enough for
     // mergeCommand's own reads (readLock, package.json for the imports
@@ -84,11 +82,6 @@ describe('mergeCommand — lock file update (regression)', () => {
     );
 
     vi.resetAllMocks();
-  });
-
-  afterEach(() => {
-    process.chdir(originalCwd);
-    fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
   it('stages a .toolcrib-lock.json patch advancing to the target version', async () => {
@@ -149,23 +142,16 @@ function fakeTestsRelease(version, files, peerDependencies = {}) {
 
 describe('mergeCommand — --with-tests auto-continue', () => {
   let tmpDir;
-  let originalCwd;
+  const tmp = useTmpDir('toolcrib-merge-tests-flag-test-', { chdir: true });
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-merge-tests-flag-test-'));
-    originalCwd = process.cwd();
-    process.chdir(tmpDir);
+    tmpDir = tmp.dir;
 
     fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify({ name: 'x', dependencies: {} }, null, 2) + '\n');
     fs.mkdirSync(path.join(tmpDir, 'toolcrib', '__tests__'), { recursive: true });
     fs.writeFileSync(path.join(tmpDir, 'toolcrib', 'index.ts'), 'export {};\n');
 
     vi.resetAllMocks();
-  });
-
-  afterEach(() => {
-    process.chdir(originalCwd);
-    fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
   it('never calls fetchTestsRelease when the lock has no testsVersion (tests were never opted into)', async () => {
@@ -316,12 +302,10 @@ describe('mergeCommand — --with-tests auto-continue', () => {
 // (safe-update -> delete, conflict); this covers the other loop.
 describe('mergeCommand — classify() outcomes for a normal file update', () => {
   let tmpDir;
-  let originalCwd;
+  const tmp = useTmpDir('toolcrib-merge-classify-test-', { chdir: true });
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-merge-classify-test-'));
-    originalCwd = process.cwd();
-    process.chdir(tmpDir);
+    tmpDir = tmp.dir;
 
     fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify({ name: 'x', dependencies: {} }, null, 2) + '\n');
     fs.mkdirSync(path.join(tmpDir, 'toolcrib'), { recursive: true });
@@ -331,11 +315,6 @@ describe('mergeCommand — classify() outcomes for a normal file update', () => 
     );
 
     vi.resetAllMocks();
-  });
-
-  afterEach(() => {
-    process.chdir(originalCwd);
-    fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
   it('unchanged: proposes nothing when local matches the original and upstream did not change it', async () => {
@@ -439,12 +418,10 @@ describe('mergeCommand — classify() outcomes for a normal file update', () => 
 
 describe('mergeCommand — files removed upstream', () => {
   let tmpDir;
-  let originalCwd;
+  const tmp = useTmpDir('toolcrib-merge-removed-test-', { chdir: true });
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-merge-removed-test-'));
-    originalCwd = process.cwd();
-    process.chdir(tmpDir);
+    tmpDir = tmp.dir;
 
     fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify({ name: 'x', dependencies: {} }, null, 2) + '\n');
     fs.mkdirSync(path.join(tmpDir, 'toolcrib', 'theme'), { recursive: true });
@@ -455,11 +432,6 @@ describe('mergeCommand — files removed upstream', () => {
     );
 
     vi.resetAllMocks();
-  });
-
-  afterEach(() => {
-    process.chdir(originalCwd);
-    fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
   it('proposes deleting a file that is unmodified locally and removed upstream', async () => {
@@ -536,12 +508,10 @@ describe('mergeCommand — files removed upstream', () => {
 // coverage as the vendored-file one.
 describe('mergeCommand — managed block (AGENTS.md) outcomes', () => {
   let tmpDir;
-  let originalCwd;
+  const tmp = useTmpDir('toolcrib-merge-managed-test-', { chdir: true });
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-merge-managed-test-'));
-    originalCwd = process.cwd();
-    process.chdir(tmpDir);
+    tmpDir = tmp.dir;
 
     fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify({ name: 'x', dependencies: {} }, null, 2) + '\n');
     fs.mkdirSync(path.join(tmpDir, 'toolcrib'), { recursive: true });
@@ -551,11 +521,6 @@ describe('mergeCommand — managed block (AGENTS.md) outcomes', () => {
     );
 
     vi.resetAllMocks();
-  });
-
-  afterEach(() => {
-    process.chdir(originalCwd);
-    fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
   it('unchanged: when content is identical, the only proposed change is the fence version header', async () => {
@@ -669,8 +634,8 @@ describe('mergeCommand — managed block (AGENTS.md) outcomes', () => {
 });
 
 describe('mergeCommand — peerDependencies (#835)', () => {
+  const tmp = useTmpDir('toolcrib-merge-peers-test-', { chdir: true });
   let tmpDir;
-  let originalCwd;
 
   const releaseWithPeers = (version, peerDependencies) => ({
     ...fakeRelease(version, { 'index.ts': 'export {};\n' }),
@@ -692,9 +657,7 @@ describe('mergeCommand — peerDependencies (#835)', () => {
   };
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-merge-peers-test-'));
-    originalCwd = process.cwd();
-    process.chdir(tmpDir);
+    tmpDir = tmp.dir;
     fs.mkdirSync(path.join(tmpDir, 'toolcrib'), { recursive: true });
     fs.writeFileSync(path.join(tmpDir, 'toolcrib', 'index.ts'), 'export {};\n');
     fs.writeFileSync(path.join(tmpDir, 'toolcrib', '.toolcrib-lock.json'), JSON.stringify({ version: '1.0.0' }, null, 2) + '\n');
@@ -705,9 +668,7 @@ describe('mergeCommand — peerDependencies (#835)', () => {
   });
 
   afterEach(() => {
-    process.chdir(originalCwd);
     process.exitCode = undefined;
-    fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
   it('stages a peer dependency the new release introduced, in the same single package.json patch as the imports entry', async () => {
@@ -738,8 +699,8 @@ describe('mergeCommand — peerDependencies (#835)', () => {
 });
 
 describe('mergeCommand — lint wiring', () => {
+  const tmp = useTmpDir('toolcrib-merge-lint-test-', { chdir: true });
   let tmpDir;
-  let originalCwd;
 
   const readPatch = (relPath) => {
     const patchDir = path.join(tmpDir, 'toolcrib-patches');
@@ -759,9 +720,7 @@ describe('mergeCommand — lint wiring', () => {
     );
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-merge-lint-test-'));
-    originalCwd = process.cwd();
-    process.chdir(tmpDir);
+    tmpDir = tmp.dir;
     fs.mkdirSync(path.join(tmpDir, 'toolcrib'), { recursive: true });
     fs.writeFileSync(path.join(tmpDir, 'toolcrib', 'index.ts'), 'export {};\n');
     fs.writeFileSync(path.join(tmpDir, 'toolcrib', '.toolcrib-lock.json'), JSON.stringify({ version: '1.0.0' }, null, 2) + '\n');
@@ -770,9 +729,7 @@ describe('mergeCommand — lint wiring', () => {
   });
 
   afterEach(() => {
-    process.chdir(originalCwd);
     process.exitCode = undefined;
-    fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
   it('with no lint config: stages .oxlintrc.json and the oxlint devDependency + lint script in one package.json patch', async () => {

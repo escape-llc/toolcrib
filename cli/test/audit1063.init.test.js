@@ -1,7 +1,7 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
+import { useTmpDir } from './helpers/tree.js';
 
 vi.mock('../src/lib/release.js', () => ({
   fetchRelease: vi.fn(),
@@ -30,8 +30,8 @@ function fakeRelease(version, files) {
 
 // Law 7: an existing-but-empty instruction file still exists.
 describe('initCommand — empty instruction files count as existing (audit #1063)', () => {
+  const tmp = useTmpDir('toolcrib-audit-init-', { chdir: true });
   let tmpDir;
-  let originalCwd;
   const patchDir = () => path.join(tmpDir, 'toolcrib-patches');
   const patchFor = (name) => {
     const f = fs.readdirSync(patchDir()).find((x) => x.endsWith(`${name}.patch`));
@@ -39,9 +39,7 @@ describe('initCommand — empty instruction files count as existing (audit #1063
   };
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-audit-init-'));
-    originalCwd = process.cwd();
-    process.chdir(tmpDir);
+    tmpDir = tmp.dir;
     fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify({ name: 'x', dependencies: { react: '^19.0.0' } }, null, 2) + '\n');
     vi.resetAllMocks();
     resolveVersion.mockImplementation((v) => Promise.resolve(v === 'latest' ? '1.0.0' : v));
@@ -58,11 +56,6 @@ describe('initCommand — empty instruction files count as existing (audit #1063
         })
       )
     );
-  });
-
-  afterEach(() => {
-    process.chdir(originalCwd);
-    fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
   it('targets an existing empty CLAUDE.md and does not create AGENTS.md', async () => {

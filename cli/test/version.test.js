@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
+import { makeTmpDir, removeTree } from './helpers/tree.js';
 import { assertValidVersion } from '../src/lib/version.js';
 import { assetUrl } from '../src/lib/github.js';
 import { readLock } from '../src/lib/project.js';
@@ -42,7 +42,7 @@ describe('assetUrl', () => {
 
 describe('readLock', () => {
   it('fails with a clear error on a tampered version', () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-lock-test-'));
+    const root = makeTmpDir('toolcrib-lock-test-');
     try {
       fs.mkdirSync(path.join(root, 'toolcrib'));
       fs.writeFileSync(
@@ -51,7 +51,7 @@ describe('readLock', () => {
       );
       expect(() => readLock(root)).toThrow(/Invalid version.*\.toolcrib-lock\.json/);
     } finally {
-      fs.rmSync(root, { recursive: true, force: true });
+      removeTree(root);
     }
   });
 });

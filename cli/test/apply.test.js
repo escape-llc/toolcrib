@@ -1,7 +1,7 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
+import { useTmpDir } from './helpers/tree.js';
 
 // apply.js's own job is orchestration -- read the patch dir, dispatch each
 // file to git-or-fallback, track results, clean up. How git.js actually
@@ -24,23 +24,16 @@ import { applyPatchFallback } from '../src/lib/patchFallback.js';
 import { applyCommand } from '../src/commands/apply.js';
 
 describe('applyCommand', () => {
+  const tmp = useTmpDir('toolcrib-apply-test-', { chdir: true });
   let tmpDir;
-  let originalCwd;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolcrib-apply-test-'));
-    originalCwd = process.cwd();
-    process.chdir(tmpDir);
+    tmpDir = tmp.dir;
     vi.resetAllMocks();
     // Default: git available and already a real repo -- the common case --
     // individual tests override for the fallback/no-repo scenarios.
     isGitInstalled.mockResolvedValue(true);
     ensureGitRepo.mockResolvedValue(true);
-  });
-
-  afterEach(() => {
-    process.chdir(originalCwd);
-    fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
   function writePatch(name, content = 'patch content\n') {
