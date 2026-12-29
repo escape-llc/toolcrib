@@ -30,7 +30,7 @@
     "@sigstore/tuf": "^5.0.1",
     "@sigstore/verify": "^4.1.4",
     "commander": "^15.0.0",
-    "diff": "^9.0.0",
+    "diff": "^10.0.1",
     "semver": "^7.6.0"
   },
   "devDependencies": {
