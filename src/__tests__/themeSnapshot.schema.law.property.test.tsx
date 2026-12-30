@@ -465,8 +465,8 @@ describe('T30/T31/T32 zod-validated snapshots (seed 20261204)', { timeout: 60_00
       expect(Object.keys(GROUP_ARBS[id]).sort(), id).toEqual(Object.keys(DEFAULT_SLICES[id]).sort());
     }
     // Every run holds one generated patch for every grouped slice, so each slice gets 100 of them. One snapshot
-    // per run, not one per slice: isThemeSnapshotLike builds the schema of every registered slice on each call
-    // (~5 ms in jsdom), so per-slice calls cost that times the number of slices and timed out on CI. A snapshot
+    // per run, not one per slice: the schema is cached (#1416), but a validation still parses every
+    // slice's patch, so per-slice calls cost that times the number of slices. A snapshot
     // is rejected whole (T30), so it is accepted only when every slice's patch is.
     const patches = Object.fromEntries(
       GROUPED_IDS.map((id) => [
