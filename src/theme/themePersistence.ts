@@ -94,7 +94,7 @@ const modeField = (set: Record<string, true>) => {
 
 // Built on demand, not at module scope: a module-scope zod call is a side
 // effect that keeps this file (and zod) in every consumer's bundle.
-const buildParametersSchema = () => z.looseObject({
+const buildParametersSchemaUncached = () => z.looseObject({
   baseColor: z.object({ h: snapshotNumber(), s: snapshotNumber(), v: snapshotNumber() }).optional(),
   harmonyMode: modeEnum(HARMONY_MODES).optional(),
   hueSpread: snapshotNumber().optional(),
@@ -113,10 +113,30 @@ const buildParametersSchema = () => z.looseObject({
   separation: modeEnum(SEPARATIONS).optional(),
 });
 
-function buildSnapshotSchema() {
+type ParametersSchema = ReturnType<typeof buildParametersSchemaUncached>;
+let parametersSchemaCache: ParametersSchema | undefined;
+function buildParametersSchema(): ParametersSchema {
+  return (parametersSchemaCache ??= buildParametersSchemaUncached());
+}
+
+type SnapshotSchema = ReturnType<typeof buildSnapshotSchemaUncached>;
+// The built schema and the slice list it was built from; reused while `getAll()`
+// returns the same slice objects in the same order.
+let snapshotSchemaCache: { slices: readonly unknown[]; schema: SnapshotSchema } | undefined;
+
+function buildSnapshotSchema(): SnapshotSchema {
   ensureThemeSlicesRegistered();
+  const all = globalThemeSliceRegistry.getAll();
+  const hit = snapshotSchemaCache;
+  if (hit && hit.slices.length === all.length && hit.slices.every((s, i) => s === all[i])) return hit.schema;
+  const schema = buildSnapshotSchemaUncached(all);
+  snapshotSchemaCache = { slices: [...all], schema };
+  return schema;
+}
+
+function buildSnapshotSchemaUncached(all: ReturnType<typeof globalThemeSliceRegistry.getAll>) {
   const slices = Object.fromEntries(
-    globalThemeSliceRegistry.getAll().map((s) => [
+    all.map((s) => [
       s.id,
       // A slice is checked group by group against each group's own strict schema; an unknown key (an old flat field) is rejected.
       s.patchSchema(z).optional(),
