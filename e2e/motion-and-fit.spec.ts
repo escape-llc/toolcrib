@@ -63,10 +63,20 @@ test('an anchored menu pops in from its trigger side (#735)', async ({ page }) =
 });
 
 test('a long Combobox list stays inside a short viewport, above or below its field, and scrolls (#736)', async ({ page }) => {
-  // A ResizeObserver loop surfaces as a window error event, not a page error.
+  // Record the popup's data-side once per animation frame from page load, so no
+  // flip can happen before the recorder is watching. Base UI 1.10 flips a capped
+  // popup once to the larger side after it grows (#6046); a flip loop would keep
+  // changing it, so we count changes and then watch a settle window of frames.
   await page.addInitScript(() => {
-    (window as unknown as { __errors: string[] }).__errors = [];
-    window.addEventListener('error', e => (window as unknown as { __errors: string[] }).__errors.push(e.message));
+    const w = window as unknown as { __rec: { frame: number; sides: string[] } };
+    w.__rec = { frame: 0, sides: [] };
+    const tick = () => {
+      w.__rec.frame++;
+      const side = document.querySelector('.ai-combobox-popup')?.getAttribute('data-side');
+      if (side && w.__rec.sides[w.__rec.sides.length - 1] !== side) w.__rec.sides.push(side);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
   });
   await page.setViewportSize({ width: 1280, height: 320 });
   await page.goto('/');
@@ -92,7 +102,17 @@ test('a long Combobox list stays inside a short viewport, above or below its fie
   // default fell back beside the field, and the capped size then kept it
   // flipping between sides (a ResizeObserver loop).
   expect(['top', 'bottom']).toContain(await popup.getAttribute('data-side'));
-  await page.waitForTimeout(300); // let any flip loop surface; nothing else changes here
-  const errors = await page.evaluate(() => (window as unknown as { __errors: string[] }).__errors);
-  expect(errors.filter(e => e.includes('ResizeObserver'))).toEqual([]);
+  // Settle window counted in animation frames: the side must hold for 20 frames.
+  const SETTLE_FRAMES = 20;
+  type Rec = { frame: number; sides: string[] };
+  const { n: before, f: startFrame } = await page.evaluate(() => {
+    const r = (window as unknown as { __rec: Rec }).__rec;
+    return { n: r.sides.length, f: r.frame };
+  });
+  await page.waitForFunction(([f, n]) => (window as unknown as { __rec: Rec }).__rec.frame >= f + n, [startFrame, SETTLE_FRAMES] as const);
+  const sides = await page.evaluate(() => (window as unknown as { __rec: Rec }).__rec.sides);
+  // Held through the window: no change after the settle started.
+  expect(sides.length).toBe(before);
+  // At most the one intended flip (first entry is where it opened).
+  expect(sides.length - 1).toBeLessThanOrEqual(1);
 });
