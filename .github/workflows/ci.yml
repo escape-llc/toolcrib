@@ -161,8 +161,13 @@ jobs:
         run: npm ci
         working-directory: cli
 
-      - name: Run CLI test suite
-        run: npm test
+      # coverage:unit is the same suite plus cli/vitest.config.js's 90%
+      # thresholds: it fails on a failing test or a threshold breach. Nothing
+      # ran it before #1440, so branch coverage slid to 88.94% unseen (#1400).
+      # cli-windows below keeps plain `npm test`: one platform enforcing the
+      # number is enough.
+      - name: Run CLI test suite with coverage thresholds
+        run: npm run coverage:unit
         working-directory: cli
 
       # Same three checks src/__tests__/docsInSync.test.ts already runs as
