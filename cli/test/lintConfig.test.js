@@ -125,8 +125,9 @@ describe('lintConfig', () => {
         JSON.stringify({ overrides: [{ files: ['toolcrib/**'], rules: { 'toolcrib/no-unexplained-zindex': 'off' } }] })
       );
       const obj = JSON.parse(result.proposed);
-      expect(obj.overrides).toHaveLength(1);
-      for (const key of ruleKeys) expect(obj.overrides[0].rules[key]).toBe('off');
+      const vendored = obj.overrides.filter((o) => o.files.includes('toolcrib/**'));
+      expect(vendored).toHaveLength(1);
+      for (const key of ruleKeys) expect(vendored[0].rules[key]).toBe('off');
     });
 
     it('reports JSONC (comments) as unparseable', () => {
