@@ -171,13 +171,14 @@ export const Tree: React.FC<TreeProps> = ({
         break;
       case 'ArrowRight':
         e.preventDefault();
-        if (hasChildren && !isExpanded) toggleExpand(node.item.id, true);
-        else if (hasChildren && isExpanded) focusIndex(index + 1);
+        if (hasChildren && !isExpanded) {
+          if (!node.item.disabled) toggleExpand(node.item.id, true);
+        } else if (hasChildren && isExpanded) focusIndex(index + 1);
         break;
       case 'ArrowLeft':
         e.preventDefault();
         if (hasChildren && isExpanded) {
-          toggleExpand(node.item.id, false);
+          if (!node.item.disabled) toggleExpand(node.item.id, false);
         } else if (node.parentId) {
           const parentIndex = flatVisible.findIndex(n => n.item.id === node.parentId);
           if (parentIndex >= 0) focusIndex(parentIndex);
@@ -281,6 +282,7 @@ export const Tree: React.FC<TreeProps> = ({
                   aria-hidden="true"
                   onClick={e => {
                     e.stopPropagation();
+                    if (node.item.disabled) return;
                     toggleExpand(node.item.id, !isExpanded);
                   }}
                   style={{
