@@ -185,7 +185,8 @@ const RadioGroupRoot: React.FC<RadioGroupProps> = ({
       .filter((c): c is React.ReactElement<RadioGroupOptionProps> => React.isValidElement(c) && c.type === RadioGroupOption)
       .map(c => c.props);
   const noneChecked = !items.some(item => String(item.value) === stringVal);
-  const tabStop = !disabled && noneChecked ? items.find(item => !item.disabled)?.value : undefined;
+  const firstEnabled = !disabled && noneChecked ? items.find(item => !item.disabled) : undefined;
+  const tabStop = firstEnabled ? String(firstEnabled.value) : undefined;
 
   return (
     <RadioGroupContext.Provider
