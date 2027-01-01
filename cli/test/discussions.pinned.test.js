@@ -74,7 +74,7 @@ describe('discussions (pinned)', () => {
   it('buildPostPlan throws when a patch header is too large to split', () => {
     const header = `--- a/x\n+++ b/x\n${'# pad\n'.repeat(11000)}`;
     const text = `${header}@@ -1 +1 @@\n+a\n`;
-    expect(() => buildPostPlan({ summaryText: 'z'.repeat(MAX_BODY + 1), patches: [{ fileName: '1', upstreamPath: 'x', text }] }), PIN).toThrow();
+    expect(() => buildPostPlan({ summaryText: 'z'.repeat(MAX_BODY - 200) + ' '.repeat(300), patches: [{ fileName: '1', upstreamPath: 'x', text }] }), PIN).toThrow(/header/i);
   });
 
   it('buildPostPlan slices a single line longer than a comment', () => {
