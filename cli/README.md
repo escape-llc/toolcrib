@@ -98,7 +98,8 @@ It also wires toolcrib's lint rules (vendored under
   `package.json` patch.
 - **An existing `.oxlintrc.json`** — stages an edit adding the plugin, the
   rules and a `toolcrib/**` override that turns them off for the vendored
-  source. A rule you already set (even to `"off"`) keeps your severity. A
+  source, plus an override turning off `no-missing-use-client` only for test
+  files (`**/e2e/**`, `**/*.spec.*`, `**/*.test.*`). A rule you already set (even to `"off"`) keeps your severity. A
   file that isn't plain JSON (comments) isn't edited: `init` prints what to
   add instead.
 - **An ESLint flat config** — nothing is changed; `init` prints the two lines

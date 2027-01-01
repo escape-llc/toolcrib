@@ -100,7 +100,7 @@ This rule flags a raw HTML element where a Toolcrib component does the same job,
 - **Catches:** every element in the table above, anywhere in your own code.
 - **Leaves alone:** `<input type="hidden">`; an `<input type={dynamic}>` (it can't be mapped to one component); an `<a>` with no `href` (a named anchor); Toolcrib components themselves (capitalized names).
 - **When a raw element is genuinely right** (a native control a demo deliberately shows, a whole card-sized link target that `Link` doesn't style as a surface), disable the one line with a comment saying why. That comment is the point: it records a deliberate step off the board rather than a missed replacement.
-- **Scoped to your app code, not Toolcrib's vendored source** — those files *are* the components, so their raw elements are the implementation. The oxlint config `toolcrib init` writes and `configs.recommended` both exclude `toolcrib/**`.
+- **Scoped to your app code, not Toolcrib's vendored source** — those files *are* the components, so their raw elements are the implementation. The oxlint config `toolcrib init` writes and `configs.recommended` both exclude `toolcrib/**`. Test files are exempt from `no-missing-use-client` only.
 
 ## `no-literal-style-values.js`
 
@@ -213,11 +213,16 @@ Vite's `react-ts` template ships oxlint, and `toolcrib init` adds the rules to i
         "toolcrib/manifest-constraints": "off",
         "toolcrib/no-raw-observer": "off"
       }
+    },
+    {
+      "files": ["**/e2e/**", "**/*.spec.*", "**/*.test.*"],
+      "rules": { "toolcrib/no-missing-use-client": "off" }
     }
   ]
 }
 ```
 
+- **Test files are exempt from `no-missing-use-client` only** (the second override); every other rule still applies to them.
 - **The rule prefix is `toolcrib/`**, taken from the plugin's own name. The `plugins` array (oxlint's built-in plugins) is yours; the CLI doesn't touch it.
 - **To opt out of a rule, set it to `"off"` (or `"warn"`) in your own config.** `toolcrib merge` only adds a rule that's absent, so your severity is kept.
 - **Why `toolcrib/**` is excluded:** the vendored source is the toolkit itself. Its raw elements are the implementation, it carries disable comments under toolcrib's own repo prefix, and it's already linted in toolcrib's CI. The rules check your app code.
@@ -225,7 +230,7 @@ Vite's `react-ts` template ships oxlint, and `toolcrib init` adds the rules to i
 
 ## ESLint flat config
 
-Two lines, using the plugin's `configs.recommended` (every rule at `error`, `toolcrib/**` ignored):
+Two lines, using the plugin's `configs.recommended` (every rule at `error`, `toolcrib/**` ignored, and `no-missing-use-client` off for `**/e2e/**`, `**/*.spec.*` and `**/*.test.*`):
 
 ```js
 import toolcrib from './toolcrib/eslint-rules/index.js';
