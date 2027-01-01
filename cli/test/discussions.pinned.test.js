@@ -1,4 +1,7 @@
 import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { buildPostPlan, createDiscussion, addDiscussionComment, ghLogin, defaultRunGh, MAX_BODY } from '../src/lib/discussions.js';
 
 const PIN = 'pinned behaviour: confirm the change was intended';
@@ -7,11 +10,25 @@ const run = (r) => () => r;
 
 describe('discussions (pinned)', () => {
   it('defaultRunGh returns the documented result shape even when gh is absent', () => {
-    const r = defaultRunGh(['--version']);
-    expect(typeof r.stdout, PIN).toBe('string');
-    expect(typeof r.stderr, PIN).toBe('string');
-    expect('status' in r, PIN).toBe(true);
-    expect('error' in r, PIN).toBe(true);
+    const savedPath = process.env.PATH;
+    const savedPathWin = process.env.Path;
+    const emptyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nogh-'));
+    try {
+      process.env.PATH = emptyDir;
+      process.env.Path = emptyDir;
+      const r = defaultRunGh(['--version']);
+      expect(typeof r.stdout, PIN).toBe('string');
+      expect(typeof r.stderr, PIN).toBe('string');
+      expect('status' in r, PIN).toBe(true);
+      expect('error' in r, PIN).toBe(true);
+      expect(r.error, PIN).toBeTruthy();
+    } finally {
+      if (savedPath === undefined) delete process.env.PATH;
+      else process.env.PATH = savedPath;
+      if (savedPathWin === undefined) delete process.env.Path;
+      else process.env.Path = savedPathWin;
+      fs.rmSync(emptyDir, { recursive: true, force: true });
+    }
   });
 
   it('ghLogin is null when stdout is blank, and tolerates a missing stdout', () => {
