@@ -16,7 +16,13 @@ import {
   eslintLegacyNote,
   planLintWiring,
   isLintWired,
+  oxlintManualSnippet,
 } from '../src/lib/lintConfig.js';
+
+// Issue #1425 contract (amended): test files are exempt from this one rule only.
+const USE_CLIENT = 'toolcrib/no-missing-use-client';
+const TEST_GLOBS = ['**/e2e/**', '**/*.spec.*', '**/*.test.*'];
+const testOverrides = (obj) => (obj.overrides ?? []).filter((o) => o.files.includes('**/e2e/**'));
 
 const REPO_ESLINT_RULES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'eslint-rules');
 
@@ -119,8 +125,9 @@ describe('lintConfig', () => {
         JSON.stringify({ overrides: [{ files: ['toolcrib/**'], rules: { 'toolcrib/no-unexplained-zindex': 'off' } }] })
       );
       const obj = JSON.parse(result.proposed);
-      expect(obj.overrides).toHaveLength(1);
-      for (const key of ruleKeys) expect(obj.overrides[0].rules[key]).toBe('off');
+      const vendored = obj.overrides.filter((o) => o.files.includes('toolcrib/**'));
+      expect(vendored).toHaveLength(1);
+      for (const key of ruleKeys) expect(vendored[0].rules[key]).toBe('off');
     });
 
     it('reports JSONC (comments) as unparseable', () => {
@@ -134,6 +141,54 @@ describe('lintConfig', () => {
       ['a matching override with string rules', '{"overrides":[{"files":["toolcrib/**"],"rules":"x"}]}'],
     ])('reports %s as unparseable instead of throwing', (_name, text) => {
       expect(proposeOxlintConfig(text)).toEqual({ unparseable: true });
+    });
+
+    it('adds the test-file override, exempting only no-missing-use-client (A1)', () => {
+      const obj = JSON.parse(proposeOxlintConfig('{}').proposed);
+      expect(obj.overrides).toEqual([
+        { files: ['toolcrib/**'], rules: Object.fromEntries(RULE_NAMES.map((n) => [`toolcrib/${n}`, 'off'])) },
+        { files: TEST_GLOBS, rules: { [USE_CLIENT]: 'off' } },
+      ]);
+      expect(obj.rules[USE_CLIENT]).toBe('error'); // app code keeps error (A11)
+    });
+
+    it('adds the rule as off to a matched test override that lacks it, leaving its other rules alone (A3, A5)', () => {
+      const result = proposeOxlintConfig(
+        JSON.stringify({ overrides: [{ files: ['**/e2e/**', 'custom/**'], rules: { 'toolcrib/no-raw-observer': 'warn' } }] })
+      );
+      const obj = JSON.parse(result.proposed);
+      const matches = testOverrides(obj);
+      expect(matches).toHaveLength(1);
+      expect(matches[0].files).toEqual(['**/e2e/**', 'custom/**']);
+      expect(matches[0].rules[USE_CLIENT]).toBe('off');
+      expect(matches[0].rules['toolcrib/no-raw-observer']).toBe('warn');
+    });
+
+    it('keeps an existing severity in a matched test override, including "error" (A3)', () => {
+      const text = JSON.stringify({ overrides: [{ files: TEST_GLOBS, rules: { [USE_CLIENT]: 'error' } }] });
+      const obj = JSON.parse(proposeOxlintConfig(text).proposed);
+      expect(testOverrides(obj)).toHaveLength(1);
+      expect(testOverrides(obj)[0].rules[USE_CLIENT]).toBe('error');
+    });
+
+    it('does not treat an override lacking **/e2e/** as the match: it is untouched and the managed entry is appended (A3)', () => {
+      const partial = { files: ['**/*.spec.*', '**/*.test.*'], rules: {} };
+      const obj = JSON.parse(proposeOxlintConfig(JSON.stringify({ overrides: [partial] })).proposed);
+      expect(obj.overrides).toContainEqual(partial);
+      expect(testOverrides(obj)).toEqual([{ files: TEST_GLOBS, rules: { [USE_CLIENT]: 'off' } }]);
+    });
+
+    it('reports a matched test override with non-object rules as unparseable (A4)', () => {
+      expect(proposeOxlintConfig('{"overrides":[{"files":["**/e2e/**"],"rules":"x"}]}')).toEqual({ unparseable: true });
+      expect(proposeOxlintConfig('{"overrides":[{"files":["**/e2e/**"],"rules":[]}]}')).toEqual({ unparseable: true });
+    });
+
+    it('adds the test override at most once and a second run is byte-identical (A6)', () => {
+      const first = proposeOxlintConfig('{}');
+      const second = proposeOxlintConfig(first.proposed);
+      expect(second.changed).toBe(false);
+      expect(second.proposed).toBe(first.proposed);
+      expect(testOverrides(JSON.parse(second.proposed))).toHaveLength(1);
     });
 
     it('parses text with a UTF-8 BOM', () => {
@@ -153,11 +208,20 @@ describe('lintConfig', () => {
       expect(Object.values(obj.rules).every((v) => v === 'error')).toBe(true);
       expect(obj.overrides).toEqual([
         { files: ['toolcrib/**'], rules: Object.fromEntries(RULE_NAMES.map((n) => [`toolcrib/${n}`, 'off'])) },
+        { files: TEST_GLOBS, rules: { [USE_CLIENT]: 'off' } },
       ]);
     });
 
     it('is already complete: proposing against it changes nothing', () => {
       expect(proposeOxlintConfig(newOxlintConfig()).changed).toBe(false);
+    });
+  });
+
+  describe('oxlintManualSnippet', () => {
+    it('shows the three test globs and the no-missing-use-client exemption (A9)', () => {
+      const text = oxlintManualSnippet();
+      for (const glob of TEST_GLOBS) expect(text).toContain(glob);
+      expect(text).toContain('"toolcrib/no-missing-use-client": "off"');
     });
   });
 

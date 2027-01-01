@@ -24,6 +24,10 @@ export const RULE_NAMES = [
   'no-raw-observer',
 ];
 const OVERRIDE_GLOB = 'toolcrib/**';
+// Test files are never RSC modules, so only no-missing-use-client is off there.
+// Mirrored in eslint-rules/index.js (configs.recommended[1]).
+const TEST_GLOBS = ['**/e2e/**', '**/*.spec.*', '**/*.test.*'];
+const USE_CLIENT_KEY = 'toolcrib/no-missing-use-client';
 const OXLINT_SCHEMA = './node_modules/oxlint/configuration_schema.json';
 const ESLINT_FLAT_FILES = ['js', 'mjs', 'cjs', 'ts', 'mts', 'cts'].map((ext) => `eslint.config.${ext}`);
 const ESLINT_LEGACY_FILES = ['.eslintrc', '.eslintrc.js', '.eslintrc.cjs', '.eslintrc.json', '.eslintrc.yaml', '.eslintrc.yml'];
@@ -92,6 +96,9 @@ export function proposeOxlintConfig(currentText) {
   const match = (o) => Array.isArray(o?.files) && o.files.includes(OVERRIDE_GLOB);
   const matching = obj.overrides?.find(match);
   if (matching && matching.rules !== undefined && !isPlainObject(matching.rules)) return { unparseable: true };
+  const matchTest = (o) => Array.isArray(o?.files) && o.files.includes(TEST_GLOBS[0]);
+  const matchingTest = obj.overrides?.find(matchTest);
+  if (matchingTest && matchingTest.rules !== undefined && !isPlainObject(matchingTest.rules)) return { unparseable: true };
 
   obj.rules ??= {};
   for (const name of RULE_NAMES) {
@@ -116,11 +123,26 @@ export function proposeOxlintConfig(currentText) {
     changed = true;
   }
 
+  if (matchingTest) {
+    matchingTest.rules ??= {};
+    if (!(USE_CLIENT_KEY in matchingTest.rules)) {
+      matchingTest.rules[USE_CLIENT_KEY] = 'off';
+      changed = true;
+    }
+  } else {
+    obj.overrides.push(testOverride());
+    changed = true;
+  }
+
   return { changed, proposed: changed ? JSON.stringify(obj, null, 2) + '\n' : currentText };
 }
 
 function offRules() {
   return Object.fromEntries(RULE_NAMES.map((name) => [ruleKey(name), 'off']));
+}
+
+function testOverride() {
+  return { files: [...TEST_GLOBS], rules: { [USE_CLIENT_KEY]: 'off' } };
 }
 
 /** Full .oxlintrc.json text for a project with no lint config. */
@@ -129,7 +151,7 @@ export function newOxlintConfig() {
     $schema: OXLINT_SCHEMA,
     jsPlugins: [PLUGIN_SPECIFIER],
     rules: Object.fromEntries(RULE_NAMES.map((name) => [ruleKey(name), 'error'])),
-    overrides: [{ files: [OVERRIDE_GLOB], rules: offRules() }],
+    overrides: [{ files: [OVERRIDE_GLOB], rules: offRules() }, testOverride()],
   };
   return JSON.stringify(config, null, 2) + '\n';
 }
@@ -196,7 +218,8 @@ export function oxlintManualSnippet() {
     `Couldn't edit ${OXLINT_FILE} automatically (it isn't plain JSON, e.g. it has comments). Add this by hand:\n` +
     `  "jsPlugins": ["${PLUGIN_SPECIFIER}"],\n` +
     `  "rules": { ${RULE_NAMES.map((n) => `"${ruleKey(n)}": "error"`).join(', ')} },\n` +
-    `  "overrides": [{ "files": ["${OVERRIDE_GLOB}"], "rules": { ${RULE_NAMES.map((n) => `"${ruleKey(n)}": "off"`).join(', ')} } }]`
+    `  "overrides": [{ "files": ["${OVERRIDE_GLOB}"], "rules": { ${RULE_NAMES.map((n) => `"${ruleKey(n)}": "off"`).join(', ')} } },\n` +
+    `                {"files": [${TEST_GLOBS.map((g) => `"${g}"`).join(', ')}], "rules": { "${USE_CLIENT_KEY}": "off" } }]`
   );
 }
 

@@ -44,6 +44,13 @@ plugin.configs.recommended = [
     plugins: { toolcrib: plugin },
     rules: Object.fromEntries(Object.keys(plugin.rules).map((name) => [`toolcrib/${name}`, 'error'])),
   },
+  {
+    // Test files are never React Server Component modules, so the 'use client'
+    // boundary rule does not apply; every other rule stays on. No `plugins`
+    // key: the first object already registers `toolcrib`.
+    files: ['**/e2e/**', '**/*.spec.*', '**/*.test.*'],
+    rules: { 'toolcrib/no-missing-use-client': 'off' },
+  },
 ];
 
 export default plugin;
