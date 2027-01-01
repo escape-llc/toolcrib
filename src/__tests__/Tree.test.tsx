@@ -486,4 +486,41 @@ describe('Tree disabled parents (#1408, C17: disabled items stay focusable)', ()
     expect(row('Locked')).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByText('Inner')).not.toBeInTheDocument();
   });
+
+  // Contract 8: Enter/Space never select or toggle a disabled item (probe: delete the `if (node.item.disabled) break;` guard)
+  it.each(['Enter', ' '])('C17: %j on a collapsed disabled parent does not select or expand it', key => {
+    const onSelectChange = vi.fn();
+    const onExpandedChange = vi.fn();
+    const bus = spyBus();
+    render(<Tree items={lockedItems} onSelectChange={onSelectChange} onExpandedChange={onExpandedChange} />);
+    const locked = row('Locked');
+    locked.focus();
+    fireEvent.keyDown(locked, { key });
+
+    expect(onSelectChange).not.toHaveBeenCalled();
+    expect(locked).not.toHaveAttribute('aria-selected', 'true');
+    expect(locked).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('Inner')).not.toBeInTheDocument();
+    expect(onExpandedChange).not.toHaveBeenCalled();
+    expect(bus.expanded).not.toHaveBeenCalled();
+    bus.done();
+  });
+
+  // Control for Contract 8: the same keys on an enabled parent do select and toggle it
+  it.each(['Enter', ' '])('control: %j on an enabled parent selects and expands it', key => {
+    const onSelectChange = vi.fn();
+    const onExpandedChange = vi.fn();
+    const bus = spyBus();
+    render(<Tree items={lockedItems} onSelectChange={onSelectChange} onExpandedChange={onExpandedChange} />);
+    const open = row('Open');
+    open.focus();
+    fireEvent.keyDown(open, { key });
+
+    expect(onSelectChange).toHaveBeenCalledWith('open');
+    expect(open).toHaveAttribute('aria-selected', 'true');
+    expect(open).toHaveAttribute('aria-expanded', 'true');
+    expect(onExpandedChange).toHaveBeenLastCalledWith(['open']);
+    expect(bus.expanded).toHaveBeenCalledTimes(1);
+    bus.done();
+  });
 });
