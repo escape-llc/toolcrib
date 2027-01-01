@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { z } from 'zod';
 import { RadioGroup } from '../components/Form/RadioGroup';
-import { Form } from '../components/Form/FormContext';
+import { Form, useFormContext } from '../components/Form/FormContext';
 import { FormField, SubmitButton } from '../components/Form/FormComponents';
 import { axe } from './testUtils/axe';
 
@@ -150,6 +150,86 @@ describe('RadioGroup Component', () => {
     );
     fireEvent.click(screen.getByRole('radio', { name: 'Option B' }));
     await waitFor(() => expect(screen.getByText('B is not allowed')).toBeInTheDocument());
+  });
+
+  describe('roving tab stop (#1429)', () => {
+    const opts = [
+      { value: 'a', label: 'A' },
+      { value: 'b', label: 'B' },
+      { value: 'c', label: 'C' },
+    ];
+    const stops = () => screen.getAllByRole('radio').map((r) => r.getAttribute('tabindex'));
+    const Reset = () => {
+      const { resetForm } = useFormContext();
+      return <button type="button" onClick={resetForm}>Reset</button>;
+    };
+    const shapes: Record<string, (o: typeof opts, extra?: { disabled?: boolean }) => React.ReactElement> = {
+      options: (o) => <RadioGroup aria-label="g" name="field" options={o} />,
+      children: (o) => (
+        <RadioGroup aria-label="g" name="field">
+          {o.map((x) => <RadioGroup.Option key={x.value} value={x.value} label={x.label} disabled={(x as { disabled?: boolean }).disabled} />)}
+        </RadioGroup>
+      ),
+    };
+
+    for (const [shape, make] of Object.entries(shapes)) {
+      describe(shape, () => {
+        // E11
+        it('returns the tab stop to the first option when Form reset clears the value (E11)', () => {
+          render(
+            <Form id="f" initialValues={{ field: '' }} onSubmit={() => {}}>
+              <FormField name="field" label="F">{make(opts)}</FormField>
+              <Reset />
+            </Form>,
+          );
+          expect(stops()).toEqual(['0', '-1', '-1']);
+          fireEvent.click(screen.getByRole('radio', { name: 'B' }));
+          expect(screen.getByRole('radio', { name: 'B' })).toHaveAttribute('aria-checked', 'true');
+          fireEvent.click(screen.getByText('Reset'));
+          expect(screen.getByRole('radio', { name: 'B' })).toHaveAttribute('aria-checked', 'false');
+          expect(stops()).toEqual(['0', '-1', '-1']);
+        });
+
+        it('skips a disabled first option after reset (E11)', () => {
+          const o = [{ value: 'a', label: 'A', disabled: true }, ...opts.slice(1)];
+          render(
+            <Form id="f" initialValues={{ field: '' }} onSubmit={() => {}}>
+              <FormField name="field" label="F">{make(o as typeof opts)}</FormField>
+              <Reset />
+            </Form>,
+          );
+          expect(stops()).toEqual(['-1', '0', '-1']);
+          fireEvent.click(screen.getByRole('radio', { name: 'C' }));
+          fireEvent.click(screen.getByText('Reset'));
+          expect(stops()).toEqual(['-1', '0', '-1']);
+        });
+      });
+    }
+
+    // E11
+    it('moves the tab stop to the first option when a controlled value changes to empty (E11)', () => {
+      const { rerender } = render(<RadioGroup aria-label="g" options={opts} value="b" onChange={() => {}} />);
+      expect(stops()).toEqual(['-1', '0', '-1']);
+      rerender(<RadioGroup aria-label="g" options={opts} value="" onChange={() => {}} />);
+      expect(stops()).toEqual(['0', '-1', '-1']);
+    });
+
+    it('moves the tab stop to the first enabled option when a controlled value clears and the first is disabled', () => {
+      const o = [{ value: 'a', label: 'A', disabled: true }, ...opts.slice(1)];
+      const { rerender } = render(<RadioGroup aria-label="g" options={o} value="c" onChange={() => {}} />);
+      rerender(<RadioGroup aria-label="g" options={o} value="" onChange={() => {}} />);
+      expect(stops()).toEqual(['-1', '0', '-1']);
+    });
+
+    it('keeps the tab stop on the checked option while one is checked', () => {
+      render(<RadioGroup aria-label="g" options={opts} value="c" onChange={() => {}} />);
+      expect(stops()).toEqual(['-1', '-1', '0']);
+    });
+
+    it('gives no radio the tab stop when the group is disabled', () => {
+      render(<RadioGroup aria-label="g" options={opts} value="" disabled onChange={() => {}} />);
+      expect(stops()).not.toContain('0');
+    });
   });
 
   describe('accessible name (#811)', () => {

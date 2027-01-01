@@ -72,6 +72,8 @@ interface RadioGroupContextValue {
   disabled?: boolean;
   size: ControlSize;
   invalid?: boolean;
+  /** Value of the option that holds the tab stop while no option is checked; undefined leaves it to Base UI. */
+  tabStop?: string;
 }
 
 const RadioGroupContext = /* @__PURE__ */ createContext<RadioGroupContextValue | null>(null);
@@ -172,6 +174,20 @@ const RadioGroupRoot: React.FC<RadioGroupProps> = ({
 
   const stringVal = selectedValue !== undefined ? String(selectedValue) : undefined;
 
+  // WAI-ARIA APG Radio Group: with no radio checked, Tab lands on the first
+  // radio. Base UI 1.10 moves its roving tab stop to each newly checked radio
+  // but leaves it there when the value is cleared from outside (a Form
+  // reset), so the tab stop is pinned here whenever nothing is checked
+  // (#1429). Children are read at the top level only; an option nested in
+  // another element leaves the tab stop to Base UI.
+  const items: { value: string; disabled?: boolean }[] = options
+    ?? React.Children.toArray(children)
+      .filter((c): c is React.ReactElement<RadioGroupOptionProps> => React.isValidElement(c) && c.type === RadioGroupOption)
+      .map(c => c.props);
+  const noneChecked = !items.some(item => String(item.value) === stringVal);
+  const firstEnabled = !disabled && noneChecked ? items.find(item => !item.disabled) : undefined;
+  const tabStop = firstEnabled ? String(firstEnabled.value) : undefined;
+
   return (
     <RadioGroupContext.Provider
       value={{
@@ -181,6 +197,7 @@ const RadioGroupRoot: React.FC<RadioGroupProps> = ({
         disabled,
         size,
         invalid: isError,
+        tabStop,
       }}
     >
       <BaseRadioGroup
@@ -243,6 +260,7 @@ const RadioGroupOption: React.FC<RadioGroupOptionProps> = ({ value, label, disab
         {...pickDataAttributes(rest)}
         value={value}
         disabled={isDisabled}
+        {...(ctx.tabStop !== undefined && { tabIndex: ctx.tabStop === String(value) ? 0 : -1 })}
         className="ai-focus-ring"
         style={{
           ...CONTROL_RESET,

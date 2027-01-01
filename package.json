@@ -36,7 +36,7 @@
     "usage-report": "node scripts/usage-report.js"
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0",
+    "@base-ui/react": "^1.10.0",
     "@internationalized/date": "^3.12.4",
     "@visx/axis": "^4.0.0",
     "@visx/curve": "^4.0.0",
