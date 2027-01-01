@@ -334,3 +334,156 @@ describe('Tree', () => {
     expect(fruitsRow.querySelector('span')).toHaveAttribute('aria-hidden', 'true');
   });
 });
+
+describe('Tree disabled parents (#1408, C17: disabled items stay focusable)', () => {
+  const lockedItems: TreeItemData[] = [
+    {
+      id: 'locked',
+      label: 'Locked',
+      disabled: true,
+      children: [{ id: 'inner', label: 'Inner' }],
+    },
+    { id: 'open', label: 'Open', children: [{ id: 'leaf', label: 'Leaf' }] },
+  ];
+  const row = (label: string) => screen.getByText(label).closest('[role="treeitem"]') as HTMLElement;
+  const chevron = (label: string) => row(label).querySelector('span') as HTMLElement;
+
+  function spyBus() {
+    const expanded = vi.fn();
+    const collapsed = vi.fn();
+    const offs = [aiBus.on('tree:expanded', expanded), aiBus.on('tree:collapsed', collapsed)];
+    return { expanded, collapsed, done: () => offs.forEach(off => off()) };
+  }
+
+  // Contract 1 (fails on current code: ArrowRight expands the disabled parent)
+  it('C17: ArrowRight on a collapsed disabled parent does not expand it and keeps focus', () => {
+    const onExpandedChange = vi.fn();
+    const bus = spyBus();
+    render(<Tree items={lockedItems} onExpandedChange={onExpandedChange} />);
+    const locked = row('Locked');
+    locked.focus();
+    fireEvent.keyDown(locked, { key: 'ArrowRight' });
+
+    expect(locked).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('Inner')).not.toBeInTheDocument();
+    expect(locked).toHaveAttribute('tabindex', '0');
+    expect(onExpandedChange).not.toHaveBeenCalled();
+    expect(bus.expanded).not.toHaveBeenCalled();
+    expect(bus.collapsed).not.toHaveBeenCalled();
+    bus.done();
+  });
+
+  // Contract 2 (pins existing behaviour)
+  it('C17: ArrowRight on an expanded disabled parent moves focus to its first child', () => {
+    const onExpandedChange = vi.fn();
+    render(<Tree items={lockedItems} defaultExpandedIds={['locked']} onExpandedChange={onExpandedChange} />);
+    const locked = row('Locked');
+    locked.focus();
+    fireEvent.keyDown(locked, { key: 'ArrowRight' });
+
+    expect(row('Inner')).toHaveAttribute('tabindex', '0');
+    expect(locked).toHaveAttribute('tabindex', '-1');
+    expect(locked).toHaveAttribute('aria-expanded', 'true');
+    expect(onExpandedChange).not.toHaveBeenCalled();
+  });
+
+  // Contract 3 (fails on current code: ArrowLeft collapses the disabled parent)
+  it('C17: ArrowLeft on an expanded disabled parent does not collapse it and keeps focus', () => {
+    const onExpandedChange = vi.fn();
+    const bus = spyBus();
+    render(<Tree items={lockedItems} defaultExpandedIds={['locked']} onExpandedChange={onExpandedChange} />);
+    const locked = row('Locked');
+    locked.focus();
+    fireEvent.keyDown(locked, { key: 'ArrowLeft' });
+
+    expect(locked).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('Inner')).toBeInTheDocument();
+    expect(locked).toHaveAttribute('tabindex', '0');
+    expect(onExpandedChange).not.toHaveBeenCalled();
+    expect(bus.expanded).not.toHaveBeenCalled();
+    expect(bus.collapsed).not.toHaveBeenCalled();
+    bus.done();
+  });
+
+  // Contract 4 (pins existing behaviour)
+  it('C17: ArrowLeft on a child of a disabled parent moves focus to the parent', () => {
+    render(<Tree items={lockedItems} defaultExpandedIds={['locked']} />);
+    const inner = row('Inner');
+    inner.focus();
+    fireEvent.keyDown(inner, { key: 'ArrowLeft' });
+
+    expect(row('Locked')).toHaveAttribute('tabindex', '0');
+    expect(inner).toHaveAttribute('tabindex', '-1');
+    expect(row('Locked')).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  // Contract 5 (fails on current code: the chevron toggles with no disabled check)
+  it('a chevron click on a disabled parent does not toggle it', () => {
+    const onExpandedChange = vi.fn();
+    const bus = spyBus();
+    render(<Tree items={lockedItems} onExpandedChange={onExpandedChange} />);
+    fireEvent.click(chevron('Locked'));
+
+    expect(row('Locked')).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('Inner')).not.toBeInTheDocument();
+    expect(onExpandedChange).not.toHaveBeenCalled();
+    expect(bus.expanded).not.toHaveBeenCalled();
+    expect(bus.collapsed).not.toHaveBeenCalled();
+    bus.done();
+  });
+
+  it('a chevron click on an expanded disabled parent does not collapse it', () => {
+    const onExpandedChange = vi.fn();
+    const bus = spyBus();
+    render(<Tree items={lockedItems} defaultExpandedIds={['locked']} onExpandedChange={onExpandedChange} />);
+    fireEvent.click(chevron('Locked'));
+
+    expect(row('Locked')).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('Inner')).toBeInTheDocument();
+    expect(onExpandedChange).not.toHaveBeenCalled();
+    expect(bus.collapsed).not.toHaveBeenCalled();
+    bus.done();
+  });
+
+  // Contract 6 (pins existing behaviour: enabled controls beside the disabled parent)
+  it('enabled parents still expand and collapse on ArrowRight, ArrowLeft and chevron click', () => {
+    const onExpandedChange = vi.fn();
+    const bus = spyBus();
+    render(<Tree items={lockedItems} onExpandedChange={onExpandedChange} />);
+    const open = row('Open');
+    open.focus();
+
+    fireEvent.keyDown(open, { key: 'ArrowRight' });
+    expect(open).toHaveAttribute('aria-expanded', 'true');
+    expect(onExpandedChange).toHaveBeenLastCalledWith(['open']);
+    expect(bus.expanded).toHaveBeenCalledTimes(1);
+
+    fireEvent.keyDown(open, { key: 'ArrowLeft' });
+    expect(open).toHaveAttribute('aria-expanded', 'false');
+    expect(onExpandedChange).toHaveBeenLastCalledWith([]);
+    expect(bus.collapsed).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(chevron('Open'));
+    expect(open).toHaveAttribute('aria-expanded', 'true');
+    expect(onExpandedChange).toHaveBeenLastCalledWith(['open']);
+
+    fireEvent.click(chevron('Open'));
+    expect(open).toHaveAttribute('aria-expanded', 'false');
+    expect(onExpandedChange).toHaveBeenLastCalledWith([]);
+    bus.done();
+  });
+
+  // Contract 7 (pins existing behaviour)
+  it('controlled expandedIds still expand a disabled parent programmatically', () => {
+    const { rerender } = render(<Tree items={lockedItems} expandedIds={[]} />);
+    expect(row('Locked')).toHaveAttribute('aria-expanded', 'false');
+
+    rerender(<Tree items={lockedItems} expandedIds={['locked']} />);
+    expect(row('Locked')).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('Inner')).toBeInTheDocument();
+
+    rerender(<Tree items={lockedItems} expandedIds={[]} />);
+    expect(row('Locked')).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('Inner')).not.toBeInTheDocument();
+  });
+});
