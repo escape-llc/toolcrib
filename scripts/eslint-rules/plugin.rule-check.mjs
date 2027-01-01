@@ -37,10 +37,22 @@ assert.equal(plugin.meta.name, 'toolcrib');
 assert.deepEqual(Object.keys(plugin.rules).sort(), [...RULES].sort());
 assert.ok(Array.isArray(plugin.configs.recommended), 'configs.recommended is a flat config array');
 const recommended = plugin.configs.recommended[0];
-assert.equal(plugin.configs.recommended.length, 1);
+assert.equal(plugin.configs.recommended.length, 2);
 assert.ok(recommended.ignores.includes('toolcrib/**'));
 assert.equal(recommended.plugins.toolcrib, plugin);
 for (const name of RULES) assert.equal(recommended.rules[`toolcrib/${name}`], 'error', name);
+// Issue #1425 (A1, A2): test files are exempt from no-missing-use-client only; no second plugin registration.
+const TEST_GLOBS = ['**/e2e/**', '**/*.spec.*', '**/*.test.*'];
+assert.deepEqual(plugin.configs.recommended[1], {
+  files: TEST_GLOBS,
+  rules: { 'toolcrib/no-missing-use-client': 'off' },
+});
+
+// A test-file-shaped source: a hook and a `document` read in a callback, no 'use client'.
+const TEST_SRC = `import { useState } from 'react';
+export const probe = () => { useState(0); return [1].map(() => document.title); };
+`;
+const USE_CLIENT_ID = 'toolcrib/no-missing-use-client';
 
 // Triggers all eleven rules (TS syntax for oxlint; the JS variant strips it,
 // and no-style-props-on-components needs TS nodes so it has its own check).
@@ -86,8 +98,8 @@ try {
       ...plugin.configs.recommended,
     ],
   });
-  const ids = async (filePath) => {
-    const [result] = await eslint.lintText(JSX, { filePath: path.join(tmp, filePath) });
+  const ids = async (filePath, text = JSX) => {
+    const [result] = await eslint.lintText(text, { filePath: path.join(tmp, filePath) });
     return new Set(result.messages.map((m) => m.ruleId).filter(Boolean));
   };
   const eslintApp = await ids('src/App.jsx');
@@ -99,20 +111,27 @@ try {
   const eslintVendored = await ids('toolcrib/x/Comp.jsx');
   assert.deepEqual([...eslintVendored].filter((id) => id.startsWith('toolcrib/')), [], 'ESLint: nothing fires under toolcrib/**');
 
+  // Test files (root e2e/, *.test.*, and a nested app's e2e/) are exempt; the same source in app code is not.
+  assert.ok((await ids('src/probe.jsx', TEST_SRC)).has(USE_CLIENT_ID), 'ESLint: control source fires in app code');
+  for (const rel of ['e2e/x.spec.js', 'src/a.test.jsx', 'app/e2e/y.spec.js'])
+    assert.ok(!(await ids(rel, TEST_SRC)).has(USE_CLIENT_ID), `ESLint: no-missing-use-client must not fire in ${rel}`);
+
   // --- (b) oxlint ------------------------------------------------------
   const oxlintBin = path.resolve(here, '..', 'node_modules', 'oxlint', 'bin', 'oxlint');
   const pluginSpecifier = path.relative(tmp, path.join(rulesDir, 'index.js')).split(path.sep).join('/');
-  const config = {
-    jsPlugins: [pluginSpecifier],
-    rules: Object.fromEntries(RULES.map((n) => [`toolcrib/${n}`, 'error'])),
-    overrides: [{ files: ['toolcrib/**'], rules: Object.fromEntries(RULES.map((n) => [`toolcrib/${n}`, 'off'])) }],
-  };
+  // The config is exactly what `toolcrib init` writes (newOxlintConfig), with only the plugin path rebased to this tmp dir.
+  const { newOxlintConfig } = await import(pathToFileURL(path.resolve(here, '..', '..', 'cli', 'src', 'lib', 'lintConfig.js')).href);
+  const config = { ...JSON.parse(newOxlintConfig()), jsPlugins: [pluginSpecifier] };
   fs.writeFileSync(path.join(tmp, '.oxlintrc.json'), JSON.stringify(config, null, 2));
   for (const rel of ['src/App.tsx', 'toolcrib/x/Comp.tsx']) {
     fs.mkdirSync(path.dirname(path.join(tmp, rel)), { recursive: true });
     fs.writeFileSync(path.join(tmp, rel), TSX);
   }
-  const run = spawnSync(process.execPath, [oxlintBin, '-c', '.oxlintrc.json', '--format', 'json', 'src', 'toolcrib'], {
+  for (const rel of ['src/probe.tsx', 'e2e/x.spec.ts', 'src/a.test.tsx', 'app/e2e/y.spec.ts']) {
+    fs.mkdirSync(path.dirname(path.join(tmp, rel)), { recursive: true });
+    fs.writeFileSync(path.join(tmp, rel), TEST_SRC);
+  }
+  const run = spawnSync(process.execPath, [oxlintBin, '-c', '.oxlintrc.json', '--format', 'json', 'src', 'toolcrib', 'e2e', 'app'], {
     cwd: tmp,
     encoding: 'utf8',
   });
@@ -126,8 +145,11 @@ try {
   const norm = (f) => f.replace(/\\/g, '/');
   const codes = (prefix) =>
     new Set(diagnostics.filter((d) => norm(d.filename).startsWith(prefix)).map((d) => d.code));
-  const oxApp = codes('src/');
+  const oxApp = codes('src/App.tsx');
   for (const name of RULES) assert.ok(oxApp.has(`toolcrib(${name})`), `oxlint: ${name} should fire in app code (got ${[...oxApp]})`);
+  assert.ok(codes('src/probe.tsx').has('toolcrib(no-missing-use-client)'), 'oxlint: control source fires in app code');
+  for (const rel of ['e2e/x.spec.ts', 'src/a.test.tsx', 'app/e2e/y.spec.ts'])
+    assert.ok(!codes(rel).has('toolcrib(no-missing-use-client)'), `oxlint: no-missing-use-client must not fire in ${rel}`);
   assert.deepEqual([...codes('toolcrib/')], [], 'oxlint: nothing fires under toolcrib/**');
   assert.ok(
     !diagnostics.some((d) => /parse|syntax/i.test(String(d.code ?? '') + String(d.message ?? ''))),
