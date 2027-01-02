@@ -21,7 +21,7 @@
  * Fixed seed 20261214.
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
 import { setTo } from '../theme/patchAlgebra';
 import { getPaddingVariables } from '../theme/padding';
@@ -110,8 +110,8 @@ describe('L-media: padding, margin, radius (support {W}); the root-sheet cascade
   ];
 
   for (const [name, param, vars, group] of families) {
-    it(`${name}: the sheet's cascade at every one of the 20 points is the variables of the mode that applies at e.W`, () => {
-      fc.assert(
+    it(`${name}: the sheet's cascade at every one of the 20 points is the variables of the mode that applies at e.W`, async () => {
+      await fc.assert(
         fc.property(inputArb, (input) => {
           const cascade = atAll(rootSheet({ [param]: input }));
           for (const e of E) {
@@ -123,8 +123,8 @@ describe('L-media: padding, margin, radius (support {W}); the root-sheet cascade
       );
     });
 
-    it(`${name}: emitAt(value, e) is the same variables, and a section constant along R and F does not change with them`, () => {
-      fc.assert(
+    it(`${name}: emitAt(value, e) is the same variables, and a section constant along R and F does not change with them`, async () => {
+      await fc.assert(
         fc.property(cfgArb, (cfg) => {
           const g = group();
           const value = g.normalize(cfg);
@@ -140,8 +140,8 @@ describe('L-media: padding, margin, radius (support {W}); the root-sheet cascade
     });
   }
 
-  it('the three families are independent: a tier set on one leaves the others on their own value (one sheet, three groups)', () => {
-    fc.assert(
+  it('the three families are independent: a tier set on one leaves the others on their own value (one sheet, three groups)', async () => {
+    await fc.assert(
       fc.property(inputArb, inputArb, inputArb, (p, m, r) => {
         const cascade = atAll(rootSheet({ paddingMode: p, marginMode: m, cornerRadiusMode: r }));
         for (const e of E) {
@@ -172,8 +172,8 @@ describe('L-media: extent (support {W})', () => {
 });
 
 describe('L-media: motion (support {R}), R1/R1b', () => {
-  it('the cascade at every one of the 20 points is the zero form or the computed form, per the state and e.R (property over states)', () => {
-    fc.assert(
+  it('the cascade at every one of the 20 points is the zero form or the computed form, per the state and e.R (property over states)', async () => {
+    await fc.assert(
       fc.property(motionArb, (state) => {
         const cascade = atAll(rootSheet({}, state));
         for (const e of E) {
@@ -185,8 +185,8 @@ describe('L-media: motion (support {R}), R1/R1b', () => {
     );
   });
 
-  it('emitAt(value, e) is the same section (it reads e.R together with reducedMotion), and ignores e.W and e.F', () => {
-    fc.assert(
+  it('emitAt(value, e) is the same section (it reads e.R together with reducedMotion), and ignores e.W and e.F', async () => {
+    await fc.assert(
       fc.property(motionArb, (state) => {
         const g = motionGroup() as unknown as ReturnType<typeof extentGroup>;
         for (const e of E) {
@@ -236,8 +236,8 @@ describe('L-media: motion (support {R}), R1/R1b', () => {
 });
 
 describe('L-media: the whole theme at once (padding, margin, radius, extent, motion in one sheet)', () => {
-  it('at every point the cascade carries every group\'s emitAt, none disturbing another (property)', () => {
-    fc.assert(
+  it('at every point the cascade carries every group\'s emitAt, none disturbing another (property)', async () => {
+    await fc.assert(
       fc.property(inputArb, inputArb, inputArb, motionArb, (p, m, r, state) => {
         const cascade = atAll(rootSheet({ paddingMode: p, marginMode: m, cornerRadiusMode: r }, state));
         for (const e of E) {

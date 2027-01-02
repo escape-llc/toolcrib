@@ -17,7 +17,7 @@
  *     in the other files (the evaluator throws on a cyclic var()).
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { buildContrastDomainsCSS } from '../theme/contrastDomains';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
 import { generateHarmonyPalette } from '../theme/harmonies';
@@ -161,8 +161,8 @@ describe('T55: server and client emit identical domain text, and it is safe in a
     expect(failures, report(failures)).toEqual([]);
   });
 
-  it('the text is a pure function of (palette, isDarkMode, surfaceContrast), property test with a fixed seed', () => {
-    fc.assert(
+  it('the text is a pure function of (palette, isDarkMode, surfaceContrast), property test with a fixed seed', async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 0, max: 359 }),
         fc.integer({ min: 0, max: 100 }),

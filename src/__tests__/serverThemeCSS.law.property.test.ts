@@ -21,7 +21,7 @@
  * The checker below is an independent mini-parser, not the code's own.
  */
 import { describe, it, expect, afterEach } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { emittingSlice } from './testUtils/slicesBatch9c';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
 import { globalThemeSliceRegistry } from '../theme/slice';
@@ -169,8 +169,8 @@ describe('LAWS.md T33 -- computeServerThemeCSS output is inert inside a <style> 
     expect(violations(':root {\n  --ai-ok: 0.5rem;\n  --b: var(--a, 1px);\n}', { declarations: true })).toEqual([]);
   });
 
-  it('holds with hostile strings in every theme parameter and every slice state leaf', () => {
-    fc.assert(
+  it('holds with hostile strings in every theme parameter and every slice state leaf', async () => {
+    await fc.assert(
       fc.property(fc.array(hostileString, { minLength: 1, maxLength: 12 }), (hostile) => {
         for (const { label, run } of inputs(hostile)) {
           let result;
@@ -193,8 +193,8 @@ describe('LAWS.md T33 -- computeServerThemeCSS output is inert inside a <style> 
     // 2.5x slower again, so about 130 s there. 180 s is that with headroom.
   }, 180_000);
 
-  it('holds when a registered slice returns hostile variable names and values', () => {
-    fc.assert(
+  it('holds when a registered slice returns hostile variable names and values', async () => {
+    await fc.assert(
       fc.property(fc.array(fc.tuple(hostileString, hostileString), { minLength: 1, maxLength: 6 }), (pairs) => {
         globalThemeSliceRegistry.register(emittingSlice('hostile-law-t33', Object.fromEntries(pairs), 'Hostile'));
         const { rootVariablesCSS } = computeServerThemeCSS();

@@ -6,7 +6,7 @@
  * round => default true; never throw) and the ratio law against STEP_MULTIPLIERS.
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { getSparseVariables } from '../theme/slice';
 import { setTo } from '../theme/patchAlgebra';
 import { cornerRaw } from './testUtils/slicesBatch6';
@@ -32,8 +32,8 @@ const anything = fc.oneof(
 const isOk = (v: unknown): v is string => typeof v === 'string' && v !== '';
 
 describe('property: Avatar radius over arbitrary (radius, round)', () => {
-  it('never throws, and always emits a non-empty string', () => {
-    fc.assert(
+  it('never throws, and always emits a non-empty string', async () => {
+    await fc.assert(
       fc.property(anything, anything, (radius, round) => {
         const v = avatarRadius({ radius, round });
         expect(isOk(v)).toBe(true);
@@ -42,8 +42,8 @@ describe('property: Avatar radius over arbitrary (radius, round)', () => {
     );
   });
 
-  it('the output is 50% iff round === true (a boolean), otherwise a calc/0 ladder value', () => {
-    fc.assert(
+  it('the output is 50% iff round === true (a boolean), otherwise a calc/0 ladder value', async () => {
+    await fc.assert(
       fc.property(anything, anything, (radius, round) => {
         const v = avatarRadius({ radius, round });
         // a non-boolean round is the default, true
@@ -58,8 +58,8 @@ describe('property: Avatar radius over arbitrary (radius, round)', () => {
     );
   });
 
-  it('never contains a rem literal, including 0rem, and never smuggles a declaration or tag', () => {
-    fc.assert(
+  it('never contains a rem literal, including 0rem, and never smuggles a declaration or tag', async () => {
+    await fc.assert(
       fc.property(anything, anything, (radius, round) => {
         const v = avatarRadius({ radius, round });
         expect(v).not.toMatch(REM_LITERAL);
@@ -70,8 +70,8 @@ describe('property: Avatar radius over arbitrary (radius, round)', () => {
     );
   });
 
-  it('round === false: valid radius gives resolveSize, anything else gives the default step', () => {
-    fc.assert(
+  it('round === false: valid radius gives resolveSize, anything else gives the default step', async () => {
+    await fc.assert(
       fc.property(anything, (radius) => {
         const v = avatarRadius({ round: false, radius });
         const valid = typeof radius === 'string' && AVATAR_VALUES.includes(radius);
@@ -81,8 +81,8 @@ describe('property: Avatar radius over arbitrary (radius, round)', () => {
     );
   });
 
-  it('round === true: the value is independent of the radius', () => {
-    fc.assert(
+  it('round === true: the value is independent of the radius', async () => {
+    await fc.assert(
       fc.property(anything, (radius) => {
         expect(avatarRadius({ round: true, radius })).toBe('50%');
       }),
@@ -90,8 +90,8 @@ describe('property: Avatar radius over arbitrary (radius, round)', () => {
     );
   });
 
-  it('round false: linear in --ai-scale and the ratio law holds', () => {
-    fc.assert(
+  it('round false: linear in --ai-scale and the ratio law holds', async () => {
+    await fc.assert(
       fc.property(fc.constantFrom(...AVATAR_STEPS), scaleArb, (step, k) => {
         const v = avatarRadius({ round: false, radius: step });
         const md = evalLength(avatarRadius({ round: false, radius: 'md' }), k);
@@ -102,8 +102,8 @@ describe('property: Avatar radius over arbitrary (radius, round)', () => {
     );
   });
 
-  it('a persisted state without the merged default gives the same answer as with it', () => {
-    fc.assert(
+  it('a persisted state without the merged default gives the same answer as with it', async () => {
+    await fc.assert(
       fc.property(anything, anything, (radius, round) => {
         expect(avatarRadiusRaw({ radius, round })).toBe(avatarRadius({ radius, round }));
       }),
@@ -111,8 +111,8 @@ describe('property: Avatar radius over arbitrary (radius, round)', () => {
     );
   });
 
-  it('getSparseVariables agrees with the full output for any provided pair', () => {
-    fc.assert(
+  it('getSparseVariables agrees with the full output for any provided pair', async () => {
+    await fc.assert(
       fc.property(anything, anything, (radius, round) => {
         // a constant patch of the corner the pair describes (#1308 step 7 batch 6: the pair is the old flat description)
         const sparse = getSparseVariables(sliceOf(AVATAR.slice), { corner: setTo(cornerRaw(round, radius)) } as never);
@@ -123,8 +123,8 @@ describe('property: Avatar radius over arbitrary (radius, round)', () => {
     );
   });
 
-  it('SSR emits the same string as the slice for every valid pair, with no smuggling for junk', () => {
-    fc.assert(
+  it('SSR emits the same string as the slice for every valid pair, with no smuggling for junk', async () => {
+    await fc.assert(
       fc.property(anything, anything, (radius, round) => {
         const css = computeServerThemeCSS({}, { [AVATAR.slice]: { corner: setTo(cornerRaw(round, radius)) } } as never).rootVariablesCSS;
         const m = new RegExp(`${AVATAR.variable}\\s*:\\s*([^;}]+)`).exec(css);

@@ -26,7 +26,7 @@
  */
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, screen, fireEvent, act, cleanup } from '@testing-library/react';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { Splitter } from '../components/Splitter/Splitter';
 import { aiBus } from '../eventBus/eventBus';
 
@@ -101,8 +101,8 @@ function mount(opts: { id?: string; initialSplit?: number; minSize?: number; ori
 const params = { seed: SEED, numRuns: RUNS };
 
 describe('LAWS.md C12: Splitter split stays in [min, 100-min] (APG Window Splitter)', () => {
-  it('initialSplit prop: any value lands in range', () => {
-    fc.assert(
+  it('initialSplit prop: any value lands in range', async () => {
+    await fc.assert(
       fc.property(anyNumber, minSizeArb, (initialSplit, minSize) => {
         const { handle, unmount } = mount({ initialSplit, minSize });
         try {
@@ -115,8 +115,8 @@ describe('LAWS.md C12: Splitter split stays in [min, 100-min] (APG Window Splitt
     );
   });
 
-  it('bus splitter:split_changed (untrusted): any value lands in range and clamping is idempotent', () => {
-    fc.assert(
+  it('bus splitter:split_changed (untrusted): any value lands in range and clamping is idempotent', async () => {
+    await fc.assert(
       fc.property(anyNumber, anyNumber, minSizeArb, (initialSplit, busValue, minSize) => {
         const { handle, unmount } = mount({ id: 'law-splitter', initialSplit: Number.isFinite(initialSplit) ? initialSplit : 50, minSize });
         try {
@@ -137,8 +137,8 @@ describe('LAWS.md C12: Splitter split stays in [min, 100-min] (APG Window Splitt
     );
   });
 
-  it('a hostile bus value never leaves a later valid command stuck (state not poisoned)', () => {
-    fc.assert(
+  it('a hostile bus value never leaves a later valid command stuck (state not poisoned)', async () => {
+    await fc.assert(
       fc.property(special, fc.double({ min: 20, max: 80, noNaN: true }), (bad, good) => {
         const { handle, unmount } = mount({ id: 'law-splitter', initialSplit: 50, minSize: 15 });
         try {
@@ -154,12 +154,12 @@ describe('LAWS.md C12: Splitter split stays in [min, 100-min] (APG Window Splitt
     );
   });
 
-  it('keyboard: any sequence of arrows/Home/End/Page keys from a valid start stays in range', () => {
+  it('keyboard: any sequence of arrows/Home/End/Page keys from a valid start stays in range', async () => {
     const keys = fc.array(
       fc.constantFrom('ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown'),
       { minLength: 1, maxLength: 60 },
     );
-    fc.assert(
+    await fc.assert(
       fc.property(fc.double({ min: 0, max: 1, noNaN: true }), minSizeArb, keys, fc.constantFrom<"vertical" | "horizontal">("vertical", "horizontal"), (frac, minSize, seq, orientation) => {
         const min0 = resolveMin(minSize);
         const initialSplit = min0 + frac * (100 - 2 * min0); // a valid start, so only key handling is under test
@@ -177,8 +177,8 @@ describe('LAWS.md C12: Splitter split stays in [min, 100-min] (APG Window Splitt
     );
   });
 
-  it('keyboard Home/End hit exactly min and 100-min (APG)', () => {
-    fc.assert(
+  it('keyboard Home/End hit exactly min and 100-min (APG)', async () => {
+    await fc.assert(
       fc.property(minSizeArb, (minSize) => {
         const { handle, unmount } = mount({ initialSplit: 50, minSize });
         try {
@@ -195,10 +195,10 @@ describe('LAWS.md C12: Splitter split stays in [min, 100-min] (APG Window Splitt
     );
   });
 
-  it('pointer drag: any pointer position and any (incl. degenerate) container rect stays in range', () => {
+  it('pointer drag: any pointer position and any (incl. degenerate) container rect stays in range', async () => {
     const dim = fc.oneof(fc.constantFrom(0, -0, 1e-9, 1, 200, 1e9), fc.double({ min: 0, max: 5000, noNaN: true }));
     const coord = fc.oneof(fc.constantFrom(0, -0, -1e9, 1e9, 1e300, -1e300, 150), fc.double({ min: -1e4, max: 1e4, noNaN: true }));
-    fc.assert(
+    await fc.assert(
       fc.property(
         minSizeArb, dim, dim, coord, coord, fc.constantFrom<'vertical' | 'horizontal'>('vertical', 'horizontal'),
         (minSize, w, h, cx, cy, orientation) => {

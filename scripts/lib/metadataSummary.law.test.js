@@ -26,7 +26,7 @@
  * mixing the two is not defined by the rulings and is not generated.
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { summarize } from './metadataBlocks.js';
 
 fc.configureGlobal({ seed: 1275, numRuns: 300 });
@@ -175,17 +175,17 @@ const otherArb = fc.oneof(
 const recordsArb = fc.array(fc.oneof({ weight: 3, arbitrary: reviewArb }, { weight: 4, arbitrary: resolutionArb }, { weight: 2, arbitrary: metricsArb }, { weight: 1, arbitrary: otherArb }), { maxLength: 18 });
 
 describe('X39: summarize equals the reference implementation', () => {
-  it('X39 property: any array of generated records (seed 1275)', () => {
-    fc.assert(fc.property(recordsArb, (records) => {
+  it('X39 property: any array of generated records (seed 1275)', async () => {
+    await fc.assert(fc.property(recordsArb, (records) => {
       const copy = structuredClone(records);
       expect(summarize(records)).toEqual(reference(records));
       expect(records).toEqual(copy); // summarize is pure
     }));
   });
 
-  it('X39 the reference is not trivially zero over the generator (guards against a vacuous property)', () => {
+  it('X39 the reference is not trivially zero over the generator (guards against a vacuous property)', async () => {
     let nonTrivial = 0;
-    fc.assert(fc.property(recordsArb, (records) => {
+    await fc.assert(fc.property(recordsArb, (records) => {
       const r = reference(records);
       if (Object.keys(r.reviewAccuracy.byModel).length > 0 && r.overturn.refuted > 0) nonTrivial++;
       return true;

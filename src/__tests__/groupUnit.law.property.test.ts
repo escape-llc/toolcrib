@@ -5,7 +5,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { constGroup, unitGroup, isUnitGroup, editableGroupNames, UNIT } from '../theme/groups/constGroup';
 import { defineGroupedSlice } from '../theme/groupedSlice';
 import { stepGroup } from '../theme/groups/stepGroup';
@@ -22,8 +22,8 @@ checkGroup('constGroup', motion, fc.constant({}));
 checkGroup('unitGroup (no variable)', unitGroup(), fc.constant({}));
 
 describe('the unit group is terminal', () => {
-  it('normalize is the one map from anything: every input goes to the same single value', () => {
-    fc.assert(
+  it('normalize is the one map from anything: every input goes to the same single value', async () => {
+    await fc.assert(
       fc.property(fc.anything(), fc.anything(), (x, y) => {
         expect(motion.normalize(x)).toBe(UNIT);
         expect(motion.normalize(x)).toBe(motion.normalize(y));
@@ -32,8 +32,8 @@ describe('the unit group is terminal', () => {
     );
   });
 
-  it('emit is constant, and writes exactly the declared values', () => {
-    fc.assert(
+  it('emit is constant, and writes exactly the declared values', async () => {
+    await fc.assert(
       fc.property(fc.anything(), (x) => {
         expect(motion.emit(x as never)).toEqual(values);
       }),
@@ -49,14 +49,14 @@ describe('the unit group is terminal', () => {
     for (const bad of [{ a: 1 }, [], null, 0, 'x', undefined]) expect(motion.schema(z).safeParse(bad).success).toBe(false);
   });
 
-  it('the patch monoid is trivial: any patch of the unit group is the identity on state and on emission', () => {
+  it('the patch monoid is trivial: any patch of the unit group is the identity on state and on emission', async () => {
     const slice = defineGroupedSlice({
       id: 'unit-test',
       name: 'unit test',
       category: 'Containers',
       groups: { motion, depth: stepGroup({ var: '--x-depth', kind: 'ratio', ladder: 'size3', none: false, defaultStep: 'md', render: (s) => css.ratio(`1${s}`) }) },
     });
-    fc.assert(
+    await fc.assert(
       fc.property(step3Arb(false), fc.anything(), fc.anything(), (depth, a, b) => {
         const s = slice.normalizeState({ depth });
         const pa = slice.normalizePatch({ motion: a ?? {} });

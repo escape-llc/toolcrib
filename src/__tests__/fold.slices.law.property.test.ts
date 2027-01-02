@@ -10,7 +10,7 @@
  * Domains: the real Animation, Card, DataTable, Modal and Drawer grouped slices.
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { animationGrouped, type AnimationSliceGroups } from '../theme/animation';
 import { cardGrouped, type CardSliceState,type CardSlicePatch } from '../components/Card/CardSlice';
 import { tableGrouped, type TableSliceGroups } from '../components/DataTable/DataTableSlice';
@@ -108,8 +108,8 @@ function checkSlice<D extends GroupDefs>({ name, slice, arb }: Case<D>) {
     describe('acting on state', () => checkFoldLaws(stateDomain, arbState, arbPatch));
     describe('acting on (state, emitted variables)', () => checkFoldLaws(emitDomain, arbSV, arbPatch));
 
-    it('commutation: emit(apply(s, p)) = emit(s) (+) sparse(s, p)', () => {
-      fc.assert(
+    it('commutation: emit(apply(s, p)) = emit(s) (+) sparse(s, p)', async () => {
+      await fc.assert(
         fc.property(arbState, arbPatch, (s, p) => {
           expect(slice.emit(stateDomain.act(s, p))).toEqual({ ...slice.emit(s), ...slice.sparse(s, p) });
         }),
@@ -117,8 +117,8 @@ function checkSlice<D extends GroupDefs>({ name, slice, arb }: Case<D>) {
       );
     });
 
-    it('commutation holds along a whole path: emit(foldl(act, s, ps)) = foldl(act`, emit(s), ps).v', () => {
-      fc.assert(
+    it('commutation holds along a whole path: emit(foldl(act, s, ps)) = foldl(act`, emit(s), ps).v', async () => {
+      await fc.assert(
         fc.property(arbState, fc.array(arbPatch, { maxLength: 6 }), (s, ps) => {
           const left = slice.emit(ps.reduce(stateDomain.act, s));
           const right = ps.reduce(emitDomain.act, { s, v: slice.emit(s) }).v;
@@ -128,14 +128,14 @@ function checkSlice<D extends GroupDefs>({ name, slice, arb }: Case<D>) {
       );
     });
 
-    it('`last` is the special case: on constants only, compose is the product of `last` monoids', () => {
+    it('`last` is the special case: on constants only, compose is the product of `last` monoids', async () => {
       const lastMonoid = product<Record<string, unknown>>(Object.fromEntries(keys.map((k) => [k, last<unknown>()])));
       const arbValues = fc.record(Object.fromEntries(keys.map((k) => [k, maybe(arb[k])])));
       const asPatch = (values: Record<string, unknown>) =>
         // a unit group has one value, so its only patch is the identity (an absent key): it is not a `last` contribution
         Object.fromEntries(Object.entries(values).filter(([k, v]) => v !== undefined && !isUnitGroup(slice.groups[k])).map(([k, v]) => [k, setTo(v)])) as P;
       const asValues = (p: P) => Object.fromEntries(Object.entries(p).map(([k, c]) => [k, (c as { value: unknown }).value]));
-      fc.assert(
+      await fc.assert(
         fc.property(arbValues, arbValues, (a, b) => {
           const viaLast = Object.fromEntries(Object.entries(lastMonoid.concat(a, b)).filter(([k, v]) => v !== undefined && !isUnitGroup(slice.groups[k])));
           const viaCompose = asValues(slice.compose(asPatch(a), asPatch(b)));
@@ -229,8 +229,8 @@ describe('fold.slices (registry): every grouped slice acts by patches', () => {
     const arb = GROUP_ARBS[s.id];
     const arbState = fc.record(Object.fromEntries(keys.map((k) => [k, arb[k]]))) as fc.Arbitrary<Record<string, unknown>>;
 
-    it('applyPatch(s, statePatch(t)) = t: a persisted state restores exactly, over any live state', () => {
-      fc.assert(
+    it('applyPatch(s, statePatch(t)) = t: a persisted state restores exactly, over any live state', async () => {
+      await fc.assert(
         fc.property(arbState, arbState, (live, target) => {
           expect(s.applyPatch!(live as never, s.statePatch!(target as never))).toEqual(target);
         }),
@@ -238,8 +238,8 @@ describe('fold.slices (registry): every grouped slice acts by patches', () => {
       );
     });
 
-    it('the identity patch (the empty product) leaves any state alone', () => {
-      fc.assert(fc.property(arbState, (st) => { expect(s.applyPatch!(st as never, {} as never)).toEqual(st); }), cfg);
+    it('the identity patch (the empty product) leaves any state alone', async () => {
+      await fc.assert(fc.property(arbState, (st) => { expect(s.applyPatch!(st as never, {} as never)).toEqual(st); }), cfg);
     });
   });
 });

@@ -25,7 +25,7 @@
  * Widths: bp-1, bp, bp+1 for every breakpoint, plus 0 and 5000.
  */
 import { describe, it, expect, afterEach } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import React from 'react';
 import { render } from '@testing-library/react';
 import { BREAKPOINTS, BREAKPOINT_ORDER, type ResponsiveModeConfig } from '../theme/responsive';
@@ -184,8 +184,8 @@ describe('T34: responsive tiers take effect exactly at their breakpoints', () =>
     expect([...BREAKPOINT_ORDER]).toEqual(['sm', 'md', 'lg', 'xl']);
   });
 
-  it('every variable at width w is the widest configured tier with bp <= w, else base (padding, margin, radius)', () => {
-    fc.assert(
+  it('every variable at width w is the widest configured tier with bp <= w, else base (padding, margin, radius)', async () => {
+    await fc.assert(
       fc.property(inputArb, input => {
         const blocks = parseCSS(rootSheet(input));
         for (const w of widths) {
@@ -210,8 +210,8 @@ describe('T34: responsive tiers take effect exactly at their breakpoints', () =>
     }
   });
 
-  it('a tier set by one family leaves the other families on their next-narrower value', () => {
-    fc.assert(
+  it('a tier set by one family leaves the other families on their next-narrower value', async () => {
+    await fc.assert(
       fc.property(inputArb, fc.constantFrom(...TIERS), (input, t) => {
         // Strip tier t from margin and radius; padding keeps whatever it had.
         const stripped: ResponsiveThemeInput = { ...input };

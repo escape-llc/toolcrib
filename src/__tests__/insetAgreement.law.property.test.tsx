@@ -21,7 +21,7 @@
 import { Fragment, type ReactElement, type ReactNode } from 'react';
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, cleanup } from '@testing-library/react';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { Card } from '../components/Card/Card';
 import { AppShell } from '../components/AppShell/AppShell';
 import { Alert } from '../components/Alert/Alert';
@@ -227,9 +227,9 @@ describe('T85: the CSS match equals the claim of the React tree', () => {
     expect(OWN_CORNERS.every((c) => c !== '' && c !== '0' && c === OWN_CORNERS[0])).toBe(true);
   });
 
-  it('property: any tree, in the Card part and in the sidebar, surface mode (gate, last child, margins, max-width, corners, row marker)', () => {
+  it('property: any tree, in the Card part and in the sidebar, surface mode (gate, last child, margins, max-width, corners, row marker)', async () => {
     OWN_CORNERS = ownCorners();
-    fc.assert(
+    await fc.assert(
       fc.property(arbRoot, (root) => {
         const fails = verify(root, 'surface');
         cleanup();
@@ -239,9 +239,9 @@ describe('T85: the CSS match equals the claim of the React tree', () => {
     );
   });
 
-  it('property: the same trees in border mode have no gate effect at all (V5)', () => {
+  it('property: the same trees in border mode have no gate effect at all (V5)', async () => {
     OWN_CORNERS = ownCorners();
-    fc.assert(
+    await fc.assert(
       fc.property(arbRoot, (root) => {
         // A `region` re-enters surface mode inside a bordered parent, where parts are gated legitimately (a named example covers it).
         fc.pre(!JSON.stringify(root).includes('"region"'));

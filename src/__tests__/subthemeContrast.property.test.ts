@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { getRenderedContrastRatio, type HSVColor } from '../theme/hsv';
 import { generateHarmonyPalette, generateMonochromaticSubTheme, paletteToCSSVariables, type HarmonyMode } from '../theme/harmonies';
 import { defaultParameters } from '../theme/serverThemeCSS';
@@ -23,8 +23,8 @@ const base: fc.Arbitrary<HSVColor> = fc.record({ h: finiteDouble(0, 360), s: fin
 const SEED = 20261204;
 
 describe('LAWS.md T20: subtheme main/onMain contrast as rendered', () => {
-  it.each([false, true])('arbitrary anchor hue, isDarkMode=%s', (isDarkMode) => {
-    fc.assert(
+  it.each([false, true])('arbitrary anchor hue, isDarkMode=%s', async (isDarkMode) => {
+    await fc.assert(
       fc.property(base, fc.constantFrom(...modes), finiteDouble(0, 360), (baseColor, harmonyMode, anchorHue) => {
         const p = generateHarmonyPalette({ ...defaultParameters, baseColor, harmonyMode, isDarkMode });
         const sub = generateMonochromaticSubTheme(anchorHue, p.base, p.bgSurface, isDarkMode);
@@ -42,9 +42,9 @@ describe('LAWS.md T20: subtheme main/onMain contrast as rendered', () => {
     );
   });
 
-  it.each([false, true])('the palette\'s own semantic subthemes, isDarkMode=%s', (isDarkMode) => {
+  it.each([false, true])('the palette\'s own semantic subthemes, isDarkMode=%s', async (isDarkMode) => {
     const names = ['error', 'success', 'warning', 'info'] as const;
-    fc.assert(
+    await fc.assert(
       fc.property(base, fc.constantFrom(...modes), (baseColor, harmonyMode) => {
         const p = generateHarmonyPalette({ ...defaultParameters, baseColor, harmonyMode, isDarkMode });
         const vars = paletteToCSSVariables(p, 'md', 'md', 'md', isDarkMode);

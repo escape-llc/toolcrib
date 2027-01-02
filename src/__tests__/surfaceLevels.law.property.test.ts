@@ -14,7 +14,7 @@
  * (including the CSS contrast solves) are resolved by the test-only evaluator `testUtils/cssEval.ts`.
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
 import { defaultParameters } from '../theme/defaultParameters';
 import type { HarmonyMode, ThemeParameters } from '../theme/harmonies';
@@ -163,8 +163,8 @@ const anyInput = fc.record({
 });
 
 describe('surface tokens under arbitrary theme parameters', () => {
-  it('T47: backgrounds are the table at --ai-hue-base and both texts stay readable (seed 20261253)', () => {
-    fc.assert(
+  it('T47: backgrounds are the table at --ai-hue-base and both texts stay readable (seed 20261253)', async () => {
+    await fc.assert(
       fc.property(anyInput, (p) => {
         const vars = server(p);
         const mode: Mode = p.isDarkMode ? 'dark' : 'light';

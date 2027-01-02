@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import {
   normalizeHSV,
   shiftHue,
@@ -48,8 +48,8 @@ const normalizedHsvArb: fc.Arbitrary<HSVColor> = fc.record({
 });
 
 describe('normalizeHSV (property) -- LAWS.md T07', () => {
-  it('always returns h in [0, 360) and s/v in [0, 100], for any finite input', () => {
-    fc.assert(
+  it('always returns h in [0, 360) and s/v in [0, 100], for any finite input', async () => {
+    await fc.assert(
       fc.property(hsvArb, (color) => {
         const result = normalizeHSV(color);
         expect(result.h).toBeGreaterThanOrEqual(0);
@@ -67,8 +67,8 @@ describe('normalizeHSV (property) -- LAWS.md T07', () => {
 });
 
 describe('shiftHue / adjustSaturation / adjustValue (property)', () => {
-  it('never produce a NaN or out-of-range channel for any finite input', () => {
-    fc.assert(
+  it('never produce a NaN or out-of-range channel for any finite input', async () => {
+    await fc.assert(
       fc.property(normalizedHsvArb, finiteDouble(-1000, 1000), (color, delta) => {
         for (const result of [shiftHue(color, delta), adjustSaturation(color, delta), adjustValue(color, delta)]) {
           expect(Number.isNaN(result.h)).toBe(false);
@@ -87,8 +87,8 @@ describe('shiftHue / adjustSaturation / adjustValue (property)', () => {
 describe('hexToHSV (property)', () => {
   const hexDigit = fc.constantFrom(...'0123456789abcdefABCDEF'.split(''));
 
-  it('never produces a NaN or out-of-range color for any 3- or 6-digit hex string', () => {
-    fc.assert(
+  it('never produces a NaN or out-of-range color for any 3- or 6-digit hex string', async () => {
+    await fc.assert(
       fc.property(
         fc.oneof(
           fc.array(hexDigit, { minLength: 3, maxLength: 3 }).map((d) => '#' + d.join('')),
@@ -108,8 +108,8 @@ describe('hexToHSV (property)', () => {
 });
 
 describe('hsvToCSS (property)', () => {
-  it('always returns a well-formed hsl()/hsla() string for any normalized color', () => {
-    fc.assert(
+  it('always returns a well-formed hsl()/hsla() string for any normalized color', async () => {
+    await fc.assert(
       fc.property(normalizedHsvArb, finiteDouble(0, 1), (color, alpha) => {
         const css = hsvToCSS(color, alpha);
         // Scientific notation (e.g. "5e-324") is valid CSS <number> syntax
@@ -142,8 +142,8 @@ describe('ensureWCAGContrast (property) -- the regression coverage for the real 
     minRatio: fc.constantFrom(3.0, 4.5),
   });
 
-  it('always reaches minRatio for realistic, harmonies.ts-shaped call sites', () => {
-    fc.assert(
+  it('always reaches minRatio for realistic, harmonies.ts-shaped call sites', async () => {
+    await fc.assert(
       fc.property(realisticCaseArb, ({ fg, isDarkMode, bgHue, bgSat, bgVFraction, minRatio }) => {
         const bg: HSVColor = isDarkMode
           ? { h: bgHue, s: bgSat * 0.3, v: bgVFraction * 20 }
@@ -155,8 +155,8 @@ describe('ensureWCAGContrast (property) -- the regression coverage for the real 
     );
   });
 
-  it('leaves an already-compliant color unchanged (no unnecessary adjustment)', () => {
-    fc.assert(
+  it('leaves an already-compliant color unchanged (no unnecessary adjustment)', async () => {
+    await fc.assert(
       fc.property(fgArb, normalizedHsvArb, fc.boolean(), fc.constantFrom(3.0, 4.5), (fg, bg, isDarkBg, minRatio) => {
         if (getHSVContrastRatio(fg, bg) < minRatio) return; // not the case this test targets
         expect(ensureWCAGContrast(fg, bg, minRatio, isDarkBg)).toEqual(normalizeHSV(fg));
@@ -164,8 +164,8 @@ describe('ensureWCAGContrast (property) -- the regression coverage for the real 
     );
   });
 
-  it('LAWS.md T12 adversarial: whenever the result falls short of minRatio, it is provably the true theoretical ceiling in the requested direction, never a convergence failure', () => {
-    fc.assert(
+  it('LAWS.md T12 adversarial: whenever the result falls short of minRatio, it is provably the true theoretical ceiling in the requested direction, never a convergence failure', async () => {
+    await fc.assert(
       fc.property(fgArb, normalizedHsvArb, fc.boolean(), finiteDouble(1, 21), (fg, bg, isDarkBg, minRatio) => {
         const result = ensureWCAGContrast(fg, bg, minRatio, isDarkBg);
         const ratio = getHSVContrastRatio(result, bg);
@@ -181,8 +181,8 @@ describe('ensureWCAGContrast (property) -- the regression coverage for the real 
 });
 
 describe('getHSVLuminance / getHSVContrastRatio (property)', () => {
-  it('LAWS.md T06: luminance is always in [0, 1] and contrast ratio is always in [1, 21]', () => {
-    fc.assert(
+  it('LAWS.md T06: luminance is always in [0, 1] and contrast ratio is always in [1, 21]', async () => {
+    await fc.assert(
       fc.property(normalizedHsvArb, normalizedHsvArb, (a, b) => {
         const lumA = getHSVLuminance(a);
         expect(lumA).toBeGreaterThanOrEqual(0);

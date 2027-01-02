@@ -21,7 +21,7 @@
  * The first-paint sheet id is the contract's.
  */
 import { describe, it, expect, afterEach } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { ThemeProvider } from '../theme/themeContext';
 import * as themeContext from '../theme/themeContext';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
@@ -180,12 +180,12 @@ describe('T75: toolkit root variables have zero specificity', () => {
 });
 
 describe('T34 (changed by R3): every responsive tier is a :where(:root) block', () => {
-  it('for every generated config, base and @media blocks alike', () => {
+  it('for every generated config, base and @media blocks alike', async () => {
     const tier = fc.option(fc.constantFrom('xs', 'md', 'xl'), { nil: undefined });
     const config = fc
       .record({ base: fc.constantFrom('xs', 'md', 'xl'), sm: tier, md: tier, lg: tier, xl: tier })
       .map(r => Object.fromEntries(Object.entries(r).filter(([, v]) => v !== undefined)));
-    fc.assert(
+    await fc.assert(
       fc.property(config, config, (padding, margin) => {
         const css = computeServerThemeCSS({ paddingMode: padding, marginMode: margin } as never).rootVariablesCSS;
         const rules = parseStyleRules(css);
@@ -311,9 +311,9 @@ describe('T33 extended: an unbalanced value never swallows the text after it', (
     expect(css).toContain('\n  --ai-zz-canary: kept;');
   });
 
-  it('property: for any mix of brackets, quotes and comment marks the text stays sound and the canary survives', () => {
+  it('property: for any mix of brackets, quotes and comment marks the text stays sound and the canary survives', async () => {
     const value = fc.string({ unit: fc.constantFrom('(', ')', '[', ']', '"', "'", '/', '*', 'a', ' ', ',', '\n'), maxLength: 10 });
-    fc.assert(
+    await fc.assert(
       fc.property(value, v => {
         const css = emit(v).server;
         expect(cssStructureErrors(css)).toEqual([]);

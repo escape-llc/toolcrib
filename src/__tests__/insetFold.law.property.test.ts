@@ -18,7 +18,7 @@
  * no "absorbed" output.
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { jointDomain, jointGenerators, type JointState, type JointStep, type SurfaceState } from '../theme/surfaceDomain';
 import { run } from '../theme/fold';
 import { PORTAL_DOMAINS, PORTAL_RULES, boundaryStamp, crossBoundary, rootStates, witnessOf } from '../theme/portalBoundary';
@@ -71,8 +71,8 @@ describe('item 5: the state and the generators exist', () => {
 });
 
 describe('item 5: insetPart sets the offer and touches nothing else', () => {
-  it('for every state: inset is offered, subtheme and surface are unchanged', () => {
-    fc.assert(
+  it('for every state: inset is offered, subtheme and surface are unchanged', async () => {
+    await fc.assert(
       fc.property(arbJoint, (s) => {
         const next = insetPart()(s);
         expect(insetOf(next)).toBe('offered');
@@ -85,8 +85,8 @@ describe('item 5: insetPart sets the offer and touches nothing else', () => {
 });
 
 describe('item 5: container, card, overlay and region reset the offer; a style domain leaves it', () => {
-  it('container(options), card(subtheme), overlay() and region(separation) leave inset `none`, from either offer', () => {
-    fc.assert(
+  it('container(options), card(subtheme), overlay() and region(separation) leave inset `none`, from either offer', async () => {
+    await fc.assert(
       fc.property(arbJoint, arbOptions, arbSubtheme, fc.option(arbSeparation, { nil: undefined }), (s, o, sub, sep) => {
         expect(insetOf(jointGenerators.container(o)(s)), 'container').toBe('none');
         expect(insetOf(jointGenerators.card(sub)(s)), 'card').toBe('none');
@@ -97,8 +97,8 @@ describe('item 5: container, card, overlay and region reset the offer; a style d
     );
   });
 
-  it('the surface, subtheme parts of these steps are what they were before step 6 (the offer is a third factor)', () => {
-    fc.assert(
+  it('the surface, subtheme parts of these steps are what they were before step 6 (the offer is a third factor)', async () => {
+    await fc.assert(
       fc.property(arbJoint, arbOptions, (s, o) => {
         const { inset: _i, ...rest } = jointGenerators.container(o)(s) as JointState & { inset?: Inset };
         const before = jointGenerators.container(o)({ ...s, inset: 'none' } as unknown as JointState) as JointState & { inset?: Inset };
@@ -108,8 +108,8 @@ describe('item 5: container, card, overlay and region reset the offer; a style d
     );
   });
 
-  it('a style domain keeps the offer', () => {
-    fc.assert(
+  it('a style domain keeps the offer', async () => {
+    await fc.assert(
       fc.property(arbJoint, arbSubtheme, (s, sub) => {
         expect(insetOf(jointGenerators.styleDomain(sub)(s))).toBe(insetOf(s));
       }),
@@ -119,8 +119,8 @@ describe('item 5: container, card, overlay and region reset the offer; a style d
 });
 
 describe('item 5: the Sidebar is a container and a part on one element (the combined step)', () => {
-  it('it steps like a container and then offers its own inset: the element is not wrongly a non-part', () => {
-    fc.assert(
+  it('it steps like a container and then offers its own inset: the element is not wrongly a non-part', async () => {
+    await fc.assert(
       fc.property(arbJoint, arbOptions, (s, o) => {
         const combined = insetContainer(o)(s);
         expect(insetOf(combined)).toBe('offered');
@@ -130,8 +130,8 @@ describe('item 5: the Sidebar is a container and a part on one element (the comb
     );
   });
 
-  it('it does not reset the offer it makes itself (container alone would), and it does not depend on the offer it reads', () => {
-    fc.assert(
+  it('it does not reset the offer it makes itself (container alone would), and it does not depend on the offer it reads', async () => {
+    await fc.assert(
       fc.property(arbJoint, arbOptions, (s, o) => {
         const asNone = { ...s, inset: 'none' } as unknown as JointState;
         const asOffered = { ...s, inset: 'offered' } as unknown as JointState;
@@ -147,7 +147,7 @@ describe('item 5: the joint fold with the offer obeys the harness laws', () => {
   checkFoldLaws(jointDomain('surface'), arbJoint, arbStep, { eqM: null });
   checkFoldLaws(jointDomain('border'), arbJoint, arbStep, { eqM: null });
 
-  it('along any path the offer is `offered` exactly when the last offering-or-resetting step offered', () => {
+  it('along any path the offer is `offered` exactly when the last offering-or-resetting step offered', async () => {
     const OFFERING = [(sub: unknown) => sub];
     void OFFERING;
     type Tag = 'offer' | 'reset' | 'keep';
@@ -160,7 +160,7 @@ describe('item 5: the joint fold with the offer obeys the harness laws', () => {
       fc.constant<[JointStep, Tag]>([insetPart(), 'offer']),
       arbOptions.map((o): [JointStep, Tag] => [insetContainer(o), 'offer']),
     );
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(tagged, { maxLength: 12 }), arbSeparation, (path, separation) => {
         const domain = jointDomain(separation);
         const final = run(domain, path.map(([step]) => step));

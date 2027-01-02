@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { createArrayDataSource } from '../components/DataTable/dataSource';
 import { filterRows, sortRows } from '../components/DataTable/tableQuery';
 import type { Column, SortDescriptor } from '../components/DataTable/DataTable';
@@ -86,8 +86,8 @@ const ids = (rs: Row[]) => rs.map(r => r.id);
 const fields = ['s'];
 
 describe('LAWS.md C30: filter, sort and paging commute', () => {
-  it('(1) sort-then-filter and filter-then-sort give the same row sequence (by identity), matching the reference', () => {
-    fc.assert(
+  it('(1) sort-then-filter and filter-then-sort give the same row sequence (by identity), matching the reference', async () => {
+    await fc.assert(
       fc.property(rowsArb, sortByArb, queryArb, (rows, sortBy, q) => {
         const a = sortRows(filterRows(rows, columns, fields, q), columns, sortBy);
         const b = filterRows(sortRows(rows, columns, sortBy), columns, fields, q);
@@ -98,8 +98,8 @@ describe('LAWS.md C30: filter, sort and paging commute', () => {
     );
   });
 
-  it('(2)+(3) pages concatenate to the sorted-filtered list, and totalCount is the filtered length', () => {
-    fc.assert(
+  it('(2)+(3) pages concatenate to the sorted-filtered list, and totalCount is the filtered length', async () => {
+    await fc.assert(
       fc.property(rowsArb, sortByArb, queryArb, fc.integer({ min: 1, max: 15 }), (rows, sortBy, quickFilter, size) => {
         const expected = refSort(refFilter(rows, quickFilter), sortBy);
         const source = createArrayDataSource(rows, { columns, quickFilterFields: fields });
@@ -119,8 +119,8 @@ describe('LAWS.md C30: filter, sort and paging commute', () => {
     );
   });
 
-  it('(4) exportRows is the projection of the same rows the pages show (and getAllKeys follows that order)', () => {
-    fc.assert(
+  it('(4) exportRows is the projection of the same rows the pages show (and getAllKeys follows that order)', async () => {
+    await fc.assert(
       fc.property(rowsArb, sortByArb, queryArb, fc.integer({ min: 1, max: 15 }), (rows, sortBy, quickFilter, size) => {
         const expected = refSort(refFilter(rows, quickFilter), sortBy);
         const source = createArrayDataSource(rows, { columns, quickFilterFields: fields, rowKey: r => String(r.id) });

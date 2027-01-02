@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { generateHarmonyPalette, paletteToCSSVariables, type HarmonyMode } from '../theme/harmonies';
 import type { HSVColor } from '../theme/hsv';
 import { defaultParameters } from '../theme/serverThemeCSS';
@@ -132,8 +132,8 @@ describe('LAWS.md T38: oracle self-tests (the oracle can fail)', () => {
 
 describe.each(CVD_MODES)('LAWS.md T38: %s harmony mode', (mode, vision) => {
   describe.each([false, true])('isDarkMode=%s', (dark) => {
-    it(`all subtheme mains and the four roles are pairwise dE*100 >= ${MIN_DE} under ${vision} simulation`, () => {
-      fc.assert(
+    it(`all subtheme mains and the four roles are pairwise dE*100 >= ${MIN_DE} under ${vision} simulation`, async () => {
+      await fc.assert(
         fc.property(base, (b) => {
           const { worst, at } = worstPair(namedColors(mode as HarmonyMode, b, dark), vision);
           if (worst < MIN_DE) {
@@ -143,8 +143,8 @@ describe.each(CVD_MODES)('LAWS.md T38: %s harmony mode', (mode, vision) => {
       );
     });
 
-    it('every subtheme meets the rendered WCAG gates (text 4.5, main 3, onMain 4.5)', () => {
-      fc.assert(
+    it('every subtheme meets the rendered WCAG gates (text 4.5, main 3, onMain 4.5)', async () => {
+      await fc.assert(
         fc.property(base, (b) => {
           const { palette, paint } = render(b, mode as HarmonyMode, dark);
           const names = Object.keys(palette.subThemes);

@@ -11,7 +11,7 @@
  *  P5 server output stays inert (LAWS.md T33) for any mix of valid and junk modes.
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { getPaddingVariables, type PaddingMode } from '../theme/padding';
 import { getMarginVariables, type MarginMode } from '../theme/margin';
 import { getRadiusVariables, type CornerRadiusMode } from '../theme/radius';
@@ -50,8 +50,8 @@ const withRatio = (scale: number, extra: Record<string, string> = {}) => ({
 });
 
 describe('#1206 generated laws', () => {
-  it('P1 linearity in --ai-scale, for every family, step, key and length', () => {
-    fc.assert(
+  it('P1 linearity in --ai-scale, for every family, step, key and length', async () => {
+    await fc.assert(
       fc.property(familyArb, fc.nat(), scaleArb, (f, si, k) => {
         const step = f.steps[si % f.steps.length];
         for (const [key, v] of Object.entries(ladderOf(f, step))) {
@@ -65,8 +65,8 @@ describe('#1206 generated laws', () => {
     );
   });
 
-  it('P2 step ratio against md, for any scale and any unit override', () => {
-    fc.assert(
+  it('P2 step ratio against md, for any scale and any unit override', async () => {
+    await fc.assert(
       fc.property(familyArb, fc.nat(), scaleArb, fc.double({ min: 0.1, max: 9, noNaN: true }), (f, si, k, unit) => {
         const step = f.steps[si % f.steps.length];
         const vars = withRatio(k, { [`--ai-unit-${f.unit}`]: `${unit}rem` });
@@ -82,8 +82,8 @@ describe('#1206 generated laws', () => {
     );
   });
 
-  it('P3 two-value padding: inline = block x --ai-space-x-ratio for any ratio', () => {
-    fc.assert(
+  it('P3 two-value padding: inline = block x --ai-space-x-ratio for any ratio', async () => {
+    await fc.assert(
       fc.property(fc.constantFrom(...SIZE5_STEPS), scaleArb, fc.double({ min: 0.1, max: 8, noNaN: true }), (step, k, ratio) => {
         let two = 0;
         for (const [key, v] of Object.entries(getPaddingVariables(step))) {
@@ -99,8 +99,8 @@ describe('#1206 generated laws', () => {
     );
   });
 
-  it('P4 any string that is not a ladder name resolves to the md table', () => {
-    fc.assert(
+  it('P4 any string that is not a ladder name resolves to the md table', async () => {
+    await fc.assert(
       fc.property(
         familyArb,
         fc.oneof(fc.string(), fc.constantFrom('compact', 'normal', 'spacious', 'sharp', 'subtle', 'rounded', 'pill', 'elevated', 'glass')),
@@ -114,7 +114,7 @@ describe('#1206 generated laws', () => {
     );
   });
 
-  it('P5 computeServerThemeCSS stays inert (T33) for any mix of valid and junk modes, incl. responsive tiers', () => {
+  it('P5 computeServerThemeCSS stays inert (T33) for any mix of valid and junk modes, incl. responsive tiers', async () => {
     const modeArb = fc.oneof(
       fc.constantFrom('none', ...SIZE5_STEPS, 'compact', 'pill', 'glass'),
       fc.string(),
@@ -123,7 +123,7 @@ describe('#1206 generated laws', () => {
       modeArb,
       fc.record({ base: modeArb, sm: modeArb, lg: modeArb }, { requiredKeys: ['base'] }),
     );
-    fc.assert(
+    await fc.assert(
       fc.property(respArb, respArb, respArb, modeArb, (pad, mar, rad, sh) => {
         let out;
         try {

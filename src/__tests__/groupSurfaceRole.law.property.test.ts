@@ -5,7 +5,7 @@
  * a container) decides the color. The closed-term law over every grouped slice is in `closedTerm.law.property.test.ts`.
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { roleFillGroup, surfaceFill, surfaceRoleTokens, SURFACE_ROLES, type SurfaceRole } from '../theme/groups/surfaceRoleGroup';
 import { cardGrouped } from '../components/Card/CardSlice';
 import { tableGrouped } from '../components/DataTable/DataTableSlice';
@@ -64,13 +64,13 @@ describe('the ported fills', () => {
     expect(cardGrouped.emit({ ...cardGrouped.defaultState, headerPaint: { paint: 'tone' } })['--ai-card-header-bg']).toBe(surfaceFill('container'));
   });
 
-  it('DataTable stripes: off is transparent, on is the container surface, and surface mode writes nothing for on', () => {
+  it('DataTable stripes: off is transparent, on is the container surface, and surface mode writes nothing for on', async () => {
     const on = { ...tableGrouped.defaultState, stripes: { on: true } };
     const off = { ...tableGrouped.defaultState, stripes: { on: false } };
     expect(tableGrouped.emit(on)['--ai-table-stripe-bg']).toBe(surfaceFill('container'));
     expect(tableGrouped.emit(off)['--ai-table-stripe-bg']).toBe(surfaceFill('none'));
     const surface = { separation: 'surface' } as never;
-    fc.assert(
+    await fc.assert(
       fc.property(fc.boolean(), (value) => {
         const v = tableGrouped.emit({ ...tableGrouped.defaultState, stripes: { on: value } }, surface)['--ai-table-stripe-bg'];
         expect(v).toBe(value ? null : surfaceFill('none'));

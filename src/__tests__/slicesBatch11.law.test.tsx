@@ -505,7 +505,7 @@ for (const [name, c] of Object.entries(CASES)) {
 describe('T99 instance scope: content in a node slot reads the theme', () => {
   it.each(rows)('%s %s', async (_name, _path, c, slot) => {
     const slice = c.slice as AnySlice;
-    const { patch, expected } = overrideOf(slice, c.omit);
+    const { patch, expected } = await overrideOf(slice, c.omit);
     const kid = (
       <Probe slice={slice} overrides={{}} id="kid">
         <i data-testid="leaf" />

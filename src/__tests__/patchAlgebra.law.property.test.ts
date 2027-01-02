@@ -14,7 +14,7 @@
  *  - the schema of a slice accepts x if and only if `normalizePatch(x) = x`.
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { composeShift, deepEqual, evalShift, keep, patchOps, setTo, shift, stepChain, type ChainPatch, type ShiftPatch } from '../theme/patchAlgebra';
 import { defineKindedGroup, type GroupDefs, type GroupedSlice, type SlicePatch } from '../theme/groupedSlice';
 import { cardGrouped, type CardSlicePatch } from '../components/Card/CardSlice';
@@ -34,15 +34,15 @@ const rawShift: fc.Arbitrary<ShiftPatch> = fc
   .map(([by, a, b]) => ({ kind: 'shift', by, lo: Math.min(a, b), hi: Math.max(a, b) }));
 
 describe('clamped shifts are closed under composition (closed form)', () => {
-  it('composeShift(f, g) is the pointwise composition g . f, for every integer x', () => {
-    fc.assert(fc.property(rawShift, rawShift, small, (f, g, x) => {
+  it('composeShift(f, g) is the pointwise composition g . f, for every integer x', async () => {
+    await fc.assert(fc.property(rawShift, rawShift, small, (f, g, x) => {
       const h = composeShift(f, g);
       expect(evalShift(h, x)).toBe(evalShift(g, evalShift(f, x)));
     }), cfg);
   });
 
-  it('the result is again a clamped shift with lo <= hi, and its shift is the sum', () => {
-    fc.assert(fc.property(rawShift, rawShift, (f, g) => {
+  it('the result is again a clamped shift with lo <= hi, and its shift is the sum', async () => {
+    await fc.assert(fc.property(rawShift, rawShift, (f, g) => {
       const h = composeShift(f, g);
       expect(h.kind).toBe('shift');
       expect(h.lo).toBeLessThanOrEqual(h.hi);
@@ -50,8 +50,8 @@ describe('clamped shifts are closed under composition (closed form)', () => {
     }), cfg);
   });
 
-  it('composeShift is associative', () => {
-    fc.assert(fc.property(rawShift, rawShift, rawShift, (f, g, h) => {
+  it('composeShift is associative', async () => {
+    await fc.assert(fc.property(rawShift, rawShift, rawShift, (f, g, h) => {
       expect(composeShift(composeShift(f, g), h)).toEqual(composeShift(f, composeShift(g, h)));
     }), cfg);
   });
@@ -89,37 +89,37 @@ describe.each([2, 3, 4, 6, 8])('patch algebra of a chain group of %i positions',
   const patch = rawPatch.map((p) => ops.canon(p));
   const act = (g: Step, p: ChainPatch<Step>) => ops.act(g, p);
 
-  it('identity: then(id, p) = p = then(p, id)', () => {
-    fc.assert(fc.property(patch, (p) => {
+  it('identity: then(id, p) = p = then(p, id)', async () => {
+    await fc.assert(fc.property(patch, (p) => {
       expect(ops.then(keep, p)).toEqual(p);
       expect(ops.then(p, keep)).toEqual(p);
     }), cfg);
   });
 
-  it('associativity: then(then(p, q), r) = then(p, then(q, r)), structurally (one canonical form per function)', () => {
-    fc.assert(fc.property(patch, patch, patch, (p, q, r) => {
+  it('associativity: then(then(p, q), r) = then(p, then(q, r)), structurally (one canonical form per function)', async () => {
+    await fc.assert(fc.property(patch, patch, patch, (p, q, r) => {
       expect(ops.then(ops.then(p, q), r)).toEqual(ops.then(p, ops.then(q, r)));
     }), cfg);
   });
 
-  it('action law: act(act(g, p), q) = act(g, then(p, q)), and act(g, id) = g', () => {
-    fc.assert(fc.property(valueArb, patch, patch, (g, p, q) => {
+  it('action law: act(act(g, p), q) = act(g, then(p, q)), and act(g, id) = g', async () => {
+    await fc.assert(fc.property(valueArb, patch, patch, (g, p, q) => {
       expect(act(act(g, p), q)).toEqual(act(g, ops.then(p, q)));
       expect(act(g, keep)).toEqual(g);
     }), cfg);
   });
 
-  it('a constant on the right absorbs; a constant on the left is evaluated through a shift', () => {
-    fc.assert(fc.property(patch, valueArb, (p, c) => {
+  it('a constant on the right absorbs; a constant on the left is evaluated through a shift', async () => {
+    await fc.assert(fc.property(patch, valueArb, (p, c) => {
       expect(ops.then(p, setTo(c))).toEqual(setTo(c));
     }), cfg);
-    fc.assert(fc.property(valueArb, rawPatch, (c, s) => {
+    await fc.assert(fc.property(valueArb, rawPatch, (c, s) => {
       expect(ops.then(setTo(c), s)).toEqual(setTo(act(c, s)));
     }), cfg);
   });
 
-  it('canon is idempotent and preserves the function it denotes, on every chain value', () => {
-    fc.assert(fc.property(rawPatch, (p) => {
+  it('canon is idempotent and preserves the function it denotes, on every chain value', async () => {
+    await fc.assert(fc.property(rawPatch, (p) => {
       const c = ops.canon(p);
       expect(ops.canon(c)).toEqual(c);
       for (const g of values) expect(act(g, c)).toEqual(act(g, p));
@@ -149,17 +149,17 @@ describe.each([2, 3, 4, 6, 8])('patch algebra of a chain group of %i positions',
     expect(act(values[0], shift(n + 5))).toEqual(values[n - 1]);
   });
 
-  it('parse: never throws, is the identity on canonical forms, and yields canonical forms for anything', () => {
-    fc.assert(fc.property(patch, (p) => { expect(ops.parse(p)).toEqual(p); }), cfg);
-    fc.assert(fc.property(fc.anything(), (x) => {
+  it('parse: never throws, is the identity on canonical forms, and yields canonical forms for anything', async () => {
+    await fc.assert(fc.property(patch, (p) => { expect(ops.parse(p)).toEqual(p); }), cfg);
+    await fc.assert(fc.property(fc.anything(), (x) => {
       const p = ops.parse(x);
       expect(ops.canon(p)).toEqual(p);
     }), cfg);
   });
 
-  it('schema accepts exactly the canonical non-identity forms', () => {
+  it('schema accepts exactly the canonical non-identity forms', async () => {
     const schema = ops.schema(z);
-    fc.assert(fc.property(rawPatch, (p) => {
+    await fc.assert(fc.property(rawPatch, (p) => {
       const accepted = schema.safeParse(p).success;
       const canonical = p.kind !== 'id' && deepEqual(ops.canon(p), p) && !(p.kind === 'shift' && (!Number.isFinite(p.lo) || !Number.isFinite(p.hi)));
       expect(accepted, JSON.stringify(p)).toBe(canonical);
@@ -196,8 +196,8 @@ describe.each([3, 4, 6])('patch algebra of 1 + C, the point `a` plus a chain C o
   const patch = rawPatch.map((p) => ops.canon(p));
   const shiftOnly = fc.tuple(fc.integer({ min: -10, max: 10 }), bnd, bnd).map(([by, lo, hi]) => shift(by, lo, hi));
 
-  it('the point is fixed by every shift, and C is closed under shifts (a shift never lands on the point)', () => {
-    fc.assert(fc.property(shiftOnly, (s) => {
+  it('the point is fixed by every shift, and C is closed under shifts (a shift never lands on the point)', async () => {
+    await fc.assert(fc.property(shiftOnly, (s) => {
       expect(ops.act(point, s)).toEqual(point);
       expect(ops.act(point, ops.canon(s))).toEqual(point);
       for (const v of inC) expect(ops.act(v, s)).not.toEqual(point);
@@ -218,14 +218,14 @@ describe.each([3, 4, 6])('patch algebra of 1 + C, the point `a` plus a chain C o
     expect(ops.schema(z).safeParse(setTo(point)).success).toBe(true);
   });
 
-  it('composition matches the closed form on C: then(p, q) acts as q . p on every value of 1 + C', () => {
-    fc.assert(fc.property(shiftOnly, shiftOnly, (p, q) => {
+  it('composition matches the closed form on C: then(p, q) acts as q . p on every value of 1 + C', async () => {
+    await fc.assert(fc.property(shiftOnly, shiftOnly, (p, q) => {
       for (const v of values) expect(ops.act(v, ops.then(p, q))).toEqual(ops.act(ops.act(v, p), q));
     }), cfg);
   });
 
-  it('identity, associativity, the action law and canon (idempotent, function-preserving) hold over 1 + C', () => {
-    fc.assert(fc.property(patch, patch, patch, valueArb, rawPatch, (p, q, r, g, raw) => {
+  it('identity, associativity, the action law and canon (idempotent, function-preserving) hold over 1 + C', async () => {
+    await fc.assert(fc.property(patch, patch, patch, valueArb, rawPatch, (p, q, r, g, raw) => {
       expect(ops.then(keep, p)).toEqual(p);
       expect(ops.then(p, keep)).toEqual(p);
       expect(ops.then(ops.then(p, q), r)).toEqual(ops.then(p, ops.then(q, r)));
@@ -236,9 +236,9 @@ describe.each([3, 4, 6])('patch algebra of 1 + C, the point `a` plus a chain C o
     }), cfg);
   });
 
-  it('the schema accepts exactly the canonical non-identity patches', () => {
+  it('the schema accepts exactly the canonical non-identity patches', async () => {
     const schema = ops.schema(z);
-    fc.assert(fc.property(rawPatch, (p) => {
+    await fc.assert(fc.property(rawPatch, (p) => {
       const canonical = p.kind !== 'id' && deepEqual(ops.canon(p), p) && !(p.kind === 'shift' && (!Number.isFinite(p.lo) || !Number.isFinite(p.hi)));
       expect(schema.safeParse(p).success, JSON.stringify(p)).toBe(canonical);
     }), cfg);
@@ -290,16 +290,16 @@ describe.each(SLICES)('persistence schema of $name: accepts x if and only if nor
   const junkValues = fc.record(Object.fromEntries(Object.keys(slice.groups).map((k) => [k, fc.oneof(arb[k].map((value) => ({ kind: 'const', value })), fc.anything())])), { requiredKeys: [] });
   const any = fc.oneof(raw, canonical, junkValues, fc.anything());
 
-  it('the property, over raw, canonical and junk inputs', () => {
-    fc.assert(fc.property(any, (x) => {
+  it('the property, over raw, canonical and junk inputs', async () => {
+    await fc.assert(fc.property(any, (x) => {
       const accepted = schema().safeParse(x).success;
       const normal = deepEqual(slice.normalizePatch(x), x);
       expect(accepted, JSON.stringify(x)).toBe(normal);
     }), { ...cfg, numRuns: 600 });
   });
 
-  it('every canonical patch is accepted (a persisted relative override is representable) and survives JSON', () => {
-    fc.assert(fc.property(canonical, (p) => {
+  it('every canonical patch is accepted (a persisted relative override is representable) and survives JSON', async () => {
+    await fc.assert(fc.property(canonical, (p) => {
       expect(schema().safeParse(p).success).toBe(true);
       const back = JSON.parse(JSON.stringify(p));
       expect(back).toEqual(p);
@@ -324,8 +324,8 @@ describe.each(SLICES)('persistence schema of $name: accepts x if and only if nor
 
 // A slice patch accepts raw input exactly as the schema accepts its normal form.
 describe('slice patches', () => {
-  it('compose returns canonical patches, and normalizePatch is idempotent', () => {
-    fc.assert(fc.property(rawSlicePatchArb(cardGrouped, GROUP_ARBS.card), rawSlicePatchArb(cardGrouped, GROUP_ARBS.card), (p, q) => {
+  it('compose returns canonical patches, and normalizePatch is idempotent', async () => {
+    await fc.assert(fc.property(rawSlicePatchArb(cardGrouped, GROUP_ARBS.card), rawSlicePatchArb(cardGrouped, GROUP_ARBS.card), (p, q) => {
       const c: SlicePatch<typeof cardGrouped.groups> = cardGrouped.compose(p, q);
       expect(cardGrouped.compose(c)).toEqual(c);
       expect(cardGrouped.normalizePatch(c)).toEqual(c);

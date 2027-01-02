@@ -73,7 +73,7 @@ import path from 'node:path';
 import { createElement, Fragment } from 'react';
 import { describe, it, expect, afterEach } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import baseline from './fixtures/editorPre1308s8a.json';
 import { defineGroupedSlice } from '../theme/groupedSlice';
 import { css } from '../theme/cssKinds';
@@ -347,8 +347,8 @@ describe('8c-4: a derived slider honours the spec tooltip', () => {
     return sliceOf({ g: leaf ? leafGroup(inner, 'value') : inner });
   };
 
-  it('the spec tooltip describes the slider', () => {
-    fc.assert(
+  it('the spec tooltip describes the slider', async () => {
+    await fc.assert(
       fc.property(fc.stringMatching(/^[A-Z][a-z]{3,12}( [a-z]{2,8}){0,3}$/), fc.boolean(), (tooltip, leaf) => {
         cleanup(); // a failed run does not reach a trailing cleanup, and shrinking mounts again
         const slice = number(leaf);

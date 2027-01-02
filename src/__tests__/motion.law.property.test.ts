@@ -18,7 +18,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { checkGroup, groupCfg } from './testUtils/groupLaws';
 import { isThemeSnapshotLike } from '../theme/themePersistence';
 import {
@@ -113,8 +113,8 @@ checkNamed('animation.transitionProperties', () => motionSlice().groups.transiti
 describe('A1: persisted state is grouped, the flat old shape is rejected (strict schema)', () => {
   const flatOld = { preset: 'smooth', speed: 1, enableHoverEffects: true, reducedMotion: 'auto' };
 
-  it('the motion group schema accepts normal values iff normalize leaves them unchanged', () => {
-    fc.assert(
+  it('the motion group schema accepts normal values iff normalize leaves them unchanged', async () => {
+    await fc.assert(
       fc.property(fc.oneof(motionArb, nearMotion), (x) => {
         const accepted = motionGroup().schema(z).safeParse(x).success;
         const fixed = JSON.stringify(motionGroup().normalize(x)) === JSON.stringify(x);
@@ -161,8 +161,8 @@ describe('T25: fast <= normal <= slow, each >= its floor, for every preset x spe
     expect(checked).toBe(4 * SPEEDS.length * 2);
   });
 
-  it('property: any speed in [0.5, 2.0], any non-none preset', () => {
-    fc.assert(
+  it('property: any speed in [0.5, 2.0], any non-none preset', async () => {
+    await fc.assert(
       fc.property(fc.constantFrom(...PRESETS.filter((p) => p !== 'none')), fc.double({ min: 0.5, max: 2, noNaN: true }), (preset, speed) => {
         const [fast, normal, slow] = durations({ preset, speed });
         expect(fast).toBeGreaterThanOrEqual(FLOORS.fast);
@@ -221,8 +221,8 @@ describe('T35: every emitted easing is `linear` or a cubic-bezier with x1 and x2
     expect(seen).toBe(PRESETS.length * 3 * 3 * EASINGS.length);
   });
 
-  it('property: the same over arbitrary valid motion values', () => {
-    fc.assert(
+  it('property: the same over arbitrary valid motion values', async () => {
+    await fc.assert(
       fc.property(motionArb, (m) => {
         const out = motionGroup().emit(m as MotionState) as Record<string, string>;
         for (const v of EASINGS) {

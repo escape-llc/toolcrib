@@ -27,7 +27,7 @@
  * properties use fast-check with seed 20261204.
  */
 import { describe, it, expect, vi } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { renderHook, act } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { ThemeProvider, useTheme } from '../theme/themeContext';
@@ -459,7 +459,7 @@ describe('T30/T31/T32 zod-validated snapshots (seed 20261204)', { timeout: 60_00
     t.unmount();
   }, 60_000);
 
-  it('(b) every registered grouped slice has valid-value arbitraries here, and each generated group is accepted', () => {
+  it('(b) every registered grouped slice has valid-value arbitraries here, and each generated group is accepted', async () => {
     expect(GROUPED_IDS.sort()).toEqual(['accordion', 'alertdialog', 'animation', 'appshell', 'avatar', 'breadcrumb', 'button', 'card', 'carousel', 'chart', 'collapsible', 'combobox', 'commandpalette', 'contextmenu', 'datepicker', 'drawer', 'dropdownmenu', 'fileUpload', 'gallery', 'hoverCard', 'input', 'kbd', 'label', 'livingColor', 'modal', 'popup', 'progress', 'radiogroup', 'rating', 'scrollArea', 'select', 'separator', 'sidebar', 'slider', 'stepper', 'tab', 'table', 'text', 'toast', 'toggle', 'togglecontrol', 'toolbar', 'tooltip', 'tree', 'typography', 'uigroup', 'viewer', 'viewport', 'vumeter']);
     for (const id of GROUPED_IDS) {
       expect(Object.keys(GROUP_ARBS[id]).sort(), id).toEqual(Object.keys(DEFAULT_SLICES[id]).sort());
@@ -474,7 +474,7 @@ describe('T30/T31/T32 zod-validated snapshots (seed 20261204)', { timeout: 60_00
         fc.record(Object.fromEntries(withoutUnits(id, Object.keys(GROUP_ARBS[id])).map((k) => [k, fieldArb(id, k)])), { requiredKeys: [] }),
       ]),
     );
-    fc.assert(
+    await fc.assert(
       fc.property(fc.record(patches), (sliceStates) => {
         expect(isThemeSnapshotLike({ schemaVersion: 1, sliceStates }), JSON.stringify(sliceStates)).toBe(true);
       }),
@@ -556,8 +556,8 @@ describe('T30/T31/T32 zod-validated snapshots (seed 20261204)', { timeout: 60_00
     );
   });
 
-  it('(d) captured live snapshots validate and apply(capture(s)) = s', () => {
-    fc.assert(
+  it('(d) captured live snapshots validate and apply(capture(s)) = s', async () => {
+    await fc.assert(
       fc.property(fullParams, fullSlices, (parameters, sliceStates) => {
         const src = mount({ initialParameters: parameters as never, initialSliceStates: sliceStates as never });
         const snap = captureThemeSnapshot(src.result.current, 'x');
@@ -591,8 +591,8 @@ describe('T30/T31/T32 zod-validated snapshots (seed 20261204)', { timeout: 60_00
   });
 
   // (e)
-  it('(e) a partial snapshot that omits slice fields is accepted and changes exactly what it names', () => {
-    fc.assert(
+  it('(e) a partial snapshot that omits slice fields is accepted and changes exactly what it names', async () => {
+    await fc.assert(
       fc.property(fullParams, fullSlices, partialParams, partialSlices, (parameters, sliceStates, pp, ps) => {
         const t = mount({ initialParameters: parameters as never, initialSliceStates: sliceStates as never });
         const before = state(t.result);

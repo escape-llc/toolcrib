@@ -5,7 +5,7 @@
  * RIGHT zero of `concat` (a later `set` still wins), pinned below.
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { positionDomain, RESET_POSITION } from '../components/shared/positionDomain';
 import { run, type LastOrReset } from '../theme/fold';
 import { checkFoldLaws } from './testUtils/foldLaws';
@@ -24,8 +24,8 @@ const cfg = { seed: 20261214, numRuns: 200 } as const;
 describe('fold.position: Option<Option<P>> with reset', () => {
   checkFoldLaws(domain, arbS, arbM);
 
-  it('reset is a right zero: concat(x, reset) = reset, and act(s, reset) = None for every s', () => {
-    fc.assert(
+  it('reset is a right zero: concat(x, reset) = reset, and act(s, reset) = None for every s', async () => {
+    await fc.assert(
       fc.property(arbM, arbS, (x, s) => {
         expect(domain.monoid.concat(x, RESET_POSITION)).toEqual(RESET_POSITION);
         expect(domain.act(s, RESET_POSITION)).toBeNull();
@@ -38,8 +38,8 @@ describe('fold.position: Option<Option<P>> with reset', () => {
     expect(domain.monoid.concat(RESET_POSITION, { kind: 'set', value: { id: 1 } })).toEqual({ kind: 'set', value: { id: 1 } });
   });
 
-  it('a position is the last set after the last reset, or the last set; a reset clears everything before it', () => {
-    fc.assert(
+  it('a position is the last set after the last reset, or the last set; a reset clears everything before it', async () => {
+    await fc.assert(
       fc.property(fc.array(arbM), (path) => {
         const lastNonKeep = [...path].reverse().find((m) => m.kind !== 'keep');
         const expected = lastNonKeep?.kind === 'set' ? lastNonKeep.value : null;

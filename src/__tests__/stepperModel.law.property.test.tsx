@@ -27,7 +27,7 @@
 // Seed 20261204 (fast-check global config).
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { z } from 'zod';
 import { Stepper, type StepperStepData } from '../components/Stepper/Stepper';
 import { Form } from '../components/Form/FormContext';
@@ -141,8 +141,8 @@ describe('E28 Stepper: component state equals the reference model after every st
     );
   }, 60000);
 
-  it('an out-of-range defaultActiveIndex is clamped into [0, n-1]', () => {
-    fc.assert(
+  it('an out-of-range defaultActiveIndex is clamped into [0, n-1]', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 1, max: 5 }), fc.integer({ min: -4, max: 9 }), (n, d) => {
         const { unmount } = render(
           <Stepper steps={mkSteps(Array.from({ length: n }, () => false), false)} defaultActiveIndex={d} />,

@@ -146,7 +146,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { render, renderHook, act, cleanup } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { z } from 'zod';
@@ -409,8 +409,8 @@ describe.each(FAMILIES.filter((f) => f.tiered))('$id: the section is read by the
     for (const bad of [null, undefined, 7, true, [], ['xl'], () => 1]) expect(grp.normalize(bad), String(bad)).toEqual({ base: 'md' });
   });
 
-  it('normalize agrees with the independent section oracle for every kind of input', () => {
-    fc.assert(
+  it('normalize agrees with the independent section oracle for every kind of input', async () => {
+    await fc.assert(
       fc.property(
         fc.oneof(
           fc.anything(),
@@ -433,8 +433,8 @@ describe.each(FAMILIES.filter((f) => f.tiered))('$id: the section is read by the
     }
   });
 
-  it('emitAt reads the tier at e.W: the mode in force is the widest tier at or below the point (M6)', () => {
-    fc.assert(
+  it('emitAt reads the tier at e.W: the mode in force is the widest tier at or below the point (M6)', async () => {
+    await fc.assert(
       fc.property(sectionArb(s.modes), (section) => {
         for (const w of FACTOR_POINTS.W) {
           const e = { W: w, R: 'no-preference', F: 'none' };

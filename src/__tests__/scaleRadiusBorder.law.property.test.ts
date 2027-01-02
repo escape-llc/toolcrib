@@ -7,7 +7,7 @@
  * and the old default values stated in the issue.
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { getSparseVariables } from '../theme/slice';
 import { setTo } from '../theme/patchAlgebra';
 import { STEP_MULTIPLIERS, resolveSize, type Size3, type Size5 } from '../theme/scale';
@@ -29,8 +29,8 @@ const borderArb = fc.constantFrom(...BORDERS);
 const borderValue = fc.constantFrom(...BORDER_VALUES);
 
 describe('property: Progress radius', () => {
-  it('round true: always the pill, 0.625rem x scale, whatever the ladder value', () => {
-    fc.assert(
+  it('round true: always the pill, 0.625rem x scale, whatever the ladder value', async () => {
+    await fc.assert(
       fc.property(radiusValue, scaleArb, (step, scale) => {
         const v = radiusOf({ round: true, trackRadius: step });
         expect(v).not.toMatch(REM_LITERAL);
@@ -40,8 +40,8 @@ describe('property: Progress radius', () => {
     );
   });
 
-  it('round true: the radius unit scales it, no other unit does', () => {
-    fc.assert(
+  it('round true: the radius unit scales it, no other unit does', async () => {
+    await fc.assert(
       fc.property(radiusValue, unitArb, (step, u) => {
         const v = radiusOf({ round: true, trackRadius: step });
         expect(evalLength(v, 1, scaledUnits(['radius'], u))).toBeCloseTo(OLD_ROUND_REM * u, 6);
@@ -51,8 +51,8 @@ describe('property: Progress radius', () => {
     );
   });
 
-  it('round false: value = radius unit x scale x step multiplier, and none is exactly 0', () => {
-    fc.assert(
+  it('round false: value = radius unit x scale x step multiplier, and none is exactly 0', async () => {
+    await fc.assert(
       fc.property(radiusValue, scaleArb, unitArb, (step, scale, u) => {
         const v = radiusOf({ round: false, trackRadius: step });
         if (step === 'none') {
@@ -69,8 +69,8 @@ describe('property: Progress radius', () => {
     );
   });
 
-  it('round false: strictly increasing along none < xs < ... < xl at any scale', () => {
-    fc.assert(
+  it('round false: strictly increasing along none < xs < ... < xl at any scale', async () => {
+    await fc.assert(
       fc.property(scaleArb, (scale) => {
         const seq = PROGRESS_VALUES.map((s) => evalLength(radiusOf({ round: false, trackRadius: s }), scale));
         expect(seq).toHaveLength(6);
@@ -80,8 +80,8 @@ describe('property: Progress radius', () => {
     );
   });
 
-  it('round false vs true: the pill is never smaller than a ladder step up to md, at any scale', () => {
-    fc.assert(
+  it('round false vs true: the pill is never smaller than a ladder step up to md, at any scale', async () => {
+    await fc.assert(
       fc.property(fc.constantFrom('none', 'xs', 'sm', 'md'), scaleArb, (step, scale) => {
         expect(evalLength(radiusOf({ round: true }), scale)).toBeGreaterThan(evalLength(radiusOf({ round: false, trackRadius: step }), scale));
       }),
@@ -91,8 +91,8 @@ describe('property: Progress radius', () => {
 });
 
 describe('property: border width', () => {
-  it('value = thickness unit x scale x step x 0.5, a hairline at md scale 1, tail unchanged', () => {
-    fc.assert(
+  it('value = thickness unit x scale x step x 0.5, a hairline at md scale 1, tail unchanged', async () => {
+    await fc.assert(
       fc.property(borderArb, fc.constantFrom(...BORDER_STEPS), scaleArb, unitArb, (b, step, scale, u) => {
         const v = borderOf(b, step);
         expect(v).not.toMatch(REM_LITERAL);
@@ -104,8 +104,8 @@ describe('property: border width', () => {
     );
   });
 
-  it('md at scale 1 is the old 0.0625rem', () => {
-    fc.assert(
+  it('md at scale 1 is the old 0.0625rem', async () => {
+    await fc.assert(
       fc.property(borderArb, (b) => {
         expect(borderWidth(borderOf(b, 'md'))).toBeCloseTo(OLD_BORDER_REM, 12);
       }),
@@ -113,8 +113,8 @@ describe('property: border width', () => {
     );
   });
 
-  it('none is the bare word, anything else is three tokens', () => {
-    fc.assert(
+  it('none is the bare word, anything else is three tokens', async () => {
+    await fc.assert(
       fc.property(borderArb, borderValue, (b, step) => {
         const v = borderOf(b, step);
         if (step === 'none') expect(v).toBe('none');
@@ -124,8 +124,8 @@ describe('property: border width', () => {
     );
   });
 
-  it('sm < md < lg at any scale', () => {
-    fc.assert(
+  it('sm < md < lg at any scale', async () => {
+    await fc.assert(
       fc.property(borderArb, scaleArb, (b, scale) => {
         const seq = BORDER_STEPS.map((s) => borderWidth(borderOf(b, s), scale));
         for (let i = 1; i < seq.length; i++) expect(seq[i]).toBeGreaterThan(seq[i - 1]);
@@ -144,8 +144,8 @@ describe('property: arbitrary stored values resolve to the field default and nev
     fc.array(fc.string(), { maxLength: 2 }), fc.dictionary(fc.string(), fc.string(), { maxKeys: 2 }),
   );
 
-  it('any trackRadius that is not on the ladder equals the md output (round false) and the pill (round true)', () => {
-    fc.assert(
+  it('any trackRadius that is not on the ladder equals the md output (round false) and the pill (round true)', async () => {
+    await fc.assert(
       fc.property(junk, (bad) => {
         fc.pre(!(typeof bad === 'string' && PROGRESS_VALUES.includes(bad)));
         expect(radiusOf({ round: false, trackRadius: bad })).toBe(resolveSize('radius', 'md', 1));
@@ -155,8 +155,8 @@ describe('property: arbitrary stored values resolve to the field default and nev
     );
   });
 
-  it("any borderStyle that is not none/sm/md/lg equals the md output", () => {
-    fc.assert(
+  it("any borderStyle that is not none/sm/md/lg equals the md output", async () => {
+    await fc.assert(
       fc.property(borderArb, junk, (b, bad) => {
         fc.pre(!(typeof bad === 'string' && BORDER_VALUES.includes(bad)));
         expect(borderOf(b, bad)).toBe(borderOf(b, 'md'));
@@ -167,8 +167,8 @@ describe('property: arbitrary stored values resolve to the field default and nev
 });
 
 describe('property: a sparse override emits only the touched variable, with the merged value', () => {
-  it('Progress: any round and ladder value', () => {
-    fc.assert(
+  it('Progress: any round and ladder value', async () => {
+    await fc.assert(
       fc.property(fc.boolean(), radiusValue, (round, step) => {
         const sparse = getSparseVariables(sliceOf(PROGRESS.slice), { corner: setTo(cornerRaw(round, step)) } as never);
         expect(Object.keys(sparse)).toEqual([PROGRESS.variable]);
@@ -178,8 +178,8 @@ describe('property: a sparse override emits only the touched variable, with the 
     );
   });
 
-  it('borders: any valid value', () => {
-    fc.assert(
+  it('borders: any valid value', async () => {
+    await fc.assert(
       fc.property(borderArb, borderValue, (b, step) => {
         const sparse = getSparseVariables(sliceOf(b.slice), patchWith(b, step) as never);
         expect(Object.keys(sparse)).toEqual([b.variable]);
@@ -191,8 +191,8 @@ describe('property: a sparse override emits only the touched variable, with the 
 });
 
 describe('property: SSR output stays inert (LAWS.md T33)', () => {
-  it('a value that is not a step never smuggles a declaration or a tag out of the root block', () => {
-    fc.assert(
+  it('a value that is not a step never smuggles a declaration or a tag out of the root block', async () => {
+    await fc.assert(
       fc.property(fc.string(), fc.string(), (a, b) => {
         const css = computeServerThemeCSS({}, { progress: { corner: setTo(cornerRaw(false, a)) }, hoverCard: { border: setTo({ step: b }) }, popup: { border: setTo({ step: `</style>${b}` }) } } as never).rootVariablesCSS;
         expect(css.toLowerCase()).not.toContain('</style');

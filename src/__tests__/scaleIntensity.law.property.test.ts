@@ -7,7 +7,7 @@
  * testUtils/intensityFields.ts, which fix each field's factor at md.
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { getSparseVariables } from '../theme/slice';
 import { STEP_MULTIPLIERS, type Size5 } from '../theme/scale';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
@@ -23,8 +23,8 @@ const pairs = FIELDS.flatMap((f) => Object.entries(f.old).filter(([, v]) => v.ki
 const pairArb = fc.constantFrom(...pairs);
 
 describe('property: value = old default x step multiplier (the formula with the factor fixed at md)', () => {
-  it('lengths scale with the step and --ai-scale, alphas with the step only', () => {
-    fc.assert(
+  it('lengths scale with the step and --ai-scale, alphas with the step only', async () => {
+    await fc.assert(
       fc.property(pairArb, fc.nat(), scaleArb, ({ f, name, v }, pick, scale) => {
         const values = validValues(f);
         const step = values[pick % values.length];
@@ -43,8 +43,8 @@ describe('property: value = old default x step multiplier (the formula with the 
     );
   });
 
-  it('the blur unit is the length multiplicand, the alpha unit the alpha multiplicand, every other unit is irrelevant', () => {
-    fc.assert(
+  it('the blur unit is the length multiplicand, the alpha unit the alpha multiplicand, every other unit is irrelevant', async () => {
+    await fc.assert(
       fc.property(pairArb, fc.nat(), fc.double({ min: 0.25, max: 8, noNaN: true, noDefaultInfinity: true }), ({ f, name, v }, pick, u) => {
         const step = STEPS[pick % STEPS.length];
         const value = varsFor(f, step)[name];
@@ -65,8 +65,8 @@ describe('property: value = old default x step multiplier (the formula with the 
     );
   });
 
-  it('an alpha is in [0, 1] and unchanged by --ai-scale, for any positive scale and any alpha unit', () => {
-    fc.assert(
+  it('an alpha is in [0, 1] and unchanged by --ai-scale, for any positive scale and any alpha unit', async () => {
+    await fc.assert(
       fc.property(pairArb, fc.nat(), scaleArb, unitArb, ({ f, name, v }, pick, scale, unit) => {
         const step = STEPS[pick % STEPS.length];
         const value = varsFor(f, step)[name];
@@ -82,9 +82,9 @@ describe('property: value = old default x step multiplier (the formula with the 
     );
   });
 
-  it('unitless values (recede step, hover brightness): offset + old part x step multiplier, ignoring --ai-scale and the blur unit', () => {
+  it('unitless values (recede step, hover brightness): offset + old part x step multiplier, ignoring --ai-scale and the blur unit', async () => {
     const us = FIELDS.flatMap((f) => Object.entries(f.old).filter(([, v]) => v.kind === 'unitless').map(([name, v]) => ({ f, name, v })));
-    fc.assert(
+    await fc.assert(
       fc.property(fc.constantFrom(...us), fc.nat(), scaleArb, unitArb, ({ f, name, v }, pick, scale, u) => {
         const values = validValues(f);
         const step = values[pick % values.length];
@@ -101,8 +101,8 @@ describe('property: value = old default x step multiplier (the formula with the 
     );
   });
 
-  it('monotonic: along the ladder no magnitude ever shrinks, at any scale', () => {
-    fc.assert(
+  it('monotonic: along the ladder no magnitude ever shrinks, at any scale', async () => {
+    await fc.assert(
       fc.property(fieldArb, scaleArb, (f, scale) => {
         for (const [name, v] of Object.entries(f.old)) {
           if (v.kind === 'unitless') {
@@ -121,8 +121,8 @@ describe('property: value = old default x step multiplier (the formula with the 
     );
   });
 
-  it('no emitted value of any step contains a rem literal', () => {
-    fc.assert(
+  it('no emitted value of any step contains a rem literal', async () => {
+    await fc.assert(
       fc.property(fieldArb, fc.nat(), (f, pick) => {
         const values = validValues(f);
         const vars = varsFor(f, values[pick % values.length]);
@@ -142,8 +142,8 @@ describe('property: arbitrary stored values resolve to the field default step an
     fc.array(fc.string(), { maxLength: 2 }), fc.dictionary(fc.string(), fc.string(), { maxKeys: 2 }),
   );
 
-  it("any value that is not on the field's ladder equals the default-step output", () => {
-    fc.assert(
+  it("any value that is not on the field's ladder equals the default-step output", async () => {
+    await fc.assert(
       fc.property(fieldArb, junk, (f, bad) => {
         fc.pre(!(typeof bad === 'string' && validValues(f).includes(bad)));
         expect(varsFor(f, bad)).toEqual(varsFor(f, 'md'));
@@ -162,8 +162,8 @@ describe('property: arbitrary stored values resolve to the field default step an
 });
 
 describe('property: a sparse override emits only the touched variables', () => {
-  it('for any field and valid value: keys are the variables that field changes, values are the merged ones', () => {
-    fc.assert(
+  it('for any field and valid value: keys are the variables that field changes, values are the merged ones', async () => {
+    await fc.assert(
       fc.property(fieldArb, fc.nat(), (f, pick) => {
         const values = validValues(f);
         const v = values[pick % values.length];
@@ -202,8 +202,8 @@ describe('property: LAWS.md T33 holds with the new slice values (SSR output)', (
   };
   const state = fc.record(Object.fromEntries(SLICE_IDS.map((id) => [id, sliceArb(id)])));
 
-  it('every output declaration has a legal name and an inert value; no rem literal appears for these fields', () => {
-    fc.assert(
+  it('every output declaration has a legal name and an inert value; no rem literal appears for these fields', async () => {
+    await fc.assert(
       fc.property(state, (states) => {
         const css = computeServerThemeCSS({}, states as never).rootVariablesCSS;
         expect(css.toLowerCase()).not.toContain('</style');
@@ -233,8 +233,8 @@ describe('property: LAWS.md T33 holds with the new slice values (SSR output)', (
     );
   });
 
-  it("server output for a valid value equals the slice's own variable, and an unknown value equals the default", () => {
-    fc.assert(
+  it("server output for a valid value equals the slice's own variable, and an unknown value equals the default", async () => {
+    await fc.assert(
       fc.property(fieldArb, fc.nat(), fc.string(), (f, pick, bad) => {
         const values = validValues(f);
         const v = values[pick % values.length];

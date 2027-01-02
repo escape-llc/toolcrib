@@ -9,7 +9,7 @@
  *  - A shift in an instance's `overrides` is resolved against the theme's state, so it stays relative.
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { render, renderHook, act } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { ThemeProvider, useTheme } from '../theme/themeContext';
@@ -163,44 +163,44 @@ describe.each(SLICES)('moves ($name)', ({ slice, arb }) => {
   const patchArb = slicePatchArb(slice, arb);
   const movesArb = fc.array(moveArb(slice, arb), { maxLength: 8 });
 
-  it('homomorphism: run(xs ++ ys) = run(ys) . run(xs), on any patch; run([]) is the identity', () => {
-    fc.assert(fc.property(movesArb, movesArb, patchArb, (xs, ys, p) => {
+  it('homomorphism: run(xs ++ ys) = run(ys) . run(xs), on any patch; run([]) is the identity', async () => {
+    await fc.assert(fc.property(movesArb, movesArb, patchArb, (xs, ys, p) => {
       expect(slice.run([...xs, ...ys])(p)).toEqual(slice.run(ys)(slice.run(xs)(p)));
       expect(slice.run([])(p)).toEqual(p);
     }), cfg);
   });
 
-  it('compile(ms) is run(ms) from the identity, and compile(xs ++ ys) = run(ys)(compile(xs))', () => {
-    fc.assert(fc.property(movesArb, movesArb, (xs, ys) => {
+  it('compile(ms) is run(ms) from the identity, and compile(xs ++ ys) = run(ys)(compile(xs))', async () => {
+    await fc.assert(fc.property(movesArb, movesArb, (xs, ys) => {
       expect(slice.compile(xs)).toEqual(slice.run(xs)({}));
       expect(slice.compile([...xs, ...ys])).toEqual(slice.run(ys)(slice.compile(xs)));
     }), cfg);
   });
 
-  it('what a run returns is canonical (an identity group is an absent key), so equal runs are structurally equal', () => {
-    fc.assert(fc.property(movesArb, patchArb, (ms, p) => {
+  it('what a run returns is canonical (an identity group is an absent key), so equal runs are structurally equal', async () => {
+    await fc.assert(fc.property(movesArb, patchArb, (ms, p) => {
       const r = slice.run(ms)(p);
       expect(slice.compose(r)).toEqual(r);
       expect(slice.normalizePatch(r)).toEqual(r);
     }), cfg);
   });
 
-  it('apply(s, compile(ms)) is the moves applied to the state one by one (reset returns a group to the base)', () => {
-    fc.assert(fc.property(stateArb, movesArb, (s, ms) => {
+  it('apply(s, compile(ms)) is the moves applied to the state one by one (reset returns a group to the base)', async () => {
+    await fc.assert(fc.property(stateArb, movesArb, (s, ms) => {
       expect(slice.apply(s, slice.compile(ms))).toEqual(slice.applyMoves(s, ms));
     }), cfg);
   });
 
-  it('the action law on moves: apply(apply(s, compile(xs)), compile(ys)) = apply(s, compile(xs ++ ys)) when ys never resets', () => {
+  it('the action law on moves: apply(apply(s, compile(xs)), compile(ys)) = apply(s, compile(xs ++ ys)) when ys never resets', async () => {
     const noReset = movesArb.map((ms) => ms.filter((m) => m.kind !== 'reset' && m.kind !== 'resetAll'));
-    fc.assert(fc.property(stateArb, movesArb, noReset, (s, xs, ys) => {
+    await fc.assert(fc.property(stateArb, movesArb, noReset, (s, xs, ys) => {
       expect(slice.apply(slice.apply(s, slice.compile(xs)), slice.compile(ys))).toEqual(slice.apply(s, slice.compile([...xs, ...ys])));
     }), cfg);
   });
 
-  it('reset is a retraction: idempotent, and the identity on a patch that already names nothing of the group', () => {
+  it('reset is a retraction: idempotent, and the identity on a patch that already names nothing of the group', async () => {
     const groups = Object.keys(slice.groups);
-    fc.assert(fc.property(fc.constantFrom(...groups), patchArb, (g, p) => {
+    await fc.assert(fc.property(fc.constantFrom(...groups), patchArb, (g, p) => {
       const reset = [{ kind: 'reset', group: g } as unknown as Move<GroupDefs>];
       const once = slice.run(reset)(p);
       expect(slice.run(reset)(once)).toEqual(once);
@@ -209,7 +209,7 @@ describe.each(SLICES)('moves ($name)', ({ slice, arb }) => {
       for (const h of groups.filter((x) => x !== g)) expect((once as Record<string, unknown>)[h]).toEqual((p as Record<string, unknown>)[h]);
       if (!(g in p)) expect(once).toEqual(p);
     }), cfg);
-    fc.assert(fc.property(patchArb, (p) => {
+    await fc.assert(fc.property(patchArb, (p) => {
       const all = [{ kind: 'resetAll' } as Move<GroupDefs>];
       expect(slice.run(all)(p)).toEqual({});
       expect(slice.run([...all, ...all])(p)).toEqual({});
@@ -338,12 +338,12 @@ describe('densityShift(by): a shift on every spacing-chain group of every groupe
     expect(cardGrouped.apply(cardGrouped.defaultState, d(1).card).headerEdge).toEqual(cardGrouped.defaultState.headerEdge);
   });
 
-  it('the action law: shifting by a then by b is shifting by the composite, on every state', () => {
-    fc.assert(fc.property(fc.integer({ min: -6, max: 6 }), fc.integer({ min: -6, max: 6 }), fc.constantFrom('card', 'table'), (a, b, id) => {
+  it('the action law: shifting by a then by b is shifting by the composite, on every state', async () => {
+    await fc.assert(fc.asyncProperty(fc.integer({ min: -6, max: 6 }), fc.integer({ min: -6, max: 6 }), fc.constantFrom('card', 'table'), async (a, b, id) => {
       const { slice, arb } = SLICES.find((s) => s.name === id)!;
       const da = (densityShift(a) as Record<string, never>)[id];
       const db = (densityShift(b) as Record<string, never>)[id];
-      fc.assert(fc.property(fc.record(arb) as unknown as fc.Arbitrary<never>, (s) => {
+      await fc.assert(fc.property(fc.record(arb) as unknown as fc.Arbitrary<never>, (s) => {
         expect(slice.apply(slice.apply(s, da), db)).toEqual(slice.apply(s, slice.compose(da, db)));
       }), { ...cfg, numRuns: 30 });
     }), { ...cfg, numRuns: 40 });

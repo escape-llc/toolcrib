@@ -9,7 +9,7 @@
  *    leaves a stale variable (a type error and a build error when a case disagrees).
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { z } from 'zod';
 import { sumGroup, leafGroup, type SumValue } from '../theme/groups/sumGroup';
 import { constGroup } from '../theme/groups/constGroup';
@@ -73,8 +73,8 @@ checkGroup('sumGroup: the Drawer header', header as Group<DrawerHeader, string>,
 checkGroup('leafGroup (spacing as a bare step)', leafGroup(gapA, 'step'), fc.constantFrom('xs', 'sm', 'md', 'lg', 'xl', 'none'));
 
 describe('sumGroup: normalize is per fiber', () => {
-  it('a valid tag keeps the tag and normalizes each field of that case by its own group; extra and foreign fields are dropped', () => {
-    fc.assert(
+  it('a valid tag keeps the tag and normalizes each field of that case by its own group; extra and foreign fields are dropped', async () => {
+    await fc.assert(
       fc.property(fc.constantFrom('a', 'b'), fc.anything(), fc.anything(), (t, gap, lineInput) => {
         const c = mode.cases.find((x) => x.tag === t)!;
         const got = mode.normalize({ mode: t, gap, line: lineInput, k: 'foreign' }) as Record<string, unknown>;
@@ -89,8 +89,8 @@ describe('sumGroup: normalize is per fiber', () => {
     expect(mode.normalize({ mode: 'b', gap: { step: 'none' } })).toMatchObject({ gap: { step: 'lg' } });
   });
 
-  it('an unknown or missing tag is the default value, whole', () => {
-    fc.assert(
+  it('an unknown or missing tag is the default value, whole', async () => {
+    await fc.assert(
       fc.property(fc.oneof(fc.string().filter((s) => s !== 'a' && s !== 'b'), fc.integer(), fc.constant(null), fc.constant(undefined)), fc.anything(), (t, rest) => {
         expect(mode.normalize({ mode: t, gap: rest })).toEqual(mode.defaultValue);
       }),
@@ -129,8 +129,8 @@ describe('sumGroup: the variable set is the union over the fibers, the same in e
     expect([...mode.vars].sort()).toEqual(['--s-gap', '--s-k', '--s-line']);
   });
 
-  it('switching cases never leaves a stale variable: emit(a) and emit(b) have the same keys, for any two values', () => {
-    fc.assert(
+  it('switching cases never leaves a stale variable: emit(a) and emit(b) have the same keys, for any two values', async () => {
+    await fc.assert(
       fc.property(modeArb, modeArb, (a, b) => {
         const ea = mode.emit(a as Mode);
         const eb = mode.emit(b as Mode);
@@ -140,7 +140,7 @@ describe('sumGroup: the variable set is the union over the fibers, the same in e
       }),
       groupCfg,
     );
-    fc.assert(
+    await fc.assert(
       fc.property(headerArb, headerArb, (a, b) => {
         expect(Object.keys(header.emit(a as DrawerHeader)).sort()).toEqual(Object.keys(header.emit(b as DrawerHeader)).sort());
       }),
@@ -182,8 +182,8 @@ describe('the Drawer header is a sum over `detached`', () => {
     expect(header.normalize({ detached: true, margin: 'none' })).toEqual({ detached: true, margin: 'md' });
   });
 
-  it('a value is exactly the tag and the margin (the constant radius is not in it)', () => {
-    fc.assert(
+  it('a value is exactly the tag and the margin (the constant radius is not in it)', async () => {
+    await fc.assert(
       fc.property(headerArb, (h) => {
         expect(Object.keys(header.normalize(h)).sort()).toEqual(['detached', 'margin']);
       }),
@@ -193,9 +193,9 @@ describe('the Drawer header is a sum over `detached`', () => {
 });
 
 describe('leafGroup is an isomorphism', () => {
-  it('it agrees with the wrapped group through the field, in normalize and emit', () => {
+  it('it agrees with the wrapped group through the field, in normalize and emit', async () => {
     const leaf = leafGroup(gapA, 'step');
-    fc.assert(
+    await fc.assert(
       fc.property(fc.anything(), (x) => {
         expect(leaf.normalize(x)).toBe(gapA.normalize({ step: x }).step);
         expect(leaf.emit(leaf.normalize(x))).toEqual(gapA.emit({ step: leaf.normalize(x) }));

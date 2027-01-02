@@ -19,7 +19,7 @@
 import React from 'react';
 import { describe, it, expect, afterEach } from 'vitest';
 import { z } from 'zod';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { render } from '@testing-library/react';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
 import { setTo } from '../theme/patchAlgebra';
@@ -233,8 +233,8 @@ describe('L-one-sheet: each root custom property is declared in exactly one shee
     });
   }
 
-  it('the property: any responsive config and motion state keeps it (seeded)', () => {
-    fc.assert(
+  it('the property: any responsive config and motion state keeps it (seeded)', async () => {
+    await fc.assert(
       fc.property(inputArb, inputArb, inputArb, motionArb, (p, m, r, s) => {
         const dup = [...declaredIn(compute({ paddingMode: p, marginMode: m, cornerRadiusMode: r }, s) as unknown as Record<string, unknown>)].filter(([, f]) => f.length > 1);
         expect(dup.map(([v, f]) => `${v}: ${f.join(', ')}`)).toEqual([]);
@@ -299,8 +299,8 @@ describe('L-block-ownership: every @media block of the root sheet belongs to one
     expect(ownershipViolations(rootSheet())).toEqual([]);
   });
 
-  it('any responsive config and motion state (seeded): padding/margin/radius/extent blocks name only W, motion blocks only R', () => {
-    fc.assert(
+  it('any responsive config and motion state (seeded): padding/margin/radius/extent blocks name only W, motion blocks only R', async () => {
+    await fc.assert(
       fc.property(inputArb, inputArb, inputArb, motionArb, (p, m, r, s) => {
         expect(ownershipViolations(rootSheet({ paddingMode: p, marginMode: m, cornerRadiusMode: r }, s))).toEqual([]);
       }),
@@ -320,7 +320,7 @@ describe('L-block-ownership: every @media block of the root sheet belongs to one
 
 // ---------------------------------------------------------------------------------------------------------------
 describe('normal form (A10): a value equal to its predecessor produces no block', () => {
-  it('padding, margin, radius: the W tiers with a block are exactly those whose value differs from the tier below (property)', () => {
+  it('padding, margin, radius: the W tiers with a block are exactly those whose value differs from the tier below (property)', async () => {
     const fams: Array<[string, keyof Params, (m: Mode) => Record<string, string>]> = [
       ['padding', 'paddingMode', (m) => getPaddingVariables(m)],
       ['margin', 'marginMode', (m) => getMarginVariables(m)],
@@ -328,7 +328,7 @@ describe('normal form (A10): a value equal to its predecessor produces no block'
     ];
     for (const [name, param, vars] of fams) {
       const owned = OWNED.find((o) => o.group === name)!.vars;
-      fc.assert(
+      await fc.assert(
         fc.property(cfgArb, (cfg) => {
           const got = tierBlocks(rootRules(rootSheet({ [param]: cfg })), owned);
           const want = TIERS.filter((t, i) => JSON.stringify(vars(modeAt(cfg, t))) !== JSON.stringify(vars(modeAt(cfg, i === 0 ? 'base' : TIERS[i - 1]))));
@@ -348,8 +348,8 @@ describe('normal form (A10): a value equal to its predecessor produces no block'
     expect(blocks({ base: 'md' })).toEqual([]);
   });
 
-  it('no block of any theme is redundant (each changes some value where it applies)', () => {
-    fc.assert(
+  it('no block of any theme is redundant (each changes some value where it applies)', async () => {
+    await fc.assert(
       fc.property(inputArb, inputArb, inputArb, motionArb, (p, m, r, s) => {
         expect(redundantBlocks(rootSheet({ paddingMode: p, marginMode: m, cornerRadiusMode: r }, s))).toEqual([]);
       }),
@@ -361,8 +361,8 @@ describe('normal form (A10): a value equal to its predecessor produces no block'
 describe('normal form (A10): a section constant along R or F produces no block for that factor', () => {
   const named = (css: string, f: Factor) => rootRules(css).filter((r) => r.queries.some((q) => factorsNamed(q).has(f)));
 
-  it('no theme puts padding, margin, radius or extent in a block that names R or F, and no root block names F at all', () => {
-    fc.assert(
+  it('no theme puts padding, margin, radius or extent in a block that names R or F, and no root block names F at all', async () => {
+    await fc.assert(
       fc.property(inputArb, inputArb, inputArb, motionArb, (p, m, r, s) => {
         const css = rootSheet({ paddingMode: p, marginMode: m, cornerRadiusMode: r }, s);
         expect(named(css, 'F')).toEqual([]);
@@ -409,8 +409,8 @@ describe('normal form (A10): the schema accepts a section iff normalize leaves i
 
   const groups: Array<[string, () => SupportedGroup]> = [['padding', paddingGroup], ['margin', marginGroup], ['radius', radiusGroup]];
   for (const [name, get] of groups) {
-    it(`${name}: normalize drops a tier equal to its predecessor, and only that (equals the by-definition normal form)`, () => {
-      fc.assert(fc.property(cfgArb, (cfg) => { expect(get().normalize(cfg), JSON.stringify(cfg)).toEqual(normalCfg(cfg)); }), { ...groupCfg, numRuns: 100 });
+    it(`${name}: normalize drops a tier equal to its predecessor, and only that (equals the by-definition normal form)`, async () => {
+      await fc.assert(fc.property(cfgArb, (cfg) => { expect(get().normalize(cfg), JSON.stringify(cfg)).toEqual(normalCfg(cfg)); }), { ...groupCfg, numRuns: 100 });
       expect(get().normalize({ base: 'md', sm: 'md' })).toEqual({ base: 'md' });
       expect(get().normalize({ base: 'xs', sm: 'xl', md: 'xl' })).toEqual({ base: 'xs', sm: 'xl' });
       expect(get().normalize({ base: 'xs', sm: 'xs', lg: 'xl' })).toEqual({ base: 'xs', lg: 'xl' });

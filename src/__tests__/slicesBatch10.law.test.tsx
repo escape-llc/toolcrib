@@ -48,7 +48,7 @@
  *  M6 a new override call in a component file -> 1: the enumeration.
  *  M7 `Slider` passes no `aria-describedby` to the thumb -> 5 slider description cases.
  */
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeAll } from 'vitest';
 import { useId, type ReactElement, type ReactNode } from 'react';
 import { render, cleanup, screen, fireEvent, act, waitFor } from '@testing-library/react';
 import { CalendarDate } from '@internationalized/date';
@@ -298,8 +298,13 @@ describe('T99 instance scope: enumeration', () => {
 
 describe.each(CASES.map((c) => [c.name, c] as const))('T99 instance scope: %s', (_name, c) => {
   const slice = c.slice as AnySlice;
-  const { patch, expected } = overrideOf(slice, c.omit);
-  const outer = overrideOf(slice).patch;
+  let patch: Record<string, unknown>;
+  let expected: Record<string, string>;
+  let outer: Record<string, unknown>;
+  beforeAll(async () => {
+    ({ patch, expected } = await overrideOf(slice, c.omit));
+    outer = (await overrideOf(slice)).patch;
+  });
 
   it('the instance itself renders its override', async () => {
     const found = await carriers(c, patch);

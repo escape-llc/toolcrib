@@ -21,7 +21,7 @@
  *    still repaired. A shift on a sum's chain field still parses.
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { z } from 'zod';
 import { defineGroupedSlice, defineKindedGroup, type SlicePatch } from '../theme/groupedSlice';
 import { constGroup } from '../theme/groups/constGroup';
@@ -99,8 +99,8 @@ const NON_CHAIN = ['edge', 'konst', 'fill', 'sum'] as const;
 describe.each(NON_CHAIN)('(b) %s: a shift is not in its patch monoid', (key) => {
   const schema = () => slice.theme.patchSchema!(z);
 
-  it('the strict slice schema rejects a shift on it', () => {
-    fc.assert(
+  it('the strict slice schema rejects a shift on it', async () => {
+    await fc.assert(
       fc.property(jsonShift, (s) => {
         const x = { [key]: s };
         expect(schema().safeParse(x).success, JSON.stringify(x)).toBe(false);
@@ -109,8 +109,8 @@ describe.each(NON_CHAIN)('(b) %s: a shift is not in its patch monoid', (key) => 
     );
   });
 
-  it('the slice parse boundary refuses a shift: normalizePatch throws, it neither drops it nor returns the identity', () => {
-    fc.assert(
+  it('the slice parse boundary refuses a shift: normalizePatch throws, it neither drops it nor returns the identity', async () => {
+    await fc.assert(
       fc.property(jsonShift, (s) => {
         expect(() => slice.normalizePatch({ [key]: s })).toThrow();
       }),
@@ -120,8 +120,8 @@ describe.each(NON_CHAIN)('(b) %s: a shift is not in its patch monoid', (key) => 
     expect(() => slice.normalizePatch({ [key]: 'junk' })).not.toThrow();
   });
 
-  it('the slice does not turn a shift into the identity: composing or applying it throws', () => {
-    fc.assert(
+  it('the slice does not turn a shift into the identity: composing or applying it throws', async () => {
+    await fc.assert(
       fc.property(jsonShift, (s) => {
         const p = { [key]: s } as unknown as P;
         expect(() => slice.compose(p)).toThrow();
@@ -148,19 +148,19 @@ describe.each([
 ] as const)('(b) the patch algebra of %s', (_name, group) => {
   const ops = patchOps(group as unknown as PatchedGroup<unknown>);
 
-  it('its patch schema rejects a shift', () => {
-    fc.assert(fc.property(jsonShift, (s) => { expect(ops.schema(z).safeParse(s).success).toBe(false); }), cfg);
+  it('its patch schema rejects a shift', async () => {
+    await fc.assert(fc.property(jsonShift, (s) => { expect(ops.schema(z).safeParse(s).success).toBe(false); }), cfg);
   });
 
-  it('the parse boundary refuses a shift: parse throws, it neither returns the identity nor drops it (step 1b ruling 2)', () => {
-    fc.assert(fc.property(jsonShift, (s) => { expect(() => ops.parse(s)).toThrow(); }), cfg);
+  it('the parse boundary refuses a shift: parse throws, it neither returns the identity nor drops it (step 1b ruling 2)', async () => {
+    await fc.assert(fc.property(jsonShift, (s) => { expect(() => ops.parse(s)).toThrow(); }), cfg);
     // control: the identity and a malformed non-shift still parse (total on junk that is not a shift)
     expect(ops.parse({ kind: 'id' })).toEqual(keep);
     expect(() => ops.parse(undefined)).not.toThrow();
   });
 
-  it('act, then and canon do not turn a shift into the identity: they throw', () => {
-    fc.assert(
+  it('act, then and canon do not turn a shift into the identity: they throw', async () => {
+    await fc.assert(
       fc.property(jsonShift, (s) => {
         const sh = s as never;
         expect(() => ops.act(group.defaultValue, sh)).toThrow();
@@ -203,8 +203,8 @@ describe.each([2, 3, 4, 6, 8])('(c) a shift on a chain of %i positions obeys the
   /** A shift whose bounds already lie inside the chain, so the closed form needs no extra clamp to `0 .. n-1`. */
   const inChain = fc.tuple(fc.integer({ min: -10, max: 10 }), fc.integer({ min: 0, max: n - 1 }), fc.integer({ min: 0, max: n - 1 })).map(([by, a, b]) => ({ by, lo: Math.min(a, b), hi: Math.max(a, b) }));
 
-  it('one shift: the position goes to clamp(x + a, l, u), through the group algebra and through the slice', () => {
-    fc.assert(
+  it('one shift: the position goes to clamp(x + a, l, u), through the group algebra and through the slice', async () => {
+    await fc.assert(
       fc.property(inChain, fc.integer({ min: 0, max: n - 1 }), (s, x) => {
         const p = shift(s.by, s.lo, s.hi);
         const expected = clamp(x + s.by, s.lo, s.hi);
@@ -215,8 +215,8 @@ describe.each([2, 3, 4, 6, 8])('(c) a shift on a chain of %i positions obeys the
     );
   });
 
-  it('two shifts: the composite is clamp(x + a1 + a2, c(l1 + a2), c(u1 + a2)), and `then` acts as that composite', () => {
-    fc.assert(
+  it('two shifts: the composite is clamp(x + a1 + a2, c(l1 + a2), c(u1 + a2)), and `then` acts as that composite', async () => {
+    await fc.assert(
       fc.property(inChain, inChain, fc.integer({ min: 0, max: n - 1 }), (f, g, x) => {
         const c = (v: number) => clamp(v, g.lo, g.hi);
         const closed = clamp(x + f.by + g.by, c(f.lo + g.by), c(f.hi + g.by));
@@ -229,8 +229,8 @@ describe.each([2, 3, 4, 6, 8])('(c) a shift on a chain of %i positions obeys the
     );
   });
 
-  it('the persisted form of a shift is accepted by the strict slice schema and is its own normal form', () => {
-    fc.assert(
+  it('the persisted form of a shift is accepted by the strict slice schema and is its own normal form', async () => {
+    await fc.assert(
       fc.property(inChain, (s) => {
         const canonical = chainSlice.compose({ chain: shift(s.by, s.lo, s.hi) });
         const roundTrip = JSON.parse(JSON.stringify(canonical));

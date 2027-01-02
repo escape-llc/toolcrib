@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import {
   ensureRenderedWCAGContrast,
   getRenderedContrastRatio,
@@ -29,8 +29,8 @@ fc.configureGlobal({ seed: 20261204 });
 const hsv = fc.record({ h: finiteDouble(0, 360), s: finiteDouble(0, 100), v: finiteDouble(0, 100) });
 
 describe('quantizeToCSS (LAWS.md T15)', () => {
-  it('is idempotent and stays in range', () => {
-    fc.assert(
+  it('is idempotent and stays in range', async () => {
+    await fc.assert(
       fc.property(hsv, (c) => {
         const q = quantizeToCSS(c);
         expect(q.s).toBeGreaterThanOrEqual(0);
@@ -44,17 +44,17 @@ describe('quantizeToCSS (LAWS.md T15)', () => {
 });
 
 describe('ensureRenderedWCAGContrast (LAWS.md T16)', () => {
-  it('meets the ratio on the rendered colors for realistic surfaces, light and dark', () => {
+  it('meets the ratio on the rendered colors for realistic surfaces, light and dark', async () => {
     const lightBg = fc.record({ h: finiteDouble(0, 360), s: finiteDouble(0, 30), v: finiteDouble(88, 100) });
     const darkBg = fc.record({ h: finiteDouble(0, 360), s: finiteDouble(0, 40), v: finiteDouble(4, 22) });
-    fc.assert(
+    await fc.assert(
       fc.property(hsv, lightBg, fc.constantFrom(3.0, 4.5), (fg, bg, min) => {
         const out = ensureRenderedWCAGContrast(fg, bg, min, false);
         expect(getRenderedContrastRatio(out, bg)).toBeGreaterThanOrEqual(min);
       }),
       { numRuns: 3000 }
     );
-    fc.assert(
+    await fc.assert(
       fc.property(hsv, darkBg, fc.constantFrom(3.0, 4.5), (fg, bg, min) => {
         const out = ensureRenderedWCAGContrast(fg, bg, min, true);
         expect(getRenderedContrastRatio(out, bg)).toBeGreaterThanOrEqual(min);
@@ -65,8 +65,8 @@ describe('ensureRenderedWCAGContrast (LAWS.md T16)', () => {
 });
 
 describe('mixHSVInSRGB (LAWS.md T17)', () => {
-  it('is the first color at 100%, the second at 0%, and stays in range', () => {
-    fc.assert(
+  it('is the first color at 100%, the second at 0%, and stays in range', async () => {
+    await fc.assert(
       fc.property(hsv, hsv, (a, b) => {
         const at100 = mixHSVInSRGB(a, b, 100);
         const at0 = mixHSVInSRGB(a, b, 0);
@@ -86,8 +86,8 @@ describe('generated palette: text roles clear 4.5:1 as rendered, on the darkest 
   const modes: HarmonyMode[] = ['monochromatic', 'analogous', 'split-complementary', 'triadic', 'tetradic'];
   const base: fc.Arbitrary<HSVColor> = fc.record({ h: finiteDouble(0, 360), s: finiteDouble(20, 100), v: finiteDouble(30, 100) });
 
-  it.each([false, true])('isDarkMode=%s', (isDarkMode) => {
-    fc.assert(
+  it.each([false, true])('isDarkMode=%s', async (isDarkMode) => {
+    await fc.assert(
       fc.property(base, fc.constantFrom(...modes), (baseColor, harmonyMode) => {
         const p = generateHarmonyPalette({ ...defaultParameters, baseColor, harmonyMode, isDarkMode });
         // textSecondary is derived in CSS now (#1185): measure the emitted variable as painted.
@@ -114,8 +114,8 @@ describe('generated palette: every subtheme text role is readable under outline/
   const base: fc.Arbitrary<HSVColor> = fc.record({ h: finiteDouble(0, 360), s: finiteDouble(20, 100), v: finiteDouble(30, 100) });
   const names = ['error', 'success', 'warning', 'info'] as const;
 
-  it.each([false, true])('isDarkMode=%s', (isDarkMode) => {
-    fc.assert(
+  it.each([false, true])('isDarkMode=%s', async (isDarkMode) => {
+    await fc.assert(
       fc.property(base, fc.constantFrom(...modes), (baseColor, harmonyMode) => {
         const p = generateHarmonyPalette({ ...defaultParameters, baseColor, harmonyMode, isDarkMode });
         // The subtheme text role is derived in CSS now (#1185): measure the emitted variable as painted.

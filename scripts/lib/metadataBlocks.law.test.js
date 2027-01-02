@@ -17,7 +17,7 @@
  * returns nothing cannot pass vacuously.
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import YAML from 'yaml';
 import { extractBlocks } from './metadataBlocks.js';
 
@@ -212,8 +212,8 @@ const proseArb = fc
   .map((ls) => ls.join('\n'));
 
 describe('X37: round trip through details, with LF or CRLF', () => {
-  it('X37 a generated kind record (or sequence) embedded among markdown is returned unchanged', () => {
-    fc.assert(
+  it('X37 a generated kind record (or sequence) embedded among markdown is returned unchanged', async () => {
+    await fc.assert(
       fc.property(
         kindDocArb, proseArb, proseArb, fc.integer({ min: 3, max: 6 }), fc.integer({ min: 0, max: 3 }), fc.boolean(),
         (doc, before, after, fenceLen, indent, crlf) => {
@@ -230,8 +230,8 @@ describe('X37: round trip through details, with LF or CRLF', () => {
     );
   });
 
-  it('X37 two generated blocks come back in order', () => {
-    fc.assert(
+  it('X37 two generated blocks come back in order', async () => {
+    await fc.assert(
       fc.property(kindDocArb, kindDocArb, proseArb, fc.boolean(), (d1, d2, mid, crlf) => {
         let md = `${det(d1.text.replace(/\n$/, ''))}\n\n${mid}\n\n${det(d2.text.replace(/\n$/, ''))}\n`;
         if (crlf) md = md.replace(/\n/g, '\r\n');
@@ -241,8 +241,8 @@ describe('X37: round trip through details, with LF or CRLF', () => {
     );
   });
 
-  it('X37 the same block outside details, or in a tilde fence, is not returned (counter-property)', () => {
-    fc.assert(
+  it('X37 the same block outside details, or in a tilde fence, is not returned (counter-property)', async () => {
+    await fc.assert(
       fc.property(kindDocArb, (d) => {
         const body = d.text.replace(/\n$/, '');
         const outcome = extractBlocks(`\`\`\`yaml\n${body}\n\`\`\`\n\n${det(body, { fence: '~~~' })}\n\n${control()}`);
@@ -299,8 +299,8 @@ describe('X38: an unparseable candidate gives exactly one {error, raw}', () => {
     expect(out[2].kind).toBe('b');
   });
 
-  it('X38 property: valid lines then a broken line give one error carrying exactly those lines, LF or CRLF', () => {
-    fc.assert(
+  it('X38 property: valid lines then a broken line give one error carrying exactly those lines, LF or CRLF', async () => {
+    await fc.assert(
       fc.property(
         fc.uniqueArray(fc.tuple(keyArb, fc.integer({ min: 0, max: 99 })), { selector: (t) => t[0], maxLength: 5 }),
         fc.integer({ min: 3, max: 5 }),

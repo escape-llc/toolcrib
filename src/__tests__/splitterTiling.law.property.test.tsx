@@ -33,7 +33,7 @@
  */
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, screen, fireEvent, act, cleanup } from '@testing-library/react';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { Splitter } from '../components/Splitter/Splitter';
 import { aiBus } from '../eventBus/eventBus';
 
@@ -148,8 +148,8 @@ function runOp(op: Op, levels: Level[], handles: HTMLElement[], container: HTMLE
 }
 
 describe('LAWS.md C28: Splitter panels tile for any event sequence (interval partition)', () => {
-  it('single Splitter: any sequence of keys, bus events (NaN/Infinity/huge) and degenerate drags tiles after every step', () => {
-    fc.assert(
+  it('single Splitter: any sequence of keys, bus events (NaN/Infinity/huge) and degenerate drags tiles after every step', async () => {
+    await fc.assert(
       fc.property(
         minSizeArb, orientationArb, anyNumber, fc.array(opArb(1), { minLength: 1, maxLength: 25 }),
         (minSize, orientation, initialSplit, ops) => {
@@ -169,12 +169,12 @@ describe('LAWS.md C28: Splitter panels tile for any event sequence (interval par
     );
   });
 
-  it('nested Splitters (2-3 levels): each level tiles independently after every step', () => {
+  it('nested Splitters (2-3 levels): each level tiles independently after every step', async () => {
     const levelArb = fc.record({
       minSize: minSizeArb,
       orientation: orientationArb,
     });
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.array(levelArb, { minLength: 2, maxLength: 3 }),
         fc.array(anyNumber, { minLength: 3, maxLength: 3 }),
@@ -198,8 +198,8 @@ describe('LAWS.md C28: Splitter panels tile for any event sequence (interval par
     );
   });
 
-  it('a bus command to one level never changes another level (levels are independent)', () => {
-    fc.assert(
+  it('a bus command to one level never changes another level (levels are independent)', async () => {
+    await fc.assert(
       fc.property(fc.double({ min: 20, max: 80, noNaN: true }), anyNumber, (start, bus) => {
         const levels: Level[] = [
           { id: 'ind-0', minSize: 15, orientation: 'vertical' },
@@ -221,8 +221,8 @@ describe('LAWS.md C28: Splitter panels tile for any event sequence (interval par
 describe('LAWS.md C13: Splitter keyboard (APG Window Splitter)', () => {
   const validStart = (min: number, frac: number) => min + frac * (100 - 2 * min);
 
-  it('Home goes to min and End to 100-min from any valid start, either orientation', () => {
-    fc.assert(
+  it('Home goes to min and End to 100-min from any valid start, either orientation', async () => {
+    await fc.assert(
       fc.property(minSizeArb, orientationArb, fc.double({ min: 0, max: 1, noNaN: true }), (minSize, orientation, frac) => {
         const min = resolveMin(minSize);
         const levels: Level[] = [{ id: 'kb-home', minSize, orientation }];
@@ -239,14 +239,14 @@ describe('LAWS.md C13: Splitter keyboard (APG Window Splitter)', () => {
     );
   });
 
-  it('arrows on the movement axis move in the arrow direction; perpendicular arrows change nothing', () => {
+  it('arrows on the movement axis move in the arrow direction; perpendicular arrows change nothing', async () => {
     // vertical (top/bottom panes) moves on Y: Up shrinks first pane, Down grows it.
     // horizontal (left/right panes) moves on X: Left shrinks, Right grows.
     const axis: Record<Orientation, { shrink: Key; grow: Key; across: [Key, Key] }> = {
       vertical: { shrink: 'ArrowUp', grow: 'ArrowDown', across: ['ArrowLeft', 'ArrowRight'] },
       horizontal: { shrink: 'ArrowLeft', grow: 'ArrowRight', across: ['ArrowUp', 'ArrowDown'] },
     };
-    fc.assert(
+    await fc.assert(
       fc.property(minSizeArb, orientationArb, fc.double({ min: 0.2, max: 0.8, noNaN: true }), (minSize, orientation, frac) => {
         const min = resolveMin(minSize);
         fc.pre(100 - 2 * min >= 20); // room to move
@@ -275,8 +275,8 @@ describe('LAWS.md C13: Splitter keyboard (APG Window Splitter)', () => {
     );
   });
 
-  it('aria-valuenow is the rounded commanded split for any in-range value', () => {
-    fc.assert(
+  it('aria-valuenow is the rounded commanded split for any in-range value', async () => {
+    await fc.assert(
       fc.property(minSizeArb, orientationArb, fc.double({ min: 0, max: 1, noNaN: true }), (minSize, orientation, frac) => {
         const min = resolveMin(minSize);
         const v = validStart(min, frac);

@@ -10,7 +10,7 @@
  * The shared group types (`Spacing`, `Edge`, `Step`) have one arbitrary each, reused by every slice that
  * uses the group: the arbitrary is part of the group's definition as far as the tests go.
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 
 const SIZE5 = ['xs', 'sm', 'md', 'lg', 'xl'] as const;
 const SIZE3 = ['sm', 'md', 'lg'] as const;

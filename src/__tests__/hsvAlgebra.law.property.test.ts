@@ -34,7 +34,7 @@
  * Fixed seed: 20261204.
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { normalizeHSV, shiftHue, adjustSaturation, adjustValue, applyDarkenLighten, type HSVColor } from '../theme/hsv';
 import { mixedDouble } from './testUtils/hsvArb';
 
@@ -63,8 +63,8 @@ const factorEdge = fc.constantFrom(0, -0, 5e-324, 1, 2, 1e-9, 1e9, 1e300, Number
 const factor = fc.oneof({ arbitrary: mixedDouble(0, 4), weight: 4 }, { arbitrary: factorEdge, weight: 1 });
 
 describe('T08 normalizeHSV', () => {
-  it('result hue is in [0, 360) and finite', () => {
-    fc.assert(
+  it('result hue is in [0, 360) and finite', async () => {
+    await fc.assert(
       fc.property(anyColor, (c) => {
         const n = normalizeHSV(c);
         expect(Number.isFinite(n.h)).toBe(true);
@@ -74,8 +74,8 @@ describe('T08 normalizeHSV', () => {
     );
   });
 
-  it('is idempotent: normalize(normalize(x)) equals normalize(x) exactly', () => {
-    fc.assert(
+  it('is idempotent: normalize(normalize(x)) equals normalize(x) exactly', async () => {
+    await fc.assert(
       fc.property(anyColor, (c) => {
         const once = normalizeHSV(c);
         const twice = normalizeHSV(once);
@@ -84,8 +84,8 @@ describe('T08 normalizeHSV', () => {
     );
   });
 
-  it('is periodic: h and h + 360k normalize to the same angle (circular, tolerance 1e-6)', () => {
-    fc.assert(
+  it('is periodic: h and h + 360k normalize to the same angle (circular, tolerance 1e-6)', async () => {
+    await fc.assert(
       fc.property(hueFar, fc.integer({ min: -1000, max: 1000 }), sv, sv, (h, k, s, v) => {
         const a = normalizeHSV({ h, s, v });
         const b = normalizeHSV({ h: h + 360 * k, s, v });
@@ -98,8 +98,8 @@ describe('T08 normalizeHSV', () => {
 });
 
 describe('T09 shiftHue (circle group action)', () => {
-  it('shift(0) is the identity on the circle, s and v unchanged', () => {
-    fc.assert(
+  it('shift(0) is the identity on the circle, s and v unchanged', async () => {
+    await fc.assert(
       fc.property(anyColor, fc.constantFrom(0, -0), (c, zero) => {
         const r = shiftHue(c, zero);
         // Only finite-range hues are compared; extremes still get range checks below.
@@ -110,8 +110,8 @@ describe('T09 shiftHue (circle group action)', () => {
     );
   });
 
-  it('shift(a) then shift(b) equals shift(a + b) modulo 360', () => {
-    fc.assert(
+  it('shift(a) then shift(b) equals shift(a + b) modulo 360', async () => {
+    await fc.assert(
       fc.property(colorArb(hueFar), hueFar, hueFar, (c, a, b) => {
         const two = shiftHue(shiftHue(c, a), b);
         const one = shiftHue(c, a + b);
@@ -120,8 +120,8 @@ describe('T09 shiftHue (circle group action)', () => {
     );
   });
 
-  it('shift(a) then shift(-a) returns to the start modulo 360 (inverse)', () => {
-    fc.assert(
+  it('shift(a) then shift(-a) returns to the start modulo 360 (inverse)', async () => {
+    await fc.assert(
       fc.property(colorArb(hueNear), hueFar, (c, a) => {
         const back = shiftHue(shiftHue(c, a), -a);
         expect(circDist(back.h, c.h)).toBeLessThanOrEqual(HUE_TOL);
@@ -129,9 +129,9 @@ describe('T09 shiftHue (circle group action)', () => {
     );
   });
 
-  it('keeps saturation and value unchanged and the hue in [0, 360) for any delta, including extremes', () => {
+  it('keeps saturation and value unchanged and the hue in [0, 360) for any delta, including extremes', async () => {
     const delta = fc.oneof({ arbitrary: hueFar, weight: 3 }, { arbitrary: hueEdge, weight: 2 });
-    fc.assert(
+    await fc.assert(
       fc.property(anyColor, delta, (c, d) => {
         // Domain: h + d must itself be a finite double. h = MAX_VALUE with d = 1e300
         // overflows to Infinity in the plain sum, so no angle exists to compare.
@@ -157,8 +157,8 @@ const adjusters: Array<[string, Adjuster, 's' | 'v']> = [
 const validColor = colorArb(mixedDouble(0, 360));
 
 describe.each(adjusters)('T10 %s', (_name, fn, channel) => {
-  it('clamps every channel to [0, 100] for non-negative factors', () => {
-    fc.assert(
+  it('clamps every channel to [0, 100] for non-negative factors', async () => {
+    await fc.assert(
       fc.property(validColor, factor, (c, f) => {
         const r = fn(c, f);
         for (const x of [r.s, r.v]) {
@@ -170,8 +170,8 @@ describe.each(adjusters)('T10 %s', (_name, fn, channel) => {
     );
   });
 
-  it('factor 1 is the identity', () => {
-    fc.assert(
+  it('factor 1 is the identity', async () => {
+    await fc.assert(
       fc.property(validColor, (c) => {
         const r = fn(c, 1);
         expect(circDist(r.h, c.h)).toBeLessThanOrEqual(HUE_TOL);
@@ -181,16 +181,16 @@ describe.each(adjusters)('T10 %s', (_name, fn, channel) => {
     );
   });
 
-  it('leaves hue unchanged', () => {
-    fc.assert(
+  it('leaves hue unchanged', async () => {
+    await fc.assert(
       fc.property(validColor, factor, (c, f) => {
         expect(circDist(fn(c, f).h, c.h)).toBeLessThanOrEqual(HUE_TOL);
       }),
     );
   });
 
-  it('is monotone non-decreasing in the (non-negative) factor', () => {
-    fc.assert(
+  it('is monotone non-decreasing in the (non-negative) factor', async () => {
+    await fc.assert(
       fc.property(validColor, factor, factor, (c, f1, f2) => {
         const lo = Math.min(f1, f2);
         const hi = Math.max(f1, f2);
@@ -199,8 +199,8 @@ describe.each(adjusters)('T10 %s', (_name, fn, channel) => {
     );
   });
 
-  it('factor 0 gives 0 on the adjusted channel', () => {
-    fc.assert(
+  it('factor 0 gives 0 on the adjusted channel', async () => {
+    await fc.assert(
       fc.property(validColor, (c) => {
         expect(fn(c, 0)[channel]).toBe(0);
       }),
@@ -209,8 +209,8 @@ describe.each(adjusters)('T10 %s', (_name, fn, channel) => {
 });
 
 describe('T10 design claim (JSDoc, not an outside-source law): applyDarkenLighten is identical to adjustValue', () => {
-  it('returns exactly the same color for every input', () => {
-    fc.assert(
+  it('returns exactly the same color for every input', async () => {
+    await fc.assert(
       fc.property(validColor, factor, (c, f) => {
         expect(applyDarkenLighten(c, f)).toEqual(adjustValue(c, f));
       }),

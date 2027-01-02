@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { compareValues, sortRows } from '../components/DataTable/tableQuery';
 import type { Column } from '../components/DataTable/DataTable';
 
@@ -37,8 +37,8 @@ const anyValue = fc.oneof(presentValue, fc.constant(null), fc.constant(undefined
 describe('LAWS.md C02: compareValues is a consistent comparator', () => {
   const dirs = ['asc', 'desc'] as const;
 
-  it('is reflexive: cmp(a, a) = 0 (including NaN, null, undefined)', () => {
-    fc.assert(
+  it('is reflexive: cmp(a, a) = 0 (including NaN, null, undefined)', async () => {
+    await fc.assert(
       fc.property(anyValue, fc.constantFrom(...dirs), (a, d) => {
         expect(sign(compareValues(a, a, d))).toBe(0);
       }),
@@ -46,8 +46,8 @@ describe('LAWS.md C02: compareValues is a consistent comparator', () => {
     );
   });
 
-  it('is sign-anticommutative: sign(cmp(a,b)) = -sign(cmp(b,a))', () => {
-    fc.assert(
+  it('is sign-anticommutative: sign(cmp(a,b)) = -sign(cmp(b,a))', async () => {
+    await fc.assert(
       fc.property(anyValue, anyValue, fc.constantFrom(...dirs), (a, b, d) => {
         expect(sign(compareValues(a, b, d))).toBe(-sign(compareValues(b, a, d)) + 0);
       }),
@@ -55,8 +55,8 @@ describe('LAWS.md C02: compareValues is a consistent comparator', () => {
     );
   });
 
-  it('is transitive: cmp(a,b)<=0 and cmp(b,c)<=0 implies cmp(a,c)<=0', () => {
-    fc.assert(
+  it('is transitive: cmp(a,b)<=0 and cmp(b,c)<=0 implies cmp(a,c)<=0', async () => {
+    await fc.assert(
       fc.property(anyValue, anyValue, anyValue, fc.constantFrom(...dirs), (a, b, c, d) => {
         if (compareValues(a, b, d) <= 0 && compareValues(b, c, d) <= 0) {
           expect(compareValues(a, c, d)).toBeLessThanOrEqual(0);
@@ -66,8 +66,8 @@ describe('LAWS.md C02: compareValues is a consistent comparator', () => {
     );
   });
 
-  it('puts an absent value (null, undefined, NaN) after any present value, in both directions', () => {
-    fc.assert(
+  it('puts an absent value (null, undefined, NaN) after any present value, in both directions', async () => {
+    await fc.assert(
       fc.property(
         presentValue,
         fc.constantFrom<unknown>(null, undefined, NaN),
@@ -84,8 +84,8 @@ describe('LAWS.md C02: compareValues is a consistent comparator', () => {
 });
 
 describe('LAWS.md C03: desc is the dual of asc for present values', () => {
-  it('sign(desc(a,b)) = sign(asc(b,a))', () => {
-    fc.assert(
+  it('sign(desc(a,b)) = sign(asc(b,a))', async () => {
+    await fc.assert(
       fc.property(presentValue, presentValue, (a, b) => {
         expect(sign(compareValues(a, b, 'desc'))).toBe(sign(compareValues(b, a, 'asc')));
       }),
@@ -149,8 +149,8 @@ describe('LAWS.md C01: sortRows is a stable permutation that does not mutate its
       })
       .map(x => x.row);
 
-  it('returns a permutation, in the reference stable order, leaving the input untouched', () => {
-    fc.assert(
+  it('returns a permutation, in the reference stable order, leaving the input untouched', async () => {
+    await fc.assert(
       fc.property(rowsArb, sortByArb, (rows, sortBy) => {
         const before = rows.slice();
         const out = sortRows(rows, columns, sortBy);

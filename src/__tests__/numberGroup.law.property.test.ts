@@ -45,7 +45,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { z } from 'zod';
 import { numberGroup } from '../theme/groups/numberGroup';
 import { defineGroupedSlice, type SlicePatch } from '../theme/groupedSlice';
@@ -92,8 +92,8 @@ describe.each(ALL)('numberGroup ($name): the value, the default and normalize', 
     expect(g.normalize({ value: max })).toEqual({ value: max });
   });
 
-  it('property: any finite number lands on its clamp, and a number inside the range is a fixed point', () => {
-    fc.assert(
+  it('property: any finite number lands on its clamp, and a number inside the range is a fixed point', async () => {
+    await fc.assert(
       fc.property(fc.double({ noNaN: true, noDefaultInfinity: true }), (x) => {
         const out = g.normalize({ value: x }) as { value: number };
         expect(out.value).toBe(clamp(x) === 0 ? 0 : clamp(x));
@@ -143,8 +143,8 @@ describe.each(ALL)('numberGroup ($name): the strict schema (takes z)', ({ g, min
     expect(schema.safeParse(null).success).toBe(false);
   });
 
-  it('schema and normalize agree on every number: accepted iff it is its own normalization', () => {
-    fc.assert(
+  it('schema and normalize agree on every number: accepted iff it is its own normalization', async () => {
+    await fc.assert(
       fc.property(fc.oneof(fc.double(), fc.constantFrom(min, max, min - 1, max + 1)), (x) => {
         const accepted = g.schema(z).safeParse({ value: x }).success;
         const fixed = JSON.stringify(g.normalize({ value: x })) === JSON.stringify({ value: x });
@@ -160,8 +160,8 @@ describe.each(ALL)('numberGroup ($name): emit writes the one variable through re
     expect([...g.vars]).toEqual([v]);
   });
 
-  it('every valid value is rendered, once, with its unit from `render` (N5)', () => {
-    fc.assert(
+  it('every valid value is rendered, once, with its unit from `render` (N5)', async () => {
+    await fc.assert(
       fc.property(validNumber(min, max), (x) => {
         expect(g.emit({ value: x })).toEqual({ [v]: render(x) });
       }),
@@ -198,10 +198,10 @@ describe('numberGroup: no shift ladder, and `set` clamps', () => {
     expect(p).toBeDefined();
   });
 
-  it('the strict patch schema rejects a shift, and the parse boundary refuses it (it neither drops it nor returns the identity)', () => {
+  it('the strict patch schema rejects a shift, and the parse boundary refuses it (it neither drops it nor returns the identity)', async () => {
     const jsonShift = fc.tuple(fc.integer({ min: -8, max: 8 }), fc.integer({ min: 0, max: 5 }), fc.integer({ min: 0, max: 5 }))
       .map(([by, a, b]) => ({ kind: 'shift', by, lo: Math.min(a, b), hi: Math.max(a, b) }));
-    fc.assert(
+    await fc.assert(
       fc.property(jsonShift, (s) => {
         expect(slice.theme.patchSchema!(z).safeParse({ n: s }).success).toBe(false);
         expect(() => slice.normalizePatch({ n: s })).toThrow();
