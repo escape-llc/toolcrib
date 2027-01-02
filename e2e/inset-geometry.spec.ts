@@ -18,14 +18,10 @@
  * demo/harness/inset, built with Vite and served from this file's own HTTP server (the dev servers are not used).
  */
 import { test, expect, type Browser, type Page } from '@playwright/test';
-import fs from 'node:fs';
-import http from 'node:http';
-import path from 'node:path';
-import type { AddressInfo } from 'node:net';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { build } from 'vite';
+import type { ServerResponse } from 'node:http';
+import { finishAnimations, settleAnimations } from './settle';
+import { ssrHarness, type RenderHarness } from './ssrHarness';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const NONCE = 'insetn0nce1308';
 const CSP = `style-src 'self' 'nonce-${NONCE}'; style-src-attr 'unsafe-inline'`;
 
@@ -34,24 +30,7 @@ const SCENARIOS: readonly string[] = [
   ...['none', 'xs', 'sm', 'md', 'lg', 'xl'].flatMap((step) => [`sidebar-${step}`, `sidebar-${step}-plain`]),
 ];
 
-let renderHarness:(props: { scenario: string; nonce?: string }) => string;
-let outDir = '';
-let server: http.Server;
-let origin = '';
-
-function serve(req: http.IncomingMessage, res: http.ServerResponse) {
-  const url = new URL(req.url ?? '/', 'http://x');
-  if (url.pathname !== '/inset') {
-    const file = path.join(outDir, 'client', path.basename(url.pathname));
-    if (!fs.existsSync(file)) {
-      res.statusCode = 404;
-      res.end('not found');
-      return;
-    }
-    res.setHeader('content-type', 'text/javascript');
-    res.end(fs.readFileSync(file));
-    return;
-  }
+function servePage(url: URL, res: ServerResponse, renderHarness: RenderHarness) {
   // Only a known scenario reaches the HTML, and as this list's own string, never the request's.
   const requested = url.searchParams.get('scenario') ?? 'card3';
   const scenario = SCENARIOS.find((s) => s === requested);
@@ -71,49 +50,7 @@ function serve(req: http.IncomingMessage, res: http.ServerResponse) {
 </body></html>`);
 }
 
-test.beforeAll(async ({}, info) => {
-  test.setTimeout(180_000);
-  outDir = path.join(ROOT, 'node_modules', `.inset-${info.parallelIndex}`);
-  const shared = { root: ROOT, configFile: false as const, logLevel: 'error' as const, base: '/' };
-  await build({
-    ...shared,
-    build: {
-      outDir: path.join(outDir, 'client'),
-      emptyOutDir: true,
-      rollupOptions: {
-        input: path.join(ROOT, 'demo/harness/inset/entry-client.tsx'),
-        output: { entryFileNames: 'client.js', chunkFileNames: '[name]-[hash].js', assetFileNames: '[name]-[hash][extname]' },
-      },
-      assetsDir: '.',
-    },
-  });
-  await build({
-    ...shared,
-    build: {
-      outDir: path.join(outDir, 'server'),
-      emptyOutDir: true,
-      ssr: path.join(ROOT, 'demo/harness/inset/entry-server.tsx'),
-      rollupOptions: { output: { entryFileNames: 'server.mjs' } },
-    },
-  });
-  ({ renderHarness } = await import(pathToFileURL(path.join(outDir, 'server', 'server.mjs')).href));
-  server = http.createServer((req, res) => {
-    try {
-      serve(req, res);
-    } catch (e) {
-      console.error(e);
-      res.statusCode = 500;
-      res.end('internal server error');
-    }
-  });
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-  origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-});
-
-test.afterAll(async () => {
-  server?.closeAllConnections();
-  await new Promise<void>((resolve) => (server ? server.close(() => resolve()) : resolve()));
-});
+const harness = ssrHarness({ name: 'inset', route: '/inset', page: servePage });
 
 interface Opts { js?: boolean; nonce?: boolean; width?: number; height?: number }
 
@@ -123,18 +60,11 @@ async function open(browser: Browser, scenario: string, opts: Opts = {}): Promis
   const page = await context.newPage();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  const response = await page.goto(`${origin}/inset?scenario=${scenario}${nonce ? '&nonce' : ''}`);
+  const response = await page.goto(`${harness.origin}/inset?scenario=${scenario}${nonce ? '&nonce' : ''}`);
   expect(response?.status()).toBe(200);
   if (js) await page.waitForFunction(() => (window as unknown as { __insetReady?: boolean }).__insetReady === true);
-  await page.evaluate(async () => {
-    // Every finite animation and transition ends (the sidebar transitions width and padding).
-    for (let i = 0; i < 100; i++) {
-      const running = document.getAnimations().filter((a) => a.playState !== 'finished');
-      if (running.length === 0) return;
-      running.forEach((a) => { try { a.finish(); } catch { /* infinite */ } });
-      await new Promise((r) => requestAnimationFrame(r));
-    }
-  });
+  // Every finite animation and transition ends (the sidebar transitions width and padding).
+  await finishAnimations(page);
   expect(errors, 'uncaught page errors').toEqual([]);
   return { page, close: () => context.close() };
 }
@@ -321,14 +251,7 @@ test.describe('T86: a portaled overlay opened from a gated part is not absorbed'
       await page.click(`#${trigger}`);
       await page.waitForSelector(`#${content}`);
       // The panel animates in: measure it at rest, not mid-animation.
-      await page.evaluate(async () => {
-        for (let i = 0; i < 100; i++) {
-          const running = document.getAnimations().filter((a) => a.playState !== 'finished');
-          if (running.length === 0) return;
-          running.forEach((a) => { try { a.finish(); } catch { /* infinite */ } });
-          await new Promise((r) => requestAnimationFrame(r));
-        }
-      });
+      await settleAnimations(page);
       const info = await page.evaluate((c) => {
         let el: HTMLElement | null = document.getElementById(c);
         while (el && !el.getAttribute('data-ai-domain')) el = el.parentElement;

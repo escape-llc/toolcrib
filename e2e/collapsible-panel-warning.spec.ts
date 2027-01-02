@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { gotoTab } from './nav';
+import { settleAnimations } from './settle';
 
 // The theme-wide `:where(*)` transition rule gives every element a nonzero
 // transition-duration. Accordion and Collapsible panels animate by keyframes,
@@ -22,7 +23,7 @@ test('Accordion and Collapsible panels do not trigger Base UI\'s mixed-animation
   await trigger.click();
   const panel = page.locator('.ai-collapsible-content').first();
   await expect(panel).toBeAttached();
-  await panel.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+  await settleAnimations(page);
   // Pure CSS-animation mode (no competing transition): the close keyframes must still play to the end.
   const exitEnd = panel.evaluate(el => new Promise<string>(resolve => {
     el.addEventListener('animationend', function handler(e) {

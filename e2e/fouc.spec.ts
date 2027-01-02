@@ -31,37 +31,16 @@
  * optionally under the CSP header. The configured dev servers are not used.
  */
 import { test, expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
-import fs from 'node:fs';
-import http from 'node:http';
-import path from 'node:path';
-import type { AddressInfo } from 'node:net';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { build } from 'vite';
+import type { ServerResponse } from 'node:http';
+import { finishAnimations } from './settle';
+import { ssrHarness, type RenderHarness } from './ssrHarness';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const NONCE = 'foucn0nce1303';
 const CSP = `style-src 'self' 'nonce-${NONCE}'; style-src-attr 'unsafe-inline'`;
 const WIDTHS = [375, 1280];
 const CONSUMER_VARS = { '--ai-color-primary': 'rgb(1, 2, 3)', '--ai-padding-md': '31px' };
 
-let renderHarness: (props: { scenario: string; nonce?: string }) => string;
-let outDir = '';
-let server: http.Server;
-let origin = '';
-
-function serve(req: http.IncomingMessage, res: http.ServerResponse) {
-  const url = new URL(req.url ?? '/', 'http://x');
-  if (url.pathname !== '/fouc') {
-    const file = path.join(outDir, 'client', path.basename(url.pathname));
-    if (!fs.existsSync(file)) {
-      res.statusCode = 404;
-      res.end('not found');
-      return;
-    }
-    res.setHeader('content-type', 'text/javascript');
-    res.end(fs.readFileSync(file));
-    return;
-  }
+function servePage(url: URL, res: ServerResponse, renderHarness: RenderHarness) {
   const q = url.searchParams;
   const asked = q.get('scenario');
   const scenario = asked === 'layout' || asked === 'surface' || asked === 'replay' ? asked : 'all';
@@ -90,50 +69,7 @@ ${consumer === 'end' ? override : ''}
 </html>`);
 }
 
-test.beforeAll(async ({}, info) => {
-  test.setTimeout(180_000);
-  // Inside node_modules so the server bundle's bare imports (react, ...) resolve.
-  outDir = path.join(ROOT, 'node_modules', `.fouc-${info.parallelIndex}`);
-  const shared = { root: ROOT, configFile: false as const, logLevel: 'error' as const, base: '/' };
-  await build({
-    ...shared,
-    build: {
-      outDir: path.join(outDir, 'client'),
-      emptyOutDir: true,
-      rollupOptions: {
-        input: path.join(ROOT, 'demo/harness/fouc/entry-client.tsx'),
-        output: { entryFileNames: 'client.js', chunkFileNames: '[name]-[hash].js', assetFileNames: '[name]-[hash][extname]' },
-      },
-      assetsDir: '.',
-    },
-  });
-  await build({
-    ...shared,
-    build: {
-      outDir: path.join(outDir, 'server'),
-      emptyOutDir: true,
-      ssr: path.join(ROOT, 'demo/harness/fouc/entry-server.tsx'),
-      rollupOptions: { output: { entryFileNames: 'server.mjs' } },
-    },
-  });
-  ({ renderHarness } = await import(pathToFileURL(path.join(outDir, 'server', 'server.mjs')).href));
-  server = http.createServer((req, res) => {
-    try {
-      serve(req, res);
-    } catch (e) {
-      console.error(e);
-      res.statusCode = 500;
-      res.end('internal server error');
-    }
-  });
-  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
-  origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-});
-
-test.afterAll(async () => {
-  server?.closeAllConnections();
-  await new Promise<void>(resolve => (server ? server.close(() => resolve()) : resolve()));
-});
+const harness = ssrHarness({ name: 'fouc', route: '/fouc', page: servePage });
 
 interface Opened {
   context: BrowserContext;
@@ -147,38 +83,12 @@ async function open(browser: Browser, query: string, opts: { js: boolean; width:
   // server/hydrated comparison meaningless: any uncaught page error fails.
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(e.message));
-  const response = await page.goto(`${origin}/fouc?${query}`);
+  const response = await page.goto(`${harness.origin}/fouc?${query}`);
   expect(response?.status()).toBe(200);
   if (opts.js) await page.waitForFunction(() => window.__foucReady === true);
-  await settle(page);
+  await finishAnimations(page);
   expect(errors, 'uncaught page errors (hydration included)').toEqual([]);
   return { context, page };
-}
-
-/**
- * Jumps every finite animation and transition to its end, and drops infinite
- * ones, until none is left: a finished color transition on a parent can start
- * another on each child that inherits it.
- */
-async function settle(page: Page) {
-  const left = await page.evaluate(() => {
-    let running = 0;
-    for (let pass = 0; pass < 100; pass++) {
-      void document.body.offsetHeight;
-      const animations = document.getAnimations().filter(a => a.playState !== 'finished');
-      running = animations.length;
-      if (!running) break;
-      for (const a of animations) {
-        try {
-          a.finish();
-        } catch {
-          a.cancel();
-        }
-      }
-    }
-    return running;
-  });
-  expect(left, 'animations still running after 100 passes').toBe(0);
 }
 
 type Snapshot = Record<string, { where: string; style: Record<string, string> }>;
@@ -367,7 +277,7 @@ async function fireToast(page: Page) {
   await page.locator('.ai-toast-root').first().waitFor({ state: 'visible' });
   await page.mouse.move(0, 0);
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
-  await settle(page);
+  await finishAnimations(page);
 }
 
 test.describe('T74: no rule depends on the order of the toolkit style elements', () => {
@@ -383,7 +293,7 @@ test.describe('T74: no rule depends on the order of the toolkit style elements',
       // the order is reversed once to collect them and once more to restore it.
       const reverse = async () => {
         const moved = await reverseToolkitStyles(page);
-        await settle(page);
+        await finishAnimations(page);
         return moved;
       };
       const listed = async () => Object.values(await snapshot(page, { scope: 'all', full: true })).flatMap(e => Object.keys(e.style));
@@ -585,7 +495,7 @@ test.describe('L-no-replay: a panel open on its first render does not animate op
         await route.continue();
       });
 
-      await page.goto(`${origin}/fouc?${variant.query.replace('scenario=all', 'scenario=replay')}`, { waitUntil: 'commit' });
+      await page.goto(`${harness.origin}/fouc?${variant.query.replace('scenario=all', 'scenario=replay')}`, { waitUntil: 'commit' });
       for (const panel of PANELS) {
         await expect(page.locator(`[data-replay="${panel.name}"]`).getByText('Body', { exact: true }), `${panel.name} is open`).toBeVisible();
       }
