@@ -222,7 +222,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         <Autocomplete inputValue={query} onInputChange={setQuery}>
           <TextField aria-label={strings.label} style={{ padding: 'var(--ai-padding-lg)', borderBottom: 'thin solid var(--ai-color-border)' }}>
             <Input
-              autoFocus
               placeholder={placeholder}
               style={{
                 width: '100%',
