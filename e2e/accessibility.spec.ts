@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { gotoTab, loadDemoTableData, demoPages } from './nav';
+import { settleAnimations } from './settle';
 
 // Automated backstop for the "WCAG AA verified across all components" 1.0
 // gate -- turns Discussion #41's one-time
@@ -41,34 +42,6 @@ import { gotoTab, loadDemoTableData, demoPages } from './nav';
 // this carve-out: it proves Tab never settles on a guard or any hidden
 // element, which axe's static reading can't observe.
 const BASE_UI_FOCUS_GUARD = '[data-base-ui-focus-guard]';
-
-/**
- * Waits for every finite animation and transition on the page to finish
- * (the real completion signal, not a sleep), after letting the browser start
- * the ones a just-made change has queued (see the two-frame wait below). color-contrast reads the
- * pixels' current colors, so an overlay still fading in (opacity ramping
- * 0 to 1) or a color mid-transition measures as a contrast failure that
- * isn't real. Infinite animations (spinners, shimmer) are skipped: they
- * never finish.
- */
-async function settleAnimations(page: Page): Promise<void> {
-  await page.evaluate(async () => {
-    // Two frames first: a transition (e.g. an overlay's fade-in from
-    // Base UI's starting style) only exists as an Animation object once the
-    // browser has run a style recalc after the state change. Asked
-    // immediately after a click, getAnimations() is still empty, "nothing to
-    // wait for" is the wrong answer, and the scan lands mid-fade. WebKit on
-    // a loaded CI runner showed it every time.
-    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-    const finite = () =>
-      document
-        .getAnimations()
-        .filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity && a.playState !== 'finished');
-    for (let i = 0; i < 5 && finite().length > 0; i++) {
-      await Promise.all(finite().map(a => a.finished.catch(() => undefined)));
-    }
-  });
-}
 
 /**
  * Scans every page of the demo (demoPages: Overview, the Catalog index
@@ -368,10 +341,17 @@ test('overlay content unreachable by the tab sweep has zero automatable WCAG 2.1
   // markup (both instances) was never axe-scanned -- its content only
   // renders once `open` is true, and no prior test ever typed into or
   // clicked either demo instance.
-  await page.getByPlaceholder('Search users...').fill('a');
-  // 300ms debounce (searchDebounceMs) + 200ms simulated server round-trip,
-  // plus margin -- see the Combobox demo's own onSearch above.
-  await page.waitForTimeout(700);
+  // Demo names are "User N", so the old query 'a' matched nothing and the
+  // scan only ever saw the "No results" row. 'User 1' returns real rows.
+  await page.getByPlaceholder('Search users...').fill('User 1');
+  // 300ms debounce (searchDebounceMs) + 200ms simulated server round-trip --
+  // see the Combobox demo's own onSearch above. Wait for a real result row:
+  // the "Searching..." and empty-state rows are also role="option" (with
+  // aria-disabled="true", Listbox.tsx), and they exist the moment the panel
+  // opens, so waiting on any option would return before the results arrive.
+  await expect(
+    page.getByRole('listbox').locator('[role="option"]:not([aria-disabled="true"])').first()
+  ).toBeVisible();
   await scanNamed('Combobox (async search)');
   await page.keyboard.press('Escape');
 
@@ -417,9 +397,9 @@ test('overlay content unreachable by the tab sweep has zero automatable WCAG 2.1
   await page.getByRole('button', { name: 'Open Theme Designer' }).click();
   await scanNamed('Theme Designer drawer (ThemeEditor content)');
   await page.keyboard.press('Escape');
-  // Drawer's own 250ms JS close timer, not a real animationend -- see the
-  // dark-mode test's identical wait below.
-  await page.waitForTimeout(300);
+  // The Drawer is a Base UI Dialog with a CSS exit: its backdrop blocks
+  // clicks until the exit ends and the backdrop unmounts (Drawer.tsx).
+  await expect(page.locator('[data-ai-testid="drawer-backdrop"]')).not.toBeAttached();
 
   expect(failures, `WCAG AA violations (overlay content):\n${failures.join('\n')}`).toEqual([]);
 });
@@ -602,10 +582,10 @@ test('every tab has zero automatable WCAG 2.1 AA violations in dark mode', async
   await page.getByRole('button', { name: 'Open Theme Designer' }).click();
   await page.getByRole('button', { name: /Light Mode|Dark Mode/ }).click();
   await page.keyboard.press('Escape');
-  // Drawer closes via its own 250ms JS timer, not a real animationend (see
-  // interactive-sweep.spec.ts's `settle` comment) -- its backdrop blocks
-  // clicks on the sidebar underneath until that timer finishes.
-  await page.waitForTimeout(300);
+  // The Drawer is a Base UI Dialog with a CSS exit: its backdrop blocks
+  // clicks on the sidebar underneath until the exit ends and the backdrop
+  // unmounts (Drawer.tsx).
+  await expect(page.locator('[data-ai-testid="drawer-backdrop"]')).not.toBeAttached();
 
   const failures = await scanEveryTab(page);
   expect(failures, `WCAG AA violations (dark mode):\n${failures.join('\n')}`).toEqual([]);

@@ -46,6 +46,9 @@ test.describe('DataTable empty->populated load transition', () => {
     // Reload (already populated -- not a transition) must not replay it.
     animationEvents.length = 0;
     await page.getByRole('button', { name: 'Reload Data' }).click();
+    // Nothing is meant to change in this window (a negative check, so a fixed
+    // sleep is allowed): a regression would replay the entrance animation and
+    // push animation events into the list during it.
     await page.waitForTimeout(300);
     expect(animationEvents).toEqual([]);
 
@@ -53,6 +56,9 @@ test.describe('DataTable empty->populated load transition', () => {
     animationEvents.length = 0;
     const scrollBody = page.locator('[role="grid"]').first().locator('xpath=..');
     await scrollBody.evaluate(el => { el.scrollTop = 2000; });
+    // Nothing is meant to change in this window (a negative check, so a fixed
+    // sleep is allowed): a regression would replay the entrance animation on
+    // the rows scrolled into view.
     await page.waitForTimeout(300);
     expect(animationEvents).toEqual([]);
   });

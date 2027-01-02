@@ -29,7 +29,9 @@ test('clicking a tab does not shift any tab\'s x-position', async ({ page }) => 
   }
 
   await tabs.nth(2).click();
-  // Let any (incorrect) width-driven reflow / scroll-arrow toggle settle.
+  // Nothing is meant to change in this window: a fixed sleep is allowed for a
+  // negative check. It only gives any (incorrect) width-driven reflow or
+  // scroll-arrow toggle time to show up, which is what a regression would do.
   await page.waitForTimeout(300);
 
   for (let i = 0; i < count; i++) {

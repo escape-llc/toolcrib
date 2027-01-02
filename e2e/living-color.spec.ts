@@ -62,7 +62,10 @@ test('the running animation actually drives background-color over time, not froz
   // distrust of assumed-but-unverified CSS interpolation behavior (see
   // Toast.tsx's grid-template-rows-in-@keyframes history).
   const first = await el.evaluate(node => getComputedStyle(node).backgroundColor);
-  await page.waitForTimeout(3500);
-  const second = await el.evaluate(node => getComputedStyle(node).backgroundColor);
-  expect(second).not.toBe(first);
+  // The animation is infinite and running: poll until the colour differs from
+  // the first read. Before the animation advances the poll sees `first`, so it
+  // keeps waiting; a frozen colour times out. 10s is 3x the old 3.5s sleep.
+  await expect
+    .poll(() => el.evaluate(node => getComputedStyle(node).backgroundColor), { timeout: 10_000 })
+    .not.toBe(first);
 });
