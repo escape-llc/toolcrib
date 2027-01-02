@@ -141,8 +141,16 @@ function analyse() {
   const files = [];
   for (const file of candidateFiles()) {
     const text = readFileSync(file, 'utf8');
-    // Files that never mention fast-check can still call a testUtils helper that wraps a runner, so all are parsed.
-    files.push({ file, text, sf: parse(file, text) });
+    // Sound prefilter: a file can hold a runner only by importing 'fast-check', and can call a helper that wraps one
+    // only by importing a module whose path names testUtils (helpers live there), so other files are never parsed.
+    if (!text.includes('fast-check') && !text.includes('testUtils')) continue;
+    const sf = parse(file, text);
+    // One walk per file: every later pass works from this list of call expressions.
+    const calls = [];
+    walk(sf, (n) => {
+      if (n.kind === K.CallExpression) calls.push(n);
+    });
+    files.push({ file, text, sf, calls });
   }
 
   // Which files import fast-check, and under which local names.
@@ -199,14 +207,13 @@ function analyse() {
       const isFc = !!f.namespaces;
       if (!isFc && globalHelpers.size === 0) continue;
       if (!localHelpers.has(f.file)) localHelpers.set(f.file, new Set());
-      walk(f.sf, (n) => {
-        if (n.kind !== K.CallExpression) return;
+      for (const n of f.calls) {
         const runner = isFc && isRunnerCall(f, n);
-        if (!runner && !isHelperCall(f, n)) return;
+        if (!runner && !isHelperCall(f, n)) continue;
         const fn = nearestFunction(n);
-        if (!fn || callbackRole(fn)) return;
+        if (!fn || callbackRole(fn)) continue;
         const name = functionName(fn);
-        if (!name) return;
+        if (!name) continue;
         const set = localHelpers.get(f.file);
         if (!set.has(name)) {
           set.add(name);
@@ -216,7 +223,7 @@ function analyse() {
           globalHelpers.add(name);
           changed = true;
         }
-      });
+      }
     }
   }
 
@@ -225,8 +232,7 @@ function analyse() {
   for (const f of files) {
     if (!f.sf) continue;
     const isFc = !!f.namespaces;
-    walk(f.sf, (n) => {
-      if (n.kind !== K.CallExpression) return;
+    for (const n of f.calls) {
       const runner = isFc && isRunnerCall(f, n);
       const helper = isHelperCall(f, n);
       if (runner || helper) {
@@ -246,7 +252,7 @@ function analyse() {
           if (awaits) report(f, arg, 'async predicate passed to fc.property (use fc.asyncProperty)');
         }
       }
-    });
+    }
   }
   return { fcFiles, violations };
 }
