@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { gotoTab } from './nav';
+import { MD_MARGIN_REM, SM_MARGIN_REM, readMarginMd } from './margin';
 
 // Step 2b of #1308 (amendment A10: `@media` is a factor of the theme model), in a real browser. jsdom never evaluates
 // a media query against a real viewport or a real `prefers-reduced-motion`, so the cascade claim (L-media) is checked
@@ -59,25 +60,6 @@ test("with the OS asking to reduce motion and reducedMotion 'auto', the duration
 });
 
 // ---- W: a responsive section resolves to its tier's value ----------------------------------------------------------
-const MD_MARGIN_REM = 0.875;
-const SM_MARGIN_REM = 0.75 * MD_MARGIN_REM;
-
-async function readMarginMd(page: Page) {
-  await page.waitForFunction(() => getComputedStyle(document.documentElement).getPropertyValue('--ai-margin-md').trim() !== '');
-  return page.evaluate(() => {
-    const probe = document.createElement('div');
-    probe.style.marginLeft = 'var(--ai-margin-md)';
-    document.body.appendChild(probe);
-    const px = parseFloat(getComputedStyle(probe).marginLeft);
-    probe.remove();
-    return {
-      rem: px / parseFloat(getComputedStyle(document.documentElement).fontSize),
-      inline: document.documentElement.style.getPropertyValue('--ai-margin-md').trim(),
-      root: document.getElementById('toolcrib-root-variables')?.textContent ?? '',
-    };
-  });
-}
-
 for (const [width, rem, tier] of [[600, SM_MARGIN_REM, 'base'], [1100, MD_MARGIN_REM, 'lg']] as const) {
   test(`at ${width}px wide a responsive margin resolves to its ${tier} tier, from the one root sheet and never inline`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });

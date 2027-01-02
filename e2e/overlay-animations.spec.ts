@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { gotoTab } from './nav';
+import { settleAnimations } from './settle';
 
 // Same rationale as toast-animation.spec.ts: whether a real `animation`
 // actually resolves and plays is invisible to jsdom (no layout/paint
@@ -145,7 +146,7 @@ test('expanding an Accordion item plays its ai-accordion-slide-down animation', 
   // nothing errors if that variable is misnamed (issue #702's own warning).
   // The open animation starts from height 0, so let it finish before
   // measuring (a first version measured at its start and read 0 in WebKit).
-  await panel.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+  await settleAnimations(page);
   const openHeight = await panel.evaluate(el => el.getBoundingClientRect().height);
   expect(openHeight).toBeGreaterThan(0);
   const exitEnd = panel.evaluate(el => new Promise<string>(resolve => {
@@ -175,7 +176,7 @@ test('a Collapsible plays its slide-down on open and its slide-up through the cl
   const panel = page.locator('.ai-collapsible-content');
   await expect(panel).toHaveAttribute('data-open', '');
   expect(await panel.evaluate(el => getComputedStyle(el).animationName)).toBe('ai-collapsible-slide-down');
-  await panel.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+  await settleAnimations(page);
   expect(await panel.evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThan(0);
 
   const exitEnd = panel.evaluate(el => new Promise<string>(resolve => {

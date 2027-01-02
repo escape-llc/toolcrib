@@ -1,4 +1,4 @@
-import { type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 /**
  * Waits for every finite animation and transition on the page to finish
@@ -38,4 +38,36 @@ export async function settleAnimations(page: Page, { skipInfinite = true }: { sk
       await Promise.all(pending().map(a => a.finished.catch(() => undefined)));
     }
   }, skipInfinite);
+}
+
+/**
+ * Jumps every animation and transition on the page to its end, synchronously
+ * (no rAF, no await in the page function), so it is safe on a page with
+ * JavaScript disabled, where a snapshot must not race a running animation.
+ * Finite ones are finished, ones that cannot finish (infinite) are cancelled,
+ * and it repeats because a finished color transition on a parent can start
+ * another on each child that inherits it. On return no animation's `playState`
+ * is not `'finished'`; if some remain after 100 passes the calling test fails.
+ * Use `settleAnimations` instead when the change that animates was just made
+ * (it also waits for the transition to exist).
+ */
+export async function finishAnimations(page: Page): Promise<void> {
+  const left = await page.evaluate(() => {
+    let running = 0;
+    for (let pass = 0; pass < 100; pass++) {
+      void document.body.offsetHeight;
+      const animations = document.getAnimations().filter(a => a.playState !== 'finished');
+      running = animations.length;
+      if (!running) break;
+      for (const a of animations) {
+        try {
+          a.finish();
+        } catch {
+          a.cancel();
+        }
+      }
+    }
+    return running;
+  });
+  expect(left, `${left} animations still running after 100 passes`).toBe(0);
 }

@@ -1,5 +1,6 @@
 import { test, expect, type Locator } from '@playwright/test';
 import { gotoTab } from './nav';
+import { settleAnimations } from './settle';
 
 // #738: while a dialog is open on top of a Modal, the parent recedes
 // (scales down a step per level, from Base UI's --nested-dialogs) and eases
@@ -19,7 +20,7 @@ test('a Modal recedes while a nested dialog is open, and restores after (#738)',
   // Not a role locator: once the child opens, the parent is aria-hidden.
   const outer = page.locator('[data-ai-testid="modal-container"]').filter({ hasText: 'Open Nested Modal' });
   // The enter animation also scales; wait for it to finish first.
-  await outer.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+  await settleAnimations(page);
   expect(await scaleOf(outer)).toBe(1);
 
   await page.getByRole('button', { name: 'Open Nested Modal' }).click();
