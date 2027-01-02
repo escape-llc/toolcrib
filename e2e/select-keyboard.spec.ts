@@ -16,7 +16,11 @@ async function roleLevel(page: Page) {
   return trigger;
 }
 
-/** Past a frame and a close animation: a reopen would have happened by now. */
+/**
+ * Past a frame and a close animation: a reopen would have happened by now.
+ * A fixed sleep is allowed here because nothing is meant to change in the
+ * window; if the code regressed, the list would reopen during it.
+ */
 const settle = (page: Page) => page.waitForTimeout(300);
 
 for (const key of ['Enter', ' '] as const) {

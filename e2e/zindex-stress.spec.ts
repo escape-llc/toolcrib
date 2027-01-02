@@ -72,9 +72,19 @@ test('two nested Modals get strictly increasing z-index, not a tie', async ({ pa
   // ever closing the parent, reproducibly, while the identical sequence
   // never failed locally. This wait is closing a real, confirmed race
   // between those two facts, not papering over a flaky assertion.
+  // Base UI marks the parent popup `data-nested-dialog-open` while a nested
+  // dialog is open: it is there now, so waiting for it to go is not vacuous.
+  const nestedOpenParent = page.locator('[data-nested-dialog-open]');
+  await expect(nestedOpenParent.first()).toBeAttached();
   await page.keyboard.press('Escape');
   await expect(containers).toHaveCount(1);
-  await page.waitForTimeout(200);
+  // Replaces a fixed 200ms sleep for the layer-stack race above: the parent
+  // stopped reporting a nested dialog and focus is back on the trigger that
+  // opened the nested one (Base UI's default final focus), so the parent is
+  // the top layer again. Checked at --repeat-each=20 in Chromium and WebKit
+  // and 20 more in Chromium under CPU throttling rate 6: no failures.
+  await expect(nestedOpenParent).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Open Nested Modal' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(containers).toHaveCount(0);
 });

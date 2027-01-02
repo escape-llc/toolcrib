@@ -22,15 +22,22 @@ test('scrolling a continuous-scroll table to its real bottom emits datatable:end
   // By role: getByLabel also matches the switch's hidden form <input>
   // (Base UI, #701), which the label points at.
   await page.getByRole('switch', { name: 'Continuous Scroll' }).click();
-  await page.waitForTimeout(300);
+  await expect(page.getByRole('switch', { name: 'Continuous Scroll' })).toBeChecked();
+  // Continuous mode unmounts the paged footer (and its "Rows per page"
+  // select), so its absence proves the table re-rendered in the new mode.
+  await expect(page.getByRole('combobox', { name: 'Rows per page' })).toHaveCount(0);
 
   const table = page.locator('table').first();
   const scrollBody = await table.evaluateHandle(el => el.parentElement as HTMLElement);
+  // The unpaginated body must be taller than its viewport, or scrolling to
+  // the end can't reach a row that triggers end_reached.
+  await expect
+    .poll(() => scrollBody.evaluate(el => el.scrollHeight > el.clientHeight))
+    .toBe(true);
 
   await page.evaluate(el => {
     el.scrollTop = el.scrollHeight;
   }, scrollBody);
-  await page.waitForTimeout(300);
 
   // The event name and its payload render in separate sibling <span>s
   // inside one wrapping <div> per log line -- locate the wrapping line via

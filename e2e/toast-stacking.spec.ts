@@ -1,5 +1,34 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 import { gotoTab } from './nav';
+import { settleAnimations } from './settle';
+
+type DOMRectJSON = { top: number; bottom: number; left: number; right: number; width: number; height: number };
+
+const toastTops = (toasts: Locator) => toasts.evaluateAll(els => els.map(el => el.getBoundingClientRect().top));
+
+/**
+ * Reads a measurement that settles after a ResizeObserver callback, a
+ * setState and a transform transition: settle, read, settle, read, until two
+ * consecutive reads are equal (bounded by the poll timeout). settleAnimations
+ * alone can run before the commit that starts the transition and find nothing
+ * to wait for, so one read is not trusted.
+ */
+async function stableRead<T>(page: Page, read: () => Promise<T>): Promise<T> {
+  let previous: string | undefined;
+  let stable: T | undefined;
+  await expect
+    .poll(async () => {
+      await settleAnimations(page);
+      const current = await read();
+      const key = JSON.stringify(current);
+      const same = key === previous;
+      previous = key;
+      if (same) stable = current;
+      return same;
+    })
+    .toBe(true);
+  return stable as T;
+}
 
 // Real-browser confirmation of the "toasts jerk around instead of smoothly
 // transitioning" fix -- complements src/__tests__/Toast.test.tsx's own
@@ -32,14 +61,13 @@ test('multiple toasts stack at distinct Y positions, and dismissing one moves th
 
   const toasts = page.locator('[data-ai-testid="toast-item"]');
   await expect(toasts).toHaveCount(3);
-  // Let ResizeObserver report each toast's REAL height and the resulting
-  // layout settle before measuring.
-  await page.waitForTimeout(400);
 
   // Real measured Y positions (getBoundingClientRect, not the CSS variable
   // directly) -- proves the transform is actually being applied and
-  // rendered, not just present as an inert style value.
-  const yPositions = await toasts.evaluateAll(els => els.map(el => el.getBoundingClientRect().top));
+  // rendered, not just present as an inert style value. ResizeObserver
+  // reports each toast's REAL height after the mount, then the layout
+  // settles, so read until two consecutive reads agree.
+  const yPositions = await stableRead(page, () => toastTops(toasts));
   const [yTop, yMiddle, yBottom] = yPositions;
   expect(yMiddle).toBeGreaterThan(yTop);
   expect(yBottom).toBeGreaterThan(yMiddle);
@@ -49,18 +77,19 @@ test('multiple toasts stack at distinct Y positions, and dismissing one moves th
   // removed from the DOM once its own exit animation finishes.
   await toasts.first().locator('button[aria-label="Dismiss toast"]').click();
   await expect(toasts).toHaveCount(2, { timeout: 2000 });
-  // Let the transform transition (--ai-toast-stack-duration, 260ms default)
-  // actually finish before measuring -- otherwise this reads a mid-flight
-  // position, not the settled one.
-  await page.waitForTimeout(400);
-
-  const newYPositions = await toasts.evaluateAll(els => els.map(el => el.getBoundingClientRect().top));
-  // The remaining two toasts (previously middle/bottom) now occupy the
-  // original top/middle slots -- a few px of tolerance for ordinary
-  // sub-pixel layout/font-metric variance between the two measurements,
-  // not a precision this fix needs to hit exactly.
-  expect(Math.abs(newYPositions[0] - yTop)).toBeLessThan(3);
-  expect(Math.abs(newYPositions[1] - yMiddle)).toBeLessThan(3);
+  // The transform transition (--ai-toast-stack-duration, 260ms default) has
+  // to finish before the positions are the settled ones, and before it
+  // finishes they are mid-flight. Poll the asserted positions (same 3px
+  // tolerance as before, for ordinary sub-pixel layout/font-metric variance
+  // between the two measurements, not a precision this fix needs to hit
+  // exactly): the remaining two toasts (previously middle/bottom) now occupy
+  // the original top/middle slots.
+  await expect
+    .poll(async () => {
+      const newYPositions = await toastTops(toasts);
+      return Math.abs(newYPositions[0] - yTop) < 3 && Math.abs(newYPositions[1] - yMiddle) < 3;
+    })
+    .toBe(true);
 });
 
 // Regression for a real Gemini-caught bug on this fix's first pass:
@@ -86,7 +115,6 @@ test('a bottom-anchored stack stacks upward -- each earlier toast sits ABOVE the
 
   const toasts = page.locator('[data-ai-testid="toast-item"]');
   await expect(toasts).toHaveCount(3);
-  await page.waitForTimeout(400);
 
   // DOM order matches insertion order; for a bottom anchor the LAST
   // inserted toast sits closest to the bottom edge (the smallest `top`,
@@ -94,7 +122,7 @@ test('a bottom-anchored stack stacks upward -- each earlier toast sits ABOVE the
   // screen -- see the assertions below for the actual, verified direction)
   // and every earlier one stacks progressively ABOVE it.
   const viewportHeight = page.viewportSize()!.height;
-  const yPositions = await toasts.evaluateAll(els => els.map(el => el.getBoundingClientRect().top));
+  const yPositions = await stableRead(page, () => toastTops(toasts));
   const [yFirst, ySecond, yThird] = yPositions;
 
   // The bug this regresses: a positive (un-negated) offset would push
@@ -142,7 +170,9 @@ test('a stacked toast\'s transform transition includes BOTH outline-color and tr
   const fireInfo = page.getByRole('button', { name: 'Fire Info Toast', exact: true });
   await fireInfo.click();
   await fireInfo.click();
-  await page.waitForTimeout(400);
+  // The second toast must be mounted before nth(1) is read; evaluate
+  // auto-waits for it, but say so explicitly.
+  await expect(page.locator('[data-ai-testid="toast-item"]')).toHaveCount(2);
 
   const toastEl = page.locator('[data-ai-testid="toast-item"]').nth(1);
   const { transitionProperty, transitionDuration } = await toastEl.evaluate(el => {
@@ -207,10 +237,10 @@ test('a bottom-right-anchored toast renders near the bottom-right of the viewpor
   await page.getByRole('button', { name: 'Fire Info Toast', exact: true }).click();
   const toast = page.locator('[data-ai-testid="toast-item"]').first();
   await expect(toast).toBeVisible();
-  await page.waitForTimeout(400);
 
   const viewportSize = page.viewportSize()!;
-  const rect = await toast.evaluate(el => el.getBoundingClientRect());
+  // The entrance animation is still moving the rect: read it once it is stable.
+  const rect = await stableRead(page, () => toast.evaluate(el => el.getBoundingClientRect().toJSON() as DOMRectJSON));
 
   // The bug this regresses would have put the toast within a few px of
   // the TOP edge instead -- assert it's actually near the BOTTOM, within
@@ -234,7 +264,7 @@ test('toasts stack in FIFO order regardless of priority -- a medium-priority toa
 
   await page.getByRole('button', { name: 'Fire Info Toast', exact: true }).click();
   await page.getByRole('button', { name: 'Fire Urgent Error Toast', exact: true }).click();
-  await page.waitForTimeout(300);
+  await expect(page.locator('[data-ai-testid="toast-item"]')).toHaveCount(2);
 
   const messages = await page.locator('[data-ai-testid="toast-item"]').allTextContents();
   expect(messages).toHaveLength(2);

@@ -1,5 +1,6 @@
 import { test, expect, Page } from '@playwright/test';
 import { demoPages } from './nav';
+import { settleAnimations } from './settle';
 
 // A general backstop against the whole CLASS of bug this session found and
 // fixed one instance at a time (TabStrip's active-tab fontWeight/divider
@@ -65,7 +66,7 @@ async function clickRobust(locator: ReturnType<Page['locator']>, timeout = 2000)
     return true;
   } catch {
     try {
-      await locator.page().waitForTimeout(200);
+      await settleAnimations(locator.page());
       await locator.click({ timeout });
       return true;
     } catch {
@@ -139,7 +140,7 @@ test(`no console errors while clicking through every interactive control on ever
     // locator's actionability check ("stable" — the element's bounding box
     // must stop moving between consecutive frames) is most likely to be
     // fighting the animation itself rather than a real problem.
-    await page.waitForTimeout(300);
+    await settleAnimations(page);
     await settle(page);
     const hash = new URL(page.url()).hash;
 
@@ -193,7 +194,7 @@ test(`interacting with one card's own control never shifts a sibling card's posi
   const pages = await demoPages(page);
   for (const { label, go } of pages.filter((_, i) => i % SWEEP_SHARDS === shard)) {
     await go();
-    await page.waitForTimeout(300);
+    await settleAnimations(page);
     await settle(page);
     const hash = new URL(page.url()).hash;
 
