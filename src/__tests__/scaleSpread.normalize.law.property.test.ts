@@ -11,7 +11,7 @@
  * Fixed seed, per TEST_FIRST.md.
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { STEP_BANDS, STEP_KITS, STEP_GRID, normalizeStepFactors } from '../theme/scale';
 
 const SEED = 20261209;
@@ -52,8 +52,8 @@ const anyInput = fc.oneof(factorObject, junk, fc.anything());
 const opts = { seed: SEED, numRuns: NUM_RUNS };
 
 describe('normalizeStepFactors, generated input', () => {
-  it('never throws; keys are exactly xs, sm, md, lg, xl; md is exactly 1', () => {
-    fc.assert(
+  it('never throws; keys are exactly xs, sm, md, lg, xl; md is exactly 1', async () => {
+    await fc.assert(
       fc.property(anyInput, (input) => {
         const n = normalizeStepFactors(input);
         expect(Object.keys(n)).toEqual([...LADDER]);
@@ -63,8 +63,8 @@ describe('normalizeStepFactors, generated input', () => {
     );
   });
 
-  it('every factor is in its band (inclusive), on the 0.05 grid, at most 2 decimals', () => {
-    fc.assert(
+  it('every factor is in its band (inclusive), on the 0.05 grid, at most 2 decimals', async () => {
+    await fc.assert(
       fc.property(anyInput, (input) => {
         const n = normalizeStepFactors(input);
         for (const s of FOUR) {
@@ -78,8 +78,8 @@ describe('normalizeStepFactors, generated input', () => {
     );
   });
 
-  it('is strictly increasing xs < sm < md < lg < xl', () => {
-    fc.assert(
+  it('is strictly increasing xs < sm < md < lg < xl', async () => {
+    await fc.assert(
       fc.property(anyInput, (input) => {
         const n = normalizeStepFactors(input);
         for (let i = 1; i < LADDER.length; i++) expect(n[LADDER[i]]).toBeGreaterThan(n[LADDER[i - 1]]);
@@ -88,8 +88,8 @@ describe('normalizeStepFactors, generated input', () => {
     );
   });
 
-  it('is idempotent, and survives a JSON round trip deep-equal', () => {
-    fc.assert(
+  it('is idempotent, and survives a JSON round trip deep-equal', async () => {
+    await fc.assert(
       fc.property(anyInput, (input) => {
         const once = normalizeStepFactors(input);
         expect(normalizeStepFactors(once)).toEqual(once);
@@ -99,8 +99,8 @@ describe('normalizeStepFactors, generated input', () => {
     );
   });
 
-  it('per factor: a raw in-band number is rounded to the nearest grid point; anything else is that step\'s default', () => {
-    fc.assert(
+  it('per factor: a raw in-band number is rounded to the nearest grid point; anything else is that step\'s default', async () => {
+    await fc.assert(
       fc.property(factorObject, (input) => {
         const n = normalizeStepFactors(input);
         for (const s of FOUR) {
@@ -114,8 +114,8 @@ describe('normalizeStepFactors, generated input', () => {
     );
   });
 
-  it('one factor\'s validity never affects another\'s (per-factor independence)', () => {
-    fc.assert(
+  it('one factor\'s validity never affects another\'s (per-factor independence)', async () => {
+    await fc.assert(
       fc.property(factorObject, fc.constantFrom(...FOUR), junk, (input, s, replacement) => {
         const a = normalizeStepFactors(input);
         const b = normalizeStepFactors({ ...(input as object), [s]: replacement });
@@ -125,8 +125,8 @@ describe('normalizeStepFactors, generated input', () => {
     );
   });
 
-  it('md in the input never changes the result', () => {
-    fc.assert(
+  it('md in the input never changes the result', async () => {
+    await fc.assert(
       fc.property(factorObject, junk, (input, md) => {
         expect(normalizeStepFactors({ ...(input as object), md })).toEqual(normalizeStepFactors({ ...(input as object), md: undefined }));
       }),

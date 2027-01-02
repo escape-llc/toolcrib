@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { getHSVLuminance } from '../theme/hsv';
 import { mixedDouble } from './testUtils/hsvArb';
 import { toLinear } from './testUtils/cssEval';
@@ -40,8 +40,8 @@ function refLuminance(h: number, s: number, v: number): number {
 const lumCode = (h: number, s: number, v: number) => getHSVLuminance({ h, s, v });
 
 describe('T05: luminance monotonicity (WCAG relative luminance)', () => {
-  it('T04: stays within [0,1] and agrees with the WCAG reference', () => {
-    fc.assert(
+  it('T04: stays within [0,1] and agrees with the WCAG reference', async () => {
+    await fc.assert(
       fc.property(mixedDouble(0, 360), mixedDouble(0, 100), mixedDouble(0, 100), (h, s, v) => {
         const L = lumCode(h, s, v);
         expect(L).toBeGreaterThanOrEqual(0);
@@ -52,9 +52,9 @@ describe('T05: luminance monotonicity (WCAG relative luminance)', () => {
     );
   });
 
-  it('T04: agrees with the reference in the threshold gap (a channel in (0.03928, 0.04045])', () => {
+  it('T04: agrees with the reference in the threshold gap (a channel in (0.03928, 0.04045])', async () => {
     // Gray: every channel is v/100. Continuous v in the gap; 8-bit input has no value there.
-    fc.assert(
+    await fc.assert(
       fc.property(fc.double({ min: 3.928000001, max: 4.045, noNaN: true }), (v) => {
         expect(Math.abs(lumCode(0, 0, v) - refLuminance(0, 0, v))).toBeLessThan(1e-9);
       }),
@@ -63,8 +63,8 @@ describe('T05: luminance monotonicity (WCAG relative luminance)', () => {
     expect(Math.abs(lumCode(0, 0, 4) - refLuminance(0, 0, 4))).toBeLessThan(1e-9);
   });
 
-  it('never decreases as V rises at fixed h,s (exact, no tolerance)', () => {
-    fc.assert(
+  it('never decreases as V rises at fixed h,s (exact, no tolerance)', async () => {
+    await fc.assert(
       fc.property(mixedDouble(0, 360), mixedDouble(0, 100), mixedDouble(0, 100), mixedDouble(0, 100), (h, s, a, b) => {
         const [v1, v2] = a <= b ? [a, b] : [b, a];
         expect(refLuminance(h, s, v2)).toBeGreaterThanOrEqual(refLuminance(h, s, v1));
@@ -74,8 +74,8 @@ describe('T05: luminance monotonicity (WCAG relative luminance)', () => {
     );
   });
 
-  it('at V=100 never increases as S rises (exact, no tolerance)', () => {
-    fc.assert(
+  it('at V=100 never increases as S rises (exact, no tolerance)', async () => {
+    await fc.assert(
       fc.property(mixedDouble(0, 360), mixedDouble(0, 100), mixedDouble(0, 100), (h, a, b) => {
         const [s1, s2] = a <= b ? [a, b] : [b, a];
         expect(refLuminance(h, s2, 100)).toBeLessThanOrEqual(refLuminance(h, s1, 100));

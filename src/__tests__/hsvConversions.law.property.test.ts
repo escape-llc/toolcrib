@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { toLinear } from './testUtils/cssEval';
 import { getHSVLuminance, hexToHSV, hsvToCSS, type HSVColor } from '../theme/hsv';
 
@@ -77,8 +77,8 @@ const hsvArb: fc.Arbitrary<HSVColor> = fc.oneof(
 );
 
 describe('LAWS.md T01: HSV -> RGB (through getHSVLuminance)', () => {
-  it('luminance equals the WCAG luminance of the reference HSV->RGB, for generated HSV', () => {
-    fc.assert(
+  it('luminance equals the WCAG luminance of the reference HSV->RGB, for generated HSV', async () => {
+    await fc.assert(
       fc.property(hsvArb, (c) => {
         const expected = refLuminance(refHsvToRgb(c.h, c.s / 100, c.v / 100));
         expect(Math.abs(getHSVLuminance(c) - expected), JSON.stringify(c)).toBeLessThan(1e-6);
@@ -101,8 +101,8 @@ describe('LAWS.md T01: HSV -> RGB (through getHSVLuminance)', () => {
     expect(getHSVLuminance({ h: 10, s: 0, v: 50 })).toBeCloseTo(getHSVLuminance({ h: 250, s: 0, v: 50 }), 12);
   });
 
-  it('luminance is in [0,1] for every generated input (channels stay in [0,1])', () => {
-    fc.assert(
+  it('luminance is in [0,1] for every generated input (channels stay in [0,1])', async () => {
+    await fc.assert(
       fc.property(hsvArb, (c) => {
         const y = getHSVLuminance(c);
         expect(y).toBeGreaterThanOrEqual(0);
@@ -133,8 +133,8 @@ describe('LAWS.md T02: hexToHSV', () => {
     expect(bad, 'first hex that does not round-trip').toBeNull();
   }, 120_000);
 
-  it('hex -> HSV -> exported luminance matches the original color (strided sweep)', () => {
-    fc.assert(
+  it('hex -> HSV -> exported luminance matches the original color (strided sweep)', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 0, max: 255 }), fc.integer({ min: 0, max: 255 }), fc.integer({ min: 0, max: 255 }), (r, g, b) => {
         const hsv = hexToHSV(`#${hex2(r)}${hex2(g)}${hex2(b)}`);
         const expected = refLuminance([r / 255, g / 255, b / 255]);
@@ -176,8 +176,8 @@ function parseHsl(css: string): { h: number; s: number; l: number; a?: number } 
 }
 
 describe('LAWS.md T03: hsvToCSS', () => {
-  it('emits an hsl() that denotes the same color as the HSV, within the format precision', () => {
-    fc.assert(
+  it('emits an hsl() that denotes the same color as the HSV, within the format precision', async () => {
+    await fc.assert(
       fc.property(hsvArb, (c) => {
         const css = hsvToCSS(c);
         const { h, s, l } = parseHsl(css);
@@ -191,8 +191,8 @@ describe('LAWS.md T03: hsvToCSS', () => {
     );
   });
 
-  it('emitted L is round(100*V(1-S/2)) and S is round(100*(V-L)/min(L,1-L)), 0 when L is 0 or 1', () => {
-    fc.assert(
+  it('emitted L is round(100*V(1-S/2)) and S is round(100*(V-L)/min(L,1-L)), 0 when L is 0 or 1', async () => {
+    await fc.assert(
       fc.property(hsvArb, (c) => {
         const S = c.s / 100;
         const V = c.v / 100;

@@ -7,7 +7,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { spacingGroup } from '../theme/groups/spacingGroup';
 import { choiceGroup } from '../theme/groups/choiceGroup';
 import { defineGroupedSlice } from '../theme/groupedSlice';

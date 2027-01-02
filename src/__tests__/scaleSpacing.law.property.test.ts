@@ -6,7 +6,7 @@
  * rem values (testUtils/spacingFields.ts) fixing each field's factor at md.
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { getSparseVariables } from '../theme/slice';
 import { STEP_MULTIPLIERS, scaleVariables, type Size5 } from '../theme/scale';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
@@ -19,8 +19,8 @@ const fieldArb = fc.constantFrom(...FIELDS);
 const scaleArb = fc.double({ min: 0.1, max: 4, noNaN: true, noDefaultInfinity: true });
 
 describe('property: value = old md x step multiplier x scale (the formula with the factor fixed at md)', () => {
-  it('every variable of every field, any valid step, any positive scale', () => {
-    fc.assert(
+  it('every variable of every field, any valid step, any positive scale', async () => {
+    await fc.assert(
       fc.property(fieldArb, fc.nat(), scaleArb, (f, pick, scale) => {
         const values = validValues(f);
         const step = values[pick % values.length];
@@ -40,8 +40,8 @@ describe('property: value = old md x step multiplier x scale (the formula with t
     );
   });
 
-  it('the space unit is the multiplicand: scaling --ai-unit-space by u scales every length by u', () => {
-    fc.assert(
+  it('the space unit is the multiplicand: scaling --ai-unit-space by u scales every length by u', async () => {
+    await fc.assert(
       fc.property(fieldArb, fc.double({ min: 0.25, max: 8, noNaN: true, noDefaultInfinity: true }), fc.nat(), (f, u, pick) => {
         const steps = stepsOf(f);
         const step = steps[pick % steps.length];
@@ -57,8 +57,8 @@ describe('property: value = old md x step multiplier x scale (the formula with t
     );
   });
 
-  it('monotonic: along the ladder no token ever shrinks, at any scale', () => {
-    fc.assert(
+  it('monotonic: along the ladder no token ever shrinks, at any scale', async () => {
+    await fc.assert(
       fc.property(fieldArb, scaleArb, (f, scale) => {
         for (const name of Object.keys(f.old)) {
           const seq = stepsOf(f).map((s) => evalTokens(varsFor(f, s)[name], scale));
@@ -81,8 +81,8 @@ describe('property: ruling 3, arbitrary stored values resolve to the field defau
     fc.array(fc.string(), { maxLength: 2 }), fc.dictionary(fc.string(), fc.string(), { maxKeys: 2 }),
   );
 
-  it('any value that is not on the field\'s ladder equals the default-step output', () => {
-    fc.assert(
+  it('any value that is not on the field\'s ladder equals the default-step output', async () => {
+    await fc.assert(
       fc.property(fieldArb, junk, (f, bad) => {
         fc.pre(!(typeof bad === 'string' && validValues(f).includes(bad)));
         const want = varsFor(f, f.def);
@@ -102,8 +102,8 @@ describe('property: ruling 3, arbitrary stored values resolve to the field defau
 });
 
 describe('property: ruling 4, a sparse override emits only the touched variables', () => {
-  it('for any field and valid value: keys are the variables that field changes, values are the merged ones', () => {
-    fc.assert(
+  it('for any field and valid value: keys are the variables that field changes, values are the merged ones', async () => {
+    await fc.assert(
       fc.property(fieldArb, fc.nat(), (f, pick) => {
         const values = validValues(f);
         const v = values[pick % values.length];
@@ -141,8 +141,8 @@ describe('property: ruling 7, LAWS.md T33 holds with the new slice values (SSR o
   };
   const state = fc.record(Object.fromEntries([...new Set(FIELDS.map((f) => f.slice))].map((id) => [id, sliceArb(id)])));
 
-  it('every output declaration has a legal name and an inert value; no new rem literal appears for these fields', () => {
-    fc.assert(
+  it('every output declaration has a legal name and an inert value; no new rem literal appears for these fields', async () => {
+    await fc.assert(
       fc.property(state, (states) => {
         const out = computeServerThemeCSS({}, states as never);
         const css = out.rootVariablesCSS;
@@ -173,8 +173,8 @@ describe('property: ruling 7, LAWS.md T33 holds with the new slice values (SSR o
     );
   });
 
-  it('server output for a valid value equals the slice\'s own variable, and an unknown value equals the default', () => {
-    fc.assert(
+  it('server output for a valid value equals the slice\'s own variable, and an unknown value equals the default', async () => {
+    await fc.assert(
       fc.property(fieldArb, fc.nat(), fc.string(), (f, pick, bad) => {
         const values = validValues(f);
         const v = values[pick % values.length];

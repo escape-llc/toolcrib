@@ -1,5 +1,5 @@
 import { describe, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { renderHook, act } from '@testing-library/react';
 import { usePagination } from '../components/shared/usePagination';
 
@@ -55,8 +55,8 @@ const fractionOf = (base: number, frac: number) => base + frac;
 const fracArb = fc.double({ min: 0.000001, max: 0.999999, noNaN: true });
 
 describe('usePagination integer law (LAWS.md C07, #1127)', () => {
-  it('controlled `page`: currentPage is an integer in [1, totalPages] and equals floor-then-clamp', () => {
-    fc.assert(
+  it('controlled `page`: currentPage is an integer in [1, totalPages] and equals floor-then-clamp', async () => {
+    await fc.assert(
       fc.property(itemsArb, sizeArb, requestArb, (n, size, page) => {
         const { result, unmount } = renderHook(() => usePagination({ totalItems: n, pageSize: size, page }));
         const tp = refTotalPages(n, size);
@@ -67,8 +67,8 @@ describe('usePagination integer law (LAWS.md C07, #1127)', () => {
     );
   });
 
-  it('defaultPage: initial currentPage is an integer in [1, totalPages] and equals floor-then-clamp', () => {
-    fc.assert(
+  it('defaultPage: initial currentPage is an integer in [1, totalPages] and equals floor-then-clamp', async () => {
+    await fc.assert(
       fc.property(itemsArb, sizeArb, requestArb, (n, size, dp) => {
         const { result, unmount } = renderHook(() =>
           usePagination({ totalItems: n, pageSize: size, defaultPage: dp }),
@@ -81,8 +81,8 @@ describe('usePagination integer law (LAWS.md C07, #1127)', () => {
     );
   });
 
-  it('goToPage: currentPage is an integer in [1, totalPages] and equals floor-then-clamp after every request', () => {
-    fc.assert(
+  it('goToPage: currentPage is an integer in [1, totalPages] and equals floor-then-clamp after every request', async () => {
+    await fc.assert(
       fc.property(itemsArb, sizeArb, fc.array(requestArb, { minLength: 1, maxLength: 4 }), (n, size, reqs) => {
         const { result, unmount } = renderHook(() => usePagination({ totalItems: n, pageSize: size }));
         const tp = refTotalPages(n, size);
@@ -98,8 +98,8 @@ describe('usePagination integer law (LAWS.md C07, #1127)', () => {
     );
   });
 
-  it('an in-range fraction floors to the integer below, via every source', () => {
-    fc.assert(
+  it('an in-range fraction floors to the integer below, via every source', async () => {
+    await fc.assert(
       fc.property(itemsArb, sizeArb, fc.double({ min: 0, max: 1, noNaN: true }), fracArb, (n, size, pos, frac) => {
         const tp = refTotalPages(n, size);
         const base = 1 + Math.floor(pos * (tp - 1)); // integer in [1, tp]
@@ -119,8 +119,8 @@ describe('usePagination integer law (LAWS.md C07, #1127)', () => {
     );
   });
 
-  it('an in-range integer is unchanged, via every source', () => {
-    fc.assert(
+  it('an in-range integer is unchanged, via every source', async () => {
+    await fc.assert(
       fc.property(itemsArb, sizeArb, fc.double({ min: 0, max: 1, noNaN: true }), (n, size, pos) => {
         const tp = refTotalPages(n, size);
         const x = 1 + Math.floor(pos * (tp - 1));
@@ -137,8 +137,8 @@ describe('usePagination integer law (LAWS.md C07, #1127)', () => {
     );
   });
 
-  it('out-of-range fractions: floor then clamp (0.5 -> 1, totalPages + 0.5 -> totalPages, Infinity -> totalPages, NaN -> 1)', () => {
-    fc.assert(
+  it('out-of-range fractions: floor then clamp (0.5 -> 1, totalPages + 0.5 -> totalPages, Infinity -> totalPages, NaN -> 1)', async () => {
+    await fc.assert(
       fc.property(itemsArb, sizeArb, (n, size) => {
         const tp = refTotalPages(n, size);
         const cases: Array<[number, number]> = [
@@ -170,8 +170,8 @@ describe('usePagination integer law (LAWS.md C07, #1127)', () => {
     );
   });
 
-  it('shrink-sync: after totalItems drops, an uncontrolled page that started from any request is an integer in range', () => {
-    fc.assert(
+  it('shrink-sync: after totalItems drops, an uncontrolled page that started from any request is an integer in range', async () => {
+    await fc.assert(
       fc.property(itemsArb, sizeArb, itemsArb, requestArb, (bigN, size, smallN, dp) => {
         const { result, rerender, unmount } = renderHook(
           (p: { totalItems: number }) => usePagination({ totalItems: p.totalItems, pageSize: size, defaultPage: dp }),
@@ -198,8 +198,8 @@ describe('usePagination integer law (LAWS.md C07, #1127)', () => {
     );
   });
 
-  it('shrink-sync after a fractional goToPage keeps the page an integer', () => {
-    fc.assert(
+  it('shrink-sync after a fractional goToPage keeps the page an integer', async () => {
+    await fc.assert(
       fc.property(itemsArb, sizeArb, itemsArb, requestArb, (bigN, size, smallN, r) => {
         const { result, rerender, unmount } = renderHook(
           (p: { totalItems: number }) => usePagination({ totalItems: p.totalItems, pageSize: size }),

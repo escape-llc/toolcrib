@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { createArrayDataSource } from '../components/DataTable/dataSource';
 import type { Column } from '../components/DataTable/DataTable';
 
@@ -40,8 +40,8 @@ const sortByArb = fc.oneof(
 );
 
 describe('LAWS.md C05: getRows pages partition the sorted, filtered list', () => {
-  it('totalCount = |filtered|, and walking every page returns each row exactly once, in order', () => {
-    fc.assert(
+  it('totalCount = |filtered|, and walking every page returns each row exactly once, in order', async () => {
+    await fc.assert(
       fc.property(
         rowsArb,
         sortByArb,

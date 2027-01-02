@@ -13,7 +13,7 @@
  * The cascade is the evaluator of `testUtils/factors.ts`. Fixed seed 20261214.
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
 import { setTo } from '../theme/patchAlgebra';
 import { environment, envLabel, rootRules, resolve, contextOf, pick, factorsNamed, type Env } from './testUtils/factors';
@@ -101,8 +101,8 @@ describe("A3/A10: 'never' is not zero at any point, so there is no block", () =>
 });
 
 describe('owner Q1 + R1: the loop group is constant, and the switch decides the shimmer', () => {
-  it('--ai-duration-loop-spin is 0.8s at every point of every state (the Spinner keeps moving)', () => {
-    fc.assert(
+  it('--ai-duration-loop-spin is 0.8s at every point of every state (the Spinner keeps moving)', async () => {
+    await fc.assert(
       fc.property(motionArb, (s) => {
         const at = cascadeOf(s);
         for (const e of E) expect(at(e)['--ai-duration-loop-spin'], `${JSON.stringify(s)} ${envLabel(e)}`).toBe('0.8s');
@@ -117,8 +117,8 @@ describe('owner Q1 + R1: the loop group is constant, and the switch decides the 
     expect([...g.vars].sort()).toEqual([...LOOP_VARS].sort());
   });
 
-  it('shimmer is calc(1.5s * var(--ai-motion-on)) at every point; its effective length is 1.5s with the switch at 1 and 0s at 0', () => {
-    fc.assert(
+  it('shimmer is calc(1.5s * var(--ai-motion-on)) at every point; its effective length is 1.5s with the switch at 1 and 0s at 0', async () => {
+    await fc.assert(
       fc.property(motionArb, (s) => {
         const at = cascadeOf(s);
         for (const e of E) {
@@ -137,8 +137,8 @@ describe('owner Q1 + R1: the loop group is constant, and the switch decides the 
 });
 
 describe('A9: reduced-motion equivalence', () => {
-  it("under 'auto', the cascade at R = reduce is the 'always' cascade, and at R = no-preference the 'never' cascade (motion and loop variables)", () => {
-    fc.assert(
+  it("under 'auto', the cascade at R = reduce is the 'always' cascade, and at R = no-preference the 'never' cascade (motion and loop variables)", async () => {
+    await fc.assert(
       fc.property(motionArb, (base) => {
         const auto = cascadeOf({ ...base, reducedMotion: 'auto' });
         const always = cascadeOf({ ...base, reducedMotion: 'always' });

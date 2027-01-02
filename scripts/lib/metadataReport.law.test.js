@@ -15,7 +15,7 @@
  * resolutions within one review run id: the contract does not order such a mix.
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { summarize } from './metadataBlocks.js';
 import { report } from './metadataReport.js';
 
@@ -447,17 +447,17 @@ const distinctArb = recordsArb.chain((records) => fc.record({
 /* ---------- laws ---------- */
 
 describe('X41: report equals the reference written from the contract', () => {
-  it('X41 property: any array of generated records (seed 1324)', () => {
-    fc.assert(fc.property(recordsArb, (records) => {
+  it('X41 property: any array of generated records (seed 1324)', async () => {
+    await fc.assert(fc.property(recordsArb, (records) => {
       const copy = structuredClone(records);
       expect(report(records)).toEqual(reference(records));
       expect(records).toEqual(copy); // R4: the input is not mutated
     }));
   });
 
-  it('X41 the generator reaches every outcome (guards against a vacuous property)', () => {
+  it('X41 the generator reaches every outcome (guards against a vacuous property)', async () => {
     const seen = { yes: 0, no: 0, unknown: 0, priced: 0, violations: 0, groups: 0 };
-    fc.assert(fc.property(recordsArb, (records) => {
+    await fc.assert(fc.property(recordsArb, (records) => {
       const r = reference(records);
       for (const v of ['yes', 'no', 'unknown']) if (r.firstTimeThrough[v] > 0) seen[v]++;
       if (r.yield.tokensPerDefect.value !== null) seen.priced++;
@@ -471,8 +471,8 @@ describe('X41: report equals the reference written from the contract', () => {
 const violationKeys = (violations) => violations.map((v) => JSON.stringify([v.url, v.kind, v.issue, v.fields])).sort();
 
 describe('X42: order independence when created_at are distinct', () => {
-  it('X42 property: a permutation changes only the order of violations (seed 1324)', () => {
-    fc.assert(fc.property(distinctArb, ({ original, permuted }) => {
+  it('X42 property: a permutation changes only the order of violations (seed 1324)', async () => {
+    await fc.assert(fc.property(distinctArb, ({ original, permuted }) => {
       const { violations: a, ...restA } = report(original);
       const { violations: b, ...restB } = report(permuted);
       expect(restB).toEqual(restA);

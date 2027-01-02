@@ -124,7 +124,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { render, renderHook, act, cleanup, screen, fireEvent, within } from '@testing-library/react';
 import { useState, type ReactNode } from 'react';
 import { z } from 'zod';

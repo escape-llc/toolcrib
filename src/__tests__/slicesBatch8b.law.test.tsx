@@ -57,7 +57,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { cleanup, screen } from '@testing-library/react';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { z } from 'zod';
 import baseline from './fixtures/editorPre1308s8a.json';
 import { defineGroup, defineGroupedSlice } from '../theme/groupedSlice';
@@ -225,8 +225,8 @@ describe('8b-1: the emitter, over synthetic slices', () => {
   };
   const WIDGETS = () => document.querySelectorAll('[role="combobox"], [role="switch"], [role="checkbox"], input[type="range"]');
 
-  it('order and hiding: the spec names the shown groups, in display order', () => {
-    fc.assert(
+  it('order and hiding: the spec names the shown groups, in display order', async () => {
+    await fc.assert(
       fc.property(fc.shuffledSubarray(['alpha', 'beta', 'gamma']), (names) => {
         const slice = mixed();
         mountControl(slice, deriveControls(slice, Object.fromEntries(names.map((n) => [n, { label: `The ${n}` }]))));

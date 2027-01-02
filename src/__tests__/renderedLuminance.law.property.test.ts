@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { getRenderedLuminance, hsvToCSS } from '../theme/hsv';
 import { paintCss, wcagLuminance8 } from './testUtils/cssEval';
 import { mixedDouble } from './testUtils/hsvArb';
@@ -70,8 +70,8 @@ describe('T04: getRenderedLuminance agrees with the WCAG luminance of the painte
     }
   });
 
-  it('generated sweep', () => {
-    fc.assert(
+  it('generated sweep', async () => {
+    await fc.assert(
       fc.property(mixedDouble(0, 360), mixedDouble(0, 100), mixedDouble(0, 100), (h, s, v) => {
         expectRendered({ h, s, v }, `h=${h} s=${s} v=${v}`);
       }),

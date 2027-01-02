@@ -7,7 +7,7 @@
  * shapes the contract defines; it is not eval and not a CSS engine.
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import {
   SIZE5_STEPS,
   SCALE_DOMAINS,
@@ -54,8 +54,8 @@ const factorArb = fc.double({ min: 0.125, max: 8, noNaN: true, noDefaultInfinity
 const cfg = { seed: SEED, numRuns: NUM_RUNS };
 
 describe('law 3: resolved calc, evaluated with the emitted variables', () => {
-  it('is monotonic non-decreasing in step, for every domain (strict for length domains)', () => {
-    fc.assert(
+  it('is monotonic non-decreasing in step, for every domain (strict for length domains)', async () => {
+    await fc.assert(
       fc.property(domainArb, scaleArb, factorArb, (d, scale, factor) => {
         const vars = scaleVariables(scale);
         const values = SIZE5_STEPS.map((s) => evaluate(resolveSize(d, s, factor), vars));
@@ -68,8 +68,8 @@ describe('law 3: resolved calc, evaluated with the emitted variables', () => {
     );
   });
 
-  it('is linear in --ai-scale for length domains: f(k*s) = k*f(s)', () => {
-    fc.assert(
+  it('is linear in --ai-scale for length domains: f(k*s) = k*f(s)', async () => {
+    await fc.assert(
       fc.property(
         lengthDomainArb,
         fc.constantFrom(...SIZE5_STEPS),
@@ -87,8 +87,8 @@ describe('law 3: resolved calc, evaluated with the emitted variables', () => {
     );
   });
 
-  it('alpha does not depend on --ai-scale at all', () => {
-    fc.assert(
+  it('alpha does not depend on --ai-scale at all', async () => {
+    await fc.assert(
       fc.property(fc.constantFrom(...SIZE5_STEPS), scaleArb, scaleArb, factorArb, (step, a, b, factor) => {
         const expr = resolveSize('alpha', step, factor);
         expect(evaluate(expr, scaleVariables(a))).toBe(evaluate(expr, scaleVariables(b)));
@@ -97,8 +97,8 @@ describe('law 3: resolved calc, evaluated with the emitted variables', () => {
     );
   });
 
-  it('alpha never exceeds 1, even for large factors and scales', () => {
-    fc.assert(
+  it('alpha never exceeds 1, even for large factors and scales', async () => {
+    await fc.assert(
       fc.property(
         fc.constantFrom(...SIZE5_STEPS),
         fc.double({ min: 0.25, max: 100, noNaN: true, noDefaultInfinity: true }),
@@ -113,8 +113,8 @@ describe('law 3: resolved calc, evaluated with the emitted variables', () => {
     );
   });
 
-  it("'none' evaluates to 0 and every length value is positive and finite", () => {
-    fc.assert(
+  it("'none' evaluates to 0 and every length value is positive and finite", async () => {
+    await fc.assert(
       fc.property(domainArb, fc.constantFrom(...SIZE5_STEPS), scaleArb, factorArb, (d, step, scale, factor) => {
         const vars = scaleVariables(scale);
         expect(evaluate(resolveSize(d, 'none', factor), vars)).toBe(0);

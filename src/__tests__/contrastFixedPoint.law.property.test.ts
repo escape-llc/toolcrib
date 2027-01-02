@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { ensureWCAGContrast, ensureRenderedWCAGContrast, type HSVColor } from '../theme/hsv';
 import { mixedDouble } from './testUtils/hsvArb';
 import { toLinear } from './testUtils/cssEval';
@@ -105,8 +105,8 @@ function expectWellFormed(c: HSVColor) {
 }
 
 describe('LAWS T40: ensureWCAGContrast is a fixed point of its own gate', () => {
-  it('is idempotent, terminates with a well-formed color, and meets the ratio when reachable', () => {
-    fc.assert(
+  it('is idempotent, terminates with a well-formed color, and meets the ratio when reachable', async () => {
+    await fc.assert(
       fc.property(hsvArb, hsvArb, minRatioArb, fc.boolean(), (fg, bg, min, isDarkBg) => {
         const once = ensureWCAGContrast(fg, bg, min, isDarkBg);
         expectWellFormed(once);
@@ -126,8 +126,8 @@ describe('LAWS T40: ensureWCAGContrast is a fixed point of its own gate', () => 
 });
 
 describe('LAWS T40: ensureRenderedWCAGContrast is a fixed point of its own gate', () => {
-  it('is idempotent, terminates with a well-formed color, and meets the ratio as rendered when reachable (one bg)', () => {
-    fc.assert(
+  it('is idempotent, terminates with a well-formed color, and meets the ratio as rendered when reachable (one bg)', async () => {
+    await fc.assert(
       fc.property(hsvArb, hsvArb, minRatioArb, fc.boolean(), (fg, bg, min, isDarkBg) => {
         const once = ensureRenderedWCAGContrast(fg, bg, min, isDarkBg);
         expectWellFormed(once);
@@ -144,8 +144,8 @@ describe('LAWS T40: ensureRenderedWCAGContrast is a fixed point of its own gate'
     // 2.9 s locally under coverage, about 3.1x that on the CI coverage runner (#1332).
   }, 30_000);
 
-  it('is idempotent and meets the ratio on every background when several are given', () => {
-    fc.assert(
+  it('is idempotent and meets the ratio on every background when several are given', async () => {
+    await fc.assert(
       fc.property(hsvArb, fc.array(hsvArb, { minLength: 1, maxLength: 4 }), minRatioArb, fc.boolean(), (fg, bgs, min, isDarkBg) => {
         const once = ensureRenderedWCAGContrast(fg, bgs, min, isDarkBg);
         expectWellFormed(once);

@@ -14,7 +14,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { sumGroup } from '../theme/groups/sumGroup';
 import { constGroup } from '../theme/groups/constGroup';
 import { spacingGroup } from '../theme/groups/spacingGroup';
@@ -88,8 +88,8 @@ describe.each(SUMS)('patch algebra of a sum: $name', ({ group, value }) => {
   const fold = (ps: SumPatch<unknown>[]) => ps.reduce((a, p) => ops.then(a, p), keep as SumPatch<unknown>);
   const key = (v: unknown) => String((v as Any)[tagKey]);
 
-  it('the tag is invariant under every non-const patch, and the result is still a valid value', () => {
-    fc.assert(fc.property(value, patch, (v, p) => {
+  it('the tag is invariant under every non-const patch, and the result is still a valid value', async () => {
+    await fc.assert(fc.property(value, patch, (v, p) => {
       const r = ops.act(v, p) as Any;
       if (p.kind !== 'const') expect(r[tagKey]).toBe((v as Any)[tagKey]);
       expect(g.normalize(r)).toEqual(r);
@@ -97,24 +97,24 @@ describe.each(SUMS)('patch algebra of a sum: $name', ({ group, value }) => {
     }), cfg);
   });
 
-  it('identity and associativity, structurally (one canonical form per function)', () => {
-    fc.assert(fc.property(patch, patch, patch, (p, q, r) => {
+  it('identity and associativity, structurally (one canonical form per function)', async () => {
+    await fc.assert(fc.property(patch, patch, patch, (p, q, r) => {
       expect(ops.then(keep, p)).toEqual(p);
       expect(ops.then(p, keep)).toEqual(p);
       expect(ops.then(ops.then(p, q), r)).toEqual(ops.then(p, ops.then(q, r)));
     }), cfg);
   });
 
-  it('action law over random patch sequences: acting one by one is acting by the fold; act(v, id) = v', () => {
-    fc.assert(fc.property(value, sequence, (v, ps) => {
+  it('action law over random patch sequences: acting one by one is acting by the fold; act(v, id) = v', async () => {
+    await fc.assert(fc.property(value, sequence, (v, ps) => {
       expect(ops.act(v, keep)).toEqual(v);
       const stepwise = ps.reduce((cur, p) => ops.act(cur, p), v);
       expect(ops.act(v, fold(ps))).toEqual(stepwise);
     }), cfg);
   });
 
-  it('composition is fiberwise: the fibers of then(p, q) are the field-wise compositions p_t ; q_t', () => {
-    fc.assert(fc.property(fiberPatch, fiberPatch, (p, q) => {
+  it('composition is fiberwise: the fibers of then(p, q) are the field-wise compositions p_t ; q_t', async () => {
+    await fc.assert(fc.property(fiberPatch, fiberPatch, (p, q) => {
       const r = ops.then(p, q);
       for (const c of g.cases) {
         const t = String(c.tag);
@@ -129,8 +129,8 @@ describe.each(SUMS)('patch algebra of a sum: $name', ({ group, value }) => {
     }), cfg);
   });
 
-  it('a constant on the left is evaluated through what follows, in its own fiber; a constant on the right absorbs', () => {
-    fc.assert(fc.property(value, fiberPatch, patch, (v, q, p) => {
+  it('a constant on the left is evaluated through what follows, in its own fiber; a constant on the right absorbs', async () => {
+    await fc.assert(fc.property(value, fiberPatch, patch, (v, q, p) => {
       expect(ops.then(setTo(v), q)).toEqual(setTo(ops.act(v, q)));
       expect(ops.then(p, setTo(v))).toEqual(setTo(v));
       // evaluated in the fiber the constant's tag names, whatever the other fibers of q say
@@ -139,8 +139,8 @@ describe.each(SUMS)('patch algebra of a sum: $name', ({ group, value }) => {
     }), cfg);
   });
 
-  it('canon is idempotent, preserves the function, and a patch whose every fiber is id is id', () => {
-    fc.assert(fc.property(value, rawPatch, (v, p) => {
+  it('canon is idempotent, preserves the function, and a patch whose every fiber is id is id', async () => {
+    await fc.assert(fc.property(value, rawPatch, (v, p) => {
       const c = ops.canon(p);
       expect(ops.canon(c)).toEqual(c);
       expect(ops.act(v, c)).toEqual(ops.act(v, p));
@@ -151,18 +151,18 @@ describe.each(SUMS)('patch algebra of a sum: $name', ({ group, value }) => {
     expect(ops.canon({ kind: 'fiber', fibers: Object.fromEntries(g.cases.map((c) => [String(c.tag), {}])) })).toEqual(keep);
   });
 
-  it('parse never throws, is the identity on canonical forms, and yields canonical forms for anything', () => {
-    fc.assert(fc.property(patch, (p) => { expect(ops.parse(JSON.parse(JSON.stringify(p)))).toEqual(p); }), cfg);
-    fc.assert(fc.property(fc.anything(), (x) => {
+  it('parse never throws, is the identity on canonical forms, and yields canonical forms for anything', async () => {
+    await fc.assert(fc.property(patch, (p) => { expect(ops.parse(JSON.parse(JSON.stringify(p)))).toEqual(p); }), cfg);
+    await fc.assert(fc.property(fc.anything(), (x) => {
       const p = ops.parse(x);
       expect(ops.canon(p)).toEqual(p);
     }), cfg);
   });
 
-  it('the schema accepts x if and only if canon(x) = x (and x is not the identity)', () => {
+  it('the schema accepts x if and only if canon(x) = x (and x is not the identity)', async () => {
     const schema = ops.schema(z);
     const junk = fc.oneof(fc.anything(), fc.constant({ kind: 'fiber', fibers: {} }), fc.constant({ kind: 'fiber', fibers: { nope: {} } }));
-    fc.assert(fc.property(fc.oneof(rawPatch, patch, junk), (x) => {
+    await fc.assert(fc.property(fc.oneof(rawPatch, patch, junk), (x) => {
       const accepted = schema.safeParse(x).success;
       let normal = false;
       try {
@@ -206,12 +206,12 @@ describe('a shift on a sum acts per fiber, clamped by each fiber chain', () => {
     expect(act({ detached: false, margin: 'none' })).toEqual({ detached: false, margin: 'none' });
   });
 
-  it('shift moves compile to fiberwise patches, and applying the compiled patch is applying the moves one by one', () => {
+  it('shift moves compile to fiberwise patches, and applying the compiled patch is applying the moves one by one', async () => {
     const { moves } = trial;
     const ms = [moves.shift('mode', 2, 'gap'), moves.shift('mode', -1, 'gap'), moves.shift('gap', 1)];
     const compiled = trial.compile(ms);
     expect(compiled.mode).toEqual(mode.patches.ops.then(mode.patches.shiftField('gap', 2), mode.patches.shiftField('gap', -1)));
-    fc.assert(fc.property(fc.constantFrom('a', 'b'), fc.constantFrom('none', 'xs', 'md', 'xl'), (m, step) => {
+    await fc.assert(fc.property(fc.constantFrom('a', 'b'), fc.constantFrom('none', 'xs', 'md', 'xl'), (m, step) => {
       const state = { mode: mode.normalize({ mode: m, gap: { step } }), flat: flat.defaultValue, gap: plainGap.defaultValue } as never;
       expect(trial.apply(state, compiled)).toEqual(trial.applyMoves(state, ms));
     }), cfg);

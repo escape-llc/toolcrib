@@ -61,7 +61,7 @@
  *  NOT RUN: M1 to M6 and M8. Their laws need the descriptors; the arbiter plants them once they exist.
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { z } from 'zod';
 import kindsFixture from './fixtures/kindsPre1308s8a.json';
 import { defineGroup, defineKindedGroup } from '../theme/groupedSlice';
@@ -244,8 +244,8 @@ const check = (g: unknown, control: Control, kinds: Record<string, string>) => {
 };
 
 describe('8a-3: every builder describes what it was given, whatever it was given', () => {
-  it('choiceGroup', () => {
-    fc.assert(
+  it('choiceGroup', async () => {
+    await fc.assert(
       fc.property(field, words, (f, options) => {
         const g = choiceGroup({ field: f, vars: { '--ai-x': 'other' }, options, defaultOption: options[0], emit: (o) => ({ '--ai-x': css.other(o) }) });
         check(g, { type: 'choice', field: f, options }, { '--ai-x': 'other' });
@@ -259,8 +259,8 @@ describe('8a-3: every builder describes what it was given, whatever it was given
     check(g, { type: 'choice', field: 'fill', options: ['off', 'raised'] }, { '--ai-x': 'color' });
   });
 
-  it('numberGroup, one variable and several', () => {
-    fc.assert(
+  it('numberGroup, one variable and several', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: -50, max: 50 }), fc.integer({ min: 1, max: 50 }), (min, width) => {
         const bounds = { min, max: min + width, default: min };
         const one = numberGroup({ var: '--ai-x', kind: 'ratio', ...bounds, render: (n) => css.ratio(String(n)) });

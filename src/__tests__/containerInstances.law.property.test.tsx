@@ -17,7 +17,7 @@
  * (`testUtils/effectiveVars.ts`), so nothing here depends on which element of a component carries them.
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import type { ReactElement, ReactNode } from 'react';
 import { render, screen, cleanup } from '@testing-library/react';
 import { ThemeProvider } from '../theme/themeContext';

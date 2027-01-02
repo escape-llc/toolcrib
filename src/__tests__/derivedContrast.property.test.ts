@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { generateHarmonyPalette, paletteToCSSVariables, type HarmonyMode } from '../theme/harmonies';
 import { hsvToCSS, type HSVColor } from '../theme/hsv';
 import { defaultParameters } from '../theme/serverThemeCSS';
@@ -110,8 +110,8 @@ describe('emitted derived variables: shape', () => {
 });
 
 describe.each(MODES)('LAWS.md T18: derived contrast guarantees as rendered: %s', (mode) => {
-  it.each([false, true])('isDarkMode=%s', (dark) => {
-    fc.assert(
+  it.each([false, true])('isDarkMode=%s', async (dark) => {
+    await fc.assert(
       fc.property(base, (b) => {
         const { paint } = render(b, mode, dark);
         const ctx = `${mode} dark=${dark} base=${JSON.stringify(b)}`;
@@ -159,8 +159,8 @@ describe.each(MODES)('numeric variables and leaf colors: %s', (mode) => {
     '--ai-color-scrollbar-thumb': dark ? [20, 35] : [15, 70],
   });
 
-  it.each([false, true])('isDarkMode=%s', (dark) => {
-    fc.assert(
+  it.each([false, true])('isDarkMode=%s', async (dark) => {
+    await fc.assert(
       fc.property(base, (b) => {
         const { palette, vars, paint } = render(b, mode, dark);
         const ctx = `${mode} dark=${dark} base=${JSON.stringify(b)}`;

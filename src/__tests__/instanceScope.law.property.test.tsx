@@ -8,7 +8,7 @@
  * overridden Card and a Modal inside an overridden Modal (React context follows the portal, the DOM does not).
  */
 import { describe, it, expect, afterEach } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import type { ReactNode } from 'react';
 import { render, cleanup } from '@testing-library/react';
 import { ThemeProvider } from '../theme/themeContext';
@@ -78,8 +78,8 @@ describe.each(SLICES.map((s) => [s.id, s] as const))('instance scope: %s', (id, 
     return Object.fromEntries(names.map((n) => [n, want[n]]));
   };
 
-  it('LAW: at every depth of a chain of instances, the variables are the theme with that instance\'s own patch, whatever the ancestors override', () => {
-    fc.assert(
+  it('LAW: at every depth of a chain of instances, the variables are the theme with that instance\'s own patch, whatever the ancestors override', async () => {
+    await fc.assert(
       fc.property(patchArb, patchArb, patchArb, (p1, p2, p3) => {
         const { getByTestId } = render(
           themed(
@@ -100,8 +100,8 @@ describe.each(SLICES.map((s) => [s.id, s] as const))('instance scope: %s', (id, 
     );
   });
 
-  it('LAW: an instance without overrides renders the same variables with and without an overridden ancestor', () => {
-    fc.assert(
+  it('LAW: an instance without overrides renders the same variables with and without an overridden ancestor', async () => {
+    await fc.assert(
       fc.property(patchArb, (outer) => {
         const mount = (ancestor: object) => {
           const { getByTestId } = render(
@@ -122,9 +122,9 @@ describe.each(SLICES.map((s) => [s.id, s] as const))('instance scope: %s', (id, 
     );
   });
 
-  it('a sibling subtree is untouched, and a different slice\'s instance in between does not reset this one', () => {
+  it('a sibling subtree is untouched, and a different slice\'s instance in between does not reset this one', async () => {
     const other = SLICES.find((s) => s.id !== id)!;
-    const outer = fc.sample(patchArb.filter((p) => Object.keys(p).length > 0), { seed: 7, numRuns: 1 })[0];
+    const outer = (await fc.sample(patchArb.filter((p) => Object.keys(p).length > 0), { seed: 7, numRuns: 1 }))[0];
     const { getByTestId } = render(
       themed(
         <Probe slice={slice} overrides={outer} id="outer">
@@ -158,8 +158,8 @@ describe('instance scope: portals', () => {
   const modalNames = Object.values(modalGrouped.groups).flatMap((g) => [...g.vars]);
   const modalTheme = themeVarsOf(modalGrouped, THEME.modal);
 
-  it('a Modal inside an overridden Card renders the same variables as a Modal in no Card', () => {
-    fc.assert(
+  it('a Modal inside an overridden Card renders the same variables as a Modal in no Card', async () => {
+    await fc.assert(
       fc.property(fc.record(GROUP_ARBS.card, { requiredKeys: [] }).map(constPatch), (cardPatch) => {
         const inCard = render(
           themed(

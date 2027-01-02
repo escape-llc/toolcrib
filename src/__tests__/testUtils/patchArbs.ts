@@ -3,7 +3,7 @@
  * for a chain group, clamped shifts with wild bounds (reversed, infinite, far outside the chain) so the tests
  * exercise normalizing, not only the happy shapes.
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import type { Group, GroupDefs, GroupedSlice, SlicePatch } from '../../theme/groupedSlice';
 import { isUnitGroup } from '../../theme/groups/constGroup';
 

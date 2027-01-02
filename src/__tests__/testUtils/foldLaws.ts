@@ -6,7 +6,7 @@
  * Run it inside a `describe`; it registers its own `it`s.
  */
 import { it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import type { Domain } from '../../theme/fold';
 
 /** `toEqual` as a predicate: ignores prototypes (fast-check records have none), recursive. */
@@ -38,8 +38,8 @@ export function checkFoldLaws<S, M>(
   const { monoid, act } = domain;
   const mEq = eqM ?? (() => true);
 
-  it('identity: empty is a two-sided identity of concat', () => {
-    fc.assert(
+  it('identity: empty is a two-sided identity of concat', async () => {
+    await fc.assert(
       fc.property(arbM, (a) => {
         expect(mEq(monoid.concat(monoid.empty, a), a)).toBe(true);
         expect(mEq(monoid.concat(a, monoid.empty), a)).toBe(true);
@@ -48,8 +48,8 @@ export function checkFoldLaws<S, M>(
     );
   });
 
-  it('associativity: concat(concat(a, b), c) = concat(a, concat(b, c))', () => {
-    fc.assert(
+  it('associativity: concat(concat(a, b), c) = concat(a, concat(b, c))', async () => {
+    await fc.assert(
       fc.property(arbM, arbM, arbM, (a, b, c) => {
         expect(mEq(monoid.concat(monoid.concat(a, b), c), monoid.concat(a, monoid.concat(b, c)))).toBe(true);
       }),
@@ -57,8 +57,8 @@ export function checkFoldLaws<S, M>(
     );
   });
 
-  it('action identity: act(s, empty) = s', () => {
-    fc.assert(
+  it('action identity: act(s, empty) = s', async () => {
+    await fc.assert(
       fc.property(arbS, (s) => {
         expect(eqS(act(s, monoid.empty), s)).toBe(true);
       }),
@@ -66,8 +66,8 @@ export function checkFoldLaws<S, M>(
     );
   });
 
-  it('action: act(act(s, a), b) = act(s, concat(a, b))', () => {
-    fc.assert(
+  it('action: act(act(s, a), b) = act(s, concat(a, b))', async () => {
+    await fc.assert(
       fc.property(arbS, arbM, arbM, (s, a, b) => {
         expect(eqS(act(act(s, a), b), act(s, monoid.concat(a, b)))).toBe(true);
       }),

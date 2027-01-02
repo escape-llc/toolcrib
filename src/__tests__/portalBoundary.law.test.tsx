@@ -17,7 +17,7 @@ import { useContext, useEffect, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, cleanup, screen, fireEvent, waitFor } from '@testing-library/react';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { getAi } from './testUtils/aiTestId';
 import {
   BOUNDARY_ATTR,
@@ -190,8 +190,8 @@ const sameState = (a: PortalStates, b: PortalStates) => {
 const boundaryDom = (s: PortalStates) => witnessOf({ ...s, surface: rootStates().surface });
 
 describe('(a) agreement: inside the portal the context is beta(s) and the DOM implies the same', () => {
-  it('the toolkit rules, over random trigger contexts', () => {
-    fc.assert(
+  it('the toolkit rules, over random trigger contexts', async () => {
+    await fc.assert(
       fc.property(triggerStates, (s) => {
         const { seen, dom } = crossAt(s, PORTAL_RULES);
         const want = crossBoundary(PORTAL_RULES, s);
@@ -203,8 +203,8 @@ describe('(a) agreement: inside the portal the context is beta(s) and the DOM im
     );
   });
 
-  it('every combination of carry / fresh / restart, over random trigger contexts', () => {
-    fc.assert(
+  it('every combination of carry / fresh / restart, over random trigger contexts', async () => {
+    await fc.assert(
       fc.property(triggerStates, randomRules, (s, rules) => {
         const { seen, dom } = crossAt(s, rules);
         const want = crossBoundary(rules, s);
@@ -215,8 +215,8 @@ describe('(a) agreement: inside the portal the context is beta(s) and the DOM im
     );
   });
 
-  it('per domain: carry hands the trigger value in, fresh the root, restart its map', () => {
-    fc.assert(
+  it('per domain: carry hands the trigger value in, fresh the root, restart its map', async () => {
+    await fc.assert(
       fc.property(triggerStates, (s) => {
         const root = rootStates();
         sameState(crossBoundary({ ...ALL_FRESH, subtheme: CARRY, surface: CARRY }, s), { ...root, subtheme: s.subtheme, surface: s.surface });
@@ -230,8 +230,8 @@ describe('(a) agreement: inside the portal the context is beta(s) and the DOM im
 // ---- (b) nesting ---------------------------------------------------------------------------------------------------------
 
 describe('(b) nesting: a portal inside a portal is beta(beta(s))', () => {
-  it('the toolkit rules and arbitrary rules', () => {
-    fc.assert(
+  it('the toolkit rules and arbitrary rules', async () => {
+    await fc.assert(
       fc.property(triggerStates, randomRules, (s, rules) => {
         const { seen, dom } = crossAt(s, rules, 2);
         const want = crossBoundary(rules, crossBoundary(rules, s));
@@ -246,9 +246,9 @@ describe('(b) nesting: a portal inside a portal is beta(beta(s))', () => {
 // ---- (c) fresh emits nothing --------------------------------------------------------------------------------------------
 
 describe('(c) a fully-fresh boundary stamps no attribute and no variable', () => {
-  it('over the root context, and over any trigger context', () => {
+  it('over the root context, and over any trigger context', async () => {
     expect(boundaryStamp(rootStates())).toEqual({ attrs: {}, vars: {} });
-    fc.assert(
+    await fc.assert(
       fc.property(triggerStates, (s) => {
         expect(boundaryStamp(crossBoundary(ALL_FRESH, s))).toEqual({ attrs: {}, vars: {} });
         render(<Trigger s={s}>{createPortal(<PortalBoundary rules={ALL_FRESH}><Probe onSeen={() => {}} /></PortalBoundary>, document.body)}</Trigger>);
@@ -266,8 +266,8 @@ describe('(c) a fully-fresh boundary stamps no attribute and no variable', () =>
 // ---- (d) witness reuse ---------------------------------------------------------------------------------------------------
 
 describe('(d) the witness is the function normal render stamps with', () => {
-  it('surface: a container at state s paints what the witness of the state below it names', () => {
-    fc.assert(
+  it('surface: a container at state s paints what the witness of the state below it names', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 0, max: 6 }), fc.boolean(), (depth, keepFirst) => {
         const painted = containerPaint('level', depth, keepFirst);
         const child = containerChild('level', depth)!;

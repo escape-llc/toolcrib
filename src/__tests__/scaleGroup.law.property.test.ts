@@ -40,7 +40,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { z } from 'zod';
 import { scaleGroup } from '../theme/groups/scaleGroup';
 import { defineGroupedSlice } from '../theme/groupedSlice';
@@ -132,9 +132,9 @@ describe('scaleGroup: every site is emitted through its own domain, factors and 
     expect(fnSite.emit({ step: 'none' })).toEqual({ '--x-a': '0', '--x-f': '0' });
   });
 
-  it('emit writes exactly the declared sites, for every valid value (closed term)', () => {
+  it('emit writes exactly the declared sites, for every valid value (closed term)', async () => {
     for (const [g, none, ladder] of [[control3, false, 'size3'], [multi3, false, 'size3'], [thick3None, true, 'size3'], [space5None, true, 'size5'], [size4, false, 'size4'], [fnSite, true, 'size3']] as const) {
-      fc.assert(fc.property(stepArb(ladder, none), (v) => { expect(Object.keys(g.emit(v as never)).sort()).toEqual([...g.vars].sort()); }), groupCfg);
+      await fc.assert(fc.property(stepArb(ladder, none), (v) => { expect(Object.keys(g.emit(v as never)).sort()).toEqual([...g.vars].sort()); }), groupCfg);
     }
     expect([...multi3.vars].sort()).toEqual(['--x-h', '--x-pad', '--x-w']);
   });

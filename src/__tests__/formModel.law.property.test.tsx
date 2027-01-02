@@ -25,7 +25,7 @@
 // limited so the file stays within a few seconds.
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { z } from 'zod';
 import { Form, useFormContext, type FormContextType } from '../components/Form/FormContext';
 import { FormField, Input, SubmitButton } from '../components/Form/FormComponents';

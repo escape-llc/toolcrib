@@ -68,7 +68,7 @@
  *  NOT RUN: M1 to M6 need the new API; the arbiter plants them once it exists.
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { scaleInitialValuesCSS, scaleVariables, fontSizeVariables, extentGroup, SIZE5_STEPS } from '../theme/scale';
 import { RULE_VARIABLES_CSS, cornerRadius, paintBg, paintColor } from '../theme/ruleReads';
 import { typographyGrouped } from '../theme/typography';
@@ -146,8 +146,8 @@ const expectedRules = (declarations: Declarations) =>
   );
 
 describe('propertyRulesCSS: a registration follows its declaration', () => {
-  it('syntax follows the declaration, whatever the name; one rule per declaration', () => {
-    fc.assert(
+  it('syntax follows the declaration, whatever the name; one rule per declaration', async () => {
+    await fc.assert(
       fc.property(declarationsArb, (declarations) => {
         expect(parsed(render(declarations))).toEqual(expectedRules(declarations));
         expectNoTypedDependentInitial(render(declarations));

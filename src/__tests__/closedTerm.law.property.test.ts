@@ -10,7 +10,7 @@
  * grouped slice's default state and at random valid states, under every separation.
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { globalThemeSliceRegistry, type ThemeSlice, type ThemeSliceContext } from '../theme/slice';
 import { ensureThemeSlicesRegistered } from '../theme/registerThemeSlices';
 import { computeServerThemeCSS } from '../theme/serverThemeCSS';
@@ -82,11 +82,11 @@ describe('closed terms: no grouped slice emits a free variable', () => {
     }
   });
 
-  it.each(['animation', 'card', 'table', 'modal', 'drawer', 'separator', 'breadcrumb', 'toolbar', 'uigroup', 'gallery', 'kbd', 'alertdialog', 'popup', 'hoverCard', 'dropdownmenu', 'contextmenu', 'toast', 'label', 'button', 'input', 'fileUpload', 'toggle', 'text', 'select', 'combobox', 'tree', 'rating', 'commandpalette', 'carousel', 'chart', 'scrollArea', 'datepicker', 'togglecontrol', 'avatar', 'progress', 'vumeter', 'radiogroup', 'slider', 'tooltip', 'viewer', 'typography', 'viewport', 'livingColor', 'padding', 'margin', 'radius', 'shadow'])('%s: random valid states', (id) => {
+  it.each(['animation', 'card', 'table', 'modal', 'drawer', 'separator', 'breadcrumb', 'toolbar', 'uigroup', 'gallery', 'kbd', 'alertdialog', 'popup', 'hoverCard', 'dropdownmenu', 'contextmenu', 'toast', 'label', 'button', 'input', 'fileUpload', 'toggle', 'text', 'select', 'combobox', 'tree', 'rating', 'commandpalette', 'carousel', 'chart', 'scrollArea', 'datepicker', 'togglecontrol', 'avatar', 'progress', 'vumeter', 'radiogroup', 'slider', 'tooltip', 'viewer', 'typography', 'viewport', 'livingColor', 'padding', 'margin', 'radius', 'shadow'])('%s: random valid states', async (id) => {
     const slice = grouped().find((s) => s.id === id)!;
     const o = owners();
     const stateArb = fc.record(GROUP_ARBS[id]);
-    fc.assert(
+    await fc.assert(
       fc.property(stateArb, ctxArb, (state, ctx) => {
         const emitted = slice.getCSSVariables(state as never, ctx) as Record<string, string>;
         expect(freeVariables(emitted, o), id).toEqual([]);

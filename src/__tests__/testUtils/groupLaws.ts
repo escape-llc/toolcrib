@@ -11,7 +11,7 @@
  * Also: `emit` owns exactly the declared variables, for every valid value.
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { z } from 'zod';
 import { checkFoldLaws } from './foldLaws';
 import { last, type Domain } from '../../theme/fold';
@@ -38,8 +38,8 @@ export function checkGroup<G>(name: string, group: Group<G, string, boolean>, ar
     };
     checkFoldLaws(domain, arbG, maybe(arbG));
 
-    it('normalize is idempotent and lands in the schema, for any input', () => {
-      fc.assert(
+    it('normalize is idempotent and lands in the schema, for any input', async () => {
+      await fc.assert(
         fc.property(anyJunk, (x) => {
           const once = group.normalize(x);
           expect(group.normalize(once)).toEqual(once);
@@ -49,8 +49,8 @@ export function checkGroup<G>(name: string, group: Group<G, string, boolean>, ar
       );
     });
 
-    it('schema/normalize agreement: accepted values are fixed points, and fixed points are accepted', () => {
-      fc.assert(
+    it('schema/normalize agreement: accepted values are fixed points, and fixed points are accepted', async () => {
+      await fc.assert(
         fc.property(fc.oneof(arbG, anyJunk), (x) => {
           const accepted = group.schema(z).safeParse(x).success;
           const fixed = JSON.stringify(group.normalize(x)) === JSON.stringify(x);
@@ -60,13 +60,13 @@ export function checkGroup<G>(name: string, group: Group<G, string, boolean>, ar
       );
     });
 
-    it('every valid value is accepted by the schema, and the default is valid', () => {
-      fc.assert(fc.property(arbG, (v) => { expect(group.schema(z).safeParse(v).success).toBe(true); }), groupCfg);
+    it('every valid value is accepted by the schema, and the default is valid', async () => {
+      await fc.assert(fc.property(arbG, (v) => { expect(group.schema(z).safeParse(v).success).toBe(true); }), groupCfg);
       expect(group.schema(z).safeParse(group.defaultValue).success).toBe(true);
     });
 
-    it('emit writes exactly the declared variables, for every valid value', () => {
-      fc.assert(
+    it('emit writes exactly the declared variables, for every valid value', async () => {
+      await fc.assert(
         fc.property(arbG, (v) => {
           expect(Object.keys(group.emit(v)).sort()).toEqual([...group.vars].sort());
         }),

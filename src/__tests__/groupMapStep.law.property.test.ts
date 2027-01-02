@@ -7,7 +7,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { mapStep } from '../theme/groups/mapStep';
 import { spacingGroup } from '../theme/groups/spacingGroup';
 import { css } from '../theme/cssKinds';
@@ -36,17 +36,17 @@ function orderPreserving(f: (s: Size5) => string, scale: number, strict: boolean
 checkGroup('mapStep (DataTable density)', density, spacingArb(false));
 
 describe('mapStep: f is order-preserving', () => {
-  it('the DataTable row height strictly increases along the chain, at any scale', () => {
-    fc.assert(fc.property(scaleArb, (scale) => { expect(orderPreserving(rowHeightAt, scale, true)).toBe(true); }), groupCfg);
+  it('the DataTable row height strictly increases along the chain, at any scale', async () => {
+    await fc.assert(fc.property(scaleArb, (scale) => { expect(orderPreserving(rowHeightAt, scale, true)).toBe(true); }), groupCfg);
   });
 
   it('md at scale 1 is the 2.75rem it always was', () => {
     expect(eval1(rowHeightAt('md'), 1)).toBeCloseTo(2.75, 12);
   });
 
-  it('an affine map with a non-negative slope is order-preserving, one with a negative slope is not (the property discriminates)', () => {
+  it('an affine map with a non-negative slope is order-preserving, one with a negative slope is not (the property discriminates)', async () => {
     const affine = (b: number, s: number) => (step: Size5) => css.length(`calc(${b} + ${s} * var(--ai-scale-${step}))`);
-    fc.assert(
+    await fc.assert(
       fc.property(fc.double({ min: 0, max: 10, noNaN: true }), fc.double({ min: 0, max: 10, noNaN: true }), scaleArb, (b, s, scale) => {
         expect(orderPreserving(affine(b, s), scale, false)).toBe(true);
       }),
@@ -61,8 +61,8 @@ describe('mapStep: normalize commutes with the map', () => {
   const mapped = mapStep(base, { var: '--x-row', kind: 'length', f });
   const junk = fc.oneof(fc.anything(), fc.record({ step: fc.oneof(fc.string(), fc.constantFrom('xs', 'md', 'xl', 'none', 'hairline', 3, null)) }, { requiredKeys: [] }));
 
-  it('emitting a normalized value writes f of the normalized step, for any input', () => {
-    fc.assert(
+  it('emitting a normalized value writes f of the normalized step, for any input', async () => {
+    await fc.assert(
       fc.property(junk, (x) => {
         const n = mapped.normalize(x);
         expect(n).toEqual(base.normalize(x));
@@ -72,8 +72,8 @@ describe('mapStep: normalize commutes with the map', () => {
     );
   });
 
-  it('the row height follows the normalized step in DataTable too: a bad step is the default density', () => {
-    fc.assert(
+  it('the row height follows the normalized step in DataTable too: a bad step is the default density', async () => {
+    await fc.assert(
       fc.property(junk, (x) => {
         const n = density.normalize(x);
         expect(density.emit(n)['--ai-table-row-height']).toBe(rowHeightAt(n.step));
@@ -82,8 +82,8 @@ describe('mapStep: normalize commutes with the map', () => {
     );
   });
 
-  it('the map is a conservative extension: the group\'s own variables are emitted unchanged, the carrier and schema are shared', () => {
-    fc.assert(
+  it('the map is a conservative extension: the group\'s own variables are emitted unchanged, the carrier and schema are shared', async () => {
+    await fc.assert(
       fc.property(spacingArb(false), (v) => {
         const { ['--x-row']: _row, ...rest } = mapped.emit(v as { step: Size5 });
         expect(rest).toEqual(base.emit(v as { step: Size5 }));
@@ -97,8 +97,8 @@ describe('mapStep: normalize commutes with the map', () => {
 });
 
 describe('the row height is one step with its siblings', () => {
-  it('a density override moves cell padding, header padding and row height together, never the row height alone', () => {
-    fc.assert(
+  it('a density override moves cell padding, header padding and row height together, never the row height alone', async () => {
+    await fc.assert(
       fc.property(spacingArb(false), spacingArb(false), (a, b) => {
         const ea = tableGrouped.emit(tableGrouped.apply(tableGrouped.defaultState, { density: setTo(a as { step: Size5 }) }));
         const eb = tableGrouped.emit(tableGrouped.apply(tableGrouped.defaultState, { density: setTo(b as { step: Size5 }) }));

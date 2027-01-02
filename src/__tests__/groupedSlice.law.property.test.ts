@@ -8,7 +8,7 @@
  *  - Normalization is an idempotent retraction.
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { z } from 'zod';
 import { globalThemeSliceRegistry, type ThemeSliceContext } from '../theme/slice';
 import { ensureThemeSlicesRegistered } from '../theme/registerThemeSlices';
@@ -178,47 +178,47 @@ describe.each(CASES)('grouped slice laws: $name', ({ slice, arb }) => {
   // Canonical patches: identity, constants and (chain groups) clamped shifts, as `compose` returns them.
   const patchArb = slicePatchArb(slice, arb as Record<string, fc.Arbitrary<unknown>>) as fc.Arbitrary<never>;
 
-  it('patch monoid: identity, associativity', () => {
-    fc.assert(fc.property(patchArb, patchArb, patchArb, (p, q, r) => {
+  it('patch monoid: identity, associativity', async () => {
+    await fc.assert(fc.property(patchArb, patchArb, patchArb, (p, q, r) => {
       expect(slice.compose({}, p)).toEqual(p);
       expect(slice.compose(p, {})).toEqual(p);
       expect(slice.compose(slice.compose(p, q), r)).toEqual(slice.compose(p, slice.compose(q, r)));
     }), cfg);
   });
 
-  it('action: apply(apply(s, p), q) = apply(s, p (+) q), and apply(s, {}) = s', () => {
-    fc.assert(fc.property(stateArb, patchArb, patchArb, (s, p, q) => {
+  it('action: apply(apply(s, p), q) = apply(s, p (+) q), and apply(s, {}) = s', async () => {
+    await fc.assert(fc.property(stateArb, patchArb, patchArb, (s, p, q) => {
       expect(slice.apply(slice.apply(s, p), q)).toEqual(slice.apply(s, slice.compose(p, q)));
       expect(slice.apply(s, {})).toEqual(s);
     }), cfg);
   });
 
-  it('emission homomorphism: emit(apply(s, p)) = emit(s) (+) sparse(s, p)  [the coupled-override law, shifts resolved against s]', () => {
-    fc.assert(fc.property(stateArb, patchArb, ctxArb, (s, p, ctx) => {
+  it('emission homomorphism: emit(apply(s, p)) = emit(s) (+) sparse(s, p)  [the coupled-override law, shifts resolved against s]', async () => {
+    await fc.assert(fc.property(stateArb, patchArb, ctxArb, (s, p, ctx) => {
       expect(slice.emit(slice.apply(s, p), ctx)).toEqual({ ...slice.emit(s, ctx), ...slice.sparse(s, p, ctx) });
     }), cfg);
   });
 
-  it('sparse writes only the variables of the groups the patch names', () => {
-    fc.assert(fc.property(stateArb, patchArb, (s, p) => {
+  it('sparse writes only the variables of the groups the patch names', async () => {
+    await fc.assert(fc.property(stateArb, patchArb, (s, p) => {
       const owned = Object.keys(p as object).flatMap((g) => slice.groups[g].vars);
       expect(Object.keys(slice.sparse(s, p)).sort()).toEqual([...owned].sort());
     }), cfg);
   });
 
-  it('emit is total: every owned variable of every group is present for every valid state', () => {
-    fc.assert(fc.property(stateArb, ctxArb, (s, ctx) => {
+  it('emit is total: every owned variable of every group is present for every valid state', async () => {
+    await fc.assert(fc.property(stateArb, ctxArb, (s, ctx) => {
       const all = Object.values(slice.groups).flatMap((g) => [...g.vars]).sort();
       expect(Object.keys(slice.emit(s, ctx)).sort()).toEqual(all);
     }), cfg);
   });
 
-  it('normalize: identity on valid values, idempotent on anything, never throws', () => {
-    fc.assert(fc.property(stateArb, (s) => {
+  it('normalize: identity on valid values, idempotent on anything, never throws', async () => {
+    await fc.assert(fc.property(stateArb, (s) => {
       expect(slice.normalizeState(s)).toEqual(s);
       for (const g of Object.keys(slice.groups)) expect(slice.groups[g].normalize((s as Record<string, unknown>)[g])).toEqual((s as Record<string, unknown>)[g]);
     }), cfg);
-    fc.assert(fc.property(fc.anything(), (x) => {
+    await fc.assert(fc.property(fc.anything(), (x) => {
       const once = slice.normalizeState(x);
       expect(slice.normalizeState(once)).toEqual(once);
       const patch = slice.normalizePatch(x);

@@ -32,7 +32,7 @@
  * Seed 20261204; run counts keep the file well under 10 s.
  */
 import { describe, it, expect, vi } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { renderHook, act } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { ThemeProvider, useTheme } from '../theme/themeContext';
@@ -207,8 +207,8 @@ describe('T32 theme snapshot laws (property, seed 20261204)', () => {
     );
   });
 
-  it('(2) apply(capture(s)) = s, onto a fresh provider and onto the same one after mutation', () => {
-    fc.assert(
+  it('(2) apply(capture(s)) = s, onto a fresh provider and onto the same one after mutation', async () => {
+    await fc.assert(
       fc.property(fullParams, fullSlices, partialParams, partialSlices, (parameters, sliceStates, junkP, junkS) => {
         const source = mount({ initialParameters: parameters as never, initialSliceStates: sliceStates as never });
         const snap = captureThemeSnapshot(source.result.current);
@@ -231,8 +231,8 @@ describe('T32 theme snapshot laws (property, seed 20261204)', () => {
     // 50 provider mounts: 4 s locally under coverage, about 2.6x that on the CI coverage runner (#1332).
   }, 30_000);
 
-  it('(3) applying the empty snapshot changes nothing', () => {
-    fc.assert(
+  it('(3) applying the empty snapshot changes nothing', async () => {
+    await fc.assert(
       fc.property(fullParams, fullSlices, (parameters, sliceStates) => {
         const t = mount({ initialParameters: parameters as never, initialSliceStates: sliceStates as never });
         const before = state(t.result);
@@ -246,8 +246,8 @@ describe('T32 theme snapshot laws (property, seed 20261204)', () => {
     );
   });
 
-  it('(4) a partial snapshot changes exactly the parameters and slice fields it names', () => {
-    fc.assert(
+  it('(4) a partial snapshot changes exactly the parameters and slice fields it names', async () => {
+    await fc.assert(
       fc.property(fullParams, fullSlices, partialParams, partialSlices, (parameters, sliceStates, pp, ps) => {
         const t = mount({ initialParameters: parameters as never, initialSliceStates: sliceStates as never });
         const before = state(t.result);

@@ -9,7 +9,7 @@
  *  - the joint fold obeys the harness laws (functions: extensional, through the action).
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import {
   DEPTH_MONOID, depthClass, containerChild, containerMode, containerPaint, jointDomain, jointGenerators,
   levelAtDepth, levelBackground, nextLevel, overlayPaint, paintedAttrs, paintedBackground, paintedDropsEdge, paintedLevel,
@@ -55,8 +55,8 @@ const arbStep: fc.Arbitrary<JointStep> = fc.oneof(
 );
 
 describe('fold.surface: Level and its saturating successor', () => {
-  it('levelAtDepth lands in 1..3, is monotone, and nextLevel is monotone and capped', () => {
-    fc.assert(
+  it('levelAtDepth lands in 1..3, is monotone, and nextLevel is monotone and capped', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 0, max: 50 }), (d) => {
         const l = levelAtDepth(d);
         expect([1, 2, 3]).toContain(l);
@@ -73,8 +73,8 @@ describe('fold.surface: the depth quotient is ({0,1,2}, min(a + b, 2))', () => {
   const depthDomain = regular(DEPTH_MONOID);
   checkFoldLaws(depthDomain, fc.integer({ min: 0, max: 2 }), fc.integer({ min: 0, max: 2 }));
 
-  it('the quotient is exact for reading: for all d >= 2 the level and the paint agree with d = 2', () => {
-    fc.assert(
+  it('the quotient is exact for reading: for all d >= 2 the level and the paint agree with d = 2', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 2, max: 500 }), fc.boolean(), (d, keepFirst) => {
         expect(levelAtDepth(d)).toBe(levelAtDepth(2));
         expect(containerPaint('level', d, keepFirst)).toEqual(containerPaint('level', 2, keepFirst));
@@ -86,8 +86,8 @@ describe('fold.surface: the depth quotient is ({0,1,2}, min(a + b, 2))', () => {
     expect(new Set([0, 1, 2].map(levelAtDepth)).size).toBe(3);
   });
 
-  it('the quotient is exact for stepping: depthClass(depth + 1) = DEPTH_MONOID.concat(depthClass(depth), 1)', () => {
-    fc.assert(
+  it('the quotient is exact for stepping: depthClass(depth + 1) = DEPTH_MONOID.concat(depthClass(depth), 1)', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 0, max: 500 }), (d) => {
         expect(depthClass(d + 1)).toBe(DEPTH_MONOID.concat(depthClass(d), 1));
         const child = containerChild('level', d)!;
@@ -97,9 +97,9 @@ describe('fold.surface: the depth quotient is ({0,1,2}, min(a + b, 2))', () => {
     );
   });
 
-  it('every generator is a congruence for the quotient: quotient(g(s)) = quotient(g(quotient(s)))', () => {
+  it('every generator is a congruence for the quotient: quotient(g(s)) = quotient(g(quotient(s)))', async () => {
     const quotient = (j: JointState): JointState => ({ ...j, surface: { ...j.surface, depth: depthClass(j.surface.depth) } });
-    fc.assert(
+    await fc.assert(
       fc.property(arbJoint, arbStep, (s, g) => {
         expect(quotient(g(s))).toEqual(quotient(g(quotient(s))));
       }),
@@ -107,8 +107,8 @@ describe('fold.surface: the depth quotient is ({0,1,2}, min(a + b, 2))', () => {
     );
   });
 
-  it('a path of generators never leaves the quotient behaviour: levels read along a path agree', () => {
-    fc.assert(
+  it('a path of generators never leaves the quotient behaviour: levels read along a path agree', async () => {
+    await fc.assert(
       fc.property(fc.array(arbStep, { maxLength: 12 }), (path) => {
         const root = jointDomain('surface').root;
         const real = run(jointDomain('surface'), path);
@@ -121,8 +121,8 @@ describe('fold.surface: the depth quotient is ({0,1,2}, min(a + b, 2))', () => {
     );
   });
 
-  it('T63: overlay is constant on depth in surface mode (depth 2) and reads the separation', () => {
-    fc.assert(
+  it('T63: overlay is constant on depth in surface mode (depth 2) and reads the separation', async () => {
+    await fc.assert(
       fc.property(arbSubtheme, fc.integer({ min: 0, max: 20 }), fc.boolean(), fc.boolean(), (subtheme, depth, bordered, keepFirst) => {
         const step = jointGenerators.overlay();
         const inside = (separation: 'border' | 'surface') => step({ subtheme, surface: { separation, depth, bordered, keepFirst }, inset: 'none' }).surface;
@@ -140,8 +140,8 @@ describe('fold.surface: Painted is the one source of attrs and background', () =
     fc.record({ kind: fc.constant('level' as const), level: fc.constantFrom<Level>(1, 2, 3), edge: fc.constantFrom('keep' as const, 'drop' as const) }),
   );
 
-  it('attrs and background are functions of painted; a domain is named iff a level is painted', () => {
-    fc.assert(
+  it('attrs and background are functions of painted; a domain is named iff a level is painted', async () => {
+    await fc.assert(
       fc.property(arbPainted, (p) => {
         const attrs = paintedAttrs(p);
         const bg = paintedBackground(p);
@@ -160,8 +160,8 @@ describe('fold.surface: Painted is the one source of attrs and background', () =
     );
   });
 
-  it('coherence: the domain named by attrs and the level of the background are the same level', () => {
-    fc.assert(
+  it('coherence: the domain named by attrs and the level of the background are the same level', async () => {
+    await fc.assert(
       fc.property(arbSurface, arbOptions, (s, o) => {
         const p = containerPaint(containerMode(s, o), s.depth, s.keepFirst);
         const m = /surface-(\d)/.exec(paintedAttrs(p)['data-ai-domain'] ?? '');
@@ -182,8 +182,8 @@ describe('fold.surface: Painted is the one source of attrs and background', () =
 describe('fold.surface: the joint fold over (subtheme, surface)', () => {
   checkFoldLaws(jointDomain('surface'), arbJoint, arbStep, { eqM: null });
 
-  it('a Card that inherits a subtheme keeps its border: it takes no level and does not step the depth', () => {
-    fc.assert(
+  it('a Card that inherits a subtheme keeps its border: it takes no level and does not step the depth', async () => {
+    await fc.assert(
       fc.property(arbSurface, fc.constantFrom('error' as const, 'info' as const), (surface, sub) => {
         const viaDomain = jointGenerators.card(undefined)({ subtheme: sub, surface, inset: 'none' });
         const viaExplicit = jointGenerators.container({ explicitBorder: true })({ subtheme: sub, surface, inset: 'none' });
@@ -194,8 +194,8 @@ describe('fold.surface: the joint fold over (subtheme, surface)', () => {
     );
   });
 
-  it('a Card without a subtheme is an ordinary container', () => {
-    fc.assert(
+  it('a Card without a subtheme is an ordinary container', async () => {
+    await fc.assert(
       fc.property(arbSurface, (surface) => {
         const s: JointState = { subtheme: undefined, surface, inset: 'none' };
         expect(jointGenerators.card(undefined)(s)).toEqual(jointGenerators.container()(s));
@@ -204,8 +204,8 @@ describe('fold.surface: the joint fold over (subtheme, surface)', () => {
     );
   });
 
-  it('the subtheme and the surface depths do not interfere except through card: styleDomain never moves the surface', () => {
-    fc.assert(
+  it('the subtheme and the surface depths do not interfere except through card: styleDomain never moves the surface', async () => {
+    await fc.assert(
       fc.property(arbJoint, arbSubtheme, (s, sub) => {
         expect(jointGenerators.styleDomain(sub)(s).surface).toEqual(s.surface);
         expect(jointGenerators.region()(s).subtheme).toBe(s.subtheme);

@@ -25,7 +25,7 @@
  * reverse), via fast-check with a fixed seed. Integers only.
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { renderHook, act } from '@testing-library/react';
 import { useTableSelection } from '../components/DataTable/useTableSelection';
 
@@ -95,8 +95,8 @@ function setup(s: Scenario, pre: Set<string> | null = null) {
 const sorted = (set: Set<string>) => Array.from(set).sort();
 
 describe('C10 handleRowSelectClick (APG multi-select model)', () => {
-  it('Shift range is symmetric in anchor/target, contains both ends and the rows between, replaces on-page selection, leaves other pages alone', () => {
-    fc.assert(
+  it('Shift range is symmetric in anchor/target, contains both ends and the rows between, replaces on-page selection, leaves other pages alone', async () => {
+    await fc.assert(
       fc.property(scenario, s => {
         // Anchors are set by a Ctrl/Meta toggle, which keeps the other keys. To make the
         // toggle select the anchor (not deselect it), neither end may be pre-selected.
@@ -131,8 +131,8 @@ describe('C10 handleRowSelectClick (APG multi-select model)', () => {
     );
   });
 
-  it('Shift range symmetry holds when the anchor is set by a plain click', () => {
-    fc.assert(
+  it('Shift range symmetry holds when the anchor is set by a plain click', async () => {
+    await fc.assert(
       fc.property(scenario, s => {
         const lo = Math.min(s.a, s.b);
         const hi = Math.max(s.a, s.b);
@@ -155,8 +155,8 @@ describe('C10 handleRowSelectClick (APG multi-select model)', () => {
     );
   });
 
-  it('Ctrl-click and Meta-click toggle exactly one row and leave every other key as it was', () => {
-    fc.assert(
+  it('Ctrl-click and Meta-click toggle exactly one row and leave every other key as it was', async () => {
+    await fc.assert(
       fc.property(scenario, fc.boolean(), (s, useMeta) => {
         const t = setup(s);
         const before = t.selected();
@@ -172,8 +172,8 @@ describe('C10 handleRowSelectClick (APG multi-select model)', () => {
     );
   });
 
-  it('a plain click replaces the whole selection with just that row', () => {
-    fc.assert(
+  it('a plain click replaces the whole selection with just that row', async () => {
+    await fc.assert(
       fc.property(scenario, s => {
         const t = setup(s);
         t.click(s.a, PLAIN);

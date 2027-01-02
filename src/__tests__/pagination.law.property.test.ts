@@ -1,5 +1,5 @@
 import { describe, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { renderHook, act } from '@testing-library/react';
 import { usePagination } from '../components/shared/usePagination';
 
@@ -51,8 +51,8 @@ function mount(totalItems: number, pageSize: number, defaultPage?: number) {
 }
 
 describe('usePagination laws (LAWS.md C07)', () => {
-  it('totalPages = max(1, ceil(N/size)) and the initial page is in range for any defaultPage', () => {
-    fc.assert(
+  it('totalPages = max(1, ceil(N/size)) and the initial page is in range for any defaultPage', async () => {
+    await fc.assert(
       fc.property(itemsArb, sizeArb, requestArb, (n, size, dp) => {
         const { result, unmount } = mount(n, size, dp);
         const tp = refTotalPages(n, size);
@@ -67,8 +67,8 @@ describe('usePagination laws (LAWS.md C07)', () => {
     );
   });
 
-  it('currentPage stays in [1, totalPages] after goToPage(any request); integers land on clamp(request)', () => {
-    fc.assert(
+  it('currentPage stays in [1, totalPages] after goToPage(any request); integers land on clamp(request)', async () => {
+    await fc.assert(
       fc.property(itemsArb, sizeArb, fc.array(requestArb, { minLength: 1, maxLength: 4 }), (n, size, reqs) => {
         const { result, unmount } = mount(n, size);
         const tp = refTotalPages(n, size);
@@ -86,8 +86,8 @@ describe('usePagination laws (LAWS.md C07)', () => {
     );
   });
 
-  it('controlled: currentPage is in range for any `page` prop', () => {
-    fc.assert(
+  it('controlled: currentPage is in range for any `page` prop', async () => {
+    await fc.assert(
       fc.property(itemsArb, sizeArb, requestArb, (n, size, page) => {
         const { result, unmount } = renderHook(() => usePagination({ totalItems: n, pageSize: size, page }));
         const tp = refTotalPages(n, size);
@@ -100,8 +100,8 @@ describe('usePagination laws (LAWS.md C07)', () => {
     );
   });
 
-  it('goToPage is idempotent', () => {
-    fc.assert(
+  it('goToPage is idempotent', async () => {
+    await fc.assert(
       fc.property(itemsArb, sizeArb, requestArb, (n, size, r) => {
         const { result, unmount } = mount(n, size);
         act(() => result.current.goToPage(r));
@@ -118,8 +118,8 @@ describe('usePagination laws (LAWS.md C07)', () => {
     );
   });
 
-  it('shrinking then growing the total does not restore a stale page', () => {
-    fc.assert(
+  it('shrinking then growing the total does not restore a stale page', async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 2, max: 3000 }), // big total, in items
         sizeArb,

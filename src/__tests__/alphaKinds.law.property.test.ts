@@ -5,7 +5,7 @@
  * stops being an error); the property tests check what `withAlpha` writes, and that the Modal sites use it.
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { z } from 'zod';
 import { css, withAlpha, type Css } from '../theme/cssKinds';
 import { defineKindedGroup } from '../theme/groupedSlice';
@@ -67,8 +67,8 @@ const alphaArb = fc.double({ min: 0, max: 1, noNaN: true }).map((n) => css.alpha
 const colorArb = fc.constantFrom('black', 'white', '#336699', 'var(--ai-color-primary)', 'hsl(var(--ai-hue-base) 10% 50%)').map(css.color);
 
 describe('withAlpha', () => {
-  it('writes one color-mix of the color with transparent at the alpha as a percentage, for any color and alpha', () => {
-    fc.assert(
+  it('writes one color-mix of the color with transparent at the alpha as a percentage, for any color and alpha', async () => {
+    await fc.assert(
       fc.property(colorArb, alphaArb, (c, a) => {
         const out = withAlpha(c, a);
         expect(out).toBe(`color-mix(in srgb, ${c} calc(${a} * 100%), transparent)`);
@@ -78,8 +78,8 @@ describe('withAlpha', () => {
     );
   });
 
-  it('is injective in each argument (nothing is lost writing a color at an alpha)', () => {
-    fc.assert(
+  it('is injective in each argument (nothing is lost writing a color at an alpha)', async () => {
+    await fc.assert(
       fc.property(colorArb, colorArb, alphaArb, alphaArb, (c1, c2, a1, a2) => {
         expect(withAlpha(c1, a1) === withAlpha(c2, a2)).toBe(c1 === c2 && a1 === a2);
       }),

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { renderHook, act } from '@testing-library/react';
 import { usePagination } from '../components/shared/usePagination';
 
@@ -43,8 +43,8 @@ describe('usePagination stale-page law (LAWS.md C07, #1129)', () => {
     expect(result.current.currentPage).toBe(1);
   });
 
-  it('uncontrolled defaultPage: across any sequence of totals, page follows e_k = min(e_{k-1}, totalPages_k)', () => {
-    fc.assert(
+  it('uncontrolled defaultPage: across any sequence of totals, page follows e_k = min(e_{k-1}, totalPages_k)', async () => {
+    await fc.assert(
       fc.property(sizeArb, pageReqArb, totalsArb, (size, dp, totals) => {
         const { result, rerender, unmount } = renderHook(
           (p: { totalItems: number }) => usePagination({ totalItems: p.totalItems, pageSize: size, defaultPage: dp }),
@@ -63,8 +63,8 @@ describe('usePagination stale-page law (LAWS.md C07, #1129)', () => {
     );
   });
 
-  it('a defaultPage clamped at mount does not revive when totalItems grows', () => {
-    fc.assert(
+  it('a defaultPage clamped at mount does not revive when totalItems grows', async () => {
+    await fc.assert(
       fc.property(
         sizeArb,
         fc.integer({ min: 0, max: 100 }),
@@ -87,8 +87,8 @@ describe('usePagination stale-page law (LAWS.md C07, #1129)', () => {
     );
   });
 
-  it('goToPage then shrink then grow: stays at the effective (clamped) page', () => {
-    fc.assert(
+  it('goToPage then shrink then grow: stays at the effective (clamped) page', async () => {
+    await fc.assert(
       fc.property(sizeArb, pageReqArb, totalsArb, (size, req, totals) => {
         const { result, rerender, unmount } = renderHook(
           (p: { totalItems: number }) => usePagination({ totalItems: p.totalItems, pageSize: size }),

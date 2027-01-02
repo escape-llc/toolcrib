@@ -8,7 +8,7 @@
  * Lengths are evaluated with the independent `evalCss` (a fake `--ai-scale`), not by parsing the theme's own shape.
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { normalizeStepFactors, STEP_BANDS } from '../theme/stepKits';
 import { SCALE_DOMAINS, SIZE5_STEPS, resolveSize, scaleVariables, type Size5 } from '../theme/scale';
 import { BREAKPOINTS, BREAKPOINT_ORDER, type Breakpoint, type ResponsiveModeConfig } from '../theme/responsive';
@@ -29,8 +29,8 @@ const arbInput = fc.oneof(
 );
 
 describe('fold.sizing: the step ladder', () => {
-  it('normalizeStepFactors is strictly monotone along xs < sm < md < lg < xl, with md = 1, for any input', () => {
-    fc.assert(
+  it('normalizeStepFactors is strictly monotone along xs < sm < md < lg < xl, with md = 1, for any input', async () => {
+    await fc.assert(
       fc.property(arbInput, (input) => {
         const f = normalizeStepFactors(input);
         expect(f.md).toBe(1);
@@ -44,8 +44,8 @@ describe('fold.sizing: the step ladder', () => {
     );
   });
 
-  it('normalizeStepFactors is idempotent', () => {
-    fc.assert(
+  it('normalizeStepFactors is idempotent', async () => {
+    await fc.assert(
       fc.property(arbInput, (input) => {
         const once = normalizeStepFactors(input);
         expect(normalizeStepFactors(once)).toEqual(once);
@@ -67,8 +67,8 @@ describe('fold.sizing: lengths are homogeneous of degree 1 in --ai-scale', () =>
   const arbStep = fc.constantFrom<Size5>(...SIZE5_STEPS);
   const LENGTH_DOMAINS = SCALE_DOMAINS.filter((d) => d !== 'alpha');
 
-  it('for every length domain and step: value(k * scale) = k * value(scale)', () => {
-    fc.assert(
+  it('for every length domain and step: value(k * scale) = k * value(scale)', async () => {
+    await fc.assert(
       fc.property(fc.constantFrom(...LENGTH_DOMAINS), arbStep, fc.double({ min: 0.1, max: 4, noNaN: true }), arbScale, arbScale, (domain, step, factor, s, k) => {
         const expr = resolveSize(domain, step, factor);
         const base = { ...scaleVariables(), '--ai-scale': String(s) };
@@ -81,8 +81,8 @@ describe('fold.sizing: lengths are homogeneous of degree 1 in --ai-scale', () =>
     );
   });
 
-  it('alpha is NOT homogeneous: it does not read --ai-scale at all (and clamps at 1)', () => {
-    fc.assert(
+  it('alpha is NOT homogeneous: it does not read --ai-scale at all (and clamps at 1)', async () => {
+    await fc.assert(
       fc.property(arbStep, arbScale, arbScale, (step, s, t) => {
         const expr = resolveSize('alpha', step, 1);
         expect(expr).not.toContain('--ai-scale)');
@@ -137,8 +137,8 @@ describe('fold.sizing: responsive tiers are a Last fold over the breakpoints at 
   const arbMode = fc.constantFrom<PaddingMode>('none', 'xs', 'sm', 'md', 'lg', 'xl');
   const arbConfig: fc.Arbitrary<ResponsiveModeConfig<PaddingMode>> = fc.record({ base: arbMode, sm: arbMode, md: arbMode, lg: arbMode, xl: arbMode }, { requiredKeys: ['base'] });
 
-  it('the cascade at width w equals the variables of the last configured tier at or below w', () => {
-    fc.assert(
+  it('the cascade at width w equals the variables of the last configured tier at or below w', async () => {
+    await fc.assert(
       fc.property(arbConfig, fc.integer({ min: 0, max: 2000 }), (config, width) => {
         const matching = blocks(computeServerThemeCSS({ paddingMode: config }).rootVariablesCSS).filter((b) => b.min <= width);
         const cascade = fold(varsMonoid, matching.map((b) => b.vars));

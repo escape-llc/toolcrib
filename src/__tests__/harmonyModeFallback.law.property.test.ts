@@ -19,7 +19,7 @@
  * a cast, as a consumer's JSON or untyped call site could supply them.
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { generateHarmonyPalette, type HarmonyMode, type ThemeParameters } from '../theme/harmonies';
 import { computeServerThemeCSS, defaultParameters } from '../theme/serverThemeCSS';
 
@@ -68,8 +68,8 @@ const otherParams = fc.record({
 const runs = { seed: 37, numRuns: 300 };
 
 describe('LAWS.md T37 -- an unknown harmonyMode falls back to the default mode', () => {
-  it('generateHarmonyPalette never throws and equals the default-mode palette', () => {
-    fc.assert(
+  it('generateHarmonyPalette never throws and equals the default-mode palette', async () => {
+    await fc.assert(
       fc.property(otherParams, invalidMode, (rest, mode) => {
         const withDefault = { ...defaultParameters, ...rest } as ThemeParameters;
         const expected = generateHarmonyPalette({ ...withDefault, harmonyMode: defaultParameters.harmonyMode });
@@ -84,8 +84,8 @@ describe('LAWS.md T37 -- an unknown harmonyMode falls back to the default mode',
     );
   });
 
-  it('computeServerThemeCSS never throws and equals the default-mode output', () => {
-    fc.assert(
+  it('computeServerThemeCSS never throws and equals the default-mode output', async () => {
+    await fc.assert(
       fc.property(otherParams, invalidMode, (rest, mode) => {
         const expected = computeServerThemeCSS({ ...rest, harmonyMode: defaultParameters.harmonyMode } as never);
         let actual;
@@ -99,8 +99,8 @@ describe('LAWS.md T37 -- an unknown harmonyMode falls back to the default mode',
     );
   });
 
-  it('self-test: the generator never yields a valid mode, and valid modes differ from the default', () => {
-    fc.assert(
+  it('self-test: the generator never yields a valid mode, and valid modes differ from the default', async () => {
+    await fc.assert(
       fc.property(invalidString, (s) => !VALID_MODES.includes(s)),
       { seed: 37, numRuns: 200 },
     );

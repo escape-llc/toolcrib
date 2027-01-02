@@ -2,7 +2,7 @@
 // `overrides`, the override patch of a slice, and reading inline custom properties out of the document.
 import { readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import type { GroupDefs, GroupedSlice } from '../../theme/groupedSlice';
 import { setTo } from '../../theme/patchAlgebra';
 import { stripComments } from './cssCalc';
@@ -38,7 +38,7 @@ export const themeValues = (slice: AnySlice): Record<string, string> => slice.th
  * One override of a slice: for each group (except `omit`), a valid value whose emission differs from the default
  * theme's. `expected` holds the variables it changes, with their new values. Throws when nothing can change.
  */
-export function overrideOf(slice: AnySlice, omit: readonly string[] = []): { patch: Record<string, unknown>; expected: Record<string, string> } {
+export async function overrideOf(slice: AnySlice, omit: readonly string[] = []): Promise<{ patch: Record<string, unknown>; expected: Record<string, string> }> {
   const arbs = GROUP_ARBS[slice.id];
   if (!arbs) throw new Error(`no arbitraries for slice ${slice.id}`);
   const base = themeValues(slice);
@@ -46,7 +46,7 @@ export function overrideOf(slice: AnySlice, omit: readonly string[] = []): { pat
   const expected: Record<string, string> = {};
   for (const [group, def] of Object.entries(slice.groups)) {
     if (omit.includes(group) || !arbs[group]) continue;
-    for (const value of fc.sample(arbs[group], { numRuns: 60, seed: 1308 })) {
+    for (const value of await fc.sample(arbs[group], { numRuns: 60, seed: 1308 })) {
       const next = slice.theme.getCSSVariables(slice.apply(slice.defaultState, { [group]: setTo(value as never) } as never), CTX);
       const changed = [...def.vars].filter((v) => next[v] != null && next[v] !== base[v]);
       if (changed.length === 0) continue;

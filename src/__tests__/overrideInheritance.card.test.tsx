@@ -12,7 +12,7 @@
  * Note: the issue text says `Card.Body`; the slot that reads `var(--ai-card-padding)` is `Card.Content`.
  */
 import { describe, it, expect, afterEach } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { render, cleanup } from '@testing-library/react';
 import { Card } from '../components/Card/Card';
 import { ThemeProvider } from '../theme/themeContext';
@@ -62,8 +62,8 @@ describe('instance-scoped overrides: an inner Card does not inherit an outer Car
     expect(themeVars['--ai-card-inset']).not.toBe(outer.style.getPropertyValue('--ai-card-inset'));
   });
 
-  it('LAW: an inner Card with no overrides renders the same variables with and without an overridden outer Card', () => {
-    fc.assert(
+  it('LAW: an inner Card with no overrides renders the same variables with and without an overridden outer Card', async () => {
+    await fc.assert(
       fc.property(patchArb, (outerPatch) => {
         const withOuter = render(
           themed(
@@ -94,8 +94,8 @@ describe('instance-scoped overrides: an inner Card does not inherit an outer Car
     );
   });
 
-  it('LAW: the outer Card itself still gets its override (the override reaches the instance, not past it)', () => {
-    fc.assert(
+  it('LAW: the outer Card itself still gets its override (the override reaches the instance, not past it)', async () => {
+    await fc.assert(
       fc.property(patchArb, (outerPatch) => {
         const { getByText } = render(
           themed(
